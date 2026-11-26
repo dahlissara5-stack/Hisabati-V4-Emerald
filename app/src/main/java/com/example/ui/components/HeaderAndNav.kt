@@ -63,9 +63,9 @@ fun SandooqiTopHeader(
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White.copy(alpha = 0.14f))
+                            .size(46.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(GoldBadgeBg.copy(alpha = 0.16f))
                     ) {
                         Text(
                             text = "ص",
@@ -81,7 +81,7 @@ fun SandooqiTopHeader(
                             color = Color.White,
                             fontFamily = AlexandriaDisplayFontFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 19.sp,
+                            fontSize = 22.sp,
                             maxLines = 1
                         )
                         Text(
@@ -146,8 +146,8 @@ private fun HeaderActionButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(37.dp)
-            .clip(RoundedCornerShape(11.dp))
+            .size(40.dp)
+            .clip(RoundedCornerShape(13.dp))
             .background(
                 if (isActive) GoldBadgeBg.copy(alpha = 0.28f)
                 else Color.White.copy(alpha = 0.14f)
@@ -159,7 +159,7 @@ private fun HeaderActionButton(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = if (isActive) GoldBadgeBg else Color.White,
-            modifier = Modifier.size(19.dp)
+            modifier = Modifier.size(20.dp)
         )
     }
 }
@@ -184,7 +184,7 @@ fun SandooqiBottomNav(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = 9.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), thickness = 0.7.dp)
@@ -235,18 +235,18 @@ private fun NavGridRow(
                 verticalArrangement = Arrangement.Center,
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 50.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .heightIn(min = 54.dp)
+                    .clip(RoundedCornerShape(17.dp))
                     .background(bgColor)
                     .clickable(enabled = !lockedOut) { onSelectTab(tab) }
-                    .padding(vertical = 5.dp, horizontal = 2.dp)
+                    .padding(vertical = 6.dp, horizontal = 2.dp)
                     .testTag("nav_tab_${tab.route}")
             ) {
                 Icon(
                     imageVector = tabIcon(tab, isSelected),
                     contentDescription = tab.label,
                     tint = tintColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(21.dp)
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(

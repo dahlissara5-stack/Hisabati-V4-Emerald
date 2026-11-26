@@ -74,7 +74,16 @@ fun ExpensesScreen(
     var expenseCategory by remember { mutableStateOf("خضر وفواكه") }
     var isCredit by remember { mutableStateOf(false) }
     var shopName by remember { mutableStateOf("") }
+    var creditorMenuExpanded by remember { mutableStateOf(false) }
     var receiptUri by remember { mutableStateOf("") }
+
+    // Names already registered in the Debts screen; keep them live as debt records change.
+    val registeredCreditors = remember(state.debts) {
+        state.debts.map { it.creditor.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .sorted()
+    }
 
     var marketName by remember { mutableStateOf("") }
     var marketQty by remember { mutableStateOf("1") }
@@ -511,13 +520,53 @@ fun ExpensesScreen(
                         )
                     }
                     Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(
-                        value = shopName,
-                        onValueChange = { shopName = it },
-                        label = { Text(if (isCredit) "اسم المحل / البقال (مطلوب للدين)" else "المحل (اختياري لمقارنة الأسعار)") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        OutlinedTextField(
+                            value = shopName,
+                            onValueChange = { shopName = it },
+                            label = {
+                                Text(
+                                    if (isCredit) "اسم الدائن / المحل (اختر من الديون أو اكتب اسماً)"
+                                    else "المحل (اختياري لمقارنة الأسعار)"
+                                )
+                            },
+                            singleLine = true,
+                            trailingIcon = {
+                                if (isCredit) {
+                                    IconButton(onClick = { creditorMenuExpanded = true }) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.ArrowDropDown,
+                                            contentDescription = "اختيار اسم الدائن المسجل"
+                                        )
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        DropdownMenu(
+                            expanded = isCredit && creditorMenuExpanded,
+                            onDismissRequest = { creditorMenuExpanded = false },
+                            modifier = Modifier.heightIn(max = 280.dp)
+                        ) {
+                            if (registeredCreditors.isEmpty()) {
+                                DropdownMenuItem(
+                                    text = { Text("لا توجد أسماء مسجلة في قسم الديون") },
+                                    onClick = { creditorMenuExpanded = false },
+                                    enabled = false
+                                )
+                            } else {
+                                registeredCreditors.forEach { creditorName ->
+                                    DropdownMenuItem(
+                                        text = { Text(creditorName) },
+                                        onClick = {
+                                            shopName = creditorName
+                                            creditorMenuExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -597,6 +646,7 @@ fun ExpensesScreen(
                                 qtyText = "1"
                                 unitPriceText = ""
                                 receiptUri = ""
+                                creditorMenuExpanded = false
                             }
                         },
                         modifier = Modifier

@@ -65,57 +65,97 @@ fun HomeScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Hero Expected Balance Card
+        // Premium Emerald dashboard card: live balance and monthly spending.
         item {
             Surface(
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(26.dp),
                 color = Color.Transparent,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
-                shadowElevation = 0.dp,
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                shadowElevation = 8.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
+                    .clip(RoundedCornerShape(26.dp))
                     .background(SandooqiPalettes.heroBrush(state.settings.themeStyle, state.settings.darkMode))
                     .testTag("home_hero_card")
             ) {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = Modifier.padding(16.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            text = "الصافي المتوقع للخزينة العائلية",
-                            color = Color.White.copy(alpha = 0.9f),
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = GoldBadgeBg
-                        ) {
+                        Column {
+                            Text(
+                                text = "صندوقي • إدارة مالية ذكية",
+                                color = Color.White,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
                             Text(
                                 text = DateUtils.formatYM(state.currentYM),
-                                color = GoldInk,
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                color = Color.White.copy(alpha = 0.78f),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = GoldBadgeBg.copy(alpha = 0.18f),
+                            border = BorderStroke(1.dp, GoldBadgeBg.copy(alpha = 0.42f))
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AccountBalanceWallet,
+                                contentDescription = "الخزينة",
+                                tint = GoldBadgeBg,
+                                modifier = Modifier.padding(10.dp).size(28.dp)
                             )
                         }
                     }
-                    Spacer(Modifier.height(6.dp))
-                    MoneyText(
-                        cents = state.expectedFamilyNetCents,
-                        privacyMode = privacy,
-                        color = Color.White,
-                        style = MaterialTheme.typography.displaySmall
-                    )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "الرصيد الحالي",
+                                color = Color.White.copy(alpha = 0.86f),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            MoneyText(
+                                cents = rep.family.balanceCents,
+                                privacyMode = privacy,
+                                color = Color.White,
+                                style = MaterialTheme.typography.headlineSmall
+                            )
+                        }
+                        Box(
+                            Modifier.width(1.dp).height(54.dp)
+                                .background(Color.White.copy(alpha = 0.24f))
+                        )
+                        Spacer(Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "إجمالي المصروفات",
+                                color = Color.White.copy(alpha = 0.86f),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            MoneyText(
+                                cents = rep.family.recordedExpenseCents,
+                                privacyMode = privacy,
+                                color = Color.White,
+                                style = MaterialTheme.typography.headlineSmall
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.18f))
+                    Spacer(Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        HeroMiniPill("السيولة الحالية", MoneyFormat.formatDzd(rep.family.balanceCents, privacy), Modifier.weight(1f))
-                        HeroMiniPill("التزامات وديون", MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy), Modifier.weight(1f))
-                        HeroMiniPill("كراء مستحق لك", MoneyFormat.formatDzd(state.openRentReceivablesCents, privacy), Modifier.weight(1f))
+                        HeroMiniPill("الصافي المتوقع", MoneyFormat.formatDzd(state.expectedFamilyNetCents, privacy), Modifier.weight(1f))
+                        HeroMiniPill("الديون المفتوحة", MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy), Modifier.weight(1f))
                     }
                 }
             }

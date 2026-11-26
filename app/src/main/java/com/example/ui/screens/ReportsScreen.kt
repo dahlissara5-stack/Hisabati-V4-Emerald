@@ -87,6 +87,25 @@ fun ReportsScreen(
             .entries.sortedByDescending { it.value }
     }
 
+    // Monthly sewing workshop report: orders + customer sewing services.
+    val monthlySewingOrders = remember(state.orders, rep.ym) {
+        state.orders.filter { it.dateISO.startsWith(rep.ym) }
+    }
+    val monthlySewingServices = remember(state.sewServices, rep.ym) {
+        state.sewServices.filter { it.ym == rep.ym }
+    }
+    val sewingSalesCents = monthlySewingOrders.filterNot { it.isCancelled }.sumOf { it.totalCents } +
+        monthlySewingServices.sumOf { it.priceCents }
+    val sewingCostsCents = monthlySewingOrders.filterNot { it.isCancelled }
+        .sumOf { it.materialCostCents + it.laborCents } +
+        monthlySewingServices.sumOf { it.threadCostCents + it.suppliesCostCents }
+    val sewingCollectedCents = monthlySewingOrders.filterNot { it.isCancelled }
+        .sumOf { (it.paidCents - it.refundedCents).coerceAtLeast(0L) } +
+        monthlySewingServices.sumOf { it.paidCents.coerceAtLeast(0L) }
+    val sewingReceivablesCents = (sewingSalesCents - sewingCollectedCents).coerceAtLeast(0L)
+    val sewingRealizedNetCents = sewingCollectedCents - sewingCostsCents
+    val sewingExpectedNetCents = sewingSalesCents - sewingCostsCents
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
@@ -133,6 +152,93 @@ fun ReportsScreen(
                     Spacer(Modifier.width(8.dp))
                     Text("تصدير التقرير الشهري (Excel CSV)")
                 }
+            }
+        }
+
+        // Sewing workshop monthly profitability and loss report.
+        item {
+            SandooqiCard {
+                SectionHeader(
+                    title = "تقرير الخياطة والمخاسير والفائدة",
+                    subtitle = "طلبيات الورشة وخدمات خياطة الزبائن لشهر ${DateUtils.formatYM(rep.ym)}",
+                    icon = Icons.Rounded.ContentCut
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatTile(
+                        "عدد الطلبيات",
+                        monthlySewingOrders.size.toString(),
+                        MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.surface,
+                        Modifier.weight(1f)
+                    )
+                    StatTile(
+                        "المبيعات",
+                        MoneyFormat.formatDzd(sewingSalesCents, privacy),
+                        IncomeGreen,
+                        MaterialTheme.colorScheme.surface,
+                        Modifier.weight(1f)
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatTile(
+                        "المبالغ المقبوضة",
+                        MoneyFormat.formatDzd(sewingCollectedCents, privacy),
+                        IncomeGreen,
+                        MaterialTheme.colorScheme.surface,
+                        Modifier.weight(1f)
+                    )
+                    StatTile(
+                        "المخاسير والتكاليف",
+                        MoneyFormat.formatDzd(sewingCostsCents, privacy),
+                        ExpenseRed,
+                        MaterialTheme.colorScheme.surface,
+                        Modifier.weight(1f)
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatTile(
+                        "الفائدة المحققة",
+                        MoneyFormat.formatDzd(sewingRealizedNetCents, privacy),
+                        if (sewingRealizedNetCents >= 0L) IncomeGreen else ExpenseRed,
+                        MaterialTheme.colorScheme.surface,
+                        Modifier.weight(1f)
+                    )
+                    StatTile(
+                        "الفائدة المتوقعة",
+                        MoneyFormat.formatDzd(sewingExpectedNetCents, privacy),
+                        if (sewingExpectedNetCents >= 0L) IncomeGreen else ExpenseRed,
+                        MaterialTheme.colorScheme.surface,
+                        Modifier.weight(1f)
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("المبالغ المتبقية عند الزبائن", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        MoneyFormat.formatDzd(sewingReceivablesCents, privacy),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                if (monthlySewingOrders.isEmpty() && monthlySewingServices.isEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "لا توجد عمليات خياطة مسجلة في هذا الشهر.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text(
+                    "الفائدة المحققة = المقبوضات الصافية − التكاليف المسجلة. والفائدة المتوقعة = إجمالي المبيعات − التكاليف.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 

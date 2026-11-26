@@ -87,23 +87,24 @@ object SandooqiPalettes {
         darkSecondaryContainer = Color(0xFF0C4A6E),
         darkOnSecondaryContainer = Color(0xFFBAE6FD)
     )
+    // Professional Emerald palette (keeps the existing "violet" preference key for upgrades).
     val violet = SandooqiPaletteSpec(
         key = "violet",
-        label = "أرجواني فخم",
-        headerStart = VioletHeaderStart,
-        headerEnd = VioletHeaderEnd,
-        darkHeaderStart = Color(0xFF150E36),
-        darkHeaderEnd = Color(0xFF5B21B6),
-        lightPrimary = VioletPrimary,
-        lightContainer = VioletContainer,
-        darkPrimary = VioletBright,
-        darkContainer = Color(0xFF4C1D95),
-        lightSecondary = Color(0xFF0284C7),
-        lightSecondaryContainer = Color(0xFFE0F2FE),
-        lightOnSecondaryContainer = Color(0xFF075985),
-        darkSecondary = Color(0xFF2DD4BF),
-        darkSecondaryContainer = Color(0xFF164E63),
-        darkOnSecondaryContainer = Color(0xFFA5F3FC)
+        label = "زمردي احترافي",
+        headerStart = Color(0xFF123D32),
+        headerEnd = Color(0xFF167A5A),
+        darkHeaderStart = Color(0xFF0B2923),
+        darkHeaderEnd = Color(0xFF126247),
+        lightPrimary = Color(0xFF147A58),
+        lightContainer = Color(0xFFDDF5E9),
+        darkPrimary = Color(0xFF4ADE9B),
+        darkContainer = Color(0xFF174B3B),
+        lightSecondary = Color(0xFF256D83),
+        lightSecondaryContainer = Color(0xFFE0F2F5),
+        lightOnSecondaryContainer = Color(0xFF15566A),
+        darkSecondary = Color(0xFF67D6D0),
+        darkSecondaryContainer = Color(0xFF164A4A),
+        darkOnSecondaryContainer = Color(0xFFB8F3EC)
     )
     val charcoal = SandooqiPaletteSpec(
         key = "charcoal",
@@ -172,10 +173,10 @@ fun SandooqiTheme(
             onSecondary = Color(0xFF042F2E),
             secondaryContainer = spec.darkSecondaryContainer,
             onSecondaryContainer = spec.darkOnSecondaryContainer,
-            tertiary = Color(0xFFA78BFA),
+            tertiary = Color(0xFF67D6A4),
             onTertiary = Color.White,
-            tertiaryContainer = Color(0xFF3B0764),
-            onTertiaryContainer = Color(0xFFEDE9FE),
+            tertiaryContainer = Color(0xFF174B3B),
+            onTertiaryContainer = Color(0xFFDDF5E9),
             background = DarkBg,
             onBackground = DarkTextPrimary,
             surface = DarkSurface,
