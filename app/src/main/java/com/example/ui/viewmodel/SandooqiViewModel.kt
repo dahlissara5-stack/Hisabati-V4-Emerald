@@ -1125,101 +1125,120 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun addSewingMachine(machine: SewingMachine) = viewModelScope.launch {
         if (machine.name.isBlank()) return@launch
-        val current = uiState.value.settings.sewingMachines
-        val nextId = (current.maxOfOrNull { it.id } ?: 0L) + 1L
-        prefs.updateSewingMachines(current + machine.copy(id = nextId, name = machine.name.trim(), operatingHours = max(0.0, machine.operatingHours), maintenanceIntervalHours = max(0.0, machine.maintenanceIntervalHours)))
-        showToast("تمت إضافة الماكينة ${machine.name.trim()}")
+        val saved = prefs.updateSewingMachines { current ->
+            val nextId = (current.maxOfOrNull { it.id } ?: 0L) + 1L
+            current + machine.copy(id = nextId, name = machine.name.trim(), operatingHours = max(0.0, machine.operatingHours), maintenanceIntervalHours = max(0.0, machine.maintenanceIntervalHours))
+        }
+        showToast(if (saved) "تمت إضافة الماكينة ${machine.name.trim()}" else "تعذر حفظ الماكينة، بيانات التخزين لم تتغير")
     }
-
     fun updateSewingMachine(machine: SewingMachine) = viewModelScope.launch {
-        val current = uiState.value.settings.sewingMachines
-        if (current.none { it.id == machine.id }) return@launch
-        prefs.updateSewingMachines(current.map { if (it.id == machine.id) machine.copy(name = machine.name.trim(), operatingHours = max(0.0, machine.operatingHours), maintenanceIntervalHours = max(0.0, machine.maintenanceIntervalHours)) else it })
-        showToast("تم تحديث بيانات الماكينة")
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { if (it.id == machine.id) machine.copy(name = machine.name.trim(), operatingHours = max(0.0, machine.operatingHours), maintenanceIntervalHours = max(0.0, machine.maintenanceIntervalHours)) else it }
+        }
+        showToast(if (saved) "تم تحديث بيانات الماكينة" else "تعذر حفظ بيانات الماكينة")
     }
 
     fun deleteSewingMachine(id: Long) = viewModelScope.launch {
-        val current = uiState.value.settings.sewingMachines
-        prefs.updateSewingMachines(current.filterNot { it.id == id })
-        showToast("تم حذف الماكينة")
+        val saved = prefs.updateSewingMachines { current -> current.filterNot { it.id == id } }
+        showToast(if (saved) "تم حذف الماكينة" else "تعذر حذف الماكينة، بيانات التخزين لم تتغير")
     }
 
     fun updateSewingMachineHours(id: Long, hours: Double) = viewModelScope.launch {
         if (hours < 0.0) return@launch
-        val current = uiState.value.settings.sewingMachines
-        prefs.updateSewingMachines(current.map { if (it.id == id) it.copy(operatingHours = hours) else it })
+        prefs.updateSewingMachines { current -> current.map { if (it.id == id) it.copy(operatingHours = hours) else it } }
     }
 
     fun addSewingMaintenanceRecord(machineId: Long, record: SewingMaintenanceRecord) = viewModelScope.launch {
-        val current = uiState.value.settings.sewingMachines
-        val machine = current.firstOrNull { it.id == machineId } ?: return@launch
-        val nextId = (machine.maintenanceRecords.maxOfOrNull { it.id } ?: 0L) + 1L
-        val nextHours = if (record.nextDueHours > machine.operatingHours) record.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours
-        val saved = record.copy(id = nextId, costCents = max(0L, record.costCents), operatingHoursAtService = max(0.0, record.operatingHoursAtService), nextDueHours = nextHours)
-        val updated = machine.copy(lastMaintenanceDateISO = record.dateISO, nextMaintenanceHours = nextHours, nextMaintenanceDateISO = record.nextDueDateISO, maintenanceRecords = machine.maintenanceRecords + saved)
-        prefs.updateSewingMachines(current.map { if (it.id == machineId) updated else it })
-        showToast("تم تسجيل صيانة ${machine.name}")
+        var machineName = ""
+        val saved = prefs.updateSewingMachines { current ->
+            val machine = current.firstOrNull { it.id == machineId }
+            if (machine == null) current else {
+                machineName = machine.name
+                val nextId = (machine.maintenanceRecords.maxOfOrNull { it.id } ?: 0L) + 1L
+                val nextHours = if (record.nextDueHours > machine.operatingHours) record.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours
+                val savedRecord = record.copy(id = nextId, costCents = max(0L, record.costCents), operatingHoursAtService = max(0.0, record.operatingHoursAtService), nextDueHours = nextHours)
+                val updated = machine.copy(lastMaintenanceDateISO = record.dateISO, nextMaintenanceHours = nextHours, nextMaintenanceDateISO = record.nextDueDateISO, maintenanceRecords = machine.maintenanceRecords + savedRecord)
+                current.map { if (it.id == machineId) updated else it }
+            }
+        }
+        showToast(if (!saved) "تعذر حفظ سجل الصيانة" else if (machineName.isNotEmpty()) "تم تسجيل صيانة $machineName" else "الماكينة غير موجودة")
     }
 
     fun updateSewingMaintenanceRecord(machineId: Long, record: SewingMaintenanceRecord) = viewModelScope.launch {
-        val current = uiState.value.settings.sewingMachines
-        val machine = current.firstOrNull { it.id == machineId } ?: return@launch
-        if (machine.maintenanceRecords.none { it.id == record.id }) return@launch
-        val nextHours = if (record.nextDueHours > 0.0) record.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours
-        val saved = record.copy(costCents = max(0L, record.costCents), operatingHoursAtService = max(0.0, record.operatingHoursAtService), nextDueHours = nextHours)
-        val records = machine.maintenanceRecords.map { if (it.id == record.id) saved else it }
-        val latest = records.maxWithOrNull(compareBy<SewingMaintenanceRecord> { it.dateISO }.thenBy { it.id })
-        val updated = machine.copy(
-            lastMaintenanceDateISO = latest?.dateISO.orEmpty(),
-            nextMaintenanceHours = latest?.let { if (it.nextDueHours > 0.0) it.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours } ?: (machine.operatingHours + machine.maintenanceIntervalHours),
-            nextMaintenanceDateISO = latest?.nextDueDateISO.orEmpty(),
-            maintenanceRecords = records
-        )
-        prefs.updateSewingMachines(current.map { if (it.id == machineId) updated else it })
-        showToast("تم تحديث سجل الصيانة")
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { machine ->
+                if (machine.id != machineId || machine.maintenanceRecords.none { it.id == record.id }) machine
+                else {
+                    found = true
+                    val nextHours = if (record.nextDueHours > 0.0) record.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours
+                    val updatedRecord = record.copy(costCents = max(0L, record.costCents), operatingHoursAtService = max(0.0, record.operatingHoursAtService), nextDueHours = nextHours)
+                    val records = machine.maintenanceRecords.map { if (it.id == record.id) updatedRecord else it }
+                    val latest = records.maxWithOrNull(compareBy<SewingMaintenanceRecord> { it.dateISO }.thenBy { it.id })
+                    machine.copy(lastMaintenanceDateISO = latest?.dateISO.orEmpty(), nextMaintenanceHours = latest?.let { if (it.nextDueHours > 0.0) it.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours } ?: (machine.operatingHours + machine.maintenanceIntervalHours), nextMaintenanceDateISO = latest?.nextDueDateISO.orEmpty(), maintenanceRecords = records)
+                }
+            }
+        }
+        showToast(if (!saved) "تعذر حفظ سجل الصيانة" else if (found) "تم تحديث سجل الصيانة" else "سجل الصيانة غير موجود")
     }
 
     fun deleteSewingMaintenanceRecord(machineId: Long, recordId: Long) = viewModelScope.launch {
-        val current = uiState.value.settings.sewingMachines
-        val machine = current.firstOrNull { it.id == machineId } ?: return@launch
-        if (machine.maintenanceRecords.none { it.id == recordId }) return@launch
-        val records = machine.maintenanceRecords.filterNot { it.id == recordId }
-        val latest = records.maxWithOrNull(compareBy<SewingMaintenanceRecord> { it.dateISO }.thenBy { it.id })
-        val updated = machine.copy(
-            lastMaintenanceDateISO = latest?.dateISO.orEmpty(),
-            nextMaintenanceHours = latest?.let { if (it.nextDueHours > 0.0) it.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours } ?: (machine.operatingHours + machine.maintenanceIntervalHours),
-            nextMaintenanceDateISO = latest?.nextDueDateISO.orEmpty(),
-            maintenanceRecords = records
-        )
-        prefs.updateSewingMachines(current.map { if (it.id == machineId) updated else it })
-        showToast("تم حذف سجل الصيانة")
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { machine ->
+                if (machine.id != machineId || machine.maintenanceRecords.none { it.id == recordId }) machine
+                else {
+                    found = true
+                    val records = machine.maintenanceRecords.filterNot { it.id == recordId }
+                    val latest = records.maxWithOrNull(compareBy<SewingMaintenanceRecord> { it.dateISO }.thenBy { it.id })
+                    machine.copy(lastMaintenanceDateISO = latest?.dateISO.orEmpty(), nextMaintenanceHours = latest?.let { if (it.nextDueHours > 0.0) it.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours } ?: (machine.operatingHours + machine.maintenanceIntervalHours), nextMaintenanceDateISO = latest?.nextDueDateISO.orEmpty(), maintenanceRecords = records)
+                }
+            }
+        }
+        showToast(if (!saved) "تعذر حذف سجل الصيانة" else if (found) "تم حذف سجل الصيانة" else "سجل الصيانة غير موجود")
     }
 
     fun addSewingMachineAccessory(machineId: Long, accessory: SewingMachineAccessory) = viewModelScope.launch {
-        val current = uiState.value.settings.sewingMachines
-        val machine = current.firstOrNull { it.id == machineId } ?: return@launch
         if (accessory.name.isBlank()) return@launch
-        val nextId = (machine.accessories.maxOfOrNull { it.id } ?: 0L) + 1L
-        val saved = accessory.copy(id = nextId, name = accessory.name.trim(), purchasePriceCents = max(0L, accessory.purchasePriceCents), quantity = max(0.0, accessory.quantity))
-        val updated = machine.copy(accessories = machine.accessories + saved)
-        prefs.updateSewingMachines(current.map { if (it.id == machineId) updated else it })
-        showToast("تمت إضافة الإكسسوار ${saved.name}")
+        var accessoryName = ""
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { machine ->
+                if (machine.id != machineId) machine else {
+                    found = true
+                    val nextId = (machine.accessories.maxOfOrNull { it.id } ?: 0L) + 1L
+                    val item = accessory.copy(id = nextId, name = accessory.name.trim(), purchasePriceCents = max(0L, accessory.purchasePriceCents), quantity = max(0.0, accessory.quantity))
+                    accessoryName = item.name
+                    machine.copy(accessories = machine.accessories + item)
+                }
+            }
+        }
+        showToast(if (!saved) "تعذر حفظ الإكسسوار" else if (found) "تمت إضافة الإكسسوار $accessoryName" else "الماكينة غير موجودة")
     }
 
     fun updateSewingMachineAccessory(machineId: Long, accessory: SewingMachineAccessory) = viewModelScope.launch {
-        val current = uiState.value.settings.sewingMachines
-        val machine = current.firstOrNull { it.id == machineId } ?: return@launch
-        val updated = machine.copy(accessories = machine.accessories.map { if (it.id == accessory.id) accessory.copy(name = accessory.name.trim(), purchasePriceCents = max(0L, accessory.purchasePriceCents), quantity = max(0.0, accessory.quantity)) else it })
-        prefs.updateSewingMachines(current.map { if (it.id == machineId) updated else it })
-        showToast("تم تحديث الإكسسوار")
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { machine ->
+                if (machine.id != machineId || machine.accessories.none { it.id == accessory.id }) machine
+                else {
+                    found = true
+                    machine.copy(accessories = machine.accessories.map { if (it.id == accessory.id) accessory.copy(name = accessory.name.trim(), purchasePriceCents = max(0L, accessory.purchasePriceCents), quantity = max(0.0, accessory.quantity)) else it })
+                }
+            }
+        }
+        showToast(if (!saved) "تعذر تحديث الإكسسوار" else if (found) "تم تحديث الإكسسوار" else "الإكسسوار غير موجود")
     }
 
     fun deleteSewingMachineAccessory(machineId: Long, accessoryId: Long) = viewModelScope.launch {
-        val current = uiState.value.settings.sewingMachines
-        val machine = current.firstOrNull { it.id == machineId } ?: return@launch
-        val updated = machine.copy(accessories = machine.accessories.filterNot { it.id == accessoryId })
-        prefs.updateSewingMachines(current.map { if (it.id == machineId) updated else it })
-        showToast("تم حذف الإكسسوار")
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { machine ->
+                if (machine.id != machineId || machine.accessories.none { it.id == accessoryId }) machine
+                else { found = true; machine.copy(accessories = machine.accessories.filterNot { it.id == accessoryId }) }
+            }
+        }
+        showToast(if (!saved) "تعذر حذف الإكسسوار" else if (found) "تم حذف الإكسسوار" else "الإكسسوار غير موجود")
     }
 
     fun addMeasurement(m: CustomerMeasurementEntity) = viewModelScope.launch {

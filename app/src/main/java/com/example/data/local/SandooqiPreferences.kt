@@ -16,6 +16,7 @@ import com.squareup.moshi.Types
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.CancellationException
 
 private val Context.sandooqiDataStore by preferencesDataStore(name = "sandooqi_prefs")
 
@@ -216,7 +217,20 @@ class SandooqiPreferences(private val context: Context) {
         }
     }
 
-    suspend fun updateSewingMachines(items: List<SewingMachine>) { context.sandooqiDataStore.edit { it[Keys.SEWING_MACHINES_JSON] = sewingMachinesAdapter.toJson(items) } }
+    suspend fun updateSewingMachines(transform: (List<SewingMachine>) -> List<SewingMachine>): Boolean {
+        return try {
+            context.sandooqiDataStore.edit { prefs ->
+                val raw = prefs[Keys.SEWING_MACHINES_JSON]
+                val current = if (raw == null) emptyList() else sewingMachinesAdapter.fromJson(raw) ?: error("تعذر قراءة بيانات الماكينات")
+                prefs[Keys.SEWING_MACHINES_JSON] = sewingMachinesAdapter.toJson(transform(current))
+            }
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        }
+    }
     suspend fun updateCustomDebtActivities(items: List<String>) {
         val cleaned = items.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
         context.sandooqiDataStore.edit {
