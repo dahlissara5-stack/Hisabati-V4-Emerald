@@ -799,7 +799,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     fun addBudgetEnvelope(name: String, amountCents: Long, expenseCategory: String = "") = viewModelScope.launch {
         if (name.isBlank()) return@launch
         val current = uiState.value.settings.budgetEnvelopes
-        if (expenseCategory.isNotBlank() && current.any { it.expenseCategory == expenseCategory }) { showToast("هذه الفئة مرتبطة بمظروف آخر"); return@launch }
+        if (expenseCategory.isNotBlank() && current.any { it.expenseCategory == expenseCategory }) { showToast("هذه الفئة مرتبطة ببند آخر"); return@launch }
         val nextId = (current.maxOfOrNull { it.id } ?: 0L) + 1L
         prefs.updateBudgetEnvelopes(
             current + BudgetEnvelopeItem(id = nextId, name = name.trim(), amountCents = max(0L, amountCents), expenseCategory = expenseCategory)
