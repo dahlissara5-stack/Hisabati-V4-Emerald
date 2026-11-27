@@ -70,6 +70,10 @@ fun ToolsScreen(
     var prodCatKey by remember { mutableStateOf("veg") }
     var prodName by remember { mutableStateOf("") }
     var prodEmoji by remember { mutableStateOf("🛍️") }
+    var prodImageUri by remember { mutableStateOf("") }
+    var prodPrice by remember { mutableStateOf("") }
+    var prodUnit by remember { mutableStateOf("حبة") }
+    var editingProduct by remember { mutableStateOf<CatalogProduct?>(null) }
     var pinInput by remember { mutableStateOf("") }
 
     // Selective reset checkboxes
@@ -91,6 +95,10 @@ fun ToolsScreen(
             "${(dbSizeBytes / 1024L).coerceAtLeast(1L)} KB"
         }
     }
+
+    val productPhotoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri -> if (uri != null) { runCatching { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }; prodImageUri = uri.toString() } }
 
     val warrantyPhotoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -210,6 +218,15 @@ fun ToolsScreen(
                 onProdNameChange = { prodName = it },
                 prodEmoji = prodEmoji,
                 onProdEmojiChange = { prodEmoji = it },
+                prodImageUri = prodImageUri,
+                onProdImageUriChange = { prodImageUri = it },
+                prodPrice = prodPrice,
+                onProdPriceChange = { prodPrice = it },
+                prodUnit = prodUnit,
+                onProdUnitChange = { prodUnit = it },
+                editingProduct = editingProduct,
+                onEditingProductChange = { editingProduct = it },
+                onPickProductImage = { productPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 pinInput = pinInput,
                 onPinInputChange = { pinInput = it },
                 resetSalary = resetSalary,

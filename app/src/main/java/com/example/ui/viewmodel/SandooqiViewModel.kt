@@ -1554,7 +1554,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         name: String,
         emoji: String,
         categoryKey: String,
-        defaultUnit: String = "حبة"
+        defaultUnit: String = "حبة",
+        imageUri: String = "",
+        priceCents: Long = 0L
     ) = viewModelScope.launch {
         if (name.isBlank()) {
             showToast("أدخل اسم الصنف")
@@ -1568,10 +1570,21 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             emoji = finalEmoji,
             categoryKey = categoryKey,
             categoryLabel = catLabel,
-            defaultUnit = defaultUnit
+            defaultUnit = defaultUnit,
+            imageUri = imageUri,
+            priceCents = priceCents.coerceAtLeast(0L)
         )
         prefs.updateCustomProducts(current.filterNot { it.name == newProd.name && it.categoryKey == categoryKey } + newProd)
         showToast("تمت إضافة ${name.trim()} إلى قائمة المنتجات")
+    }
+
+    fun updateCustomProduct(oldName: String, oldCategoryKey: String, name: String, emoji: String, categoryKey: String, defaultUnit: String, imageUri: String, priceCents: Long) = viewModelScope.launch {
+        if (name.isBlank()) { showToast("أدخل اسم الصنف"); return@launch }
+        val catLabel = CatalogDefaults.categoryTabs.firstOrNull { it.first == categoryKey }?.second ?: "مواد غذائية"
+        val current = uiState.value.settings.customProducts
+        val updated = current.filterNot { it.name == oldName && it.categoryKey == oldCategoryKey } + CatalogProduct(name = name.trim(), emoji = emoji.trim().ifBlank { "🛍️" }, categoryKey = categoryKey, categoryLabel = catLabel, defaultUnit = defaultUnit, imageUri = imageUri, priceCents = priceCents.coerceAtLeast(0L))
+        prefs.updateCustomProducts(updated)
+        showToast("تم تعديل المنتج")
     }
 
     fun deleteCustomProduct(name: String, categoryKey: String) = viewModelScope.launch {

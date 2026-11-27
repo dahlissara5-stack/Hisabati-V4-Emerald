@@ -393,6 +393,7 @@ fun ExpensesScreen(
                                         .clickable {
                                             itemName = prod.name
                                             selectedUnit = prod.defaultUnit
+                                            unitPriceText = if (prod.priceCents > 0L) MoneyFormat.fromCents(prod.priceCents).toString() else ""
                                             expenseCategory = mapProductCategoryToExpenseCategory(prod.categoryKey, prod.categoryLabel)
                                         }
                                         .testTag("catalog_prod_${prod.name}")
@@ -403,14 +404,11 @@ fun ExpensesScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Box(modifier = Modifier.size(52.dp)) {
-                                            Image(
-                                                painter = painterResource(id = productKeyToDrawable(prod.name, prod.categoryKey)),
-                                                contentDescription = prod.name,
-                                                contentScale = ContentScale.Crop,
-                                                modifier = Modifier
-                                                    .fillMaxSize()
-                                                    .clip(RoundedCornerShape(10.dp))
-                                            )
+                                            if (prod.imageUri.isNotBlank()) {
+                                                AsyncImage(model = prod.imageUri, contentDescription = prod.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)))
+                                            } else {
+                                                Image(painter = painterResource(id = productKeyToDrawable(prod.name, prod.categoryKey)), contentDescription = prod.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)))
+                                            }
                                             Surface(
                                                 shape = RoundedCornerShape(6.dp),
                                                 color = Color.Black.copy(alpha = 0.65f),
