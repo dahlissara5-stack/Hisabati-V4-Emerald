@@ -296,7 +296,7 @@ private fun SewingMaintenanceSection(
             },
             dismissButton = {
                 TextButton(onClick = { accessoryMachineId = null; editingAccessoryId = null }) { Text("إلغاء") }
-        )
+            })
     }
     if (serviceMachineId != null) {
         AlertDialog(
