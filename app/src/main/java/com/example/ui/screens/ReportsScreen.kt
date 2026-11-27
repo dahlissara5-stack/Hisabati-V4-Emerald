@@ -190,7 +190,7 @@ fun ReportsScreen(
                         Modifier.weight(1f)
                     )
                     StatTile(
-                        "المخاسير والتكاليف",
+                        "تكاليف الطلبيات والخدمات",
                         MoneyFormat.formatDzd(sewingCostsCents, privacy),
                         ExpenseRed,
                         MaterialTheme.colorScheme.surface,
@@ -200,14 +200,14 @@ fun ReportsScreen(
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatTile(
-                        "الفائدة المحققة",
+                        "صافي المقبوضات بعد التكاليف",
                         MoneyFormat.formatDzd(sewingRealizedNetCents, privacy),
                         if (sewingRealizedNetCents >= 0L) IncomeGreen else ExpenseRed,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
                     )
                     StatTile(
-                        "الفائدة المتوقعة",
+                        "الصافي المتوقع للطلبيات والخدمات",
                         MoneyFormat.formatDzd(sewingExpectedNetCents, privacy),
                         if (sewingExpectedNetCents >= 0L) IncomeGreen else ExpenseRed,
                         MaterialTheme.colorScheme.surface,
@@ -235,7 +235,7 @@ fun ReportsScreen(
                     )
                 }
                 Text(
-                    "الفائدة المحققة = المقبوضات الصافية − التكاليف المسجلة. والفائدة المتوقعة = إجمالي المبيعات − التكاليف.",
+                    "صافي المقبوضات بعد التكاليف = المقبوضات الصافية − التكاليف المسجلة. والصافي المتوقع للطلبيات والخدمات = إجمالي المبيعات − التكاليف.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
