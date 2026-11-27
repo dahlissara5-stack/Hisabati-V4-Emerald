@@ -56,6 +56,8 @@ private fun SewingMaintenanceSection(
     var accessoryName by remember { mutableStateOf("") }
     var editingAccessoryId by remember { mutableStateOf<Long?>(null) }
     var deletingAccessory by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    var editingServiceRecord by remember { mutableStateOf<Pair<Long, SewingMaintenanceRecord>?>(null) }
+    var deletingServiceRecord by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     var accessoryPrice by remember { mutableStateOf("") }
     var accessoryQuantity by remember { mutableStateOf("1") }
     var accessoryImageUri by remember { mutableStateOf("") }
@@ -170,6 +172,7 @@ private fun SewingMaintenanceSection(
                     Text("موعد الصيانة: ${machine.nextMaintenanceDateISO}")
                 }
                 OutlinedButton(onClick = {
+                    editingServiceRecord = null
                     serviceMachineId = machine.id
                     serviceDate = ""
                     serviceTitle = "تغيير الزيت"
@@ -221,6 +224,19 @@ private fun SewingMaintenanceSection(
                         Text("التكلفة: ${MoneyFormat.formatDzd(record.costCents)}")
                         if (record.details.isNotBlank()) Text(record.details)
                         Text("ساعات التشغيل عند الصيانة: ${record.operatingHoursAtService}")
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = {
+                                editingServiceRecord = machine.id to record
+                                serviceMachineId = machine.id
+                                serviceDate = record.dateISO
+                                serviceTitle = record.title
+                                serviceDetails = record.details
+                                serviceCost = (record.costCents / 100.0).toString()
+                                serviceNextHours = record.nextDueHours.toString()
+                                serviceNextDate = record.nextDueDateISO
+                            }) { Text("تعديل") }
+                            OutlinedButton(onClick = { deletingServiceRecord = machine.id to record.id }) { Text("حذف") }
+                        }
                     }
                 }
                 if (machine.notes.isNotBlank()) {
@@ -300,8 +316,8 @@ private fun SewingMaintenanceSection(
     }
     if (serviceMachineId != null) {
         AlertDialog(
-            onDismissRequest = { serviceMachineId = null },
-            title = { Text("تسجيل صيانة الماكينة") },
+            onDismissRequest = { serviceMachineId = null; editingServiceRecord = null },
+            title = { Text(if (editingServiceRecord != null) "تعديل سجل الصيانة" else "تسجيل صيانة الماكينة") },
             text = {
                 Column(
                     modifier = Modifier.heightIn(max = 450.dp),
@@ -344,25 +360,29 @@ private fun SewingMaintenanceSection(
                     val id = serviceMachineId
                     if (id != null && serviceDate.isNotBlank() && serviceTitle.isNotBlank()) {
                         val machine = machines.firstOrNull { it.id == id }
-                        viewModel.addSewingMaintenanceRecord(
-                            id,
-                            SewingMaintenanceRecord(
-                                id = 0L,
-                                dateISO = serviceDate,
-                                title = serviceTitle,
-                                details = serviceDetails,
-                                costCents = (MoneyFormat.parseToCents(serviceCost) ?: 0L).coerceAtLeast(0L),
-                                operatingHoursAtService = machine?.operatingHours ?: 0.0,
-                                nextDueHours = serviceNextHours.toDoubleOrNull() ?: 0.0,
-                                nextDueDateISO = serviceNextDate
-                            )
+                        val oldRecord = editingServiceRecord?.second
+                        val record = SewingMaintenanceRecord(
+                            id = oldRecord?.id ?: 0L,
+                            dateISO = serviceDate,
+                            title = serviceTitle,
+                            details = serviceDetails,
+                            costCents = (MoneyFormat.parseToCents(serviceCost) ?: 0L).coerceAtLeast(0L),
+                            operatingHoursAtService = oldRecord?.operatingHoursAtService ?: machine?.operatingHours ?: 0.0,
+                            nextDueHours = serviceNextHours.toDoubleOrNull() ?: 0.0,
+                            nextDueDateISO = serviceNextDate
                         )
+                        if (oldRecord != null) {
+                            viewModel.updateSewingMaintenanceRecord(id, record)
+                        } else {
+                            viewModel.addSewingMaintenanceRecord(id, record)
+                        }
+                        editingServiceRecord = null
                         serviceMachineId = null
                     }
-                }) { Text("حفظ الصيانة") }
+                }) { Text(if (editingServiceRecord != null) "حفظ التعديل" else "حفظ الصيانة") }
             },
             dismissButton = {
-                TextButton(onClick = { serviceMachineId = null }) { Text("إلغاء") }
+                TextButton(onClick = { serviceMachineId = null; editingServiceRecord = null }) { Text("إلغاء") }
             }
         )
     }
@@ -381,6 +401,24 @@ private fun SewingMaintenanceSection(
             },
             dismissButton = {
                 TextButton(onClick = { deletingAccessory = null }) { Text("إلغاء") }
+            }
+        )
+    }
+    if (deletingServiceRecord != null) {
+        AlertDialog(
+            onDismissRequest = { deletingServiceRecord = null },
+            title = { Text("تأكيد حذف سجل الصيانة") },
+            text = { Text("هل تريد حذف سجل الصيانة هذا نهائياً؟") },
+            confirmButton = {
+                TextButton(onClick = {
+                    deletingServiceRecord?.let { (machineId, recordId) ->
+                        viewModel.deleteSewingMaintenanceRecord(machineId, recordId)
+                    }
+                    deletingServiceRecord = null
+                }) { Text("نعم، احذف") }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingServiceRecord = null }) { Text("إلغاء") }
             }
         )
     }
