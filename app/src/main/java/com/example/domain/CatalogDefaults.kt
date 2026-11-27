@@ -19,7 +19,8 @@ data class QuickExpensePreset(
 data class BudgetEnvelopeItem(
     val id: Long,
     val name: String,
-    val amountCents: Long
+    val amountCents: Long,
+    val expenseCategory: String = ""
 )
 
 object CatalogDefaults {

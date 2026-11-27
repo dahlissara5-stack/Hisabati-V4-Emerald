@@ -514,7 +514,7 @@ fun ExpensesScreen(
                         )
                         FilterChip(
                             selected = isCredit,
-                            onClick = { isCredit = true },
+                            onClick = { isCredit = true; creditorMenuExpanded = true },
                             label = { Text("بالدين (كريدي)") },
                             modifier = Modifier.weight(1f)
                         )

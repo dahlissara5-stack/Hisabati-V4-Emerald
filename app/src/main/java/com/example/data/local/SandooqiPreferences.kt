@@ -10,6 +10,7 @@ import com.example.domain.BudgetEnvelopeItem
 import com.example.domain.CatalogDefaults
 import com.example.domain.CatalogProduct
 import com.example.domain.QuickExpensePreset
+import com.example.domain.SewingMachine
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
@@ -37,6 +38,7 @@ data class SandooqiSettings(
     val quickExpenses: List<QuickExpensePreset> = CatalogDefaults.defaultQuickExpenses,
     val customProducts: List<CatalogProduct> = emptyList(),
     val budgetEnvelopes: List<BudgetEnvelopeItem> = CatalogDefaults.defaultBudgetEnvelopes,
+    val sewingMachines: List<SewingMachine> = emptyList(),
     val customDebtActivities: List<String> = emptyList(),
     val themeStyle: String = "emerald"
 )
@@ -62,6 +64,7 @@ class SandooqiPreferences(private val context: Context) {
         val QUICK_EXPENSES_JSON = stringPreferencesKey("quick_expenses_json")
         val CUSTOM_PRODUCTS_JSON = stringPreferencesKey("custom_products_json")
         val BUDGET_ENVELOPES_JSON = stringPreferencesKey("budget_envelopes_json")
+        val SEWING_MACHINES_JSON = stringPreferencesKey("sewing_machines_json")
         val CUSTOM_DEBT_ACTIVITIES = stringPreferencesKey("custom_debt_activities_csv")
     }
 
@@ -76,6 +79,7 @@ class SandooqiPreferences(private val context: Context) {
         Types.newParameterizedType(List::class.java, BudgetEnvelopeItem::class.java)
     )
 
+    private val sewingMachinesAdapter = moshi.adapter<List<SewingMachine>>(Types.newParameterizedType(List::class.java, SewingMachine::class.java))
     val settingsFlow: Flow<SandooqiSettings> = context.sandooqiDataStore.data.map { prefs ->
         val rawMembers = prefs[Keys.FAMILY_MEMBERS] ?: "إسلام,محمد,يوسف,نعيمة"
         val members = rawMembers.split(",").map { it.trim() }.filter { it.isNotEmpty() }
@@ -93,6 +97,7 @@ class SandooqiPreferences(private val context: Context) {
             runCatching { envelopesAdapter.fromJson(raw) }.getOrNull()
         } ?: CatalogDefaults.defaultBudgetEnvelopes
 
+        val machinesList = prefs[Keys.SEWING_MACHINES_JSON]?.let { raw -> runCatching { sewingMachinesAdapter.fromJson(raw) }.getOrNull() } ?: emptyList()
         val customDebtActs = (prefs[Keys.CUSTOM_DEBT_ACTIVITIES] ?: "")
             .split(",")
             .map { it.trim() }
@@ -119,6 +124,7 @@ class SandooqiPreferences(private val context: Context) {
             customProducts = customList,
             budgetEnvelopes = envelopesList,
             customDebtActivities = customDebtActs,
+            sewingMachines = machinesList,
             themeStyle = prefs[Keys.THEME_STYLE] ?: "emerald"
         )
     }
@@ -210,6 +216,7 @@ class SandooqiPreferences(private val context: Context) {
         }
     }
 
+    suspend fun updateSewingMachines(items: List<SewingMachine>) { context.sandooqiDataStore.edit { it[Keys.SEWING_MACHINES_JSON] = sewingMachinesAdapter.toJson(items) } }
     suspend fun updateCustomDebtActivities(items: List<String>) {
         val cleaned = items.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
         context.sandooqiDataStore.edit {
@@ -237,6 +244,7 @@ class SandooqiPreferences(private val context: Context) {
             it[Keys.QUICK_EXPENSES_JSON] = quickAdapter.toJson(settings.quickExpenses)
             it[Keys.CUSTOM_PRODUCTS_JSON] = productsAdapter.toJson(settings.customProducts)
             it[Keys.BUDGET_ENVELOPES_JSON] = envelopesAdapter.toJson(settings.budgetEnvelopes)
+            it[Keys.SEWING_MACHINES_JSON] = sewingMachinesAdapter.toJson(settings.sewingMachines)
             it[Keys.CUSTOM_DEBT_ACTIVITIES] = settings.customDebtActivities.joinToString(",")
             it[Keys.THEME_STYLE] = settings.themeStyle
         }

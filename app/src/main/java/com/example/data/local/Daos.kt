@@ -195,6 +195,8 @@ interface SewServiceDao {
 interface SewProjectDao {
     @Query("SELECT * FROM sew_projects ORDER BY dateISO DESC, id DESC")
     fun observeAll(): Flow<List<SewProjectEntity>>
+    @Query("SELECT * FROM sew_projects WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SewProjectEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: SewProjectEntity): Long

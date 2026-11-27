@@ -70,7 +70,7 @@ fun HomeScreen(
             Surface(
                 shape = RoundedCornerShape(26.dp),
                 color = Color.Transparent,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                border = BorderStroke(1.dp, GoldBadgeBg.copy(alpha = 0.55f)),
                 shadowElevation = 8.dp,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -78,7 +78,7 @@ fun HomeScreen(
                     .background(SandooqiPalettes.heroBrush(state.settings.themeStyle, state.settings.darkMode))
                     .testTag("home_hero_card")
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(20.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -86,7 +86,7 @@ fun HomeScreen(
                     ) {
                         Column {
                             Text(
-                                text = "صندوقي • إدارة مالية ذكية",
+                                text = "حساباتي V4 Emerald",
                                 color = Color.White,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
@@ -106,7 +106,7 @@ fun HomeScreen(
                                 imageVector = Icons.Rounded.AccountBalanceWallet,
                                 contentDescription = "الخزينة",
                                 tint = GoldBadgeBg,
-                                modifier = Modifier.padding(10.dp).size(28.dp)
+                                modifier = Modifier.padding(10.dp).size(30.dp)
                             )
                         }
                     }
@@ -125,7 +125,7 @@ fun HomeScreen(
                                 cents = rep.family.balanceCents,
                                 privacyMode = privacy,
                                 color = Color.White,
-                                style = MaterialTheme.typography.headlineSmall
+                                style = MaterialTheme.typography.headlineMedium
                             )
                         }
                         Box(

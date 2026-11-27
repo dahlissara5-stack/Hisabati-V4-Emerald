@@ -1,0 +1,520 @@
+package com.example.ui.screens.sewing
+import com.example.domain.DateUtils
+import com.example.domain.MoneyFormat
+
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import coil.compose.AsyncImage
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.example.domain.SewingMachine
+import com.example.domain.SewingMachineAccessory
+import com.example.domain.SewingMaintenanceRecord
+import com.example.ui.components.SandooqiCard
+import com.example.ui.viewmodel.SandooqiUiState
+import com.example.ui.viewmodel.SandooqiViewModel
+
+fun LazyListScope.sewingMaintenanceItems(
+    state: SandooqiUiState,
+    viewModel: SandooqiViewModel
+) {
+    item {
+        SewingMaintenanceSection(state, viewModel)
+    }
+}
+
+@Composable
+private fun SewingMaintenanceSection(
+    state: SandooqiUiState,
+    viewModel: SandooqiViewModel
+) {
+    val machines = state.settings.sewingMachines
+    val hoursDrafts = remember { mutableStateMapOf<Long, String>() }
+    var showForm by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf(SewingMachine(0L, "")) }
+    var deleteMachineId by remember { mutableStateOf<Long?>(null) }
+    var serviceMachineId by remember { mutableStateOf<Long?>(null) }
+    var serviceDate by remember { mutableStateOf("") }
+    var serviceTitle by remember { mutableStateOf("تغيير الزيت") }
+    var serviceDetails by remember { mutableStateOf("") }
+    var serviceCost by remember { mutableStateOf("") }
+    var serviceNextDate by remember { mutableStateOf("") }
+    var serviceNextHours by remember { mutableStateOf("") }
+    var accessoryMachineId by remember { mutableStateOf<Long?>(null) }
+    var accessoryName by remember { mutableStateOf("") }
+    var editingAccessoryId by remember { mutableStateOf<Long?>(null) }
+    var deletingAccessory by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    var accessoryPrice by remember { mutableStateOf("") }
+    var accessoryQuantity by remember { mutableStateOf("1") }
+    var accessoryImageUri by remember { mutableStateOf("") }
+    var accessoryNotes by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val accessoryPhotoPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: Exception) { }
+            accessoryImageUri = uri.toString()
+        }
+    }
+    val photoPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: Exception) { }
+            draft = draft.copy(imageUri = uri.toString())
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SandooqiCard {
+            Text("إدارة ماكينات الخياطة", style = MaterialTheme.typography.titleLarge)
+            Text("عدد الماكينات: ${machines.size}")
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = {
+                    draft = SewingMachine(0L, "")
+                    showForm = true
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Rounded.Add, contentDescription = null)
+                Text("إضافة ماكينة")
+            }
+        }
+
+        if (machines.isEmpty()) {
+            SandooqiCard {
+                Text("لا توجد ماكينات مسجلة. اضغط إضافة ماكينة للبدء.")
+            }
+        }
+
+        machines.forEach { machine ->
+            SandooqiCard {
+                if (machine.imageUri.isNotBlank()) {
+                    AsyncImage(
+                        model = machine.imageUri,
+                        contentDescription = "صورة ${machine.name}",
+                        modifier = Modifier.fillMaxWidth().height(170.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                }
+                Text(machine.name, style = MaterialTheme.typography.titleMedium)
+                Text("الماركة: ${machine.brand.ifBlank { "غير محددة" }}")
+                Text("الموديل: ${machine.model.ifBlank { "غير محدد" }}")
+                Text("الرقم التسلسلي: ${machine.serialNumber.ifBlank { "غير مسجل" }}")
+                Text("تاريخ الشراء: ${machine.purchaseDateISO.ifBlank { "غير مسجل" }}")
+                Text(if (machine.condition == "new") "الحالة: جديدة" else "الحالة: قديمة")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        draft = machine
+                        showForm = true
+                    }) { Text("تعديل البيانات") }
+                    OutlinedButton(onClick = {
+                        deleteMachineId = machine.id
+                    }) { Text("حذف الماكينة") }
+                }
+                OutlinedTextField(
+                    value = hoursDrafts[machine.id] ?: machine.operatingHours.toString(),
+                    onValueChange = { hoursDrafts[machine.id] = it },
+                    label = { Text("تحديث ساعات التشغيل") },
+                    singleLine = true
+                )
+                TextButton(onClick = {
+                    hoursDrafts[machine.id]?.toDoubleOrNull()?.let { hours ->
+                        viewModel.updateSewingMachineHours(machine.id, hours)
+                        hoursDrafts.remove(machine.id)
+                    }
+                }) {
+                    Text("حفظ ساعات التشغيل")
+                }
+                Text("ساعات التشغيل: ${machine.operatingHours}")
+                Text("الصيانة القادمة عند: ${machine.nextMaintenanceHours} ساعة")
+                val dateDue = machine.nextMaintenanceDateISO.isNotBlank() && machine.nextMaintenanceDateISO <= DateUtils.todayISO()
+                val remainingHours = machine.nextMaintenanceHours - machine.operatingHours
+                val warningLimit = (machine.maintenanceIntervalHours * 0.1).coerceAtMost(50.0)
+                if (!dateDue && machine.operatingHours < machine.nextMaintenanceHours && remainingHours > 0.0 && warningLimit > 0.0 && remainingHours <= warningLimit) {
+                    Text("اقترب موعد الصيانة • متبقي ${remainingHours} ساعة", color = MaterialTheme.colorScheme.tertiary)
+                }
+                val daysUntilDue = if (machine.nextMaintenanceDateISO.isNotBlank()) DateUtils.daysBetweenISO(DateUtils.todayISO(), machine.nextMaintenanceDateISO) else null
+                if (machine.operatingHours < machine.nextMaintenanceHours && daysUntilDue != null && daysUntilDue in 1..7) {
+                    Text("الصيانة قريبة • متبقي ${daysUntilDue} أيام", color = MaterialTheme.colorScheme.tertiary)
+                }
+                if (machine.operatingHours >= machine.nextMaintenanceHours || dateDue) {
+                    Text(
+                        "حان موعد الصيانة",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                if (machine.nextMaintenanceDateISO.isNotBlank()) {
+                    Text("موعد الصيانة: ${machine.nextMaintenanceDateISO}")
+                }
+                OutlinedButton(onClick = {
+                    serviceMachineId = machine.id
+                    serviceDate = ""
+                    serviceTitle = "تغيير الزيت"
+                    serviceDetails = ""
+                    serviceCost = ""
+                    serviceNextDate = ""
+                    serviceNextHours = ""
+                }) { Text("تسجيل صيانة لهذه الماكينة") }
+                Text("إكسسوارات الماكينة", style = MaterialTheme.typography.titleSmall)
+                OutlinedButton(onClick = {
+                    accessoryMachineId = machine.id
+                    editingAccessoryId = null
+                    accessoryName = ""
+                    accessoryPrice = ""
+                    accessoryQuantity = "1"
+                    accessoryImageUri = ""
+                    accessoryNotes = ""
+                }) { Text("+ إضافة إكسسوار") }
+                machine.accessories.forEach { accessory ->
+                    if (accessory.imageUri.isNotBlank()) {
+                        AsyncImage(
+                            model = accessory.imageUri,
+                            contentDescription = accessory.name,
+                            modifier = Modifier.fillMaxWidth().height(110.dp),
+                            contentScale = ContentScale.Fit
+                        )
+                    }
+                    Text("القطعة: ${accessory.name}")
+                    Text("سعر الشراء: ${MoneyFormat.formatDzd(accessory.purchasePriceCents)}")
+                    Text("الكمية: ${accessory.quantity}")
+                    if (accessory.notes.isNotBlank()) Text(accessory.notes)
+                    OutlinedButton(onClick = {
+                        accessoryMachineId = machine.id
+                        editingAccessoryId = accessory.id
+                        accessoryName = accessory.name
+                        accessoryPrice = (accessory.purchasePriceCents / 100.0).toString()
+                        accessoryQuantity = accessory.quantity.toString()
+                        accessoryImageUri = accessory.imageUri
+                        accessoryNotes = accessory.notes
+                    }) { Text("تعديل القطعة") }
+                    OutlinedButton(onClick = {
+                        deletingAccessory = machine.id to accessory.id
+                    }) { Text("حذف القطعة") }
+                }
+                if (machine.maintenanceRecords.isNotEmpty()) {
+                    Text("سجل الصيانة", style = MaterialTheme.typography.titleSmall)
+                    machine.maintenanceRecords.forEach { record ->
+                        Text("${record.dateISO} • ${record.title}")
+                        Text("التكلفة: ${MoneyFormat.formatDzd(record.costCents)}")
+                        if (record.details.isNotBlank()) Text(record.details)
+                        Text("ساعات التشغيل عند الصيانة: ${record.operatingHoursAtService}")
+                    }
+                }
+                if (machine.notes.isNotBlank()) {
+                    Text("ملاحظات: ${machine.notes}")
+                }
+            }
+        }
+    }
+
+    if (accessoryMachineId != null) {
+        AlertDialog(
+            onDismissRequest = { accessoryMachineId = null },
+            title = { Text(if (editingAccessoryId != null) "تعديل الإكسسوار" else "إضافة إكسسوار للماكينة") },
+            text = {
+                Column(
+                    modifier = Modifier.heightIn(max = 450.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (accessoryImageUri.isNotBlank()) {
+                        AsyncImage(
+                            model = accessoryImageUri,
+                            contentDescription = "صورة الإكسسوار",
+                            modifier = Modifier.fillMaxWidth().height(120.dp),
+                            contentScale = ContentScale.Fit
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { accessoryPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                    ) { Text("اختيار صورة القطعة") }
+                    OutlinedTextField(
+                        value = accessoryName,
+                        onValueChange = { accessoryName = it },
+                        label = { Text("اسم القطعة") }
+                    )
+                    OutlinedTextField(
+                        value = accessoryPrice,
+                        onValueChange = { accessoryPrice = it },
+                        label = { Text("سعر الشراء بالدينار") }
+                    )
+                    OutlinedTextField(
+                        value = accessoryQuantity,
+                        onValueChange = { accessoryQuantity = it },
+                        label = { Text("الكمية") }
+                    )
+                    OutlinedTextField(
+                        value = accessoryNotes,
+                        onValueChange = { accessoryNotes = it },
+                        label = { Text("ملاحظات القطعة") }
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val id = accessoryMachineId
+                    if (id != null && accessoryName.isNotBlank()) {
+                        val savedAccessory = SewingMachineAccessory(
+                            id = editingAccessoryId ?: 0L,
+                            name = accessoryName,
+                            imageUri = accessoryImageUri,
+                            purchasePriceCents = MoneyFormat.parseToCents(accessoryPrice) ?: 0L,
+                            quantity = accessoryQuantity.replace(",", ".").toDoubleOrNull() ?: 1.0,
+                            notes = accessoryNotes
+                        )
+                        if (editingAccessoryId != null) {
+                            viewModel.updateSewingMachineAccessory(id, savedAccessory)
+                        } else {
+                            viewModel.addSewingMachineAccessory(id, savedAccessory)
+                        }
+                        accessoryMachineId = null
+                        editingAccessoryId = null
+                    }
+                }) { Text("حفظ القطعة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { accessoryMachineId = null; editingAccessoryId = null }) { Text("إلغاء") }
+        )
+    }
+    if (serviceMachineId != null) {
+        AlertDialog(
+            onDismissRequest = { serviceMachineId = null },
+            title = { Text("تسجيل صيانة الماكينة") },
+            text = {
+                Column(
+                    modifier = Modifier.heightIn(max = 450.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = serviceDate,
+                        onValueChange = { serviceDate = it },
+                        label = { Text("تاريخ الصيانة YYYY-MM-DD") }
+                    )
+                    OutlinedTextField(
+                        value = serviceTitle,
+                        onValueChange = { serviceTitle = it },
+                        label = { Text("نوع الصيانة") }
+                    )
+                    OutlinedTextField(
+                        value = serviceDetails,
+                        onValueChange = { serviceDetails = it },
+                        label = { Text("تفاصيل الصيانة") }
+                    )
+                    OutlinedTextField(
+                        value = serviceCost,
+                        onValueChange = { serviceCost = it },
+                        label = { Text("التكلفة بالدينار") }
+                    )
+                    OutlinedTextField(
+                        value = serviceNextHours,
+                        onValueChange = { serviceNextHours = it },
+                        label = { Text("الصيانة القادمة عند ساعات") }
+                    )
+                    OutlinedTextField(
+                        value = serviceNextDate,
+                        onValueChange = { serviceNextDate = it },
+                        label = { Text("تاريخ الصيانة القادمة YYYY-MM-DD") }
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val id = serviceMachineId
+                    if (id != null && serviceDate.isNotBlank() && serviceTitle.isNotBlank()) {
+                        val machine = machines.firstOrNull { it.id == id }
+                        viewModel.addSewingMaintenanceRecord(
+                            id,
+                            SewingMaintenanceRecord(
+                                id = 0L,
+                                dateISO = serviceDate,
+                                title = serviceTitle,
+                                details = serviceDetails,
+                                costCents = (MoneyFormat.parseToCents(serviceCost) ?: 0L).coerceAtLeast(0L),
+                                operatingHoursAtService = machine?.operatingHours ?: 0.0,
+                                nextDueHours = serviceNextHours.toDoubleOrNull() ?: 0.0,
+                                nextDueDateISO = serviceNextDate
+                            )
+                        )
+                        serviceMachineId = null
+                    }
+                }) { Text("حفظ الصيانة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { serviceMachineId = null }) { Text("إلغاء") }
+            }
+        )
+    }
+    if (deletingAccessory != null) {
+        AlertDialog(
+            onDismissRequest = { deletingAccessory = null },
+            title = { Text("تأكيد حذف الإكسسوار") },
+            text = { Text("هل تريد حذف هذه القطعة نهائياً؟") },
+            confirmButton = {
+                TextButton(onClick = {
+                    deletingAccessory?.let { (machineId, accessoryId) ->
+                        viewModel.deleteSewingMachineAccessory(machineId, accessoryId)
+                    }
+                    deletingAccessory = null
+                }) { Text("نعم، احذف") }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingAccessory = null }) { Text("إلغاء") }
+            }
+        )
+    }
+    if (deleteMachineId != null) {
+        AlertDialog(
+            onDismissRequest = { deleteMachineId = null },
+            title = { Text("تأكيد حذف الماكينة") },
+            text = { Text("سيتم حذف الماكينة وسجل صيانتها وإكسسواراتها. هل تريد المتابعة؟") },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleteMachineId?.let { viewModel.deleteSewingMachine(it) }
+                    deleteMachineId = null
+                }) { Text("نعم، احذف") }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteMachineId = null }) { Text("إلغاء") }
+            }
+        )
+    }
+    if (showForm) {
+        AlertDialog(
+            onDismissRequest = { showForm = false },
+            title = { Text(if (draft.id > 0L) "تعديل بيانات الماكينة" else "إضافة ماكينة") },
+            text = {
+                Column(
+                    modifier = Modifier.heightIn(max = 450.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (draft.imageUri.isNotBlank()) {
+                        AsyncImage(
+                            model = draft.imageUri,
+                            contentDescription = "صورة الماكينة",
+                            modifier = Modifier.fillMaxWidth().height(150.dp),
+                            contentScale = ContentScale.Fit
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            photoPicker.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("اختيار صورة الماكينة")
+                    }
+                    OutlinedTextField(
+                        value = draft.name,
+                        onValueChange = { draft = draft.copy(name = it) },
+                        label = { Text("اسم الماكينة") }
+                    )
+                    OutlinedTextField(
+                        value = draft.brand,
+                        onValueChange = { draft = draft.copy(brand = it) },
+                        label = { Text("الماركة") }
+                    )
+                    OutlinedTextField(
+                        value = draft.model,
+                        onValueChange = { draft = draft.copy(model = it) },
+                        label = { Text("الموديل") }
+                    )
+                    OutlinedTextField(
+                        value = draft.serialNumber,
+                        onValueChange = { draft = draft.copy(serialNumber = it) },
+                        label = { Text("الرقم التسلسلي") }
+                    )
+                    OutlinedTextField(
+                        value = draft.purchaseDateISO,
+                        onValueChange = { draft = draft.copy(purchaseDateISO = it) },
+                        label = { Text("تاريخ الشراء YYYY-MM-DD") }
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = draft.condition == "new",
+                            onClick = { draft = draft.copy(condition = "new") },
+                            label = { Text("جديدة") }
+                        )
+                        FilterChip(
+                            selected = draft.condition == "used",
+                            onClick = { draft = draft.copy(condition = "used") },
+                            label = { Text("قديمة") }
+                        )
+                    }
+                    OutlinedTextField(
+                        value = draft.operatingHours.toString(),
+                        onValueChange = {
+                            draft = draft.copy(
+                                operatingHours = it.toDoubleOrNull() ?: 0.0
+                            )
+                        },
+                        label = { Text("ساعات التشغيل الحالية") }
+                    )
+                    OutlinedTextField(
+                        value = draft.maintenanceIntervalHours.toString(),
+                        onValueChange = {
+                            val interval = (it.toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
+                            draft = draft.copy(
+                                maintenanceIntervalHours = interval,
+                                nextMaintenanceHours = draft.operatingHours + interval
+                            )
+                        },
+                        label = { Text("فاصل الصيانة بالساعات") }
+                    )
+                    OutlinedTextField(
+                        value = draft.nextMaintenanceDateISO,
+                        onValueChange = {
+                            draft = draft.copy(nextMaintenanceDateISO = it)
+                        },
+                        label = { Text("موعد الصيانة القادمة YYYY-MM-DD") }
+                    )
+                    OutlinedTextField(
+                        value = draft.notes,
+                        onValueChange = { draft = draft.copy(notes = it) },
+                        label = { Text("ملاحظات") }
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (draft.name.isNotBlank()) {
+                        val saved = draft.copy(
+                            nextMaintenanceHours = if (draft.nextMaintenanceHours > draft.operatingHours) draft.nextMaintenanceHours else draft.operatingHours + draft.maintenanceIntervalHours
+                        )
+                        if (draft.id > 0L) viewModel.updateSewingMachine(saved)
+                        else viewModel.addSewingMachine(saved)
+                        showForm = false
+                    }
+                }) { Text("حفظ") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showForm = false }) {
+                    Text("إلغاء")
+                }
+            }
+        )
+    }
+}
