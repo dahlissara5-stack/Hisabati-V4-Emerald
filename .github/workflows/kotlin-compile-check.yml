@@ -1,6 +1,9 @@
 name: Kotlin Compile Check
 
 on:
+  push:
+    branches:
+      - feature/sewing-maintenance-and-budget
   workflow_dispatch:
 
 permissions:
