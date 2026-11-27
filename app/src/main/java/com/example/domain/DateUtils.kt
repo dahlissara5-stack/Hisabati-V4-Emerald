@@ -2,6 +2,8 @@ package com.example.domain
 
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.text.ParsePosition
+import java.util.TimeZone
 import java.util.Date
 import java.util.Locale
 
@@ -72,12 +74,17 @@ object DateUtils {
 
     fun daysBetweenISO(fromISO: String, toISO: String): Int? {
         return try {
-            val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-            sdf.isLenient = false
-            val d1 = sdf.parse(fromISO) ?: return null
-            val d2 = sdf.parse(toISO) ?: return null
-            val diff = d2.time - d1.time
-            (diff / 86_400_000L).toInt()
+            val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+                isLenient = false
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
+            val p1 = ParsePosition(0)
+            val d1 = sdf.parse(fromISO, p1) ?: return null
+            if (p1.index != fromISO.length) return null
+            val p2 = ParsePosition(0)
+            val d2 = sdf.parse(toISO, p2) ?: return null
+            if (p2.index != toISO.length) return null
+            ((d2.time - d1.time) / 86_400_000L).toInt()
         } catch (_: Exception) {
             null
         }

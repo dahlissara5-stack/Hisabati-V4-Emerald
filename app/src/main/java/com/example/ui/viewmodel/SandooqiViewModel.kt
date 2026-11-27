@@ -1144,11 +1144,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun updateSewingMachineHours(id: Long, hours: Double) = viewModelScope.launch {
-        if (hours < 0.0) return@launch
+        if (!hours.isFinite() || hours < 0.0) return@launch
         prefs.updateSewingMachines { current -> current.map { if (it.id == id) it.copy(operatingHours = hours) else it } }
     }
 
     fun addSewingMaintenanceRecord(machineId: Long, record: SewingMaintenanceRecord) = viewModelScope.launch {
+        if (!record.nextDueHours.isFinite() || record.nextDueHours < 0.0 || !record.operatingHoursAtService.isFinite() || record.operatingHoursAtService < 0.0) { showToast("تحقق من ساعات الصيانة"); return@launch }
         var machineName = ""
         val saved = prefs.updateSewingMachines { current ->
             val machine = current.firstOrNull { it.id == machineId }
@@ -1165,6 +1166,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun updateSewingMaintenanceRecord(machineId: Long, record: SewingMaintenanceRecord) = viewModelScope.launch {
+        if (!record.nextDueHours.isFinite() || record.nextDueHours < 0.0 || !record.operatingHoursAtService.isFinite() || record.operatingHoursAtService < 0.0) { showToast("تحقق من ساعات الصيانة"); return@launch }
         var found = false
         val saved = prefs.updateSewingMachines { current ->
             current.map { machine ->
