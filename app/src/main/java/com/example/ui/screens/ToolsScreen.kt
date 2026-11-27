@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
+import com.example.domain.CatalogProduct
 import com.example.ui.screens.tools.toolsAccountsWarrantiesTab
 import com.example.ui.screens.tools.toolsAnalyticsTab
 import com.example.ui.screens.tools.toolsSettingsTab
