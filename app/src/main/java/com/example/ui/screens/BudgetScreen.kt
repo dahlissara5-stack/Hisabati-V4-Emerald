@@ -509,7 +509,7 @@ fun BudgetScreen(
                         Text(
                             "${MoneyFormat.formatDzd(goal.savedCents, privacy)} / ${MoneyFormat.formatDzd(goal.targetCents, privacy)}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = EmeraldMain,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
                     }
