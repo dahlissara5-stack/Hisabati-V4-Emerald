@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -158,7 +159,15 @@ fun SewingScreen(
                     FilterChip(
                         selected = subTab == idx,
                         onClick = { subTab = idx },
-                        label = { Text(label, maxLines = 1) },
+                        label = { Text(label, maxLines = 1, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (subTab == idx) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)) else FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = false
+                        ),
                         modifier = Modifier.testTag("sewing_subtab_$idx")
                     )
                 }
