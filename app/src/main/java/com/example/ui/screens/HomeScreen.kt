@@ -4,6 +4,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -20,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +62,8 @@ fun HomeScreen(
             .sumOf { it.amountCents }
     }
 
+    val expenseGroups = state.transactions.filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.category != "debt_payment" }.groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }.map { (name, items) -> name to items.sumOf { it.amountCents } }.sortedByDescending { it.second }
+    val expenseBreakdown = if (expenseGroups.size > 6) expenseGroups.take(5) + ("أخرى" to expenseGroups.drop(5).sumOf { it.second }) else expenseGroups
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
@@ -177,6 +181,9 @@ fun HomeScreen(
                 }
             }
         } // Runway Meter
+        item {
+            ExpenseDonutCard(expenseBreakdown, spentSoFar, privacy)
+        }
         item {
             val budget = state.settings.monthlyFamilyBudgetCents
             val budgetProgress = if (budget > 0L) min(1f, spentSoFar.toFloat() / budget.toFloat()) else 0f
@@ -441,6 +448,79 @@ private fun ShortcutChip(
             Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             Spacer(Modifier.height(3.dp))
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun ExpenseDonutCard(
+    breakdown: List<Pair<String, Long>>,
+    totalCents: Long,
+    privacy: Boolean
+) {
+    val colors = listOf(
+        EmeraldMain, GoldAccent, SkyBlue,
+        ExpenseRed, SewingViolet, IncomeGreen
+    )
+    SandooqiCard {
+        SectionHeader(
+            title = "توزيع مصروفات الشهر",
+            subtitle = "حسب فئات المصروفات العائلية",
+            icon = Icons.Rounded.PieChart
+        )
+        Spacer(Modifier.height(12.dp))
+        if (breakdown.isEmpty() || totalCents <= 0L) {
+            Text("لا توجد مصروفات مسجلة لهذا الشهر")
+        } else {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        var angle = -90f
+                        breakdown.forEachIndexed { i, entry ->
+                            val sweep = entry.second.toFloat() / totalCents * 360f
+                            drawArc(
+                                colors[i % colors.size], angle, sweep,
+                                false, style = Stroke(20.dp.toPx())
+                            )
+                            angle += sweep
+                        }
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("المصروف", style = MaterialTheme.typography.labelSmall)
+                        MoneyText(
+                            cents = totalCents,
+                            privacyMode = privacy,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
+                Column(
+                    Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    breakdown.forEachIndexed { i, entry ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                Modifier.size(9.dp).clip(RoundedCornerShape(50))
+                                    .background(colors[i % colors.size])
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(entry.first, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                Text(
+                                    "${entry.second * 100L / totalCents}%",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
