@@ -164,7 +164,7 @@ fun SectionHeader(
 
 
 @Composable
-private fun DimensionalGlyph(
+fun DimensionalGlyph(
     icon: ImageVector,
     contentDescription: String?,
     tint: Color,
