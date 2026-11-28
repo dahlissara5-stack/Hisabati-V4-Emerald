@@ -202,13 +202,13 @@ fun ExpensesScreen(
                                 Text(
                                     "${MoneyFormat.formatDzd(monthSpent, privacy)} / ${MoneyFormat.formatDzd(monthBudget, privacy)}",
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = if (progress >= 0.9f) ExpenseRed else EmeraldMain
+                                    color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary
                                 )
                             }
                             Spacer(Modifier.height(8.dp))
                             LinearProgressIndicator(
                                 progress = { animatedProgress },
-                                color = if (progress >= 0.9f) ExpenseRed else EmeraldMain,
+                                color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(8.dp)
