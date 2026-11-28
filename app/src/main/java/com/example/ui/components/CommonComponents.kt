@@ -39,11 +39,11 @@ fun SandooqiCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(26.dp),
         color = containerColor,
-        tonalElevation = 2.dp,
-        shadowElevation = 9.dp,
-        border = BorderStroke(1.dp, borderColor),
+        tonalElevation = 3.dp,
+        shadowElevation = 13.dp,
+        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.78f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -54,7 +54,7 @@ fun SandooqiCard(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(3.dp)
+                    .height(4.dp)
                     .background(
                         androidx.compose.ui.graphics.Brush.horizontalGradient(
                             listOf(
