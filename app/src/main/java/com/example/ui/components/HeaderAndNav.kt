@@ -233,7 +233,7 @@ fun SandooqiBottomNav(
                             DropdownMenuItem(
                                 text = { Text(tab.label) },
                                 leadingIcon = {
-                                    Text(text = navEmoji(tab), fontSize = 23.sp)
+                                    Icon(imageVector = tabIcon(tab, true), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
                                 },
                                 modifier = Modifier.testTag("nav_tab_${tab.route}"),
                                 onClick = {
@@ -291,11 +291,26 @@ private fun NavPrimaryItem(
             .padding(vertical = 8.dp, horizontal = 3.dp)
             .testTag("nav_tab_${tab.route}")
     ) {
-        Text(
-            text = navEmoji(tab),
-            fontSize = if (selected) 27.sp else 24.sp,
-            modifier = Modifier.shadow(if (selected) 5.dp else 1.dp, RoundedCornerShape(8.dp))
-        )
+        Box(
+            modifier = Modifier
+                .size(if (selected) 36.dp else 32.dp)
+                .shadow(if (selected) 7.dp else 2.dp, RoundedCornerShape(12.dp), clip = false)
+                .clip(RoundedCornerShape(12.dp))
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        if (selected) listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary.copy(alpha = 0.76f))
+                        else listOf(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f))
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = tabIcon(tab, selected),
+                contentDescription = null,
+                tint = if (selected) Color.White else tintColor,
+                modifier = Modifier.size(if (selected) 21.dp else 19.dp)
+            )
+        }
         Spacer(Modifier.height(2.dp))
         Text(
             text = when (tab) {
@@ -354,7 +369,14 @@ private fun NavMoreItem(
             .padding(vertical = 8.dp, horizontal = 3.dp)
             .testTag("nav_more_button")
     ) {
-        Text(text = "🌈", fontSize = 25.sp)
+        Box(
+            modifier = Modifier.size(34.dp).shadow(5.dp, RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(12.dp))
+                .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(VividViolet, VividBlue))),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Rounded.GridView, contentDescription = null, tint = Color.White, modifier = Modifier.size(21.dp))
+        }
         Spacer(Modifier.height(2.dp))
         Text(
             text = "المزيد",
@@ -378,13 +400,3 @@ private fun tabIcon(tab: MainNavTab, selected: Boolean): ImageVector = when (tab
 }
 
 
-private fun navEmoji(tab: MainNavTab): String = when (tab) {
-    MainNavTab.HOME -> "🏠"
-    MainNavTab.TREASURY -> "💎"
-    MainNavTab.EXPENSES -> "🛍️"
-    MainNavTab.DEBTS -> "💳"
-    MainNavTab.BUDGET -> "💰"
-    MainNavTab.SEWING -> "🧵"
-    MainNavTab.REPORTS -> "📊"
-    MainNavTab.TOOLS -> "🧰"
-}
