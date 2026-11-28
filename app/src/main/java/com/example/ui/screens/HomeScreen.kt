@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
+import com.example.ui.components.DimensionalGlyph
 import com.example.ui.components.MoneyText
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
@@ -167,27 +168,31 @@ fun HomeScreen(
         }
 
                item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    "الدخل" to rep.family.externalIncomeCents,
-                    "المصروفات" to rep.family.recordedExpenseCents,
-                    "الديون" to (state.openHomeAndBillDebtsCents + state.unpaidObligationsCents)
-                ).forEach { (label, amount) ->
-                    Card(
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(20.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.32f)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 10.dp, pressedElevation = 3.dp)
-                    ) {
-                        Column(Modifier.padding(12.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Icon(imageVector = when (label) { "الدخل" -> Icons.Rounded.TrendingUp; "المصروفات" -> Icons.Rounded.TrendingDown; else -> Icons.Rounded.AccountBalanceWallet }, contentDescription = null, tint = when (label) { "الدخل" -> IncomeGreen; "المصروفات" -> ExpenseRed; else -> GoldAccent }, modifier = Modifier.size(16.dp))
-                                Text(label, style = MaterialTheme.typography.labelSmall)
-                            }
-                            MoneyText(cents = amount, privacyMode = privacy, style = MaterialTheme.typography.titleSmall)
-                        }
-                    }
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                HomeMetricCard(
+                    label = "الدخل",
+                    amount = rep.family.externalIncomeCents,
+                    privacy = privacy,
+                    accent = IncomeGreen,
+                    icon = Icons.Rounded.TrendingUp,
+                    modifier = Modifier.weight(1f)
+                )
+                HomeMetricCard(
+                    label = "المصروفات",
+                    amount = rep.family.recordedExpenseCents,
+                    privacy = privacy,
+                    accent = ExpenseRed,
+                    icon = Icons.Rounded.TrendingDown,
+                    modifier = Modifier.weight(1f)
+                )
+                HomeMetricCard(
+                    label = "الديون",
+                    amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
+                    privacy = privacy,
+                    accent = GoldAccent,
+                    icon = Icons.Rounded.AccountBalanceWallet,
+                    modifier = Modifier.weight(1f)
+                )
             }
         } // Runway Meter
         item {
@@ -480,6 +485,67 @@ fun HomeScreen(
     }
 }
 
+
+@Composable
+private fun HomeMetricCard(
+    label: String,
+    amount: Long,
+    privacy: Boolean,
+    accent: Color,
+    icon: ImageVector,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.heightIn(min = 104.dp),
+        shape = RoundedCornerShape(21.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
+        shadowElevation = 9.dp,
+        tonalElevation = 3.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(accent.copy(alpha = 0.13f), MaterialTheme.colorScheme.surface)
+                    )
+                )
+                .padding(horizontal = 10.dp, vertical = 11.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(
+                    modifier = Modifier.size(30.dp)
+                        .shadow(5.dp, RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(accent.copy(alpha = 0.95f), accent.copy(alpha = 0.68f))
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    DimensionalGlyph(icon, null, Color.White, Modifier.size(18.dp))
+                }
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            MoneyText(
+                cents = amount,
+                privacyMode = privacy,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1
+            )
+        }
+    }
+}
+
 @Composable
 private fun HeroMiniPill(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(
@@ -545,12 +611,19 @@ private fun ShortcutChip(
                 color = accentColor.copy(alpha = 0.22f),
                 shadowElevation = 7.dp
             ) {
-                Icon(
-                    icon,
-                    contentDescription = label,
-                    tint = accentColor,
-                    modifier = Modifier.padding(7.dp).size(25.dp)
-                )
+                Box(
+                    modifier = Modifier
+                        .padding(7.dp)
+                        .size(27.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    DimensionalGlyph(
+                        icon = icon,
+                        contentDescription = label,
+                        tint = accentColor,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
             Spacer(Modifier.height(4.dp))
             Text(
