@@ -69,7 +69,7 @@ fun HomeScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Premium Emerald dashboard card: live balance and monthly spending.
+        // Royal Violet 3D dashboard hero: live balance and monthly spending.
         item {
             Surface(
                 shape = RoundedCornerShape(26.dp),
@@ -158,7 +158,7 @@ fun HomeScreen(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(20.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.32f)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 10.dp, pressedElevation = 3.dp)
                     ) {
                         Column(Modifier.padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
