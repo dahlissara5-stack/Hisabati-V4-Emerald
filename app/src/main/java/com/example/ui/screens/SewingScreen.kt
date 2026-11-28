@@ -68,32 +68,77 @@ fun SewingScreen(
         // Sandooqi Workshop Hero Summary Strip
         item {
             SandooqiCard(containerColor = SewingVioletSoft.copy(alpha = 0.5f)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("حساباتي V4 Emerald • الخياطة", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            "اليوم: ${state.dueTodayOrdersCount} تسليم • متأخرة: $lateCount • ذمم: ${MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                            Text("طلبات جارية: ${state.workshopSummary.openOrdersCount} • صافي المقبوضات بعد تكاليف الطلبيات: ${MoneyFormat.formatDzd(state.workshopSummary.realizedProfitCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("الربح المتوقع للطلبيات النشطة: ${MoneyFormat.formatDzd(state.workshopSummary.projectedActiveProfitCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("مواد منخفضة المخزون: ${state.lowStockMaterialsCount}", style = MaterialTheme.typography.bodySmall, color = if (state.lowStockMaterialsCount > 0) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                                "حساباتي V4 Emerald • الخياطة",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold
+                            )
+                            Text(
+                                "ملخص الورشة ومتابعة العمل",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            shadowElevation = 5.dp
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text("رصيد الورشة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onTertiaryContainer)
+                                Text(
+                                    MoneyFormat.formatDzd(state.currentReport.sewing.balanceCents, privacy),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                )
+                            }
+                        }
                     }
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.tertiaryContainer
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.22f))
+                    Text(
+                        "اليوم: ${state.dueTodayOrdersCount} تسليم  •  متأخرة: $lateCount  •  ذمم: ${MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        "طلبات جارية: ${state.workshopSummary.openOrdersCount}  •  صافي المقبوضات بعد التكاليف: ${MoneyFormat.formatDzd(state.workshopSummary.realizedProfitCents, privacy)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = MoneyFormat.formatDzd(state.currentReport.sewing.balanceCents, privacy),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            "الربح المتوقع: ${MoneyFormat.formatDzd(state.workshopSummary.projectedActiveProfitCents, privacy)}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                         )
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (state.lowStockMaterialsCount > 0) ExpenseRed.copy(alpha = 0.12f) else MaterialTheme.colorScheme.secondaryContainer
+                        ) {
+                            Text(
+                                "مخزون منخفض: ${state.lowStockMaterialsCount}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (state.lowStockMaterialsCount > 0) ExpenseRed else MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
+                            )
+                        }
                     }
                 }
             }
