@@ -109,6 +109,18 @@ fun SectionHeader(
                     title.contains("تقرير") -> "📈"
                     else -> "✨"
                 }
+                val emblemColors = when {
+                    title.contains("مصروف") -> listOf(Color(0xFFFF4D6D), Color(0xFFFF8A3D))
+                    title.contains("ديون") || title.contains("ديْن") -> listOf(Color(0xFFFFB000), Color(0xFFFF6B35))
+                    title.contains("خياطة") || title.contains("الورشة") -> listOf(Color(0xFF8B35E8), Color(0xFFE52E9A))
+                    title.contains("ميزانية") || title.contains("ادخار") -> listOf(Color(0xFF08B982), Color(0xFFB2D91B))
+                    title.contains("رصيد") || title.contains("حساب") -> listOf(Color(0xFF1264FF), Color(0xFF00B8D9))
+                    title.contains("توزيع") || title.contains("تقرير") -> listOf(Color(0xFF00A6C7), Color(0xFF315BFF))
+                    title.contains("تنبيه") || title.contains("مستشار") -> listOf(Color(0xFFFFB000), Color(0xFFFF4D6D))
+                    title.contains("عمليات") || title.contains("اختصار") -> listOf(Color(0xFF7028D9), Color(0xFF1264FF))
+                    title.contains("عائلة") -> listOf(Color(0xFFE52E9A), Color(0xFF8B35E8))
+                    else -> listOf(Color(0xFF7028D9), Color(0xFF1264FF))
+                }
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -117,11 +129,7 @@ fun SectionHeader(
                         .clip(RoundedCornerShape(17.dp))
                         .background(
                             androidx.compose.ui.graphics.Brush.linearGradient(
-                                listOf(
-                                    Color(0xFF7C28E8),
-                                    Color(0xFF1769FF),
-                                    Color(0xFFE52E9A)
-                                )
+                                emblemColors
                             )
                         )
                         .then(Modifier)
