@@ -160,7 +160,7 @@ val SandooqiShapes = Shapes(
 @Composable
 fun SandooqiTheme(
     darkTheme: Boolean = false,
-    themeStyle: String = "emerald",
+    themeStyle: String = "violet",
     content: @Composable () -> Unit
 ) {
     val spec = SandooqiPalettes.resolve(themeStyle)
