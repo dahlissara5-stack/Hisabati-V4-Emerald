@@ -41,7 +41,7 @@ data class SandooqiSettings(
     val budgetEnvelopes: List<BudgetEnvelopeItem> = CatalogDefaults.defaultBudgetEnvelopes,
     val sewingMachines: List<SewingMachine> = emptyList(),
     val customDebtActivities: List<String> = emptyList(),
-    val themeStyle: String = "emerald"
+    val themeStyle: String = "violet"
 )
 
 class SandooqiPreferences(private val context: Context) {
@@ -126,7 +126,7 @@ class SandooqiPreferences(private val context: Context) {
             budgetEnvelopes = envelopesList,
             customDebtActivities = customDebtActs,
             sewingMachines = machinesList,
-            themeStyle = prefs[Keys.THEME_STYLE] ?: "emerald"
+            themeStyle = prefs[Keys.THEME_STYLE] ?: "violet"
         )
     }
 
