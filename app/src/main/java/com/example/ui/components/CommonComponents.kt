@@ -94,23 +94,51 @@ fun SectionHeader(
             modifier = Modifier.weight(1f)
         ) {
             if (icon != null) {
+                val emblem = when {
+                    title.contains("مصروف") -> "🛍️"
+                    title.contains("ديون") || title.contains("ديْن") -> "💳"
+                    title.contains("خياطة") || title.contains("الورشة") -> "🧵"
+                    title.contains("ميزانية") || title.contains("ادخار") -> "💰"
+                    title.contains("رصيد") || title.contains("حساب") -> "💎"
+                    title.contains("توزيع") -> "📊"
+                    title.contains("تنبيه") || title.contains("مستشار") -> "💡"
+                    title.contains("عمليات") -> "⚡"
+                    title.contains("عائلة") -> "👨‍👩‍👧‍👦"
+                    title.contains("اختصار") -> "🚀"
+                    title.contains("صندوق") -> "🏦"
+                    title.contains("تقرير") -> "📈"
+                    else -> "✨"
+                }
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(38.dp)
-                        .shadow(5.dp, RoundedCornerShape(13.dp), clip = false)
-                        .clip(RoundedCornerShape(13.dp))
+                        .size(48.dp)
+                        .shadow(10.dp, RoundedCornerShape(17.dp), clip = false)
+                        .clip(RoundedCornerShape(17.dp))
                         .background(
                             androidx.compose.ui.graphics.Brush.linearGradient(
-                                listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
+                                listOf(
+                                    Color(0xFF7C28E8),
+                                    Color(0xFF1769FF),
+                                    Color(0xFFE52E9A)
+                                )
                             )
                         )
+                        .then(Modifier)
                 ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(21.dp)
+                    Box(
+                        Modifier.fillMaxSize().padding(1.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(
+                                androidx.compose.ui.graphics.Brush.verticalGradient(
+                                    listOf(Color.White.copy(alpha = 0.30f), Color.Transparent, Color.Black.copy(alpha = 0.10f))
+                                )
+                            )
+                    )
+                    Text(
+                        text = emblem,
+                        fontSize = 27.sp,
+                        modifier = Modifier.shadow(3.dp, RoundedCornerShape(8.dp))
                     )
                 }
             }
