@@ -163,14 +163,24 @@ fun ExpensesScreen(
             FilterChip(
                 selected = subTab == 0,
                 onClick = { subTab = 0 },
-                label = { Text("تسجيل المصاريف") },
-                modifier = Modifier.weight(1f).testTag("expenses_subtab_record")
+                label = { Text("تسجيل المصاريف", fontWeight = FontWeight.Bold) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                border = if (subTab == 0) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)) else null,
+                modifier = Modifier.weight(1f).heightIn(min = 44.dp).testTag("expenses_subtab_record")
             )
             FilterChip(
                 selected = subTab == 1,
                 onClick = { subTab = 1 },
-                label = { Text("قائمة السوق (${state.marketItems.count { !it.isDone }})") },
-                modifier = Modifier.weight(1f).testTag("expenses_subtab_market")
+                label = { Text("قائمة السوق (${state.marketItems.count { !it.isDone }})", fontWeight = FontWeight.Bold) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                border = if (subTab == 1) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)) else null,
+                modifier = Modifier.weight(1f).heightIn(min = 44.dp).testTag("expenses_subtab_market")
             )
         }
 
@@ -532,14 +542,24 @@ fun ExpensesScreen(
                         FilterChip(
                             selected = !isCredit,
                             onClick = { isCredit = false },
-                            label = { Text("نقداً (من الخزينة)") },
-                            modifier = Modifier.weight(1f)
+                            label = { Text("نقداً (من الخزينة)", fontWeight = FontWeight.Bold) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            border = if (!isCredit) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)) else null,
+                            modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                         )
                         FilterChip(
                             selected = isCredit,
                             onClick = { isCredit = true; creditorMenuExpanded = true },
-                            label = { Text("بالدين (كريدي)") },
-                            modifier = Modifier.weight(1f)
+                            label = { Text("بالدين (كريدي)", fontWeight = FontWeight.Bold) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            border = if (isCredit) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)) else null,
+                            modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                         )
                     }
                     Spacer(Modifier.height(6.dp))
