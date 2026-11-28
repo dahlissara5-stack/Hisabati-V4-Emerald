@@ -82,3 +82,12 @@ val DarkSurfaceVariant = Color(0xFF30233F)
 val DarkBorder = Color(0xFF4A365E)
 val DarkTextPrimary = Color(0xFFF8FAFC)
 val DarkTextMuted = Color(0xFFAAB6C8)
+
+// High-saturation accents for the refreshed 3D visual identity
+val VividViolet = Color(0xFF7028D9)
+val VividBlue = Color(0xFF1264FF)
+val VividPink = Color(0xFFE52E9A)
+val VividTeal = Color(0xFF00B8A9)
+val VividGold = Color(0xFFFFB000)
+val VividCoral = Color(0xFFFF4D6D)
+val VividGreen = Color(0xFF08B982)
