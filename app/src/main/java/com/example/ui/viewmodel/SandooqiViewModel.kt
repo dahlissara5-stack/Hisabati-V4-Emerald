@@ -796,12 +796,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم حفظ سقف الميزانية الموحد")
     }
 
-    fun addBudgetEnvelope(name: String, amountCents: Long) = viewModelScope.launch {
+    fun addBudgetEnvelope(name: String, amountCents: Long, expenseCategory: String = "") = viewModelScope.launch {
         if (name.isBlank()) return@launch
         val current = uiState.value.settings.budgetEnvelopes
+        if (expenseCategory.isNotBlank() && current.any { it.expenseCategory == expenseCategory }) { showToast("هذه الفئة مرتبطة ببند آخر"); return@launch }
         val nextId = (current.maxOfOrNull { it.id } ?: 0L) + 1L
         prefs.updateBudgetEnvelopes(
-            current + BudgetEnvelopeItem(id = nextId, name = name.trim(), amountCents = max(0L, amountCents))
+            current + BudgetEnvelopeItem(id = nextId, name = name.trim(), amountCents = max(0L, amountCents), expenseCategory = expenseCategory)
         )
         showToast("تمت إضافة بند ${name.trim()} للميزانية")
     }
@@ -833,7 +834,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 category = "shop",
                 name = "مخصص ميزانية: ${envelope.name}",
                 amountCents = envelope.amountCents,
-                expenseCategory = envelope.name
+                expenseCategory = envelope.expenseCategory.ifBlank { envelope.name }
             )
         )
         showToast("تم خصم ${MoneyFormat.formatDzd(envelope.amountCents)} (${envelope.name}) من الخزينة")
@@ -1122,6 +1123,126 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun deleteSewMaterial(id: Long) = viewModelScope.launch { materialDao.deleteById(id) }
 
+    fun addSewingMachine(machine: SewingMachine) = viewModelScope.launch {
+        if (machine.name.isBlank()) return@launch
+        val saved = prefs.updateSewingMachines { current ->
+            val nextId = (current.maxOfOrNull { it.id } ?: 0L) + 1L
+            current + machine.copy(id = nextId, name = machine.name.trim(), operatingHours = max(0.0, machine.operatingHours), maintenanceIntervalHours = max(0.0, machine.maintenanceIntervalHours))
+        }
+        showToast(if (saved) "تمت إضافة الماكينة ${machine.name.trim()}" else "تعذر حفظ الماكينة، بيانات التخزين لم تتغير")
+    }
+    fun updateSewingMachine(machine: SewingMachine) = viewModelScope.launch {
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { if (it.id == machine.id) machine.copy(name = machine.name.trim(), operatingHours = max(0.0, machine.operatingHours), maintenanceIntervalHours = max(0.0, machine.maintenanceIntervalHours)) else it }
+        }
+        showToast(if (saved) "تم تحديث بيانات الماكينة" else "تعذر حفظ بيانات الماكينة")
+    }
+
+    fun deleteSewingMachine(id: Long) = viewModelScope.launch {
+        val saved = prefs.updateSewingMachines { current -> current.filterNot { it.id == id } }
+        showToast(if (saved) "تم حذف الماكينة" else "تعذر حذف الماكينة، بيانات التخزين لم تتغير")
+    }
+
+    fun updateSewingMachineHours(id: Long, hours: Double) = viewModelScope.launch {
+        if (!hours.isFinite() || hours < 0.0) return@launch
+        prefs.updateSewingMachines { current -> current.map { if (it.id == id) it.copy(operatingHours = hours) else it } }
+    }
+
+    fun addSewingMaintenanceRecord(machineId: Long, record: SewingMaintenanceRecord) = viewModelScope.launch {
+        if (!record.nextDueHours.isFinite() || record.nextDueHours < 0.0 || !record.operatingHoursAtService.isFinite() || record.operatingHoursAtService < 0.0) { showToast("تحقق من ساعات الصيانة"); return@launch }
+        var machineName = ""
+        val saved = prefs.updateSewingMachines { current ->
+            val machine = current.firstOrNull { it.id == machineId }
+            if (machine == null) current else {
+                machineName = machine.name
+                val nextId = (machine.maintenanceRecords.maxOfOrNull { it.id } ?: 0L) + 1L
+                val nextHours = if (record.nextDueHours > machine.operatingHours) record.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours
+                val savedRecord = record.copy(id = nextId, costCents = max(0L, record.costCents), operatingHoursAtService = max(0.0, record.operatingHoursAtService), nextDueHours = nextHours)
+                val updated = machine.copy(lastMaintenanceDateISO = record.dateISO, nextMaintenanceHours = nextHours, nextMaintenanceDateISO = record.nextDueDateISO, maintenanceRecords = machine.maintenanceRecords + savedRecord)
+                current.map { if (it.id == machineId) updated else it }
+            }
+        }
+        showToast(if (!saved) "تعذر حفظ سجل الصيانة" else if (machineName.isNotEmpty()) "تم تسجيل صيانة $machineName" else "الماكينة غير موجودة")
+    }
+
+    fun updateSewingMaintenanceRecord(machineId: Long, record: SewingMaintenanceRecord) = viewModelScope.launch {
+        if (!record.nextDueHours.isFinite() || record.nextDueHours < 0.0 || !record.operatingHoursAtService.isFinite() || record.operatingHoursAtService < 0.0) { showToast("تحقق من ساعات الصيانة"); return@launch }
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { machine ->
+                if (machine.id != machineId || machine.maintenanceRecords.none { it.id == record.id }) machine
+                else {
+                    found = true
+                    val nextHours = if (record.nextDueHours > 0.0) record.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours
+                    val updatedRecord = record.copy(costCents = max(0L, record.costCents), operatingHoursAtService = max(0.0, record.operatingHoursAtService), nextDueHours = nextHours)
+                    val records = machine.maintenanceRecords.map { if (it.id == record.id) updatedRecord else it }
+                    val latest = records.maxWithOrNull(compareBy<SewingMaintenanceRecord> { it.dateISO }.thenBy { it.id })
+                    machine.copy(lastMaintenanceDateISO = latest?.dateISO.orEmpty(), nextMaintenanceHours = latest?.let { if (it.nextDueHours > 0.0) it.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours } ?: (machine.operatingHours + machine.maintenanceIntervalHours), nextMaintenanceDateISO = latest?.nextDueDateISO.orEmpty(), maintenanceRecords = records)
+                }
+            }
+        }
+        showToast(if (!saved) "تعذر حفظ سجل الصيانة" else if (found) "تم تحديث سجل الصيانة" else "سجل الصيانة غير موجود")
+    }
+
+    fun deleteSewingMaintenanceRecord(machineId: Long, recordId: Long) = viewModelScope.launch {
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { machine ->
+                if (machine.id != machineId || machine.maintenanceRecords.none { it.id == recordId }) machine
+                else {
+                    found = true
+                    val records = machine.maintenanceRecords.filterNot { it.id == recordId }
+                    val latest = records.maxWithOrNull(compareBy<SewingMaintenanceRecord> { it.dateISO }.thenBy { it.id })
+                    machine.copy(lastMaintenanceDateISO = latest?.dateISO.orEmpty(), nextMaintenanceHours = latest?.let { if (it.nextDueHours > 0.0) it.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours } ?: (machine.operatingHours + machine.maintenanceIntervalHours), nextMaintenanceDateISO = latest?.nextDueDateISO.orEmpty(), maintenanceRecords = records)
+                }
+            }
+        }
+        showToast(if (!saved) "تعذر حذف سجل الصيانة" else if (found) "تم حذف سجل الصيانة" else "سجل الصيانة غير موجود")
+    }
+
+    fun addSewingMachineAccessory(machineId: Long, accessory: SewingMachineAccessory) = viewModelScope.launch {
+        if (accessory.name.isBlank()) return@launch
+        var accessoryName = ""
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { machine ->
+                if (machine.id != machineId) machine else {
+                    found = true
+                    val nextId = (machine.accessories.maxOfOrNull { it.id } ?: 0L) + 1L
+                    val item = accessory.copy(id = nextId, name = accessory.name.trim(), purchasePriceCents = max(0L, accessory.purchasePriceCents), quantity = max(0.0, accessory.quantity))
+                    accessoryName = item.name
+                    machine.copy(accessories = machine.accessories + item)
+                }
+            }
+        }
+        showToast(if (!saved) "تعذر حفظ الإكسسوار" else if (found) "تمت إضافة الإكسسوار $accessoryName" else "الماكينة غير موجودة")
+    }
+
+    fun updateSewingMachineAccessory(machineId: Long, accessory: SewingMachineAccessory) = viewModelScope.launch {
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { machine ->
+                if (machine.id != machineId || machine.accessories.none { it.id == accessory.id }) machine
+                else {
+                    found = true
+                    machine.copy(accessories = machine.accessories.map { if (it.id == accessory.id) accessory.copy(name = accessory.name.trim(), purchasePriceCents = max(0L, accessory.purchasePriceCents), quantity = max(0.0, accessory.quantity)) else it })
+                }
+            }
+        }
+        showToast(if (!saved) "تعذر تحديث الإكسسوار" else if (found) "تم تحديث الإكسسوار" else "الإكسسوار غير موجود")
+    }
+
+    fun deleteSewingMachineAccessory(machineId: Long, accessoryId: Long) = viewModelScope.launch {
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { machine ->
+                if (machine.id != machineId || machine.accessories.none { it.id == accessoryId }) machine
+                else { found = true; machine.copy(accessories = machine.accessories.filterNot { it.id == accessoryId }) }
+            }
+        }
+        showToast(if (!saved) "تعذر حذف الإكسسوار" else if (found) "تم حذف الإكسسوار" else "الإكسسوار غير موجود")
+    }
+
     fun addMeasurement(m: CustomerMeasurementEntity) = viewModelScope.launch {
         if (m.name.isBlank()) return@launch
         measDao.insert(m)
@@ -1243,6 +1364,34 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             )
         }
         showToast("تم تسجيل المشروع الخاص ${name.trim()}")
+    }
+
+    fun recordSewProjectPayment(project: SewProjectEntity, amountCents: Long) = viewModelScope.launch {
+        val error = db.withTransaction {
+            val current = sewProjectDao.getById(project.id)
+            when {
+                current == null -> "المشروع غير موجود"
+                amountCents <= 0L -> "أدخل مبلغاً صحيحاً"
+                amountCents > (current.salePriceCents - current.paidCents).coerceAtLeast(0L) -> "المبلغ أكبر من المتبقي للتحصيل"
+                else -> {
+                    sewProjectDao.update(current.copy(paidCents = current.paidCents + amountCents))
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = DateUtils.currentYM(),
+                            dateISO = DateUtils.todayISO(),
+                            accountId = "sewing",
+                            type = "in",
+                            category = "sew_in",
+                            name = "دفعة مشروع خاص: ${current.name}",
+                            amountCents = amountCents
+                        )
+                    )
+                    null
+                }
+            }
+        }
+        if (error != null) showToast(error)
+        else showToast("تم تسجيل دفعة ${MoneyFormat.formatDzd(amountCents)} لمشروع ${project.name}")
     }
 
     fun updateSewProjectStatus(project: SewProjectEntity, status: String) = viewModelScope.launch {
@@ -1405,7 +1554,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         name: String,
         emoji: String,
         categoryKey: String,
-        defaultUnit: String = "حبة"
+        defaultUnit: String = "حبة",
+        imageUri: String = "",
+        priceCents: Long = 0L
     ) = viewModelScope.launch {
         if (name.isBlank()) {
             showToast("أدخل اسم الصنف")
@@ -1419,10 +1570,21 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             emoji = finalEmoji,
             categoryKey = categoryKey,
             categoryLabel = catLabel,
-            defaultUnit = defaultUnit
+            defaultUnit = defaultUnit,
+            imageUri = imageUri,
+            priceCents = priceCents.coerceAtLeast(0L)
         )
         prefs.updateCustomProducts(current.filterNot { it.name == newProd.name && it.categoryKey == categoryKey } + newProd)
         showToast("تمت إضافة ${name.trim()} إلى قائمة المنتجات")
+    }
+
+    fun updateCustomProduct(oldName: String, oldCategoryKey: String, name: String, emoji: String, categoryKey: String, defaultUnit: String, imageUri: String, priceCents: Long) = viewModelScope.launch {
+        if (name.isBlank()) { showToast("أدخل اسم الصنف"); return@launch }
+        val catLabel = CatalogDefaults.categoryTabs.firstOrNull { it.first == categoryKey }?.second ?: "مواد غذائية"
+        val current = uiState.value.settings.customProducts
+        val updated = current.filterNot { it.name == oldName && it.categoryKey == oldCategoryKey } + CatalogProduct(name = name.trim(), emoji = emoji.trim().ifBlank { "🛍️" }, categoryKey = categoryKey, categoryLabel = catLabel, defaultUnit = defaultUnit, imageUri = imageUri, priceCents = priceCents.coerceAtLeast(0L))
+        prefs.updateCustomProducts(updated)
+        showToast("تم تعديل المنتج")
     }
 
     fun deleteCustomProduct(name: String, categoryKey: String) = viewModelScope.launch {
@@ -1499,12 +1661,15 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         )
     }
 
-    fun importJsonBackup(raw: String) = viewModelScope.launch {
+    fun isValidJsonBackup(raw: String): Boolean = BackupManager.decodeJson(raw) != null
+
+    fun importJsonBackup(raw: String, importSettings: Boolean = false) = viewModelScope.launch {
         val bundle = BackupManager.decodeJson(raw)
         if (bundle == null) {
             showToast("ملف النسخة الاحتياطية غير صالح")
             return@launch
         }
+        db.withTransaction {
         txDao.clearAll(); txDao.insertAll(bundle.transactions)
         debtDao.clearAll(); debtDao.insertAll(bundle.debts)
         oblDao.clearAll(); oblDao.insertAll(bundle.obligations)
@@ -1520,7 +1685,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         priceDao.clearAll(); priceDao.insertAll(bundle.priceChecks)
         warrantyDao.clearAll(); warrantyDao.insertAll(bundle.warranties)
         monthDao.clearAll(); monthDao.insertAll(bundle.monthRecords)
-        prefs.applySettings(bundle.settings)
+        }
+        if (importSettings) {
+            try { prefs.applySettings(bundle.settings) } catch (_: Exception) { showToast("تمت استعادة البيانات، لكن تعذر استيراد الإعدادات"); return@launch
+            }
+        }
         showToast("تمت استعادة النسخة الاحتياطية بنجاح")
     }
 

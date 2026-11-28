@@ -36,6 +36,7 @@ import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.min
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BudgetScreen(
     state: SandooqiUiState,
@@ -75,6 +76,7 @@ fun BudgetScreen(
     }
     var newEnvName by remember { mutableStateOf("") }
     var newEnvAmt by remember { mutableStateOf("") }
+    var newEnvCategory by remember { mutableStateOf("") }
 
     val autoIncomeTotalCents = state.currentReport.family.externalIncomeCents
     val effectiveBudgetTotalCents = if (state.settings.monthlyFamilyBudgetCents > 0L) {
@@ -153,7 +155,7 @@ fun BudgetScreen(
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            text = "مجموع المخصص (يُنقص من الميزانية)",
+                            text = "إجمالي المبالغ المخصصة",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -215,7 +217,13 @@ fun BudgetScreen(
                 Spacer(Modifier.height(14.dp))
 
                 // Envelope cards
+                SectionHeader(title = "تنظيم الميزانية")
+                Spacer(Modifier.height(8.dp))
                 state.settings.budgetEnvelopes.forEach { env ->
+                    val envSpentCents = if (env.expenseCategory.isNotBlank()) state.transactions.filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.category != "debt_payment" && it.expenseCategory == env.expenseCategory }.sumOf { it.amountCents } else 0L
+                    val envRemainingCents = env.amountCents - envSpentCents
+                    val envSpendPct = if (env.amountCents > 0L) (envSpentCents * 100.0 / env.amountCents).toInt() else 0
+
                     var envAmtText by remember(env.id, env.amountCents) {
                         mutableStateOf(MoneyFormat.formatNumberOnly(env.amountCents))
                     }
@@ -262,8 +270,22 @@ fun BudgetScreen(
                                     onClick = { viewModel.deleteBudgetEnvelope(env.id) },
                                     modifier = Modifier.testTag("delete_envelope_${env.id}")
                                 ) {
-                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف بند الميزانية")
+                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف التخصيص")
                                 }
+                            }
+
+                            if (env.expenseCategory.isNotBlank()) {
+                                Text("الفئة: ${env.expenseCategory}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text("المصروف: ${MoneyFormat.formatDzd(envSpentCents)}", style = MaterialTheme.typography.bodySmall)
+                                    Text("المتبقي: ${MoneyFormat.formatDzd(envRemainingCents)}", style = MaterialTheme.typography.bodySmall, color = if (envRemainingCents < 0L) ExpenseRed else IncomeGreen)
+                                }
+                                LinearProgressIndicator(progress = { if (env.amountCents > 0L) (envSpentCents.toFloat() / env.amountCents.toFloat()).coerceIn(0f, 1f) else 0f }, modifier = Modifier.fillMaxWidth(), color = if (envSpendPct >= 100) ExpenseRed else if (envSpendPct >= 80) GoldAccent else IncomeGreen)
+                                if (env.amountCents > 0L) {
+                                    Text("نسبة استهلاك التخصيص: $envSpendPct%", style = MaterialTheme.typography.labelSmall, color = if (envSpendPct >= 100) ExpenseRed else if (envSpendPct >= 80) GoldAccent else MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            } else {
+                                Text("اربط فئة المصروف لعرض الاستهلاك", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
 
                             Row(
@@ -322,20 +344,31 @@ fun BudgetScreen(
                     modifier = Modifier.fillMaxWidth().testTag("new_envelope_amount_input")
                 )
                 Spacer(Modifier.height(8.dp))
+                val availableExpenseCategories = (state.settings.quickExpenses.map { it.category } + state.transactions.map { it.expenseCategory }).filter { it.isNotBlank() && state.settings.budgetEnvelopes.none { env -> env.expenseCategory == it } }.distinct().sorted()
+                var categoryMenuExpanded by remember { mutableStateOf(false) }
+                ExposedDropdownMenuBox(expanded = categoryMenuExpanded, onExpandedChange = { categoryMenuExpanded = !categoryMenuExpanded }) {
+                    OutlinedTextField(value = newEnvCategory.ifBlank { "بدون تصنيف" }, onValueChange = {}, readOnly = true, label = { Text("فئة المصروف") }, trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) }, modifier = Modifier.menuAnchor().fillMaxWidth())
+                    ExposedDropdownMenu(expanded = categoryMenuExpanded, onDismissRequest = { categoryMenuExpanded = false }) {
+                        DropdownMenuItem(text = { Text("بدون تصنيف") }, onClick = { newEnvCategory = ""; categoryMenuExpanded = false })
+                        availableExpenseCategories.forEach { category -> DropdownMenuItem(text = { Text(category) }, onClick = { newEnvCategory = category; categoryMenuExpanded = false }) }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
                 FilledTonalButton(
                     onClick = {
                         val c = MoneyFormat.parseToCents(newEnvAmt) ?: 0L
                         if (newEnvName.isNotBlank()) {
-                            viewModel.addBudgetEnvelope(newEnvName, c)
+                            viewModel.addBudgetEnvelope(newEnvName, c, newEnvCategory)
                             newEnvName = ""
                             newEnvAmt = ""
+                            newEnvCategory = ""
                         }
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("add_envelope_button")
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("إضافة واحتساب من الميزانية")
+                    Text("إضافة تخصيص جديد")
                 }
             }
         }

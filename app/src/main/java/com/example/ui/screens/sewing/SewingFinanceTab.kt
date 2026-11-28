@@ -229,7 +229,7 @@ private fun SewingFinanceDashboardAndCashbox(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 StatTile("التكلفة", MoneyFormat.formatDzd(ws.activeCostsCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
                 StatTile("الربح المتوقع", MoneyFormat.formatDzd(ws.projectedActiveProfitCents, privacy), EmeraldMain, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), Modifier.weight(1f))
-                StatTile("الربح المحقق", MoneyFormat.formatDzd(ws.realizedProfitCents, privacy), if (ws.realizedProfitCents >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f), Modifier.weight(1f))
+                StatTile("صافي المقبوضات بعد التكاليف", MoneyFormat.formatDzd(ws.realizedProfitCents, privacy), if (ws.realizedProfitCents >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f), Modifier.weight(1f))
             }
         }
 

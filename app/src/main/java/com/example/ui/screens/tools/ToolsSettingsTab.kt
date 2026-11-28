@@ -1,4 +1,6 @@
 package com.example.ui.screens.tools
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -18,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.domain.CatalogDefaults
+import com.example.domain.CatalogProduct
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
@@ -46,6 +49,15 @@ fun LazyListScope.toolsSettingsTab(
     onProdNameChange: (String) -> Unit,
     prodEmoji: String,
     onProdEmojiChange: (String) -> Unit,
+    prodImageUri: String,
+    onProdImageUriChange: (String) -> Unit,
+    prodPrice: String,
+    onProdPriceChange: (String) -> Unit,
+    prodUnit: String,
+    onProdUnitChange: (String) -> Unit,
+    editingProduct: CatalogProduct?,
+    onEditingProductChange: (CatalogProduct?) -> Unit,
+    onPickProductImage: () -> Unit,
     pinInput: String,
     onPinInputChange: (String) -> Unit,
     resetSalary: Boolean,
@@ -93,7 +105,7 @@ fun LazyListScope.toolsSettingsTab(
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
-                    Text("إضافة")
+                    Text(if (editingProduct != null) "حفظ التعديل" else "إضافة")
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -200,12 +212,25 @@ fun LazyListScope.toolsSettingsTab(
                 )
                 FilledTonalButton(
                     onClick = {
-                        viewModel.addCustomProduct(prodName, prodEmoji, prodCatKey)
-                        if (prodName.isNotBlank()) onProdNameChange("")
+                    if (editingProduct != null) {
+                        viewModel.updateCustomProduct(editingProduct!!.name, editingProduct!!.categoryKey, prodName, prodEmoji, prodCatKey, prodUnit, prodImageUri, MoneyFormat.parseToCents(prodPrice) ?: 0L)
+                    } else {
+                        viewModel.addCustomProduct(prodName, prodEmoji, prodCatKey, prodUnit, prodImageUri, MoneyFormat.parseToCents(prodPrice) ?: 0L)
+                    };
+                    onProdNameChange(""); onProdEmojiChange("🛍️"); onProdImageUriChange(""); onProdPriceChange(""); onProdUnitChange("حبة"); onEditingProductChange(null); onProdCatKeyChange("veg")
                     },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("add_custom_product_button")
-                ) { Text("إضافة") }
+                ) { Text(if (editingProduct != null) "حفظ التعديل" else "إضافة") }
             }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FilledTonalButton(onClick = onPickProductImage) { Text("اختيار صورة") }
+                    if (prodImageUri.isNotBlank()) Text("تم اختيار الصورة", color = IncomeGreen)
+    if (prodImageUri.isNotBlank()) AsyncImage(model = prodImageUri, contentDescription = "صورة المنتج", modifier = Modifier.size(72.dp), contentScale = ContentScale.Crop)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = prodPrice, onValueChange = onProdPriceChange, label = { Text("السعر (دج)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(value = prodUnit, onValueChange = onProdUnitChange, label = { Text("الوحدة") }, modifier = Modifier.weight(1f), singleLine = true)
+                }
             if (state.settings.customProducts.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 Row(
@@ -215,7 +240,7 @@ fun LazyListScope.toolsSettingsTab(
                     state.settings.customProducts.forEach { prod ->
                         InputChip(
                             selected = false,
-                            onClick = {},
+                            onClick = { onEditingProductChange(prod); onProdNameChange(prod.name); onProdEmojiChange(prod.emoji); onProdCatKeyChange(prod.categoryKey); onProdUnitChange(prod.defaultUnit); onProdImageUriChange(prod.imageUri); onProdPriceChange(if (prod.priceCents > 0L) MoneyFormat.fromCents(prod.priceCents).toString() else "") },
                             label = { Text("${prod.emoji} ${prod.name}") },
                             trailingIcon = {
                                 Icon(

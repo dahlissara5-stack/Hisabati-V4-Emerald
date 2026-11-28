@@ -35,6 +35,7 @@ private fun WorkshopStockAndProjectsSection(
     viewModel: SandooqiViewModel
 ) {
     val privacy = state.settings.privacyMode
+    val totalStockValueCents = state.sewMaterials.sumOf { Math.round(it.qty * it.costPerUnitCents.toDouble()).coerceAtLeast(0L) }
 
     // Stock form
     var matName by remember { mutableStateOf("") }
@@ -53,6 +54,8 @@ private fun WorkshopStockAndProjectsSection(
     var prjSale by remember { mutableStateOf("") }
     var prjPaid by remember { mutableStateOf("") }
     var prjStatus by remember { mutableStateOf("work") }
+    var paymentProjectId by remember { mutableStateOf<Long?>(null) }
+    var paymentAmount by remember { mutableStateOf("") }
 
     val mVal = MoneyFormat.normalizeDigits(prjMeters).replace(",", ".").toDoubleOrNull() ?: 0.0
     val rVal = MoneyFormat.parseToCents(prjFabRate) ?: 0L
@@ -66,7 +69,7 @@ private fun WorkshopStockAndProjectsSection(
         SandooqiCard {
             SectionHeader(
                 title = "مخزون الخيوط واللوازم",
-                subtitle = "${state.sewMaterials.size} مادة • ${state.lowStockMaterialsCount} منخفضة",
+                subtitle = "${state.sewMaterials.size} مادة • ${state.lowStockMaterialsCount} منخفضة • القيمة: ${MoneyFormat.formatDzd(totalStockValueCents, privacy)}",
                 icon = Icons.Rounded.Inventory2
             )
             Spacer(Modifier.height(8.dp))
@@ -114,6 +117,7 @@ private fun WorkshopStockAndProjectsSection(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (low) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            Text("تكلفة الوحدة: ${MoneyFormat.formatDzd(mat.costPerUnitCents, privacy)} • قيمة المخزون: ${MoneyFormat.formatDzd(Math.round(mat.qty * mat.costPerUnitCents.toDouble()).coerceAtLeast(0L), privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             OutlinedButton(onClick = { viewModel.consumeSewMaterial(mat, 1.0) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("-1") }
@@ -195,9 +199,15 @@ private fun WorkshopStockAndProjectsSection(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("${p.name} ($statusLbl)", style = MaterialTheme.typography.titleSmall)
-                            Text("تكلفة: ${MoneyFormat.formatDzd(cost, privacy)} • بيع: ${MoneyFormat.formatDzd(p.salePriceCents, privacy)} • ربح: ${MoneyFormat.formatDzd(profit, privacy)}", style = MaterialTheme.typography.bodySmall, color = EmeraldMain)
+                            Text("تكلفة: ${MoneyFormat.formatDzd(cost, privacy)} • بيع: ${MoneyFormat.formatDzd(p.salePriceCents, privacy)} • ربح متوقع: ${MoneyFormat.formatDzd(profit, privacy)}", style = MaterialTheme.typography.bodySmall, color = EmeraldMain)
+                            Text("المحصّل: ${MoneyFormat.formatDzd(p.paidCents, privacy)} • المتبقي: ${MoneyFormat.formatDzd((p.salePriceCents - p.paidCents).coerceAtLeast(0L), privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Row {
+                            if (p.paidCents < p.salePriceCents) {
+                                TextButton(onClick = { paymentProjectId = p.id; paymentAmount = "" }) {
+                                    Text("تسجيل دفعة")
+                                }
+                            }
                             if (p.status != "sold") {
                                 TextButton(onClick = { viewModel.updateSewProjectStatus(p, if (p.status == "work") "ready" else "sold") }) {
                                     Text(if (p.status == "work") "جاهز" else "بيع")
@@ -210,6 +220,36 @@ private fun WorkshopStockAndProjectsSection(
                     }
                 }
             }
+        val selectedPaymentProject = state.sewProjects.firstOrNull { it.id == paymentProjectId }
+        if (selectedPaymentProject != null) {
+            AlertDialog(
+                onDismissRequest = { paymentProjectId = null; paymentAmount = "" },
+                title = { Text("تسجيل دفعة: ${selectedPaymentProject.name}") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("المتبقي: ${MoneyFormat.formatDzd((selectedPaymentProject.salePriceCents - selectedPaymentProject.paidCents).coerceAtLeast(0L), privacy)}")
+                        OutlinedTextField(
+                            value = paymentAmount,
+                            onValueChange = { paymentAmount = it },
+                            label = { Text("مبلغ الدفعة (دج)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val amount = MoneyFormat.parseToCents(paymentAmount) ?: 0L
+                        viewModel.recordSewProjectPayment(selectedPaymentProject, amount)
+                        paymentProjectId = null
+                        paymentAmount = ""
+                    }) { Text("تأكيد التحصيل") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { paymentProjectId = null; paymentAmount = "" }) { Text("إلغاء") }
+                }
+            )
+        }
         }
     }
 }

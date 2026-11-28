@@ -5,7 +5,9 @@ data class CatalogProduct(
     val emoji: String,
     val categoryKey: String,
     val categoryLabel: String,
-    val defaultUnit: String = "كغ"
+    val defaultUnit: String = "كغ",
+    val imageUri: String = "",
+    val priceCents: Long = 0L
 )
 
 data class QuickExpensePreset(
@@ -19,7 +21,8 @@ data class QuickExpensePreset(
 data class BudgetEnvelopeItem(
     val id: Long,
     val name: String,
-    val amountCents: Long
+    val amountCents: Long,
+    val expenseCategory: String = ""
 )
 
 object CatalogDefaults {

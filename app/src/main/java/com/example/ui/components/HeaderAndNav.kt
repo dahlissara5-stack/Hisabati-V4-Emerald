@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -65,7 +66,7 @@ fun SandooqiTopHeader(
                         modifier = Modifier
                             .size(46.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(GoldBadgeBg.copy(alpha = 0.16f))
+                            .background(GoldBadgeBg.copy(alpha = 0.24f))
                     ) {
                         Text(
                             text = "ص",
@@ -175,7 +176,7 @@ fun SandooqiBottomNav(
     val row2 = listOf(MainNavTab.BUDGET, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
 
     Surface(
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(22.dp),
         tonalElevation = 4.dp,
         shadowElevation = 10.dp,
         modifier = modifier.fillMaxWidth()
@@ -185,7 +186,7 @@ fun SandooqiBottomNav(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = 9.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), thickness = 0.7.dp)
             NavGridRow(
@@ -213,13 +214,13 @@ private fun NavGridRow(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         for (tab in tabs) {
             val isSelected = tab == selectedTab
             val lockedOut = familyEntryOnlyMode && tab != MainNavTab.EXPENSES
             val bgColor by animateColorAsState(
-                targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.24f) else Color.Transparent,
                 animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
                 label = "nav_bg_${tab.route}"
             )
@@ -235,24 +236,24 @@ private fun NavGridRow(
                 verticalArrangement = Arrangement.Center,
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 54.dp)
-                    .clip(RoundedCornerShape(17.dp))
+                    .heightIn(min = 64.dp)
+                    .clip(RoundedCornerShape(20.dp))
                     .background(bgColor)
                     .clickable(enabled = !lockedOut) { onSelectTab(tab) }
-                    .padding(vertical = 6.dp, horizontal = 2.dp)
+                    .padding(vertical = 8.dp, horizontal = 3.dp)
                     .testTag("nav_tab_${tab.route}")
             ) {
                 Icon(
                     imageVector = tabIcon(tab, isSelected),
                     contentDescription = tab.label,
                     tint = tintColor,
-                    modifier = Modifier.size(21.dp)
+                    modifier = Modifier.size(if (isSelected) 27.dp else 24.dp).animateContentSize()
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = tab.label,
                     color = tintColor,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

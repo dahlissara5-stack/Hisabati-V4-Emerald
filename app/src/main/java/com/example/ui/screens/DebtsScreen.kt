@@ -55,6 +55,7 @@ import com.example.ui.theme.IncomeGreen
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DebtsScreen(
     state: SandooqiUiState,
@@ -75,6 +76,7 @@ fun DebtsScreen(
     var debtAmount by remember { mutableStateOf("") }
     var debtDue by remember { mutableStateOf("") }
     var debtActivity by remember { mutableStateOf(CatalogDefaults.defaultDebtActivities.first()) }
+    var debtActivityMenuExpanded by remember { mutableStateOf(false) }
     var debtPhotoUri by remember { mutableStateOf("") }
     var showAddActivityDialog by remember { mutableStateOf(false) }
     var newActivityLabel by remember { mutableStateOf("") }
@@ -470,40 +472,26 @@ fun DebtsScreen(
                             }
                         }
                         Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = "قائمة اختيارات التصنيف (اختر أو أضف تسمية):",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        @OptIn(ExperimentalLayoutApi::class)
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            allDebtActivities.forEach { cat ->
-                                FilterChip(
-                                    selected = debtActivity == cat,
-                                    onClick = { debtActivity = cat },
-                                    label = { Text(cat) }
+                        ExposedDropdownMenuBox(expanded = debtActivityMenuExpanded, onExpandedChange = { debtActivityMenuExpanded = !debtActivityMenuExpanded }) {
+                            OutlinedTextField(
+                                value = debtActivity,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("تصنيف الدين") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = debtActivityMenuExpanded) },
+                                modifier = Modifier.menuAnchor().fillMaxWidth().testTag("debt_activity_dropdown")
+                            )
+                            ExposedDropdownMenu(expanded = debtActivityMenuExpanded, onDismissRequest = { debtActivityMenuExpanded = false }) {
+                                allDebtActivities.forEach { cat ->
+                                    DropdownMenuItem(text = { Text(cat) }, onClick = { debtActivity = cat; debtActivityMenuExpanded = false })
+                                }
+                                DropdownMenuItem(
+                                    text = { Text("إضافة تسمية جديدة") },
+                                    leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+                                    onClick = { debtActivityMenuExpanded = false; newActivityLabel = ""; showAddActivityDialog = true },
+                                    modifier = Modifier.testTag("add_debt_activity_chip")
                                 )
                             }
-                            AssistChip(
-                                onClick = {
-                                    newActivityLabel = ""
-                                    showAddActivityDialog = true
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        Icons.Rounded.Add,
-                                        contentDescription = "إضافة تسمية جديدة",
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                },
-                                label = { Text("تسمية جديدة") },
-                                modifier = Modifier.testTag("add_debt_activity_chip")
-                            )
                         }
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

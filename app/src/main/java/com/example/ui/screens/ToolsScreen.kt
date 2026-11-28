@@ -8,11 +8,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
+import com.example.domain.CatalogProduct
 import com.example.ui.screens.tools.toolsAccountsWarrantiesTab
 import com.example.ui.screens.tools.toolsAnalyticsTab
 import com.example.ui.screens.tools.toolsSettingsTab
@@ -70,6 +72,10 @@ fun ToolsScreen(
     var prodCatKey by remember { mutableStateOf("veg") }
     var prodName by remember { mutableStateOf("") }
     var prodEmoji by remember { mutableStateOf("🛍️") }
+    var prodImageUri by remember { mutableStateOf("") }
+    var prodPrice by remember { mutableStateOf("") }
+    var prodUnit by remember { mutableStateOf("حبة") }
+    var editingProduct by remember { mutableStateOf<CatalogProduct?>(null) }
     var pinInput by remember { mutableStateOf("") }
 
     // Selective reset checkboxes
@@ -80,6 +86,9 @@ fun ToolsScreen(
     var resetSewDebts by remember { mutableStateOf(false) }
     var showSelectiveResetConfirm by remember { mutableStateOf(false) }
     var showResetConfirm by remember { mutableStateOf(false) }
+    var showImportConfirm by remember { mutableStateOf(false) }
+    var pendingBackupRaw by remember { mutableStateOf<String?>(null) }
+    var importBackupSettings by remember { mutableStateOf(false) }
 
     val dbSizeBytes = remember(state.transactions.size, state.debts.size, state.orders.size) {
         runCatching { context.getDatabasePath("sandooqi_local.db").length() }.getOrDefault(0L)
@@ -91,6 +100,10 @@ fun ToolsScreen(
             "${(dbSizeBytes / 1024L).coerceAtLeast(1L)} KB"
         }
     }
+
+    val productPhotoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri -> if (uri != null) { runCatching { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }; prodImageUri = uri.toString() } }
 
     val warrantyPhotoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -116,7 +129,13 @@ fun ToolsScreen(
         if (uri != null) {
             try {
                 val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
-                viewModel.importJsonBackup(raw)
+                pendingBackupRaw = null
+                if (viewModel.isValidJsonBackup(raw)) {
+                    pendingBackupRaw = raw
+                    showImportConfirm = true
+                } else {
+                    viewModel.showToast("ملف النسخة الاحتياطية غير صالح")
+                }
             } catch (_: Exception) {
                 viewModel.showToast("تعذر قراءة ملف النسخة الاحتياطية")
             }
@@ -210,6 +229,15 @@ fun ToolsScreen(
                 onProdNameChange = { prodName = it },
                 prodEmoji = prodEmoji,
                 onProdEmojiChange = { prodEmoji = it },
+                prodImageUri = prodImageUri,
+                onProdImageUriChange = { prodImageUri = it },
+                prodPrice = prodPrice,
+                onProdPriceChange = { prodPrice = it },
+                prodUnit = prodUnit,
+                onProdUnitChange = { prodUnit = it },
+                editingProduct = editingProduct,
+                onEditingProductChange = { editingProduct = it },
+                onPickProductImage = { productPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 pinInput = pinInput,
                 onPinInputChange = { pinInput = it },
                 resetSalary = resetSalary,
@@ -251,6 +279,33 @@ fun ToolsScreen(
                 onClearWarrantyPhoto = { wPhotoUri = "" }
             )
         }
+    }
+
+    if (showImportConfirm) {
+        AlertDialog(
+            onDismissRequest = { showImportConfirm = false; pendingBackupRaw = null; importBackupSettings = false },
+            title = { Text("تأكيد استعادة النسخة؟") },
+            text = {
+                Column {
+                    Text("سيتم استبدال بيانات التطبيق الحالية ببيانات النسخة الاحتياطية. لا يمكن التراجع عن ذلك.")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = importBackupSettings, onCheckedChange = { importBackupSettings = it })
+                        Text("استيراد إعدادات النسخة أيضاً")
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    pendingBackupRaw?.let { viewModel.importJsonBackup(it, importBackupSettings) }
+                    pendingBackupRaw = null
+                    importBackupSettings = false
+                    showImportConfirm = false
+                }) { Text("تأكيد الاستعادة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showImportConfirm = false; pendingBackupRaw = null; importBackupSettings = false }) { Text("إلغاء") }
+            }
+        )
     }
 
     if (showSelectiveResetConfirm) {

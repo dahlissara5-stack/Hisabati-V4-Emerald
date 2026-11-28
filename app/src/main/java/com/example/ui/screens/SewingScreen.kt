@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,6 +26,7 @@ import com.example.ui.screens.sewing.sewingClientsItems
 import com.example.ui.screens.sewing.sewingFinanceItems
 import com.example.ui.screens.sewing.sewingOrdersItems
 import com.example.ui.screens.sewing.sewingWorkshopItems
+import com.example.ui.screens.sewing.sewingMaintenanceItems
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.SewingVioletSoft
 import com.example.ui.viewmodel.SandooqiUiState
@@ -71,12 +74,15 @@ fun SewingScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("صندوقي للورشة والخياطة", style = MaterialTheme.typography.titleMedium)
+                        Text("حساباتي V4 Emerald • الخياطة", style = MaterialTheme.typography.titleMedium)
                         Text(
                             "اليوم: ${state.dueTodayOrdersCount} تسليم • متأخرة: $lateCount • ذمم: ${MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                            Text("طلبات جارية: ${state.workshopSummary.openOrdersCount} • صافي المقبوضات بعد تكاليف الطلبيات: ${MoneyFormat.formatDzd(state.workshopSummary.realizedProfitCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("الربح المتوقع للطلبيات النشطة: ${MoneyFormat.formatDzd(state.workshopSummary.projectedActiveProfitCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("مواد منخفضة المخزون: ${state.lowStockMaterialsCount}", style = MaterialTheme.typography.bodySmall, color = if (state.lowStockMaterialsCount > 0) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Surface(
                         shape = RoundedCornerShape(10.dp),
@@ -95,19 +101,20 @@ fun SewingScreen(
 
         // 5 Sewing Tabs matching Sandooqi_V12_Ready
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(
                     0 to "الطلبيات",
                     1 to "المواعيد",
                     2 to "الزبائن",
                     3 to "الورشة",
-                    4 to "المالية"
+                    4 to "المالية",
+                    5 to "الصيانة"
                 ).forEach { (idx, label) ->
                     FilterChip(
                         selected = subTab == idx,
                         onClick = { subTab = idx },
                         label = { Text(label, maxLines = 1) },
-                        modifier = Modifier.weight(1f).testTag("sewing_subtab_$idx")
+                        modifier = Modifier.testTag("sewing_subtab_$idx")
                     )
                 }
             }
@@ -155,6 +162,7 @@ fun SewingScreen(
 
             3 -> sewingWorkshopItems(state = state, viewModel = viewModel)
 
+            5 -> sewingMaintenanceItems(state = state, viewModel = viewModel)
             4 -> sewingFinanceItems(
                 state = state,
                 viewModel = viewModel,

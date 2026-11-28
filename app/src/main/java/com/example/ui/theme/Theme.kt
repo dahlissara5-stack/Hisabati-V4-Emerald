@@ -38,17 +38,17 @@ object SandooqiPalettes {
         label = "أخضر زمردي",
         headerStart = Color(0xFF0B2E26),
         headerEnd = Color(0xFF176B4D),
-        darkHeaderStart = Color(0xFF071F1A),
-        darkHeaderEnd = Color(0xFF104D38),
+        darkHeaderStart = Color(0xFF064B38),
+        darkHeaderEnd = Color(0xFF087A55),
         lightPrimary = Color(0xFF16805D),
         lightContainer = Color(0xFFD1FAE5),
-        darkPrimary = Color(0xFF34D399),
-        darkContainer = Color(0xFF14543E),
+        darkPrimary = Color(0xFF10B981),
+        darkContainer = Color(0xFF123F35),
         lightSecondary = Color(0xFFB7791F),
         lightSecondaryContainer = Color(0xFFFEF3C7),
         lightOnSecondaryContainer = Color(0xFF854D0E),
-        darkSecondary = Color(0xFFFBBF24),
-        darkSecondaryContainer = Color(0xFF5B4213),
+        darkSecondary = Color(0xFFFFD166),
+        darkSecondaryContainer = Color(0xFF594315),
         darkOnSecondaryContainer = Color(0xFFFDE68A)
     )
     val navy = SandooqiPaletteSpec(
