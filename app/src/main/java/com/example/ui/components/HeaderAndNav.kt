@@ -36,7 +36,7 @@ fun SandooqiTopHeader(
     currentYM: String,
     darkMode: Boolean,
     privacyMode: Boolean,
-    themeStyle: String = "emerald",
+    themeStyle: String = "violet",
     onToggleDarkMode: () -> Unit,
     onTogglePrivacy: () -> Unit,
     onOpenVoice: () -> Unit,
@@ -68,8 +68,14 @@ fun SandooqiTopHeader(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .size(46.dp)
+                            .shadow(9.dp, RoundedCornerShape(16.dp), clip = false)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(GoldBadgeBg.copy(alpha = 0.24f))
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(Color(0xFFFFE7A3), Color(0xFFD7A7FF), Color(0xFF8CB8FF))
+                                )
+                            )
+                            .border(1.dp, Color.White.copy(alpha = 0.72f), RoundedCornerShape(16.dp))
                     ) {
                         Text(
                             text = "ص",
@@ -151,11 +157,15 @@ private fun HeaderActionButton(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(40.dp)
+            .shadow(5.dp, RoundedCornerShape(13.dp), clip = false)
             .clip(RoundedCornerShape(13.dp))
             .background(
-                if (isActive) GoldBadgeBg.copy(alpha = 0.28f)
-                else Color.White.copy(alpha = 0.14f)
+                androidx.compose.ui.graphics.Brush.linearGradient(
+                    if (isActive) listOf(GoldBadgeBg.copy(alpha = 0.42f), Color.White.copy(alpha = 0.18f))
+                    else listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.08f))
+                )
             )
+            .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(13.dp))
             .clickable(onClick = onClick)
             .testTag(testTag)
     ) {
