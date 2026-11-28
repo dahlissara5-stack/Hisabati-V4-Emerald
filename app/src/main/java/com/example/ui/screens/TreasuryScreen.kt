@@ -303,14 +303,44 @@ fun TreasuryScreen(
                     FilterChip(
                         selected = manualType == "in",
                         onClick = { manualType = "in" },
-                        label = { Text("مدخول (+)") },
-                        modifier = Modifier.weight(1f)
+                        label = {
+                            Text(
+                                "مدخول (+)",
+                                fontWeight = FontWeight.Bold
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (manualType == "in") {
+                            BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                            )
+                        } else null,
+                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                     )
                     FilterChip(
                         selected = manualType == "out",
                         onClick = { manualType = "out" },
-                        label = { Text("مصروف (-)") },
-                        modifier = Modifier.weight(1f)
+                        label = {
+                            Text(
+                                "مصروف (-)",
+                                fontWeight = FontWeight.Bold
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (manualType == "out") {
+                            BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                            )
+                        } else null,
+                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                     )
                 }
                 Spacer(Modifier.height(6.dp))
