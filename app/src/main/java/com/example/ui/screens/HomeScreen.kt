@@ -305,12 +305,12 @@ fun HomeScreen(
                 Spacer(Modifier.height(10.dp))
                   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                          ShortcutChip("مصروف", Icons.Rounded.ShoppingCart, Modifier.weight(1f), "shortcut_expense") { viewModel.selectTab(MainNavTab.EXPENSES) }
-                          ShortcutChip("دين / فاتورة", Icons.Rounded.ReceiptLong, Modifier.weight(1f), "shortcut_debt") { viewModel.selectTab(MainNavTab.DEBTS) }
+                          ShortcutChip("مصروف", Icons.Rounded.ShoppingCart, ExpenseRed, Modifier.weight(1f), "shortcut_expense") { viewModel.selectTab(MainNavTab.EXPENSES) }
+                          ShortcutChip("دين / فاتورة", Icons.Rounded.ReceiptLong, GoldAccent, Modifier.weight(1f), "shortcut_debt") { viewModel.selectTab(MainNavTab.DEBTS) }
                       }
                       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                          ShortcutChip("خياطة", Icons.Rounded.ContentCut, Modifier.weight(1f), "shortcut_sewing") { viewModel.selectTab(MainNavTab.SEWING) }
-                          ShortcutChip("صوت", Icons.Rounded.Mic, Modifier.weight(1f), "shortcut_voice") { viewModel.setVoiceDialog(true) }
+                          ShortcutChip("خياطة", Icons.Rounded.ContentCut, SewingViolet, Modifier.weight(1f), "shortcut_sewing") { viewModel.selectTab(MainNavTab.SEWING) }
+                          ShortcutChip("صوت", Icons.Rounded.Mic, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f), "shortcut_voice") { viewModel.setVoiceDialog(true) }
                       }
                   }
                 if (state.settings.quickExpenses.isNotEmpty()) {
@@ -499,15 +499,19 @@ private fun AdvisorAlertRow(text: String, color: Color, onClick: () -> Unit) {
 private fun ShortcutChip(
     label: String,
     icon: ImageVector,
+    accentColor: Color,
     modifier: Modifier = Modifier,
     testTag: String,
     onClick: () -> Unit
 ) {
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 7.dp,
+        tonalElevation = 2.dp,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.22f)),
         modifier = modifier
-            .heightIn(min = 64.dp)
+            .heightIn(min = 72.dp)
             .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
             .testTag(testTag)
@@ -517,9 +521,25 @@ private fun ShortcutChip(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.height(3.dp))
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+            Surface(
+                shape = RoundedCornerShape(13.dp),
+                color = accentColor.copy(alpha = 0.14f),
+                shadowElevation = 3.dp
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = label,
+                    tint = accentColor,
+                    modifier = Modifier.padding(7.dp).size(23.dp)
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1
+            )
         }
     }
 }
