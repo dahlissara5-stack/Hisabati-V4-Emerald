@@ -2,6 +2,7 @@ package com.example.ui.screens.tools
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -14,6 +15,8 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -24,6 +27,7 @@ import com.example.domain.CatalogProduct
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
@@ -277,6 +281,21 @@ fun LazyListScope.toolsSettingsTab(
                         selected = state.settings.themeStyle == palette.key,
                         onClick = { viewModel.setThemeStyle(palette.key) },
                         label = { Text(palette.label, maxLines = 1) },
+                        leadingIcon = {
+                            Box(
+                                modifier = Modifier
+                                    .size(13.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(
+                                        Brush.horizontalGradient(
+                                            listOf(
+                                                palette.lightPrimary,
+                                                if (palette.key == "violet") ElectricBlue else palette.lightSecondary
+                                            )
+                                        )
+                                    )
+                            )
+                        },
                         modifier = Modifier.testTag("theme_palette_${palette.key}")
                     )
                 }
