@@ -88,23 +88,24 @@ object SandooqiPalettes {
         darkOnSecondaryContainer = Color(0xFFBAE6FD)
     )
     // Professional Emerald palette (keeps the existing "violet" preference key for upgrades).
+    // Royal Violet identity for Hisabati V4 Emerald.
     val violet = SandooqiPaletteSpec(
         key = "violet",
-        label = "زمردي احترافي",
-        headerStart = Color(0xFF123D32),
-        headerEnd = Color(0xFF167A5A),
-        darkHeaderStart = Color(0xFF0B2923),
-        darkHeaderEnd = Color(0xFF126247),
-        lightPrimary = Color(0xFF147A58),
-        lightContainer = Color(0xFFDDF5E9),
-        darkPrimary = Color(0xFF4ADE9B),
-        darkContainer = Color(0xFF174B3B),
-        lightSecondary = Color(0xFF256D83),
-        lightSecondaryContainer = Color(0xFFE0F2F5),
-        lightOnSecondaryContainer = Color(0xFF15566A),
-        darkSecondary = Color(0xFF67D6D0),
-        darkSecondaryContainer = Color(0xFF164A4A),
-        darkOnSecondaryContainer = Color(0xFFB8F3EC)
+        label = "بنفسجي ملكي",
+        headerStart = Color(0xFF211831),
+        headerEnd = Color(0xFF6336A8),
+        darkHeaderStart = Color(0xFF171020),
+        darkHeaderEnd = Color(0xFF35204F),
+        lightPrimary = Color(0xFF6336A8),
+        lightContainer = Color(0xFFE5D7FA),
+        darkPrimary = Color(0xFFA77BE5),
+        darkContainer = Color(0xFF493267),
+        lightSecondary = Color(0xFF0D9488),
+        lightSecondaryContainer = Color(0xFFCCFBF1),
+        lightOnSecondaryContainer = Color(0xFF0F766E),
+        darkSecondary = Color(0xFF5EEAD4),
+        darkSecondaryContainer = Color(0xFF134E4A),
+        darkOnSecondaryContainer = Color(0xFF99F6E4)
     )
     val charcoal = SandooqiPaletteSpec(
         key = "charcoal",
