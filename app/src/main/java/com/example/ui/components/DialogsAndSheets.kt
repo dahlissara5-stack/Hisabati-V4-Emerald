@@ -37,7 +37,6 @@ import com.example.domain.ParsedVoiceEntry
 import com.example.domain.QuickExpensePreset
 import com.example.domain.VoiceEntryMode
 import com.example.domain.VoiceParser
-import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
 import com.example.ui.viewmodel.MainNavTab
@@ -324,7 +323,7 @@ fun MonthCloseDialog(
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = EmeraldMain)
+                Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text("إغلاق ${DateUtils.formatYM(currentYM)}")
             }
         },
