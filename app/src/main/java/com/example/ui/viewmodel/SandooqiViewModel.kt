@@ -1667,6 +1667,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("ملف النسخة الاحتياطية غير صالح")
             return@launch
         }
+        db.withTransaction {
         txDao.clearAll(); txDao.insertAll(bundle.transactions)
         debtDao.clearAll(); debtDao.insertAll(bundle.debts)
         oblDao.clearAll(); oblDao.insertAll(bundle.obligations)
@@ -1682,6 +1683,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         priceDao.clearAll(); priceDao.insertAll(bundle.priceChecks)
         warrantyDao.clearAll(); warrantyDao.insertAll(bundle.warranties)
         monthDao.clearAll(); monthDao.insertAll(bundle.monthRecords)
+        }
         prefs.applySettings(bundle.settings)
         showToast("تمت استعادة النسخة الاحتياطية بنجاح")
     }
