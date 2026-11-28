@@ -66,12 +66,21 @@ fun SandooqiCard(
                         )
                     )
             )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 17.dp, vertical = 17.dp),
-                content = content
-            )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Box(
+                    Modifier.matchParentSize().background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.10f), Color.Transparent, Color.Black.copy(alpha = 0.018f))
+                        )
+                    )
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 17.dp, vertical = 17.dp),
+                    content = content
+                )
+            }
         }
     }
 }
@@ -125,11 +134,11 @@ fun SectionHeader(
                                 )
                             )
                     )
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
+                    DimensionalGlyph(
+                        icon = icon,
+                        contentDescription = title,
                         tint = Color.White,
-                        modifier = Modifier.size(27.dp).shadow(2.dp, RoundedCornerShape(8.dp))
+                        modifier = Modifier.size(29.dp)
                     )
                 }
             }
@@ -150,6 +159,36 @@ fun SectionHeader(
             }
         }
         if (action != null) action()
+    }
+}
+
+
+@Composable
+private fun DimensionalGlyph(
+    icon: ImageVector,
+    contentDescription: String?,
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = Color.Black.copy(alpha = 0.34f),
+            modifier = Modifier.offset(x = 1.8.dp, y = 2.4.dp).fillMaxSize()
+        )
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.52f),
+            modifier = Modifier.offset(x = (-1).dp, y = (-1).dp).fillMaxSize()
+        )
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = Modifier.fillMaxSize()
+        )
     }
 }
 
