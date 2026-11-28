@@ -9,10 +9,10 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 
 val TajawalBodyFontFamily = FontFamily(
-    Font(R.font.tajawal, FontWeight.Normal),
-    Font(R.font.tajawal, FontWeight.Medium),
-    Font(R.font.tajawal, FontWeight.SemiBold),
-    Font(R.font.tajawal, FontWeight.Bold)
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.Normal),
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.Medium),
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.SemiBold),
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.Bold)
 )
 
 val AlexandriaDisplayFontFamily = FontFamily(

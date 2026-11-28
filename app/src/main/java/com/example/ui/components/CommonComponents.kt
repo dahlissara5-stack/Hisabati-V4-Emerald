@@ -149,20 +149,20 @@ fun StatTile(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         color = containerColor,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)),
         modifier = modifier
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(11.dp),
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             Box(
                 Modifier
                     .width(4.dp)
-                    .height(38.dp)
+                    .height(42.dp)
                     .clip(RoundedCornerShape(4.dp))
                     .background(accentColor)
             )
