@@ -205,13 +205,39 @@ fun ExpensesScreen(
                                 )
                             }
                             Spacer(Modifier.height(8.dp))
-                            LinearProgressIndicator(
-                                progress = { animatedProgress },
-                                color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary,
+                            Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(8.dp)
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .height(13.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f))
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(animatedProgress)
+                                        .fillMaxHeight()
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(
+                                            Brush.horizontalGradient(
+                                                if (progress >= 0.9f) {
+                                                    listOf(ExpenseRed.copy(alpha = 0.78f), ExpenseRed)
+                                                } else {
+                                                    listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
+                                                }
+                                            )
+                                        )
+                                )
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = when {
+                                    monthBudget <= 0L -> "لم تُحدد ميزانية شهرية بعد"
+                                    progress >= 1f -> "تم بلوغ الميزانية الشهرية"
+                                    progress >= 0.9f -> "تنبيه: اقتربت من الحد الشهري"
+                                    else -> "المتبقي: ${MoneyFormat.formatDzd((monthBudget - monthSpent).coerceAtLeast(0L), privacy)}"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
