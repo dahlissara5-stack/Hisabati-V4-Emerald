@@ -69,31 +69,43 @@ fun HomeScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Royal Violet 3D dashboard hero: live balance and monthly spending.
+        // Premium dimensional balance panel.
         item {
-            Surface(
-                shape = RoundedCornerShape(26.dp),
-                color = Color.Transparent,
-                border = BorderStroke(1.dp, GoldBadgeBg.copy(alpha = 0.55f)),
-                shadowElevation = 8.dp,
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(SandooqiPalettes.heroBrush(state.settings.themeStyle, state.settings.darkMode))
-                    .testTag("home_hero_card")
+                    .shadow(18.dp, RoundedCornerShape(30.dp), clip = false)
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(Color(0xFF241044), Color(0xFF7028D9), Color(0xFF1264FF))
+                        )
+                    )
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).size(190.dp)
+                        .offset(x = 58.dp, y = (-62).dp)
+                        .clip(RoundedCornerShape(100.dp))
+                        .background(Color.White.copy(alpha = 0.075f))
+                )
+                Box(
+                    Modifier.align(Alignment.BottomStart).size(128.dp)
+                        .offset(x = (-42).dp, y = 48.dp)
+                        .clip(RoundedCornerShape(100.dp))
+                        .background(Color(0xFFFF4D9D).copy(alpha = 0.12f))
+                )
+                Column(modifier = Modifier.padding(21.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column {
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(
                                 text = "حساباتي V4 Emerald",
                                 color = Color.White,
                                 style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.ExtraBold
                             )
                             Text(
                                 text = DateUtils.formatYM(state.currentYM),
@@ -101,47 +113,53 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.labelMedium
                             )
                         }
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = GoldBadgeBg.copy(alpha = 0.18f),
-                            border = BorderStroke(1.dp, GoldBadgeBg.copy(alpha = 0.42f))
+                        Box(
+                            modifier = Modifier.size(56.dp)
+                                .shadow(10.dp, RoundedCornerShape(19.dp))
+                                .clip(RoundedCornerShape(19.dp))
+                                .background(
+                                    androidx.compose.ui.graphics.Brush.linearGradient(
+                                        listOf(Color(0xFFFFD76A), Color(0xFFFF8A35))
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.AccountBalanceWallet,
                                 contentDescription = "الخزينة",
-                                tint = GoldBadgeBg,
-                                modifier = Modifier.padding(10.dp).size(30.dp)
+                                tint = Color(0xFF51220B),
+                                modifier = Modifier.size(31.dp)
                             )
                         }
                     }
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(22.dp))
+                    Text(
+                        text = "الرصيد الحالي",
+                        color = Color.White.copy(alpha = 0.82f),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    MoneyText(
+                        cents = rep.family.balanceCents,
+                        privacyMode = privacy,
+                        color = Color.White,
+                        style = MaterialTheme.typography.headlineLarge
+                    )
+                    Spacer(Modifier.height(19.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "الرصيد الحالي",
-                                color = Color.White.copy(alpha = 0.86f),
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                            MoneyText(
-                                cents = rep.family.balanceCents,
-                                privacyMode = privacy,
-                                color = Color.White,
-                                style = MaterialTheme.typography.headlineLarge
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    HorizontalDivider(color = Color.White.copy(alpha = 0.18f))
-                    Spacer(Modifier.height(10.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        HeroMiniPill("الصافي المتوقع", MoneyFormat.formatDzd(state.expectedFamilyNetCents, privacy), Modifier.weight(1f))
-                        HeroMiniPill("الديون المفتوحة", MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy), Modifier.weight(1f))
+                        HeroMiniPill(
+                            "الصافي المتوقع",
+                            MoneyFormat.formatDzd(state.expectedFamilyNetCents, privacy),
+                            Modifier.weight(1f)
+                        )
+                        HeroMiniPill(
+                            "الديون المفتوحة",
+                            MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy),
+                            Modifier.weight(1f)
+                        )
                     }
                 }
             }
