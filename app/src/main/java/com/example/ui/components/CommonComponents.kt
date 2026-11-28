@@ -39,11 +39,11 @@ fun SandooqiCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(28.dp),
         color = containerColor,
-        tonalElevation = 3.dp,
-        shadowElevation = 13.dp,
-        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.78f)),
+        tonalElevation = 5.dp,
+        shadowElevation = 16.dp,
+        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.88f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -54,7 +54,7 @@ fun SandooqiCard(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(4.dp)
+                    .height(5.dp)
                     .background(
                         androidx.compose.ui.graphics.Brush.horizontalGradient(
                             listOf(
@@ -83,6 +83,17 @@ fun SectionHeader(
     icon: ImageVector? = null,
     action: (@Composable () -> Unit)? = null
 ) {
+    val accent = when {
+        title.contains("مصروف") -> Color(0xFFFF5368)
+        title.contains("ديون") || title.contains("ديْن") -> Color(0xFFFFAD25)
+        title.contains("خياطة") || title.contains("الورشة") -> Color(0xFF9A55F5)
+        title.contains("ميزانية") || title.contains("ادخار") -> Color(0xFF08B982)
+        title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> Color(0xFF2476FF)
+        title.contains("تقرير") || title.contains("توزيع") -> Color(0xFF00AFC8)
+        title.contains("تنبيه") || title.contains("مستشار") -> Color(0xFFFF8B36)
+        title.contains("عائلة") -> Color(0xFFE548A5)
+        else -> MaterialTheme.colorScheme.primary
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -90,72 +101,44 @@ fun SectionHeader(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.weight(1f)
         ) {
             if (icon != null) {
-                val emblem = when {
-                    title.contains("مصروف") -> "🛍️"
-                    title.contains("ديون") || title.contains("ديْن") -> "💳"
-                    title.contains("خياطة") || title.contains("الورشة") -> "🧵"
-                    title.contains("ميزانية") || title.contains("ادخار") -> "💰"
-                    title.contains("رصيد") || title.contains("حساب") -> "💎"
-                    title.contains("توزيع") -> "📊"
-                    title.contains("تنبيه") || title.contains("مستشار") -> "💡"
-                    title.contains("عمليات") -> "⚡"
-                    title.contains("عائلة") -> "👨‍👩‍👧‍👦"
-                    title.contains("اختصار") -> "🚀"
-                    title.contains("صندوق") -> "🏦"
-                    title.contains("تقرير") -> "📈"
-                    else -> "✨"
-                }
-                val emblemColors = when {
-                    title.contains("مصروف") -> listOf(Color(0xFFFF4D6D), Color(0xFFFF8A3D))
-                    title.contains("ديون") || title.contains("ديْن") -> listOf(Color(0xFFFFB000), Color(0xFFFF6B35))
-                    title.contains("خياطة") || title.contains("الورشة") -> listOf(Color(0xFF8B35E8), Color(0xFFE52E9A))
-                    title.contains("ميزانية") || title.contains("ادخار") -> listOf(Color(0xFF08B982), Color(0xFFB2D91B))
-                    title.contains("رصيد") || title.contains("حساب") -> listOf(Color(0xFF1264FF), Color(0xFF00B8D9))
-                    title.contains("توزيع") || title.contains("تقرير") -> listOf(Color(0xFF00A6C7), Color(0xFF315BFF))
-                    title.contains("تنبيه") || title.contains("مستشار") -> listOf(Color(0xFFFFB000), Color(0xFFFF4D6D))
-                    title.contains("عمليات") || title.contains("اختصار") -> listOf(Color(0xFF7028D9), Color(0xFF1264FF))
-                    title.contains("عائلة") -> listOf(Color(0xFFE52E9A), Color(0xFF8B35E8))
-                    else -> listOf(Color(0xFF7028D9), Color(0xFF1264FF))
-                }
                 Box(
-                    contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(48.dp)
-                        .shadow(10.dp, RoundedCornerShape(17.dp), clip = false)
+                        .size(50.dp)
+                        .shadow(8.dp, RoundedCornerShape(17.dp), clip = false)
                         .clip(RoundedCornerShape(17.dp))
                         .background(
-                            androidx.compose.ui.graphics.Brush.linearGradient(
-                                emblemColors
+                            androidx.compose.ui.graphics.Brush.verticalGradient(
+                                listOf(accent.copy(alpha = 0.94f), accent, accent.copy(red = (accent.red * 0.62f).coerceIn(0f, 1f), green = (accent.green * 0.62f).coerceIn(0f, 1f), blue = (accent.blue * 0.62f).coerceIn(0f, 1f)))
                             )
-                        )
-                        .then(Modifier)
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
                     Box(
-                        Modifier.fillMaxSize().padding(1.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                        Modifier.fillMaxWidth().height(17.dp).align(Alignment.TopCenter)
                             .background(
                                 androidx.compose.ui.graphics.Brush.verticalGradient(
-                                    listOf(Color.White.copy(alpha = 0.30f), Color.Transparent, Color.Black.copy(alpha = 0.10f))
+                                    listOf(Color.White.copy(alpha = 0.34f), Color.Transparent)
                                 )
                             )
                     )
-                    Text(
-                        text = emblem,
-                        fontSize = 27.sp,
-                        modifier = Modifier.shadow(3.dp, RoundedCornerShape(8.dp))
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(27.dp).shadow(2.dp, RoundedCornerShape(8.dp))
                     )
                 }
             }
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.ExtraBold
                 )
                 if (!subtitle.isNullOrBlank()) {
                     Text(
@@ -196,8 +179,8 @@ fun StatTile(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = containerColor, shadowElevation = 8.dp,
+        shape = RoundedCornerShape(24.dp),
+        color = containerColor, shadowElevation = 11.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.24f)),
         modifier = modifier
     ) {
