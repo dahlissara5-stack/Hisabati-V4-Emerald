@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/sewing-maintenance-and-budget
+      - feature/purple-3d-redesign
   workflow_dispatch:
 
 permissions:
