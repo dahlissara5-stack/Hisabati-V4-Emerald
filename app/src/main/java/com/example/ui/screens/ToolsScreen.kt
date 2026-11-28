@@ -153,13 +153,45 @@ fun ToolsScreen(
                     FilterChip(
                         selected = subTab == 0,
                         onClick = { subTab = 0 },
-                        label = { Text("التحليلات", maxLines = 1) },
+                        label = {
+                            Text(
+                                "التحليلات",
+                                maxLines = 1,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (subTab == 0) {
+                            androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                            )
+                        } else null,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_0")
                     )
                     FilterChip(
                         selected = subTab == 1,
                         onClick = { subTab = 1 },
-                        label = { Text("المحاكى والسريع", maxLines = 1) },
+                        label = {
+                            Text(
+                                "المحاكى والسريع",
+                                maxLines = 1,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (subTab == 1) {
+                            androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                            )
+                        } else null,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_1")
                     )
                 }
@@ -167,13 +199,45 @@ fun ToolsScreen(
                     FilterChip(
                         selected = subTab == 2,
                         onClick = { subTab = 2 },
-                        label = { Text("الإعدادات والأمان", maxLines = 1) },
+                        label = {
+                            Text(
+                                "الإعدادات والأمان",
+                                maxLines = 1,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (subTab == 2) {
+                            androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                            )
+                        } else null,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_2")
                     )
                     FilterChip(
                         selected = subTab == 3,
                         onClick = { subTab = 3 },
-                        label = { Text("الحسابات والضمانات", maxLines = 1) },
+                        label = {
+                            Text(
+                                "الحسابات والضمانات",
+                                maxLines = 1,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (subTab == 3) {
+                            androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                            )
+                        } else null,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_3")
                     )
                 }
