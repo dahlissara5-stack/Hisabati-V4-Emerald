@@ -253,7 +253,7 @@ fun DebtsScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Icon(Icons.Rounded.HomeWork, contentDescription = null, tint = EmeraldMain)
+                                Icon(Icons.Rounded.HomeWork, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 Column {
                                     Text(
                                         text = "قسم الكراء (سكن / محل) — له وعليه (${allRentRecords.size})",
@@ -910,7 +910,7 @@ fun DebtsScreen(
                         StatTile(
                             label = "أقساط فاسيليتي/شهر",
                             value = MoneyFormat.formatDzd(facMonthlyDue, privacy),
-                            accentColor = EmeraldMain,
+                            accentColor = MaterialTheme.colorScheme.primary,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.weight(1f)
                         )
@@ -1206,7 +1206,7 @@ private fun InstallmentPlanCard(
     onDelete: () -> Unit
 ) {
     val isService = plan.planType == "srv"
-    val badgeColor = if (isService) GoldAccent else EmeraldMain
+    val badgeColor = if (isService) GoldAccent else MaterialTheme.colorScheme.primary
     val badgeLabel = if (isService) "خدمات" else "فاسيليتي"
     val totalMonthsSafe = plan.totalMonths.coerceAtLeast(1)
     val remainingMonths = (plan.totalMonths - plan.paidMonths).coerceAtLeast(0)
