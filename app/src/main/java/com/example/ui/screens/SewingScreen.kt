@@ -164,10 +164,7 @@ fun SewingScreen(
                             selectedContainerColor = MaterialTheme.colorScheme.primary,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         ),
-                        border = if (subTab == idx) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)) else FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = false
-                        ),
+                        border = if (subTab == idx) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)) else null,
                         modifier = Modifier.testTag("sewing_subtab_$idx")
                     )
                 }
