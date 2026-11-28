@@ -5,6 +5,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -220,7 +222,8 @@ private fun NavGridRow(
             val isSelected = tab == selectedTab
             val lockedOut = familyEntryOnlyMode && tab != MainNavTab.EXPENSES
             val bgColor by animateColorAsState(
-                targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.24f) else Color.Transparent,
+                targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
                 animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
                 label = "nav_bg_${tab.route}"
             )
@@ -237,8 +240,19 @@ private fun NavGridRow(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 64.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .shadow(
+                        elevation = if (isSelected) 7.dp else 2.dp,
+                        shape = RoundedCornerShape(18.dp),
+                        clip = false
+                    )
+                    .clip(RoundedCornerShape(18.dp))
                     .background(bgColor)
+                    .border(
+                        width = if (isSelected) 1.dp else 0.6.dp,
+                        color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
+                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.28f),
+                        shape = RoundedCornerShape(18.dp)
+                    )
                     .clickable(enabled = !lockedOut) { onSelectTab(tab) }
                     .padding(vertical = 8.dp, horizontal = 3.dp)
                     .testTag("nav_tab_${tab.route}")
