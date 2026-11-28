@@ -279,7 +279,13 @@ private fun NavPrimaryItem(
                 clip = false
             )
             .clip(RoundedCornerShape(18.dp))
-            .background(bgColor)
+            .background(
+                if (selected) androidx.compose.ui.graphics.Brush.linearGradient(
+                    listOf(Color(0xFF7028D9), Color(0xFF1264FF))
+                ) else androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(bgColor, bgColor.copy(alpha = 0.86f))
+                )
+            )
             .border(
                 width = if (selected) 1.dp else 0.6.dp,
                 color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
@@ -317,9 +323,9 @@ private fun NavPrimaryItem(
                 MainNavTab.SEWING -> "الطلبيات"
                 else -> tab.label
             },
-            color = tintColor,
+            color = if (selected) Color.White else tintColor,
             style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
