@@ -135,7 +135,7 @@ fun ReportsScreen(
                 Text(
                     text = MoneyFormat.formatDzd(net, privacy),
                     style = MaterialTheme.typography.headlineMedium,
-                    color = if (net >= 0L) EmeraldMain else ExpenseRed,
+                    color = if (net >= 0L) IncomeGreen else ExpenseRed,
                     fontWeight = FontWeight.ExtraBold
                 )
                 Spacer(Modifier.height(10.dp))
