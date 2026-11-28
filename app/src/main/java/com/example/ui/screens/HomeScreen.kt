@@ -92,7 +92,7 @@ fun HomeScreen(
                             Text(
                                 text = "حساباتي V4 Emerald",
                                 color = Color.White,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
@@ -129,25 +129,7 @@ fun HomeScreen(
                                 cents = rep.family.balanceCents,
                                 privacyMode = privacy,
                                 color = Color.White,
-                                style = MaterialTheme.typography.headlineMedium
-                            )
-                        }
-                        Box(
-                            Modifier.width(1.dp).height(54.dp)
-                                .background(Color.White.copy(alpha = 0.24f))
-                        )
-                        Spacer(Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "إجمالي المصروفات",
-                                color = Color.White.copy(alpha = 0.86f),
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                            MoneyText(
-                                cents = rep.family.recordedExpenseCents,
-                                privacyMode = privacy,
-                                color = Color.White,
-                                style = MaterialTheme.typography.headlineSmall
+                                style = MaterialTheme.typography.headlineLarge
                             )
                         }
                     }
@@ -172,9 +154,12 @@ fun HomeScreen(
                     "المصروفات" to rep.family.recordedExpenseCents,
                     "الديون" to (state.openHomeAndBillDebtsCents + state.unpaidObligationsCents)
                 ).forEach { (label, amount) ->
-                    Card(modifier = Modifier.weight(1f)) {
-                        Column(Modifier.padding(9.dp)) {
-                            Text(label, style = MaterialTheme.typography.labelSmall)
+                    Card(modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.large) {
+                        Column(Modifier.padding(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Icon(imageVector = when (label) { "الدخل" -> Icons.Rounded.TrendingUp; "المصروفات" -> Icons.Rounded.TrendingDown; else -> Icons.Rounded.AccountBalanceWallet }, contentDescription = null, tint = when (label) { "الدخل" -> EmeraldMain; "المصروفات" -> ExpenseRed; else -> GoldAccent }, modifier = Modifier.size(16.dp))
+                                Text(label, style = MaterialTheme.typography.labelSmall)
+                            }
                             MoneyText(cents = amount, privacyMode = privacy, style = MaterialTheme.typography.titleSmall)
                         }
                     }
@@ -295,7 +280,7 @@ fun HomeScreen(
                     label = "الشخصي",
                     value = MoneyFormat.formatDzd(rep.personal.balanceCents, privacy),
                     accentColor = SkyBlue,
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    containerColor = SkyBlue.copy(alpha = 0.10f),
                     modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.TREASURY) }
                 )
                 StatTile(
@@ -313,23 +298,16 @@ fun HomeScreen(
             SandooqiCard {
                 SectionHeader(title = "اختصارات سريعة", icon = Icons.Rounded.Bolt)
                 Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ShortcutChip("مصروف", Icons.Rounded.ShoppingCart, Modifier.weight(1f), "shortcut_expense") {
-                        viewModel.selectTab(MainNavTab.EXPENSES)
-                    }
-                    ShortcutChip("دين / فاتورة", Icons.Rounded.ReceiptLong, Modifier.weight(1f), "shortcut_debt") {
-                        viewModel.selectTab(MainNavTab.DEBTS)
-                    }
-                    ShortcutChip("خياطة", Icons.Rounded.ContentCut, Modifier.weight(1f), "shortcut_sewing") {
-                        viewModel.selectTab(MainNavTab.SEWING)
-                    }
-                    ShortcutChip("صوت", Icons.Rounded.Mic, Modifier.weight(1f), "shortcut_voice") {
-                        viewModel.setVoiceDialog(true)
-                    }
-                }
+                  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                          ShortcutChip("مصروف", Icons.Rounded.ShoppingCart, Modifier.weight(1f), "shortcut_expense") { viewModel.selectTab(MainNavTab.EXPENSES) }
+                          ShortcutChip("دين / فاتورة", Icons.Rounded.ReceiptLong, Modifier.weight(1f), "shortcut_debt") { viewModel.selectTab(MainNavTab.DEBTS) }
+                      }
+                      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                          ShortcutChip("خياطة", Icons.Rounded.ContentCut, Modifier.weight(1f), "shortcut_sewing") { viewModel.selectTab(MainNavTab.SEWING) }
+                          ShortcutChip("صوت", Icons.Rounded.Mic, Modifier.weight(1f), "shortcut_voice") { viewModel.setVoiceDialog(true) }
+                      }
+                  }
                 if (state.settings.quickExpenses.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
                     Text(
@@ -348,7 +326,10 @@ fun HomeScreen(
                                 label = {
                                     Text("${preset.icon} ${preset.name} (${MoneyFormat.formatNumberOnly(preset.amountCents)} دج)")
                                 },
-                                modifier = Modifier.testTag("home_quick_expense_${preset.id}")
+                                modifier = Modifier.testTag("home_quick_expense_${preset.id}"),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = AssistChipDefaults.assistChipColors(containerColor = EmeraldMain.copy(alpha = 0.10f)),
+                                border = BorderStroke(1.dp, EmeraldMain.copy(alpha = 0.25f))
                             )
                         }
                     }
@@ -376,7 +357,7 @@ fun HomeScreen(
                                     label = name,
                                     value = MoneyFormat.formatDzd(total, privacy),
                                     accentColor = MaterialTheme.colorScheme.primary,
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    containerColor = EmeraldMain.copy(alpha = 0.08f),
                                     modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.DEBTS) }
                                 )
                             }
