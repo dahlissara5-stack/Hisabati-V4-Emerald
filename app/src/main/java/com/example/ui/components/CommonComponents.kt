@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -40,8 +41,8 @@ fun SandooqiCard(
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = containerColor,
-        tonalElevation = 1.dp,
-        shadowElevation = 5.dp,
+        tonalElevation = 2.dp,
+        shadowElevation = 9.dp,
         border = BorderStroke(1.dp, borderColor),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -56,7 +57,12 @@ fun SandooqiCard(
                     .height(3.dp)
                     .background(
                         androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.95f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.7f), Color.Transparent)
+                            listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.98f),
+                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.88f),
+                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.72f),
+                                Color.Transparent
+                            )
                         )
                     )
             )
@@ -91,15 +97,20 @@ fun SectionHeader(
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .size(38.dp)
+                        .shadow(5.dp, RoundedCornerShape(13.dp), clip = false)
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
+                            )
+                        )
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
+                        tint = Color.White,
+                        modifier = Modifier.size(21.dp)
                     )
                 }
             }
@@ -150,8 +161,8 @@ fun StatTile(
 ) {
     Surface(
         shape = RoundedCornerShape(22.dp),
-        color = containerColor, shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
+        color = containerColor, shadowElevation = 5.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.24f)),
         modifier = modifier
     ) {
         Row(
