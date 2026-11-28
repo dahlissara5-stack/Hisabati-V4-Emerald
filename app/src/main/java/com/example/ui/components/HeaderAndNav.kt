@@ -194,14 +194,14 @@ fun SandooqiBottomNav(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = 9.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = if (familyEntryOnlyMode) Arrangement.Center else Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             primaryTabs.forEach { tab ->
                 NavPrimaryItem(
                     tab = tab,
                     selected = selectedTab == tab,
-                    modifier = Modifier.weight(1f),
+                    modifier = if (familyEntryOnlyMode) Modifier.width(112.dp) else Modifier.weight(1f),
                     onClick = { onSelectTab(tab) }
                 )
             }
