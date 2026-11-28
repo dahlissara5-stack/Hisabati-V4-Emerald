@@ -328,8 +328,16 @@ fun ReportsScreen(
                 value = txQuery,
                 onValueChange = { txQuery = it },
                 label = { Text("تصفية حركات ${DateUtils.formatYM(rep.ym)}...") },
+                leadingIcon = {
+                    Icon(
+                        Icons.Rounded.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
             )
         }
 
