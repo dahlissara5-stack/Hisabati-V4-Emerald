@@ -230,10 +230,15 @@ fun StatTile(
         ) {
             Box(
                 Modifier
-                    .width(4.dp)
-                    .height(42.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(accentColor)
+                    .width(6.dp)
+                    .height(48.dp)
+                    .shadow(4.dp, RoundedCornerShape(5.dp))
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(accentColor.copy(alpha = 0.72f), accentColor, accentColor.copy(alpha = 0.82f))
+                        )
+                    )
             )
             Column(
                 modifier = Modifier.weight(1f),
@@ -320,12 +325,33 @@ fun EmptyStateCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(34.dp)
-            )
+            Box(
+                modifier = Modifier
+                    .size(62.dp)
+                    .shadow(8.dp, RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().height(22.dp).align(Alignment.TopCenter)
+                        .background(
+                            androidx.compose.ui.graphics.Brush.verticalGradient(
+                                listOf(Color.White.copy(alpha = 0.30f), Color.Transparent)
+                            )
+                        )
+                )
+                DimensionalGlyph(
+                    icon = icon,
+                    contentDescription = title,
+                    tint = Color.White,
+                    modifier = Modifier.size(34.dp)
+                )
+            }
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
