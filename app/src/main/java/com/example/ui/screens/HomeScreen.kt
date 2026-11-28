@@ -162,7 +162,7 @@ fun HomeScreen(
                     ) {
                         Column(Modifier.padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Icon(imageVector = when (label) { "الدخل" -> Icons.Rounded.TrendingUp; "المصروفات" -> Icons.Rounded.TrendingDown; else -> Icons.Rounded.AccountBalanceWallet }, contentDescription = null, tint = when (label) { "الدخل" -> EmeraldMain; "المصروفات" -> ExpenseRed; else -> GoldAccent }, modifier = Modifier.size(16.dp))
+                                Icon(imageVector = when (label) { "الدخل" -> Icons.Rounded.TrendingUp; "المصروفات" -> Icons.Rounded.TrendingDown; else -> Icons.Rounded.AccountBalanceWallet }, contentDescription = null, tint = when (label) { "الدخل" -> IncomeGreen; "المصروفات" -> ExpenseRed; else -> GoldAccent }, modifier = Modifier.size(16.dp))
                                 Text(label, style = MaterialTheme.typography.labelSmall)
                             }
                             MoneyText(cents = amount, privacyMode = privacy, style = MaterialTheme.typography.titleSmall)
@@ -191,7 +191,7 @@ fun HomeScreen(
                 Spacer(Modifier.height(10.dp))
                 LinearProgressIndicator(
                     progress = { animatedBudgetProgress },
-                    color = if (budgetProgress >= 0.9f) ExpenseRed else EmeraldMain,
+                    color = if (budgetProgress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -277,15 +277,15 @@ fun HomeScreen(
                 StatTile(
                     label = "العائلي",
                     value = MoneyFormat.formatDzd(rep.family.balanceCents, privacy),
-                    accentColor = EmeraldMain,
+                    accentColor = MaterialTheme.colorScheme.primary,
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
                     modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.TREASURY) }
                 )
                 StatTile(
                     label = "الشخصي",
                     value = MoneyFormat.formatDzd(rep.personal.balanceCents, privacy),
-                    accentColor = SkyBlue,
-                    containerColor = SkyBlue.copy(alpha = 0.10f),
+                    accentColor = MaterialTheme.colorScheme.tertiary,
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f),
                     modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.TREASURY) }
                 )
                 StatTile(
@@ -333,8 +333,8 @@ fun HomeScreen(
                                 },
                                 modifier = Modifier.testTag("home_quick_expense_${preset.id}"),
                                 shape = RoundedCornerShape(14.dp),
-                                colors = AssistChipDefaults.assistChipColors(containerColor = EmeraldMain.copy(alpha = 0.10f)),
-                                border = BorderStroke(1.dp, EmeraldMain.copy(alpha = 0.25f))
+                                colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f))
                             )
                         }
                     }
@@ -367,7 +367,7 @@ fun HomeScreen(
                             val isTransfer = transaction.type == "transfer"
                             val accent = when {
                                 isIncome -> IncomeGreen
-                                isTransfer -> SkyBlue
+                                isTransfer -> MaterialTheme.colorScheme.tertiary
                                 else -> ExpenseRed
                             }
                             Row(
@@ -448,7 +448,7 @@ fun HomeScreen(
                                     label = name,
                                     value = MoneyFormat.formatDzd(total, privacy),
                                     accentColor = MaterialTheme.colorScheme.primary,
-                                    containerColor = EmeraldMain.copy(alpha = 0.08f),
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
                                     modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.DEBTS) }
                                 )
                             }
@@ -531,7 +531,7 @@ private fun ExpenseDonutCard(
     privacy: Boolean
 ) {
     val colors = listOf(
-        EmeraldMain, GoldAccent, SkyBlue,
+        MaterialTheme.colorScheme.primary, GoldAccent, MaterialTheme.colorScheme.tertiary,
         ExpenseRed, SewingViolet, IncomeGreen
     )
     SandooqiCard {
