@@ -311,9 +311,9 @@ object LedgerCalculator {
         var openCount = 0
 
         for (o in orders) {
-            val netPaid = o.paidCents - o.refundedCents
-            collectedNet += netPaid
             if (!o.isCancelled) {
+                val netPaid = (o.paidCents - o.refundedCents).coerceAtLeast(0L)
+                collectedNet += netPaid
                 if (!o.isDone) openCount++
                 activeSales += o.totalCents
                 activeCosts += (o.materialCostCents + o.laborCents)
@@ -321,7 +321,7 @@ object LedgerCalculator {
             }
         }
         return WorkshopSummary(
-            totalOrdersCount = orders.size,
+            totalOrdersCount = orders.count { !it.isCancelled },
             openOrdersCount = openCount,
             activeSalesCents = activeSales,
             activeCostsCents = activeCosts,

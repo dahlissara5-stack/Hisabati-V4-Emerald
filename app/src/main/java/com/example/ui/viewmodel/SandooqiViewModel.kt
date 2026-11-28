@@ -1661,7 +1661,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         )
     }
 
-    fun importJsonBackup(raw: String) = viewModelScope.launch {
+    fun isValidJsonBackup(raw: String): Boolean = BackupManager.decodeJson(raw) != null
+
+    fun importJsonBackup(raw: String, importSettings: Boolean = false) = viewModelScope.launch {
         val bundle = BackupManager.decodeJson(raw)
         if (bundle == null) {
             showToast("ملف النسخة الاحتياطية غير صالح")
@@ -1684,7 +1686,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         warrantyDao.clearAll(); warrantyDao.insertAll(bundle.warranties)
         monthDao.clearAll(); monthDao.insertAll(bundle.monthRecords)
         }
-        prefs.applySettings(bundle.settings)
+        if (importSettings) {
+            try { prefs.applySettings(bundle.settings) } catch (_: Exception) { showToast("تمت استعادة البيانات، لكن تعذر استيراد الإعدادات"); return@launch
+            }
+        }
         showToast("تمت استعادة النسخة الاحتياطية بنجاح")
     }
 

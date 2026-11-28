@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -85,6 +86,9 @@ fun ToolsScreen(
     var resetSewDebts by remember { mutableStateOf(false) }
     var showSelectiveResetConfirm by remember { mutableStateOf(false) }
     var showResetConfirm by remember { mutableStateOf(false) }
+    var showImportConfirm by remember { mutableStateOf(false) }
+    var pendingBackupRaw by remember { mutableStateOf<String?>(null) }
+    var importBackupSettings by remember { mutableStateOf(false) }
 
     val dbSizeBytes = remember(state.transactions.size, state.debts.size, state.orders.size) {
         runCatching { context.getDatabasePath("sandooqi_local.db").length() }.getOrDefault(0L)
@@ -125,7 +129,13 @@ fun ToolsScreen(
         if (uri != null) {
             try {
                 val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
-                viewModel.importJsonBackup(raw)
+                pendingBackupRaw = null
+                if (viewModel.isValidJsonBackup(raw)) {
+                    pendingBackupRaw = raw
+                    showImportConfirm = true
+                } else {
+                    viewModel.showToast("ملف النسخة الاحتياطية غير صالح")
+                }
             } catch (_: Exception) {
                 viewModel.showToast("تعذر قراءة ملف النسخة الاحتياطية")
             }
@@ -269,6 +279,33 @@ fun ToolsScreen(
                 onClearWarrantyPhoto = { wPhotoUri = "" }
             )
         }
+    }
+
+    if (showImportConfirm) {
+        AlertDialog(
+            onDismissRequest = { showImportConfirm = false; pendingBackupRaw = null; importBackupSettings = false },
+            title = { Text("تأكيد استعادة النسخة؟") },
+            text = {
+                Column {
+                    Text("سيتم استبدال بيانات التطبيق الحالية ببيانات النسخة الاحتياطية. لا يمكن التراجع عن ذلك.")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = importBackupSettings, onCheckedChange = { importBackupSettings = it })
+                        Text("استيراد إعدادات النسخة أيضاً")
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    pendingBackupRaw?.let { viewModel.importJsonBackup(it, importBackupSettings) }
+                    pendingBackupRaw = null
+                    importBackupSettings = false
+                    showImportConfirm = false
+                }) { Text("تأكيد الاستعادة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showImportConfirm = false; pendingBackupRaw = null; importBackupSettings = false }) { Text("إلغاء") }
+            }
+        )
     }
 
     if (showSelectiveResetConfirm) {
