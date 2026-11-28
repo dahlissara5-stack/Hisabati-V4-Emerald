@@ -845,14 +845,32 @@ fun ExpensesScreen(
                                 .clickable { viewModel.toggleMarketItem(item) }
                         ) {
                             Checkbox(checked = item.isDone, onCheckedChange = { viewModel.toggleMarketItem(item) })
-                            Image(
-                                painter = painterResource(id = expenseCategoryToDrawable(item.category, item.name)),
-                                contentDescription = item.name,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                            )
+                            val marketProduct = allProducts.firstOrNull {
+                                it.name.equals(item.name, ignoreCase = true)
+                            }
+                            if (marketProduct?.imageUri?.isNotBlank() == true) {
+                                AsyncImage(
+                                    model = marketProduct.imageUri,
+                                    contentDescription = item.name,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                )
+                            } else {
+                                Image(
+                                    painter = painterResource(
+                                        id = marketProduct?.let {
+                                            productKeyToDrawable(it.name, it.categoryKey)
+                                        } ?: expenseCategoryToDrawable(item.category, item.name)
+                                    ),
+                                    contentDescription = item.name,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                )
+                            }
                             Spacer(Modifier.width(8.dp))
                             Column {
                                 Text(item.name, style = MaterialTheme.typography.titleSmall)
