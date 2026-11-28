@@ -129,7 +129,7 @@ object SandooqiPalettes {
     val all = listOf(emerald, navy, teal, violet, charcoal)
 
     fun resolve(key: String): SandooqiPaletteSpec =
-        all.firstOrNull { it.key == key } ?: emerald
+        all.firstOrNull { it.key == key } ?: violet
 
     fun headerBrush(key: String, darkTheme: Boolean): Brush {
         val spec = resolve(key)
