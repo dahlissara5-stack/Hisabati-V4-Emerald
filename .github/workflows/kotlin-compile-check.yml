@@ -1,4 +1,5 @@
 name: Kotlin Compile Check
+# Re-run validation for the latest purple 3D home-screen updates
 
 on:
   push:
