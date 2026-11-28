@@ -394,7 +394,24 @@ fun TreasuryScreen(
                     FilterChip(
                         selected = historyFilter == id,
                         onClick = { historyFilter = id },
-                        label = { Text(label, maxLines = 1) }
+                        label = {
+                            Text(
+                                label,
+                                maxLines = 1,
+                                fontWeight = if (historyFilter == id) FontWeight.Bold else FontWeight.Medium
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (historyFilter == id) {
+                            BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                            )
+                        } else null,
+                        modifier = Modifier.heightIn(min = 40.dp)
                     )
                 }
             }
