@@ -31,18 +31,18 @@ val CharcoalBright = Color(0xFF0284C7)
 val CharcoalContainer = Color(0xFFE0F2FE)
 
 // Crisp Neutral Backgrounds & Surfaces (Light)
-val AppLightBg = Color(0xFFF4F8F6)
+val AppLightBg = Color(0xFFF8F4FD)
 val PureWhiteCard = Color(0xFFFFFFFF)
-val SoftSlateSurface = Color(0xFFEAF1ED)
-val SlateBorder = Color(0xFFD8E4DD)
+val SoftSlateSurface = Color(0xFFF0E8FA)
+val SlateBorder = Color(0xFFE1D4F0)
 
 // Semantic aliases: the application's default identity is emerald green.
-val EmeraldHeader = Color(0xFF123D32)
-val EmeraldMain = Color(0xFF16805D)
-val EmeraldBright = Color(0xFF20A875)
-val EmeraldMintBg = Color(0xFFD1FAE5)
-val EmeraldSoft = Color(0xFFECFDF5)
-val EmeraldBorder = Color(0xFF86CFAE)
+val EmeraldHeader = Color(0xFF211831)
+val EmeraldMain = Color(0xFF6336A8)
+val EmeraldBright = Color(0xFFA77BE5)
+val EmeraldMintBg = Color(0xFFE5D7FA)
+val EmeraldSoft = Color(0xFFF4ECFC)
+val EmeraldBorder = Color(0xFFCBB4E8)
 val WarmCreamBg = AppLightBg
 val SoftCreamSurface = SoftSlateSurface
 val WarmSandBorder = SlateBorder
@@ -57,9 +57,9 @@ val ExpenseRed = Color(0xFFF43F5E)
 val RedSoft = Color(0xFFFFF1F2)
 val RedBorder = Color(0xFFFDA4AF)
 
-val SewingViolet = EmeraldMain
-val SewingVioletDark = EmeraldHeader
-val SewingVioletSoft = EmeraldSoft
+val SewingViolet = Color(0xFF8B5CF6)
+val SewingVioletDark = Color(0xFF4C327A)
+val SewingVioletSoft = Color(0xFFEDE4FA)
 
 val SkyBlue = Color(0xFF0EA5E9)
 val SkyBlueSoft = Color(0xFFE0F2FE)
@@ -68,10 +68,10 @@ val SlateInk = Color(0xFF0F172A)
 val MutedSlate = Color(0xFF64748B)
 
 // Refined Jewel-Toned Midnight Dark Palette (eliminates muddy brown containers)
-val DarkEmeraldHeader = Color(0xFF075B43)
-val DarkBg = Color(0xFF080F20)
-val DarkSurface = Color(0xFF111D35)
-val DarkSurfaceVariant = Color(0xFF1A2945)
-val DarkBorder = Color(0xFF2B3B5A)
+val DarkEmeraldHeader = Color(0xFF35204F)
+val DarkBg = Color(0xFF171020)
+val DarkSurface = Color(0xFF241A32)
+val DarkSurfaceVariant = Color(0xFF30233F)
+val DarkBorder = Color(0xFF4A365E)
 val DarkTextPrimary = Color(0xFFF8FAFC)
 val DarkTextMuted = Color(0xFFAAB6C8)
