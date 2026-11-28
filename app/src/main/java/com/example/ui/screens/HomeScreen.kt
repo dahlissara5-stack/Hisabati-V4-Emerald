@@ -523,14 +523,14 @@ private fun ShortcutChip(
         ) {
             Surface(
                 shape = RoundedCornerShape(13.dp),
-                color = accentColor.copy(alpha = 0.14f),
-                shadowElevation = 3.dp
+                color = accentColor.copy(alpha = 0.22f),
+                shadowElevation = 7.dp
             ) {
                 Icon(
                     icon,
                     contentDescription = label,
                     tint = accentColor,
-                    modifier = Modifier.padding(7.dp).size(23.dp)
+                    modifier = Modifier.padding(7.dp).size(25.dp)
                 )
             }
             Spacer(Modifier.height(4.dp))
