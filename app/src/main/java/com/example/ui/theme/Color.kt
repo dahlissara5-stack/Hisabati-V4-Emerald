@@ -9,6 +9,13 @@ val NavyPrimary = Color(0xFF2563EB)
 val NavyBright = Color(0xFF3B82F6)
 val NavyContainer = Color(0xFFDBEAFE)
 
+// Vivid electric blue accent for the royal violet identity
+val ElectricBlue = Color(0xFF1463FF)
+val ElectricBlueBright = Color(0xFF3B82F6)
+val ElectricBlueContainer = Color(0xFFDBEAFE)
+val DarkElectricBlue = Color(0xFF60A5FA)
+val DarkElectricBlueContainer = Color(0xFF1E3A8A)
+
 // Crisp Ocean Teal Palette
 val TealHeaderStart = Color(0xFF08232E)
 val TealHeaderEnd = Color(0xFF0F766E)
