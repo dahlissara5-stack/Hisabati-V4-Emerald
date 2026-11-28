@@ -342,6 +342,92 @@ fun HomeScreen(
             }
         }
 
+        // Latest activity: newest transactions first.
+        item {
+            val latestTransactions = state.transactions
+                .sortedByDescending { it.createdAt }
+                .take(5)
+            SandooqiCard {
+                SectionHeader(
+                    title = "آخر العمليات",
+                    subtitle = "أحدث خمس حركات مسجلة",
+                    icon = Icons.Rounded.History
+                )
+                Spacer(Modifier.height(8.dp))
+                if (latestTransactions.isEmpty()) {
+                    Text(
+                        text = "لا توجد عمليات مسجلة بعد",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        latestTransactions.forEachIndexed { index, transaction ->
+                            val isIncome = transaction.type == "in"
+                            val isTransfer = transaction.type == "transfer"
+                            val accent = when {
+                                isIncome -> IncomeGreen
+                                isTransfer -> SkyBlue
+                                else -> ExpenseRed
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = accent.copy(alpha = 0.12f)
+                                ) {
+                                    Icon(
+                                        imageVector = when {
+                                            isIncome -> Icons.Rounded.TrendingUp
+                                            isTransfer -> Icons.Rounded.SwapHoriz
+                                            else -> Icons.Rounded.TrendingDown
+                                        },
+                                        contentDescription = null,
+                                        tint = accent,
+                                        modifier = Modifier.padding(9.dp).size(20.dp)
+                                    )
+                                }
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        text = transaction.name.ifBlank { "عملية مالية" },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1
+                                    )
+                                    Text(
+                                        text = "${transaction.dateISO} • " + when {
+                                            isIncome -> "إيراد"
+                                            isTransfer -> "تحويل"
+                                            else -> "مصروف"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1
+                                    )
+                                }
+                                Text(
+                                    text = (if (isIncome) "+" else if (isTransfer) "" else "−") +
+                                        MoneyFormat.formatDzd(transaction.amountCents, privacy),
+                                    color = accent,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1
+                                )
+                            }
+                            if (index < latestTransactions.lastIndex) {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Family Members Summary
         item {
             SandooqiCard {
