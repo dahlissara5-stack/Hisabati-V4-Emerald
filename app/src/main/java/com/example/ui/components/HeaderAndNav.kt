@@ -174,106 +174,195 @@ fun SandooqiBottomNav(
     familyEntryOnlyMode: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val row1 = listOf(MainNavTab.HOME, MainNavTab.TREASURY, MainNavTab.EXPENSES, MainNavTab.DEBTS)
-    val row2 = listOf(MainNavTab.BUDGET, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
+    var moreExpanded by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val moreTabs = listOf(MainNavTab.EXPENSES, MainNavTab.DEBTS, MainNavTab.BUDGET, MainNavTab.TOOLS)
+    val primaryTabs = if (familyEntryOnlyMode) {
+        listOf(MainNavTab.EXPENSES)
+    } else {
+        listOf(MainNavTab.HOME, MainNavTab.TREASURY, MainNavTab.SEWING, MainNavTab.REPORTS)
+    }
 
     Surface(
-        color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(22.dp),
         tonalElevation = 4.dp,
         shadowElevation = 10.dp,
         modifier = modifier.fillMaxWidth()
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = 9.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), thickness = 0.7.dp)
-            NavGridRow(
-                tabs = row1,
-                selectedTab = selectedTab,
-                familyEntryOnlyMode = familyEntryOnlyMode,
-                onSelectTab = onSelectTab
-            )
-            NavGridRow(
-                tabs = row2,
-                selectedTab = selectedTab,
-                familyEntryOnlyMode = familyEntryOnlyMode,
-                onSelectTab = onSelectTab
-            )
+            primaryTabs.forEach { tab ->
+                NavPrimaryItem(
+                    tab = tab,
+                    selected = selectedTab == tab,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onSelectTab(tab) }
+                )
+            }
+
+            if (!familyEntryOnlyMode) {
+                Box(modifier = Modifier.weight(1f)) {
+                    NavMoreItem(
+                        selected = selectedTab in moreTabs,
+                        expanded = moreExpanded,
+                        onClick = { moreExpanded = true },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    DropdownMenu(
+                        expanded = moreExpanded,
+                        onDismissRequest = { moreExpanded = false }
+                    ) {
+                        moreTabs.forEach { tab ->
+                            DropdownMenuItem(
+                                text = { Text(tab.label) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = tabIcon(tab, selectedTab == tab),
+                                        contentDescription = null,
+                                        tint = if (selectedTab == tab) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                },
+                                modifier = Modifier.testTag("nav_tab_${tab.route}"),
+                                onClick = {
+                                    moreExpanded = false
+                                    onSelectTab(tab)
+                                }
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun NavGridRow(
-    tabs: List<MainNavTab>,
-    selectedTab: MainNavTab,
-    familyEntryOnlyMode: Boolean,
-    onSelectTab: (MainNavTab) -> Unit
+private fun NavPrimaryItem(
+    tab: MainNavTab,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        for (tab in tabs) {
-            val isSelected = tab == selectedTab
-            val lockedOut = familyEntryOnlyMode && tab != MainNavTab.EXPENSES
-            val bgColor by animateColorAsState(
-                targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-                animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
-                label = "nav_bg_${tab.route}"
-            )
-            val tintColor by animateColorAsState(
-                targetValue = if (isSelected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (lockedOut) 0.4f else 0.9f),
-                animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
-                label = "nav_tint_${tab.route}"
-            )
+    val bgColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+        label = "nav_bg_${tab.route}"
+    )
+    val tintColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f),
+        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+        label = "nav_tint_${tab.route}"
+    )
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 64.dp)
-                    .shadow(
-                        elevation = if (isSelected) 7.dp else 2.dp,
-                        shape = RoundedCornerShape(18.dp),
-                        clip = false
-                    )
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(bgColor)
-                    .border(
-                        width = if (isSelected) 1.dp else 0.6.dp,
-                        color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
-                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.28f),
-                        shape = RoundedCornerShape(18.dp)
-                    )
-                    .clickable(enabled = !lockedOut) { onSelectTab(tab) }
-                    .padding(vertical = 8.dp, horizontal = 3.dp)
-                    .testTag("nav_tab_${tab.route}")
-            ) {
-                Icon(
-                    imageVector = tabIcon(tab, isSelected),
-                    contentDescription = tab.label,
-                    tint = tintColor,
-                    modifier = Modifier.size(if (isSelected) 27.dp else 24.dp).animateContentSize()
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = tab.label,
-                    color = tintColor,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = modifier
+            .heightIn(min = 64.dp)
+            .shadow(
+                elevation = if (selected) 7.dp else 2.dp,
+                shape = RoundedCornerShape(18.dp),
+                clip = false
+            )
+            .clip(RoundedCornerShape(18.dp))
+            .background(bgColor)
+            .border(
+                width = if (selected) 1.dp else 0.6.dp,
+                color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
+                else MaterialTheme.colorScheme.outline.copy(alpha = 0.28f),
+                shape = RoundedCornerShape(18.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 3.dp)
+            .testTag("nav_tab_${tab.route}")
+    ) {
+        Icon(
+            imageVector = tabIcon(tab, selected),
+            contentDescription = tab.label,
+            tint = tintColor,
+            modifier = Modifier.size(if (selected) 27.dp else 24.dp).animateContentSize()
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = when (tab) {
+                MainNavTab.TREASURY -> "الصندوق"
+                MainNavTab.SEWING -> "الطلبيات"
+                else -> tab.label
+            },
+            color = tintColor,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun NavMoreItem(
+    selected: Boolean,
+    expanded: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val bgColor by animateColorAsState(
+        targetValue = if (selected || expanded) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+        label = "nav_bg_more"
+    )
+    val tintColor by animateColorAsState(
+        targetValue = if (selected || expanded) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f),
+        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+        label = "nav_tint_more"
+    )
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = modifier
+            .heightIn(min = 64.dp)
+            .shadow(
+                elevation = if (selected || expanded) 7.dp else 2.dp,
+                shape = RoundedCornerShape(18.dp),
+                clip = false
+            )
+            .clip(RoundedCornerShape(18.dp))
+            .background(bgColor)
+            .border(
+                width = if (selected || expanded) 1.dp else 0.6.dp,
+                color = if (selected || expanded) MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
+                else MaterialTheme.colorScheme.outline.copy(alpha = 0.28f),
+                shape = RoundedCornerShape(18.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 3.dp)
+            .testTag("nav_more_button")
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.MoreVert,
+            contentDescription = "المزيد",
+            tint = tintColor,
+            modifier = Modifier.size(25.dp)
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = "المزيد",
+            color = tintColor,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected || expanded) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1
+        )
     }
 }
 
