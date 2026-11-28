@@ -108,7 +108,7 @@ fun TreasuryScreen(
                     Text(
                         text = "تم احتساب ترحيل تلقائي من الشهر السابق المفتوح.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = EmeraldMain
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -455,7 +455,7 @@ private fun AccountBalanceCard(
         ) {
             Text(
                 text = "دخل: ${MoneyFormat.formatDzd(summary.totalInDisplayCents, privacyMode)}",
-                color = EmeraldMain,
+                color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold
             )
