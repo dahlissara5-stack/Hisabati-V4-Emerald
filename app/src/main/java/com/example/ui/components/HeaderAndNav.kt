@@ -77,17 +77,16 @@ fun SandooqiTopHeader(
                             )
                             .border(1.dp, Color.White.copy(alpha = 0.72f), RoundedCornerShape(16.dp))
                     ) {
-                        Text(
-                            text = "ص",
-                            color = GoldBadgeBg,
-                            fontFamily = AlexandriaDisplayFontFamily,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 20.sp
+                        Icon(
+                            imageVector = Icons.Rounded.AccountBalanceWallet,
+                            contentDescription = "حساباتي",
+                            tint = Color(0xFF35105F),
+                            modifier = Modifier.size(27.dp)
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
-                            text = "صندوقي",
+                            text = "حساباتي",
                             color = Color.White,
                             fontFamily = AlexandriaDisplayFontFamily,
                             fontWeight = FontWeight.Bold,
