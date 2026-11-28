@@ -496,51 +496,66 @@ private fun HomeMetricCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.heightIn(min = 104.dp),
-        shape = RoundedCornerShape(21.dp),
+        modifier = modifier.heightIn(min = 116.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
-        shadowElevation = 9.dp,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.34f)),
+        shadowElevation = 12.dp,
         tonalElevation = 3.dp
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        listOf(accent.copy(alpha = 0.13f), MaterialTheme.colorScheme.surface)
+        Box {
+            Box(
+                Modifier.fillMaxWidth().height(5.dp).align(Alignment.TopCenter)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            listOf(accent.copy(alpha = 0.35f), accent, accent.copy(alpha = 0.48f))
+                        )
                     )
-                )
-                .padding(horizontal = 10.dp, vertical = 11.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(
-                    modifier = Modifier.size(30.dp)
-                        .shadow(5.dp, RoundedCornerShape(10.dp))
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(
-                            androidx.compose.ui.graphics.Brush.linearGradient(
-                                listOf(accent.copy(alpha = 0.95f), accent.copy(alpha = 0.68f))
-                            )
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    DimensionalGlyph(icon, null, Color.White, Modifier.size(18.dp))
+            )
+            Box(
+                Modifier.align(Alignment.BottomEnd).size(76.dp).offset(x = 28.dp, y = 28.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(accent.copy(alpha = 0.075f))
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(accent.copy(alpha = 0.17f), MaterialTheme.colorScheme.surface.copy(alpha = 0.98f))
+                        )
+                    )
+                    .padding(horizontal = 11.dp, vertical = 13.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Box(
+                        modifier = Modifier.size(34.dp)
+                            .shadow(7.dp, RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(accent.copy(alpha = 1f), accent.copy(alpha = 0.68f))
+                                )
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        DimensionalGlyph(icon, null, Color.White, Modifier.size(20.dp))
+                    }
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    color = MaterialTheme.colorScheme.onSurface
+                MoneyText(
+                    cents = amount,
+                    privacyMode = privacy,
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
-            MoneyText(
-                cents = amount,
-                privacyMode = privacy,
-                style = MaterialTheme.typography.labelLarge
-            )
         }
     }
 }
