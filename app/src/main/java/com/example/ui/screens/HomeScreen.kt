@@ -539,8 +539,7 @@ private fun HomeMetricCard(
             MoneyText(
                 cents = amount,
                 privacyMode = privacy,
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1
+                style = MaterialTheme.typography.labelLarge
             )
         }
     }
