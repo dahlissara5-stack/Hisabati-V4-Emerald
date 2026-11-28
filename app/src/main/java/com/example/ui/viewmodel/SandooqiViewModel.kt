@@ -8,8 +8,11 @@ import com.example.data.backup.BackupManager
 import com.example.data.backup.SandooqiBackupBundle
 import com.example.data.local.*
 import com.example.domain.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -1669,28 +1672,46 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("ملف النسخة الاحتياطية غير صالح")
             return@launch
         }
-        db.withTransaction {
-        txDao.clearAll(); txDao.insertAll(bundle.transactions)
-        debtDao.clearAll(); debtDao.insertAll(bundle.debts)
-        oblDao.clearAll(); oblDao.insertAll(bundle.obligations)
-        facDao.clearAll(); facDao.insertAll(bundle.facPlans)
-        goalDao.clearAll(); goalDao.insertAll(bundle.goals)
-        seasonDao.clearAll(); seasonDao.insertAll(bundle.seasonalBudgets)
-        orderDao.clearAll(); orderDao.insertAll(bundle.orders)
-        sewServiceDao.clearAll(); sewServiceDao.insertAll(bundle.sewServices)
-        sewProjectDao.clearAll(); sewProjectDao.insertAll(bundle.sewProjects)
-        materialDao.clearAll(); materialDao.insertAll(bundle.sewMaterials)
-        measDao.clearAll(); measDao.insertAll(bundle.measurements)
-        marketDao.clearAll(); marketDao.insertAll(bundle.marketItems)
-        priceDao.clearAll(); priceDao.insertAll(bundle.priceChecks)
-        warrantyDao.clearAll(); warrantyDao.insertAll(bundle.warranties)
-        monthDao.clearAll(); monthDao.insertAll(bundle.monthRecords)
-        }
-        if (importSettings) {
-            try { prefs.applySettings(bundle.settings) } catch (_: Exception) { showToast("تمت استعادة البيانات، لكن تعذر استيراد الإعدادات"); return@launch
+
+        var previousSettings: SandooqiSettings? = null
+        try {
+            if (importSettings) {
+                previousSettings = prefs.settingsFlow.first()
             }
+
+            db.withTransaction {
+                txDao.clearAll(); txDao.insertAll(bundle.transactions)
+                debtDao.clearAll(); debtDao.insertAll(bundle.debts)
+                oblDao.clearAll(); oblDao.insertAll(bundle.obligations)
+                facDao.clearAll(); facDao.insertAll(bundle.facPlans)
+                goalDao.clearAll(); goalDao.insertAll(bundle.goals)
+                seasonDao.clearAll(); seasonDao.insertAll(bundle.seasonalBudgets)
+                orderDao.clearAll(); orderDao.insertAll(bundle.orders)
+                sewServiceDao.clearAll(); sewServiceDao.insertAll(bundle.sewServices)
+                sewProjectDao.clearAll(); sewProjectDao.insertAll(bundle.sewProjects)
+                materialDao.clearAll(); materialDao.insertAll(bundle.sewMaterials)
+                measDao.clearAll(); measDao.insertAll(bundle.measurements)
+                marketDao.clearAll(); marketDao.insertAll(bundle.marketItems)
+                priceDao.clearAll(); priceDao.insertAll(bundle.priceChecks)
+                warrantyDao.clearAll(); warrantyDao.insertAll(bundle.warranties)
+                monthDao.clearAll(); monthDao.insertAll(bundle.monthRecords)
+
+                // Keep settings opt-in, and include them in the guarded restore operation.
+                if (importSettings) prefs.applySettings(bundle.settings)
+            }
+
+            showToast("تمت استعادة النسخة الاحتياطية بنجاح")
+        } catch (cancelled: CancellationException) {
+            previousSettings?.let { old ->
+                withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
+            }
+            throw cancelled
+        } catch (_: Exception) {
+            previousSettings?.let { old ->
+                withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
+            }
+            showToast("تعذر استيراد النسخة الاحتياطية؛ لم يتم اعتماد التغييرات")
         }
-        showToast("تمت استعادة النسخة الاحتياطية بنجاح")
     }
 
     fun selectiveReset(
