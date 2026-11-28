@@ -34,3 +34,4 @@ jobs:
 
       - name: Compile Kotlin
         run: gradle :app:compileDebugKotlin --stacktrace
+# Run Kotlin compile check after report consistency fix
