@@ -126,7 +126,10 @@ class SandooqiPreferences(private val context: Context) {
             budgetEnvelopes = envelopesList,
             customDebtActivities = customDebtActs,
             sewingMachines = machinesList,
-            themeStyle = prefs[Keys.THEME_STYLE] ?: "violet"
+            themeStyle = (prefs[Keys.THEME_STYLE] ?: "violet").let { savedStyle ->
+                // The previous Emerald default was the legacy app identity; migrate it to the approved Royal Violet design.
+                if (savedStyle == "emerald") "violet" else savedStyle
+            }
         )
     }
 
