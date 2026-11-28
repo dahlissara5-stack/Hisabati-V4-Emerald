@@ -154,7 +154,12 @@ fun HomeScreen(
                     "المصروفات" to rep.family.recordedExpenseCents,
                     "الديون" to (state.openHomeAndBillDebtsCents + state.unpaidObligationsCents)
                 ).forEach { (label, amount) ->
-                    Card(modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.large) {
+                    Card(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.32f)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+                    ) {
                         Column(Modifier.padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Icon(imageVector = when (label) { "الدخل" -> Icons.Rounded.TrendingUp; "المصروفات" -> Icons.Rounded.TrendingDown; else -> Icons.Rounded.AccountBalanceWallet }, contentDescription = null, tint = when (label) { "الدخل" -> EmeraldMain; "المصروفات" -> ExpenseRed; else -> GoldAccent }, modifier = Modifier.size(16.dp))
