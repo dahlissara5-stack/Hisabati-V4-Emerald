@@ -161,7 +161,22 @@ fun HomeScreen(
             }
         }
 
-        // Runway Meter
+               item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    "الدخل" to rep.family.externalIncomeCents,
+                    "المصروفات" to rep.family.recordedExpenseCents,
+                    "الديون" to (state.openHomeAndBillDebtsCents + state.unpaidObligationsCents)
+                ).forEach { (label, amount) ->
+                    Card(modifier = Modifier.weight(1f)) {
+                        Column(Modifier.padding(9.dp)) {
+                            Text(label, style = MaterialTheme.typography.labelSmall)
+                            MoneyText(cents = amount, privacyMode = privacy, style = MaterialTheme.typography.titleSmall)
+                        }
+                    }
+                }
+            }
+        } // Runway Meter
         item {
             val budget = state.settings.monthlyFamilyBudgetCents
             val budgetProgress = if (budget > 0L) min(1f, spentSoFar.toFloat() / budget.toFloat()) else 0f
