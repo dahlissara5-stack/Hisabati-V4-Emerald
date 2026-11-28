@@ -77,11 +77,11 @@ fun SandooqiTopHeader(
                             )
                             .border(1.dp, Color.White.copy(alpha = 0.72f), RoundedCornerShape(16.dp))
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.AccountBalanceWallet,
+                        DimensionalGlyph(
+                            icon = Icons.Rounded.AccountBalanceWallet,
                             contentDescription = "حساباتي",
                             tint = Color(0xFF35105F),
-                            modifier = Modifier.size(27.dp)
+                            modifier = Modifier.size(29.dp)
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -303,11 +303,11 @@ private fun NavPrimaryItem(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = tabIcon(tab, selected),
-                contentDescription = null,
+            DimensionalGlyph(
+                icon = tabIcon(tab, selected),
+                contentDescription = tab.label,
                 tint = if (selected) Color.White else tintColor,
-                modifier = Modifier.size(if (selected) 21.dp else 19.dp)
+                modifier = Modifier.size(if (selected) 22.dp else 20.dp)
             )
         }
         Spacer(Modifier.height(2.dp))
@@ -374,7 +374,7 @@ private fun NavMoreItem(
                 .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(VividViolet, VividBlue))),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Rounded.GridView, contentDescription = null, tint = Color.White, modifier = Modifier.size(21.dp))
+            DimensionalGlyph(Icons.Rounded.GridView, "المزيد", Color.White, Modifier.size(22.dp))
         }
         Spacer(Modifier.height(2.dp))
         Text(
