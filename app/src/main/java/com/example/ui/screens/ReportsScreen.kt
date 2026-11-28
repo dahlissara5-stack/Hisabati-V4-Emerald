@@ -166,8 +166,8 @@ fun ReportsScreen(
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatTile(
-                        "عدد الطلبيات",
-                        monthlySewingOrders.size.toString(),
+                        "عدد الطلبيات غير الملغاة",
+                        monthlySewingOrders.count { !it.isCancelled }.toString(),
                         MaterialTheme.colorScheme.primary,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
