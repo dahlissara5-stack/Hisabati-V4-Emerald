@@ -164,7 +164,23 @@ fun DebtsScreen(
                 FilterChip(
                     selected = subTab == idx,
                     onClick = { subTab = idx },
-                    label = { Text(label, maxLines = 1) },
+                    label = {
+                        Text(
+                            label,
+                            maxLines = 1,
+                            fontWeight = FontWeight.Bold
+                        )
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    border = if (subTab == idx) {
+                        androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                        )
+                    } else null,
                     modifier = Modifier.weight(1f).testTag("debts_subtab_$idx")
                 )
             }
