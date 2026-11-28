@@ -69,7 +69,7 @@ fun SandooqiCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 15.dp),
+                    .padding(horizontal = 17.dp, vertical = 17.dp),
                 content = content
             )
         }
@@ -161,7 +161,7 @@ fun StatTile(
 ) {
     Surface(
         shape = RoundedCornerShape(22.dp),
-        color = containerColor, shadowElevation = 5.dp,
+        color = containerColor, shadowElevation = 8.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.24f)),
         modifier = modifier
     ) {
