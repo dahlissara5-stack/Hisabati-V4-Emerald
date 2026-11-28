@@ -233,12 +233,7 @@ fun SandooqiBottomNav(
                             DropdownMenuItem(
                                 text = { Text(tab.label) },
                                 leadingIcon = {
-                                    Icon(
-                                        imageVector = tabIcon(tab, selectedTab == tab),
-                                        contentDescription = null,
-                                        tint = if (selectedTab == tab) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Text(text = navEmoji(tab), fontSize = 23.sp)
                                 },
                                 modifier = Modifier.testTag("nav_tab_${tab.route}"),
                                 onClick = {
@@ -296,11 +291,10 @@ private fun NavPrimaryItem(
             .padding(vertical = 8.dp, horizontal = 3.dp)
             .testTag("nav_tab_${tab.route}")
     ) {
-        Icon(
-            imageVector = tabIcon(tab, selected),
-            contentDescription = tab.label,
-            tint = tintColor,
-            modifier = Modifier.size(if (selected) 27.dp else 24.dp).animateContentSize()
+        Text(
+            text = navEmoji(tab),
+            fontSize = if (selected) 27.sp else 24.sp,
+            modifier = Modifier.shadow(if (selected) 5.dp else 1.dp, RoundedCornerShape(8.dp))
         )
         Spacer(Modifier.height(2.dp))
         Text(
@@ -360,12 +354,7 @@ private fun NavMoreItem(
             .padding(vertical = 8.dp, horizontal = 3.dp)
             .testTag("nav_more_button")
     ) {
-        Icon(
-            imageVector = Icons.Rounded.MoreVert,
-            contentDescription = "المزيد",
-            tint = tintColor,
-            modifier = Modifier.size(25.dp)
-        )
+        Text(text = "🌈", fontSize = 25.sp)
         Spacer(Modifier.height(2.dp))
         Text(
             text = "المزيد",
@@ -386,4 +375,16 @@ private fun tabIcon(tab: MainNavTab, selected: Boolean): ImageVector = when (tab
     MainNavTab.SEWING -> if (selected) Icons.Rounded.ContentCut else Icons.Outlined.ContentCut
     MainNavTab.REPORTS -> if (selected) Icons.Rounded.BarChart else Icons.Outlined.BarChart
     MainNavTab.TOOLS -> if (selected) Icons.Rounded.Settings else Icons.Outlined.Settings
+}
+
+
+private fun navEmoji(tab: MainNavTab): String = when (tab) {
+    MainNavTab.HOME -> "🏠"
+    MainNavTab.TREASURY -> "💎"
+    MainNavTab.EXPENSES -> "🛍️"
+    MainNavTab.DEBTS -> "💳"
+    MainNavTab.BUDGET -> "💰"
+    MainNavTab.SEWING -> "🧵"
+    MainNavTab.REPORTS -> "📊"
+    MainNavTab.TOOLS -> "🧰"
 }
