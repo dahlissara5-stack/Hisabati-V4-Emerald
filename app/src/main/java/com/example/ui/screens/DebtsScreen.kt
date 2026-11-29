@@ -613,7 +613,16 @@ fun DebtsScreen(
                             value = debtSearch,
                             onValueChange = { debtSearch = it },
                             label = { Text("بحث باسم الجهة أو الغرض...") },
-                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                            leadingIcon = {
+                                Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            },
+                            trailingIcon = {
+                                if (debtSearch.isNotEmpty()) {
+                                    IconButton(onClick = { debtSearch = "" }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = "مسح البحث")
+                                    }
+                                }
+                            },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().testTag("debt_search_input")
                         )
@@ -627,8 +636,15 @@ fun DebtsScreen(
                                 FilterChip(
                                     selected = debtDirFilter == key,
                                     onClick = { debtDirFilter = key },
-                                    label = { Text(label, maxLines = 1) },
-                                    modifier = Modifier.weight(1f).testTag("debt_filter_$key")
+                                    label = { Text(label, maxLines = 1, fontWeight = FontWeight.Bold) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                    ),
+                                    border = if (debtDirFilter == key) {
+                                        androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f))
+                                    } else null,
+                                    modifier = Modifier.weight(1f).heightIn(min = 42.dp).testTag("debt_filter_$key")
                                 )
                             }
                         }
