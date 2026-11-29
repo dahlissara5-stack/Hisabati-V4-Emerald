@@ -295,7 +295,8 @@ fun ReportsScreen(
                 SandooqiCard {
                     SectionHeader(title = "توزيع المصاريف حسب الفئة", icon = Icons.Rounded.DonutLarge)
                     Spacer(Modifier.height(8.dp))
-                    categoryTotals.take(6).forEach { (cat, cents) ->
+                    val categoryColors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, IncomeGreen, ExpenseRed, MaterialTheme.colorScheme.secondary, SewingViolet)
+                    categoryTotals.take(6).forEachIndexed { index, (cat, cents) ->
                         val ratio = min(1f, cents.toFloat() / totalOut.toFloat())
                         val animatedRatio by androidx.compose.animation.core.animateFloatAsState(
                             targetValue = ratio,
@@ -314,8 +315,9 @@ fun ReportsScreen(
                         }
                         LinearProgressIndicator(
                             progress = { animatedRatio },
-                            color = SewingViolet,
-                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp))
+                            color = categoryColors[index % categoryColors.size],
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(5.dp))
                         )
                     }
                 }
