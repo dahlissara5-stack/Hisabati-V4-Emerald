@@ -197,10 +197,11 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.background,
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-                                MaterialTheme.colorScheme.background
+                            colorStops = arrayOf(
+                                0.0f to MaterialTheme.colorScheme.primary.copy(alpha = 0.055f),
+                                0.22f to MaterialTheme.colorScheme.background,
+                                0.62f to MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+                                1.0f to MaterialTheme.colorScheme.background
                             )
                         )
                     )
