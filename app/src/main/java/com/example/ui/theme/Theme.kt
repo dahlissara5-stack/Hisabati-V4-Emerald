@@ -162,10 +162,16 @@ val SandooqiShapes = Shapes(
 fun SandooqiTheme(
     darkTheme: Boolean = false,
     themeStyle: String = "violet",
+    fontFamily: String = "ibm_plex",
     content: @Composable () -> Unit
 ) {
     val spec = SandooqiPalettes.resolve(themeStyle)
-    val colorScheme = if (darkTheme) {
+    val useDark = when (themeStyle) {
+        "mono-black" -> true
+        "mono-white" -> false
+        else -> darkTheme
+    }
+    val colorScheme = if (useDark) {
         darkColorScheme(
             primary = spec.darkPrimary,
             onPrimary = Color.White,
@@ -179,13 +185,13 @@ fun SandooqiTheme(
             onTertiary = Color.White,
             tertiaryContainer = if (themeStyle == "violet") DarkElectricBlueContainer else spec.darkContainer,
             onTertiaryContainer = if (themeStyle == "violet") Color(0xFFDBEAFE) else Color(0xFFF1E8FC),
-            background = DarkBg,
-            onBackground = DarkTextPrimary,
-            surface = DarkSurface,
-            onSurface = DarkTextPrimary,
-            surfaceVariant = DarkSurfaceVariant,
-            onSurfaceVariant = DarkTextMuted,
-            outline = DarkBorder,
+            background = if (themeStyle == "mono-black") Color.Black else DarkBg,
+            onBackground = Color.White,
+            surface = if (themeStyle == "mono-black") Color(0xFF101010) else DarkSurface,
+            onSurface = Color.White,
+            surfaceVariant = if (themeStyle == "mono-black") Color(0xFF202020) else DarkSurfaceVariant,
+            onSurfaceVariant = if (themeStyle == "mono-black") Color(0xFFE0E0E0) else DarkTextMuted,
+            outline = if (themeStyle == "mono-black") Color(0xFF666666) else DarkBorder,
             error = ExpenseRed,
             onError = Color.White,
             errorContainer = Color(0xFF3F1221),
@@ -205,13 +211,13 @@ fun SandooqiTheme(
             onTertiary = Color.White,
             tertiaryContainer = if (themeStyle == "violet") ElectricBlueContainer else spec.lightContainer,
             onTertiaryContainer = if (themeStyle == "violet") Color(0xFF123B8A) else spec.headerStart,
-            background = AppLightBg,
-            onBackground = Color(0xFF080B12),
-            surface = PureWhiteCard,
-            onSurface = Color(0xFF080B12),
-            surfaceVariant = SoftSlateSurface,
-            onSurfaceVariant = MutedSlate,
-            outline = SlateBorder,
+            background = if (themeStyle == "mono-white") Color.White else AppLightBg,
+            onBackground = Color.Black,
+            surface = if (themeStyle == "mono-white") Color.White else PureWhiteCard,
+            onSurface = Color.Black,
+            surfaceVariant = if (themeStyle == "mono-white") Color(0xFFF2F2F2) else SoftSlateSurface,
+            onSurfaceVariant = if (themeStyle == "mono-white") Color(0xFF222222) else MutedSlate,
+            outline = if (themeStyle == "mono-white") Color(0xFF777777) else SlateBorder,
             error = ExpenseRed,
             onError = Color.White,
             errorContainer = RedSoft,
@@ -222,7 +228,7 @@ fun SandooqiTheme(
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = SandooqiTypography,
+            typography = sandooqiTypography(fontFamily),
             shapes = SandooqiShapes,
             content = content
         )
