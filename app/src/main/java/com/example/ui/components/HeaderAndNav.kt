@@ -247,17 +247,18 @@ private fun NavPrimaryItem(
     compact: Boolean = false,
     onClick: () -> Unit
 ) {
+    val accentColor = navAccent(tab)
     val tintColor by animateColorAsState(
-        targetValue = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+        targetValue = if (selected) Color.White else accentColor,
         animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
         label = "nav_tint_${tab.route}"
     )
-    val itemShape = RoundedCornerShape(if (compact) 14.dp else 18.dp)
+    val itemShape = RoundedCornerShape(if (compact) 15.dp else 19.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
-            .height(if (compact) 48.dp else 58.dp)
+            .height(if (compact) 54.dp else 62.dp)
             .clip(itemShape)
             .then(
                 if (selected) Modifier.background(
@@ -266,7 +267,7 @@ private fun NavPrimaryItem(
                     ),
                     shape = itemShape
                 ) else Modifier.background(
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
+                    color = accentColor.copy(alpha = if (compact) 0.075f else 0.10f),
                     shape = itemShape
                 )
             )
@@ -284,7 +285,7 @@ private fun NavPrimaryItem(
             imageVector = tabIcon(tab, selected),
             contentDescription = tab.label,
             tint = tintColor,
-            modifier = Modifier.size(if (compact) 19.dp else 22.dp)
+            modifier = Modifier.size(if (compact) 22.dp else 25.dp)
         )
         Spacer(Modifier.height(2.dp))
         Text(
@@ -295,13 +296,24 @@ private fun NavPrimaryItem(
             },
             color = tintColor,
             style = MaterialTheme.typography.labelSmall,
-            fontSize = if (compact) 9.sp else 11.sp,
+            fontSize = if (compact) 10.sp else 11.5.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis
         )
     }
+}
+
+private fun navAccent(tab: MainNavTab): Color = when (tab) {
+    MainNavTab.HOME -> Color(0xFF7028D9)
+    MainNavTab.TREASURY -> Color(0xFF1264FF)
+    MainNavTab.SEWING -> Color(0xFFE52E9A)
+    MainNavTab.REPORTS -> Color(0xFF00AFC8)
+    MainNavTab.EXPENSES -> Color(0xFFFF5368)
+    MainNavTab.DEBTS -> Color(0xFFFFA928)
+    MainNavTab.BUDGET -> Color(0xFF08B982)
+    MainNavTab.TOOLS -> Color(0xFF8B63D9)
 }
 
 private fun tabIcon(tab: MainNavTab, selected: Boolean): ImageVector = when (tab) {
