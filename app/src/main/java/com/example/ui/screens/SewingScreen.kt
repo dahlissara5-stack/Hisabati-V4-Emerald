@@ -22,6 +22,7 @@ import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
+import com.example.ui.components.StatTile
 import com.example.ui.screens.sewing.sewingCalendarItems
 import com.example.ui.screens.sewing.sewingClientsItems
 import com.example.ui.screens.sewing.sewingFinanceItems
@@ -108,16 +109,44 @@ fun SewingScreen(
                         }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.22f))
-                    Text(
-                        "اليوم: ${state.dueTodayOrdersCount} تسليم  •  متأخرة: $lateCount  •  ذمم: ${MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        "طلبات جارية: ${state.workshopSummary.openOrdersCount}  •  صافي المقبوضات بعد التكاليف: ${MoneyFormat.formatDzd(state.workshopSummary.realizedProfitCents, privacy)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        StatTile(
+                            "طلبات جارية",
+                            state.workshopSummary.openOrdersCount.toString(),
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.surface,
+                            Modifier.weight(1f)
+                        )
+                        StatTile(
+                            "تسليم اليوم",
+                            state.dueTodayOrdersCount.toString(),
+                            MaterialTheme.colorScheme.tertiary,
+                            MaterialTheme.colorScheme.surface,
+                            Modifier.weight(1f)
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        StatTile(
+                            "طلبات متأخرة",
+                            lateCount.toString(),
+                            if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.surface,
+                            Modifier.weight(1f)
+                        )
+                        StatTile(
+                            "ذمم الزبائن",
+                            MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy),
+                            MaterialTheme.colorScheme.secondary,
+                            MaterialTheme.colorScheme.surface,
+                            Modifier.weight(1f)
+                        )
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
