@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SectionPdfExportButton
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -105,6 +107,37 @@ fun BudgetScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item {
+            SectionPdfExportButton(
+                title = "تنظيم الميزانية والادخار",
+                fileName = "Hisabati_Budget_${state.currentYM}.pdf",
+                details = buildList {
+                    add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
+                    add("الميزانية الشهرية: ${MoneyFormat.formatDzd(state.settings.monthlyFamilyBudgetCents, false)}")
+                    add("الميزانية الأسبوعية: ${MoneyFormat.formatDzd(state.settings.weeklyFamilyBudgetCents, false)}")
+                    add("ميزانية السوق: ${MoneyFormat.formatDzd(state.settings.marketBudgetCents, false)}")
+                    add("إجمالي المخصصات: ${MoneyFormat.formatDzd(state.settings.budgetEnvelopes.sumOf { it.amountCents }, false)}")
+                    add("")
+                    add("تنظيم الميزانية")
+                    state.settings.budgetEnvelopes.forEach { envelope ->
+                        add("${envelope.name} | الفئة: ${envelope.expenseCategory} | المبلغ المخصص: ${MoneyFormat.formatDzd(envelope.amountCents, false)}")
+                    }
+                    add("")
+                    add("أهداف الادخار")
+                    add("إجمالي المدخرات: ${MoneyFormat.formatDzd(state.totalSavingsCents, false)}")
+                    state.goals.forEach { goal ->
+                        add("${goal.name} | الهدف: ${MoneyFormat.formatDzd(goal.targetCents, false)} | المدخر: ${MoneyFormat.formatDzd(goal.savedCents, false)} | المتبقي: ${MoneyFormat.formatDzd((goal.targetCents - goal.savedCents).coerceAtLeast(0L), false)} | الموعد: ${goal.deadlineYM}")
+                    }
+                    add("")
+                    add("الميزانيات الموسمية")
+                    state.seasonalBudgets.forEach { season ->
+                        add("${season.name} | المستهدف: ${MoneyFormat.formatDzd(season.targetCents, false)} | المدخر: ${MoneyFormat.formatDzd(season.savedCents, false)} | الشهر المستهدف: ${season.targetYM}")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
         item {
             ScreenTitleBanner(
                 title = "تنظيم الميزانية",
