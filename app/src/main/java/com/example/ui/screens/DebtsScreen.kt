@@ -958,7 +958,17 @@ fun DebtsScreen(
                                 if (c > 0L) billAmount = ""
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        ) { Text("تسجيل الفاتورة / الالتزام") }
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Rounded.Add, contentDescription = null)
+                                Spacer(Modifier.width(6.dp))
+                                Text("تسجيل فاتورة جديدة")
+                            }
+                        }
                     }
                 }
                 items(state.obligations, key = { it.id }) { obl ->
