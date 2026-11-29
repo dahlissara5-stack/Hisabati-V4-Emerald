@@ -186,7 +186,16 @@ private fun OrderListControls(
                     "done" to "المسلّمة",
                     "cancelled" to "الملغاة"
                 ).forEach { (k, lbl) ->
-                    FilterChip(selected = statusFilter == k, onClick = { statusFilter = k }, label = { Text(lbl) })
+                    FilterChip(
+                        selected = statusFilter == k,
+                        onClick = { statusFilter = k },
+                        label = { Text(lbl, fontWeight = if (statusFilter == k) FontWeight.Bold else FontWeight.Normal) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (statusFilter == k) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
+                    )
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -196,7 +205,12 @@ private fun OrderListControls(
                         selected = sortBy == k,
                         onClick = { sortBy = k },
                         label = { Text(lbl, maxLines = 1) },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (sortBy == k) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
                     )
                 }
             }
@@ -501,8 +515,22 @@ private fun NewOrderBuilderCard(
         if (showFabrics) {
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = fabSource == "customer", onClick = { fabSource = "customer" }, label = { Text("من الزبونة (معلومة)") }, modifier = Modifier.weight(1f))
-                FilterChip(selected = fabSource == "workshop", onClick = { fabSource = "workshop" }, label = { Text("من الخياط (يُحتسب)") }, modifier = Modifier.weight(1f))
+                FilterChip(
+                    selected = fabSource == "customer",
+                    onClick = { fabSource = "customer" },
+                    label = { Text("من الزبونة (معلومة)", fontWeight = if (fabSource == "customer") FontWeight.Bold else FontWeight.Normal) },
+                    modifier = Modifier.weight(1f),
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary),
+                    border = if (fabSource == "customer") androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
+                )
+                FilterChip(
+                    selected = fabSource == "workshop",
+                    onClick = { fabSource = "workshop" },
+                    label = { Text("من الخياط (يُحتسب)", fontWeight = if (fabSource == "workshop") FontWeight.Bold else FontWeight.Normal) },
+                    modifier = Modifier.weight(1f),
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary),
+                    border = if (fabSource == "workshop") androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(value = fabName, onValueChange = { fabName = it }, label = { Text("نوع القماش") }, singleLine = true, modifier = Modifier.weight(1.2f))
