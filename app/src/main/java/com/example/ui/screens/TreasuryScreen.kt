@@ -25,6 +25,7 @@ import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MoneyText
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.components.ScreenTitleBanner
 import com.example.ui.theme.*
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -75,7 +76,7 @@ fun TreasuryScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            SectionHeader(
+            ScreenTitleBanner(
                 title = "الخزينة والحسابات",
                 subtitle = "تابع أرصدة حساباتك وحركة أموالك",
                 icon = Icons.Rounded.AccountBalanceWallet
