@@ -53,8 +53,8 @@ val SandooqiTypography = Typography(
     titleMedium = TextStyle(
         fontFamily = TajawalBodyFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 16.sp,
-        lineHeight = 22.sp
+        fontSize = 17.sp,
+        lineHeight = 24.sp
     ),
     titleSmall = TextStyle(
         fontFamily = TajawalBodyFontFamily,
@@ -65,20 +65,20 @@ val SandooqiTypography = Typography(
     bodyLarge = TextStyle(
         fontFamily = TajawalBodyFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 22.sp
+        fontSize = 16.sp,
+        lineHeight = 24.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = TajawalBodyFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 20.sp
+        fontSize = 14.sp,
+        lineHeight = 22.sp
     ),
     bodySmall = TextStyle(
         fontFamily = TajawalBodyFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 16.sp
+        fontSize = 13.sp,
+        lineHeight = 18.sp
     ),
     labelLarge = TextStyle(
         fontFamily = TajawalBodyFontFamily,
@@ -95,7 +95,7 @@ val SandooqiTypography = Typography(
     labelSmall = TextStyle(
         fontFamily = TajawalBodyFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp,
-        lineHeight = 14.sp
+        fontSize = 12.sp,
+        lineHeight = 16.sp
     )
 )
