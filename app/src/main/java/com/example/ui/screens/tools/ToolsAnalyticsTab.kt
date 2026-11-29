@@ -50,7 +50,7 @@ fun LazyListScope.toolsAnalyticsTab(
                 StatTile(
                     label = "إجمالي السيولة",
                     value = MoneyFormat.formatDzd(combinedCash, privacy),
-                    accentColor = EmeraldMain,
+                    accentColor = MaterialTheme.colorScheme.primary,
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
                     modifier = Modifier.weight(1f)
                 )
@@ -74,7 +74,7 @@ fun LazyListScope.toolsAnalyticsTab(
                 StatTile(
                     label = "مؤشر الادخار",
                     value = "$savingRatePct%",
-                    accentColor = SkyBlue,
+                    accentColor = MaterialTheme.colorScheme.tertiary,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
@@ -139,7 +139,7 @@ fun LazyListScope.toolsAnalyticsTab(
                             Text("${p.product} (${p.store})", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             Text(p.dateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(MoneyFormat.formatDzd(p.unitPriceCents, privacy), style = MaterialTheme.typography.labelLarge, color = EmeraldMain)
+                        Text(MoneyFormat.formatDzd(p.unitPriceCents, privacy), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         IconButton(onClick = { viewModel.deletePriceCheck(p.id) }) {
                             Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف السعر")
                         }
