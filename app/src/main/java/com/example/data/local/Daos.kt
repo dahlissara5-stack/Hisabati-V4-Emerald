@@ -13,6 +13,9 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions ORDER BY dateISO DESC, id DESC")
     fun observeAll(): Flow<List<TransactionEntity>>
 
+    @Query("SELECT * FROM transactions")
+    suspend fun getAll(): List<TransactionEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: TransactionEntity): Long
 
@@ -332,6 +335,9 @@ interface WarrantyDao {
 interface MonthRecordDao {
     @Query("SELECT * FROM month_records ORDER BY ym DESC")
     fun observeAll(): Flow<List<MonthRecordEntity>>
+
+    @Query("SELECT * FROM month_records")
+    suspend fun getAll(): List<MonthRecordEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(item: MonthRecordEntity)
