@@ -115,6 +115,8 @@ fun DebtsScreen(
 
     // Bills inputs
     var billName by remember { mutableStateOf(CatalogDefaults.standardBills.first()) }
+    var billNameMenuExpanded by remember { mutableStateOf(false) }
+    val billNameOptions = listOf("فاتورة كهرباء وغاز", "فاتورة إنترنت", "فاتورة ماء")
     var billAmount by remember { mutableStateOf("") }
     var billCreditor by remember { mutableStateOf("") }
     var billPaid by remember { mutableStateOf(true) }
@@ -886,13 +888,41 @@ fun DebtsScreen(
                     SandooqiCard {
                         SectionHeader(title = "الفواتير والالتزامات الشهرية", icon = Icons.Rounded.ReceiptLong)
                         Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            CatalogDefaults.standardBills.take(2).forEach { std ->
-                                FilterChip(selected = billName == std, onClick = { billName = std }, label = { Text(std.removePrefix("فاتورة "), maxLines = 1) }, modifier = Modifier.weight(1f))
+                        ExposedDropdownMenuBox(
+                            expanded = billNameMenuExpanded,
+                            onExpandedChange = { billNameMenuExpanded = it },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            OutlinedTextField(
+                                value = billName,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("نوع الفاتورة") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = billNameMenuExpanded) },
+                                singleLine = true,
+                                modifier = Modifier.menuAnchor().fillMaxWidth()
+                            )
+                            ExposedDropdownMenu(
+                                expanded = billNameMenuExpanded,
+                                onDismissRequest = { billNameMenuExpanded = false }
+                            ) {
+                                billNameOptions.forEach { option ->
+                                    DropdownMenuItem(
+                                        text = { Text(option, fontWeight = if (billName == option) FontWeight.Bold else FontWeight.Normal) },
+                                        onClick = {
+                                            billName = option
+                                            billNameMenuExpanded = false
+                                            if (billCreditor.isBlank() && option != "فاتورة ماء") {
+                                                billCreditor = if (option == "فاتورة كهرباء وغاز") "سونلغاز" else "اتصالات"
+                                            }
+                                        },
+                                        trailingIcon = {
+                                            if (billName == option) Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                        }
+                                    )
+                                }
                             }
                         }
-                        Spacer(Modifier.height(6.dp))
-                        OutlinedTextField(value = billName, onValueChange = { billName = it }, label = { Text("اسم الفاتورة / الالتزام") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         Spacer(Modifier.height(6.dp))
                         OutlinedTextField(value = billCreditor, onValueChange = { billCreditor = it }, label = { Text("الجهة / المستفيد (مثل: سونلغاز، اتصالات)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         Spacer(Modifier.height(6.dp))
