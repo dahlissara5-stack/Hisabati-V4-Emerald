@@ -224,14 +224,21 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun configureAppLock(pin: String, enabled: Boolean) = viewModelScope.launch {
-        if (enabled && pin.length < 4) {
-            showToast("الرمز يجب أن يكون 4 أرقام على الأقل")
+        if (enabled && (pin.length !in 4..8 || pin.any { !it.isDigit() })) {
+            showToast("أدخل رمزاً جديداً يتكون من 4 إلى 8 أرقام")
             return@launch
         }
-        val finalPin = if (pin.isNotBlank()) pin else uiState.value.settings.appPin
-        prefs.setPin(finalPin, enabled)
-        if (!enabled) _isUnlocked.value = true
-        showToast(if (enabled) "تم تفعيل قفل التطبيق" else "تم إيقاف قفل التطبيق")
+        if (enabled && pin == "1234") {
+            showToast("اختر رمزاً خاصاً بك ولا تستخدم الرمز الافتراضي 1234")
+            return@launch
+        }
+        if (enabled) {
+            prefs.setPin(pin, true)
+        } else {
+            prefs.setPin(uiState.value.settings.appPin, false)
+            _isUnlocked.value = true
+        }
+        showToast(if (enabled) "تم حفظ الرمز وتفعيل قفل التطبيق" else "تم إيقاف قفل التطبيق")
     }
 
     fun enableFamilyEntryMode(member: String) = viewModelScope.launch {
