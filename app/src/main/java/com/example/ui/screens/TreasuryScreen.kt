@@ -589,84 +589,124 @@ private fun AccountBalanceCard(
     accentColor: androidx.compose.ui.graphics.Color,
     accountIcon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
-    SandooqiCard(modifier = Modifier.testTag(testTag)) {
-        Surface(
-            modifier = Modifier.fillMaxWidth().height(5.dp),
-            color = accentColor,
-            shape = RoundedCornerShape(50)
-        ) {}
-        Spacer(Modifier.height(10.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+    val isNegative = summary.balanceCents < 0L
+    val cardShape = RoundedCornerShape(25.dp)
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag(testTag),
+        shape = cardShape,
+        color = accentColor,
+        shadowElevation = 7.dp,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.55f))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(
+                            accentColor,
+                            accentColor.copy(alpha = 0.88f),
+                            androidx.compose.ui.graphics.Color(0xFF18233D)
+                        )
+                    )
+                )
+                .padding(18.dp)
         ) {
-            Surface(
-                color = accentColor.copy(alpha = 0.14f),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.28f)),
-                shadowElevation = 3.dp
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Icon(
-                    imageVector = accountIcon,
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.padding(12.dp).size(27.dp)
-                )
+                Surface(
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f),
+                    shape = RoundedCornerShape(17.dp),
+                    border = BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.28f))
+                ) {
+                    Icon(
+                        imageVector = accountIcon,
+                        contentDescription = null,
+                        tint = androidx.compose.ui.graphics.Color.White,
+                        modifier = Modifier.padding(12.dp).size(28.dp)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = summary.title,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = androidx.compose.ui.graphics.Color.White
+                    )
+                    Text(
+                        text = "الرصيد المتاح",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.78f)
+                    )
+                }
+                Surface(
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f),
+                    shape = RoundedCornerShape(50)
+                ) {
+                    Text(
+                        text = if (isNegative) "عجز" else "نشط",
+                        color = androidx.compose.ui.graphics.Color.White,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                    )
+                }
             }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = summary.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = "الرصيد المتاح",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Surface(
-                color = accentColor.copy(alpha = 0.12f),
-                shape = RoundedCornerShape(50)
+            Spacer(Modifier.height(17.dp))
+            Text(
+                text = "إجمالي الرصيد",
+                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.78f),
+                style = MaterialTheme.typography.labelMedium
+            )
+            MoneyText(
+                cents = summary.balanceCents,
+                privacyMode = privacyMode,
+                style = MaterialTheme.typography.displaySmall.copy(fontSize = 31.sp, fontWeight = FontWeight.ExtraBold),
+                color = if (isNegative) androidx.compose.ui.graphics.Color(0xFFFFD2D8) else androidx.compose.ui.graphics.Color.White
+            )
+            Spacer(Modifier.height(15.dp))
+            HorizontalDivider(color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.22f))
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(
-                    text = if (summary.balanceCents < 0L) "عجز" else "رصيد",
-                    color = if (summary.balanceCents < 0L) ExpenseRed else accentColor,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                )
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.13f),
+                    shape = RoundedCornerShape(15.dp)
+                ) {
+                    Column(Modifier.padding(horizontal = 11.dp, vertical = 10.dp)) {
+                        Text("الدخل", color = androidx.compose.ui.graphics.Color(0xFFB9FFD9), style = MaterialTheme.typography.labelSmall)
+                        Text(
+                            MoneyFormat.formatDzd(summary.totalInDisplayCents, privacyMode),
+                            color = androidx.compose.ui.graphics.Color.White,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
+                }
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.13f),
+                    shape = RoundedCornerShape(15.dp)
+                ) {
+                    Column(Modifier.padding(horizontal = 11.dp, vertical = 10.dp)) {
+                        Text("المصروف", color = androidx.compose.ui.graphics.Color(0xFFFFD0D8), style = MaterialTheme.typography.labelSmall)
+                        Text(
+                            MoneyFormat.formatDzd(summary.totalOutDisplayCents, privacyMode),
+                            color = androidx.compose.ui.graphics.Color.White,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
+                }
             }
-        }
-        Spacer(Modifier.height(12.dp))
-        MoneyText(
-            cents = summary.balanceCents,
-            privacyMode = privacyMode,
-            style = MaterialTheme.typography.displaySmall.copy(fontSize = 28.sp),
-            color = if (summary.balanceCents < 0L) ExpenseRed else MaterialTheme.colorScheme.onSurface
-        )
-        Spacer(Modifier.height(12.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
-        Spacer(Modifier.height(10.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "دخل: ${MoneyFormat.formatDzd(summary.totalInDisplayCents, privacyMode)}",
-                color = IncomeGreen,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "خروج: ${MoneyFormat.formatDzd(summary.totalOutDisplayCents, privacyMode)}",
-                color = ExpenseRed,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
-            )
         }
     }
 }
