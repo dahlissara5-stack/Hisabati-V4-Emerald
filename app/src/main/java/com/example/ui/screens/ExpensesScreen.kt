@@ -104,9 +104,10 @@ fun ExpensesScreen(
     }
 
     val allProducts = remember(state.settings.customProducts) {
-        // Custom catalog entries take precedence so their own photos are retained
-        // when the same product name also exists in the built-in catalog.
-        state.settings.customProducts + CatalogDefaults.products
+        // Keep one catalog card per product. Custom entries come first so a
+        // user-selected photo and custom price override the built-in fallback.
+        (state.settings.customProducts + CatalogDefaults.products)
+            .distinctBy { it.name.trim().lowercase() }
     }
 
     val filteredProducts = remember(selectedCatKey, searchProd, allProducts) {
