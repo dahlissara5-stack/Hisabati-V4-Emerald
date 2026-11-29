@@ -78,7 +78,7 @@ fun SandooqiCard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 15.dp),
+                        .padding(horizontal = 18.dp, vertical = 17.dp),
                     content = content
                 )
             }
@@ -139,7 +139,7 @@ fun SectionHeader(
                         icon = icon,
                         contentDescription = title,
                         tint = Color.White,
-                        modifier = Modifier.size(26.dp)
+                        modifier = Modifier.size(28.dp)
                     )
                 }
             }
@@ -225,7 +225,7 @@ fun StatTile(
         modifier = modifier
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(15.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
