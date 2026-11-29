@@ -42,7 +42,8 @@ data class SandooqiSettings(
     val sewingMachines: List<SewingMachine> = emptyList(),
     val customDebtActivities: List<String> = emptyList(),
     val themeStyle: String = "violet",
-    val fontFamily: String = "ibm_plex"
+    val fontFamily: String = "ibm_plex",
+    val iconStyle: String = "dynamic"
 )
 
 class SandooqiPreferences(private val context: Context) {
@@ -50,6 +51,7 @@ class SandooqiPreferences(private val context: Context) {
         val DARK_MODE = booleanPreferencesKey("dark_mode")
         val THEME_STYLE = stringPreferencesKey("theme_style_v2")
         val FONT_FAMILY = stringPreferencesKey("font_family")
+        val ICON_STYLE = stringPreferencesKey("icon_style")
         val PRIVACY_MODE = booleanPreferencesKey("privacy_mode")
         val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
         val MONTHLY_FAMILY_BUDGET = longPreferencesKey("monthly_family_budget_cents")
@@ -129,6 +131,7 @@ class SandooqiPreferences(private val context: Context) {
             customDebtActivities = customDebtActs,
             sewingMachines = machinesList,
             fontFamily = prefs[Keys.FONT_FAMILY] ?: "ibm_plex",
+            iconStyle = prefs[Keys.ICON_STYLE] ?: "dynamic",
             themeStyle = (prefs[Keys.THEME_STYLE] ?: "violet").let { savedStyle ->
                 // The previous Emerald default was the legacy app identity; migrate it to the approved Royal Violet design.
                 if (savedStyle == "emerald") "violet" else savedStyle
@@ -142,6 +145,11 @@ class SandooqiPreferences(private val context: Context) {
 
     suspend fun setThemeStyle(style: String) {
         context.sandooqiDataStore.edit { it[Keys.THEME_STYLE] = style }
+    }
+
+    suspend fun setIconStyle(style: String) {
+        val safeStyle = style.takeIf { it in setOf("dynamic", "rounded", "outlined") } ?: "dynamic"
+        context.sandooqiDataStore.edit { it[Keys.ICON_STYLE] = safeStyle }
     }
 
     suspend fun setFontFamily(font: String) {
@@ -273,6 +281,7 @@ class SandooqiPreferences(private val context: Context) {
             it[Keys.CUSTOM_DEBT_ACTIVITIES] = settings.customDebtActivities.joinToString(",")
             it[Keys.THEME_STYLE] = settings.themeStyle
             it[Keys.FONT_FAMILY] = settings.fontFamily
+            it[Keys.ICON_STYLE] = settings.iconStyle
         }
     }
 }
