@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -33,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
@@ -131,6 +133,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
+            containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             topBar = {
                 SandooqiTopHeader(
@@ -148,7 +151,8 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                 SandooqiBottomNav(
                     selectedTab = state.selectedTab,
                     onSelectTab = { viewModel.selectTab(it) },
-                    familyEntryOnlyMode = state.settings.familyEntryOnlyMode
+                    familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                 )
             },
             floatingActionButton = {
@@ -168,6 +172,15 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.background,
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                MaterialTheme.colorScheme.background
+                            )
+                        )
+                    )
                     .padding(innerPadding)
             ) {
                 AnimatedContent(
