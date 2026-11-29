@@ -229,11 +229,15 @@ fun HomeScreen(
                         HeroMiniPill(
                             "الصافي المتوقع",
                             MoneyFormat.formatDzd(state.expectedFamilyNetCents, privacy),
+                            Icons.Rounded.TrendingUp,
+                            IncomeGreen,
                             Modifier.weight(1f)
                         )
                         HeroMiniPill(
                             "الديون المفتوحة",
                             MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy),
+                            Icons.Rounded.ReceiptLong,
+                            GoldAccent,
                             Modifier.weight(1f)
                         )
                     }
@@ -690,15 +694,51 @@ private fun HomeMetricCard(
 }
 
 @Composable
-private fun HeroMiniPill(label: String, value: String, modifier: Modifier = Modifier) {
+private fun HeroMiniPill(
+    label: String,
+    value: String,
+    icon: ImageVector,
+    accent: Color,
+    modifier: Modifier = Modifier
+) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = Color.White.copy(alpha = 0.14f),
+        shape = RoundedCornerShape(16.dp),
+        color = Color.White.copy(alpha = 0.13f),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(8.dp)) {
-            Text(label, color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelSmall)
-            Text(value, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(31.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(accent.copy(alpha = 0.24f)),
+                contentAlignment = Alignment.Center
+            ) {
+                DimensionalGlyph(icon, null, Color.White, Modifier.size(19.dp))
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Text(
+                    label,
+                    color = Color.White.copy(alpha = 0.78f),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1
+                )
+                Text(
+                    value,
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1
+                )
+            }
         }
     }
 }
