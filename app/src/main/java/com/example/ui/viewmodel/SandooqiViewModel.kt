@@ -649,42 +649,44 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         if (party.isBlank() || amountCents <= 0L) return@launch
         val ym = DateUtils.currentYM()
         val today = DateUtils.todayISO()
-        if (isReceivable) {
-            if (immediateTreasury) {
-                txDao.insert(
-                    TransactionEntity(
-                        ym = ym, dateISO = today, accountId = "family", type = "in",
-                        category = "extra", name = "كراء له ($unit) من: $party",
-                        amountCents = amountCents, creditor = party
+        db.withTransaction {
+            if (isReceivable) {
+                if (immediateTreasury) {
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = ym, dateISO = today, accountId = "family", type = "in",
+                            category = "extra", name = "كراء له ($unit) من: $party",
+                            amountCents = amountCents, creditor = party
+                        )
+                    )
+                }
+                debtDao.insert(
+                    CreditorDebtEntity(
+                        creditor = party.trim(), item = unit, activity = "كراء له",
+                        amountCents = amountCents, paidCents = if (immediateTreasury) amountCents else 0L,
+                        dueDateISO = dueISO, dateISO = today, ym = ym,
+                        kind = "rent_in", rentUnit = unit, settled = immediateTreasury
+                    )
+                )
+            } else {
+                if (immediateTreasury) {
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = ym, dateISO = today, accountId = "family", type = "out",
+                            category = "debt_payment", name = "تسديد كراء ($unit) إلى: $party",
+                            amountCents = amountCents, creditor = party
+                        )
+                    )
+                }
+                debtDao.insert(
+                    CreditorDebtEntity(
+                        creditor = party.trim(), item = unit, activity = "التزامات وكراء",
+                        amountCents = amountCents, paidCents = if (immediateTreasury) amountCents else 0L,
+                        dueDateISO = dueISO, dateISO = today, ym = ym,
+                        kind = "rent_out", rentUnit = unit, settled = immediateTreasury
                     )
                 )
             }
-            debtDao.insert(
-                CreditorDebtEntity(
-                    creditor = party.trim(), item = unit, activity = "كراء له",
-                    amountCents = amountCents, paidCents = if (immediateTreasury) amountCents else 0L,
-                    dueDateISO = dueISO, dateISO = today, ym = ym,
-                    kind = "rent_in", rentUnit = unit, settled = immediateTreasury
-                )
-            )
-        } else {
-            if (immediateTreasury) {
-                txDao.insert(
-                    TransactionEntity(
-                        ym = ym, dateISO = today, accountId = "family", type = "out",
-                        category = "debt_payment", name = "تسديد كراء ($unit) إلى: $party",
-                        amountCents = amountCents, creditor = party
-                    )
-                )
-            }
-            debtDao.insert(
-                CreditorDebtEntity(
-                    creditor = party.trim(), item = unit, activity = "التزامات وكراء",
-                    amountCents = amountCents, paidCents = if (immediateTreasury) amountCents else 0L,
-                    dueDateISO = dueISO, dateISO = today, ym = ym,
-                    kind = "rent_out", rentUnit = unit, settled = immediateTreasury
-                )
-            )
         }
         showToast("تم تسجيل حركة الكراء ($unit)")
     }
