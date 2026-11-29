@@ -299,8 +299,8 @@ fun StatTile(
     value: String,
     accentColor: Color,
     containerColor: Color,
-    icon: ImageVector? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null
 ) {
     Surface(
         shape = RoundedCornerShape(19.dp),
