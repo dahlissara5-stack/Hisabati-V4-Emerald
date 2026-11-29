@@ -871,55 +871,98 @@ private fun ExpenseDonutCard(
             subtitle = "حسب فئات المصروفات العائلية",
             icon = Icons.Rounded.PieChart
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
         if (breakdown.isEmpty() || totalCents <= 0L) {
-            Text("لا توجد مصروفات مسجلة لهذا الشهر")
+            Text(
+                "لا توجد مصروفات مسجلة لهذا الشهر",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium
+            )
         } else {
             Row(
-                Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier.size(142.dp),
+                    contentAlignment = Alignment.Center
+                ) {
                     Canvas(Modifier.fillMaxSize()) {
                         var angle = -90f
                         breakdown.forEachIndexed { i, entry ->
-                            val sweep = entry.second.toFloat() / totalCents * 360f
-                            drawArc(
-                                colors[i % colors.size], angle, sweep,
-                                false, style = Stroke(20.dp.toPx())
-                            )
+                            val sweep = entry.second.toFloat() / totalCents.toFloat() * 360f
+                            if (sweep > 0f) {
+                                drawArc(
+                                    color = colors[i % colors.size],
+                                    startAngle = angle,
+                                    sweepAngle = sweep,
+                                    useCenter = false,
+                                    style = Stroke(width = 17.dp.toPx())
+                                )
+                            }
                             angle += sweep
                         }
                     }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("المصروف", style = MaterialTheme.typography.labelSmall)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            "إجمالي المصروف",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         MoneyText(
                             cents = totalCents,
                             privacyMode = privacy,
-                            style = MaterialTheme.typography.labelMedium
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
                 Column(
-                    Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     breakdown.forEachIndexed { i, entry ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        val percentage = (entry.second * 100L / totalCents).coerceIn(0L, 100L)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
                             Box(
-                                Modifier.size(9.dp).clip(RoundedCornerShape(50))
+                                Modifier
+                                    .size(10.dp)
+                                    .clip(RoundedCornerShape(4.dp))
                                     .background(colors[i % colors.size])
                             )
-                            Spacer(Modifier.width(6.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(entry.first, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
                                 Text(
-                                    "${entry.second * 100L / totalCents}%",
+                                    entry.first,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    MoneyFormat.formatDzd(entry.second, privacy),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1
                                 )
                             }
+                            Text(
+                                "$percentage%",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors[i % colors.size],
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
