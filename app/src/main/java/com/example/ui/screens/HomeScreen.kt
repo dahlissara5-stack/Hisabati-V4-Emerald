@@ -478,22 +478,22 @@ fun HomeScreen(
                 StatTile(
                     label = "العائلي",
                     value = MoneyFormat.formatDzd(rep.family.balanceCents, privacy),
-                    accentColor = MaterialTheme.colorScheme.primary,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                    accentColor = VividViolet,
+                    containerColor = VividViolet.copy(alpha = 0.10f),
                     modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.TREASURY) }
                 )
                 StatTile(
                     label = "الشخصي",
                     value = MoneyFormat.formatDzd(rep.personal.balanceCents, privacy),
-                    accentColor = MaterialTheme.colorScheme.tertiary,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f),
+                    accentColor = VividTeal,
+                    containerColor = VividTeal.copy(alpha = 0.10f),
                     modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.TREASURY) }
                 )
                 StatTile(
                     label = "الخياطة",
                     value = MoneyFormat.formatDzd(rep.sewing.balanceCents, privacy),
-                    accentColor = SewingViolet,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f),
+                    accentColor = VividPink,
+                    containerColor = VividPink.copy(alpha = 0.10f),
                     modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.SEWING) }
                 )
             }
