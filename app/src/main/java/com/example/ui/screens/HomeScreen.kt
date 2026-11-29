@@ -209,17 +209,45 @@ fun HomeScreen(
                         }
                     }
                     Spacer(Modifier.height(22.dp))
-                    Text(
-                        text = "إجمالي الرصيد",
-                        color = Color.White.copy(alpha = 0.82f),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(25.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color.White.copy(alpha = 0.16f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Rounded.AccountBalance,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                        Text(
+                            text = "إجمالي الرصيد",
+                            color = Color.White.copy(alpha = 0.88f),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Spacer(Modifier.height(7.dp))
                     MoneyText(
                         cents = totalBalanceCents,
                         privacyMode = privacy,
                         color = Color.White,
                         style = MaterialTheme.typography.headlineLarge
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Box(
+                        Modifier
+                            .width(54.dp)
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0xFFFFD76A).copy(alpha = 0.95f))
                     )
                     Spacer(Modifier.height(19.dp))
                     Row(
