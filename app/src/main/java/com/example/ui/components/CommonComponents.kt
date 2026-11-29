@@ -41,52 +41,21 @@ fun SandooqiCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(25.dp),
+        shape = RoundedCornerShape(21.dp),
         color = containerColor,
-        tonalElevation = 3.dp,
-        shadowElevation = 13.dp,
-        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.72f)),
+        tonalElevation = 1.dp,
+        shadowElevation = 3.dp,
+        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.42f)),
         modifier = modifier.fillMaxWidth()
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            // Soft upper sheen and a restrained violet-blue edge create a cleaner 3D surface.
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(5.dp)
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.95f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.78f),
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
-                            )
-                        )
-                    )
-            )
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                Color.White.copy(alpha = 0.085f),
-                                Color.Transparent,
-                                Color.Black.copy(alpha = 0.018f)
-                            )
-                        )
-                    )
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 5.dp)
-                    .animateContentSize(
-                        animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
-                    ),
-                content = content
-            )
-        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateContentSize(
+                    animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
+                ),
+            content = content
+        )
     }
 }
 @Composable
@@ -120,25 +89,16 @@ fun SectionHeader(
             if (icon != null) {
                 Box(
                     modifier = Modifier
-                        .size(46.dp)
-                        .shadow(5.dp, RoundedCornerShape(15.dp), clip = false)
-                        .clip(RoundedCornerShape(15.dp))
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(14.dp))
                         .background(
-                            androidx.compose.ui.graphics.Brush.verticalGradient(
-                                listOf(accent.copy(alpha = 0.94f), accent, accent.copy(red = (accent.red * 0.62f).coerceIn(0f, 1f), green = (accent.green * 0.62f).coerceIn(0f, 1f), blue = (accent.blue * 0.62f).coerceIn(0f, 1f)))
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(accent.copy(alpha = 0.18f), accent.copy(alpha = 0.09f))
                             )
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        Modifier.fillMaxWidth().height(14.dp).align(Alignment.TopCenter)
-                            .background(
-                                androidx.compose.ui.graphics.Brush.verticalGradient(
-                                    listOf(Color.White.copy(alpha = 0.24f), Color.Transparent)
-                                )
-                            )
-                    )
-                    DimensionalGlyph(
+                    Icon(
                         icon = icon,
                         contentDescription = title,
                         tint = Color.White,
@@ -177,10 +137,10 @@ fun ScreenTitleBanner(
     val primary = MaterialTheme.colorScheme.primary
     val tertiary = MaterialTheme.colorScheme.tertiary
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp,
-        shadowElevation = 7.dp,
+        tonalElevation = 1.dp,
+        shadowElevation = 3.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -202,28 +162,16 @@ fun ScreenTitleBanner(
         ) {
             Box(
                 modifier = Modifier
-                    .size(54.dp)
-                    .shadow(8.dp, RoundedCornerShape(18.dp), clip = false)
-                    .clip(RoundedCornerShape(18.dp))
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(17.dp))
                     .background(Brush.linearGradient(listOf(primary, tertiary))),
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(24.dp)
-                        .align(Alignment.TopCenter)
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color.White.copy(alpha = 0.28f), Color.Transparent)
-                            )
-                        )
-                )
-                DimensionalGlyph(
-                    icon = icon,
+                Icon(
+                    imageVector = icon,
                     contentDescription = title,
                     tint = Color.White,
-                    modifier = Modifier.size(31.dp)
+                    modifier = Modifier.size(29.dp)
                 )
             }
             Column(
@@ -254,27 +202,12 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        // Compact, refined extrusion: a soft cast shadow, a bevel highlight, and a crisp face.
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = Color.Black.copy(alpha = 0.24f),
-            modifier = Modifier.offset(x = 1.2.dp, y = 1.8.dp).fillMaxSize()
-        )
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = Color.White.copy(alpha = 0.42f),
-            modifier = Modifier.offset(x = (-0.7).dp, y = (-0.7).dp).fillMaxSize()
-        )
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = tint,
-            modifier = Modifier.fillMaxSize()
-        )
-    }
+    Icon(
+        imageVector = icon,
+        contentDescription = contentDescription,
+        tint = tint,
+        modifier = modifier
+    )
 }
 @Composable
 fun MoneyText(
