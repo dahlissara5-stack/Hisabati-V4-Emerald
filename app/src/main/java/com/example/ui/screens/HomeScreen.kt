@@ -326,12 +326,17 @@ fun HomeScreen(
         }
 
         item {
+            SectionHeader(
+                title = "حركة العائلة هذا الشهر",
+                subtitle = "ملخص الإيرادات والمصروفات المسجلة",
+                icon = Icons.Rounded.Insights
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(11.dp)
             ) {
                 HomeMetricCard(
-                    label = "إجمالي الإيرادات",
+                    label = "إيرادات العائلة",
                     amount = rep.family.externalIncomeCents,
                     privacy = privacy,
                     accent = IncomeGreen,
@@ -339,7 +344,7 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f)
                 )
                 HomeMetricCard(
-                    label = "إجمالي المصروفات",
+                    label = "مصروفات العائلة",
                     amount = rep.family.recordedExpenseCents,
                     privacy = privacy,
                     accent = ExpenseRed,
@@ -765,9 +770,10 @@ private fun HomeAccountTile(
             .heightIn(min = 116.dp)
             .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
+        shadowElevation = 2.dp,
         tonalElevation = 1.dp
     ) {
         Column(
@@ -775,10 +781,10 @@ private fun HomeAccountTile(
                 .fillMaxWidth()
                 .background(
                     androidx.compose.ui.graphics.Brush.verticalGradient(
-                        listOf(accent.copy(alpha = 0.14f), MaterialTheme.colorScheme.surface)
+                        listOf(accent.copy(alpha = 0.17f), accent.copy(alpha = 0.035f), MaterialTheme.colorScheme.surface)
                     )
                 )
-                .padding(horizontal = 7.dp, vertical = 11.dp),
+                .padding(horizontal = 7.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
@@ -1011,20 +1017,20 @@ private fun ShortcutChip(
                 .fillMaxWidth()
                 .background(
                     androidx.compose.ui.graphics.Brush.horizontalGradient(
-                        listOf(accentColor.copy(alpha = 0.10f), MaterialTheme.colorScheme.surface)
+                        listOf(accentColor.copy(alpha = 0.16f), accentColor.copy(alpha = 0.035f), MaterialTheme.colorScheme.surface)
                     )
                 )
-                .padding(horizontal = 11.dp, vertical = 12.dp),
+                .padding(horizontal = 12.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(15.dp))
                     .background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(accentColor, accentColor.copy(alpha = 0.78f))
+                            listOf(accentColor, accentColor.copy(alpha = 0.72f))
                         )
                     ),
                 contentAlignment = Alignment.Center
