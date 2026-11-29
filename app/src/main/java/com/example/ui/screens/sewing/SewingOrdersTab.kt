@@ -308,7 +308,12 @@ private fun OrderListControls(
                                 FilterChip(
                                     selected = order.stage == st,
                                     onClick = { viewModel.updateOrderStage(order, st) },
-                                    label = { Text(st, maxLines = 1) }
+                                    label = { Text(st, maxLines = 1, fontWeight = if (order.stage == st) FontWeight.Bold else FontWeight.Normal) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                    ),
+                                    border = if (order.stage == st) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
                                 )
                             }
                         }
@@ -319,8 +324,13 @@ private fun OrderListControls(
                                 FilterChip(
                                     selected = checked,
                                     onClick = { viewModel.toggleOrderChecklist(order, idx) },
-                                    label = { Text(stepLabel, maxLines = 1) },
-                                    modifier = Modifier.weight(1f)
+                                    label = { Text(stepLabel, maxLines = 1, fontWeight = if (checked) FontWeight.Bold else FontWeight.Normal) },
+                                    modifier = Modifier.weight(1f),
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                    ),
+                                    border = if (checked) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
                                 )
                             }
                         }
