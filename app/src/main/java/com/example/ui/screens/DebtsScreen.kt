@@ -988,7 +988,7 @@ fun DebtsScreen(
                             }
                         }
                         Spacer(Modifier.height(6.dp))
-                        OutlinedTextField(value = billCreditor, onValueChange = { billCreditor = it }, label = { Text("الجهة / المستفيد (مثل: سونلغاز، اتصالات)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = billCreditor, onValueChange = { billCreditor = it }, label = { Text("الجهة / المستفيد (مثل: سونلغاز، اتصالات)") }, singleLine = true, textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center), modifier = Modifier.fillMaxWidth())
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
@@ -996,6 +996,7 @@ fun DebtsScreen(
                                 onValueChange = { billAmount = it },
                                 label = { Text("المبلغ (دج)") },
                                 singleLine = true,
+                                textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f)
                             )
@@ -1004,6 +1005,7 @@ fun DebtsScreen(
                                 onValueChange = { billMonths = it },
                                 label = { Text("عدد الأشهر") },
                                 singleLine = true,
+                                textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(0.7f)
                             )
@@ -1043,13 +1045,23 @@ fun DebtsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(obl.name, style = MaterialTheme.typography.titleSmall)
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    obl.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
+                                )
                                 Text(
                                     if (unpaid.isEmpty()) "مسددة حتى ${DateUtils.formatYM(state.currentYM)}"
                                     else "أشهر غير مدفوعة: ${unpaid.size} (${MoneyFormat.formatDzd(obl.amountCents * unpaid.size, privacy)})",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (unpaid.isEmpty()) IncomeGreen else GoldAccent
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (unpaid.isEmpty()) IncomeGreen else GoldAccent,
+                                    textAlign = TextAlign.Center
                                 )
                             }
                             Row {
@@ -1139,6 +1151,7 @@ fun DebtsScreen(
                                 onValueChange = { facInst = it },
                                 label = { Text("القسط الشهري (دج)") },
                                 singleLine = true,
+                                textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f).testTag("plan_installment_input")
                             )
@@ -1147,6 +1160,7 @@ fun DebtsScreen(
                                 onValueChange = { facMonths = it },
                                 label = { Text("عدد الأشهر") },
                                 singleLine = true,
+                                textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(0.8f).testTag("plan_months_input")
                             )
