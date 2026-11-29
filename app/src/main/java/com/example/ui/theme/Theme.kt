@@ -152,10 +152,10 @@ object SandooqiPalettes {
 }
 
 val SandooqiShapes = Shapes(
-    small = RoundedCornerShape(13.dp),
-    medium = RoundedCornerShape(17.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    small = RoundedCornerShape(9.dp),
+    medium = RoundedCornerShape(13.dp),
+    large = RoundedCornerShape(18.dp),
+    extraLarge = RoundedCornerShape(23.dp)
 )
 
 @Composable
