@@ -36,6 +36,13 @@ fun ToolsScreen(
     val privacy = state.settings.privacyMode
     var subTab by remember { mutableIntStateOf(1) } // 0=التحليلات, 1=المحاكى والسريع, 2=الإعدادات والأمان, 3=الحسابات والضمانات
 
+    val toolsTabAccent = when (subTab) {
+        0 -> MaterialTheme.colorScheme.tertiary
+        1 -> MaterialTheme.colorScheme.primary
+        2 -> com.example.ui.theme.IncomeGreen
+        else -> ExpenseRed
+    }
+
     // Simulator & Quick buttons state
     var simItem by remember { mutableStateOf("") }
     var simPrice by remember { mutableStateOf("") }
@@ -241,13 +248,13 @@ fun ToolsScreen(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedContainerColor = toolsTabAccent,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         border = if (subTab == 0) {
                             androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                                toolsTabAccent.copy(alpha = 0.78f)
                             )
                         } else null,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_0")
@@ -263,13 +270,13 @@ fun ToolsScreen(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedContainerColor = toolsTabAccent,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         border = if (subTab == 1) {
                             androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                                toolsTabAccent.copy(alpha = 0.78f)
                             )
                         } else null,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_1")
@@ -287,13 +294,13 @@ fun ToolsScreen(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedContainerColor = toolsTabAccent,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         border = if (subTab == 2) {
                             androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                                toolsTabAccent.copy(alpha = 0.78f)
                             )
                         } else null,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_2")
@@ -309,13 +316,13 @@ fun ToolsScreen(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedContainerColor = toolsTabAccent,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         border = if (subTab == 3) {
                             androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                                toolsTabAccent.copy(alpha = 0.78f)
                             )
                         } else null,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_3")
