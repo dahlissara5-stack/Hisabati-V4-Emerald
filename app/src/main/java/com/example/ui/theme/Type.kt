@@ -9,40 +9,40 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 
 val TajawalBodyFontFamily = FontFamily(
-    Font(R.font.ibm_plex_sans_arabic, FontWeight.Normal),
-    Font(R.font.ibm_plex_sans_arabic, FontWeight.Medium),
-    Font(R.font.ibm_plex_sans_arabic, FontWeight.SemiBold),
-    Font(R.font.ibm_plex_sans_arabic, FontWeight.Bold)
+    Font(R.font.tajawal, FontWeight.Normal),
+    Font(R.font.tajawal, FontWeight.Medium),
+    Font(R.font.tajawal, FontWeight.SemiBold),
+    Font(R.font.tajawal, FontWeight.Bold)
 )
 
-val AlexandriaDisplayFontFamily = FontFamily(
-    Font(R.font.alexandria, FontWeight.SemiBold),
-    Font(R.font.alexandria, FontWeight.Bold),
-    Font(R.font.alexandria, FontWeight.ExtraBold)
+val CairoDisplayFontFamily = FontFamily(
+    Font(R.font.cairo, FontWeight.SemiBold),
+    Font(R.font.cairo, FontWeight.Bold),
+    Font(R.font.cairo, FontWeight.ExtraBold)
 )
 
-// Backwards-compatible aliases used by existing components
+// Retain the previous family names as aliases for components that already use them.
 val IbmPlexArabicFontFamily = TajawalBodyFontFamily
-val CairoDisplayFontFamily = AlexandriaDisplayFontFamily
+val AlexandriaDisplayFontFamily = CairoDisplayFontFamily
 
 val SandooqiTypography = Typography(
     displaySmall = TextStyle(
         fontFamily = AlexandriaDisplayFontFamily,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 30.sp,
-        lineHeight = 38.sp
+        fontSize = 31.sp,
+        lineHeight = 40.sp
     ),
     headlineMedium = TextStyle(
         fontFamily = AlexandriaDisplayFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
-        lineHeight = 32.sp
+        fontSize = 25.sp,
+        lineHeight = 34.sp
     ),
     headlineSmall = TextStyle(
         fontFamily = AlexandriaDisplayFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        lineHeight = 28.sp
+        fontSize = 21.sp,
+        lineHeight = 29.sp
     ),
     titleLarge = TextStyle(
         fontFamily = AlexandriaDisplayFontFamily,
