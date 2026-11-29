@@ -878,6 +878,88 @@ fun ExpensesScreen(
             val estimatedTotal = state.marketItems.filter { !it.isDone }.sumOf {
                 Math.round(it.quantity * it.unitPriceCents)
             }
+            val completedMarketCount = state.marketItems.count { it.isDone }
+            val pendingMarketCount = state.marketItems.size - completedMarketCount
+            val marketCompletion = if (state.marketItems.isEmpty()) 0f
+                else completedMarketCount.toFloat() / state.marketItems.size.toFloat()
+            item {
+                SandooqiCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    "تقدم قائمة السوق",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                                Text(
+                                    if (state.marketItems.isEmpty()) "أضف مشترياتك وابدأ المتابعة"
+                                    else "أُنجز ${completedMarketCount} من ${state.marketItems.size} أغراض",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(
+                                        Brush.linearGradient(
+                                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
+                                        )
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.Rounded.Checklist,
+                                    contentDescription = null,
+                                    tint = Color.White
+                                )
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(10.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(marketCompletion)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(50))
+                                    .background(
+                                        Brush.horizontalGradient(
+                                            listOf(IncomeGreen, MaterialTheme.colorScheme.primary)
+                                        )
+                                    )
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                "متبقي: ${pendingMarketCount}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "مكتمل: ${completedMarketCount}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = IncomeGreen,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
             item {
                 SandooqiCard {
                     SectionHeader(
