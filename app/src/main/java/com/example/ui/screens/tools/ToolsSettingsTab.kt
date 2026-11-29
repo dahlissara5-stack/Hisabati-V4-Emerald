@@ -39,6 +39,7 @@ fun LazyListScope.toolsSettingsTab(
     state: SandooqiUiState,
     viewModel: SandooqiViewModel,
     storageSummaryText: String,
+    biometricAvailable: Boolean,
     newMember: String,
     onNewMemberChange: (String) -> Unit,
     selectedFamilyModeMember: String,
@@ -337,7 +338,49 @@ fun LazyListScope.toolsSettingsTab(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("قفل التطبيق بالرمز السري عند الفتح", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = (if (biometricAvailable) IncomeGreen else ExpenseRed).copy(alpha = 0.10f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Fingerprint,
+                        contentDescription = null,
+                        tint = if (biometricAvailable) IncomeGreen else ExpenseRed,
+                        modifier = Modifier.size(26.dp)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "حماية البصمة",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            when {
+                                !biometricAvailable -> "البصمة غير جاهزة: سجّل بصمة أو وسيلة حيوية من إعدادات الهاتف أولاً."
+                                state.settings.appLockEnabled -> "متاحة ومهيأة. سيظهر زر «فتح بالبصمة» عند قفل التطبيق."
+                                else -> "متاحة على هاتفك. فعّل قفل التطبيق بالرمز أدناه لتظهر حماية البصمة عند فتحه."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(
+                        if (biometricAvailable) "متاحة" else "غير متاحة",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (biometricAvailable) IncomeGreen else ExpenseRed,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text("قفل التطبيق بالرمز السري عند الفتح", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
                             "فعّل القفل برمز خاص من 4 إلى 8 أرقام. ويمكنك استخدام بصمة الهاتف بدلاً منه عند توفرها.",
                             style = MaterialTheme.typography.bodySmall,
