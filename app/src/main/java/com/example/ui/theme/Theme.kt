@@ -165,10 +165,10 @@ fun resolveSandooqiShapes(appearanceStyle: String): Shapes = when (appearanceSty
         extraLarge = RoundedCornerShape(18.dp)
     )
     else -> Shapes(
-        small = RoundedCornerShape(9.dp),
-        medium = RoundedCornerShape(13.dp),
-        large = RoundedCornerShape(18.dp),
-        extraLarge = RoundedCornerShape(23.dp)
+        small = RoundedCornerShape(12.dp),
+        medium = RoundedCornerShape(17.dp),
+        large = RoundedCornerShape(24.dp),
+        extraLarge = RoundedCornerShape(30.dp)
     )
 }
 
