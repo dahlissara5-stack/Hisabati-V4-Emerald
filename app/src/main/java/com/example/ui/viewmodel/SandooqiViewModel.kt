@@ -354,20 +354,22 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val label = note.ifBlank { "تحويل من ${accountTitle(fromAccount)} إلى ${accountTitle(toAccount)}" }
         val ym = DateUtils.currentYM()
         val date = DateUtils.todayISO()
-        txDao.insert(
-            TransactionEntity(
-                ym = ym, dateISO = date, accountId = fromAccount, type = "transfer",
-                category = "account_transfer", name = label, amountCents = amountCents,
-                transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
+        db.withTransaction {
+            txDao.insert(
+                TransactionEntity(
+                    ym = ym, dateISO = date, accountId = fromAccount, type = "transfer",
+                    category = "account_transfer", name = label, amountCents = amountCents,
+                    transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
+                )
             )
-        )
-        txDao.insert(
-            TransactionEntity(
-                ym = ym, dateISO = date, accountId = toAccount, type = "transfer",
-                category = "account_transfer", name = label, amountCents = amountCents,
-                transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
+            txDao.insert(
+                TransactionEntity(
+                    ym = ym, dateISO = date, accountId = toAccount, type = "transfer",
+                    category = "account_transfer", name = label, amountCents = amountCents,
+                    transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
+                )
             )
-        )
+        }
         showToast("تم التحويل (${MoneyFormat.formatDzd(amountCents)}) بنجاح")
     }
 
@@ -391,18 +393,22 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun deleteTransaction(tx: TransactionEntity) = viewModelScope.launch {
-        if (tx.transferId != null) {
-            txDao.deleteByTransferId(tx.transferId)
-        } else {
-            txDao.deleteById(tx.id)
-            if (tx.isCreditPurchase && tx.homeDebtId != null) {
-                val linkedDebt = uiState.value.debts.find { it.id == tx.homeDebtId }
-                if (linkedDebt != null && linkedDebt.paidCents == 0L) {
-                    debtDao.deleteById(linkedDebt.id)
+        val error = db.withTransaction {
+            if (tx.transferId != null) {
+                txDao.deleteByTransferId(tx.transferId)
+                null
+            } else {
+                val linkedDebt = if (tx.isCreditPurchase) tx.homeDebtId?.let { debtDao.getById(it) } else null
+                if (linkedDebt != null && linkedDebt.paidCents > 0L) {
+                    "لا يمكن حذف شراء بالدين بعد تسجيل تسديدات عليه؛ احذف أو صحح التسديدات أولاً"
+                } else {
+                    txDao.deleteById(tx.id)
+                    if (linkedDebt != null) debtDao.deleteById(linkedDebt.id)
+                    null
                 }
             }
         }
-        showToast("تم حذف العملية")
+        showToast(error ?: "تم حذف العملية")
     }
 
     // --- Expenses & Market ---
@@ -420,49 +426,51 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val totalCents = max(1L, Math.round(qty * unitPriceCents))
         val ym = if (dateISO.length >= 7) dateISO.substring(0, 7) else DateUtils.currentYM()
         val desc = if (qty == 1.0 && unit == "حبة") name else "$name ($qty $unit)"
-        var debtId: Long? = null
-        if (isCredit) {
-            val cred = shopOrCreditor.trim().ifBlank { "محل مواد غذائية" }
-            debtId = debtDao.insert(
-                CreditorDebtEntity(
-                    creditor = cred,
-                    item = name,
-                    activity = "مشتريات",
-                    amountCents = totalCents,
-                    paidCents = 0L,
-                    dateISO = dateISO,
+        db.withTransaction {
+            var debtId: Long? = null
+            if (isCredit) {
+                val cred = shopOrCreditor.trim().ifBlank { "محل مواد غذائية" }
+                debtId = debtDao.insert(
+                    CreditorDebtEntity(
+                        creditor = cred,
+                        item = name,
+                        activity = "مشتريات",
+                        amountCents = totalCents,
+                        paidCents = 0L,
+                        dateISO = dateISO,
+                        ym = ym,
+                        expenseCategory = category,
+                        photoUri = photoUri,
+                        kind = "home_debt"
+                    )
+                )
+            }
+            if (shopOrCreditor.isNotBlank() && unitPriceCents > 0L) {
+                priceDao.insert(
+                    PriceCheckEntity(
+                        product = name,
+                        store = shopOrCreditor.trim(),
+                        unitPriceCents = unitPriceCents,
+                        dateISO = dateISO
+                    )
+                )
+            }
+            txDao.insert(
+                TransactionEntity(
                     ym = ym,
+                    dateISO = dateISO,
+                    accountId = "family",
+                    type = "out",
+                    category = "shop",
+                    name = if (isCredit) "شراء بالدين: $desc (${shopOrCreditor.trim()})" else "مصروف: $desc",
+                    amountCents = totalCents,
                     expenseCategory = category,
-                    photoUri = photoUri,
-                    kind = "home_debt"
+                    creditor = shopOrCreditor.trim(),
+                    homeDebtId = debtId,
+                    isCreditPurchase = isCredit
                 )
             )
         }
-        if (shopOrCreditor.isNotBlank() && unitPriceCents > 0L) {
-            priceDao.insert(
-                PriceCheckEntity(
-                    product = name,
-                    store = shopOrCreditor.trim(),
-                    unitPriceCents = unitPriceCents,
-                    dateISO = dateISO
-                )
-            )
-        }
-        txDao.insert(
-            TransactionEntity(
-                ym = ym,
-                dateISO = dateISO,
-                accountId = "family",
-                type = "out",
-                category = "shop",
-                name = if (isCredit) "شراء بالدين: $desc (${shopOrCreditor.trim()})" else "مصروف: $desc",
-                amountCents = totalCents,
-                expenseCategory = category,
-                creditor = shopOrCreditor.trim(),
-                homeDebtId = debtId,
-                isCreditPurchase = isCredit
-            )
-        )
         showToast(if (isCredit) "سُجّل ${MoneyFormat.formatDzd(totalCents)} دين عند ${shopOrCreditor.trim()}" else "تم تسجيل مصروف ${MoneyFormat.formatDzd(totalCents)}")
     }
 
@@ -1408,38 +1416,40 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val today = DateUtils.todayISO()
         val ym = DateUtils.currentYM()
         val safePaid = min(priceCents, max(0L, paidCents))
-        sewServiceDao.insert(
-            SewServiceEntity(
-                client = client.trim(),
-                item = item.trim(),
-                meters = meters,
-                ratePerMeterCents = ratePerMeterCents,
-                priceCents = priceCents,
-                threadCostCents = max(0L, threadCostCents),
-                suppliesCostCents = max(0L, suppliesCostCents),
-                paidCents = safePaid,
-                dateISO = today,
-                ym = ym
-            )
-        )
-        if (safePaid > 0L) {
-            txDao.insert(
-                TransactionEntity(
-                    ym = ym, dateISO = today, accountId = "sewing", type = "in",
-                    category = "sew_in", name = "خدمة خياطة (${client.trim()}): ${item.trim()}",
-                    amountCents = safePaid
-                )
-            )
-        }
         val costs = max(0L, threadCostCents) + max(0L, suppliesCostCents)
-        if (costs > 0L) {
-            txDao.insert(
-                TransactionEntity(
-                    ym = ym, dateISO = today, accountId = "sewing", type = "out",
-                    category = "sew_out", name = "لوازم خدمة خياطة (${client.trim()})",
-                    amountCents = costs
+        db.withTransaction {
+            sewServiceDao.insert(
+                SewServiceEntity(
+                    client = client.trim(),
+                    item = item.trim(),
+                    meters = meters,
+                    ratePerMeterCents = ratePerMeterCents,
+                    priceCents = priceCents,
+                    threadCostCents = max(0L, threadCostCents),
+                    suppliesCostCents = max(0L, suppliesCostCents),
+                    paidCents = safePaid,
+                    dateISO = today,
+                    ym = ym
                 )
             )
+            if (safePaid > 0L) {
+                txDao.insert(
+                    TransactionEntity(
+                        ym = ym, dateISO = today, accountId = "sewing", type = "in",
+                        category = "sew_in", name = "خدمة خياطة (${client.trim()}): ${item.trim()}",
+                        amountCents = safePaid
+                    )
+                )
+            }
+            if (costs > 0L) {
+                txDao.insert(
+                    TransactionEntity(
+                        ym = ym, dateISO = today, accountId = "sewing", type = "out",
+                        category = "sew_out", name = "لوازم خدمة خياطة (${client.trim()})",
+                        amountCents = costs
+                    )
+                )
+            }
         }
         showToast("تم تسجيل خدمة خياطة ${client.trim()}")
     }
