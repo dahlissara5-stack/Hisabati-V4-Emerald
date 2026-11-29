@@ -72,6 +72,8 @@ fun ExpensesScreen(
     var itemName by remember { mutableStateOf("") }
     var qtyText by remember { mutableStateOf("1") }
     var selectedUnit by remember { mutableStateOf("كغ") }
+    var unitMenuExpanded by remember { mutableStateOf(false) }
+    var categoryMenuExpanded by remember { mutableStateOf(false) }
     var unitPriceText by remember { mutableStateOf("") }
     var expenseCategory by remember { mutableStateOf("خضر وفواكه") }
     var isCredit by remember { mutableStateOf(false) }
@@ -612,29 +614,61 @@ fun ExpensesScreen(
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.Top
                     ) {
-                        CatalogDefaults.units.forEach { u ->
-                            FilterChip(
-                                selected = selectedUnit == u,
-                                onClick = { selectedUnit = u },
-                                label = { Text(u) }
+                        ExposedDropdownMenuBox(
+                            expanded = unitMenuExpanded,
+                            onExpandedChange = { unitMenuExpanded = !unitMenuExpanded },
+                            modifier = Modifier.weight(0.82f)
+                        ) {
+                            OutlinedTextField(
+                                value = selectedUnit,
+                                onValueChange = {},
+                                readOnly = true,
+                                singleLine = true,
+                                label = { Text("الوحدة") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = unitMenuExpanded) },
+                                modifier = Modifier.menuAnchor().fillMaxWidth()
                             )
+                            ExposedDropdownMenu(
+                                expanded = unitMenuExpanded,
+                                onDismissRequest = { unitMenuExpanded = false }
+                            ) {
+                                CatalogDefaults.units.forEach { unit ->
+                                    DropdownMenuItem(
+                                        text = { Text(unit) },
+                                        onClick = { selectedUnit = unit; unitMenuExpanded = false }
+                                    )
+                                }
+                            }
                         }
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Text("التصنيف:", style = MaterialTheme.typography.labelMedium)
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        CatalogDefaults.expenseCategories.forEach { cat ->
-                            FilterChip(
-                                selected = expenseCategory == cat,
-                                onClick = { expenseCategory = cat },
-                                label = { Text(cat) }
+                        ExposedDropdownMenuBox(
+                            expanded = categoryMenuExpanded,
+                            onExpandedChange = { categoryMenuExpanded = !categoryMenuExpanded },
+                            modifier = Modifier.weight(1.35f)
+                        ) {
+                            OutlinedTextField(
+                                value = expenseCategory,
+                                onValueChange = {},
+                                readOnly = true,
+                                singleLine = true,
+                                label = { Text("التصنيف") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },
+                                modifier = Modifier.menuAnchor().fillMaxWidth()
                             )
+                            ExposedDropdownMenu(
+                                expanded = categoryMenuExpanded,
+                                onDismissRequest = { categoryMenuExpanded = false }
+                            ) {
+                                CatalogDefaults.expenseCategories.forEach { category ->
+                                    DropdownMenuItem(
+                                        text = { Text(category) },
+                                        onClick = { expenseCategory = category; categoryMenuExpanded = false }
+                                    )
+                                }
+                            }
                         }
                     }
                     Spacer(Modifier.height(6.dp))
@@ -1255,6 +1289,7 @@ private fun productKeyToDrawable(productName: String, categoryKey: String): Int 
     "زيتون" -> R.drawable.img_prod_olives
     "مايونيز" -> R.drawable.img_prod_mayonnaise
     "حليب مجفف" -> R.drawable.img_prod_milk_powder
+    "ملح", "ملح الطعام", "ملح خشن" -> R.drawable.img_cat_spices
     else -> categoryKeyToDrawable(categoryKey)
 }
 
