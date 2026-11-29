@@ -219,6 +219,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun unlockAppWithBiometrics() {
+        _isUnlocked.value = true
+    }
+
     fun configureAppLock(pin: String, enabled: Boolean) = viewModelScope.launch {
         if (enabled && pin.length < 4) {
             showToast("الرمز يجب أن يكون 4 أرقام على الأقل")
