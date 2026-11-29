@@ -33,23 +33,24 @@ data class SandooqiPaletteSpec(
 )
 
 object SandooqiPalettes {
+    // Legacy emerald preference is intentionally mapped to the new Royal Violet identity.
     val emerald = SandooqiPaletteSpec(
         key = "emerald",
-        label = "أخضر زمردي",
-        headerStart = Color(0xFF0B2E26),
-        headerEnd = Color(0xFF176B4D),
-        darkHeaderStart = Color(0xFF064B38),
-        darkHeaderEnd = Color(0xFF087A55),
-        lightPrimary = Color(0xFF16805D),
-        lightContainer = Color(0xFFD1FAE5),
-        darkPrimary = Color(0xFF10B981),
-        darkContainer = Color(0xFF123F35),
-        lightSecondary = Color(0xFFB7791F),
-        lightSecondaryContainer = Color(0xFFFEF3C7),
-        lightOnSecondaryContainer = Color(0xFF854D0E),
-        darkSecondary = Color(0xFFFFD166),
-        darkSecondaryContainer = Color(0xFF594315),
-        darkOnSecondaryContainer = Color(0xFFFDE68A)
+        label = "بنفسجي ملكي",
+        headerStart = Color(0xFF241044),
+        headerEnd = Color(0xFF7028D9),
+        darkHeaderStart = Color(0xFF160B2B),
+        darkHeaderEnd = Color(0xFF5420A8),
+        lightPrimary = VividViolet,
+        lightContainer = Color(0xFFEBDDFF),
+        darkPrimary = Color(0xFFB98AFF),
+        darkContainer = Color(0xFF482078),
+        lightSecondary = VividBlue,
+        lightSecondaryContainer = Color(0xFFDBEAFE),
+        lightOnSecondaryContainer = Color(0xFF123B8A),
+        darkSecondary = Color(0xFF78A9FF),
+        darkSecondaryContainer = Color(0xFF17366F),
+        darkOnSecondaryContainer = Color(0xFFDBEAFE)
     )
     val navy = SandooqiPaletteSpec(
         key = "navy",
