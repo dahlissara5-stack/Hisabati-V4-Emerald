@@ -196,145 +196,122 @@ fun ToolsScreen(
         }
 
         item {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                ),
-                tonalElevation = 2.dp,
-                shadowElevation = 3.dp
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.13f),
+                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.09f),
+                                MaterialTheme.colorScheme.surface
+                            )
+                        ),
+                        RoundedCornerShape(26.dp)
+                    )
+                    .padding(15.dp),
+                verticalArrangement = Arrangement.spacedBy(13.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(11.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                        shadowElevation = 5.dp
                     ) {
-                        Surface(
-                            shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            tonalElevation = 2.dp
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Settings,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(11.dp).size(25.dp)
-                            )
-                        }
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            Text(
-                                "مركز الأدوات",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                "تحليلاتك وإعداداتك وأدوات إدارة حساباتي في مكان واحد",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                        Icon(
+                            imageVector = Icons.Rounded.AutoAwesome,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.padding(13.dp).size(27.dp)
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(
+                            "مركز الأدوات",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            "كل أدوات الإدارة والتحليل في واجهة واحدة",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.tertiaryContainer
+                    ) {
+                        Text(
+                            "4 أدوات",
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                        )
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Card(
+                        onClick = { subTab = 0 },
+                        modifier = Modifier.weight(1f).height(88.dp).testTag("tools_subtab_0"),
+                        shape = RoundedCornerShape(19.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (subTab == 0) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surface
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (subTab == 0) 5.dp else 1.dp)
+                    ) {
+                        Column(Modifier.fillMaxSize().padding(11.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                            Icon(Icons.Rounded.Insights, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(24.dp))
+                            Text("التحليلات", style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1)
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = subTab == 0,
-                        onClick = { subTab = 0 },
-                        label = {
-                            Text(
-                                "التحليلات",
-                                maxLines = 1,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = toolsTabAccent,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        border = if (subTab == 0) {
-                            androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                toolsTabAccent.copy(alpha = 0.78f)
-                            )
-                        } else null,
-                        modifier = Modifier.weight(1f).testTag("tools_subtab_0")
-                    )
-                    FilterChip(
-                        selected = subTab == 1,
+                    Card(
                         onClick = { subTab = 1 },
-                        label = {
-                            Text(
-                                "المحاكى والسريع",
-                                maxLines = 1,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = toolsTabAccent,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        modifier = Modifier.weight(1f).height(88.dp).testTag("tools_subtab_1"),
+                        shape = RoundedCornerShape(19.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (subTab == 1) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
                         ),
-                        border = if (subTab == 1) {
-                            androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                toolsTabAccent.copy(alpha = 0.78f)
-                            )
-                        } else null,
-                        modifier = Modifier.weight(1f).testTag("tools_subtab_1")
-                    )
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (subTab == 1) 5.dp else 1.dp)
+                    ) {
+                        Column(Modifier.fillMaxSize().padding(11.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                            Icon(Icons.Rounded.Bolt, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                            Text("المحاكي والسريع", style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1)
+                        }
+                    }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = subTab == 2,
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Card(
                         onClick = { subTab = 2 },
-                        label = {
-                            Text(
-                                "الإعدادات والأمان",
-                                maxLines = 1,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = toolsTabAccent,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        modifier = Modifier.weight(1f).height(88.dp).testTag("tools_subtab_2"),
+                        shape = RoundedCornerShape(19.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (subTab == 2) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface
                         ),
-                        border = if (subTab == 2) {
-                            androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                toolsTabAccent.copy(alpha = 0.78f)
-                            )
-                        } else null,
-                        modifier = Modifier.weight(1f).testTag("tools_subtab_2")
-                    )
-                    FilterChip(
-                        selected = subTab == 3,
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (subTab == 2) 5.dp else 1.dp)
+                    ) {
+                        Column(Modifier.fillMaxSize().padding(11.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                            Icon(Icons.Rounded.Security, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(24.dp))
+                            Text("الإعدادات والأمان", style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1)
+                        }
+                    }
+                    Card(
                         onClick = { subTab = 3 },
-                        label = {
-                            Text(
-                                "الحسابات والضمانات",
-                                maxLines = 1,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = toolsTabAccent,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        modifier = Modifier.weight(1f).height(88.dp).testTag("tools_subtab_3"),
+                        shape = RoundedCornerShape(19.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (subTab == 3) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surface
                         ),
-                        border = if (subTab == 3) {
-                            androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                toolsTabAccent.copy(alpha = 0.78f)
-                            )
-                        } else null,
-                        modifier = Modifier.weight(1f).testTag("tools_subtab_3")
-                    )
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (subTab == 3) 5.dp else 1.dp)
+                    ) {
+                        Column(Modifier.fillMaxSize().padding(11.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                            Icon(Icons.Rounded.VerifiedUser, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(24.dp))
+                            Text("الحسابات والضمانات", style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1)
+                        }
                     }
                 }
             }
