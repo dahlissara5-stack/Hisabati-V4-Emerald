@@ -837,7 +837,7 @@ private fun HomeMetricCard(
         shadowElevation = 2.dp,
         tonalElevation = 1.dp
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
@@ -845,14 +845,14 @@ private fun HomeMetricCard(
                         listOf(accent.copy(alpha = 0.13f), MaterialTheme.colorScheme.surface)
                     )
                 )
-                .padding(horizontal = 12.dp, vertical = 15.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 9.dp, vertical = 13.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(15.dp))
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(14.dp))
                     .background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
                             listOf(accent, accent.copy(alpha = 0.78f))
@@ -860,31 +860,22 @@ private fun HomeMetricCard(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(23.dp)
-                )
+                Icon(imageVector = icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
             }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                MoneyText(
-                    cents = amount,
-                    privacyMode = privacy,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = accent
-                )
-            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            MoneyText(
+                cents = amount,
+                privacyMode = privacy,
+                style = MaterialTheme.typography.titleMedium,
+                color = accent
+            )
         }
     }
 }
