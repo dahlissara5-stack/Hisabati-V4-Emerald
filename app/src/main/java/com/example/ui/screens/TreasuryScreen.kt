@@ -3,6 +3,7 @@ package com.example.ui.screens
 import com.example.ui.components.SectionPdfExportButton
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
