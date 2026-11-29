@@ -48,33 +48,36 @@ fun resolveArabicFontFamily(key: String): FontFamily = when (key) {
 
 fun sandooqiTypography(fontKey: String = "ibm_plex"): Typography {
     val selectedFontFamily = resolveArabicFontFamily(fontKey)
+    // Keep the approved IBM Plex body + Alexandria headings pairing as the default.
+    // When another Arabic font is selected, use it consistently across the typography.
+    val headingFontFamily = if (fontKey == "ibm_plex") AlexandriaDisplayFontFamily else selectedFontFamily
     return Typography(
     displaySmall = TextStyle(
-        fontFamily = selectedFontFamily,
+        fontFamily = headingFontFamily,
         fontWeight = FontWeight.ExtraBold,
         fontSize = 31.sp,
         lineHeight = 40.sp
     ),
     headlineMedium = TextStyle(
-        fontFamily = selectedFontFamily,
+        fontFamily = headingFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 25.sp,
         lineHeight = 34.sp
     ),
     headlineSmall = TextStyle(
-        fontFamily = selectedFontFamily,
+        fontFamily = headingFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 21.sp,
         lineHeight = 29.sp
     ),
     titleLarge = TextStyle(
-        fontFamily = selectedFontFamily,
+        fontFamily = headingFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
         lineHeight = 24.sp
     ),
     titleMedium = TextStyle(
-        fontFamily = selectedFontFamily,
+        fontFamily = headingFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 17.sp,
         lineHeight = 24.sp
