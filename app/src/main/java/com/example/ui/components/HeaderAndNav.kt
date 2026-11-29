@@ -74,7 +74,7 @@ fun SandooqiTopHeader(
                             .clip(RoundedCornerShape(16.dp))
                             .background(
                                 androidx.compose.ui.graphics.Brush.linearGradient(
-                                    listOf(Color(0xFFFFE7A3), Color(0xFFD7A7FF), Color(0xFF8CB8FF))
+                                    listOf(Color(0xFFFFE7A3), Color(0xFF55D6AE), Color(0xFF49C7D2))
                                 )
                             )
                             .border(1.dp, Color.White.copy(alpha = 0.72f), RoundedCornerShape(16.dp))
@@ -82,7 +82,7 @@ fun SandooqiTopHeader(
                         Icon(
                             imageVector = Icons.Rounded.AccountBalanceWallet,
                             contentDescription = "حساباتي",
-                            tint = Color(0xFF35105F),
+                            tint = Color(0xFF064638),
                             modifier = Modifier.size(27.dp)
                         )
                     }
@@ -330,14 +330,14 @@ private fun NavPrimaryItem(
 }
 
 private fun navAccent(tab: MainNavTab): Color = when (tab) {
-    MainNavTab.HOME -> Color(0xFF7028D9)
-    MainNavTab.TREASURY -> Color(0xFF1264FF)
-    MainNavTab.SEWING -> Color(0xFFE52E9A)
-    MainNavTab.REPORTS -> Color(0xFF00AFC8)
-    MainNavTab.EXPENSES -> Color(0xFFFF5368)
-    MainNavTab.DEBTS -> Color(0xFFFFA928)
-    MainNavTab.BUDGET -> Color(0xFF08B982)
-    MainNavTab.TOOLS -> Color(0xFF8B63D9)
+    MainNavTab.HOME -> Color(0xFF087A5B)
+    MainNavTab.TREASURY -> Color(0xFF06A6B8)
+    MainNavTab.SEWING -> Color(0xFFF08A32)
+    MainNavTab.REPORTS -> Color(0xFF3987C9)
+    MainNavTab.EXPENSES -> Color(0xFFE65B63)
+    MainNavTab.DEBTS -> Color(0xFFE0A12E)
+    MainNavTab.BUDGET -> Color(0xFF12A879)
+    MainNavTab.TOOLS -> Color(0xFF647A70)
 }
 
 private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): ImageVector {
