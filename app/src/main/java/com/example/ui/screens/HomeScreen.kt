@@ -336,17 +336,46 @@ fun HomeScreen(
                     subtitle = "المتبقي من الشهر: $remainingDays يوم • تكفي السيولة قرابة $runwayDays يوم",
                     icon = Icons.Rounded.AccountBalanceWallet
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = if (budget > 0L) "استهلاك الميزانية" else "لم يتم تحديد سقف شهري",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = (if (budgetDifference < 0L) ExpenseRed else if (budgetProgress >= 0.9f) GoldAccent else IncomeGreen).copy(alpha = 0.12f)
+                    ) {
+                        Text(
+                            text = when {
+                                budget <= 0L -> "غير محدد"
+                                budgetDifference < 0L -> "تجاوز السقف"
+                                else -> "${(budgetProgress * 100).toInt()}%"
+                            },
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = if (budgetDifference < 0L) ExpenseRed else if (budgetProgress >= 0.9f) GoldAccent else IncomeGreen
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { animatedBudgetProgress },
-                    color = if (budgetProgress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    color = if (budgetProgress >= 0.9f || budgetDifference < 0L) ExpenseRed else MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(10.dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .height(12.dp)
+                        .clip(RoundedCornerShape(8.dp))
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
