@@ -74,7 +74,7 @@ fun SandooqiTopHeader(
                             .clip(RoundedCornerShape(16.dp))
                             .background(
                                 androidx.compose.ui.graphics.Brush.linearGradient(
-                                    listOf(Color(0xFFFFE7A3), Color(0xFF55D6AE), Color(0xFF49C7D2))
+                                    listOf(Color(0xFFFFFFFF), Color(0xFF2F8CFF), Color(0xFF55D6AE))
                                 )
                             )
                             .border(1.dp, Color.White.copy(alpha = 0.72f), RoundedCornerShape(16.dp))
@@ -331,9 +331,9 @@ private fun NavPrimaryItem(
 
 private fun navAccent(tab: MainNavTab): Color = when (tab) {
     MainNavTab.HOME -> Color(0xFF087A5B)
-    MainNavTab.TREASURY -> Color(0xFF06A6B8)
+    MainNavTab.TREASURY -> HotBlueBright
     MainNavTab.SEWING -> Color(0xFFF08A32)
-    MainNavTab.REPORTS -> Color(0xFF3987C9)
+    MainNavTab.REPORTS -> HotBlue
     MainNavTab.EXPENSES -> Color(0xFFE65B63)
     MainNavTab.DEBTS -> Color(0xFFE0A12E)
     MainNavTab.BUDGET -> Color(0xFF12A879)
