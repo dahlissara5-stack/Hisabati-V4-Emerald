@@ -59,6 +59,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToLong
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpensesScreen(
     state: SandooqiUiState,
