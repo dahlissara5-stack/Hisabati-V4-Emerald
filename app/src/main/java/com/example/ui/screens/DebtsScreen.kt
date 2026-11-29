@@ -208,7 +208,7 @@ fun DebtsScreen(
                     colors = FilterChipDefaults.filterChipColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
                         labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        leadingIconColor = tabAccent,
+                        iconColor = tabAccent,
                         selectedContainerColor = tabAccent,
                         selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
                         selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
