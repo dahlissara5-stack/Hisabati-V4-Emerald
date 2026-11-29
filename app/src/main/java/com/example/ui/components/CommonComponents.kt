@@ -41,7 +41,7 @@ fun SandooqiCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(22.dp),
+        shape = MaterialTheme.shapes.large,
         color = containerColor,
         tonalElevation = 1.5.dp,
         shadowElevation = 4.dp,
