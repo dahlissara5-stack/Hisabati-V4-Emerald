@@ -319,6 +319,8 @@ fun HomeScreen(
         item {
             val budget = state.settings.monthlyFamilyBudgetCents
             val budgetProgress = if (budget > 0L) min(1f, spentSoFar.toFloat() / budget.toFloat()) else 0f
+            val budgetDifference = budget - spentSoFar
+            val budgetStatusColor = if (budgetDifference < 0L) ExpenseRed else IncomeGreen
             val animatedBudgetProgress by animateFloatAsState(
                 targetValue = budgetProgress,
                 animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
@@ -343,19 +345,69 @@ fun HomeScreen(
                 Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = "المصروف: ${MoneyFormat.formatDzd(spentSoFar, privacy)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "السقف الموحد: ${MoneyFormat.formatDzd(budget, privacy)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(16.dp),
+                        color = ExpenseRed.copy(alpha = 0.075f),
+                        border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.18f))
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "المصروف حتى الآن",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            MoneyText(
+                                cents = spentSoFar,
+                                privacyMode = privacy,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = ExpenseRed
+                            )
+                        }
+                    }
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(16.dp),
+                        color = budgetStatusColor.copy(alpha = 0.075f),
+                        border = BorderStroke(1.dp, budgetStatusColor.copy(alpha = 0.20f))
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = when {
+                                    budget <= 0L -> "الميزانية الشهرية"
+                                    budgetDifference < 0L -> "تجاوز الميزانية"
+                                    else -> "المتبقي من الميزانية"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            MoneyText(
+                                cents = when {
+                                    budget <= 0L -> budget
+                                    else -> kotlin.math.abs(budgetDifference)
+                                },
+                                privacyMode = privacy,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = budgetStatusColor
+                            )
+                        }
+                    }
                 }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "السقف الشهري: ${MoneyFormat.formatDzd(budget, privacy)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.End)
+                )
             }
         }
 
