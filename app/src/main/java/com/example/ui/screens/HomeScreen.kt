@@ -76,8 +76,8 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .shadow(18.dp, RoundedCornerShape(30.dp), clip = false)
-                    .clip(RoundedCornerShape(30.dp))
+                    .shadow(13.dp, RoundedCornerShape(26.dp), clip = false)
+                    .clip(RoundedCornerShape(26.dp))
                     .background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
                             listOf(Color(0xFF241044), Color(0xFF7028D9), Color(0xFF1264FF))
@@ -116,9 +116,9 @@ fun HomeScreen(
                             )
                         }
                         Box(
-                            modifier = Modifier.size(56.dp)
-                                .shadow(10.dp, RoundedCornerShape(19.dp))
-                                .clip(RoundedCornerShape(19.dp))
+                            modifier = Modifier.size(52.dp)
+                                .shadow(7.dp, RoundedCornerShape(17.dp))
+                                .clip(RoundedCornerShape(17.dp))
                                 .background(
                                     androidx.compose.ui.graphics.Brush.linearGradient(
                                         listOf(Color(0xFFFFD76A), Color(0xFFFF8A35))
@@ -497,10 +497,10 @@ private fun HomeMetricCard(
 ) {
     Surface(
         modifier = modifier.heightIn(min = 116.dp),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.34f)),
-        shadowElevation = 12.dp,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
+        shadowElevation = 7.dp,
         tonalElevation = 3.dp
     ) {
         Box {
@@ -522,7 +522,7 @@ private fun HomeMetricCard(
                     .fillMaxWidth()
                     .background(
                         androidx.compose.ui.graphics.Brush.verticalGradient(
-                            listOf(accent.copy(alpha = 0.17f), MaterialTheme.colorScheme.surface.copy(alpha = 0.98f))
+                            listOf(accent.copy(alpha = 0.12f), MaterialTheme.colorScheme.surface.copy(alpha = 0.99f))
                         )
                     )
                     .padding(horizontal = 11.dp, vertical = 13.dp),
@@ -531,7 +531,7 @@ private fun HomeMetricCard(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     Box(
                         modifier = Modifier.size(34.dp)
-                            .shadow(7.dp, RoundedCornerShape(12.dp))
+                            .shadow(4.dp, RoundedCornerShape(11.dp))
                             .clip(RoundedCornerShape(12.dp))
                             .background(
                                 androidx.compose.ui.graphics.Brush.linearGradient(
