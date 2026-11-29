@@ -114,6 +114,21 @@ private fun SewingMaintenanceSection(
 
         machines.forEach { machine ->
             SandooqiCard {
+                val maintenanceDue = machine.operatingHours >= machine.nextMaintenanceHours || dateDue
+                val maintenanceSoon = !maintenanceDue && (
+                    (remainingHours > 0.0 && warningLimit > 0.0 && remainingHours <= warningLimit) ||
+                    (daysUntilDue != null && daysUntilDue in 1..7)
+                )
+                val maintenanceLabel = when {
+                    maintenanceDue -> "الصيانة مستحقة الآن"
+                    maintenanceSoon -> "موعد الصيانة قريب"
+                    else -> "الماكينة ضمن جدول الصيانة"
+                }
+                val maintenanceColor = when {
+                    maintenanceDue -> MaterialTheme.colorScheme.errorContainer
+                    maintenanceSoon -> MaterialTheme.colorScheme.tertiaryContainer
+                    else -> MaterialTheme.colorScheme.secondaryContainer
+                }
                 if (machine.imageUri.isNotBlank()) {
                     AsyncImage(
                         model = machine.imageUri,
@@ -123,6 +138,18 @@ private fun SewingMaintenanceSection(
                     )
                 }
                 Text(machine.name, style = MaterialTheme.typography.titleLarge)
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = maintenanceColor,
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Text(
+                        maintenanceLabel,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    )
+                }
                 Text("الماركة: ${machine.brand.ifBlank { "غير محددة" }}")
                 Text("الموديل: ${machine.model.ifBlank { "غير محدد" }}")
                 Text("الرقم التسلسلي: ${machine.serialNumber.ifBlank { "غير مسجل" }}")
