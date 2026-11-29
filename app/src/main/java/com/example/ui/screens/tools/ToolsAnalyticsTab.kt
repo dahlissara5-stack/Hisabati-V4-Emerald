@@ -50,6 +50,7 @@ fun LazyListScope.toolsAnalyticsTab(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile(
                     label = "إجمالي السيولة",
+                    icon = Icons.Rounded.AccountBalanceWallet,
                     value = MoneyFormat.formatDzd(combinedCash, privacy),
                     accentColor = MaterialTheme.colorScheme.primary,
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
@@ -57,6 +58,7 @@ fun LazyListScope.toolsAnalyticsTab(
                 )
                 StatTile(
                     label = "التزامات مفتوحة",
+                    icon = Icons.Rounded.ReceiptLong,
                     value = MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy),
                     accentColor = ExpenseRed,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -67,6 +69,7 @@ fun LazyListScope.toolsAnalyticsTab(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile(
                     label = "إجمالي المدخرات",
+                    icon = Icons.Rounded.Savings,
                     value = MoneyFormat.formatDzd(state.totalSavingsCents, privacy),
                     accentColor = IncomeGreen,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -74,6 +77,7 @@ fun LazyListScope.toolsAnalyticsTab(
                 )
                 StatTile(
                     label = "مؤشر الادخار",
+                    icon = Icons.Rounded.TrendingUp,
                     value = "$savingRatePct%",
                     accentColor = MaterialTheme.colorScheme.tertiary,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
