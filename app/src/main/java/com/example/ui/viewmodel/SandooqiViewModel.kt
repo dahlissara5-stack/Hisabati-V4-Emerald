@@ -675,53 +675,64 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun addBillOrObligation(name: String, amountCents: Long, creditor: String, dateISO: String, isPaid: Boolean, isRecurring: Boolean, unpaidMonths: Int, photoUri: String = "") = viewModelScope.launch {
-        if (name.isBlank() || amountCents <= 0L) return@launch
-        val baseYm = if (dateISO.length >= 7) dateISO.substring(0, 7) else DateUtils.currentYM()
-        if (isRecurring) {
-            val startYm = DateUtils.shiftYM(baseYm, -(max(1, unpaidMonths) - 1))
-            oblDao.insert(
-                ObligationEntity(
-                    name = name.trim(),
-                    amountCents = amountCents,
-                    creditor = creditor.trim(),
-                    startYM = startYm,
-                    paidMonthsCsv = if (isPaid) baseYm else "",
-                    isRecurringBill = true,
-                    photoUri = photoUri
-                )
-            )
-            if (isPaid) {
-                txDao.insert(
-                    TransactionEntity(
-                        ym = baseYm, dateISO = dateISO, accountId = "family", type = "out",
-                        category = "bill", name = "التزام شهري: ${name.trim()} (${DateUtils.formatYM(baseYm)})",
-                        amountCents = amountCents, creditor = creditor.trim()
-                    )
-                )
-            }
-        } else if (isPaid) {
-            txDao.insert(
-                TransactionEntity(
-                    ym = baseYm, dateISO = dateISO, accountId = "family", type = "out",
-                    category = "bill", name = "فاتورة: ${name.trim()}",
-                    amountCents = amountCents, creditor = creditor.trim()
-                )
-            )
-        } else {
-            val cred = creditor.trim().ifBlank { name.trim() }
-            for (i in (max(1, unpaidMonths) - 1) downTo 0) {
-                val ym = DateUtils.shiftYM(baseYm, -i)
-                val label = if (unpaidMonths > 1) "${name.trim()} (${DateUtils.formatYM(ym)})" else name.trim()
-                debtDao.insert(
-                    CreditorDebtEntity(
-                        creditor = cred, item = label, activity = "فواتير",
-                        amountCents = amountCents, dueDateISO = dateISO, dateISO = dateISO,
-                        ym = ym, photoUri = photoUri, kind = "bill_debt"
-                    )
-                )
-            }
+        if (name.isBlank() || amountCents <= 0L) {
+            showToast("أدخل بيان الفاتورة ومبلغاً أكبر من الصفر")
+            return@launch
         }
-        showToast(if (isRecurring) "تم تسجيل الالتزام الشهري" else if (isPaid) "سُجّلت الفاتورة كمدفوعة" else "سُجّلت الفاتورة ضمن الديون")
+        val baseYm = if (dateISO.length >= 7) dateISO.substring(0, 7) else DateUtils.currentYM()
+        try {
+            db.withTransaction {
+                if (isRecurring) {
+                    val startYm = DateUtils.shiftYM(baseYm, -(max(1, unpaidMonths) - 1))
+                    oblDao.insert(
+                        ObligationEntity(
+                            name = name.trim(),
+                            amountCents = amountCents,
+                            creditor = creditor.trim(),
+                            startYM = startYm,
+                            paidMonthsCsv = if (isPaid) baseYm else "",
+                            isRecurringBill = true,
+                            photoUri = photoUri
+                        )
+                    )
+                    if (isPaid) {
+                        txDao.insert(
+                            TransactionEntity(
+                                ym = baseYm, dateISO = dateISO, accountId = "family", type = "out",
+                                category = "bill", name = "التزام شهري: ${name.trim()} (${DateUtils.formatYM(baseYm)})",
+                                amountCents = amountCents, creditor = creditor.trim()
+                            )
+                        )
+                    }
+                } else if (isPaid) {
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = baseYm, dateISO = dateISO, accountId = "family", type = "out",
+                            category = "bill", name = "فاتورة: ${name.trim()}",
+                            amountCents = amountCents, creditor = creditor.trim()
+                        )
+                    )
+                } else {
+                    val cred = creditor.trim().ifBlank { name.trim() }
+                    for (i in (max(1, unpaidMonths) - 1) downTo 0) {
+                        val ym = DateUtils.shiftYM(baseYm, -i)
+                        val label = if (unpaidMonths > 1) "${name.trim()} (${DateUtils.formatYM(ym)})" else name.trim()
+                        debtDao.insert(
+                            CreditorDebtEntity(
+                                creditor = cred, item = label, activity = "فواتير",
+                                amountCents = amountCents, dueDateISO = dateISO, dateISO = dateISO,
+                                ym = ym, photoUri = photoUri, kind = "bill_debt"
+                            )
+                        )
+                    }
+                }
+            }
+            showToast(if (isRecurring) "تم تسجيل الالتزام الشهري" else if (isPaid) "سُجّلت الفاتورة كمدفوعة" else "سُجّلت الفاتورة ضمن الديون")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            showToast("تعذر تسجيل الفاتورة؛ لم تُعتمد العملية")
+        }
     }
 
     fun payObligationCurrentMonth(obligation: ObligationEntity) = viewModelScope.launch {
@@ -749,17 +760,26 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         totalMonths: Int,
         planType: String = "fac"
     ) = viewModelScope.launch {
-        if (name.isBlank() || installmentCents <= 0L || totalMonths <= 0) return@launch
+        if (name.isBlank() || installmentCents <= 0L || totalMonths <= 0) {
+            showToast("أدخل اسم السلفة ومبلغاً وعدد أشهر صحيحاً")
+            return@launch
+        }
         val normalizedType = if (planType == "srv") "srv" else "fac"
-        facDao.insert(
-            FacPlanEntity(
-                name = name.trim(),
-                installmentCents = installmentCents,
-                totalMonths = totalMonths,
-                planType = normalizedType
+        try {
+            facDao.insert(
+                FacPlanEntity(
+                    name = name.trim(),
+                    installmentCents = installmentCents,
+                    totalMonths = totalMonths,
+                    planType = normalizedType
+                )
             )
-        )
-        showToast(if (normalizedType == "srv") "تمت إضافة خطة الخدمات الشهرية" else "تمت إضافة خطة الفاسيليتي")
+            showToast(if (normalizedType == "srv") "تمت إضافة خطة الخدمات الشهرية" else "تمت إضافة خطة الفاسيليتي")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            showToast("تعذر حفظ الخطة؛ تحقق من البيانات وحاول مجدداً")
+        }
     }
 
     fun payFacInstallment(plan: FacPlanEntity) = viewModelScope.launch {
@@ -772,37 +792,54 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val isService = plan.planType == "srv"
         val category = if (isService) "srv" else "fac"
         val labelPrefix = if (isService) "قسط خدمات" else "قسط فاسيليتي"
-        facDao.update(plan.copy(paidMonths = nextPaid, lastPaidYM = ym))
-        txDao.insert(
-            TransactionEntity(
-                ym = ym, dateISO = DateUtils.todayISO(), accountId = "family",
-                type = "out", category = category,
-                name = "$labelPrefix: ${plan.name} ($nextPaid/${plan.totalMonths})",
-                amountCents = plan.installmentCents
-            )
-        )
-        showToast("تم خصم ${if (isService) "قسط الخدمات" else "قسط الفاسيليتي"} $nextPaid/${plan.totalMonths}")
+        try {
+            db.withTransaction {
+                facDao.update(plan.copy(paidMonths = nextPaid, lastPaidYM = ym))
+                txDao.insert(
+                    TransactionEntity(
+                        ym = ym, dateISO = DateUtils.todayISO(), accountId = "family",
+                        type = "out", category = category,
+                        name = "$labelPrefix: ${plan.name} ($nextPaid/${plan.totalMonths})",
+                        amountCents = plan.installmentCents
+                    )
+                )
+            }
+            showToast("تم خصم ${if (isService) "قسط الخدمات" else "قسط الفاسيليتي"} $nextPaid/${plan.totalMonths}")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            showToast("فشل تسجيل الخصم؛ لم يتم اعتماد القسط")
+        }
     }
 
     fun deleteFacPlan(id: Long) = viewModelScope.launch { facDao.deleteById(id) }
 
     fun addDeduction(isService: Boolean, name: String, amountCents: Long, targetYM: String) = viewModelScope.launch {
-        if (amountCents <= 0L) return@launch
+        if (amountCents <= 0L) {
+            showToast("أدخل مبلغ خصم أكبر من الصفر")
+            return@launch
+        }
         val cat = if (isService) "srv" else "fac"
         val label = if (isService) "اقتطاع خدمات: ${name.ifBlank { "خدمات" }} (${DateUtils.formatYM(targetYM)})"
         else "اقتطاع فاسيليتي: ${name.ifBlank { "فاسيليتي" }}"
-        txDao.insert(
-            TransactionEntity(
-                ym = targetYM.ifBlank { DateUtils.currentYM() },
-                dateISO = DateUtils.todayISO(),
-                accountId = "family",
-                type = "out",
-                category = cat,
-                name = label,
-                amountCents = amountCents
+        try {
+            txDao.insert(
+                TransactionEntity(
+                    ym = targetYM.ifBlank { DateUtils.currentYM() },
+                    dateISO = DateUtils.todayISO(),
+                    accountId = "family",
+                    type = "out",
+                    category = cat,
+                    name = label,
+                    amountCents = amountCents
+                )
             )
-        )
-        showToast("تم تسجيل الاقتطاع")
+            showToast("تم تسجيل الاقتطاع")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            showToast("تعذر تسجيل الخصم؛ لم تُعتمد العملية")
+        }
     }
 
     fun addFamilyExpense(person: String, item: String, amountCents: Long) = viewModelScope.launch {
