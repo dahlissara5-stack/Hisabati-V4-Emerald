@@ -78,11 +78,11 @@ fun SandooqiTopHeader(
                             )
                             .border(1.dp, Color.White.copy(alpha = 0.72f), RoundedCornerShape(16.dp))
                     ) {
-                        DimensionalGlyph(
-                            icon = Icons.Rounded.AccountBalanceWallet,
+                        Icon(
+                            imageVector = Icons.Rounded.AccountBalanceWallet,
                             contentDescription = "حساباتي",
                             tint = Color(0xFF35105F),
-                            modifier = Modifier.size(29.dp)
+                            modifier = Modifier.size(27.dp)
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
