@@ -212,24 +212,63 @@ private fun SewingFinanceDashboardAndCashbox(
             }
         }
 
-        // 6-KPI Profit Dashboard
+        // Visual sewing summary dashboard
         SandooqiCard {
             SectionHeader(
-                title = "أرباح الخياطة (ملخص كل الطلبيات)",
-                subtitle = "عدد الطلبيات الكلي: ${ws.totalOrdersCount} • الجارية: ${ws.openOrdersCount}",
+                title = "ملخص الخياطة",
+                subtitle = "${ws.totalOrdersCount} طلب إجمالاً • ${ws.openOrdersCount} قيد الإنجاز",
                 icon = Icons.Rounded.Analytics
             )
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatTile("قيمة الطلبيات", MoneyFormat.formatDzd(ws.activeSalesCents, privacy), EmeraldMain, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), Modifier.weight(1f))
-                StatTile("صافي المقبوض", MoneyFormat.formatDzd(ws.collectedNetCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("المتبقي", MoneyFormat.formatDzd(ws.clientReceivablesCents, privacy), GoldAccent, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SewingSummaryMetric(
+                    title = "قيمة الطلبيات",
+                    value = MoneyFormat.formatDzd(ws.activeSalesCents, privacy),
+                    icon = Icons.Rounded.ReceiptLong,
+                    accent = EmeraldMain,
+                    modifier = Modifier.weight(1f)
+                )
+                SewingSummaryMetric(
+                    title = "المقبوض",
+                    value = MoneyFormat.formatDzd(ws.collectedNetCents, privacy),
+                    icon = Icons.Rounded.Payments,
+                    accent = IncomeGreen,
+                    modifier = Modifier.weight(1f)
+                )
             }
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatTile("التكلفة", MoneyFormat.formatDzd(ws.activeCostsCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("الربح المتوقع", MoneyFormat.formatDzd(ws.projectedActiveProfitCents, privacy), EmeraldMain, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), Modifier.weight(1f))
-                StatTile("صافي المقبوضات بعد التكاليف", MoneyFormat.formatDzd(ws.realizedProfitCents, privacy), if (ws.realizedProfitCents >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f), Modifier.weight(1f))
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SewingSummaryMetric(
+                    title = "المتبقي",
+                    value = MoneyFormat.formatDzd(ws.clientReceivablesCents, privacy),
+                    icon = Icons.Rounded.AccountBalanceWallet,
+                    accent = GoldAccent,
+                    modifier = Modifier.weight(1f)
+                )
+                SewingSummaryMetric(
+                    title = "التكاليف",
+                    value = MoneyFormat.formatDzd(ws.activeCostsCents, privacy),
+                    icon = Icons.Rounded.Payments,
+                    accent = ExpenseRed,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SewingSummaryMetric(
+                    title = "الربح المتوقع",
+                    value = MoneyFormat.formatDzd(ws.projectedActiveProfitCents, privacy),
+                    icon = Icons.Rounded.TrendingUp,
+                    accent = EmeraldMain,
+                    modifier = Modifier.weight(1f)
+                )
+                SewingSummaryMetric(
+                    title = "الربح المحقق",
+                    value = MoneyFormat.formatDzd(ws.realizedProfitCents, privacy),
+                    icon = Icons.Rounded.Insights,
+                    accent = if (ws.realizedProfitCents >= 0L) IncomeGreen else ExpenseRed,
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
 
@@ -465,6 +504,60 @@ private fun SewingFinanceDashboardAndCashbox(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SewingSummaryMetric(
+    title: String,
+    value: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    accent: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = accent.copy(alpha = 0.075f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, accent.copy(alpha = 0.22f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = accent.copy(alpha = 0.15f)
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.padding(7.dp).size(19.dp)
+                    )
+                }
+                Text(
+                    title,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+            }
+            Text(
+                value,
+                style = MaterialTheme.typography.titleSmall,
+                color = accent,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2
+            )
         }
     }
 }
