@@ -55,10 +55,17 @@ fun TreasuryScreen(
     var manualAmt by remember { mutableStateOf("") }
 
     var historyFilter by remember { mutableStateOf("all") }
+    var historySearch by remember { mutableStateOf("") }
 
-    val filteredHistory = remember(state.transactions, historyFilter, state.currentYM) {
+    val filteredHistory = remember(state.transactions, historyFilter, historySearch, state.currentYM) {
+        val query = historySearch.trim().lowercase()
         state.transactions.filter { tx ->
-            tx.ym == state.currentYM && (historyFilter == "all" || tx.accountId == historyFilter)
+            tx.ym == state.currentYM &&
+                (historyFilter == "all" || tx.accountId == historyFilter) &&
+                (query.isEmpty() || tx.name.lowercase().contains(query) ||
+                    tx.category.lowercase().contains(query) ||
+                    tx.expenseCategory.lowercase().contains(query) ||
+                    tx.creditor.lowercase().contains(query))
         }.take(30)
     }
 
@@ -393,6 +400,24 @@ fun TreasuryScreen(
                 title = "سجل حركات الخزينة",
                 subtitle = DateUtils.formatYM(state.currentYM),
                 icon = Icons.Rounded.History
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = historySearch,
+                onValueChange = { historySearch = it },
+                label = { Text("بحث في الحركات والبيانات...") },
+                leadingIcon = {
+                    Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                },
+                trailingIcon = {
+                    if (historySearch.isNotEmpty()) {
+                        IconButton(onClick = { historySearch = "" }) {
+                            Icon(Icons.Rounded.Close, contentDescription = "مسح البحث")
+                        }
+                    }
+                },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("treasury_history_search")
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
