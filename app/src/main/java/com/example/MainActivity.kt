@@ -1,11 +1,10 @@
 package com.example
 
 import android.os.Bundle
-import android.os.Build
-import android.os.CancellationSignal
-import android.hardware.biometrics.BiometricPrompt
-import android.hardware.fingerprint.FingerprintManager
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.compose.runtime.DisposableEffect
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -41,6 +40,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.domain.DateUtils
@@ -65,7 +67,7 @@ import com.example.ui.theme.SandooqiTheme
 import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiViewModel
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -80,33 +82,45 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showWelcome by remember { mutableStateOf(true) }
     val context = LocalContext.current
-    val fingerprintAvailable = remember(context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            runCatching {
-                val manager = context.getSystemService(FingerprintManager::class.java)
-                manager?.isHardwareDetected == true && manager.hasEnrolledFingerprints()
-            }.getOrDefault(false)
-        } else false
+    val activity = context as? FragmentActivity
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val biometricAvailable = remember(context, activity) {
+        activity != null && runCatching {
+            BiometricManager.from(context).canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_WEAK
+            ) == BiometricManager.BIOMETRIC_SUCCESS
+        }.getOrDefault(false)
     }
-    val onBiometricUnlock: (() -> Unit)? = if (fingerprintAvailable) {
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) viewModel.lockApp()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val onBiometricUnlock: (() -> Unit)? = if (biometricAvailable && activity != null) {
         {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                val prompt = BiometricPrompt.Builder(context)
-                    .setTitle("فتح حساباتي")
-                    .setSubtitle("ضع إصبعك على مستشعر البصمة")
-                    .setDescription("يمكنك أيضاً استخدام الرمز السري بدلاً من البصمة")
-                    .setNegativeButton("استخدام الرمز السري", context.mainExecutor) { _, _ -> }
-                    .build()
-                prompt.authenticate(
-                    CancellationSignal(),
-                    context.mainExecutor,
-                    object : BiometricPrompt.AuthenticationCallback() {
-                        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) {
-                            viewModel.unlockAppWithBiometrics()
-                        }
+            val prompt = BiometricPrompt(
+                activity,
+                activity.mainExecutor,
+                object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                        viewModel.unlockAppWithBiometrics()
                     }
-                )
-            }
+
+                    override fun onAuthenticationFailed() {
+                        viewModel.showToast("لم يتم التعرف على البصمة، حاول مرة أخرى")
+                    }
+                }
+            )
+            val promptInfo = BiometricPrompt.PromptInfo.Builder()
+                .setTitle("فتح حساباتي")
+                .setSubtitle("تحقق من هويتك باستخدام بصمة أو وسيلة حيوية مسجلة")
+                .setDescription("يمكنك أيضاً استخدام الرمز السري للتطبيق")
+                .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+                .setNegativeButtonText("استخدام الرمز السري")
+                .build()
+            prompt.authenticate(promptInfo)
         }
     } else null
     val snackbarHostState = remember { SnackbarHostState() }
