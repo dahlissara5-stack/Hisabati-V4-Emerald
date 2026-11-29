@@ -150,11 +150,11 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .shadow(13.dp, RoundedCornerShape(26.dp), clip = false)
+                    .shadow(2.dp, RoundedCornerShape(26.dp), clip = false)
                     .clip(RoundedCornerShape(26.dp))
                     .background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(Color(0xFF241044), Color(0xFF7028D9), Color(0xFF1264FF))
+                            listOf(Color(0xFF5420A8), Color(0xFF7028D9), Color(0xFF1264FF), Color(0xFF286FEA))
                         )
                     )
             ) {
@@ -162,13 +162,13 @@ fun HomeScreen(
                     Modifier.align(Alignment.TopEnd).size(190.dp)
                         .offset(x = 58.dp, y = (-62).dp)
                         .clip(RoundedCornerShape(100.dp))
-                        .background(Color.White.copy(alpha = 0.075f))
+                        .background(Color.White.copy(alpha = 0.055f))
                 )
                 Box(
                     Modifier.align(Alignment.BottomStart).size(128.dp)
                         .offset(x = (-42).dp, y = 48.dp)
                         .clip(RoundedCornerShape(100.dp))
-                        .background(Color(0xFFFF4D9D).copy(alpha = 0.12f))
+                        .background(Color(0xFFFF4D9D).copy(alpha = 0.16f))
                 )
                 Column(modifier = Modifier.padding(21.dp)) {
                     Row(
@@ -191,7 +191,7 @@ fun HomeScreen(
                         }
                         Box(
                             modifier = Modifier.size(52.dp)
-                                .shadow(7.dp, RoundedCornerShape(17.dp))
+                                .shadow(1.dp, RoundedCornerShape(17.dp))
                                 .clip(RoundedCornerShape(17.dp))
                                 .background(
                                     androidx.compose.ui.graphics.Brush.linearGradient(
