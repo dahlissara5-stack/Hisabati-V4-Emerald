@@ -1002,7 +1002,14 @@ fun ExpensesScreen(
                     OutlinedTextField(
                         value = marketName,
                         onValueChange = { marketName = it },
-                        label = { Text("غرض للشراء") },
+                        label = {
+                            Text(
+                                "غرض للشراء",
+                                fontWeight = FontWeight.Bold
+                            )
+                        },
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                        shape = RoundedCornerShape(10.dp),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
