@@ -378,21 +378,43 @@ fun ToolsScreen(
             onDismissRequest = { showImportConfirm = false; pendingBackupRaw = null; importBackupSettings = false },
             title = { Text("تأكيد استعادة النسخة؟") },
             text = {
-                Column {
-                    Text("سيتم استبدال بيانات التطبيق الحالية ببيانات النسخة الاحتياطية. لا يمكن التراجع عن ذلك.")
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = importBackupSettings, onCheckedChange = { importBackupSettings = it })
-                        Text("استيراد إعدادات النسخة أيضاً")
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "سيتم استبدال بيانات التطبيق الحالية ببيانات النسخة الاحتياطية. لا يمكن التراجع عن ذلك.",
+                        color = ExpenseRed,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        Column(Modifier.padding(10.dp)) {
+                            Text(
+                                if (importBackupSettings) {
+                                    "سيتم استيراد البيانات والإعدادات معاً."
+                                } else {
+                                    "سيتم استيراد البيانات فقط، مع الحفاظ على إعداداتك الحالية."
+                                },
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = importBackupSettings, onCheckedChange = { importBackupSettings = it })
+                                Text("استيراد إعدادات النسخة أيضاً")
+                            }
+                        }
                     }
                 }
             },
             confirmButton = {
-                Button(onClick = {
-                    pendingBackupRaw?.let { viewModel.importJsonBackup(it, importBackupSettings) }
-                    pendingBackupRaw = null
-                    importBackupSettings = false
-                    showImportConfirm = false
-                }) { Text("تأكيد الاستعادة") }
+                Button(
+                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
+                    onClick = {
+                        pendingBackupRaw?.let { viewModel.importJsonBackup(it, importBackupSettings) }
+                        pendingBackupRaw = null
+                        importBackupSettings = false
+                        showImportConfirm = false
+                    }
+                ) { Text("استبدال البيانات والاستعادة") }
             },
             dismissButton = {
                 TextButton(onClick = { showImportConfirm = false; pendingBackupRaw = null; importBackupSettings = false }) { Text("إلغاء") }
