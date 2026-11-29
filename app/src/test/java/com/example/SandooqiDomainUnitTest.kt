@@ -183,9 +183,15 @@ class SandooqiDomainUnitTest {
             amountCents = 10_000_00L, paidCents = 3_000_00L,
             dateISO = "2026-11-01", ym = "2026-11", kind = "home_debt_in"
         )
-        val recGroups = LedgerCalculator.groupReceivableDebts(listOf(rec), "2026-11-26")
-        assertEquals(1, recGroups.size)
-        assertEquals(7_000_00L, recGroups.first().remainingCents)
+        val rentReceivable = CreditorDebtEntity(
+            id = 2L, creditor = "مستأجر المحل", item = "كراء محل",
+            amountCents = 25_000_00L, paidCents = 5_000_00L,
+            dateISO = "2026-11-03", ym = "2026-11", kind = "rent_in"
+        )
+        val recGroups = LedgerCalculator.groupReceivableDebts(listOf(rec, rentReceivable), "2026-11-26")
+        assertEquals(2, recGroups.size)
+        assertEquals(27_000_00L, recGroups.sumOf { it.remainingCents })
+        assertTrue(recGroups.any { it.debts.any { debt -> debt.kind == "rent_in" } })
     }
 
     @Test
