@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SectionPdfExportButton
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -71,6 +73,38 @@ fun HomeScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item {
+            SectionPdfExportButton(
+                title = "الرئيسية",
+                fileName = "Hisabati_Home_${state.currentYM}.pdf",
+                details = buildList {
+                    val report = state.currentReport
+                    add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
+                    add("إجمالي الرصيد: ${MoneyFormat.formatDzd(report.combinedBalanceCents, false)}")
+                    add("إجمالي المداخيل: ${MoneyFormat.formatDzd(report.combinedIncomeCents, false)}")
+                    add("المصروف النقدي: ${MoneyFormat.formatDzd(report.combinedOutCashCents, false)}")
+                    add("المصروف المسجل: ${MoneyFormat.formatDzd(report.combinedRecordedExpenseCents, false)}")
+                    add("صافي التدفق: ${MoneyFormat.formatDzd(report.combinedNetFlowCents, false)}")
+                    listOf(report.family, report.personal, report.sewing).forEach { account ->
+                        add("")
+                        add(account.title)
+                        add("الرصيد الافتتاحي: ${MoneyFormat.formatDzd(account.openingCents, false)}")
+                        add("المداخيل: ${MoneyFormat.formatDzd(account.externalIncomeCents, false)}")
+                        add("المصروف النقدي: ${MoneyFormat.formatDzd(account.cashOutCents, false)}")
+                        add("التحويلات الواردة: ${MoneyFormat.formatDzd(account.transferInCents, false)}")
+                        add("التحويلات الصادرة: ${MoneyFormat.formatDzd(account.transferOutCents, false)}")
+                        add("الرصيد النهائي: ${MoneyFormat.formatDzd(account.balanceCents, false)}")
+                    }
+                    add("")
+                    add("تفاصيل الحركات المالية")
+                    state.transactions.filter { it.ym == state.currentYM }.sortedBy { it.dateISO }.forEach { tx ->
+                        add("${tx.dateISO} | ${tx.name} | ${tx.category} | ${if (tx.type == "in") "وارد" else if (tx.type == "out") "صادر" else "تحويل"} | ${MoneyFormat.formatDzd(tx.amountCents, false)}")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
         item {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 3.dp),
