@@ -109,10 +109,10 @@ object SandooqiPalettes {
         darkOnSecondaryContainer = Color(0xFFDBEAFE)
     )
 
-    val all = listOf(emerald, navy, teal, charcoal, violet)
+    val all = listOf(emerald, navy, teal, charcoal)
 
     fun resolve(key: String): SandooqiPaletteSpec =
-        all.firstOrNull { it.key == key } ?: emerald
+        if (key == "violet") emerald else all.firstOrNull { it.key == key } ?: emerald
 
     fun headerBrush(key: String, darkTheme: Boolean): Brush {
         val spec = resolve(key)
