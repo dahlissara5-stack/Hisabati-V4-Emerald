@@ -29,6 +29,7 @@ import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MonthPickerRow
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.components.ScreenTitleBanner
 import com.example.ui.components.StatTile
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
@@ -111,7 +112,7 @@ fun ReportsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            SectionHeader(
+            ScreenTitleBanner(
                 title = "التقارير والتحليلات",
                 subtitle = "صورة واضحة لأدائك المالي والورشة",
                 icon = Icons.Rounded.InsertChart
