@@ -1421,46 +1421,33 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         paidCents: Long,
         status: String
     ) = viewModelScope.launch {
-        if (name.isBlank()) {
-            showToast("أدخل اسم المشروع")
+        if (name.isBlank() || !meters.isFinite() || meters < 0.0 ||
+            fabricRateCents < 0L || suppliesCostCents < 0L || otherCostCents < 0L ||
+            salePriceCents < 0L || paidCents < 0L || paidCents > salePriceCents) {
+            showToast("تحقق من بيانات المشروع: الدفعة لا يمكن أن تتجاوز سعر البيع")
             return@launch
         }
-        val fabricCostCents = Math.round(max(0.0, meters) * max(0L, fabricRateCents))
-        val totalCost = fabricCostCents + max(0L, suppliesCostCents) + max(0L, otherCostCents)
+        val fabricCostCents = Math.round(meters * fabricRateCents.toDouble())
+        val totalCost = fabricCostCents + suppliesCostCents + otherCostCents
         val today = DateUtils.todayISO()
         val ym = DateUtils.currentYM()
-        sewProjectDao.insert(
-            SewProjectEntity(
-                name = name.trim(),
-                meters = max(0.0, meters),
-                fabricRateCents = max(0L, fabricRateCents),
-                fabricCostCents = fabricCostCents,
-                suppliesCostCents = max(0L, suppliesCostCents),
-                otherCostCents = max(0L, otherCostCents),
-                salePriceCents = max(0L, salePriceCents),
-                paidCents = max(0L, paidCents),
-                status = status,
-                dateISO = today,
-                ym = ym
-            )
-        )
-        if (totalCost > 0L) {
-            txDao.insert(
-                TransactionEntity(
-                    ym = ym, dateISO = today, accountId = "sewing", type = "out",
-                    category = "sew_out", name = "تكلفة مشروع خاص: ${name.trim()}",
-                    amountCents = totalCost
-                )
-            )
-        }
-        if (paidCents > 0L) {
-            txDao.insert(
-                TransactionEntity(
-                    ym = ym, dateISO = today, accountId = "sewing", type = "in",
-                    category = "sew_in", name = "مبيعات مشروع خاص: ${name.trim()}",
-                    amountCents = paidCents
-                )
-            )
+        db.withTransaction {
+            sewProjectDao.insert(SewProjectEntity(
+                name = name.trim(), meters = meters, fabricRateCents = fabricRateCents,
+                fabricCostCents = fabricCostCents, suppliesCostCents = suppliesCostCents,
+                otherCostCents = otherCostCents, salePriceCents = salePriceCents,
+                paidCents = paidCents, status = status, dateISO = today, ym = ym
+            ))
+            if (totalCost > 0L) txDao.insert(TransactionEntity(
+                ym = ym, dateISO = today, accountId = "sewing", type = "out",
+                category = "sew_out", name = "تكلفة مشروع خاص: ${name.trim()}",
+                amountCents = totalCost
+            ))
+            if (paidCents > 0L) txDao.insert(TransactionEntity(
+                ym = ym, dateISO = today, accountId = "sewing", type = "in",
+                category = "sew_in", name = "مبيعات مشروع خاص: ${name.trim()}",
+                amountCents = paidCents
+            ))
         }
         showToast("تم تسجيل المشروع الخاص ${name.trim()}")
     }
