@@ -194,9 +194,9 @@ fun SandooqiBottomNav(
 
     Surface(
         color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(22.dp),
-        tonalElevation = 4.dp,
-        shadowElevation = 10.dp,
+        shape = RoundedCornerShape(20.dp),
+        tonalElevation = 3.dp,
+        shadowElevation = 7.dp,
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -274,7 +274,7 @@ private fun NavPrimaryItem(
         modifier = modifier
             .heightIn(min = 64.dp)
             .shadow(
-                elevation = if (selected) 7.dp else 2.dp,
+                elevation = if (selected) 4.dp else 0.dp,
                 shape = RoundedCornerShape(18.dp),
                 clip = false
             )
