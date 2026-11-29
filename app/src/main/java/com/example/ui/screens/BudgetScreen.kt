@@ -203,8 +203,9 @@ fun BudgetScreen(
                     )
                     Text(
                         text = "$allocatedPct%",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed
                     )
                 }
                 Spacer(Modifier.height(6.dp))
@@ -212,7 +213,7 @@ fun BudgetScreen(
                     progress = { animatedAllocatedFraction },
                     color = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(6.dp))
+                    modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50))
                 )
 
                 Spacer(Modifier.height(14.dp))
