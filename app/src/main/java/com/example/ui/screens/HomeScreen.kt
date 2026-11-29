@@ -183,11 +183,11 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .shadow(2.dp, RoundedCornerShape(24.dp), clip = false)
-                    .clip(RoundedCornerShape(24.dp))
+                    .shadow(12.dp, RoundedCornerShape(30.dp), clip = false)
+                    .clip(RoundedCornerShape(30.dp))
                     .background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(Color(0xFF5420A8), Color(0xFF7028D9), Color(0xFF1264FF), Color(0xFF286FEA))
+                            listOf(Color(0xFF32105F), Color(0xFF7028D9), Color(0xFF315BFF), Color(0xFF087FCB))
                         )
                     )
             ) {
@@ -203,7 +203,7 @@ fun HomeScreen(
                         .clip(RoundedCornerShape(100.dp))
                         .background(Color(0xFFFF4D9D).copy(alpha = 0.16f))
                 )
-                Column(modifier = Modifier.padding(21.dp)) {
+                Column(modifier = Modifier.padding(23.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -243,8 +243,8 @@ fun HomeScreen(
                         }
                         Box(
                             modifier = Modifier.size(52.dp)
-                                .shadow(1.dp, RoundedCornerShape(17.dp))
-                                .clip(RoundedCornerShape(17.dp))
+                                .shadow(7.dp, RoundedCornerShape(18.dp))
+                                .clip(RoundedCornerShape(18.dp))
                                 .background(
                                     androidx.compose.ui.graphics.Brush.linearGradient(
                                         listOf(Color(0xFFFFD76A), Color(0xFFFF8A35))
@@ -260,7 +260,7 @@ fun HomeScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(22.dp))
+                    Spacer(Modifier.height(26.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(7.dp)
@@ -767,13 +767,14 @@ private fun HomeAccountTile(
 ) {
     Surface(
         modifier = modifier
-            .heightIn(min = 116.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .heightIn(min = 124.dp)
+            .shadow(6.dp, RoundedCornerShape(23.dp), clip = false)
+            .clip(RoundedCornerShape(23.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(23.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
-        shadowElevation = 2.dp,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.34f)),
+        shadowElevation = 4.dp,
         tonalElevation = 1.dp
     ) {
         Column(
@@ -830,11 +831,13 @@ private fun HomeMetricCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.heightIn(min = 112.dp),
-        shape = RoundedCornerShape(22.dp),
+        modifier = modifier
+            .heightIn(min = 120.dp)
+            .shadow(5.dp, RoundedCornerShape(23.dp), clip = false),
+        shape = RoundedCornerShape(23.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.24f)),
-        shadowElevation = 2.dp,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
+        shadowElevation = 4.dp,
         tonalElevation = 1.dp
     ) {
         Column(
@@ -889,9 +892,9 @@ private fun HeroMiniPill(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = Color.White.copy(alpha = 0.13f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+        shape = RoundedCornerShape(18.dp),
+        color = Color.White.copy(alpha = 0.15f),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
         modifier = modifier
     ) {
         Row(
