@@ -74,6 +74,14 @@ fun TreasuryScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item {
+            SectionHeader(
+                title = "الخزينة والحسابات",
+                subtitle = "تابع أرصدة حساباتك وحركة أموالك",
+                icon = Icons.Rounded.AccountBalanceWallet
+            )
+        }
+
         // 3 Account Cards matching screenshot
         item {
             AccountBalanceCard(
