@@ -615,7 +615,16 @@ fun HomeScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 5.dp),
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(
+                                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                                            listOf(
+                                                accent.copy(alpha = 0.075f),
+                                                MaterialTheme.colorScheme.surface.copy(alpha = 0.35f)
+                                            )
+                                        )
+                                    )
+                                    .padding(horizontal = 9.dp, vertical = 9.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
@@ -669,7 +678,7 @@ fun HomeScreen(
                                 }
                             }
                             if (index < latestTransactions.lastIndex) {
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                                Spacer(Modifier.height(1.dp))
                             }
                         }
                     }
