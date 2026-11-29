@@ -630,14 +630,21 @@ fun HomeScreen(
                                         maxLines = 1
                                     )
                                 }
-                                Text(
-                                    text = (if (isIncome) "+" else if (isTransfer) "" else "−") +
-                                        MoneyFormat.formatDzd(transaction.amountCents, privacy),
-                                    color = accent,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1
-                                )
+                                Surface(
+                                    shape = RoundedCornerShape(11.dp),
+                                    color = accent.copy(alpha = 0.10f),
+                                    border = BorderStroke(1.dp, accent.copy(alpha = 0.16f))
+                                ) {
+                                    Text(
+                                        text = (if (isIncome) "+" else if (isTransfer) "" else "−") +
+                                            MoneyFormat.formatDzd(transaction.amountCents, privacy),
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
+                                        color = accent,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        maxLines = 1
+                                    )
+                                }
                             }
                             if (index < latestTransactions.lastIndex) {
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
