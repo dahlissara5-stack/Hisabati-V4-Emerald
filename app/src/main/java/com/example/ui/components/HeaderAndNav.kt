@@ -203,7 +203,7 @@ fun SandooqiBottomNav(
 
     Surface(
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.985f),
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         tonalElevation = 1.dp,
         shadowElevation = 8.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
@@ -256,7 +256,7 @@ private fun NavPrimaryItem(
         animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
         label = "nav_tint_${tab.route}"
     )
-    val itemShape = RoundedCornerShape(if (compact) 15.dp else 19.dp)
+    val itemShape = MaterialTheme.shapes.medium
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -329,6 +329,18 @@ private fun navAccent(tab: MainNavTab): Color = when (tab) {
 }
 
 private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): ImageVector {
+    if (iconStyle == "modern") {
+        return when (tab) {
+            MainNavTab.HOME -> Icons.Rounded.Dashboard
+            MainNavTab.TREASURY -> Icons.Rounded.AccountBalance
+            MainNavTab.SEWING -> Icons.Rounded.ContentCut
+            MainNavTab.REPORTS -> Icons.Rounded.Insights
+            MainNavTab.EXPENSES -> Icons.Rounded.ShoppingCart
+            MainNavTab.DEBTS -> Icons.Rounded.RequestQuote
+            MainNavTab.BUDGET -> Icons.Rounded.Savings
+            MainNavTab.TOOLS -> Icons.Rounded.Tune
+        }
+    }
     val useRounded = when (iconStyle) {
         "rounded" -> true
         "outlined" -> false
