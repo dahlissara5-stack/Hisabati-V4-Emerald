@@ -263,11 +263,22 @@ fun ReportsScreen(
                     1L,
                     last6Months.maxOf { max(it.combinedIncomeCents, it.combinedOutCashCents) }
                 ).toFloat()
+                val chartGridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f)
                 Canvas(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(140.dp)
+                        .height(156.dp)
                 ) {
+                    // Subtle guide lines make month-to-month comparisons easier to scan.
+                    for (line in 1..3) {
+                        val y = size.height * line / 4f
+                        drawLine(
+                            color = chartGridColor,
+                            start = Offset(0f, y),
+                            end = Offset(size.width, y),
+                            strokeWidth = 1f
+                        )
+                    }
                     val slotW = size.width / last6Months.size
                     val barW = (slotW * 0.28f).coerceAtLeast(8f)
                     last6Months.forEachIndexed { index, m ->
