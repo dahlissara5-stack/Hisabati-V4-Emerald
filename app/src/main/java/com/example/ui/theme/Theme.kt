@@ -193,10 +193,10 @@ fun SandooqiTheme(
         )
     } else {
         lightColorScheme(
-            primary = spec.lightPrimary,
+            primary = ElectricBlue,
             onPrimary = Color.White,
-            primaryContainer = spec.lightContainer,
-            onPrimaryContainer = spec.headerStart,
+            primaryContainer = ElectricBlueContainer,
+            onPrimaryContainer = Color(0xFF08265F),
             secondary = spec.lightSecondary,
             onSecondary = Color.White,
             secondaryContainer = spec.lightSecondaryContainer,
@@ -206,9 +206,9 @@ fun SandooqiTheme(
             tertiaryContainer = if (themeStyle == "violet") ElectricBlueContainer else spec.lightContainer,
             onTertiaryContainer = if (themeStyle == "violet") Color(0xFF123B8A) else spec.headerStart,
             background = AppLightBg,
-            onBackground = SlateInk,
+            onBackground = Color(0xFF080B12),
             surface = PureWhiteCard,
-            onSurface = SlateInk,
+            onSurface = Color(0xFF080B12),
             surfaceVariant = SoftSlateSurface,
             onSurfaceVariant = MutedSlate,
             outline = SlateBorder,
