@@ -607,10 +607,29 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     txDao.insert(TransactionEntity(
                         ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
                         accountId = "family", type = if (isReceivable) "in" else "out",
-                        category = if (isReceivable) "extra" else "debt_payment",
-                        name = if (isReceivable) "تحصيل مستحق من: $creditor" else "تسديد دين للمحل: $creditor",
-                        amountCents = applied, creditor = creditor
-                    ))
+                        if (isReceivable) {
+                        txDao.insert(TransactionEntity(
+                            ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                            accountId = "family", type = "in", category = "extra",
+                            name = "تحصيل مستحق من: $creditor",
+                            amountCents = applied, creditor = creditor
+                        ))
+                    } else {
+                        // Rent is an expense in its own right; unlike settling a credit purchase,
+                        // it must remain in recorded expenses. Split mixed creditor payments by kind.
+                        allocations.groupBy { allocation ->
+                            latestDebts.first { it.id == allocation.debtId }.kind
+                        }.forEach { (kind, parts) ->
+                            val isRent = kind == "rent_out"
+                            txDao.insert(TransactionEntity(
+                                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                                accountId = "family", type = "out",
+                                category = if (isRent) "extra" else "debt_payment",
+                                name = if (isRent) "تسديد كراء للمحل: $creditor" else "تسديد دين للمحل: $creditor",
+                                amountCents = parts.sumOf { it.amountCents }, creditor = creditor
+                            ))
+                        }
+                    }
                     Pair(null, applied)
                 }
             }
@@ -632,8 +651,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     txDao.insert(TransactionEntity(
                         ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
                         accountId = "family", type = if (isReceivable) "in" else "out",
-                        category = if (isReceivable) "extra" else "debt_payment",
-                        name = if (isReceivable) "تحصيل بند (${current.item}) من: ${current.creditor}" else "تسديد بند (${current.item}) لـ: ${current.creditor}",
+                        category = if (isReceivable || current.kind == "rent_out") "extra" else "debt_payment",
+                        name = if (isReceivable) "تحصيل بند (${current.item}) من: ${current.creditor}" else if (current.kind == "rent_out") "تسديد كراء (${current.item}) لـ: ${current.creditor}" else "تسديد بند (${current.item}) لـ: ${current.creditor}",
                         amountCents = rem, creditor = current.creditor
                     ))
                     rem
@@ -690,7 +709,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     txDao.insert(
                         TransactionEntity(
                             ym = ym, dateISO = today, accountId = "family", type = "out",
-                            category = "debt_payment", name = "تسديد كراء ($unit) إلى: $party",
+                            category = "extra", name = "تسديد كراء ($unit) إلى: $party",
                             amountCents = amountCents, creditor = party
                         )
                     )
@@ -718,7 +737,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     txDao.insert(TransactionEntity(
                         ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
                         type = if (isReceivable) "in" else "out",
-                        category = if (isReceivable) "extra" else "debt_payment",
+                        category = "extra",
                         name = if (isReceivable) "تحصيل كراء له (${current.rentUnit.ifBlank { current.item }}) من: ${current.creditor}"
                             else "تسديد كراء (${current.rentUnit.ifBlank { current.item }}) إلى: ${current.creditor}",
                         amountCents = rem, creditor = current.creditor
