@@ -183,6 +183,7 @@ fun SandooqiBottomNav(
     selectedTab: MainNavTab,
     onSelectTab: (MainNavTab) -> Unit,
     familyEntryOnlyMode: Boolean,
+    iconStyle: String = "dynamic",
     modifier: Modifier = Modifier
 ) {
     val allTabs = if (familyEntryOnlyMode) {
@@ -227,6 +228,7 @@ fun SandooqiBottomNav(
                             selected = selectedTab == tab,
                             modifier = Modifier.weight(1f),
                             compact = !familyEntryOnlyMode,
+                            iconStyle = iconStyle,
                             onClick = { onSelectTab(tab) }
                         )
                     }
@@ -245,6 +247,7 @@ private fun NavPrimaryItem(
     selected: Boolean,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    iconStyle: String = "dynamic",
     onClick: () -> Unit
 ) {
     val accentColor = navAccent(tab)
@@ -283,7 +286,7 @@ private fun NavPrimaryItem(
             .testTag("nav_tab_${tab.route}")
     ) {
         Icon(
-            imageVector = tabIcon(tab, selected),
+            imageVector = tabIcon(tab, selected, iconStyle),
             contentDescription = tab.label,
             tint = tintColor,
             modifier = Modifier.size(if (compact) 22.dp else 25.dp)
@@ -325,15 +328,22 @@ private fun navAccent(tab: MainNavTab): Color = when (tab) {
     MainNavTab.TOOLS -> Color(0xFF8B63D9)
 }
 
-private fun tabIcon(tab: MainNavTab, selected: Boolean): ImageVector = when (tab) {
-    MainNavTab.HOME -> if (selected) Icons.Rounded.Home else Icons.Outlined.Home
-    MainNavTab.TREASURY -> if (selected) Icons.Rounded.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet
-    MainNavTab.EXPENSES -> if (selected) Icons.Rounded.ShoppingBasket else Icons.Outlined.ShoppingBasket
-    MainNavTab.DEBTS -> if (selected) Icons.Rounded.ReceiptLong else Icons.Outlined.ReceiptLong
-    MainNavTab.BUDGET -> if (selected) Icons.Rounded.Savings else Icons.Outlined.Savings
-    MainNavTab.SEWING -> if (selected) Icons.Rounded.ContentCut else Icons.Outlined.ContentCut
-    MainNavTab.REPORTS -> if (selected) Icons.Rounded.BarChart else Icons.Outlined.BarChart
-    MainNavTab.TOOLS -> if (selected) Icons.Rounded.Settings else Icons.Outlined.Settings
+private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): ImageVector {
+    val useRounded = when (iconStyle) {
+        "rounded" -> true
+        "outlined" -> false
+        else -> selected
+    }
+    return when (tab) {
+        MainNavTab.HOME -> if (useRounded) Icons.Rounded.Home else Icons.Outlined.Home
+        MainNavTab.TREASURY -> if (useRounded) Icons.Rounded.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet
+        MainNavTab.EXPENSES -> if (useRounded) Icons.Rounded.ShoppingBasket else Icons.Outlined.ShoppingBasket
+        MainNavTab.DEBTS -> if (useRounded) Icons.Rounded.ReceiptLong else Icons.Outlined.ReceiptLong
+        MainNavTab.BUDGET -> if (useRounded) Icons.Rounded.Savings else Icons.Outlined.Savings
+        MainNavTab.SEWING -> if (useRounded) Icons.Rounded.ContentCut else Icons.Outlined.ContentCut
+        MainNavTab.REPORTS -> if (useRounded) Icons.Rounded.BarChart else Icons.Outlined.BarChart
+        MainNavTab.TOOLS -> if (useRounded) Icons.Rounded.Settings else Icons.Outlined.Settings
+    }
 }
 
 
