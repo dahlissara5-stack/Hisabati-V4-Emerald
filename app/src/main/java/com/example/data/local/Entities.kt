@@ -181,7 +181,9 @@ data class MarketItemEntity(
     val unit: String = "حبة",
     val unitPriceCents: Long = 0L,
     val isDone: Boolean = false,
-    val category: String = "مواد غذائية"
+    val category: String = "مواد غذائية",
+    val imageUri: String = "",
+    val categoryKey: String = ""
 )
 
 @Entity(tableName = "price_checks")
