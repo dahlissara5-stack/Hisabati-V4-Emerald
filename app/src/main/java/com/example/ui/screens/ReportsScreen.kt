@@ -291,9 +291,54 @@ fun ReportsScreen(
             SandooqiCard {
                 SectionHeader(
                     title = "مقارنة آخر 6 أشهر",
-                    subtitle = "الأخضر: المداخيل • الأحمر: المصاريف",
+                    subtitle = "تطور الحركة المالية شهراً بعد شهر",
                     icon = Icons.Rounded.ShowChart
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(9.dp),
+                            shape = RoundedCornerShape(50),
+                            color = IncomeGreen
+                        ) {}
+                        Text(
+                            "المداخيل",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(9.dp),
+                            shape = RoundedCornerShape(50),
+                            color = ExpenseRed
+                        ) {}
+                        Text(
+                            "المصاريف",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        "6 أشهر",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 Spacer(Modifier.height(12.dp))
                 val maxVal = max(
                     1L,
