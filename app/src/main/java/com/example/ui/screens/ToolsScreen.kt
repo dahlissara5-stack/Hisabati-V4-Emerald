@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
+import androidx.biometric.BiometricManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.domain.DateUtils
@@ -34,6 +35,13 @@ fun ToolsScreen(
 ) {
     val context = LocalContext.current
     val privacy = state.settings.privacyMode
+    val biometricAvailable = remember(context) {
+        runCatching {
+            BiometricManager.from(context).canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_WEAK
+            ) == BiometricManager.BIOMETRIC_SUCCESS
+        }.getOrDefault(false)
+    }
     var subTab by remember { mutableIntStateOf(1) } // 0=التحليلات, 1=المحاكى والسريع, 2=الإعدادات والأمان, 3=الحسابات والضمانات
 
     val toolsTabAccent = when (subTab) {
@@ -367,6 +375,7 @@ fun ToolsScreen(
                 state = state,
                 viewModel = viewModel,
                 storageSummaryText = storageSummaryText,
+                biometricAvailable = biometricAvailable,
                 newMember = newMember,
                 onNewMemberChange = { newMember = it },
                 selectedFamilyModeMember = selectedFamilyModeMember,
