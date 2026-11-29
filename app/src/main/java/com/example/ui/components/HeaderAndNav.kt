@@ -203,7 +203,7 @@ fun SandooqiBottomNav(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 9.dp, vertical = 8.dp),
+                .padding(horizontal = 9.dp, vertical = 9.dp),
             horizontalArrangement = if (familyEntryOnlyMode) Arrangement.Center else Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -272,7 +272,7 @@ private fun NavPrimaryItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
-            .heightIn(min = 64.dp)
+            .heightIn(min = 68.dp)
             .shadow(
                 elevation = if (selected) 4.dp else 0.dp,
                 shape = RoundedCornerShape(18.dp),
