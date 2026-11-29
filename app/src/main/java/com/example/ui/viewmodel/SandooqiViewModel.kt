@@ -550,44 +550,54 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("أدخل اسم الدائن ومبلغاً أكبر من الصفر")
             return@launch
         }
-        val allocations = LedgerCalculator.planCreditorPayment(
-            debts = uiState.value.debts,
-            creditor = creditor,
-            paymentCents = paymentCents,
-            isReceivable = isReceivable
-        )
-        if (allocations == null) {
-            val eligibleKinds = if (isReceivable) setOf("home_debt_in", "rent_in") else setOf("home_debt", "bill_debt", "rent_out")
-            val available = uiState.value.debts
-                .filter { it.creditor.trim().ifEmpty { "تاجر / محل" } == creditor.trim() && it.kind in eligibleKinds }
-                .sumOf { max(0L, it.amountCents - it.paidCents) }
-            showToast(if (available == 0L) "لا توجد ديون مفتوحة لهذا الاسم" else "المبلغ يتجاوز إجمالي المتبقي: ${MoneyFormat.formatDzd(available)}")
-            return@launch
-        }
-        val applied = allocations.sumOf { it.amountCents }
-        db.withTransaction {
-            for (allocation in allocations) {
-                val debt = uiState.value.debts.firstOrNull { it.id == allocation.debtId } ?: continue
-                val newPaid = debt.paidCents + allocation.amountCents
-                debtDao.update(debt.copy(paidCents = newPaid, settled = newPaid >= debt.amountCents))
-            }
-            txDao.insert(
-                TransactionEntity(
-                    ym = DateUtils.currentYM(),
-                    dateISO = DateUtils.todayISO(),
-                    accountId = "family",
-                    type = if (isReceivable) "in" else "out",
-                    category = if (isReceivable) "extra" else "debt_payment",
-                    name = if (isReceivable) "تحصيل مستحق من: $creditor" else "تسديد دين للمحل: $creditor",
-                    amountCents = applied,
-                    creditor = creditor
-                )
+        val result = db.withTransaction {
+            val latestDebts = debtDao.getAll()
+            val allocations = LedgerCalculator.planCreditorPayment(
+                debts = latestDebts,
+                creditor = creditor,
+                paymentCents = paymentCents,
+                isReceivable = isReceivable
             )
+            if (allocations == null) {
+                val eligibleKinds = if (isReceivable) setOf("home_debt_in", "rent_in") else setOf("home_debt", "bill_debt", "rent_out")
+                val available = latestDebts
+                    .filter { it.creditor.trim().ifEmpty { "تاجر / محل" } == creditor.trim() && it.kind in eligibleKinds }
+                    .sumOf { max(0L, it.amountCents - it.paidCents) }
+                Pair(if (available == 0L) "لا توجد ديون مفتوحة لهذا الاسم" else "المبلغ يتجاوز إجمالي المتبقي: ${MoneyFormat.formatDzd(available)}", 0L)
+            } else {
+                var invalid = false
+                for (allocation in allocations) {
+                    val debt = latestDebts.firstOrNull { it.id == allocation.debtId } ?: run {
+                        invalid = true
+                        break
+                    }
+                    val remaining = max(0L, debt.amountCents - debt.paidCents)
+                    if (allocation.amountCents <= 0L || allocation.amountCents > remaining) {
+                        invalid = true
+                        break
+                    }
+                    val newPaid = debt.paidCents + allocation.amountCents
+                    debtDao.update(debt.copy(paidCents = newPaid, settled = newPaid >= debt.amountCents))
+                }
+                if (invalid) {
+                    Pair("تغيرت بيانات الدين؛ أعد المحاولة", 0L)
+                } else {
+                    val applied = allocations.sumOf { it.amountCents }
+                    txDao.insert(TransactionEntity(
+                        ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                        accountId = "family", type = if (isReceivable) "in" else "out",
+                        category = if (isReceivable) "extra" else "debt_payment",
+                        name = if (isReceivable) "تحصيل مستحق من: $creditor" else "تسديد دين للمحل: $creditor",
+                        amountCents = applied, creditor = creditor
+                    ))
+                    Pair(null, applied)
+                }
+            }
         }
-        showToast(
-            if (isReceivable) "تم تحصيل ${MoneyFormat.formatDzd(applied)} من $creditor"
-            else "تم تسديد ${MoneyFormat.formatDzd(applied)} لـ $creditor"
-        )
+        val (error, applied) = result
+        if (error != null) showToast(error)
+        else showToast(if (isReceivable) "تم تحصيل ${MoneyFormat.formatDzd(applied)} من $creditor"
+            else "تم تسديد ${MoneyFormat.formatDzd(applied)} لـ $creditor")
     }
 
     fun paySingleDebt(debt: CreditorDebtEntity) = viewModelScope.launch {
