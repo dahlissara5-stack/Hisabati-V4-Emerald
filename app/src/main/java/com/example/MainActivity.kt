@@ -176,6 +176,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     selectedTab = state.selectedTab,
                     onSelectTab = { viewModel.selectTab(it) },
                     familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
+                    iconStyle = state.settings.iconStyle,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                 )
             },
