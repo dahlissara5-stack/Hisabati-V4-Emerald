@@ -268,7 +268,7 @@ fun HomeScreen(
                 SectionHeader(
                     title = "تنظيم الميزانية",
                     subtitle = "المتبقي من الشهر: $remainingDays يوم • تكفي السيولة قرابة $runwayDays يوم",
-                    icon = Icons.Rounded.Speed
+                    icon = Icons.Rounded.AccountBalanceWallet
                 )
                 Spacer(Modifier.height(10.dp))
                 LinearProgressIndicator(
@@ -623,26 +623,40 @@ private fun ShortcutChip(
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 7.dp,
-        tonalElevation = 2.dp,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.22f)),
+        shadowElevation = 10.dp,
+        tonalElevation = 3.dp,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.34f)),
         modifier = modifier
-            .heightIn(min = 80.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .heightIn(min = 86.dp)
+            .clip(RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
             .testTag(testTag)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Surface(
-                shape = RoundedCornerShape(13.dp),
-                color = accentColor.copy(alpha = 0.16f),
-                shadowElevation = 5.dp
+        Box {
+            Box(
+                Modifier.fillMaxWidth().height(4.dp).align(Alignment.TopCenter)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            listOf(accentColor.copy(alpha = 0.48f), accentColor, accentColor.copy(alpha = 0.62f))
+                        )
+                    )
+            )
+            Box(
+                Modifier.align(Alignment.BottomEnd).size(62.dp).offset(x = 22.dp, y = 22.dp)
+                    .clip(RoundedCornerShape(50)).background(accentColor.copy(alpha = 0.07f))
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Box(Modifier.padding(8.dp).size(29.dp), contentAlignment = Alignment.Center) {
+            Surface(
+                shape = RoundedCornerShape(15.dp),
+                color = accentColor.copy(alpha = 0.18f),
+                shadowElevation = 7.dp,
+                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.24f))
+            ) {
+                Box(Modifier.padding(9.dp).size(30.dp), contentAlignment = Alignment.Center) {
                     DimensionalGlyph(icon, label, accentColor, Modifier.fillMaxSize())
                 }
             }
@@ -656,6 +670,7 @@ private fun ShortcutChip(
             )
             Icon(Icons.Rounded.ChevronLeft, contentDescription = null,
                 tint = accentColor, modifier = Modifier.size(22.dp))
+            }
         }
     }
 }
