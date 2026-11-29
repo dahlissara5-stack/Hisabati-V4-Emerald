@@ -1,6 +1,10 @@
 package com.example
 
 import android.os.Bundle
+import android.os.Build
+import android.os.CancellationSignal
+import android.hardware.biometrics.BiometricPrompt
+import android.hardware.fingerprint.FingerprintManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -31,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -68,6 +73,36 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val fingerprintAvailable = remember(context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            runCatching {
+                val manager = context.getSystemService(FingerprintManager::class.java)
+                manager?.isHardwareDetected == true && manager.hasEnrolledFingerprints()
+            }.getOrDefault(false)
+        } else false
+    }
+    val onBiometricUnlock: (() -> Unit)? = if (fingerprintAvailable) {
+        {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val prompt = BiometricPrompt.Builder(context)
+                    .setTitle("فتح حساباتي")
+                    .setSubtitle("ضع إصبعك على مستشعر البصمة")
+                    .setDescription("يمكنك أيضاً استخدام الرمز السري بدلاً من البصمة")
+                    .setNegativeButton("استخدام الرمز السري", context.mainExecutor) { _, _ -> }
+                    .build()
+                prompt.authenticate(
+                    CancellationSignal(),
+                    context.mainExecutor,
+                    object : BiometricPrompt.AuthenticationCallback() {
+                        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) {
+                            viewModel.unlockAppWithBiometrics()
+                        }
+                    }
+                )
+            }
+        }
+    } else null
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state.toastMessage) {
@@ -83,7 +118,10 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         themeStyle = state.settings.themeStyle
     ) {
         if (state.isAppLocked) {
-            PinLockOverlay(onUnlock = { viewModel.unlockApp(it) })
+            PinLockOverlay(
+                onUnlock = { viewModel.unlockApp(it) },
+                onBiometricUnlock = onBiometricUnlock
+            )
             return@SandooqiTheme
         }
 
