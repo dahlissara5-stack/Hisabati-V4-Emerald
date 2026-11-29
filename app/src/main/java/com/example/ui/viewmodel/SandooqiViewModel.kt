@@ -423,7 +423,16 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         shopOrCreditor: String,
         photoUri: String = ""
     ) = viewModelScope.launch {
-        val totalCents = max(1L, Math.round(qty * unitPriceCents))
+        if (name.isBlank() || !qty.isFinite() || qty <= 0.0 || unitPriceCents <= 0L) {
+            showToast("أدخل اسم المنتج والكمية والسعر بشكل صحيح")
+            return@launch
+        }
+        val calculatedTotal = qty * unitPriceCents.toDouble()
+        if (!calculatedTotal.isFinite() || calculatedTotal > Long.MAX_VALUE.toDouble()) {
+            showToast("قيمة المشتريات أكبر من الحد المسموح")
+            return@launch
+        }
+        val totalCents = Math.round(calculatedTotal).coerceAtLeast(1L)
         val ym = if (dateISO.length >= 7) dateISO.substring(0, 7) else DateUtils.currentYM()
         val desc = if (qty == 1.0 && unit == "حبة") name else "$name ($qty $unit)"
         db.withTransaction {
