@@ -629,7 +629,23 @@ fun BudgetScreen(
                         FilterChip(
                             selected = seasonName == name,
                             onClick = { seasonName = name; seasonEmoji = emoji },
-                            label = { Text("$emoji $name") }
+                            label = {
+                                Text(
+                                    "$emoji $name",
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            border = if (seasonName == name) {
+                                BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.78f)
+                                )
+                            } else null
                         )
                     }
                 }
@@ -691,7 +707,8 @@ fun BudgetScreen(
                 LinearProgressIndicator(
                     progress = { animatedSeasonPct },
                     color = GoldAccent,
-                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp))
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(6.dp))
                 )
             }
         }
