@@ -38,10 +38,10 @@ val CharcoalBright = Color(0xFF0284C7)
 val CharcoalContainer = Color(0xFFE0F2FE)
 
 // Crisp Neutral Backgrounds & Surfaces (Light)
-val AppLightBg = Color(0xFFEDF3FF)
-val PureWhiteCard = Color(0xFFF8FAFF)
-val SoftSlateSurface = Color(0xFFE8F0FF)
-val SlateBorder = Color(0xFFC7D6EE)
+val AppLightBg = Color(0xFFF5F0FF)
+val PureWhiteCard = Color(0xFFFFFEFF)
+val SoftSlateSurface = Color(0xFFEDE5FA)
+val SlateBorder = Color(0xFFD8C9F0)
 
 // Semantic aliases: the application's default identity is emerald green.
 val EmeraldHeader = Color(0xFF211831)
@@ -72,7 +72,7 @@ val SkyBlue = Color(0xFF0EA5E9)
 val SkyBlueSoft = Color(0xFFE0F2FE)
 
 val SlateInk = Color(0xFF080B12)
-val MutedSlate = Color(0xFF303B4D)
+val MutedSlate = Color(0xFF514663)
 
 // Refined Jewel-Toned Midnight Dark Palette (eliminates muddy brown containers)
 val DarkEmeraldHeader = Color(0xFF35204F)
