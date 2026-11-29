@@ -1304,11 +1304,31 @@ private fun InstallmentPlanCard(
                     }
                 }
             }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "نسبة الإنجاز",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    "${(progress * 100).toInt()}%",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (isCompleted) IncomeGreen else badgeColor,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
             LinearProgressIndicator(
                 progress = { animatedProgress },
                 color = if (isCompleted) IncomeGreen else badgeColor,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.fillMaxWidth().height(6.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(9.dp)
+                    .clip(RoundedCornerShape(8.dp))
             )
         }
     }
