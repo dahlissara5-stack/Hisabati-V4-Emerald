@@ -488,6 +488,12 @@ private fun AccountBalanceCard(
     accountIcon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
     SandooqiCard(modifier = Modifier.testTag(testTag)) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().height(5.dp),
+            color = accentColor,
+            shape = RoundedCornerShape(50)
+        ) {}
+        Spacer(Modifier.height(10.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -495,13 +501,15 @@ private fun AccountBalanceCard(
         ) {
             Surface(
                 color = accentColor.copy(alpha = 0.14f),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.28f)),
+                shadowElevation = 3.dp
             ) {
                 Icon(
                     imageVector = accountIcon,
                     contentDescription = null,
                     tint = accentColor,
-                    modifier = Modifier.padding(11.dp).size(25.dp)
+                    modifier = Modifier.padding(12.dp).size(27.dp)
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
