@@ -877,30 +877,33 @@ fun ExpensesScreen(
                 }
             }
             items(state.marketItems, key = { it.id }) { item ->
+                val marketProduct = allProducts.firstOrNull {
+                    it.name.equals(item.name, ignoreCase = true)
+                }
+                val itemEstimate = Math.round(item.quantity * item.unitPriceCents)
                 SandooqiCard {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                        Checkbox(
+                            checked = item.isDone,
+                            onCheckedChange = { viewModel.toggleMarketItem(item) }
+                        )
+                        Box(
                             modifier = Modifier
-                                .weight(1f)
-                                .clickable { viewModel.toggleMarketItem(item) }
+                                .size(58.dp)
+                                .clip(RoundedCornerShape(15.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Checkbox(checked = item.isDone, onCheckedChange = { viewModel.toggleMarketItem(item) })
-                            val marketProduct = allProducts.firstOrNull {
-                                it.name.equals(item.name, ignoreCase = true)
-                            }
                             if (marketProduct?.imageUri?.isNotBlank() == true) {
                                 AsyncImage(
                                     model = marketProduct.imageUri,
                                     contentDescription = item.name,
                                     contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(RoundedCornerShape(8.dp))
+                                    modifier = Modifier.fillMaxSize()
                                 )
                             } else {
                                 Image(
@@ -911,19 +914,49 @@ fun ExpensesScreen(
                                     ),
                                     contentDescription = item.name,
                                     contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(RoundedCornerShape(8.dp))
+                                    modifier = Modifier.fillMaxSize()
                                 )
                             }
-                            Spacer(Modifier.width(8.dp))
-                            Column {
-                                Text(item.name, style = MaterialTheme.typography.titleSmall)
-                                Text("${item.quantity} ${item.unit}", style = MaterialTheme.typography.bodySmall)
+                        }
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { viewModel.toggleMarketItem(item) },
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                item.name,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (item.isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                "${item.quantity} ${item.unit}  •  سعر الوحدة: ${MoneyFormat.formatDzd(item.unitPriceCents, privacy)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (item.isDone) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                            ) {
+                                Text(
+                                    if (item.isDone) "تم الشراء" else "قيد الشراء",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (item.isDone) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
                             }
                         }
-                        IconButton(onClick = { viewModel.deleteMarketItem(item.id) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                MoneyFormat.formatDzd(itemEstimate, privacy),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            IconButton(onClick = { viewModel.deleteMarketItem(item.id) }) {
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف", tint = MaterialTheme.colorScheme.error)
+                            }
                         }
                     }
                 }
