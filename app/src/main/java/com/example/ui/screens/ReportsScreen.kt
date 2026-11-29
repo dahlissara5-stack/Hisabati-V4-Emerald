@@ -282,7 +282,14 @@ fun ReportsScreen(
                 Spacer(Modifier.height(6.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
                     last6Months.forEach { m ->
-                        Text(DateUtils.formatShortMonth(m.ym), style = MaterialTheme.typography.labelSmall)
+                        val isSelectedMonth = m.ym == rep.ym
+                        Text(
+                            DateUtils.formatShortMonth(m.ym),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isSelectedMonth) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = if (isSelectedMonth) FontWeight.ExtraBold else FontWeight.Normal
+                        )
                     }
                 }
             }
@@ -308,10 +315,26 @@ fun ReportsScreen(
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(cat, style = MaterialTheme.typography.bodySmall)
-                            Text("${MoneyFormat.formatDzd(cents, privacy)} (${(ratio * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium)
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Surface(
+                                    modifier = Modifier.size(9.dp),
+                                    shape = RoundedCornerShape(50),
+                                    color = categoryColors[index % categoryColors.size]
+                                ) {}
+                                Text(cat, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                            }
+                            Text(
+                                "${MoneyFormat.formatDzd(cents, privacy)} (${(ratio * 100).toInt()}%)",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
                         LinearProgressIndicator(
                             progress = { animatedRatio },
