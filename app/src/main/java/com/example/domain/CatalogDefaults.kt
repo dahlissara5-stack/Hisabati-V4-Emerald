@@ -91,6 +91,7 @@ object CatalogDefaults {
         CatalogProduct("كروية", "🌱", "spices", "توابل وبهارات", "غ"),
         CatalogProduct("زعتر ورند", "🍃", "spices", "توابل وبهارات", "حزمة"),
         CatalogProduct("ثوم وبصل بودرة", "🧄", "spices", "توابل وبهارات", "علبة"),
+        CatalogProduct("ملح", "🧂", "spices", "توابل وبهارات", "كغ"),
         // مواد غذائية
         CatalogProduct("خبز", "🥖", "food", "مواد غذائية", "حبة"),
         CatalogProduct("حليب", "🥛", "food", "مواد غذائية", "لتر"),
