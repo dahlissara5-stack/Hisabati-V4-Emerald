@@ -328,10 +328,10 @@ fun HomeScreen(
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
             ) {
                 HomeMetricCard(
-                    label = "الإيرادات",
+                    label = "إجمالي الإيرادات",
                     amount = rep.family.externalIncomeCents,
                     privacy = privacy,
                     accent = IncomeGreen,
@@ -339,19 +339,11 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f)
                 )
                 HomeMetricCard(
-                    label = "المصروفات",
+                    label = "إجمالي المصروفات",
                     amount = rep.family.recordedExpenseCents,
                     privacy = privacy,
                     accent = ExpenseRed,
                     icon = Icons.Rounded.TrendingDown,
-                    modifier = Modifier.weight(1f)
-                )
-                HomeMetricCard(
-                    label = "الديون",
-                    amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
-                    privacy = privacy,
-                    accent = GoldAccent,
-                    icon = Icons.Rounded.ReceiptLong,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -832,29 +824,29 @@ private fun HomeMetricCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.heightIn(min = 124.dp),
-        shape = RoundedCornerShape(21.dp),
+        modifier = modifier.heightIn(min = 112.dp),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.26f)),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.24f)),
         shadowElevation = 2.dp,
         tonalElevation = 1.dp
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        listOf(accent.copy(alpha = 0.13f), accent.copy(alpha = 0.025f), MaterialTheme.colorScheme.surface)
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        listOf(accent.copy(alpha = 0.13f), MaterialTheme.colorScheme.surface)
                     )
                 )
-                .padding(horizontal = 7.dp, vertical = 11.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 12.dp, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(13.dp))
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(15.dp))
                     .background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
                             listOf(accent, accent.copy(alpha = 0.78f))
@@ -866,22 +858,27 @@ private fun HomeMetricCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(21.dp)
+                    modifier = Modifier.size(23.dp)
                 )
             }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            MoneyText(
-                cents = amount,
-                privacyMode = privacy,
-                style = MaterialTheme.typography.labelSmall,
-                color = accent
-            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                MoneyText(
+                    cents = amount,
+                    privacyMode = privacy,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = accent
+                )
+            }
         }
     }
 }
