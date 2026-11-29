@@ -1041,10 +1041,15 @@ fun ExpensesScreen(
                 }
             }
             items(state.marketItems, key = { it.id }) { item ->
+                val normalizedMarketName = item.name.trim()
                 val marketProduct = allProducts.firstOrNull {
-                    it.name.equals(item.name, ignoreCase = true) &&
+                    it.name.trim().equals(normalizedMarketName, ignoreCase = true) &&
                         (item.categoryKey.isBlank() || it.categoryKey == item.categoryKey)
+                } ?: allProducts.firstOrNull {
+                    it.name.trim().equals(normalizedMarketName, ignoreCase = true)
                 }
+                // Prefer the image saved with this market row, then the matching
+                // catalog product photo; never borrow a different product's image.
                 val savedMarketImage = item.imageUri.ifBlank { marketProduct?.imageUri.orEmpty() }
                 val itemEstimate = Math.round(item.quantity * item.unitPriceCents)
                 SandooqiCard {
