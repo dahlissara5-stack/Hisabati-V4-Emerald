@@ -258,6 +258,7 @@ private fun NavPrimaryItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
+            .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
             .height(if (compact) 54.dp else 62.dp)
             .clip(itemShape)
             .then(
@@ -301,6 +302,14 @@ private fun NavPrimaryItem(
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis
+        )
+        Spacer(Modifier.height(2.dp))
+        Box(
+            modifier = Modifier
+                .width(if (selected) 18.dp else 5.dp)
+                .height(3.dp)
+                .clip(RoundedCornerShape(50))
+                .background(tintColor.copy(alpha = if (selected) 0.95f else 0.30f))
         )
     }
 }
