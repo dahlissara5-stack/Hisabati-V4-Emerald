@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -369,7 +370,8 @@ fun EmptyStateCard(
 
 @Composable
 fun PinLockOverlay(
-    onUnlock: (String) -> Boolean
+    onUnlock: (String) -> Boolean,
+    onBiometricUnlock: (() -> Unit)? = null
 ) {
     var pin by remember { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
@@ -443,7 +445,20 @@ fun PinLockOverlay(
                         .heightIn(min = 50.dp)
                         .testTag("pin_unlock_button")
                 ) {
-                    Text("فتح التطبيق", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("فتح بالرمز السري", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                }
+                if (onBiometricUnlock != null) {
+                    OutlinedButton(
+                        onClick = onBiometricUnlock,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 50.dp)
+                            .testTag("fingerprint_unlock_button")
+                    ) {
+                        Icon(Icons.Rounded.Fingerprint, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("فتح بالبصمة", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
