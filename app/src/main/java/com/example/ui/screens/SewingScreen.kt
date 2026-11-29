@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SectionPdfExportButton
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
@@ -67,6 +69,50 @@ fun SewingScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            SectionPdfExportButton(
+                title = "الخياطة والورشة",
+                fileName = "Hisabati_Sewing_${state.currentYM}.pdf",
+                details = buildList {
+                    add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
+                    val activeOrders = state.orders.filterNot { it.isCancelled }
+                    add("إجمالي الطلبيات: ${state.orders.size} | النشطة: ${activeOrders.size} | الملغاة: ${state.orders.count { it.isCancelled }}")
+                    add("قيمة الطلبيات النشطة: ${MoneyFormat.formatDzd(activeOrders.sumOf { it.totalCents }, false)}")
+                    add("المقبوض الصافي: ${MoneyFormat.formatDzd(activeOrders.sumOf { (it.paidCents - it.refundedCents).coerceAtLeast(0L) }, false)}")
+                    add("تكاليف الطلبيات: ${MoneyFormat.formatDzd(activeOrders.sumOf { it.materialCostCents + it.laborCents }, false)}")
+                    add("")
+                    add("تفاصيل الطلبيات")
+                    state.orders.sortedBy { it.dateISO }.forEach { order ->
+                        add("#${order.id} | ${order.client} | ${order.item} | الحالة: ${if (order.isCancelled) "ملغاة" else order.stage} | الإجمالي: ${MoneyFormat.formatDzd(order.totalCents, false)} | المقبوض: ${MoneyFormat.formatDzd(order.paidCents, false)} | المسترد: ${MoneyFormat.formatDzd(order.refundedCents, false)} | تكلفة المواد: ${MoneyFormat.formatDzd(order.materialCostCents, false)} | العمل: ${MoneyFormat.formatDzd(order.laborCents, false)} | تاريخ الطلب: ${order.dateISO} | التسليم: ${order.dueDateISO} | ${order.note}")
+                    }
+                    add("")
+                    add("خدمات الخياطة")
+                    state.sewServices.forEach { service ->
+                        add("${service.dateISO} | ${service.client} | ${service.item} | السعر: ${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض: ${MoneyFormat.formatDzd(service.paidCents, false)} | تكلفة الخيط واللوازم: ${MoneyFormat.formatDzd(service.threadCostCents + service.suppliesCostCents, false)}")
+                    }
+                    add("")
+                    add("مشاريع الورشة")
+                    state.sewProjects.forEach { project ->
+                        add("${project.name} | الحالة: ${project.status} | القماش: ${MoneyFormat.formatDzd(project.fabricCostCents, false)} | اللوازم: ${MoneyFormat.formatDzd(project.suppliesCostCents, false)} | تكاليف أخرى: ${MoneyFormat.formatDzd(project.otherCostCents, false)} | سعر البيع: ${MoneyFormat.formatDzd(project.salePriceCents, false)} | المقبوض: ${MoneyFormat.formatDzd(project.paidCents, false)}")
+                    }
+                    add("")
+                    add("مخزون مواد الخياطة")
+                    state.sewMaterials.forEach { material ->
+                        add("${material.name} | الكمية: ${material.qty} ${material.unit} | حد التنبيه: ${material.minQty} | تكلفة الوحدة: ${MoneyFormat.formatDzd(material.costPerUnitCents, false)}")
+                    }
+                    add("")
+                    add("ماكينات الخياطة والصيانة")
+                    state.settings.sewingMachines.forEach { machine ->
+                        add("${machine.name} | الشركة: ${machine.brand} | الموديل: ${machine.model} | ساعات التشغيل: ${machine.operatingHours} | موعد الصيانة بالساعات: ${machine.nextMaintenanceHours} | موعد الصيانة بالتاريخ: ${machine.nextMaintenanceDateISO} | آخر صيانة: ${machine.lastMaintenanceDateISO}")
+                        machine.maintenanceRecords.forEach { record ->
+                            add("صيانة ${machine.name} | ${record.dateISO} | ${record.title} | التكلفة: ${MoneyFormat.formatDzd(record.costCents, false)} | ساعات التشغيل: ${record.operatingHoursAtService} | ${record.details}")
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
         // Sandooqi Workshop Hero Summary Strip
         item {
             SandooqiCard(containerColor = SewingVioletSoft.copy(alpha = 0.5f)) {
