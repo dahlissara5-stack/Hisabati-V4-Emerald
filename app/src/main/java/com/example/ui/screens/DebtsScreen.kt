@@ -37,6 +37,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -784,12 +785,16 @@ fun DebtsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
                                     Row(
+                                        modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        horizontalArrangement = Arrangement.Center
                                     ) {
-                                        Text(group.creditor, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                        Text(group.creditor, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                                         Surface(
                                             color = accentColor.copy(alpha = 0.14f),
                                             shape = RoundedCornerShape(8.dp)
@@ -820,9 +825,12 @@ fun DebtsScreen(
                                     }
                                     Spacer(Modifier.height(4.dp))
                                     Text(
-                                        text = "الأصلي: ${MoneyFormat.formatDzd(group.totalAmountCents, privacy)} • المدفوع: ${MoneyFormat.formatDzd(group.paidCents, privacy)} • المتبقي ${MoneyFormat.formatDzd(group.remainingCents, privacy)}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = if (group.remainingCents > 0L) accentColor else IncomeGreen
+                                        text = "الأصلي: ${MoneyFormat.formatDzd(group.totalAmountCents, privacy)}  •  المدفوع: ${MoneyFormat.formatDzd(group.paidCents, privacy)}  •  المتبقي: ${MoneyFormat.formatDzd(group.remainingCents, privacy)}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        textAlign = TextAlign.Center,
+                                        color = if (group.remainingCents > 0L) accentColor else IncomeGreen,
+                                        modifier = Modifier.fillMaxWidth()
                                     )
                                 }
                             }
