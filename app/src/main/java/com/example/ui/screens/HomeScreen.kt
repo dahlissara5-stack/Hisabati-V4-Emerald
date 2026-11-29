@@ -467,35 +467,41 @@ fun HomeScreen(
         item {
             ExpenseDonutCard(expenseBreakdown, spentSoFar, privacy)
         }
-        // 3 Accounts Quick Tiles
+        // Three account balances in a unified premium panel.
         item {
-            SectionHeader(title = "أرصدة الحسابات الثلاثة", icon = Icons.Rounded.AccountBalanceWallet)
-            Spacer(Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                StatTile(
-                    label = "العائلي",
-                    value = MoneyFormat.formatDzd(rep.family.balanceCents, privacy),
-                    accentColor = VividViolet,
-                    containerColor = VividViolet.copy(alpha = 0.10f),
-                    modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.TREASURY) }
+            SandooqiCard {
+                SectionHeader(
+                    title = "أرصدة الحسابات الثلاثة",
+                    subtitle = "اضغط على الحساب لفتح تفاصيله",
+                    icon = Icons.Rounded.AccountBalanceWallet
                 )
-                StatTile(
-                    label = "الشخصي",
-                    value = MoneyFormat.formatDzd(rep.personal.balanceCents, privacy),
-                    accentColor = VividTeal,
-                    containerColor = VividTeal.copy(alpha = 0.10f),
-                    modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.TREASURY) }
-                )
-                StatTile(
-                    label = "الخياطة",
-                    value = MoneyFormat.formatDzd(rep.sewing.balanceCents, privacy),
-                    accentColor = VividPink,
-                    containerColor = VividPink.copy(alpha = 0.10f),
-                    modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.SEWING) }
-                )
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    StatTile(
+                        label = "العائلي",
+                        value = MoneyFormat.formatDzd(rep.family.balanceCents, privacy),
+                        accentColor = VividViolet,
+                        containerColor = VividViolet.copy(alpha = 0.10f),
+                        modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.TREASURY) }
+                    )
+                    StatTile(
+                        label = "الشخصي",
+                        value = MoneyFormat.formatDzd(rep.personal.balanceCents, privacy),
+                        accentColor = VividTeal,
+                        containerColor = VividTeal.copy(alpha = 0.10f),
+                        modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.TREASURY) }
+                    )
+                    StatTile(
+                        label = "الخياطة",
+                        value = MoneyFormat.formatDzd(rep.sewing.balanceCents, privacy),
+                        accentColor = VividPink,
+                        containerColor = VividPink.copy(alpha = 0.10f),
+                        modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.SEWING) }
+                    )
+                }
             }
         }
 
