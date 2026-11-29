@@ -98,10 +98,11 @@ private fun SewingMaintenanceSection(
                     draft = SewingMachine(0L, "")
                     showForm = true
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = null)
-                Text("إضافة ماكينة")
+                Spacer(Modifier.width(6.dp))
+                Text("إضافة ماكينة", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             }
         }
 
@@ -121,7 +122,7 @@ private fun SewingMaintenanceSection(
                         contentScale = ContentScale.Fit
                     )
                 }
-                Text(machine.name, style = MaterialTheme.typography.titleMedium)
+                Text(machine.name, style = MaterialTheme.typography.titleLarge)
                 Text("الماركة: ${machine.brand.ifBlank { "غير محددة" }}")
                 Text("الموديل: ${machine.model.ifBlank { "غير محدد" }}")
                 Text("الرقم التسلسلي: ${machine.serialNumber.ifBlank { "غير مسجل" }}")
@@ -494,12 +495,16 @@ private fun SewingMaintenanceSection(
                         FilterChip(
                             selected = draft.condition == "new",
                             onClick = { draft = draft.copy(condition = "new") },
-                            label = { Text("جديدة") }
+                            label = { Text("جديدة", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary),
+                            border = FilterChipDefaults.filterChipBorder(enabled = true, selected = draft.condition == "new", borderColor = MaterialTheme.colorScheme.outlineVariant, selectedBorderColor = MaterialTheme.colorScheme.primary, borderWidth = 1.dp, selectedBorderWidth = 1.5.dp)
                         )
                         FilterChip(
                             selected = draft.condition == "used",
                             onClick = { draft = draft.copy(condition = "used") },
-                            label = { Text("قديمة") }
+                            label = { Text("قديمة", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary),
+                            border = FilterChipDefaults.filterChipBorder(enabled = true, selected = draft.condition == "used", borderColor = MaterialTheme.colorScheme.outlineVariant, selectedBorderColor = MaterialTheme.colorScheme.primary, borderWidth = 1.dp, selectedBorderWidth = 1.5.dp)
                         )
                     }
                     OutlinedTextField(
