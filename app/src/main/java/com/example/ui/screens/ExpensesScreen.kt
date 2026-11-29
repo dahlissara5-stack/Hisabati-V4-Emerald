@@ -156,7 +156,7 @@ fun ExpensesScreen(
             }
         }
 
-        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, top = 12.dp)) {
+        Box(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp)) {
             SectionHeader(
                 title = "المصروفات والمشتريات",
                 subtitle = "سجّل نفقاتك وتابع قائمة السوق وميزانيتك",
