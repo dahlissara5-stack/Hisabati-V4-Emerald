@@ -212,9 +212,50 @@ fun HomeScreen(
                 )
             }
         } // Runway Meter
+        // Quick Action Shortcuts + Customizable 1-Tap Quick Expenses
         item {
-            ExpenseDonutCard(expenseBreakdown, spentSoFar, privacy)
+            SandooqiCard {
+                SectionHeader(title = "اختصارات سريعة", icon = Icons.Rounded.Bolt)
+                Spacer(Modifier.height(10.dp))
+                  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                          ShortcutChip("مصروف", Icons.Rounded.ShoppingCart, ExpenseRed, Modifier.weight(1f), "shortcut_expense") { viewModel.selectTab(MainNavTab.EXPENSES) }
+                          ShortcutChip("دين / فاتورة", Icons.Rounded.ReceiptLong, GoldAccent, Modifier.weight(1f), "shortcut_debt") { viewModel.selectTab(MainNavTab.DEBTS) }
+                      }
+                      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                          ShortcutChip("خياطة", Icons.Rounded.ContentCut, SewingViolet, Modifier.weight(1f), "shortcut_sewing") { viewModel.selectTab(MainNavTab.SEWING) }
+                          ShortcutChip("صوت", Icons.Rounded.Mic, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f), "shortcut_voice") { viewModel.setVoiceDialog(true) }
+                      }
+                  }
+                if (state.settings.quickExpenses.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = "المصروف السريع بضغطة واحدة",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        state.settings.quickExpenses.forEach { preset ->
+                            AssistChip(
+                                onClick = { viewModel.runQuickExpense(preset) },
+                                label = {
+                                    Text("${preset.icon} ${preset.name} (${MoneyFormat.formatNumberOnly(preset.amountCents)} دج)")
+                                },
+                                modifier = Modifier.testTag("home_quick_expense_${preset.id}"),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f))
+                            )
+                        }
+                    }
+                }
+            }
         }
+
         item {
             val budget = state.settings.monthlyFamilyBudgetCents
             val budgetProgress = if (budget > 0L) min(1f, spentSoFar.toFloat() / budget.toFloat()) else 0f
@@ -307,6 +348,9 @@ fun HomeScreen(
             }
         }
 
+        item {
+            ExpenseDonutCard(expenseBreakdown, spentSoFar, privacy)
+        }
         // 3 Accounts Quick Tiles
         item {
             SectionHeader(title = "أرصدة الحسابات الثلاثة", icon = Icons.Rounded.AccountBalanceWallet)
@@ -336,50 +380,6 @@ fun HomeScreen(
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f),
                     modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.SEWING) }
                 )
-            }
-        }
-
-        // Quick Action Shortcuts + Customizable 1-Tap Quick Expenses
-        item {
-            SandooqiCard {
-                SectionHeader(title = "اختصارات سريعة", icon = Icons.Rounded.Bolt)
-                Spacer(Modifier.height(10.dp))
-                  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                          ShortcutChip("مصروف", Icons.Rounded.ShoppingCart, ExpenseRed, Modifier.weight(1f), "shortcut_expense") { viewModel.selectTab(MainNavTab.EXPENSES) }
-                          ShortcutChip("دين / فاتورة", Icons.Rounded.ReceiptLong, GoldAccent, Modifier.weight(1f), "shortcut_debt") { viewModel.selectTab(MainNavTab.DEBTS) }
-                      }
-                      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                          ShortcutChip("خياطة", Icons.Rounded.ContentCut, SewingViolet, Modifier.weight(1f), "shortcut_sewing") { viewModel.selectTab(MainNavTab.SEWING) }
-                          ShortcutChip("صوت", Icons.Rounded.Mic, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f), "shortcut_voice") { viewModel.setVoiceDialog(true) }
-                      }
-                  }
-                if (state.settings.quickExpenses.isNotEmpty()) {
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        text = "المصروف السريع بضغطة واحدة",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        state.settings.quickExpenses.forEach { preset ->
-                            AssistChip(
-                                onClick = { viewModel.runQuickExpense(preset) },
-                                label = {
-                                    Text("${preset.icon} ${preset.name} (${MoneyFormat.formatNumberOnly(preset.amountCents)} دج)")
-                                },
-                                modifier = Modifier.testTag("home_quick_expense_${preset.id}"),
-                                shape = RoundedCornerShape(14.dp),
-                                colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f))
-                            )
-                        }
-                    }
-                }
             }
         }
 
