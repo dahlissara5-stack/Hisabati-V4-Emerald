@@ -36,33 +36,33 @@ import com.example.ui.theme.*
 fun SandooqiCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface,
-    borderColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.42f),
+    borderColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.34f),
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(22.dp),
         color = containerColor,
-        tonalElevation = 5.dp,
-        shadowElevation = 16.dp,
-        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.88f)),
+        tonalElevation = 2.dp,
+        shadowElevation = 9.dp,
+        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.78f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .animateContentSize(animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing))
+                .animateContentSize(animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing))
         ) {
+            // A restrained jewel-tone edge gives depth without turning every card into a banner.
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(5.dp)
+                    .height(3.dp)
                     .background(
                         androidx.compose.ui.graphics.Brush.horizontalGradient(
                             listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.98f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.88f),
-                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.72f),
-                                Color.Transparent
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.88f),
+                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.72f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
                             )
                         )
                     )
@@ -71,14 +71,14 @@ fun SandooqiCard(
                 Box(
                     Modifier.matchParentSize().background(
                         androidx.compose.ui.graphics.Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.10f), Color.Transparent, Color.Black.copy(alpha = 0.018f))
+                            listOf(Color.White.copy(alpha = 0.075f), Color.Transparent, Color.Black.copy(alpha = 0.012f))
                         )
                     )
                 )
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 17.dp, vertical = 17.dp),
+                        .padding(horizontal = 16.dp, vertical = 15.dp),
                     content = content
                 )
             }
@@ -117,9 +117,9 @@ fun SectionHeader(
             if (icon != null) {
                 Box(
                     modifier = Modifier
-                        .size(50.dp)
-                        .shadow(8.dp, RoundedCornerShape(17.dp), clip = false)
-                        .clip(RoundedCornerShape(17.dp))
+                        .size(46.dp)
+                        .shadow(5.dp, RoundedCornerShape(15.dp), clip = false)
+                        .clip(RoundedCornerShape(15.dp))
                         .background(
                             androidx.compose.ui.graphics.Brush.verticalGradient(
                                 listOf(accent.copy(alpha = 0.94f), accent, accent.copy(red = (accent.red * 0.62f).coerceIn(0f, 1f), green = (accent.green * 0.62f).coerceIn(0f, 1f), blue = (accent.blue * 0.62f).coerceIn(0f, 1f)))
@@ -128,10 +128,10 @@ fun SectionHeader(
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
-                        Modifier.fillMaxWidth().height(17.dp).align(Alignment.TopCenter)
+                        Modifier.fillMaxWidth().height(14.dp).align(Alignment.TopCenter)
                             .background(
                                 androidx.compose.ui.graphics.Brush.verticalGradient(
-                                    listOf(Color.White.copy(alpha = 0.34f), Color.Transparent)
+                                    listOf(Color.White.copy(alpha = 0.24f), Color.Transparent)
                                 )
                             )
                     )
@@ -139,7 +139,7 @@ fun SectionHeader(
                         icon = icon,
                         contentDescription = title,
                         tint = Color.White,
-                        modifier = Modifier.size(29.dp)
+                        modifier = Modifier.size(26.dp)
                     )
                 }
             }
@@ -219,20 +219,20 @@ fun StatTile(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = containerColor, shadowElevation = 11.dp,
+        shape = RoundedCornerShape(19.dp),
+        color = containerColor, shadowElevation = 6.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.24f)),
         modifier = modifier
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             Box(
                 Modifier
-                    .width(6.dp)
-                    .height(48.dp)
+                     .width(4.dp)
+                    .height(42.dp)
                     .shadow(4.dp, RoundedCornerShape(5.dp))
                     .clip(RoundedCornerShape(5.dp))
                     .background(
