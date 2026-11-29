@@ -306,6 +306,44 @@ fun LazyListScope.toolsSettingsTab(
                 }
             }
             Spacer(Modifier.height(8.dp))
+            Text("تباين أبيض وأسود:", style = MaterialTheme.typography.labelMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                FilterChip(
+                    selected = state.settings.themeStyle == "mono-white",
+                    onClick = { viewModel.setThemeStyle("mono-white") },
+                    label = { Text("أبيض / أسود") },
+                    leadingIcon = { Icon(Icons.Rounded.LightMode, contentDescription = null) },
+                    modifier = Modifier.weight(1f)
+                )
+                FilterChip(
+                    selected = state.settings.themeStyle == "mono-black",
+                    onClick = { viewModel.setThemeStyle("mono-black") },
+                    label = { Text("أسود / أبيض") },
+                    leadingIcon = { Icon(Icons.Rounded.DarkMode, contentDescription = null) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Text("نوع الخط العربي:", style = MaterialTheme.typography.labelMedium)
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(
+                    "ibm_plex" to "IBM Plex",
+                    "cairo" to "القاهرة",
+                    "tajawal" to "تجوال",
+                    "alexandria" to "الإسكندرية"
+                ).forEach { (fontKey, fontLabel) ->
+                    FilterChip(
+                        selected = state.settings.fontFamily == fontKey,
+                        onClick = { viewModel.setFontFamily(fontKey) },
+                        label = { Text(fontLabel) },
+                        modifier = Modifier.testTag("font_family_$fontKey")
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = { viewModel.toggleSound() },
