@@ -35,7 +35,7 @@ import com.example.ui.components.ScreenTitleBanner
 import com.example.ui.components.StatTile
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
-import com.example.ui.theme.SewingViolet
+import com.example.ui.theme.SewingAccent
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
