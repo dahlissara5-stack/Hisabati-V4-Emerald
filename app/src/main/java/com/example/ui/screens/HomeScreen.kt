@@ -183,11 +183,30 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.ExtraBold
                             )
-                            Text(
-                                text = DateUtils.formatYM(state.currentYM),
-                                color = Color.White.copy(alpha = 0.78f),
-                                style = MaterialTheme.typography.labelMedium
-                            )
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = Color.White.copy(alpha = 0.13f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CalendarMonth,
+                                        contentDescription = null,
+                                        tint = Color.White.copy(alpha = 0.88f),
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Text(
+                                        text = DateUtils.formatYM(state.currentYM),
+                                        color = Color.White.copy(alpha = 0.90f),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
                         }
                         Box(
                             modifier = Modifier.size(52.dp)
