@@ -214,53 +214,93 @@ fun ExpensesScreen(
                 if (targetSubTab == 0) {
                     // Unified Monthly Budget Progress Bar
                     item {
-                        SandooqiCard {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text("ميزانية العائلة الموحدة", style = MaterialTheme.typography.titleSmall)
-                                Text(
-                                    "${MoneyFormat.formatDzd(monthSpent, privacy)} / ${MoneyFormat.formatDzd(monthBudget, privacy)}",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(13.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f))
-                            ) {
+                        Surface(
+                            shape = RoundedCornerShape(24.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, (if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.28f)),
+                            shadowElevation = 5.dp,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Box {
                                 Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(animatedProgress)
-                                        .fillMaxHeight()
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(
-                                            Brush.horizontalGradient(
-                                                if (progress >= 0.9f) {
-                                                    listOf(ExpenseRed.copy(alpha = 0.78f), ExpenseRed)
-                                                } else {
-                                                    listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
-                                                }
-                                            )
-                                        )
+                                    Modifier.fillMaxWidth().height(5.dp).align(Alignment.TopCenter)
+                                        .background(Brush.horizontalGradient(
+                                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, IncomeGreen)
+                                        ))
                                 )
+                                Box(
+                                    Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 12.dp)
+                                        .size(76.dp).clip(RoundedCornerShape(50))
+                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.07f))
+                                )
+                                Column(
+                                    Modifier.fillMaxWidth()
+                                        .background(Brush.verticalGradient(listOf(
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                                            MaterialTheme.colorScheme.surface
+                                        )))
+                                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(11.dp)
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Box(
+                                            Modifier.size(42.dp).clip(RoundedCornerShape(15.dp))
+                                                .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary))),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = Color.White)
+                                        }
+                                        Column(Modifier.weight(1f)) {
+                                            Text("ميزانية العائلة الموحدة", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+                                            Text(
+                                                if (progress >= 0.9f) "اقتربت من الحد الشهري" else "متابعة المصروف الشهري",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        Text(
+                                            "${(progress * 100).toInt()}%",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Black,
+                                            color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Column {
+                                            Text("المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(MoneyFormat.formatDzd(monthSpent, privacy), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = ExpenseRed)
+                                        }
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text("الميزانية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(MoneyFormat.formatDzd(monthBudget, privacy), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth().height(12.dp)
+                                            .clip(RoundedCornerShape(50))
+                                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f))
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.fillMaxWidth(animatedProgress).fillMaxHeight()
+                                                .clip(RoundedCornerShape(50))
+                                                .background(Brush.horizontalGradient(
+                                                    if (progress >= 0.9f) listOf(ExpenseRed.copy(alpha = 0.78f), ExpenseRed)
+                                                    else listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, IncomeGreen)
+                                                ))
+                                        )
+                                    }
+                                    Text(
+                                        text = when {
+                                            monthBudget <= 0L -> "لم تُحدد ميزانية شهرية بعد"
+                                            progress >= 1f -> "تم بلوغ الميزانية الشهرية"
+                                            progress >= 0.9f -> "تنبيه: اقتربت من الحد الشهري"
+                                            else -> "المتبقي: ${MoneyFormat.formatDzd((monthBudget - monthSpent).coerceAtLeast(0L), privacy)}"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                text = when {
-                                    monthBudget <= 0L -> "لم تُحدد ميزانية شهرية بعد"
-                                    progress >= 1f -> "تم بلوغ الميزانية الشهرية"
-                                    progress >= 0.9f -> "تنبيه: اقتربت من الحد الشهري"
-                                    else -> "المتبقي: ${MoneyFormat.formatDzd((monthBudget - monthSpent).coerceAtLeast(0L), privacy)}"
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
                     }
 
