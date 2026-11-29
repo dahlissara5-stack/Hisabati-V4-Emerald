@@ -48,6 +48,7 @@ fun HomeScreen(
 ) {
     val privacy = state.settings.privacyMode
     val rep = state.currentReport
+    val totalBalanceCents = rep.family.balanceCents + rep.personal.balanceCents + rep.sewing.balanceCents
     val dayOfMonth = max(1, DateUtils.dayOfMonth())
     val daysInMonth = DateUtils.daysInMonth(state.currentYM)
     val remainingDays = max(1, daysInMonth - dayOfMonth + 1)
@@ -136,13 +137,13 @@ fun HomeScreen(
                     }
                     Spacer(Modifier.height(22.dp))
                     Text(
-                        text = "الرصيد الحالي",
+                        text = "إجمالي الرصيد",
                         color = Color.White.copy(alpha = 0.82f),
                         style = MaterialTheme.typography.labelLarge
                     )
                     Spacer(Modifier.height(4.dp))
                     MoneyText(
-                        cents = rep.family.balanceCents,
+                        cents = totalBalanceCents,
                         privacyMode = privacy,
                         color = Color.White,
                         style = MaterialTheme.typography.headlineLarge
