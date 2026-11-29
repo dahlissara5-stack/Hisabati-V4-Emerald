@@ -89,8 +89,8 @@ fun SectionHeader(
             if (icon != null) {
                 Box(
                     modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(16.dp))
                         .background(
                             androidx.compose.ui.graphics.Brush.linearGradient(
                                 listOf(accent.copy(alpha = 0.18f), accent.copy(alpha = 0.09f))
@@ -102,7 +102,7 @@ fun SectionHeader(
                         imageVector = icon,
                         contentDescription = title,
                         tint = accent,
-                        modifier = Modifier.size(23.dp)
+                        modifier = Modifier.size(25.dp)
                     )
                 }
             }
@@ -162,8 +162,8 @@ fun ScreenTitleBanner(
         ) {
             Box(
                 modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(17.dp))
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(18.dp))
                     .background(Brush.linearGradient(listOf(primary, tertiary))),
                 contentAlignment = Alignment.Center
             ) {
@@ -171,7 +171,7 @@ fun ScreenTitleBanner(
                     imageVector = icon,
                     contentDescription = title,
                     tint = Color.White,
-                    modifier = Modifier.size(29.dp)
+                    modifier = Modifier.size(31.dp)
                 )
             }
             Column(
@@ -236,7 +236,7 @@ fun StatTile(
     icon: ImageVector? = null
 ) {
     Surface(
-        shape = RoundedCornerShape(19.dp),
+        shape = RoundedCornerShape(21.dp),
         color = containerColor,
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.16f)),
         modifier = modifier
@@ -248,12 +248,12 @@ fun StatTile(
         ) {
             if (icon != null) {
                 Surface(
-                    shape = RoundedCornerShape(13.dp),
+                    shape = RoundedCornerShape(15.dp),
                     color = accentColor.copy(alpha = 0.12f),
-                    modifier = Modifier.size(38.dp)
+                    modifier = Modifier.size(42.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(20.dp))
+                        Icon(icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(23.dp))
                     }
                 }
             } else {
