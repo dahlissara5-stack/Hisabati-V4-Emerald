@@ -40,9 +40,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val WelcomeViolet = Color(0xFF7028D9)
-private val WelcomeBlue = Color(0xFF1264FF)
-private val WelcomePink = Color(0xFFE52E9A)
+private val WelcomeEmerald = Color(0xFF087A5B)
+private val WelcomeBlue = Color(0xFF006BFF)
+private val WelcomeTeal = Color(0xFF19B98A)
 
 @Composable
 fun WelcomeScreen(onEnter: () -> Unit) {
@@ -51,7 +51,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             .fillMaxSize()
             .background(
                 Brush.linearGradient(
-                    colors = listOf(Color(0xFF171020), Color(0xFF241344), Color(0xFF102B59))
+                    colors = listOf(Color(0xFF071B17), Color(0xFF0B302A), Color(0xFF0A2340))
                 )
             )
     ) {
@@ -60,7 +60,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 .align(Alignment.TopEnd)
                 .padding(top = 42.dp, end = 22.dp)
                 .size(150.dp)
-                .background(WelcomeViolet.copy(alpha = 0.18f), CircleShape)
+                .background(WelcomeEmerald.copy(alpha = 0.18f), CircleShape)
         )
         Box(
             modifier = Modifier
@@ -108,7 +108,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             )
             Text(
                 text = "V4 EMERALD",
-                color = Color(0xFFBCA5FF),
+                color = Color(0xFF7EDFC2),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 4.sp
@@ -123,7 +123,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             Spacer(Modifier.height(10.dp))
             Text(
                 text = "كل أموالك… في مكان واحد",
-                color = Color(0xFFE4DDF7),
+                color = Color(0xFFE4F7F1),
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
@@ -131,7 +131,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             Spacer(Modifier.height(10.dp))
             Text(
                 text = "رفيقك الذكي لتنظيم حياتك المالية، ومتابعة دخلك ومصاريفك والتزاماتك بكل سهولة ووضوح.",
-                color = Color(0xFFC8C1D8),
+                color = Color(0xFFC8DAD4),
                 fontSize = 14.sp,
                 lineHeight = 23.sp,
                 textAlign = TextAlign.Center,
@@ -181,9 +181,9 @@ fun WelcomeScreen(onEnter: () -> Unit) {
 
             Spacer(Modifier.height(24.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = WelcomePink, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = WelcomeTeal, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.size(6.dp))
-                Text("إنشاء وتطوير", color = Color(0xFFBEB4D1), fontSize = 12.sp)
+                Text("إنشاء وتطوير", color = Color(0xFFB5CEC4), fontSize = 12.sp)
             }
             Spacer(Modifier.height(4.dp))
             Text(
@@ -193,7 +193,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(8.dp))
-            Text("حساباتي V4 Emerald  •  إصدارك المالي الذكي", color = Color(0xFF958BAA), fontSize = 10.sp, textAlign = TextAlign.Center)
+            Text("حساباتي V4 Emerald  •  إصدارك المالي الذكي", color = Color(0xFF9FB7AE), fontSize = 10.sp, textAlign = TextAlign.Center)
         }
     }
 }
