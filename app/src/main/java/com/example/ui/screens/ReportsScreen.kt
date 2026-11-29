@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SectionPdfExportButton
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -111,6 +113,52 @@ fun ReportsScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            SectionPdfExportButton(
+                title = "التقارير والتحليلات",
+                fileName = "Hisabati_Report_${state.currentYM}.pdf",
+                details = buildList {
+                    add("الفترة: ${DateUtils.formatYM(rep.ym)}")
+                    add("إجمالي الرصيد: ${MoneyFormat.formatDzd(rep.combinedBalanceCents, false)}")
+                    add("المداخيل: ${MoneyFormat.formatDzd(rep.combinedIncomeCents, false)}")
+                    add("المصروف النقدي: ${MoneyFormat.formatDzd(rep.combinedOutCashCents, false)}")
+                    add("المصروف المسجل: ${MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, false)}")
+                    add("صافي التدفق: ${MoneyFormat.formatDzd(rep.combinedNetFlowCents, false)}")
+                    add("")
+                    add("توزيع المصاريف حسب الفئة")
+                    categoryTotals.forEach { (category, amount) ->
+                        add("$category: ${MoneyFormat.formatDzd(amount, false)}")
+                    }
+                    add("")
+                    add("تفاصيل الحركات الشهرية")
+                    monthTx.sortedBy { it.dateISO }.forEach { tx ->
+                        add("${tx.dateISO} | ${tx.name} | ${tx.expenseCategory.ifBlank { tx.category }} | ${tx.accountId} | ${tx.type} | ${MoneyFormat.formatDzd(tx.amountCents, false)} | ${tx.creditor} | ${tx.note}")
+                    }
+                    add("")
+                    add("تقرير الخياطة")
+                    add("عدد الطلبيات غير الملغاة: ${monthlySewingOrders.count { !it.isCancelled }}")
+                    add("المبيعات: ${MoneyFormat.formatDzd(sewingSalesCents, false)}")
+                    add("المقبوضات الصافية: ${MoneyFormat.formatDzd(sewingCollectedCents, false)}")
+                    add("التكاليف: ${MoneyFormat.formatDzd(sewingCostsCents, false)}")
+                    add("المتبقي عند الزبائن: ${MoneyFormat.formatDzd(sewingReceivablesCents, false)}")
+                    add("الصافي المحقق: ${MoneyFormat.formatDzd(sewingRealizedNetCents, false)}")
+                    add("الصافي المتوقع: ${MoneyFormat.formatDzd(sewingExpectedNetCents, false)}")
+                    monthlySewingOrders.forEach { order ->
+                        add("طلبية #${order.id} | ${order.client} | ${order.item} | ${if (order.isCancelled) "ملغاة" else order.stage} | الإجمالي: ${MoneyFormat.formatDzd(order.totalCents, false)} | المقبوض: ${MoneyFormat.formatDzd(order.paidCents, false)} | المسترد: ${MoneyFormat.formatDzd(order.refundedCents, false)}")
+                    }
+                    monthlySewingServices.forEach { service ->
+                        add("خدمة | ${service.dateISO} | ${service.client} | ${service.item} | السعر: ${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض: ${MoneyFormat.formatDzd(service.paidCents, false)}")
+                    }
+                    add("")
+                    add("مقارنة آخر ستة أشهر")
+                    last6Months.forEach { month ->
+                        add("${DateUtils.formatYM(month.ym)} | المداخيل: ${MoneyFormat.formatDzd(month.combinedIncomeCents, false)} | المصروف النقدي: ${MoneyFormat.formatDzd(month.combinedOutCashCents, false)} | صافي التدفق: ${MoneyFormat.formatDzd(month.combinedNetFlowCents, false)}")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
         item {
             ScreenTitleBanner(
                 title = "التقارير والتحليلات",
