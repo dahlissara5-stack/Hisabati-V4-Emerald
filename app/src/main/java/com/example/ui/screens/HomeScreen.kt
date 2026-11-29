@@ -635,67 +635,56 @@ private fun HomeMetricCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.heightIn(min = 122.dp),
-        shape = RoundedCornerShape(24.dp),
+        modifier = modifier.heightIn(min = 126.dp),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.34f)),
-        shadowElevation = 6.dp,
-        tonalElevation = 2.dp
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.24f)),
+        shadowElevation = 3.dp,
+        tonalElevation = 1.dp
     ) {
-        Box {
-            Box(
-                Modifier.fillMaxWidth().height(5.dp).align(Alignment.TopCenter)
-                    .background(
-                        androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            listOf(accent.copy(alpha = 0.45f), accent, accent.copy(alpha = 0.62f))
-                        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(accent.copy(alpha = 0.11f), MaterialTheme.colorScheme.surface)
                     )
-            )
-            Box(
-                Modifier.align(Alignment.BottomEnd).size(82.dp).offset(x = 26.dp, y = 27.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(accent.copy(alpha = 0.09f))
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            listOf(accent.copy(alpha = 0.16f), MaterialTheme.colorScheme.surface.copy(alpha = 0.98f))
-                        )
-                    )
-                    .padding(horizontal = 9.dp, vertical = 11.dp),
-                verticalArrangement = Arrangement.spacedBy(9.dp)
+                )
+                .padding(horizontal = 10.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Box(
-                        modifier = Modifier.size(38.dp)
-                            .shadow(4.dp, RoundedCornerShape(50))
-                            .clip(RoundedCornerShape(50))
-                            .background(
-                                androidx.compose.ui.graphics.Brush.linearGradient(
-                                    listOf(accent, accent.copy(alpha = 0.72f))
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        DimensionalGlyph(icon, null, Color.White, Modifier.size(21.dp))
-                    }
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 1,
-                        color = MaterialTheme.colorScheme.onSurface
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(accent.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(22.dp)
                     )
                 }
-                MoneyText(
-                    cents = amount,
-                    privacyMode = privacy,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = accent
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
+            MoneyText(
+                cents = amount,
+                privacyMode = privacy,
+                style = MaterialTheme.typography.labelMedium,
+                color = accent
+            )
         }
     }
 }
@@ -753,44 +742,44 @@ private fun HeroMiniPill(
 @Composable
 private fun AdvisorAlertRow(text: String, color: Color, onClick: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(17.dp),
+        shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, color.copy(alpha = 0.24f)),
-        shadowElevation = 4.dp,
+        border = BorderStroke(1.dp, color.copy(alpha = 0.20f)),
+        shadowElevation = 2.dp,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(11.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(40.dp)
                     .clip(RoundedCornerShape(13.dp))
-                    .background(color.copy(alpha = 0.14f)),
+                    .background(color.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     Icons.Rounded.AutoAwesome,
                     contentDescription = null,
                     tint = color,
-                    modifier = Modifier.size(21.dp)
+                    modifier = Modifier.size(22.dp)
                 )
             }
             Text(
                 text,
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Medium
             )
             Icon(
                 Icons.Rounded.ChevronLeft,
                 contentDescription = "عرض التفاصيل",
-                tint = color.copy(alpha = 0.85f),
+                tint = color,
                 modifier = Modifier.size(21.dp)
             )
         }
@@ -809,42 +798,44 @@ private fun ShortcutChip(
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 10.dp,
-        tonalElevation = 3.dp,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.34f)),
+        shadowElevation = 3.dp,
+        tonalElevation = 1.dp,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.26f)),
         modifier = modifier
-            .heightIn(min = 86.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .heightIn(min = 78.dp)
+            .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
             .testTag(testTag)
     ) {
-        Box {
-            Box(
-                Modifier.fillMaxWidth().height(4.dp).align(Alignment.TopCenter)
-                    .background(
-                        androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            listOf(accentColor.copy(alpha = 0.48f), accentColor, accentColor.copy(alpha = 0.62f))
-                        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        listOf(accentColor.copy(alpha = 0.10f), MaterialTheme.colorScheme.surface)
                     )
-            )
+                )
+                .padding(horizontal = 11.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             Box(
-                Modifier.align(Alignment.BottomEnd).size(62.dp).offset(x = 22.dp, y = 22.dp)
-                    .clip(RoundedCornerShape(50)).background(accentColor.copy(alpha = 0.07f))
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 11.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(accentColor, accentColor.copy(alpha = 0.78f))
+                        )
+                    ),
+                contentAlignment = Alignment.Center
             ) {
-            Surface(
-                shape = RoundedCornerShape(15.dp),
-                color = accentColor.copy(alpha = 0.18f),
-                shadowElevation = 7.dp,
-                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.24f))
-            ) {
-                Box(Modifier.padding(9.dp).size(30.dp), contentAlignment = Alignment.Center) {
-                    DimensionalGlyph(icon, label, accentColor, Modifier.fillMaxSize())
-                }
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = Color.White,
+                    modifier = Modifier.size(23.dp)
+                )
             }
             Text(
                 label,
@@ -854,9 +845,12 @@ private fun ShortcutChip(
                 fontWeight = FontWeight.Bold,
                 maxLines = 1
             )
-            Icon(Icons.Rounded.ChevronLeft, contentDescription = null,
-                tint = accentColor, modifier = Modifier.size(22.dp))
-            }
+            Icon(
+                Icons.Rounded.ChevronLeft,
+                contentDescription = null,
+                tint = accentColor,
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }
