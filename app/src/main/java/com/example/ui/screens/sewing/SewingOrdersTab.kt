@@ -243,7 +243,7 @@ private fun OrderListControls(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("#${order.id} • ${order.client} — ${order.item}", style = MaterialTheme.typography.titleMedium)
+                            Text("#${order.id} • ${order.client} — ${order.item}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             if (order.phone.isNotBlank()) {
                                 Text("هاتف: ${order.phone}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -265,14 +265,26 @@ private fun OrderListControls(
                             Spacer(Modifier.width(6.dp))
                         }
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (order.isCancelled) RedSoft else SewingVioletSoft
+                            shape = RoundedCornerShape(12.dp),
+                            color = when {
+                                order.isCancelled -> MaterialTheme.colorScheme.errorContainer
+                                order.isDone -> IncomeGreen.copy(alpha = 0.16f)
+                                isLate -> ExpenseRed.copy(alpha = 0.14f)
+                                else -> MaterialTheme.colorScheme.primaryContainer
+                            },
+                            tonalElevation = 2.dp
                         ) {
                             Text(
-                                text = if (order.isCancelled) "ملغاة" else order.stage,
-                                color = if (order.isCancelled) ExpenseRed else SewingVioletDark,
+                                text = if (order.isCancelled) "ملغاة" else if (order.isDone) "مسلّمة" else order.stage,
+                                color = when {
+                                    order.isCancelled -> MaterialTheme.colorScheme.onErrorContainer
+                                    order.isDone -> IncomeGreen
+                                    isLate -> ExpenseRed
+                                    else -> MaterialTheme.colorScheme.onPrimaryContainer
+                                },
+                                fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
                     }
@@ -349,8 +361,8 @@ private fun OrderListControls(
                             if (rem > 0L) {
                                 Button(
                                     onClick = { onPayOrder(order) },
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("دفعة") }
+                                    modifier = Modifier.weight(1f).heightIn(min = 46.dp)
+                                ) { Text("دفعة", fontWeight = FontWeight.Bold) }
                             }
                             OutlinedButton(
                                 onClick = {
@@ -361,8 +373,8 @@ private fun OrderListControls(
                                     }
                                     context.startActivity(Intent.createChooser(sendIntent, "إشعار جاهزية الطلبية"))
                                 },
-                                modifier = Modifier.weight(1f)
-                            ) { Text("جاهزة") }
+                                modifier = Modifier.weight(1f).heightIn(min = 46.dp)
+                            ) { Text("جاهزة", fontWeight = FontWeight.SemiBold) }
                             OutlinedButton(
                                 onClick = {
                                     val receipt = buildString {
