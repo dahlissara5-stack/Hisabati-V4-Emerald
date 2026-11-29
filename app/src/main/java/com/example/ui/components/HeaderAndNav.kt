@@ -194,26 +194,26 @@ fun SandooqiBottomNav(
     }
 
     Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(24.dp),
-        tonalElevation = 4.dp,
-        shadowElevation = 11.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.34f)),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+        shape = RoundedCornerShape(26.dp),
+        tonalElevation = 2.dp,
+        shadowElevation = 14.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 9.dp, vertical = 9.dp),
-            horizontalArrangement = if (familyEntryOnlyMode) Arrangement.Center else Arrangement.spacedBy(6.dp),
+                .padding(horizontal = 7.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             primaryTabs.forEach { tab ->
                 NavPrimaryItem(
                     tab = tab,
                     selected = selectedTab == tab,
-                    modifier = if (familyEntryOnlyMode) Modifier.width(112.dp) else Modifier.weight(1f),
+                    modifier = if (familyEntryOnlyMode) Modifier.weight(1f) else Modifier.weight(1f),
                     onClick = { onSelectTab(tab) }
                 )
             }
@@ -234,7 +234,12 @@ fun SandooqiBottomNav(
                             DropdownMenuItem(
                                 text = { Text(tab.label) },
                                 leadingIcon = {
-                                    Icon(imageVector = tabIcon(tab, true), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
+                                    Icon(
+                                        imageVector = tabIcon(tab, true),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(22.dp)
+                                    )
                                 },
                                 modifier = Modifier.testTag("nav_tab_${tab.route}"),
                                 onClick = {
@@ -257,77 +262,50 @@ private fun NavPrimaryItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val bgColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
-        label = "nav_bg_${tab.route}"
-    )
     val tintColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f),
-        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+        targetValue = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
         label = "nav_tint_${tab.route}"
     )
-
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
-            .heightIn(min = 68.dp)
-            .shadow(
-                elevation = if (selected) 4.dp else 0.dp,
-                shape = RoundedCornerShape(18.dp),
-                clip = false
-            )
-            .clip(RoundedCornerShape(18.dp))
+            .height(62.dp)
+            .clip(RoundedCornerShape(19.dp))
             .background(
                 if (selected) androidx.compose.ui.graphics.Brush.linearGradient(
                     listOf(Color(0xFF7028D9), Color(0xFF1264FF))
                 ) else androidx.compose.ui.graphics.Brush.verticalGradient(
-                    listOf(bgColor, bgColor.copy(alpha = 0.86f))
+                    listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f))
                 )
             )
             .border(
-                width = if (selected) 1.dp else 0.6.dp,
-                color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
-                else MaterialTheme.colorScheme.outline.copy(alpha = 0.28f),
-                shape = RoundedCornerShape(18.dp)
+                width = if (selected) 1.dp else 0.5.dp,
+                color = if (selected) Color.White.copy(alpha = 0.28f)
+                else MaterialTheme.colorScheme.outline.copy(alpha = 0.16f),
+                shape = RoundedCornerShape(19.dp)
             )
             .clickable(onClick = onClick)
-            .padding(vertical = 8.dp, horizontal = 3.dp)
+            .padding(horizontal = 2.dp, vertical = 6.dp)
             .testTag("nav_tab_${tab.route}")
     ) {
-        Box(
-            modifier = Modifier
-                .size(if (selected) 36.dp else 32.dp)
-                .shadow(if (selected) 7.dp else 2.dp, RoundedCornerShape(12.dp), clip = false)
-                .clip(RoundedCornerShape(12.dp))
-                .background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        if (selected) listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary.copy(alpha = 0.76f))
-                        else listOf(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f))
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            DimensionalGlyph(
-                icon = tabIcon(tab, selected),
-                contentDescription = tab.label,
-                tint = if (selected) Color.White else tintColor,
-                modifier = Modifier.size(if (selected) 22.dp else 20.dp)
-            )
-        }
-        Spacer(Modifier.height(2.dp))
+        Icon(
+            imageVector = tabIcon(tab, selected),
+            contentDescription = tab.label,
+            tint = tintColor,
+            modifier = Modifier.size(if (selected) 23.dp else 21.dp)
+        )
+        Spacer(Modifier.height(3.dp))
         Text(
             text = when (tab) {
-                MainNavTab.TREASURY -> "الصندوق"
+                MainNavTab.TREASURY -> "الخزينة"
                 MainNavTab.SEWING -> "الطلبيات"
                 else -> tab.label
             },
-            color = if (selected) Color.White else tintColor,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+            color = tintColor,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -341,55 +319,44 @@ private fun NavMoreItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val bgColor by animateColorAsState(
-        targetValue = if (selected || expanded) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
-        label = "nav_bg_more"
-    )
+    val active = selected || expanded
     val tintColor by animateColorAsState(
-        targetValue = if (selected || expanded) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f),
-        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+        targetValue = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
         label = "nav_tint_more"
     )
-
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
-            .heightIn(min = 64.dp)
-            .shadow(
-                elevation = if (selected || expanded) 7.dp else 2.dp,
-                shape = RoundedCornerShape(18.dp),
-                clip = false
+            .height(62.dp)
+            .clip(RoundedCornerShape(19.dp))
+            .background(
+                if (active) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)
             )
-            .clip(RoundedCornerShape(18.dp))
-            .background(bgColor)
             .border(
-                width = if (selected || expanded) 1.dp else 0.6.dp,
-                color = if (selected || expanded) MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
-                else MaterialTheme.colorScheme.outline.copy(alpha = 0.28f),
-                shape = RoundedCornerShape(18.dp)
+                width = if (active) 1.dp else 0.5.dp,
+                color = if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+                else MaterialTheme.colorScheme.outline.copy(alpha = 0.16f),
+                shape = RoundedCornerShape(19.dp)
             )
             .clickable(onClick = onClick)
-            .padding(vertical = 8.dp, horizontal = 3.dp)
+            .padding(horizontal = 2.dp, vertical = 6.dp)
             .testTag("nav_more_button")
     ) {
-        Box(
-            modifier = Modifier.size(34.dp).shadow(5.dp, RoundedCornerShape(12.dp))
-                .clip(RoundedCornerShape(12.dp))
-                .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(VividViolet, VividBlue))),
-            contentAlignment = Alignment.Center
-        ) {
-            DimensionalGlyph(Icons.Rounded.GridView, "المزيد", Color.White, Modifier.size(22.dp))
-        }
-        Spacer(Modifier.height(2.dp))
+        Icon(
+            imageVector = Icons.Rounded.GridView,
+            contentDescription = "المزيد",
+            tint = tintColor,
+            modifier = Modifier.size(22.dp)
+        )
+        Spacer(Modifier.height(3.dp))
         Text(
             text = "المزيد",
             color = tintColor,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected || expanded) FontWeight.Bold else FontWeight.Medium,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1
         )
     }
