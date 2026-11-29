@@ -111,6 +111,14 @@ fun ReportsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
+            SectionHeader(
+                title = "التقارير والتحليلات",
+                subtitle = "صورة واضحة لأدائك المالي والورشة",
+                icon = Icons.Rounded.InsertChart
+            )
+        }
+
+        item {
             MonthPickerRow(
                 ym = rep.ym,
                 onPreviousMonth = { viewModel.selectReportMonth(DateUtils.shiftYM(rep.ym, -1)) },
