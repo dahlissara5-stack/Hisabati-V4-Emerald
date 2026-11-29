@@ -214,10 +214,10 @@ fun SandooqiTheme(
         )
     } else {
         lightColorScheme(
-            primary = ElectricBlue,
+            primary = spec.lightPrimary,
             onPrimary = Color.White,
-            primaryContainer = ElectricBlueContainer,
-            onPrimaryContainer = Color(0xFF08265F),
+            primaryContainer = spec.lightContainer,
+            onPrimaryContainer = spec.headerStart,
             secondary = spec.lightSecondary,
             onSecondary = Color.White,
             secondaryContainer = spec.lightSecondaryContainer,
