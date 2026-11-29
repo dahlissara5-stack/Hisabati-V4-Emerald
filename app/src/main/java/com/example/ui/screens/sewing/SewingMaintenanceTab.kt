@@ -11,6 +11,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -132,6 +136,68 @@ private fun SewingMaintenanceSection(
                     maintenanceDue -> MaterialTheme.colorScheme.errorContainer
                     maintenanceSoon -> MaterialTheme.colorScheme.tertiaryContainer
                     else -> MaterialTheme.colorScheme.secondaryContainer
+                }
+                val hoursProgress = if (machine.nextMaintenanceHours > 0.0) {
+                    (machine.operatingHours / machine.nextMaintenanceHours).toFloat().coerceIn(0f, 1f)
+                } else 0f
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "استهلاك دورة الصيانة",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "${machine.operatingHours.toInt()} / ${machine.nextMaintenanceHours.toInt()} ساعة",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (maintenanceDue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(9.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(hoursProgress)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(50))
+                                    .background(
+                                        if (maintenanceDue) MaterialTheme.colorScheme.error
+                                        else MaterialTheme.colorScheme.primary
+                                    )
+                            )
+                        }
+                        Text(
+                            when {
+                                maintenanceDue -> "تجاوزت الماكينة حد ساعات الصيانة"
+                                remainingHours > 0.0 -> "متبقي ${"%.1f".format(remainingHours)} ساعة للصيانة"
+                                else -> "لم يُحدد حد ساعات الصيانة بعد"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 if (machine.imageUri.isNotBlank()) {
                     AsyncImage(
