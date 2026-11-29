@@ -622,7 +622,20 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun deleteDebt(id: Long) = viewModelScope.launch { debtDao.deleteById(id) }
+    fun deleteDebt(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = debtDao.getById(id)
+            when {
+                current == null -> "سجل الدين غير موجود"
+                current.paidCents > 0L -> "لا يمكن حذف دين سُدّد منه مبلغ؛ احتفظ بسجله حتى لا تضيع متابعة المدفوعات"
+                else -> {
+                    debtDao.deleteById(id)
+                    null
+                }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف سجل الدين")
+    }
 
     fun addRentRecord(unit: String, party: String, amountCents: Long, isReceivable: Boolean, immediateTreasury: Boolean, dueISO: String) = viewModelScope.launch {
         if (party.isBlank() || amountCents <= 0L) return@launch
@@ -967,23 +980,35 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("الرصيد المتاح في حساب الخياطة غير كافٍ")
             return@launch
         }
-        val updated = when (source) {
-            "family" -> goal.copy(savedCents = goal.savedCents + amountCents, fromHomeCents = goal.fromHomeCents + amountCents)
-            "sewing" -> goal.copy(savedCents = goal.savedCents + amountCents, fromSewingCents = goal.fromSewingCents + amountCents)
-            else -> goal.copy(savedCents = goal.savedCents + amountCents, fromExternalCents = goal.fromExternalCents + amountCents)
+        val error = db.withTransaction {
+            val current = goalDao.getById(goal.id)
+            if (current == null) {
+                "هدف الادخار غير موجود"
+            } else {
+                val updated = when (source) {
+                    "family" -> current.copy(savedCents = current.savedCents + amountCents, fromHomeCents = current.fromHomeCents + amountCents)
+                    "sewing" -> current.copy(savedCents = current.savedCents + amountCents, fromSewingCents = current.fromSewingCents + amountCents)
+                    else -> current.copy(savedCents = current.savedCents + amountCents, fromExternalCents = current.fromExternalCents + amountCents)
+                }
+                goalDao.update(updated)
+                if (source == "family" || source == "sewing") {
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                            accountId = source, type = "out",
+                            category = if (source == "family") "sav" else "sav_sew",
+                            name = "إيداع في هدف الادخار: ${current.name}", amountCents = amountCents
+                        )
+                    )
+                }
+                null
+            }
         }
-        goalDao.update(updated)
-        if (source == "family" || source == "sewing") {
-            txDao.insert(
-                TransactionEntity(
-                    ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                    accountId = source, type = "out",
-                    category = if (source == "family") "sav" else "sav_sew",
-                    name = "إيداع في هدف الادخار: ${goal.name}", amountCents = amountCents
-                )
-            )
+        if (error != null) {
+            showToast(error)
+        } else {
+            showToast("تم إيداع ${MoneyFormat.formatDzd(amountCents)} في ${goal.name}")
         }
-        showToast("تم إيداع ${MoneyFormat.formatDzd(amountCents)} في ${goal.name}")
     }
 
     fun withdrawFromGoal(goal: SavingsGoalEntity, amountCents: Long, dest: String) = viewModelScope.launch {
@@ -991,19 +1016,29 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("المبلغ أكبر من الرصيد المدخر")
             return@launch
         }
-        val updated = goal.copy(savedCents = max(0L, goal.savedCents - amountCents))
-        goalDao.update(updated)
-        if (dest == "family" || dest == "sewing") {
-            txDao.insert(
-                TransactionEntity(
-                    ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                    accountId = dest, type = "in",
-                    category = if (dest == "family") "extra" else "sew_in",
-                    name = "سحب من هدف الادخار: ${goal.name}", amountCents = amountCents
-                )
-            )
+        val error = db.withTransaction {
+            val current = goalDao.getById(goal.id)
+            when {
+                current == null -> "هدف الادخار غير موجود"
+                amountCents > current.savedCents -> "المبلغ أكبر من الرصيد المدخر الحالي"
+                else -> {
+                    goalDao.update(current.copy(savedCents = current.savedCents - amountCents))
+                    if (dest == "family" || dest == "sewing") {
+                        txDao.insert(
+                            TransactionEntity(
+                                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                                accountId = dest, type = "in",
+                                category = if (dest == "family") "extra" else "sew_in",
+                                name = "سحب من هدف الادخار: ${current.name}", amountCents = amountCents
+                            )
+                        )
+                    }
+                    null
+                }
+            }
         }
-        showToast("تم سحب ${MoneyFormat.formatDzd(amountCents)} من ${goal.name}")
+        if (error != null) showToast(error)
+        else showToast("تم سحب ${MoneyFormat.formatDzd(amountCents)} من ${goal.name}")
     }
 
     fun deleteGoal(goal: SavingsGoalEntity) = viewModelScope.launch {
