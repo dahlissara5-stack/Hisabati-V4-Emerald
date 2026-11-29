@@ -203,36 +203,39 @@ fun SandooqiBottomNav(
     }
 
     Surface(
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.985f),
-        shape = MaterialTheme.shapes.extraLarge,
-        tonalElevation = 1.dp,
-        shadowElevation = 8.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.99f),
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 18.dp, bottomEnd = 18.dp),
+        tonalElevation = 2.dp,
+        shadowElevation = 10.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.16f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+                .padding(horizontal = 9.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(androidx.compose.foundation.rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(7.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                allTabs.forEach { tab ->
-                    NavPrimaryItem(
-                        tab = tab,
-                        selected = selectedTab == tab,
-                        modifier = Modifier.width(if (familyEntryOnlyMode) 92.dp else 72.dp),
-                        compact = true,
-                        iconStyle = iconStyle,
-                        onClick = { onSelectTab(tab) }
-                    )
+            allTabs.chunked(4).forEach { rowTabs ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    rowTabs.forEach { tab ->
+                        NavPrimaryItem(
+                            tab = tab,
+                            selected = selectedTab == tab,
+                            modifier = Modifier.weight(1f),
+                            compact = !familyEntryOnlyMode,
+                            iconStyle = iconStyle,
+                            onClick = { onSelectTab(tab) }
+                        )
+                    }
+                    repeat((4 - rowTabs.size).coerceAtLeast(0)) {
+                        Spacer(Modifier.weight(1f))
+                    }
                 }
             }
         }
@@ -287,7 +290,7 @@ private fun NavPrimaryItem(
             imageVector = tabIcon(tab, selected, iconStyle),
             contentDescription = tab.label,
             tint = tintColor,
-            modifier = Modifier.size(if (compact) 24.dp else 27.dp)
+            modifier = Modifier.size(if (compact) 23.dp else 27.dp)
         )
         Spacer(Modifier.height(2.dp))
         Text(
