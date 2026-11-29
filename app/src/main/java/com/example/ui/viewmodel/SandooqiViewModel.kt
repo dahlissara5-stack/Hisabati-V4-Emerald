@@ -310,7 +310,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 val settings = prefs.settingsFlow.first()
                 val report = LedgerCalculator.computeMonthlyReport(ym, transactions, monthRecords, settings)
                 val surplus = max(0L, report.family.balanceCents)
-                val requestedSave = (surplus * pct) / 100L
+                val requestedSave = (surplus / 100L) * pct + ((surplus % 100L) * pct) / 100L
 
                 if (requestedSave > 0L && targetGoalId == null) {
                     "اختر هدف الادخار أولاً أو اجعل نسبة الادخار صفراً"
