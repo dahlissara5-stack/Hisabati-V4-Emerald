@@ -279,6 +279,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     // --- Treasury & Salaries ---
     fun saveSalaries(ym: String, s1Cents: Long, s2Cents: Long) = viewModelScope.launch {
         val existing = monthDao.getByYm(ym)
+        if (existing?.isClosed == true) {
+            showToast("لا يمكن تعديل رواتب شهر مغلق؛ افتح الشهر أولاً لتجنب اختلاف الترحيل")
+            return@launch
+        }
         monthDao.upsert(
             (existing ?: MonthRecordEntity(ym = ym)).copy(
                 salary1Cents = max(0L, s1Cents),
@@ -290,53 +294,55 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun closeMonth(targetGoalId: Long?, savePercent: Int) = viewModelScope.launch {
         val ym = DateUtils.currentYM()
-        val existing = monthDao.getByYm(ym) ?: MonthRecordEntity(ym = ym)
-        if (existing.isClosed) {
-            _showMonthClose.value = false
-            showToast("تم إغلاق ${DateUtils.formatYM(ym)} مسبقاً")
-            return@launch
-        }
         val report = uiState.value.currentReport
         val surplus = max(0L, report.family.balanceCents)
         val pct = savePercent.coerceIn(0, 100)
-        val saveCents = (surplus * pct) / 100L
-        val carryForward = max(0L, surplus - saveCents)
-
-        if (saveCents > 0L && targetGoalId != null) {
-            val goal = uiState.value.goals.find { it.id == targetGoalId }
-            if (goal != null) {
-                goalDao.update(
-                    goal.copy(
-                        savedCents = goal.savedCents + saveCents,
-                        fromHomeCents = goal.fromHomeCents + saveCents
-                    )
-                )
-                txDao.insert(
-                    TransactionEntity(
-                        ym = ym,
-                        dateISO = DateUtils.todayISO(),
-                        accountId = "family",
-                        type = "out",
-                        category = "sav",
-                        name = "ادخار من فائض إغلاق الشهر: ${goal.name}",
-                        amountCents = saveCents
-                    )
-                )
+        val requestedSave = (surplus * pct) / 100L
+        if (requestedSave > 0L && targetGoalId == null) {
+            showToast("اختر هدف الادخار أولاً أو اجعل نسبة الادخار صفراً")
+            return@launch
+        }
+        val error = db.withTransaction {
+            val existing = monthDao.getByYm(ym) ?: MonthRecordEntity(ym = ym)
+            if (existing.isClosed) {
+                "تم إغلاق ${DateUtils.formatYM(ym)} مسبقاً"
+            } else {
+                val goal = if (requestedSave > 0L) goalDao.getById(targetGoalId!!) else null
+                if (requestedSave > 0L && goal == null) {
+                    "هدف الادخار المحدد غير موجود؛ لم يتم إغلاق الشهر أو خصم أي مبلغ"
+                } else {
+                    val saved = if (goal != null) requestedSave else 0L
+                    val carryForward = max(0L, surplus - saved)
+                    if (goal != null) {
+                        goalDao.update(goal.copy(
+                            savedCents = goal.savedCents + saved,
+                            fromHomeCents = goal.fromHomeCents + saved
+                        ))
+                        txDao.insert(TransactionEntity(
+                            ym = ym, dateISO = DateUtils.todayISO(), accountId = "family",
+                            type = "out", category = "sav",
+                            name = "ادخار من فائض إغلاق الشهر: ${goal.name}",
+                            amountCents = saved
+                        ))
+                    }
+                    monthDao.upsert(existing.copy(
+                        isClosed = true, closedAt = DateUtils.todayISO(),
+                        savedToGoalCents = saved, carriedForwardCents = carryForward
+                    ))
+                    val nextYm = DateUtils.shiftYM(ym, 1)
+                    val nextRec = monthDao.getByYm(nextYm) ?: MonthRecordEntity(ym = nextYm)
+                    monthDao.upsert(nextRec.copy(carryoverInCents = carryForward))
+                    null
+                }
             }
         }
-        monthDao.upsert(
-            existing.copy(
-                isClosed = true,
-                closedAt = DateUtils.todayISO(),
-                savedToGoalCents = saveCents,
-                carriedForwardCents = carryForward
-            )
-        )
-        val nextYm = DateUtils.shiftYM(ym, 1)
-        val nextRec = monthDao.getByYm(nextYm) ?: MonthRecordEntity(ym = nextYm)
-        monthDao.upsert(nextRec.copy(carryoverInCents = carryForward))
-        _showMonthClose.value = false
-        showToast("تم إغلاق ${DateUtils.formatYM(ym)} وترحيل ${MoneyFormat.formatDzd(carryForward)}")
+        if (error != null) {
+            showToast(error)
+        } else {
+            _showMonthClose.value = false
+            val saved = (surplus * pct) / 100L
+            showToast("تم إغلاق ${DateUtils.formatYM(ym)} وترحيل ${MoneyFormat.formatDzd(max(0L, surplus - saved))}")
+        }
     }
 
     fun transferBetweenAccounts(fromAccount: String, toAccount: String, amountCents: Long, note: String) = viewModelScope.launch {
@@ -585,23 +591,29 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun paySingleDebt(debt: CreditorDebtEntity) = viewModelScope.launch {
-        val rem = max(0L, debt.amountCents - debt.paidCents)
-        if (rem <= 0L) return@launch
-        val isReceivable = debt.kind == "home_debt_in" || debt.kind == "rent_in"
-        debtDao.update(debt.copy(paidCents = debt.amountCents, settled = true))
-        txDao.insert(
-            TransactionEntity(
-                ym = DateUtils.currentYM(),
-                dateISO = DateUtils.todayISO(),
-                accountId = "family",
-                type = if (isReceivable) "in" else "out",
-                category = if (isReceivable) "extra" else "debt_payment",
-                name = if (isReceivable) "تحصيل بند (${debt.item}) من: ${debt.creditor}" else "تسديد بند (${debt.item}) لـ: ${debt.creditor}",
-                amountCents = rem,
-                creditor = debt.creditor
-            )
-        )
-        showToast(if (isReceivable) "تم تحصيل ${MoneyFormat.formatDzd(rem)}" else "تم تسديد ${MoneyFormat.formatDzd(rem)}")
+        val result = db.withTransaction {
+            val current = debtDao.getById(debt.id)
+            if (current == null) null else {
+                val rem = max(0L, current.amountCents - current.paidCents)
+                if (rem <= 0L) 0L else {
+                    val isReceivable = current.kind == "home_debt_in" || current.kind == "rent_in"
+                    debtDao.update(current.copy(paidCents = current.amountCents, settled = true))
+                    txDao.insert(TransactionEntity(
+                        ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                        accountId = "family", type = if (isReceivable) "in" else "out",
+                        category = if (isReceivable) "extra" else "debt_payment",
+                        name = if (isReceivable) "تحصيل بند (${current.item}) من: ${current.creditor}" else "تسديد بند (${current.item}) لـ: ${current.creditor}",
+                        amountCents = rem, creditor = current.creditor
+                    ))
+                    rem
+                }
+            }
+        }
+        when (result) {
+            null -> showToast("الدين غير موجود")
+            0L -> showToast("هذا الدين مسدد مسبقاً")
+            else -> showToast("تم تسجيل التسديد/التحصيل: ${MoneyFormat.formatDzd(result)}")
+        }
     }
 
     fun deleteDebt(id: Long) = viewModelScope.launch { debtDao.deleteById(id) }
@@ -651,27 +663,28 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun collectRentReceivable(debt: CreditorDebtEntity) = viewModelScope.launch {
-        val rem = max(0L, debt.amountCents - debt.paidCents)
-        if (rem <= 0L) return@launch
-        val isReceivable = debt.kind == "rent_in"
-        txDao.insert(
-            TransactionEntity(
-                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
-                type = if (isReceivable) "in" else "out",
-                category = if (isReceivable) "extra" else "debt_payment",
-                name = if (isReceivable) {
-                    "تحصيل كراء له (${debt.rentUnit.ifBlank { debt.item }}) من: ${debt.creditor}"
-                } else {
-                    "تسديد كراء (${debt.rentUnit.ifBlank { debt.item }}) إلى: ${debt.creditor}"
-                },
-                amountCents = rem, creditor = debt.creditor
-            )
-        )
-        debtDao.update(debt.copy(paidCents = debt.amountCents, settled = true))
-        showToast(
-            if (isReceivable) "تم تحصيل ${MoneyFormat.formatDzd(rem)} وإضافتها للخزينة"
-            else "تم تسديد ${MoneyFormat.formatDzd(rem)} من الخزينة"
-        )
+        val result = db.withTransaction {
+            val current = debtDao.getById(debt.id)
+            if (current == null) null else {
+                val rem = max(0L, current.amountCents - current.paidCents)
+                if (rem <= 0L) 0L else {
+                    val isReceivable = current.kind == "rent_in"
+                    txDao.insert(TransactionEntity(
+                        ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
+                        type = if (isReceivable) "in" else "out",
+                        category = if (isReceivable) "extra" else "debt_payment",
+                        name = if (isReceivable) "تحصيل كراء له (${current.rentUnit.ifBlank { current.item }}) من: ${current.creditor}"
+                            else "تسديد كراء (${current.rentUnit.ifBlank { current.item }}) إلى: ${current.creditor}",
+                        amountCents = rem, creditor = current.creditor
+                    ))
+                    debtDao.update(current.copy(paidCents = current.amountCents, settled = true))
+                    rem
+                }
+            }
+        }
+        if (result == null) showToast("سجل الكراء غير موجود")
+        else if (result == 0L) showToast("تم تسديد هذا السجل مسبقاً")
+        else showToast("تم تسجيل حركة الكراء بقيمة ${MoneyFormat.formatDzd(result)}")
     }
 
     fun addBillOrObligation(name: String, amountCents: Long, creditor: String, dateISO: String, isPaid: Boolean, isRecurring: Boolean, unpaidMonths: Int, photoUri: String = "") = viewModelScope.launch {
@@ -1113,21 +1126,27 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun recordOrderPayment(order: TailoringOrderEntity, amountCents: Long) = viewModelScope.launch {
-        val rem = LedgerCalculator.orderRemainingCents(order)
-        if (amountCents <= 0L || amountCents > rem) {
-            showToast("المبلغ غير صالح أو يتجاوز المتبقي")
-            return@launch
+        val error = db.withTransaction {
+            val current = orderDao.getById(order.id)
+            when {
+                current == null -> "الطلبية غير موجودة"
+                current.isCancelled -> "لا يمكن تحصيل دفعة لطلبية ملغاة"
+                amountCents <= 0L -> "أدخل مبلغاً أكبر من الصفر"
+                amountCents > LedgerCalculator.orderRemainingCents(current) -> "المبلغ يتجاوز المتبقي للطلبية"
+                else -> {
+                    orderDao.update(current.copy(paidCents = current.paidCents + amountCents))
+                    txDao.insert(TransactionEntity(
+                        ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
+                        type = "in", category = "sew_in",
+                        name = "دفعة طلبية (${current.client}): ${current.item}",
+                        amountCents = amountCents, orderId = current.id
+                    ))
+                    null
+                }
+            }
         }
-        orderDao.update(order.copy(paidCents = order.paidCents + amountCents))
-        txDao.insert(
-            TransactionEntity(
-                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
-                type = "in", category = "sew_in",
-                name = "دفعة طلبية (${order.client}): ${order.item}",
-                amountCents = amountCents, orderId = order.id
-            )
-        )
-        showToast("تم تسجيل دفعة ${MoneyFormat.formatDzd(amountCents)}")
+        if (error != null) showToast(error)
+        else showToast("تم تسجيل دفعة ${MoneyFormat.formatDzd(amountCents)}")
     }
 
     fun updateOrderStage(order: TailoringOrderEntity, newStage: String) = viewModelScope.launch {
@@ -1141,26 +1160,29 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun cancelOrder(order: TailoringOrderEntity, refundCents: Long) = viewModelScope.launch {
-        val netPaid = max(0L, order.paidCents - order.refundedCents)
-        val safeRefund = min(netPaid, max(0L, refundCents))
-        orderDao.update(
-            order.copy(
-                isCancelled = true,
-                stage = "ملغاة",
-                refundedCents = order.refundedCents + safeRefund
-            )
-        )
-        if (safeRefund > 0L) {
-            txDao.insert(
-                TransactionEntity(
-                    ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
-                    type = "out", category = "order_refund",
-                    name = "ردّ دفعة طلبية (${order.client}): ${order.item}",
-                    amountCents = safeRefund, orderId = order.id
-                )
-            )
+        val error = db.withTransaction {
+            val current = orderDao.getById(order.id)
+            when {
+                current == null -> "الطلبية غير موجودة"
+                current.isCancelled -> "الطلبية ملغاة مسبقاً"
+                refundCents < 0L -> "قيمة الاسترداد غير صحيحة"
+                refundCents > max(0L, current.paidCents - current.refundedCents) -> "قيمة الاسترداد تتجاوز صافي المبلغ المحصل"
+                else -> {
+                    orderDao.update(current.copy(
+                        isCancelled = true, stage = "ملغاة",
+                        refundedCents = current.refundedCents + refundCents
+                    ))
+                    if (refundCents > 0L) txDao.insert(TransactionEntity(
+                        ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
+                        type = "out", category = "order_refund",
+                        name = "ردّ دفعة طلبية (${current.client}): ${current.item}",
+                        amountCents = refundCents, orderId = current.id
+                    ))
+                    null
+                }
+            }
         }
-        showToast("تم إلغاء الطلبية")
+        if (error != null) showToast(error) else showToast("تم إلغاء الطلبية وتسجيل الاسترداد")
     }
 
     fun addSewMaterial(name: String, unit: String, qty: Double, minQty: Double, costPerUnitCents: Long, deductFromTreasury: Boolean) = viewModelScope.launch {
@@ -1522,26 +1544,26 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun paySewDebt(debt: CreditorDebtEntity, amountCents: Long) = viewModelScope.launch {
-        val rem = max(0L, debt.amountCents - debt.paidCents)
-        if (amountCents <= 0L || amountCents > rem) {
-            showToast("المبلغ غير صالح أو يتجاوز المتبقي")
-            return@launch
+        val error = db.withTransaction {
+            val current = debtDao.getById(debt.id)
+            when {
+                current == null -> "الدين غير موجود"
+                amountCents <= 0L || amountCents > max(0L, current.amountCents - current.paidCents) -> "المبلغ غير صالح أو يتجاوز المتبقي"
+                current.kind != "sew_debt_in" && current.kind != "sew_debt_out" -> "نوع الدين غير صحيح"
+                else -> {
+                    val isIn = current.kind == "sew_debt_in"
+                    debtDao.update(current.copy(paidCents = current.paidCents + amountCents, settled = current.paidCents + amountCents >= current.amountCents))
+                    txDao.insert(TransactionEntity(
+                        ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
+                        type = if (isIn) "in" else "out", category = if (isIn) "sew_in" else "sew_out",
+                        name = (if (isIn) "تحصيل دفعة دين من " else "تسديد دفعة دين إلى ") + current.creditor,
+                        amountCents = amountCents, creditor = current.creditor
+                    ))
+                    null
+                }
+            }
         }
-        val newPaid = debt.paidCents + amountCents
-        debtDao.update(debt.copy(paidCents = newPaid, settled = newPaid >= debt.amountCents))
-        val isIn = debt.kind == "sew_debt_in"
-        txDao.insert(
-            TransactionEntity(
-                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                accountId = "sewing",
-                type = if (isIn) "in" else "out",
-                category = if (isIn) "sew_in" else "sew_out",
-                name = (if (isIn) "تحصيل دفعة دين من " else "تسديد دفعة دين إلى ") + debt.creditor,
-                amountCents = amountCents,
-                creditor = debt.creditor
-            )
-        )
-        showToast("تم تسجيل الدفعة")
+        if (error != null) showToast(error) else showToast("تم تسجيل الدفعة")
     }
 
     // --- Tools & Settings ---
