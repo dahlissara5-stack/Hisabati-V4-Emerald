@@ -47,6 +47,7 @@ import com.example.domain.MoneyFormat
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.components.ScreenTitleBanner
 import com.example.ui.components.StatTile
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
@@ -150,7 +151,7 @@ fun DebtsScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 8.dp)) {
-            SectionHeader(
+            ScreenTitleBanner(
                 title = "الديون والالتزامات",
                 subtitle = "إدارة المستحقات والمدفوعات بوضوح",
                 icon = Icons.Rounded.ReceiptLong
