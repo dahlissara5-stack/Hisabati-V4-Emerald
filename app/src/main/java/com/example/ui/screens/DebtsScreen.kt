@@ -114,7 +114,7 @@ fun DebtsScreen(
     var rentImmediate by remember { mutableStateOf(false) }
 
     // Bills inputs
-    var billName by remember { mutableStateOf(CatalogDefaults.standardBills.first()) }
+    var billName by remember { mutableStateOf("فاتورة كهرباء وغاز") }
     var billNameMenuExpanded by remember { mutableStateOf(false) }
     val billNameOptions = listOf("فاتورة كهرباء وغاز", "فاتورة إنترنت", "فاتورة ماء")
     var billAmount by remember { mutableStateOf("") }
