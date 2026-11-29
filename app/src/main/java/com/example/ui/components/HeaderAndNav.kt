@@ -321,7 +321,7 @@ private fun NavMoreItem(
 ) {
     val active = selected || expanded
     val tintColor by animateColorAsState(
-        targetValue = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        targetValue = if (active) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
         label = "nav_tint_more"
     )
@@ -332,12 +332,15 @@ private fun NavMoreItem(
             .height(62.dp)
             .clip(RoundedCornerShape(19.dp))
             .background(
-                if (active) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)
+                if (active) androidx.compose.ui.graphics.Brush.linearGradient(
+                    listOf(Color(0xFF7028D9), Color(0xFF1264FF))
+                ) else androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f))
+                )
             )
             .border(
                 width = if (active) 1.dp else 0.5.dp,
-                color = if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+                color = if (active) Color.White.copy(alpha = 0.28f)
                 else MaterialTheme.colorScheme.outline.copy(alpha = 0.16f),
                 shape = RoundedCornerShape(19.dp)
             )
