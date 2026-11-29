@@ -194,7 +194,11 @@ fun SewingScreen(
 
         // 5 Sewing Tabs matching Sandooqi_V12_Ready
         item {
-            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 listOf(
                     0 to "الطلبيات",
                     1 to "المواعيد",
@@ -212,7 +216,7 @@ fun SewingScreen(
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         border = if (subTab == idx) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)) else null,
-                        modifier = Modifier.testTag("sewing_subtab_$idx")
+                        modifier = Modifier.heightIn(min = 44.dp).testTag("sewing_subtab_$idx")
                     )
                 }
             }
