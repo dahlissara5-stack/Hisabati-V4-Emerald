@@ -40,6 +40,12 @@ interface CreditorDebtDao {
     @Query("SELECT * FROM creditor_debts ORDER BY settled ASC, dateISO DESC, id DESC")
     fun observeAll(): Flow<List<CreditorDebtEntity>>
 
+    @Query("SELECT * FROM creditor_debts")
+    suspend fun getAll(): List<CreditorDebtEntity>
+
+    @Query("SELECT * FROM creditor_debts WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): CreditorDebtEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: CreditorDebtEntity): Long
 
@@ -112,6 +118,9 @@ interface SavingsGoalDao {
     @Query("SELECT * FROM savings_goals ORDER BY id ASC")
     fun observeAll(): Flow<List<SavingsGoalEntity>>
 
+    @Query("SELECT * FROM savings_goals WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SavingsGoalEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: SavingsGoalEntity): Long
 
@@ -153,6 +162,9 @@ interface SeasonalBudgetDao {
 interface TailoringOrderDao {
     @Query("SELECT * FROM tailoring_orders ORDER BY isCancelled ASC, isDone ASC, id DESC")
     fun observeAll(): Flow<List<TailoringOrderEntity>>
+
+    @Query("SELECT * FROM tailoring_orders WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): TailoringOrderEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: TailoringOrderEntity): Long
