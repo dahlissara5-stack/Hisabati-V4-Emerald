@@ -237,42 +237,48 @@ private fun OrderListControls(
                 val rem = LedgerCalculator.orderRemainingCents(order)
                 val isLate = !order.isCancelled && !order.isDone && order.dueDateISO.isNotBlank() && order.dueDateISO < today
                 SandooqiCard {
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("#${order.id} • ${order.client} — ${order.item}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            if (order.phone.isNotBlank()) {
-                                Text("هاتف: ${order.phone}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Text(
-                                text = "التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}" +
-                                    (if (order.fittingDateISO.isNotBlank()) " • القياس: ${order.fittingDateISO}" else "") +
-                                    (if (isLate) " (متأخرة!)" else ""),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (isLate) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                         if (order.photoUri.isNotBlank()) {
                             AsyncImage(
                                 model = order.photoUri,
                                 contentDescription = "صورة الموديل",
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp))
+                                modifier = Modifier.size(82.dp).clip(RoundedCornerShape(18.dp))
                             )
-                            Spacer(Modifier.width(6.dp))
+                        }
+                        Text(
+                            text = "طلبية #${order.id}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "${order.client} — ${order.item}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                        if (order.phone.isNotBlank()) {
+                            Text(
+                                text = "الهاتف: ${order.phone}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
                         }
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(50),
                             color = when {
                                 order.isCancelled -> MaterialTheme.colorScheme.errorContainer
-                                order.isDone -> IncomeGreen.copy(alpha = 0.16f)
-                                isLate -> ExpenseRed.copy(alpha = 0.14f)
+                                order.isDone -> IncomeGreen.copy(alpha = 0.14f)
+                                isLate -> ExpenseRed.copy(alpha = 0.12f)
                                 else -> MaterialTheme.colorScheme.primaryContainer
-                            },
-                            tonalElevation = 2.dp
+                            }
                         ) {
                             Text(
                                 text = if (order.isCancelled) "ملغاة" else if (order.isDone) "مسلّمة" else order.stage,
@@ -283,13 +289,24 @@ private fun OrderListControls(
                                     else -> MaterialTheme.colorScheme.onPrimaryContainer
                                 },
                                 fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp)
                             )
+                        }
+                        Text(
+                            text = "التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}" +
+                                (if (order.fittingDateISO.isNotBlank()) "   •   القياس: ${order.fittingDateISO}" else ""),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (isLate) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = if (isLate) FontWeight.Bold else FontWeight.Medium,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                        if (isLate) {
+                            Text("تجاوزت موعد التسليم", color = ExpenseRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         }
                     }
 
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
