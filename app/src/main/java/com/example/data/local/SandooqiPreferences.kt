@@ -41,13 +41,15 @@ data class SandooqiSettings(
     val budgetEnvelopes: List<BudgetEnvelopeItem> = CatalogDefaults.defaultBudgetEnvelopes,
     val sewingMachines: List<SewingMachine> = emptyList(),
     val customDebtActivities: List<String> = emptyList(),
-    val themeStyle: String = "violet"
+    val themeStyle: String = "violet",
+    val fontFamily: String = "ibm_plex"
 )
 
 class SandooqiPreferences(private val context: Context) {
     private object Keys {
         val DARK_MODE = booleanPreferencesKey("dark_mode")
         val THEME_STYLE = stringPreferencesKey("theme_style_v2")
+        val FONT_FAMILY = stringPreferencesKey("font_family")
         val PRIVACY_MODE = booleanPreferencesKey("privacy_mode")
         val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
         val MONTHLY_FAMILY_BUDGET = longPreferencesKey("monthly_family_budget_cents")
@@ -126,6 +128,7 @@ class SandooqiPreferences(private val context: Context) {
             budgetEnvelopes = envelopesList,
             customDebtActivities = customDebtActs,
             sewingMachines = machinesList,
+            fontFamily = prefs[Keys.FONT_FAMILY] ?: "ibm_plex",
             themeStyle = (prefs[Keys.THEME_STYLE] ?: "violet").let { savedStyle ->
                 // The previous Emerald default was the legacy app identity; migrate it to the approved Royal Violet design.
                 if (savedStyle == "emerald") "violet" else savedStyle
@@ -139,6 +142,11 @@ class SandooqiPreferences(private val context: Context) {
 
     suspend fun setThemeStyle(style: String) {
         context.sandooqiDataStore.edit { it[Keys.THEME_STYLE] = style }
+    }
+
+    suspend fun setFontFamily(font: String) {
+        val safeFont = font.takeIf { it in setOf("ibm_plex", "cairo", "tajawal", "alexandria") } ?: "ibm_plex"
+        context.sandooqiDataStore.edit { it[Keys.FONT_FAMILY] = safeFont }
     }
 
     suspend fun togglePrivacyMode() {
@@ -264,6 +272,7 @@ class SandooqiPreferences(private val context: Context) {
             it[Keys.SEWING_MACHINES_JSON] = sewingMachinesAdapter.toJson(settings.sewingMachines)
             it[Keys.CUSTOM_DEBT_ACTIVITIES] = settings.customDebtActivities.joinToString(",")
             it[Keys.THEME_STYLE] = settings.themeStyle
+            it[Keys.FONT_FAMILY] = settings.fontFamily
         }
     }
 }
