@@ -214,6 +214,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         prefs.setIconStyle(style)
         showToast("تم تحديث نمط الأيقونات")
     }
+    fun setAppearanceStyle(style: String) = viewModelScope.launch {
+        prefs.setAppearanceStyle(style)
+        showToast("تم تحديث الشكل العام للواجهة")
+    }
     fun togglePrivacyMode() = viewModelScope.launch { prefs.togglePrivacyMode() }
     fun toggleSound() = viewModelScope.launch { prefs.toggleSound() }
 
