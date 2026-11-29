@@ -359,9 +359,35 @@ fun ReportsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (tx.type == "in") IncomeGreen.copy(alpha = 0.13f)
+                            else ExpenseRed.copy(alpha = 0.13f)
+                        ) {
+                            Box(
+                                modifier = Modifier.size(42.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (tx.type == "in") Icons.Rounded.ArrowDownward
+                                    else Icons.Rounded.ArrowUpward,
+                                    contentDescription = null,
+                                    tint = if (tx.type == "in") IncomeGreen else ExpenseRed
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(tx.name, style = MaterialTheme.typography.titleSmall)
-                            Text("${tx.dateISO} • ${tx.expenseCategory.ifBlank { tx.category }}", style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                tx.name,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "${tx.dateISO} • ${tx.expenseCategory.ifBlank { tx.category }}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                         Text(
                             text = MoneyFormat.formatDzd(tx.amountCents, privacy),
