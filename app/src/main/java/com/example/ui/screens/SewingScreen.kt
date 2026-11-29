@@ -115,7 +115,7 @@ fun SewingScreen(
 
         // Sandooqi Workshop Hero Summary Strip
         item {
-            SandooqiCard(containerColor = SewingVioletSoft.copy(alpha = 0.5f)) {
+            SandooqiCard(containerColor = SewingAccentSoft.copy(alpha = 0.5f)) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
