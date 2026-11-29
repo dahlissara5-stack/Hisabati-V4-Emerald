@@ -135,7 +135,8 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
 
     SandooqiTheme(
         darkTheme = state.settings.darkMode,
-        themeStyle = state.settings.themeStyle
+        themeStyle = state.settings.themeStyle,
+        fontFamily = state.settings.fontFamily
     ) {
         if (showWelcome) {
             WelcomeScreen(onEnter = { showWelcome = false })
