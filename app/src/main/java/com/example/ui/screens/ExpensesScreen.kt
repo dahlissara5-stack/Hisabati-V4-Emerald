@@ -156,6 +156,13 @@ fun ExpensesScreen(
             }
         }
 
+        SectionHeader(
+            title = "المصروفات والمشتريات",
+            subtitle = "سجّل نفقاتك وتابع قائمة السوق وميزانيتك",
+            icon = Icons.Rounded.ShoppingBasket
+        )
+        Spacer(Modifier.height(8.dp))
+
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
