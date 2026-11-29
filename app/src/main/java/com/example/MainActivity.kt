@@ -33,6 +33,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -49,6 +51,7 @@ import com.example.ui.components.QuickAddBottomSheet
 import com.example.ui.components.SandooqiBottomNav
 import com.example.ui.components.SandooqiTopHeader
 import com.example.ui.components.VoiceEntryDialog
+import com.example.ui.components.WelcomeScreen
 import com.example.ui.theme.IncomeGreen
 import com.example.ui.screens.BudgetScreen
 import com.example.ui.screens.DebtsScreen
@@ -75,6 +78,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showWelcome by remember { mutableStateOf(true) }
     val context = LocalContext.current
     val fingerprintAvailable = remember(context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -119,6 +123,11 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         darkTheme = state.settings.darkMode,
         themeStyle = state.settings.themeStyle
     ) {
+        if (showWelcome) {
+            WelcomeScreen(onEnter = { showWelcome = false })
+            return@SandooqiTheme
+        }
+
         if (state.isAppLocked) {
             PinLockOverlay(
                 onUnlock = { viewModel.unlockApp(it) },
