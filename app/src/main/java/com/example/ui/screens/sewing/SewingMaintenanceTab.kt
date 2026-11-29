@@ -114,6 +114,10 @@ private fun SewingMaintenanceSection(
 
         machines.forEach { machine ->
             SandooqiCard {
+                val dateDue = DateUtils.daysBetweenISO(DateUtils.todayISO(), machine.nextMaintenanceDateISO)?.let { it <= 0 } == true
+                val remainingHours = machine.nextMaintenanceHours - machine.operatingHours
+                val warningLimit = (machine.maintenanceIntervalHours * 0.1).coerceAtMost(50.0)
+                val daysUntilDue = if (machine.nextMaintenanceDateISO.isNotBlank()) DateUtils.daysBetweenISO(DateUtils.todayISO(), machine.nextMaintenanceDateISO) else null
                 val maintenanceDue = machine.operatingHours >= machine.nextMaintenanceHours || dateDue
                 val maintenanceSoon = !maintenanceDue && (
                     (remainingHours > 0.0 && warningLimit > 0.0 && remainingHours <= warningLimit) ||
