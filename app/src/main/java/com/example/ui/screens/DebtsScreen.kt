@@ -205,27 +205,29 @@ fun DebtsScreen(
             0 -> {
                 // Top 3 Summary Tiles
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        StatTile(
-                            label = "ديون مفتوحة (عليه)",
-                            value = MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents, privacy),
-                            accentColor = ExpenseRed,
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.weight(1f)
-                        )
-                        StatTile(
-                            label = "مستحقات وكراء (له)",
-                            value = MoneyFormat.formatDzd(state.openRentReceivablesCents, privacy),
-                            accentColor = IncomeGreen,
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.weight(1f)
-                        )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            StatTile(
+                                label = "ديون مفتوحة (عليه)",
+                                value = MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents, privacy),
+                                accentColor = ExpenseRed,
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                modifier = Modifier.weight(1f)
+                            )
+                            StatTile(
+                                label = "مستحقات وكراء (له)",
+                                value = MoneyFormat.formatDzd(state.openRentReceivablesCents, privacy),
+                                accentColor = IncomeGreen,
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                         StatTile(
                             label = "كراء للدفع (عليه)",
                             value = MoneyFormat.formatDzd(openRentPayablesCents, privacy),
                             accentColor = GoldAccent,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
