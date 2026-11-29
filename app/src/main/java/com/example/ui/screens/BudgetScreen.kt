@@ -28,6 +28,7 @@ import com.example.domain.CatalogDefaults
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
+import com.example.ui.components.ScreenTitleBanner
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
@@ -104,15 +105,18 @@ fun BudgetScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item {
+            ScreenTitleBanner(
+                title = "تنظيم الميزانية",
+                subtitle = "خطط مصروفك ووزّع المبالغ وتابع المتبقي بوضوح",
+                icon = Icons.Rounded.AccountBalanceWallet
+            )
+        }
+
         // Monthly Budget Organizer (matching V12 design)
         item {
             SandooqiCard {
-                SectionHeader(
-                    title = "تنظيم الميزانية الشهرية",
-                    subtitle = "وزّع ميزانيتك على الكراء والمصروف وأي بنود إضافية، ويتم الخصم من المتبقي تلقائياً.",
-                    icon = Icons.Rounded.Calculate
-                )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(2.dp))
                 OutlinedButton(
                     onClick = {
                         budgetDialogText = if (state.settings.monthlyFamilyBudgetCents > 0L) {
