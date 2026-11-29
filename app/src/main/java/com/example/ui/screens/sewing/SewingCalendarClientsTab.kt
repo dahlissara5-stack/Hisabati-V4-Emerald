@@ -45,9 +45,21 @@ fun LazyListScope.sewingCalendarItems(
             SectionHeader(title = "مواعيد الخياطة الأسبوعية", subtitle = rangeLabel, icon = Icons.Rounded.CalendarMonth)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = { onChangeWeekOffset(weekOffset - 1) }, modifier = Modifier.weight(1f)) { Text("السابق") }
-                FilledTonalButton(onClick = { onChangeWeekOffset(0) }, modifier = Modifier.weight(1f)) { Text("هذا الأسبوع") }
-                OutlinedButton(onClick = { onChangeWeekOffset(weekOffset + 1) }, modifier = Modifier.weight(1f)) { Text("التالي") }
+                OutlinedButton(
+                    onClick = { onChangeWeekOffset(weekOffset - 1) },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("السابق", fontWeight = FontWeight.SemiBold) }
+                Button(
+                    onClick = { onChangeWeekOffset(0) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("هذا الأسبوع", fontWeight = FontWeight.Bold) }
+                OutlinedButton(
+                    onClick = { onChangeWeekOffset(weekOffset + 1) },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("التالي", fontWeight = FontWeight.SemiBold) }
             }
         }
     }
@@ -58,7 +70,7 @@ fun LazyListScope.sewingCalendarItems(
             Text(
                 text = if (iso == today) "$label (اليوم)" else label,
                 style = MaterialTheme.typography.titleSmall,
-                color = if (iso == today) EmeraldMain else MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary
             )
             Spacer(Modifier.height(4.dp))
             if (dayOrders.isEmpty()) {
