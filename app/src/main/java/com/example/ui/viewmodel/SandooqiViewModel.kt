@@ -294,45 +294,54 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun closeMonth(targetGoalId: Long?, savePercent: Int) = viewModelScope.launch {
         val ym = DateUtils.currentYM()
-        val report = uiState.value.currentReport
-        val surplus = max(0L, report.family.balanceCents)
         val pct = savePercent.coerceIn(0, 100)
-        val requestedSave = (surplus * pct) / 100L
-        if (requestedSave > 0L && targetGoalId == null) {
-            showToast("اختر هدف الادخار أولاً أو اجعل نسبة الادخار صفراً")
-            return@launch
-        }
+        var savedAmount = 0L
+        var carryForwardAmount = 0L
+
         val error = db.withTransaction {
             val existing = monthDao.getByYm(ym) ?: MonthRecordEntity(ym = ym)
             if (existing.isClosed) {
                 "تم إغلاق ${DateUtils.formatYM(ym)} مسبقاً"
             } else {
-                val goal = if (requestedSave > 0L) goalDao.getById(targetGoalId!!) else null
-                if (requestedSave > 0L && goal == null) {
-                    "هدف الادخار المحدد غير موجود؛ لم يتم إغلاق الشهر أو خصم أي مبلغ"
+                // Recalculate from a fresh database snapshot inside the same transaction.
+                // This avoids closing the month using a stale UI balance.
+                val transactions = txDao.getAll()
+                val monthRecords = monthDao.getAll().associateBy { it.ym }
+                val settings = prefs.settingsFlow.first()
+                val report = LedgerCalculator.computeMonthlyReport(ym, transactions, monthRecords, settings)
+                val surplus = max(0L, report.family.balanceCents)
+                val requestedSave = (surplus * pct) / 100L
+
+                if (requestedSave > 0L && targetGoalId == null) {
+                    "اختر هدف الادخار أولاً أو اجعل نسبة الادخار صفراً"
                 } else {
-                    val saved = if (goal != null) requestedSave else 0L
-                    val carryForward = max(0L, surplus - saved)
-                    if (goal != null) {
-                        goalDao.update(goal.copy(
-                            savedCents = goal.savedCents + saved,
-                            fromHomeCents = goal.fromHomeCents + saved
+                    val goal = if (requestedSave > 0L) goalDao.getById(targetGoalId!!) else null
+                    if (requestedSave > 0L && goal == null) {
+                        "هدف الادخار المحدد غير موجود؛ لم يتم إغلاق الشهر أو خصم أي مبلغ"
+                    } else {
+                        savedAmount = if (goal != null) requestedSave else 0L
+                        carryForwardAmount = max(0L, surplus - savedAmount)
+                        if (goal != null) {
+                            goalDao.update(goal.copy(
+                                savedCents = goal.savedCents + savedAmount,
+                                fromHomeCents = goal.fromHomeCents + savedAmount
+                            ))
+                            txDao.insert(TransactionEntity(
+                                ym = ym, dateISO = DateUtils.todayISO(), accountId = "family",
+                                type = "out", category = "sav",
+                                name = "ادخار من فائض إغلاق الشهر: ${goal.name}",
+                                amountCents = savedAmount
+                            ))
+                        }
+                        monthDao.upsert(existing.copy(
+                            isClosed = true, closedAt = DateUtils.todayISO(),
+                            savedToGoalCents = savedAmount, carriedForwardCents = carryForwardAmount
                         ))
-                        txDao.insert(TransactionEntity(
-                            ym = ym, dateISO = DateUtils.todayISO(), accountId = "family",
-                            type = "out", category = "sav",
-                            name = "ادخار من فائض إغلاق الشهر: ${goal.name}",
-                            amountCents = saved
-                        ))
+                        val nextYm = DateUtils.shiftYM(ym, 1)
+                        val nextRec = monthDao.getByYm(nextYm) ?: MonthRecordEntity(ym = nextYm)
+                        monthDao.upsert(nextRec.copy(carryoverInCents = carryForwardAmount))
+                        null
                     }
-                    monthDao.upsert(existing.copy(
-                        isClosed = true, closedAt = DateUtils.todayISO(),
-                        savedToGoalCents = saved, carriedForwardCents = carryForward
-                    ))
-                    val nextYm = DateUtils.shiftYM(ym, 1)
-                    val nextRec = monthDao.getByYm(nextYm) ?: MonthRecordEntity(ym = nextYm)
-                    monthDao.upsert(nextRec.copy(carryoverInCents = carryForward))
-                    null
                 }
             }
         }
@@ -340,8 +349,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast(error)
         } else {
             _showMonthClose.value = false
-            val saved = (surplus * pct) / 100L
-            showToast("تم إغلاق ${DateUtils.formatYM(ym)} وترحيل ${MoneyFormat.formatDzd(max(0L, surplus - saved))}")
+            showToast("تم إغلاق ${DateUtils.formatYM(ym)} وترحيل ${MoneyFormat.formatDzd(carryForwardAmount)}")
         }
     }
 
