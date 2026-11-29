@@ -29,7 +29,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
-import com.example.ui.components.DimensionalGlyph
 import com.example.ui.components.MoneyText
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
@@ -879,7 +878,12 @@ private fun HeroMiniPill(
                     .background(accent.copy(alpha = 0.24f)),
                 contentAlignment = Alignment.Center
             ) {
-                DimensionalGlyph(icon, null, Color.White, Modifier.size(19.dp))
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(19.dp)
+                )
             }
             Column(
                 modifier = Modifier.weight(1f),
