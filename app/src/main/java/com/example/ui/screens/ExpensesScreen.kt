@@ -287,7 +287,24 @@ fun ExpensesScreen(
                         value = searchProd,
                         onValueChange = { searchProd = it },
                         label = { Text("بحث سريع في المنتجات والتوابل...") },
-                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Rounded.Search,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        trailingIcon = {
+                            if (searchProd.isNotEmpty()) {
+                                IconButton(onClick = { searchProd = "" }) {
+                                    Icon(
+                                        Icons.Rounded.Close,
+                                        contentDescription = "مسح البحث",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("catalog_search_input")
                     )
