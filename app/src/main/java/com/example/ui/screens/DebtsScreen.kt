@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SectionPdfExportButton
+
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -212,6 +214,36 @@ fun DebtsScreen(
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+        item {
+            SectionPdfExportButton(
+                title = "الديون والفواتير والالتزامات",
+                fileName = "Hisabati_Debts_${state.currentYM}.pdf",
+                details = buildList {
+                        add("تاريخ التقرير: ${DateUtils.todayISO()}")
+                        add("إجمالي أصل الديون المسجلة: ${MoneyFormat.formatDzd(state.debts.sumOf { it.amountCents }, false)}")
+                        add("إجمالي المدفوع من الديون: ${MoneyFormat.formatDzd(state.debts.sumOf { it.paidCents }, false)}")
+                        add("إجمالي المتبقي: ${MoneyFormat.formatDzd(state.debts.sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }, false)}")
+                        add("الالتزامات الشهرية غير المسددة: ${MoneyFormat.formatDzd(state.unpaidObligationsCents, false)}")
+                        add("")
+                        add("سجل الديون والمستحقات")
+                        state.debts.sortedBy { it.dateISO }.forEach { debt ->
+                            add("${debt.dateISO} | ${debt.creditor} | ${debt.item} | ${debt.kind} | الأصل: ${MoneyFormat.formatDzd(debt.amountCents, false)} | المدفوع: ${MoneyFormat.formatDzd(debt.paidCents, false)} | المتبقي: ${MoneyFormat.formatDzd((debt.amountCents - debt.paidCents).coerceAtLeast(0L), false)} | الاستحقاق: ${debt.dueDateISO} | ${debt.note}")
+                        }
+                        add("")
+                        add("الفواتير والالتزامات")
+                        state.obligations.forEach { obligation ->
+                            add("${obligation.name} | الجهة: ${obligation.creditor} | المبلغ: ${MoneyFormat.formatDzd(obligation.amountCents, false)} | البداية: ${obligation.startYM} | متكرر: ${obligation.isRecurringBill} | الأشهر المسددة: ${obligation.paidMonthsCsv}")
+                        }
+                        add("")
+                        add("التسهيلات والخدمات")
+                        state.facPlans.forEach { plan ->
+                            add("${plan.name} | ${if (plan.planType == "srv") "خدمات" else "تسهيلات"} | القسط: ${MoneyFormat.formatDzd(plan.installmentCents, false)} | الأقساط: ${plan.paidMonths}/${plan.totalMonths} | آخر تسديد: ${plan.lastPaidYM}")
+                        }
+                    },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
                 when (targetSubTab) {
             0 -> {
                 // Top 3 Summary Tiles
