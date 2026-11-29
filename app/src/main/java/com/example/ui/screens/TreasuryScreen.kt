@@ -449,13 +449,46 @@ fun TreasuryScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(tx.name, style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                text = "${tx.dateISO} • ${accountLabel(tx.accountId)}" + if (isCredit) " • دين" else "",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            val movementColor = when {
+                                isTransfer -> MaterialTheme.colorScheme.primary
+                                isCredit -> GoldAccent
+                                isIn -> IncomeGreen
+                                else -> ExpenseRed
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(13.dp),
+                                color = movementColor.copy(alpha = 0.13f),
+                                border = BorderStroke(1.dp, movementColor.copy(alpha = 0.22f))
+                            ) {
+                                Icon(
+                                    imageVector = when {
+                                        isTransfer -> Icons.Rounded.SwapHoriz
+                                        isCredit -> Icons.Rounded.CreditCard
+                                        isIn -> Icons.Rounded.ArrowDownward
+                                        else -> Icons.Rounded.ArrowUpward
+                                    },
+                                    contentDescription = null,
+                                    tint = movementColor,
+                                    modifier = Modifier.padding(10.dp).size(20.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    tx.name,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "${tx.dateISO} • ${accountLabel(tx.accountId)}" + if (isCredit) " • دين" else "",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -599,8 +632,21 @@ private fun AccountChoiceRow(
             FilterChip(
                 selected = selected == id,
                 onClick = { onSelect(id) },
-                label = { Text(label, maxLines = 1) },
-                modifier = Modifier.weight(1f)
+                label = {
+                    Text(
+                        label,
+                        maxLines = 1,
+                        fontWeight = if (selected == id) FontWeight.Bold else FontWeight.Medium
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                border = if (selected == id) {
+                    BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.78f))
+                } else null,
+                modifier = Modifier.weight(1f).heightIn(min = 44.dp)
             )
         }
     }
