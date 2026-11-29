@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SectionPdfExportButton
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -212,6 +214,34 @@ fun ExpensesScreen(
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+        item {
+            SectionPdfExportButton(
+                title = "المصاريف وقائمة السوق",
+                fileName = "Hisabati_Expenses_${state.currentYM}.pdf",
+                details = buildList {
+                        add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
+                        val expenses = state.transactions.filter { it.ym == state.currentYM && it.type == "out" && !it.isCreditPurchase }
+                        val creditPurchases = state.transactions.filter { it.ym == state.currentYM && it.isCreditPurchase }
+                        add("عدد المصروفات النقدية: ${expenses.size}")
+                        add("إجمالي المصروفات النقدية: ${MoneyFormat.formatDzd(expenses.sumOf { it.amountCents }, false)}")
+                        add("عدد المشتريات الآجلة: ${creditPurchases.size}")
+                        add("إجمالي المشتريات الآجلة: ${MoneyFormat.formatDzd(creditPurchases.sumOf { it.amountCents }, false)}")
+                        add("")
+                        add("تفاصيل المصروفات")
+                        expenses.sortedBy { it.dateISO }.forEach { tx ->
+                            add("${tx.dateISO} | ${tx.name} | ${tx.expenseCategory.ifBlank { tx.category }} | ${tx.accountId} | ${MoneyFormat.formatDzd(tx.amountCents, false)} | ${tx.note}")
+                        }
+                        add("")
+                        add("قائمة المشتريات")
+                        add("عدد العناصر: ${state.marketItems.size} | المكتمل: ${state.marketItems.count { it.isDone }} | المتبقي: ${state.marketItems.count { !it.isDone }}")
+                        state.marketItems.forEach { item ->
+                            add("${if (item.isDone) "مكتمل" else "متبقي"} | ${item.name} | الكمية: ${item.quantity} ${item.unit} | سعر الوحدة: ${MoneyFormat.formatDzd(item.unitPriceCents, false)} | الفئة: ${item.category}")
+                        }
+                    },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
                 if (targetSubTab == 0) {
                     // Unified Monthly Budget Progress Bar
                     item {
