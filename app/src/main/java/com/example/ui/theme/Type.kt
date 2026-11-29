@@ -64,19 +64,19 @@ val SandooqiTypography = Typography(
     ),
     bodyLarge = TextStyle(
         fontFamily = IbmPlexArabicFontFamily,
-        fontWeight = FontWeight.Normal,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 24.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = IbmPlexArabicFontFamily,
-        fontWeight = FontWeight.Normal,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 22.sp
     ),
     bodySmall = TextStyle(
         fontFamily = IbmPlexArabicFontFamily,
-        fontWeight = FontWeight.Normal,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         lineHeight = 18.sp
     ),
