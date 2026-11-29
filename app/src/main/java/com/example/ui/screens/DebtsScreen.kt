@@ -1238,6 +1238,7 @@ fun DebtsScreen(
     }
 }
 }
+}
 
 @Composable
 private fun InstallmentPlanCard(
