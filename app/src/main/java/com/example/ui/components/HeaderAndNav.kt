@@ -259,10 +259,16 @@ private fun NavPrimaryItem(
         modifier = modifier
             .height(if (compact) 48.dp else 58.dp)
             .clip(itemShape)
-            .background(
-                if (selected) androidx.compose.ui.graphics.Brush.linearGradient(
-                    listOf(Color(0xFF7028D9), Color(0xFF1264FF))
-                ) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f)
+            .then(
+                if (selected) Modifier.background(
+                    brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(Color(0xFF7028D9), Color(0xFF1264FF))
+                    ),
+                    shape = itemShape
+                ) else Modifier.background(
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
+                    shape = itemShape
+                )
             )
             .border(
                 width = if (selected) 1.dp else 0.5.dp,
