@@ -150,8 +150,8 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .shadow(2.dp, RoundedCornerShape(26.dp), clip = false)
-                    .clip(RoundedCornerShape(26.dp))
+                    .shadow(2.dp, RoundedCornerShape(24.dp), clip = false)
+                    .clip(RoundedCornerShape(24.dp))
                     .background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
                             listOf(Color(0xFF5420A8), Color(0xFF7028D9), Color(0xFF1264FF), Color(0xFF286FEA))
@@ -635,51 +635,51 @@ private fun HomeMetricCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.heightIn(min = 116.dp),
-        shape = RoundedCornerShape(20.dp),
+        modifier = modifier.heightIn(min = 122.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
-        shadowElevation = 7.dp,
-        tonalElevation = 3.dp
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.34f)),
+        shadowElevation = 6.dp,
+        tonalElevation = 2.dp
     ) {
         Box {
             Box(
                 Modifier.fillMaxWidth().height(5.dp).align(Alignment.TopCenter)
                     .background(
                         androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            listOf(accent.copy(alpha = 0.35f), accent, accent.copy(alpha = 0.48f))
+                            listOf(accent.copy(alpha = 0.45f), accent, accent.copy(alpha = 0.62f))
                         )
                     )
             )
             Box(
-                Modifier.align(Alignment.BottomEnd).size(76.dp).offset(x = 28.dp, y = 28.dp)
+                Modifier.align(Alignment.BottomEnd).size(82.dp).offset(x = 26.dp, y = 27.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(accent.copy(alpha = 0.075f))
+                    .background(accent.copy(alpha = 0.09f))
             )
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
                         androidx.compose.ui.graphics.Brush.verticalGradient(
-                            listOf(accent.copy(alpha = 0.12f), MaterialTheme.colorScheme.surface.copy(alpha = 0.99f))
+                            listOf(accent.copy(alpha = 0.16f), MaterialTheme.colorScheme.surface.copy(alpha = 0.98f))
                         )
                     )
-                    .padding(horizontal = 9.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(horizontal = 9.dp, vertical = 11.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     Box(
-                        modifier = Modifier.size(34.dp)
-                            .shadow(4.dp, RoundedCornerShape(11.dp))
-                            .clip(RoundedCornerShape(12.dp))
+                        modifier = Modifier.size(38.dp)
+                            .shadow(4.dp, RoundedCornerShape(50))
+                            .clip(RoundedCornerShape(50))
                             .background(
                                 androidx.compose.ui.graphics.Brush.linearGradient(
-                                    listOf(accent.copy(alpha = 1f), accent.copy(alpha = 0.68f))
+                                    listOf(accent, accent.copy(alpha = 0.72f))
                                 )
                             ),
                         contentAlignment = Alignment.Center
                     ) {
-                        DimensionalGlyph(icon, null, Color.White, Modifier.size(20.dp))
+                        DimensionalGlyph(icon, null, Color.White, Modifier.size(21.dp))
                     }
                     Text(
                         text = label,
@@ -692,7 +692,8 @@ private fun HomeMetricCard(
                 MoneyText(
                     cents = amount,
                     privacyMode = privacy,
-                    style = MaterialTheme.typography.labelSmall
+                    style = MaterialTheme.typography.labelSmall,
+                    color = accent
                 )
             }
         }
