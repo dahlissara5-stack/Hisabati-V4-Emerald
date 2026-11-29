@@ -223,6 +223,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         _isUnlocked.value = true
     }
 
+    fun lockApp() {
+        if (uiState.value.settings.appLockEnabled) {
+            _isUnlocked.value = false
+        }
+    }
+
     fun configureAppLock(pin: String, enabled: Boolean) = viewModelScope.launch {
         if (enabled && (pin.length !in 4..8 || pin.any { !it.isDigit() })) {
             showToast("أدخل رمزاً جديداً يتكون من 4 إلى 8 أرقام")
