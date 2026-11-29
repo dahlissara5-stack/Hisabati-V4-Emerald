@@ -41,11 +41,11 @@ fun SandooqiCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(21.dp),
+        shape = RoundedCornerShape(22.dp),
         color = containerColor,
-        tonalElevation = 1.dp,
-        shadowElevation = 3.dp,
-        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.42f)),
+        tonalElevation = 1.5.dp,
+        shadowElevation = 4.dp,
+        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.52f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
