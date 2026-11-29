@@ -565,23 +565,19 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     .sumOf { max(0L, it.amountCents - it.paidCents) }
                 Pair(if (available == 0L) "لا توجد ديون مفتوحة لهذا الاسم" else "المبلغ يتجاوز إجمالي المتبقي: ${MoneyFormat.formatDzd(available)}", 0L)
             } else {
-                var invalid = false
-                for (allocation in allocations) {
-                    val debt = latestDebts.firstOrNull { it.id == allocation.debtId } ?: run {
-                        invalid = true
-                        break
-                    }
-                    val remaining = max(0L, debt.amountCents - debt.paidCents)
-                    if (allocation.amountCents <= 0L || allocation.amountCents > remaining) {
-                        invalid = true
-                        break
-                    }
-                    val newPaid = debt.paidCents + allocation.amountCents
-                    debtDao.update(debt.copy(paidCents = newPaid, settled = newPaid >= debt.amountCents))
+                val invalid = allocations.any { allocation ->
+                    val debt = latestDebts.firstOrNull { it.id == allocation.debtId }
+                    debt == null || allocation.amountCents <= 0L ||
+                        allocation.amountCents > max(0L, debt.amountCents - debt.paidCents)
                 }
                 if (invalid) {
                     Pair("تغيرت بيانات الدين؛ أعد المحاولة", 0L)
                 } else {
+                    for (allocation in allocations) {
+                        val debt = latestDebts.first { it.id == allocation.debtId }
+                        val newPaid = debt.paidCents + allocation.amountCents
+                        debtDao.update(debt.copy(paidCents = newPaid, settled = newPaid >= debt.amountCents))
+                    }
                     val applied = allocations.sumOf { it.amountCents }
                     txDao.insert(TransactionEntity(
                         ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
