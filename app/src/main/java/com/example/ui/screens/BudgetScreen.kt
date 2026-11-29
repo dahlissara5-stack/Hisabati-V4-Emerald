@@ -507,48 +507,106 @@ fun BudgetScreen(
             SandooqiCard {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(goal.name, style = MaterialTheme.typography.titleMedium)
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+                        shadowElevation = 4.dp,
+                        modifier = Modifier.size(88.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(
+                                progress = { animatedGoalPct },
+                                modifier = Modifier.size(70.dp),
+                                strokeWidth = 7.dp,
+                                color = IncomeGreen,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(
+                                    Icons.Rounded.Savings,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    "${(pct * 100).toInt()}%",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(goal.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
                         Text(
-                            "${MoneyFormat.formatDzd(goal.savedCents, privacy)} / ${MoneyFormat.formatDzd(goal.targetCents, privacy)}",
-                            style = MaterialTheme.typography.bodySmall,
+                            MoneyFormat.formatDzd(goal.savedCents, privacy),
+                            style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            "من أصل ${MoneyFormat.formatDzd(goal.targetCents, privacy)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Text("${(pct * 100).toInt()}%", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    if (state.goals.size > 1 && goal.savedCents == 0L) {
+                        IconButton(onClick = { viewModel.deleteGoal(goal) }) {
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف", tint = MaterialTheme.colorScheme.error)
+                        }
+                    }
                 }
-                Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { animatedGoalPct },
-                    color = IncomeGreen,
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(6.dp))
+                Spacer(Modifier.height(12.dp))
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("المتبقي للهدف", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            MoneyFormat.formatDzd(remaining, privacy),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (remaining == 0L) IncomeGreen else MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "مساهمة العائلي: ${MoneyFormat.formatDzd(goal.fromHomeCents, privacy)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (remaining > 0L) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "المتبقي للهدف: ${MoneyFormat.formatDzd(remaining, privacy)} • مساهمة العائلي ${MoneyFormat.formatDzd(goal.fromHomeCents, privacy)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = { actionGoal = goal; isWithdraw = false; goalAmtText = "" },
-                        modifier = Modifier.weight(1f)
-                    ) { Text("إيداع") }
+                        modifier = Modifier.weight(1f).heightIn(min = 46.dp)
+                    ) {
+                        Icon(Icons.Rounded.AddCircleOutline, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("إيداع")
+                    }
                     OutlinedButton(
                         onClick = { actionGoal = goal; isWithdraw = true; goalAmtText = "" },
-                        modifier = Modifier.weight(1f)
-                    ) { Text("سحب") }
-                    if (state.goals.size > 1 && goal.savedCents == 0L) {
-                        IconButton(onClick = { viewModel.deleteGoal(goal) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
-                        }
+                        modifier = Modifier.weight(1f).heightIn(min = 46.dp)
+                    ) {
+                        Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("سحب")
                     }
                 }
             }
