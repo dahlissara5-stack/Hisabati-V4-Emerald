@@ -241,8 +241,11 @@ fun HomeScreen(
             }
         }
 
-               item {
-            Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 HomeMetricCard(
                     label = "الإيرادات",
                     amount = rep.family.externalIncomeCents,
@@ -259,8 +262,16 @@ fun HomeScreen(
                     icon = Icons.Rounded.TrendingDown,
                     modifier = Modifier.weight(1f)
                 )
+                HomeMetricCard(
+                    label = "الديون",
+                    amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
+                    privacy = privacy,
+                    accent = GoldAccent,
+                    icon = Icons.Rounded.ReceiptLong,
+                    modifier = Modifier.weight(1f)
+                )
             }
-        } // Runway Meter
+        } // Premium monthly overview
         // Quick Action Shortcuts + Customizable 1-Tap Quick Expenses
         item {
             SandooqiCard {
@@ -591,8 +602,8 @@ private fun HomeMetricCard(
                             listOf(accent.copy(alpha = 0.12f), MaterialTheme.colorScheme.surface.copy(alpha = 0.99f))
                         )
                     )
-                    .padding(horizontal = 11.dp, vertical = 13.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(horizontal = 9.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     Box(
@@ -610,7 +621,7 @@ private fun HomeMetricCard(
                     }
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
                         color = MaterialTheme.colorScheme.onSurface
@@ -619,7 +630,7 @@ private fun HomeMetricCard(
                 MoneyText(
                     cents = amount,
                     privacyMode = privacy,
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelSmall
                 )
             }
         }
