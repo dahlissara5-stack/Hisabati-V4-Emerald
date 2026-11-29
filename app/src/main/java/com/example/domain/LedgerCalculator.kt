@@ -273,7 +273,7 @@ object LedgerCalculator {
     }
 
     fun groupReceivableDebts(debts: List<CreditorDebtEntity>, todayISO: String): List<CreditorGroupSummary> {
-        return groupDebtsByKind(debts, setOf("home_debt_in"), todayISO)
+        return groupDebtsByKind(debts, setOf("home_debt_in", "rent_in"), todayISO)
     }
 
     private fun groupDebtsByKind(
