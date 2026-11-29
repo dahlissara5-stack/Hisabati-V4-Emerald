@@ -334,7 +334,11 @@ fun LazyListScope.toolsSettingsTab(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("قفل التطبيق بالرمز السري عند الفتح", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text("الرمز الحالي: ${state.settings.appPin}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            "يمكنك فتح التطبيق بالبصمة عند توفر مستشعر وبصمة مسجلة، أو باستخدام الرمز السري.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                     Surface(
                         shape = RoundedCornerShape(8.dp),
