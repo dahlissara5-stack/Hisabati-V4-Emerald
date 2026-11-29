@@ -86,7 +86,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             ) {
                 Box(
                     modifier = Modifier
-                        .background(Brush.linearGradient(listOf(WelcomeViolet, WelcomeBlue))),
+                        .background(Brush.linearGradient(listOf(WelcomeEmerald, WelcomeBlue))),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -168,7 +168,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Brush.horizontalGradient(listOf(WelcomeViolet, WelcomeBlue))),
+                        .background(Brush.horizontalGradient(listOf(WelcomeEmerald, WelcomeBlue))),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
