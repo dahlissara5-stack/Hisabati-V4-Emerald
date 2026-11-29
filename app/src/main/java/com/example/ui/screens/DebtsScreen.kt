@@ -371,13 +371,13 @@ fun DebtsScreen(
                                     FilterChip(
                                         selected = rentIsReceivable,
                                         onClick = { rentIsReceivable = true },
-                                        label = { Text("كراء له (إيجار لي)", maxLines = 1) },
+                                        label = { Text("محل أملكه: إيجار مستحق لي", maxLines = 1) },
                                         modifier = Modifier.weight(1f)
                                     )
                                     FilterChip(
                                         selected = !rentIsReceivable,
                                         onClick = { rentIsReceivable = false },
-                                        label = { Text("كراء عليه (التزام)", maxLines = 1) },
+                                        label = { Text("محل أستأجره: إيجار مستحق عليّ", maxLines = 1) },
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
@@ -399,7 +399,7 @@ fun DebtsScreen(
                                     OutlinedTextField(
                                         value = rentParty,
                                         onValueChange = { rentParty = it },
-                                        label = { Text("المستأجر / المؤجر") },
+                                        label = { Text(if (rentIsReceivable) "اسم المستأجر" else "اسم مالك المحل / المؤجر") },
                                         singleLine = true,
                                         modifier = Modifier.weight(1f)
                                     )
@@ -426,7 +426,11 @@ fun DebtsScreen(
                                     modifier = Modifier.clickable { rentImmediate = !rentImmediate }
                                 ) {
                                     Checkbox(checked = rentImmediate, onCheckedChange = { rentImmediate = it })
-                                    Text("تحصيل / دفع فوري في الخزينة العائلية", style = MaterialTheme.typography.bodySmall)
+                                    Text(
+                                        if (rentIsReceivable) "تم قبض الإيجار الآن وإضافته إلى الإيرادات والرصيد"
+                                        else "تم دفع الإيجار الآن وخصمه من المصروفات والرصيد",
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
                                 }
                                 Button(
                                     onClick = {
