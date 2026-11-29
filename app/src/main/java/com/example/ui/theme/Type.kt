@@ -25,77 +25,101 @@ val AlexandriaDisplayFontFamily = FontFamily(
 val TajawalBodyFontFamily = IbmPlexArabicFontFamily
 val CairoDisplayFontFamily = AlexandriaDisplayFontFamily
 
-val SandooqiTypography = Typography(
+val CairoArabicFontFamily = FontFamily(
+    Font(R.font.cairo, FontWeight.Normal),
+    Font(R.font.cairo, FontWeight.Medium),
+    Font(R.font.cairo, FontWeight.SemiBold),
+    Font(R.font.cairo, FontWeight.Bold)
+)
+
+val TajawalArabicFontFamily = FontFamily(
+    Font(R.font.tajawal, FontWeight.Normal),
+    Font(R.font.tajawal, FontWeight.Medium),
+    Font(R.font.tajawal, FontWeight.SemiBold),
+    Font(R.font.tajawal, FontWeight.Bold)
+)
+
+fun resolveArabicFontFamily(key: String): FontFamily = when (key) {
+    "cairo" -> CairoArabicFontFamily
+    "tajawal" -> TajawalArabicFontFamily
+    "alexandria" -> AlexandriaDisplayFontFamily
+    else -> IbmPlexArabicFontFamily
+}
+
+fun sandooqiTypography(fontKey: String = "ibm_plex"): Typography {
+    val selectedFontFamily = resolveArabicFontFamily(fontKey)
+    return Typography(
     displaySmall = TextStyle(
-        fontFamily = AlexandriaDisplayFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.ExtraBold,
         fontSize = 31.sp,
         lineHeight = 40.sp
     ),
     headlineMedium = TextStyle(
-        fontFamily = AlexandriaDisplayFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 25.sp,
         lineHeight = 34.sp
     ),
     headlineSmall = TextStyle(
-        fontFamily = AlexandriaDisplayFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 21.sp,
         lineHeight = 29.sp
     ),
     titleLarge = TextStyle(
-        fontFamily = AlexandriaDisplayFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
         lineHeight = 24.sp
     ),
     titleMedium = TextStyle(
-        fontFamily = IbmPlexArabicFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 17.sp,
         lineHeight = 24.sp
     ),
     titleSmall = TextStyle(
-        fontFamily = IbmPlexArabicFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp
     ),
     bodyLarge = TextStyle(
-        fontFamily = IbmPlexArabicFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 24.sp
     ),
     bodyMedium = TextStyle(
-        fontFamily = IbmPlexArabicFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 22.sp
     ),
     bodySmall = TextStyle(
-        fontFamily = IbmPlexArabicFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         lineHeight = 18.sp
     ),
     labelLarge = TextStyle(
-        fontFamily = IbmPlexArabicFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
         lineHeight = 20.sp
     ),
     labelMedium = TextStyle(
-        fontFamily = IbmPlexArabicFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,
         lineHeight = 16.sp
     ),
     labelSmall = TextStyle(
-        fontFamily = IbmPlexArabicFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,
         lineHeight = 16.sp
     )
-)
+    )
+}
