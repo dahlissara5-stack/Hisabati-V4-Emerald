@@ -264,7 +264,7 @@ private fun NavPrimaryItem(
             .then(
                 if (selected) Modifier.background(
                     brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                        listOf(Color(0xFF7028D9), Color(0xFF1264FF))
+                        listOf(accentColor, accentColor.copy(alpha = 0.82f))
                     ),
                     shape = itemShape
                 ) else Modifier.background(
