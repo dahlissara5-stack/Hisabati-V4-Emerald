@@ -286,12 +286,23 @@ private fun NavPrimaryItem(
             .padding(horizontal = 1.dp, vertical = if (compact) 3.dp else 5.dp)
             .testTag("nav_tab_${tab.route}")
     ) {
-        Icon(
-            imageVector = tabIcon(tab, selected, iconStyle),
-            contentDescription = tab.label,
-            tint = tintColor,
-            modifier = Modifier.size(if (compact) 23.dp else 27.dp)
-        )
+        Box(
+            modifier = Modifier
+                .size(if (compact) 34.dp else 40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(
+                    if (selected) Color.White.copy(alpha = 0.17f)
+                    else accentColor.copy(alpha = 0.11f)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = tabIcon(tab, selected, iconStyle),
+                contentDescription = tab.label,
+                tint = tintColor,
+                modifier = Modifier.size(if (compact) 21.dp else 24.dp)
+            )
+        }
         Spacer(Modifier.height(2.dp))
         Text(
             text = when (tab) {
