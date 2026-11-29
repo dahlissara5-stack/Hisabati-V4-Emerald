@@ -714,6 +714,17 @@ fun ExpensesScreen(
                     value = recentSearch,
                     onValueChange = { recentSearch = it },
                     label = { Text("بحث في المشتريات أو المحل...") },
+                    trailingIcon = {
+                        if (recentSearch.isNotEmpty()) {
+                            IconButton(onClick = { recentSearch = "" }) {
+                                Icon(
+                                    Icons.Rounded.Close,
+                                    contentDescription = "مسح البحث",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
