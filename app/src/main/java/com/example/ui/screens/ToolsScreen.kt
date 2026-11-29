@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SectionPdfExportButton
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -149,6 +151,35 @@ fun ToolsScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            SectionPdfExportButton(
+                title = "الأدوات والتحليلات والضمانات",
+                fileName = "Hisabati_Tools_${state.currentYM}.pdf",
+                details = buildList {
+                    add("تاريخ التقرير: ${DateUtils.todayISO()}")
+                    add("عدد أفراد العائلة: ${state.settings.familyMembers.size}")
+                    add("عدد المنتجات المخصصة: ${state.settings.customProducts.size}")
+                    add("عدد القوالب السريعة: ${state.settings.quickExpenses.size}")
+                    add("")
+                    add("مقارنات الأسعار")
+                    state.priceChecks.sortedBy { it.dateISO }.forEach { price ->
+                        add("${price.dateISO} | ${price.product} | المتجر: ${price.store} | السعر: ${MoneyFormat.formatDzd(price.unitPriceCents, false)}")
+                    }
+                    add("")
+                    add("الضمانات")
+                    state.warranties.sortedBy { it.expiryDateISO }.forEach { warranty ->
+                        add("${warranty.deviceName} | الفئة: ${warranty.category} | المتجر: ${warranty.store} | الشراء: ${warranty.purchaseDateISO} | نهاية الضمان: ${warranty.expiryDateISO} | السعر: ${MoneyFormat.formatDzd(warranty.priceCents, false)} | ${warranty.note}")
+                    }
+                    add("")
+                    add("قياسات الزبائن")
+                    state.measurements.forEach { measurement ->
+                        add("${measurement.name} | الهاتف: ${measurement.phone} | نوع اللباس: ${measurement.garmentType} | الطول: ${measurement.len} | الكتف: ${measurement.shoulder} | الصدر: ${measurement.chest} | الخصر: ${measurement.waist} | الورك: ${measurement.hip} | الكم: ${measurement.sleeve} | ${measurement.note}")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
