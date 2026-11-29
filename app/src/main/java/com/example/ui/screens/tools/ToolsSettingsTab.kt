@@ -303,6 +303,14 @@ fun LazyListScope.toolsSettingsTab(
                         modifier = Modifier.weight(1f)
                     )
                 }
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    FilterChip(
+                        selected = state.settings.iconStyle == "modern",
+                        onClick = { viewModel.setIconStyle("modern") },
+                        label = { Text("عصرية") },
+                        leadingIcon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) }
+                    )
+                }
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                     shape = RoundedCornerShape(16.dp),
@@ -322,10 +330,64 @@ fun LazyListScope.toolsSettingsTab(
                 }
             }
             Text(
-                "يمكنك التبديل بين الأيقونات الممتلئة والمحددة، أو ترك التطبيق يغيّرها تلقائياً عند تحديد القسم.",
+                "اختر الأيقونات العصرية الجديدة أو النمط الممتلئ أو المحدد أو التبديل الذكي.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+
+    // Whole-app layout shape presets
+    item {
+        SandooqiCard {
+            SectionHeader(
+                title = "الشكل العام للتطبيق",
+                subtitle = "غيّر هيئة البطاقات والأزرار وحقول الإدخال في مختلف الشاشات",
+                icon = Icons.Rounded.Widgets
+            )
+            Spacer(Modifier.height(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    Triple("modern", "عصري متوازن", "زوايا أنيقة ومساحات مريحة"),
+                    Triple("soft", "ناعم ومستدير", "زوايا أكثر استدارة ونعومة"),
+                    Triple("compact", "عملي مدمج", "زوايا أصغر ومظهر أكثر إحكاماً")
+                ).forEach { (key, label, description) ->
+                    Surface(
+                        onClick = { viewModel.setAppearanceStyle(key) },
+                        shape = MaterialTheme.shapes.medium,
+                        color = if (state.settings.appearanceStyle == key)
+                            MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                        border = if (state.settings.appearanceStyle == key)
+                            androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+                        else null,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = when (key) {
+                                    "soft" -> Icons.Rounded.CropFree
+                                    "compact" -> Icons.Rounded.ViewCompact
+                                    else -> Icons.Rounded.DashboardCustomize
+                                },
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(label, style = MaterialTheme.typography.titleSmall)
+                                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (state.settings.appearanceStyle == key) {
+                                Icon(Icons.Rounded.CheckCircle, contentDescription = "محدد", tint = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
