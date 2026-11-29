@@ -506,10 +506,9 @@ fun BudgetScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
-                        shadowElevation = 4.dp,
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.09f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)),
                         modifier = Modifier.size(88.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -517,8 +516,8 @@ fun BudgetScreen(
                                 progress = { animatedGoalPct },
                                 modifier = Modifier.size(70.dp),
                                 strokeWidth = 7.dp,
-                                color = IncomeGreen,
-                                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                                color = MaterialTheme.colorScheme.tertiary,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f)
                             )
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(
