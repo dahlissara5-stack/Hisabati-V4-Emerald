@@ -213,28 +213,25 @@ fun SandooqiBottomNav(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 7.dp, vertical = 7.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            allTabs.chunked(4).forEach { rowTabs ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    rowTabs.forEach { tab ->
-                        NavPrimaryItem(
-                            tab = tab,
-                            selected = selectedTab == tab,
-                            modifier = Modifier.weight(1f),
-                            compact = !familyEntryOnlyMode,
-                            iconStyle = iconStyle,
-                            onClick = { onSelectTab(tab) }
-                        )
-                    }
-                    repeat((4 - rowTabs.size).coerceAtLeast(0)) {
-                        Spacer(Modifier.weight(1f))
-                    }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                allTabs.forEach { tab ->
+                    NavPrimaryItem(
+                        tab = tab,
+                        selected = selectedTab == tab,
+                        modifier = Modifier.width(if (familyEntryOnlyMode) 92.dp else 72.dp),
+                        compact = true,
+                        iconStyle = iconStyle,
+                        onClick = { onSelectTab(tab) }
+                    )
                 }
             }
         }
@@ -262,7 +259,7 @@ private fun NavPrimaryItem(
         verticalArrangement = Arrangement.Center,
         modifier = modifier
             .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
-            .height(if (compact) 54.dp else 62.dp)
+            .height(if (compact) 58.dp else 66.dp)
             .clip(itemShape)
             .then(
                 if (selected) Modifier.background(
@@ -289,7 +286,7 @@ private fun NavPrimaryItem(
             imageVector = tabIcon(tab, selected, iconStyle),
             contentDescription = tab.label,
             tint = tintColor,
-            modifier = Modifier.size(if (compact) 22.dp else 25.dp)
+            modifier = Modifier.size(if (compact) 24.dp else 27.dp)
         )
         Spacer(Modifier.height(2.dp))
         Text(
@@ -300,7 +297,7 @@ private fun NavPrimaryItem(
             },
             color = tintColor,
             style = MaterialTheme.typography.labelSmall,
-            fontSize = if (compact) 10.sp else 11.5.sp,
+            fontSize = if (compact) 10.5.sp else 11.5.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             softWrap = false,
