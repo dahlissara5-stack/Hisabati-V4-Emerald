@@ -8,22 +8,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.R
 
-val TajawalBodyFontFamily = FontFamily(
-    Font(R.font.tajawal, FontWeight.Normal),
-    Font(R.font.tajawal, FontWeight.Medium),
-    Font(R.font.tajawal, FontWeight.SemiBold),
-    Font(R.font.tajawal, FontWeight.Bold)
+val IbmPlexArabicFontFamily = FontFamily(
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.Normal),
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.Medium),
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.SemiBold),
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.Bold)
 )
 
-val CairoDisplayFontFamily = FontFamily(
-    Font(R.font.cairo, FontWeight.SemiBold),
-    Font(R.font.cairo, FontWeight.Bold),
-    Font(R.font.cairo, FontWeight.ExtraBold)
+val AlexandriaDisplayFontFamily = FontFamily(
+    Font(R.font.alexandria, FontWeight.SemiBold),
+    Font(R.font.alexandria, FontWeight.Bold),
+    Font(R.font.alexandria, FontWeight.ExtraBold)
 )
 
-// Retain the previous family names as aliases for components that already use them.
-val IbmPlexArabicFontFamily = TajawalBodyFontFamily
-val AlexandriaDisplayFontFamily = CairoDisplayFontFamily
+// Keep legacy family names as aliases for existing composables.
+val TajawalBodyFontFamily = IbmPlexArabicFontFamily
+val CairoDisplayFontFamily = AlexandriaDisplayFontFamily
 
 val SandooqiTypography = Typography(
     displaySmall = TextStyle(
@@ -51,49 +51,49 @@ val SandooqiTypography = Typography(
         lineHeight = 24.sp
     ),
     titleMedium = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
+        fontFamily = IbmPlexArabicFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 17.sp,
         lineHeight = 24.sp
     ),
     titleSmall = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
+        fontFamily = IbmPlexArabicFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp
     ),
     bodyLarge = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
+        fontFamily = IbmPlexArabicFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp
     ),
     bodyMedium = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
+        fontFamily = IbmPlexArabicFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 22.sp
     ),
     bodySmall = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
+        fontFamily = IbmPlexArabicFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 18.sp
     ),
     labelLarge = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
+        fontFamily = IbmPlexArabicFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
         lineHeight = 20.sp
     ),
     labelMedium = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
+        fontFamily = IbmPlexArabicFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,
         lineHeight = 16.sp
     ),
     labelSmall = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
+        fontFamily = IbmPlexArabicFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,
         lineHeight = 16.sp
