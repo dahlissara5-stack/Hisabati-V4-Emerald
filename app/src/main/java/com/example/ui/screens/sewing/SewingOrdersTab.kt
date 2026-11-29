@@ -586,7 +586,16 @@ private fun NewOrderBuilderCard(
             Spacer(Modifier.height(6.dp))
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("خيط", "سحاب", "أزرار", "دانتيل", "طرز", "بطانة", "مطاط").forEach { s ->
-                    FilterChip(selected = supName == s, onClick = { supName = s }, label = { Text(s) })
+                    FilterChip(
+                        selected = supName == s,
+                        onClick = { supName = s },
+                        label = { Text(s, fontWeight = if (supName == s) FontWeight.Bold else FontWeight.Normal) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (supName == s) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
+                    )
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
