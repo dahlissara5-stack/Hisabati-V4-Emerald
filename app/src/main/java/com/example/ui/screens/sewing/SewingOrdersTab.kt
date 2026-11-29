@@ -171,7 +171,17 @@ private fun OrderListControls(
                 onValueChange = { search = it },
                 label = { Text("البحث: الاسم، الهاتف، الموديل أو رقم الطلبية") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth().testTag("sew_order_search_input")
+                shape = RoundedCornerShape(18.dp),
+                trailingIcon = {
+                    if (search.isNotBlank()) {
+                        IconButton(onClick = { search = "" }) {
+                            Icon(Icons.Rounded.Close, contentDescription = "مسح البحث")
+                        }
+                    } else {
+                        Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("sew_order_search_input")
             )
             Spacer(Modifier.height(6.dp))
             Row(
