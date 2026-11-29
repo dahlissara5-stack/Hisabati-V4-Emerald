@@ -887,7 +887,8 @@ fun ExpensesScreen(
                             onClick = {
                                 val q = MoneyFormat.normalizeDigits(marketQty).replace(",", ".").toDoubleOrNull() ?: 1.0
                                 val p = MoneyFormat.parseToCents(marketPrice) ?: 0L
-                                viewModel.addMarketItem(marketName, q, marketUnit, p)
+                                val selectedMarketProduct = allProducts.firstOrNull { it.name.equals(marketName.trim(), ignoreCase = true) }
+                                viewModel.addMarketItem(marketName, q, marketUnit, p, selectedMarketProduct?.imageUri.orEmpty(), selectedMarketProduct?.categoryKey.orEmpty())
                                 marketName = ""
                                 marketPrice = ""
                             },
@@ -918,8 +919,10 @@ fun ExpensesScreen(
             }
             items(state.marketItems, key = { it.id }) { item ->
                 val marketProduct = allProducts.firstOrNull {
-                    it.name.equals(item.name, ignoreCase = true)
+                    it.name.equals(item.name, ignoreCase = true) &&
+                        (item.categoryKey.isBlank() || it.categoryKey == item.categoryKey)
                 }
+                val savedMarketImage = item.imageUri.ifBlank { marketProduct?.imageUri.orEmpty() }
                 val itemEstimate = Math.round(item.quantity * item.unitPriceCents)
                 SandooqiCard {
                     Row(
@@ -938,9 +941,9 @@ fun ExpensesScreen(
                                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (marketProduct?.imageUri?.isNotBlank() == true) {
+                            if (savedMarketImage.isNotBlank()) {
                                 AsyncImage(
-                                    model = marketProduct.imageUri,
+                                    model = savedMarketImage,
                                     contentDescription = item.name,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
@@ -949,7 +952,7 @@ fun ExpensesScreen(
                                 Image(
                                     painter = painterResource(
                                         id = marketProduct?.let {
-                                            productKeyToDrawable(it.name, it.categoryKey)
+                                            productKeyToDrawable(it.name, item.categoryKey.ifBlank { it.categoryKey })
                                         } ?: expenseCategoryToDrawable(item.category, item.name)
                                     ),
                                     contentDescription = item.name,
