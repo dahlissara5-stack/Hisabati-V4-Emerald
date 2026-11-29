@@ -299,31 +299,43 @@ fun StatTile(
     value: String,
     accentColor: Color,
     containerColor: Color,
+    icon: ImageVector? = null,
     modifier: Modifier = Modifier
 ) {
     Surface(
         shape = RoundedCornerShape(19.dp),
-        color = containerColor, shadowElevation = 6.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.24f)),
+        color = containerColor,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.16f)),
         modifier = modifier
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(15.dp),
+            modifier = Modifier.fillMaxWidth().padding(13.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(
-                Modifier
-                     .width(4.dp)
-                    .height(42.dp)
-                    .shadow(4.dp, RoundedCornerShape(5.dp))
-                    .clip(RoundedCornerShape(5.dp))
-                    .background(
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            listOf(accentColor.copy(alpha = 0.72f), accentColor, accentColor.copy(alpha = 0.82f))
+            if (icon != null) {
+                Surface(
+                    shape = RoundedCornerShape(13.dp),
+                    color = accentColor.copy(alpha = 0.12f),
+                    modifier = Modifier.size(38.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(20.dp))
+                    }
+                }
+            } else {
+                Box(
+                    Modifier
+                        .width(4.dp)
+                        .height(42.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(accentColor.copy(alpha = 0.72f), accentColor, accentColor.copy(alpha = 0.82f))
+                            )
                         )
-                    )
-            )
+                )
+            }
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
