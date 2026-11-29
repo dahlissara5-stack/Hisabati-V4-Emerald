@@ -172,7 +172,7 @@ fun DebtsScreen(
             listOf(
                 0 to "المحلات والكراء",
                 1 to "الفواتير",
-                2 to "الأقساط",
+                2 to "السلف",
                 3 to "العائلة"
             ).forEach { (idx, label) ->
                 val tabAccent = when (idx) {
@@ -1100,8 +1100,8 @@ fun DebtsScreen(
                 item {
                     SandooqiCard {
                         SectionHeader(
-                            title = "خطط الأقساط الشهرية (فاسيليتي وخدمات)",
-                            subtitle = "متابعة أقساط الفاسيليتي والخدمات الاجتماعية شهرياً",
+                            title = "برمجة سلفة أو قسط",
+                            subtitle = "تسجيل الخصم الشهري ومتابعة المبالغ المتبقية",
                             icon = Icons.Rounded.CreditScore
                         )
                         Spacer(Modifier.height(8.dp))
@@ -1150,6 +1150,36 @@ fun DebtsScreen(
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(0.8f).testTag("plan_months_input")
                             )
+                        }
+                        val previewAmount = MoneyFormat.parseToCents(facInst) ?: 0L
+                        val previewMonths = facMonths.toIntOrNull() ?: 0
+                        if (previewAmount > 0L && previewMonths > 0) {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(11.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Text("بيان الخصم الشهري", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                    Text(
+                                        "سيُخصم ${MoneyFormat.formatDzd(previewAmount, privacy)} شهرياً لمدة $previewMonths أشهر",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.Center,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                    Text(
+                                        "إجمالي المبلغ المبرمج: ${MoneyFormat.formatDzd(previewAmount * previewMonths, privacy)}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        textAlign = TextAlign.Center,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
                         }
                         Spacer(Modifier.height(8.dp))
                         Button(
@@ -1208,7 +1238,7 @@ fun DebtsScreen(
                 }
                 item {
                     SandooqiCard {
-                        SectionHeader(title = "اقتطاع مباشر (خدمات / فاسيليتي)", icon = Icons.Rounded.Payments)
+                        SectionHeader(title = "خصم مباشر من الحساب العائلي", icon = Icons.Rounded.Payments)
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(selected = !dedIsSrv, onClick = { dedIsSrv = false }, label = { Text("فاسيليتي") }, modifier = Modifier.weight(1f))
@@ -1224,6 +1254,17 @@ fun DebtsScreen(
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f)
+                            )
+                        }
+                        val directAmount = MoneyFormat.parseToCents(dedAmt) ?: 0L
+                        if (directAmount > 0L) {
+                            Text(
+                                "سيتم خصم ${MoneyFormat.formatDzd(directAmount, privacy)} من الحساب العائلي هذا الشهر",
+                                modifier = Modifier.fillMaxWidth(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center
                             )
                         }
                         Spacer(Modifier.height(8.dp))
