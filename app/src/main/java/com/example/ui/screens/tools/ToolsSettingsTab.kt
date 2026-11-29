@@ -454,10 +454,10 @@ fun LazyListScope.toolsSettingsTab(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 listOf(
-                    "ibm_plex" to "IBM Plex",
-                    "cairo" to "القاهرة",
-                    "tajawal" to "تجوال",
-                    "alexandria" to "الإسكندرية"
+                    "ibm_plex" to "IBM Plex Arabic",
+                    "cairo" to "Cairo",
+                    "tajawal" to "Tajawal",
+                    "alexandria" to "Alexandria"
                 ).forEach { (fontKey, fontLabel) ->
                     FilterChip(
                         selected = state.settings.fontFamily == fontKey,
@@ -465,6 +465,17 @@ fun LazyListScope.toolsSettingsTab(
                         label = { Text(fontLabel) },
                         modifier = Modifier.testTag("font_family_$fontKey")
                     )
+                }
+            }
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("معاينة الخط المختار", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("حساباتي — إدارة أموالك بوضوح", style = MaterialTheme.typography.titleMedium)
+                    Text("الإيرادات والمصروفات والميزانية", style = MaterialTheme.typography.bodyMedium)
                 }
             }
             Spacer(Modifier.height(8.dp))
