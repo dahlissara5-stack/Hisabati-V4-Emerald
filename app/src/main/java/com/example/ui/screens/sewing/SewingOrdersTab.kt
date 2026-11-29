@@ -81,7 +81,7 @@ fun LazyListScope.sewingOrdersItems(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("دفتر الطلبيات", style = MaterialTheme.typography.titleLarge)
+                    Text("طلبيات الخياطة", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                     Text(
                         "${state.workshopSummary.openOrdersCount} جارية من أصل ${state.workshopSummary.totalOrdersCount}",
                         style = MaterialTheme.typography.bodySmall,
@@ -290,11 +290,31 @@ private fun OrderListControls(
                     }
 
                     Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "الإجمالي: ${MoneyFormat.formatDzd(order.totalCents, privacy)} • المدفوع: ${MoneyFormat.formatDzd(order.paidCents - order.refundedCents, privacy)} • المتبقي: ${MoneyFormat.formatDzd(rem, privacy)}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (rem > 0L && !order.isCancelled) GoldAccent else IncomeGreen
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(
+                            Triple("الإجمالي", MoneyFormat.formatDzd(order.totalCents, privacy), MaterialTheme.colorScheme.primary),
+                            Triple("المدفوع", MoneyFormat.formatDzd(order.paidCents - order.refundedCents, privacy), IncomeGreen),
+                            Triple("المتبقي", MoneyFormat.formatDzd(rem, privacy), if (rem > 0L && !order.isCancelled) GoldAccent else IncomeGreen)
+                        ).forEach { (label, value, accent) ->
+                            Surface(
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(14.dp),
+                                color = accent.copy(alpha = 0.10f)
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 9.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                    Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = accent, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
+                                }
+                            }
+                        }
+                    }
                     if (order.adjustmentCents != 0L) {
                         Text(
                             text = if (order.adjustmentCents < 0L) "الخصم المطبق: ${MoneyFormat.formatDzd(-order.adjustmentCents, privacy)}"
@@ -307,7 +327,8 @@ private fun OrderListControls(
                     val estimatedProfit = order.totalCents - orderCost
                     Text(
                         text = "التكلفة التقديرية: ${MoneyFormat.formatDzd(orderCost, privacy)} • الربح التقديري: ${MoneyFormat.formatDzd(estimatedProfit, privacy)}",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
                         color = if (estimatedProfit >= 0L) IncomeGreen else ExpenseRed
                     )
                     if (order.fabricsSummary.isNotBlank()) {
