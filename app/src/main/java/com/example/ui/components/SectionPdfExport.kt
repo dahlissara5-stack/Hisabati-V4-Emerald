@@ -57,6 +57,26 @@ fun SectionPdfExportButton(
     }
 }
 
+private fun drawRtlText(
+    canvas: Canvas,
+    value: String,
+    paint: Paint,
+    width: Int,
+    x: Float,
+    y: Float
+) {
+    val textPaint = TextPaint(paint)
+    val layout = StaticLayout.Builder.obtain(value, 0, value.length, textPaint, width)
+        .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+        .setTextDirection(TextDirectionHeuristics.RTL)
+        .setIncludePad(false)
+        .build()
+    canvas.save()
+    canvas.translate(x, y)
+    layout.draw(canvas)
+    canvas.restore()
+}
+
 private fun writeSectionPdf(
     context: android.content.Context,
     uri: Uri,
@@ -118,8 +138,15 @@ private fun writeSectionPdf(
                 textSize = 10f
                 typeface = Typeface.create("sans-serif", Typeface.BOLD)
             })
-            canvas.drawText(title, pageWidth - margin, 68f, titlePaint)
-            canvas.drawText("تاريخ التصدير: $dateText", pageWidth - margin, 86f, subtitlePaint)
+            drawRtlText(canvas, title, titlePaint, contentWidth, margin, 48f)
+            drawRtlText(
+                canvas,
+                "تاريخ التصدير: $dateText",
+                subtitlePaint,
+                contentWidth,
+                margin,
+                73f
+            )
             canvas.drawLine(margin, 96f, pageWidth - margin, 96f, rulePaint)
 
             canvas.save()
@@ -129,7 +156,18 @@ private fun writeSectionPdf(
             canvas.restore()
 
             canvas.drawLine(margin, 802f, pageWidth - margin, 802f, rulePaint)
-            canvas.drawText("صفحة ${pageIndex + 1} من $pages", pageWidth / 2f, 820f, footerPaint)
+            val footer = "صفحة ${pageIndex + 1} من $pages"
+            val footerLayout = StaticLayout.Builder.obtain(
+                footer, 0, footer.length, TextPaint(footerPaint), contentWidth
+            )
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setTextDirection(TextDirectionHeuristics.RTL)
+                .setIncludePad(false)
+                .build()
+            canvas.save()
+            canvas.translate(margin, 808f)
+            footerLayout.draw(canvas)
+            canvas.restore()
             document.finishPage(page)
         }
         context.contentResolver.openOutputStream(uri)?.use { document.writeTo(it) }
