@@ -98,7 +98,8 @@ fun LazyListScope.toolsSettingsTab(
                     onValueChange = onNewMemberChange,
                     label = { Text("إضافة اسم فرد جديد...") },
                     singleLine = true,
-                    modifier = Modifier.weight(1f).testTag("new_family_member_input")
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("new_family_member_input")
                 )
                 Button(
                     onClick = {
@@ -109,7 +110,7 @@ fun LazyListScope.toolsSettingsTab(
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
-                    Text(if (editingProduct != null) "حفظ التعديل" else "إضافة")
+                    Text("إضافة")
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -161,7 +162,8 @@ fun LazyListScope.toolsSettingsTab(
                     label = { Text("تسعيرة المتر (دج)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f)
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 )
                 OutlinedTextField(
                     value = threadRate,
@@ -205,14 +207,16 @@ fun LazyListScope.toolsSettingsTab(
                     onValueChange = { if (it.length <= 4) onProdEmojiChange(it) },
                     label = { Text("أيقونة") },
                     singleLine = true,
-                    modifier = Modifier.weight(0.55f)
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(0.55f).heightIn(min = 56.dp)
                 )
                 OutlinedTextField(
                     value = prodName,
                     onValueChange = onProdNameChange,
                     label = { Text("اسم الصنف") },
                     singleLine = true,
-                    modifier = Modifier.weight(1.45f).testTag("custom_product_name_input")
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1.45f).heightIn(min = 56.dp).testTag("custom_product_name_input")
                 )
                 FilledTonalButton(
                     onClick = {
@@ -360,7 +364,8 @@ fun LazyListScope.toolsSettingsTab(
                 label = { Text("تغيير الرمز السري للمدير (4+ أرقام)") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                modifier = Modifier.fillMaxWidth()
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
             )
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
