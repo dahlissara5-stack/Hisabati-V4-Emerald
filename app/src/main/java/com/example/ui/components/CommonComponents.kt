@@ -432,7 +432,7 @@ fun PinLockOverlay(
                     )
                 }
                 Text(
-                    text = "صندوقي مقفل",
+                    text = "حساباتي مقفل",
                     style = MaterialTheme.typography.headlineSmall
                 )
                 Text(
@@ -444,7 +444,7 @@ fun PinLockOverlay(
                     value = pin,
                     onValueChange = {
                         wrong = false
-                        if (it.length <= 8) pin = it
+                        if (it.length <= 8 && it.all { char -> char.isDigit() }) pin = it
                     },
                     label = { Text("الرمز السري") },
                     singleLine = true,
@@ -468,6 +468,7 @@ fun PinLockOverlay(
                             wrong = true
                         }
                     },
+                    enabled = pin.length in 4..8,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 50.dp)
