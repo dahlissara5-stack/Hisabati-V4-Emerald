@@ -151,18 +151,33 @@ object SandooqiPalettes {
     }
 }
 
-val SandooqiShapes = Shapes(
-    small = RoundedCornerShape(9.dp),
-    medium = RoundedCornerShape(13.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(23.dp)
-)
+fun resolveSandooqiShapes(appearanceStyle: String): Shapes = when (appearanceStyle) {
+    "soft" -> Shapes(
+        small = RoundedCornerShape(14.dp),
+        medium = RoundedCornerShape(18.dp),
+        large = RoundedCornerShape(24.dp),
+        extraLarge = RoundedCornerShape(30.dp)
+    )
+    "compact" -> Shapes(
+        small = RoundedCornerShape(6.dp),
+        medium = RoundedCornerShape(10.dp),
+        large = RoundedCornerShape(14.dp),
+        extraLarge = RoundedCornerShape(18.dp)
+    )
+    else -> Shapes(
+        small = RoundedCornerShape(9.dp),
+        medium = RoundedCornerShape(13.dp),
+        large = RoundedCornerShape(18.dp),
+        extraLarge = RoundedCornerShape(23.dp)
+    )
+}
 
 @Composable
 fun SandooqiTheme(
     darkTheme: Boolean = false,
     themeStyle: String = "violet",
     fontFamily: String = "ibm_plex",
+    appearanceStyle: String = "modern",
     content: @Composable () -> Unit
 ) {
     val spec = SandooqiPalettes.resolve(themeStyle)
@@ -229,7 +244,7 @@ fun SandooqiTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = sandooqiTypography(fontFamily),
-            shapes = SandooqiShapes,
+            shapes = resolveSandooqiShapes(appearanceStyle),
             content = content
         )
     }
