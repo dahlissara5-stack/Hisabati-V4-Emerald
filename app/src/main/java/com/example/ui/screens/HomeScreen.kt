@@ -689,12 +689,17 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            pair.forEach { (name, total) ->
+                            pair.forEachIndexed { index, (name, total) ->
+                                val memberAccent = if (index == 0) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.tertiary
+                                }
                                 StatTile(
                                     label = name,
                                     value = MoneyFormat.formatDzd(total, privacy),
-                                    accentColor = MaterialTheme.colorScheme.primary,
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                                    accentColor = memberAccent,
+                                    containerColor = memberAccent.copy(alpha = 0.12f),
                                     modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.DEBTS) }
                                 )
                             }
