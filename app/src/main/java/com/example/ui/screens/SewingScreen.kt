@@ -32,7 +32,7 @@ import com.example.ui.screens.sewing.sewingOrdersItems
 import com.example.ui.screens.sewing.sewingWorkshopItems
 import com.example.ui.screens.sewing.sewingMaintenanceItems
 import com.example.ui.theme.ExpenseRed
-import com.example.ui.theme.SewingVioletSoft
+import com.example.ui.theme.SewingAccentSoft
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
