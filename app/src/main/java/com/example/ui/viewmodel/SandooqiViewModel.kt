@@ -451,14 +451,16 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم خصم ${MoneyFormat.formatDzd(preset.amountCents)} (${preset.name})")
     }
 
-    fun addMarketItem(name: String, qty: Double, unit: String, unitPriceCents: Long) = viewModelScope.launch {
+    fun addMarketItem(name: String, qty: Double, unit: String, unitPriceCents: Long, imageUri: String = "", categoryKey: String = "") = viewModelScope.launch {
         if (name.isBlank()) return@launch
         marketDao.insert(
             MarketItemEntity(
                 name = name.trim(),
                 quantity = max(0.1, qty),
                 unit = unit,
-                unitPriceCents = max(0L, unitPriceCents)
+                unitPriceCents = max(0L, unitPriceCents),
+                imageUri = imageUri,
+                categoryKey = categoryKey
             )
         )
         showToast("أُضيف $name لقائمة السوق")
