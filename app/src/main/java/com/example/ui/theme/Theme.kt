@@ -33,24 +33,24 @@ data class SandooqiPaletteSpec(
 )
 
 object SandooqiPalettes {
-    // Legacy emerald preference is intentionally mapped to the new Royal Violet identity.
-    val violet = SandooqiPaletteSpec(
+    // Emerald is the default identity; the old violet key remains supported for saved settings.
+    val emerald = SandooqiPaletteSpec(
         key = "emerald",
-        label = "زمردي تركوازي",
+        label = "زمردي وأزرق كهربائي",
         headerStart = Color(0xFF063B32),
-        headerEnd = Color(0xFF0B8061),
+        headerEnd = Color(0xFF087A5B),
         darkHeaderStart = Color(0xFF062820),
         darkHeaderEnd = Color(0xFF075C4B),
         lightPrimary = Color(0xFF087A5B),
         lightContainer = Color(0xFFD9F3E8),
         darkPrimary = Color(0xFF35D6A2),
         darkContainer = Color(0xFF145B48),
-        lightSecondary = Color(0xFF06A6B8),
-        lightSecondaryContainer = Color(0xFFD9F5F6),
-        lightOnSecondaryContainer = Color(0xFF075E68),
-        darkSecondary = Color(0xFF38D6DF),
-        darkSecondaryContainer = Color(0xFF124E52),
-        darkOnSecondaryContainer = Color(0xFFCBF8F7)
+        lightSecondary = HotBlue,
+        lightSecondaryContainer = HotBlueSoft,
+        lightOnSecondaryContainer = Color(0xFF0645A5),
+        darkSecondary = Color(0xFF58A6FF),
+        darkSecondaryContainer = Color(0xFF123B78),
+        darkOnSecondaryContainer = Color(0xFFE5F0FF)
     )
     val navy = SandooqiPaletteSpec(
         key = "navy",
@@ -88,26 +88,8 @@ object SandooqiPalettes {
         darkSecondaryContainer = Color(0xFF0C4A6E),
         darkOnSecondaryContainer = Color(0xFFBAE6FD)
     )
-    // Professional Emerald palette (keeps the existing "violet" preference key for upgrades).
-    // Royal Violet identity for Hisabati V4 Emerald.
-    val violet = SandooqiPaletteSpec(
-        key = "violet",
-        label = "زمردي تركوازي",
-        headerStart = Color(0xFF063B32),
-        headerEnd = Color(0xFF0B8061),
-        darkHeaderStart = Color(0xFF062820),
-        darkHeaderEnd = Color(0xFF075C4B),
-        lightPrimary = Color(0xFF087A5B),
-        lightContainer = Color(0xFFD9F3E8),
-        darkPrimary = Color(0xFF35D6A2),
-        darkContainer = Color(0xFF145B48),
-        lightSecondary = Color(0xFF06A6B8),
-        lightSecondaryContainer = Color(0xFFD9F5F6),
-        lightOnSecondaryContainer = Color(0xFF075E68),
-        darkSecondary = Color(0xFF38D6DF),
-        darkSecondaryContainer = Color(0xFF124E52),
-        darkOnSecondaryContainer = Color(0xFFCBF8F7)
-    )
+    // Backward-compatible key for users who previously selected the violet theme.
+    val violet = emerald.copy(key = "violet")
     val charcoal = SandooqiPaletteSpec(
         key = "charcoal",
         label = "جرافيت وسماوي",
@@ -127,11 +109,10 @@ object SandooqiPalettes {
         darkOnSecondaryContainer = Color(0xFFDBEAFE)
     )
 
-    val all = listOf(navy, teal, violet, charcoal, emerald)
+    val all = listOf(emerald, navy, teal, charcoal, violet)
 
     fun resolve(key: String): SandooqiPaletteSpec =
-        all.firstOrNull { it.key == key } ?: violet
-        .let { if (key == "emerald") emerald else it }
+        all.firstOrNull { it.key == key } ?: emerald
 
     fun headerBrush(key: String, darkTheme: Boolean): Brush {
         val spec = resolve(key)
@@ -197,10 +178,10 @@ fun SandooqiTheme(
             onSecondary = Color(0xFF042F2E),
             secondaryContainer = spec.darkSecondaryContainer,
             onSecondaryContainer = spec.darkOnSecondaryContainer,
-            tertiary = if (themeStyle == "violet") Color(0xFF38D6DF) else spec.darkPrimary,
+            tertiary = if (themeStyle == "violet" || themeStyle == "emerald") HotBlueBright else spec.darkPrimary,
             onTertiary = Color.White,
-            tertiaryContainer = if (themeStyle == "violet") Color(0xFF124E52) else spec.darkContainer,
-            onTertiaryContainer = if (themeStyle == "violet") Color(0xFFCBF8F7) else Color(0xFFF1E8FC),
+            tertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") DarkElectricBlueContainer else spec.darkContainer,
+            onTertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFFE5F0FF) else Color(0xFFF1F5F9),
             background = if (themeStyle == "mono-black") Color.Black else DarkBg,
             onBackground = Color.White,
             surface = if (themeStyle == "mono-black") Color(0xFF101010) else DarkSurface,
@@ -223,10 +204,10 @@ fun SandooqiTheme(
             onSecondary = Color.White,
             secondaryContainer = spec.lightSecondaryContainer,
             onSecondaryContainer = spec.lightOnSecondaryContainer,
-            tertiary = if (themeStyle == "violet") Color(0xFF06A6B8) else spec.lightPrimary,
+            tertiary = if (themeStyle == "violet" || themeStyle == "emerald") HotBlue else spec.lightPrimary,
             onTertiary = Color.White,
-            tertiaryContainer = if (themeStyle == "violet") Color(0xFFD9F5F6) else spec.lightContainer,
-            onTertiaryContainer = if (themeStyle == "violet") Color(0xFF075E68) else spec.headerStart,
+            tertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") HotBlueSoft else spec.lightContainer,
+            onTertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFF0645A5) else spec.headerStart,
             background = if (themeStyle == "mono-white") Color.White else AppLightBg,
             onBackground = Color.Black,
             surface = if (themeStyle == "mono-white") Color.White else PureWhiteCard,
