@@ -184,13 +184,9 @@ private fun SewingMaintenanceSection(
                 }
                 Text("ساعات التشغيل: ${machine.operatingHours}")
                 Text("الصيانة القادمة عند: ${machine.nextMaintenanceHours} ساعة")
-                val dateDue = DateUtils.daysBetweenISO(DateUtils.todayISO(), machine.nextMaintenanceDateISO)?.let { it <= 0 } == true
-                val remainingHours = machine.nextMaintenanceHours - machine.operatingHours
-                val warningLimit = (machine.maintenanceIntervalHours * 0.1).coerceAtMost(50.0)
                 if (!dateDue && machine.operatingHours < machine.nextMaintenanceHours && remainingHours > 0.0 && warningLimit > 0.0 && remainingHours <= warningLimit) {
                     Text("اقترب موعد الصيانة • متبقي ${remainingHours} ساعة", color = MaterialTheme.colorScheme.tertiary)
                 }
-                val daysUntilDue = if (machine.nextMaintenanceDateISO.isNotBlank()) DateUtils.daysBetweenISO(DateUtils.todayISO(), machine.nextMaintenanceDateISO) else null
                 if (daysUntilDue != null && daysUntilDue in 1..7) {
                     Text("الصيانة قريبة • متبقي ${daysUntilDue} أيام", color = MaterialTheme.colorScheme.tertiary)
                 }
