@@ -149,6 +149,14 @@ fun DebtsScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 8.dp)) {
+            SectionHeader(
+                title = "الديون والالتزامات",
+                subtitle = "إدارة المستحقات والمدفوعات بوضوح",
+                icon = Icons.Rounded.ReceiptLong
+            )
+        }
+    Column(modifier = Modifier.fillMaxSize()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
