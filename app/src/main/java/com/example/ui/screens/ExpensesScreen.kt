@@ -989,16 +989,35 @@ fun ExpensesScreen(
                                     modifier = Modifier.fillMaxSize()
                                 )
                             } else {
-                                Image(
-                                    painter = painterResource(
-                                        id = marketProduct?.let {
-                                            productKeyToDrawable(it.name, item.categoryKey.ifBlank { it.categoryKey })
-                                        } ?: expenseCategoryToDrawable(item.category, item.name)
-                                    ),
-                                    contentDescription = item.name,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
+                                Box(Modifier.fillMaxSize()) {
+                                    Image(
+                                        painter = painterResource(
+                                            id = marketProduct?.let {
+                                                productKeyToDrawable(it.name, item.categoryKey.ifBlank { it.categoryKey })
+                                            } ?: expenseCategoryToDrawable(item.category, item.name)
+                                        ),
+                                        contentDescription = item.name,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                    // Category photos are shared by several products. Keep the
+                                    // product's own emoji prominent so market rows never look identical.
+                                    marketProduct?.emoji?.takeIf { it.isNotBlank() }?.let { emoji ->
+                                        Box(
+                                            modifier = Modifier
+                                                .align(Alignment.BottomEnd)
+                                                .padding(3.dp)
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(Color.Black.copy(alpha = 0.68f))
+                                                .padding(horizontal = 5.dp, vertical = 2.dp)
+                                        ) {
+                                            Text(
+                                                text = emoji,
+                                                style = MaterialTheme.typography.titleMedium
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                         Column(
