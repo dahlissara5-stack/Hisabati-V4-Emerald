@@ -267,11 +267,72 @@ fun LazyListScope.toolsSettingsTab(
         }
     }
 
+    // Dedicated visual customization section
+    item {
+        SandooqiCard {
+            SectionHeader(
+                title = "تخصيص الشكل والأيقونات",
+                subtitle = "تحكم في أسلوب الأيقونات التي تظهر في شريط التنقل",
+                icon = Icons.Rounded.Palette
+            )
+            Spacer(Modifier.height(10.dp))
+            Text("نمط الأيقونات:", style = MaterialTheme.typography.labelMedium)
+            Spacer(Modifier.height(6.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    FilterChip(
+                        selected = state.settings.iconStyle == "dynamic",
+                        onClick = { viewModel.setIconStyle("dynamic") },
+                        label = { Text("ذكي متغير") },
+                        leadingIcon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilterChip(
+                        selected = state.settings.iconStyle == "rounded",
+                        onClick = { viewModel.setIconStyle("rounded") },
+                        label = { Text("ممتلئة") },
+                        leadingIcon = { Icon(Icons.Rounded.Home, contentDescription = null) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilterChip(
+                        selected = state.settings.iconStyle == "outlined",
+                        onClick = { viewModel.setIconStyle("outlined") },
+                        label = { Text("محددة") },
+                        leadingIcon = { Icon(Icons.Outlined.Home, contentDescription = null) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Rounded.Home, contentDescription = "الرئيسية", tint = ElectricBlue, modifier = Modifier.size(25.dp))
+                        Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = "الخزينة", tint = EmeraldMain, modifier = Modifier.size(25.dp))
+                        Icon(Icons.Rounded.ContentCut, contentDescription = "الخياطة", tint = ExpenseRed, modifier = Modifier.size(25.dp))
+                        Icon(Icons.Outlined.BarChart, contentDescription = "التقارير", tint = ElectricBlue, modifier = Modifier.size(25.dp))
+                        Icon(Icons.Rounded.Settings, contentDescription = "الإعدادات", tint = EmeraldMain, modifier = Modifier.size(25.dp))
+                    }
+                }
+            }
+            Text(
+                "يمكنك التبديل بين الأيقونات الممتلئة والمحددة، أو ترك التطبيق يغيّرها تلقائياً عند تحديد القسم.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+
     // 3. Appearance, Security, Storage & Backup
     item {
         SandooqiCard {
             SectionHeader(
-                title = "المظهر والأمان والنسخ الاحتياطي",
+                title = "الألوان والخطوط والأمان والنسخ الاحتياطي",
                 icon = Icons.Rounded.Storage
             )
             Spacer(Modifier.height(8.dp))
