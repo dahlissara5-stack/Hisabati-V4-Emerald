@@ -364,7 +364,7 @@ fun HomeScreen(
                           ShortcutChip("دين / فاتورة", Icons.Rounded.ReceiptLong, GoldAccent, Modifier.weight(1f), "shortcut_debt") { viewModel.selectTab(MainNavTab.DEBTS) }
                       }
                       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                          ShortcutChip("خياطة", Icons.Rounded.ContentCut, SewingViolet, Modifier.weight(1f), "shortcut_sewing") { viewModel.selectTab(MainNavTab.SEWING) }
+                          ShortcutChip("خياطة", Icons.Rounded.ContentCut, SewingAccent, Modifier.weight(1f), "shortcut_sewing") { viewModel.selectTab(MainNavTab.SEWING) }
                           ShortcutChip("صوت", Icons.Rounded.Mic, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f), "shortcut_voice") { viewModel.setVoiceDialog(true) }
                       }
                   }
@@ -548,7 +548,7 @@ fun HomeScreen(
                     if (state.dueTodayOrdersCount > 0) {
                         AdvisorAlertRow(
                             text = "يوجد ${state.dueTodayOrdersCount} طلبيات خياطة موعد تسليمها اليوم.",
-                            color = SewingViolet,
+                            color = SewingAccent,
                             onClick = { viewModel.selectTab(MainNavTab.SEWING) }
                         )
                     }
@@ -1062,7 +1062,7 @@ private fun ExpenseDonutCard(
 ) {
     val colors = listOf(
         MaterialTheme.colorScheme.primary, GoldAccent, MaterialTheme.colorScheme.tertiary,
-        ExpenseRed, SewingViolet, IncomeGreen
+        ExpenseRed, SewingAccent, IncomeGreen
     )
     SandooqiCard {
         SectionHeader(
