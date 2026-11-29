@@ -67,11 +67,34 @@ fun LazyListScope.sewingCalendarItems(
     items(days) { (iso, label) ->
         val dayOrders = state.orders.filter { !it.isCancelled && (it.dueDateISO == iso || it.fittingDateISO == iso) }
         SandooqiCard {
-            Text(
-                text = if (iso == today) "$label (اليوم)" else label,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Surface(
+                    modifier = Modifier.size(44.dp),
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            iso.substringAfterLast("-").toIntOrNull()?.toString() ?: "--",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    text = if (iso == today) "$label (اليوم)" else label,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+            }
             Spacer(Modifier.height(4.dp))
             if (dayOrders.isEmpty()) {
                 Text("لا توجد مواعيد تسليم أو قياس", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -79,7 +102,7 @@ fun LazyListScope.sewingCalendarItems(
                 dayOrders.forEach { o ->
                     val kind = if (o.dueDateISO == iso && o.fittingDateISO == iso) "قياس + تسليم"
                     else if (o.fittingDateISO == iso) "موعد تجربة" else "تسليم"
-                    Text("• [$kind] ${o.client}: ${o.item} (${o.stage})", style = MaterialTheme.typography.bodySmall)
+                    Text("[$kind] ${o.client}: ${o.item} (${o.stage})", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 }
             }
         }
@@ -105,7 +128,8 @@ fun LazyListScope.sewingCalendarItems(
                         Text("${o.client} — ${o.item}", style = MaterialTheme.typography.bodySmall)
                         Text(
                             text = if (isLate) "متأخر (${o.dueDateISO})" else o.dueDateISO,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
                             color = if (isLate) ExpenseRed else GoldAccent
                         )
                     }
