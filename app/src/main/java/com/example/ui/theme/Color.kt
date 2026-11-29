@@ -9,12 +9,12 @@ val NavyPrimary = Color(0xFF2563EB)
 val NavyBright = Color(0xFF3B82F6)
 val NavyContainer = Color(0xFFDBEAFE)
 
-// Vivid electric blue accent for the royal violet identity
-val ElectricBlue = Color(0xFF1463FF)
-val ElectricBlueBright = Color(0xFF3B82F6)
-val ElectricBlueContainer = Color(0xFFDBEAFE)
-val DarkElectricBlue = Color(0xFF60A5FA)
-val DarkElectricBlueContainer = Color(0xFF1E3A8A)
+// Hot electric blue accent paired with emerald and crisp white
+val ElectricBlue = Color(0xFF006BFF)
+val ElectricBlueBright = Color(0xFF2F8CFF)
+val ElectricBlueContainer = Color(0xFFE5F0FF)
+val DarkElectricBlue = Color(0xFF58A6FF)
+val DarkElectricBlueContainer = Color(0xFF123B78)
 
 // Crisp Ocean Teal Palette
 val TealHeaderStart = Color(0xFF08232E)
@@ -40,6 +40,11 @@ val CharcoalContainer = Color(0xFFE0F2FE)
 // Crisp Neutral Backgrounds & Surfaces (Light)
 val AppLightBg = Color(0xFFF6F8F3)
 val PureWhiteCard = Color(0xFFFFFFFF)
+val CleanWhite = Color(0xFFFFFFFF)
+val HotBlue = Color(0xFF006BFF)
+val HotBlueBright = Color(0xFF2F8CFF)
+val HotBlueSoft = Color(0xFFE5F0FF)
+val HotBlueBorder = Color(0xFFB8D4FF)
 val SoftSlateSurface = Color(0xFFEAF1EB)
 val SlateBorder = Color(0xFFD3E2D5)
 
@@ -85,7 +90,7 @@ val DarkTextMuted = Color(0xFFAAB6C8)
 
 // High-saturation accents for the refreshed 3D visual identity
 val VividViolet = Color(0xFF087A5B)
-val VividBlue = Color(0xFF06A6B8)
+val VividBlue = HotBlue
 val VividPink = Color(0xFFF08A32)
 val VividTeal = Color(0xFF12BFA0)
 val VividGold = Color(0xFFFFB000)
