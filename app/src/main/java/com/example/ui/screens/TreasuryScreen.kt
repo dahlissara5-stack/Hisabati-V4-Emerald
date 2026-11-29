@@ -72,21 +72,27 @@ fun TreasuryScreen(
             AccountBalanceCard(
                 summary = report.family,
                 privacyMode = privacy,
-                testTag = "card_account_family"
+                testTag = "card_account_family",
+                accentColor = IncomeGreen,
+                accountIcon = Icons.Rounded.HomeWork
             )
         }
         item {
             AccountBalanceCard(
                 summary = report.personal,
                 privacyMode = privacy,
-                testTag = "card_account_personal"
+                testTag = "card_account_personal",
+                accentColor = ElectricBlue,
+                accountIcon = Icons.Rounded.Person
             )
         }
         item {
             AccountBalanceCard(
                 summary = report.sewing,
                 privacyMode = privacy,
-                testTag = "card_account_sewing"
+                testTag = "card_account_sewing",
+                accentColor = GoldAccent,
+                accountIcon = Icons.Rounded.ContentCut
             )
         }
 
@@ -477,15 +483,54 @@ fun TreasuryScreen(
 private fun AccountBalanceCard(
     summary: AccountCashSummary,
     privacyMode: Boolean,
-    testTag: String
+    testTag: String,
+    accentColor: androidx.compose.ui.graphics.Color,
+    accountIcon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
     SandooqiCard(modifier = Modifier.testTag(testTag)) {
-        Text(
-            text = summary.title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Surface(
+                color = accentColor.copy(alpha = 0.14f),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Icon(
+                    imageVector = accountIcon,
+                    contentDescription = null,
+                    tint = accentColor,
+                    modifier = Modifier.padding(11.dp).size(25.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = summary.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "الرصيد المتاح",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Surface(
+                color = accentColor.copy(alpha = 0.12f),
+                shape = RoundedCornerShape(50)
+            ) {
+                Text(
+                    text = if (summary.balanceCents < 0L) "عجز" else "رصيد",
+                    color = if (summary.balanceCents < 0L) ExpenseRed else accentColor,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
         MoneyText(
             cents = summary.balanceCents,
             privacyMode = privacyMode,
@@ -493,7 +538,7 @@ private fun AccountBalanceCard(
             color = if (summary.balanceCents < 0L) ExpenseRed else MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(12.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
         Spacer(Modifier.height(10.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -502,7 +547,7 @@ private fun AccountBalanceCard(
         ) {
             Text(
                 text = "دخل: ${MoneyFormat.formatDzd(summary.totalInDisplayCents, privacyMode)}",
-                color = MaterialTheme.colorScheme.primary,
+                color = IncomeGreen,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold
             )
