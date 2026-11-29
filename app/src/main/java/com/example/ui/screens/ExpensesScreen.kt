@@ -156,12 +156,14 @@ fun ExpensesScreen(
             }
         }
 
-        SectionHeader(
-            title = "المصروفات والمشتريات",
-            subtitle = "سجّل نفقاتك وتابع قائمة السوق وميزانيتك",
-            icon = Icons.Rounded.ShoppingBasket
-        )
-        Spacer(Modifier.height(8.dp))
+        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, top = 12.dp)) {
+            SectionHeader(
+                title = "المصروفات والمشتريات",
+                subtitle = "سجّل نفقاتك وتابع قائمة السوق وميزانيتك",
+                icon = Icons.Rounded.ShoppingBasket
+            )
+        }
+        Spacer(Modifier.height(4.dp))
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
