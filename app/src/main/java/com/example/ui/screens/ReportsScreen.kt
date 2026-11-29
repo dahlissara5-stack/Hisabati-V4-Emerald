@@ -337,6 +337,20 @@ fun ReportsScreen(
                         tint = MaterialTheme.colorScheme.primary
                     )
                 },
+                trailingIcon = {
+                    if (txQuery.isNotEmpty()) {
+                        IconButton(
+                            onClick = { txQuery = "" },
+                            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                        ) {
+                            Icon(
+                                Icons.Rounded.Close,
+                                contentDescription = "مسح البحث",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                },
                 singleLine = true,
                 shape = RoundedCornerShape(18.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
