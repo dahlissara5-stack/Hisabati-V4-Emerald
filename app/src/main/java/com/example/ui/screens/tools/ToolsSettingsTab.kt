@@ -321,11 +321,19 @@ fun LazyListScope.toolsSettingsTab(
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Rounded.Home, contentDescription = "الرئيسية", tint = ElectricBlue, modifier = Modifier.size(25.dp))
-                        Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = "الخزينة", tint = EmeraldMain, modifier = Modifier.size(25.dp))
-                        Icon(Icons.Rounded.ContentCut, contentDescription = "الخياطة", tint = ExpenseRed, modifier = Modifier.size(25.dp))
-                        Icon(Icons.Outlined.BarChart, contentDescription = "التقارير", tint = ElectricBlue, modifier = Modifier.size(25.dp))
-                        Icon(Icons.Rounded.Settings, contentDescription = "الإعدادات", tint = EmeraldMain, modifier = Modifier.size(25.dp))
+                        val modernPreview = state.settings.iconStyle == "modern"
+                        val roundedPreview = state.settings.iconStyle == "rounded"
+                        val outlinedPreview = state.settings.iconStyle == "outlined"
+                        val previewIcons = when {
+                            modernPreview -> listOf(Icons.Rounded.Dashboard, Icons.Rounded.AccountBalance, Icons.Rounded.ContentCut, Icons.Rounded.Insights, Icons.Rounded.Tune)
+                            outlinedPreview -> listOf(Icons.Outlined.Home, Icons.Outlined.AccountBalanceWallet, Icons.Outlined.ContentCut, Icons.Outlined.BarChart, Icons.Outlined.Settings)
+                            roundedPreview -> listOf(Icons.Rounded.Home, Icons.Rounded.AccountBalanceWallet, Icons.Rounded.ContentCut, Icons.Rounded.BarChart, Icons.Rounded.Settings)
+                            else -> listOf(Icons.Rounded.Home, Icons.Outlined.AccountBalanceWallet, Icons.Rounded.ContentCut, Icons.Outlined.BarChart, Icons.Rounded.Settings)
+                        }
+                        val previewColors = listOf(ElectricBlue, EmeraldMain, ExpenseRed, ElectricBlue, EmeraldMain)
+                        previewIcons.forEachIndexed { index, icon ->
+                            Icon(icon, contentDescription = null, tint = previewColors[index], modifier = Modifier.size(27.dp))
+                        }
                     }
                 }
             }
