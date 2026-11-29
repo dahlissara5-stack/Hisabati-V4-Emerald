@@ -41,52 +41,54 @@ fun SandooqiCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(25.dp),
         color = containerColor,
-        tonalElevation = 2.dp,
-        shadowElevation = 9.dp,
-        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.78f)),
+        tonalElevation = 3.dp,
+        shadowElevation = 13.dp,
+        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.72f)),
         modifier = modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .animateContentSize(animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing))
-        ) {
-            // A restrained jewel-tone edge gives depth without turning every card into a banner.
+        Box(modifier = Modifier.fillMaxWidth()) {
+            // Soft upper sheen and a restrained violet-blue edge create a cleaner 3D surface.
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(3.dp)
+                    .height(5.dp)
                     .background(
-                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        Brush.horizontalGradient(
                             listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.88f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.72f),
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.95f),
+                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.78f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
                             )
                         )
                     )
             )
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Box(
-                    Modifier.matchParentSize().background(
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.075f), Color.Transparent, Color.Black.copy(alpha = 0.012f))
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.085f),
+                                Color.Transparent,
+                                Color.Black.copy(alpha = 0.018f)
+                            )
                         )
                     )
-                )
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 18.dp, vertical = 17.dp),
-                    content = content
-                )
-            }
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 5.dp)
+                    .animateContentSize(
+                        animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
+                    ),
+                content = content
+            )
         }
     }
 }
-
 @Composable
 fun SectionHeader(
     title: String,
@@ -253,17 +255,18 @@ fun DimensionalGlyph(
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        // Compact, refined extrusion: a soft cast shadow, a bevel highlight, and a crisp face.
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color.Black.copy(alpha = 0.34f),
-            modifier = Modifier.offset(x = 1.8.dp, y = 2.4.dp).fillMaxSize()
+            tint = Color.Black.copy(alpha = 0.24f),
+            modifier = Modifier.offset(x = 1.2.dp, y = 1.8.dp).fillMaxSize()
         )
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color.White.copy(alpha = 0.52f),
-            modifier = Modifier.offset(x = (-1).dp, y = (-1).dp).fillMaxSize()
+            tint = Color.White.copy(alpha = 0.42f),
+            modifier = Modifier.offset(x = (-0.7).dp, y = (-0.7).dp).fillMaxSize()
         )
         Icon(
             imageVector = icon,
@@ -273,7 +276,6 @@ fun DimensionalGlyph(
         )
     }
 }
-
 @Composable
 fun MoneyText(
     cents: Long,
