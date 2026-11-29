@@ -111,6 +111,44 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
+    fun ledgerCalculator_countsImmediateAndDeferredRentPaymentsAsExpenses() {
+        val settings = SandooqiSettings()
+        val month = MonthRecordEntity(ym = "2026-11", salary1Cents = 100_000L)
+        val transactions = listOf(
+            // Rent paid immediately when recorded.
+            TransactionEntity(
+                id = 1L, ym = "2026-11", dateISO = "2026-11-03",
+                accountId = "family", type = "out", category = "extra",
+                name = "تسديد كراء محل", amountCents = 30_000L
+            ),
+            // Rent that was recorded as payable earlier, then paid later.
+            TransactionEntity(
+                id = 2L, ym = "2026-11", dateISO = "2026-11-15",
+                accountId = "family", type = "out", category = "extra",
+                name = "تسديد كراء محل مؤجل", amountCents = 20_000L
+            ),
+            // A credit-purchase settlement remains excluded from expenses to avoid duplication.
+            TransactionEntity(
+                id = 3L, ym = "2026-11", dateISO = "2026-11-20",
+                accountId = "family", type = "out", category = "debt_payment",
+                name = "تسديد مشتريات بالدين", amountCents = 10_000L
+            ),
+            TransactionEntity(
+                id = 4L, ym = "2026-11", dateISO = "2026-11-01",
+                accountId = "family", type = "out", category = "shop",
+                name = "مشتريات بالدين", amountCents = 10_000L, isCreditPurchase = true
+            )
+        )
+
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-11", transactions, mapOf("2026-11" to month), settings
+        )
+
+        assertEquals(40_000L, report.family.balanceCents)
+        assertEquals(60_000L, report.family.recordedExpenseCents)
+    }
+
+    @Test
     fun ledgerCalculator_transfersAcrossFamilyPersonalAndSewingPreserveCombinedTotal() {
         val settings = SandooqiSettings(
             personalOpeningCents = 10_000_00L,
