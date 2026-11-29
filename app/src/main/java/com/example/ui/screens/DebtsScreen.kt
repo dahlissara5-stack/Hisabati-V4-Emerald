@@ -174,6 +174,18 @@ fun DebtsScreen(
                 2 to "الأقساط",
                 3 to "العائلة"
             ).forEach { (idx, label) ->
+                val tabAccent = when (idx) {
+                    0 -> ExpenseRed
+                    1 -> GoldAccent
+                    2 -> MaterialTheme.colorScheme.primary
+                    else -> IncomeGreen
+                }
+                val tabIcon = when (idx) {
+                    0 -> Icons.Rounded.HomeWork
+                    1 -> Icons.Rounded.ReceiptLong
+                    2 -> Icons.Rounded.CreditScore
+                    else -> Icons.Rounded.FamilyRestroom
+                }
                 FilterChip(
                     selected = subTab == idx,
                     onClick = { subTab = idx },
@@ -184,16 +196,28 @@ fun DebtsScreen(
                             fontWeight = FontWeight.Bold
                         )
                     },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    border = if (subTab == idx) {
-                        androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                    leadingIcon = {
+                        Icon(
+                            imageVector = tabIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = if (subTab == idx) MaterialTheme.colorScheme.onPrimary else tabAccent
                         )
-                    } else null,
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        leadingIconColor = tabAccent,
+                        selectedContainerColor = tabAccent,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    border = androidx.compose.foundation.BorderStroke(
+                        if (subTab == idx) 1.25.dp else 0.7.dp,
+                        if (subTab == idx) tabAccent.copy(alpha = 0.9f)
+                        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                    ),
                     modifier = Modifier.weight(1f).testTag("debts_subtab_$idx")
                 )
             }
