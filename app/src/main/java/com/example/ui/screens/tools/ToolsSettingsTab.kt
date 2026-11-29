@@ -339,7 +339,7 @@ fun LazyListScope.toolsSettingsTab(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("قفل التطبيق بالرمز السري عند الفتح", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
-                            "يمكنك فتح التطبيق بالبصمة عند توفر مستشعر وبصمة مسجلة، أو باستخدام الرمز السري.",
+                            "فعّل القفل برمز خاص من 4 إلى 8 أرقام. ويمكنك استخدام بصمة الهاتف بدلاً منه عند توفرها.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -360,8 +360,8 @@ fun LazyListScope.toolsSettingsTab(
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = pinInput,
-                onValueChange = { if (it.length <= 8) onPinInputChange(it) },
-                label = { Text("تغيير الرمز السري للمدير (4+ أرقام)") },
+                onValueChange = { value -> if (value.length <= 8 && value.all { it.isDigit() }) onPinInputChange(value) },
+                label = { Text("رمز المدير الجديد (4 إلى 8 أرقام)") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                 shape = RoundedCornerShape(16.dp),
@@ -370,7 +370,7 @@ fun LazyListScope.toolsSettingsTab(
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
-                    onClick = { viewModel.configureAppLock(pinInput.ifBlank { state.settings.appPin }, true) },
+                    onClick = { viewModel.configureAppLock(pinInput, true) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) { Text("حفظ وتفعيل القفل") }
                 OutlinedButton(
