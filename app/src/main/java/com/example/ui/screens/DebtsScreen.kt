@@ -504,12 +504,40 @@ fun DebtsScreen(
                                 onValueChange = {},
                                 readOnly = true,
                                 label = { Text("تصنيف الدين") },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Rounded.Category,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = debtActivityMenuExpanded) },
+                                shape = RoundedCornerShape(16.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.045f),
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f)
+                                ),
                                 modifier = Modifier.menuAnchor().fillMaxWidth().testTag("debt_activity_dropdown")
                             )
                             ExposedDropdownMenu(expanded = debtActivityMenuExpanded, onDismissRequest = { debtActivityMenuExpanded = false }) {
                                 allDebtActivities.forEach { cat ->
-                                    DropdownMenuItem(text = { Text(cat) }, onClick = { debtActivity = cat; debtActivityMenuExpanded = false })
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                cat,
+                                                fontWeight = if (debtActivity == cat) FontWeight.Bold else FontWeight.Medium
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                if (debtActivity == cat) Icons.Rounded.CheckCircle else Icons.Rounded.Circle,
+                                                contentDescription = null,
+                                                tint = if (debtActivity == cat) MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.outline
+                                            )
+                                        },
+                                        onClick = { debtActivity = cat; debtActivityMenuExpanded = false }
+                                    )
                                 }
                                 DropdownMenuItem(
                                     text = { Text("إضافة تسمية جديدة") },
