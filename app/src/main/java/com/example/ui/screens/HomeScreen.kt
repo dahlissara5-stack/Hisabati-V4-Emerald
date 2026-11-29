@@ -543,7 +543,7 @@ fun HomeScreen(
         item {
             ExpenseDonutCard(expenseBreakdown, spentSoFar, privacy)
         }
-        // Three account balances in a unified premium panel.
+        // Three account balances with distinct, accessible visual identities.
         item {
             SandooqiCard {
                 SectionHeader(
@@ -551,32 +551,35 @@ fun HomeScreen(
                     subtitle = "اضغط على الحساب لفتح تفاصيله",
                     icon = Icons.Rounded.AccountBalanceWallet
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    StatTile(
+                    HomeAccountTile(
                         label = "العائلي",
-                        value = MoneyFormat.formatDzd(rep.family.balanceCents, privacy),
-                        accentColor = VividViolet,
-                        containerColor = VividViolet.copy(alpha = 0.10f),
-                        modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.TREASURY) }
-                    )
-                    StatTile(
+                        amount = rep.family.balanceCents,
+                        privacy = privacy,
+                        accent = VividViolet,
+                        icon = Icons.Rounded.Groups,
+                        modifier = Modifier.weight(1f)
+                    ) { viewModel.selectTab(MainNavTab.TREASURY) }
+                    HomeAccountTile(
                         label = "الشخصي",
-                        value = MoneyFormat.formatDzd(rep.personal.balanceCents, privacy),
-                        accentColor = VividTeal,
-                        containerColor = VividTeal.copy(alpha = 0.10f),
-                        modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.TREASURY) }
-                    )
-                    StatTile(
+                        amount = rep.personal.balanceCents,
+                        privacy = privacy,
+                        accent = VividTeal,
+                        icon = Icons.Rounded.Person,
+                        modifier = Modifier.weight(1f)
+                    ) { viewModel.selectTab(MainNavTab.TREASURY) }
+                    HomeAccountTile(
                         label = "الخياطة",
-                        value = MoneyFormat.formatDzd(rep.sewing.balanceCents, privacy),
-                        accentColor = VividPink,
-                        containerColor = VividPink.copy(alpha = 0.10f),
-                        modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.SEWING) }
-                    )
+                        amount = rep.sewing.balanceCents,
+                        privacy = privacy,
+                        accent = VividPink,
+                        icon = Icons.Rounded.ContentCut,
+                        modifier = Modifier.weight(1f)
+                    ) { viewModel.selectTab(MainNavTab.SEWING) }
                 }
             }
         }
@@ -708,6 +711,70 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun HomeAccountTile(
+    label: String,
+    amount: Long,
+    privacy: Boolean,
+    accent: Color,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier
+            .heightIn(min = 116.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
+        tonalElevation = 1.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(accent.copy(alpha = 0.14f), MaterialTheme.colorScheme.surface)
+                    )
+                )
+                .padding(horizontal = 7.dp, vertical = 11.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(accent.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+            )
+            MoneyText(
+                cents = amount,
+                privacyMode = privacy,
+                style = MaterialTheme.typography.labelSmall,
+                color = accent
+            )
         }
     }
 }
