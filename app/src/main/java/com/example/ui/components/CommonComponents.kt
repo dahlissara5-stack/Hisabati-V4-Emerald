@@ -99,10 +99,10 @@ fun SectionHeader(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        icon = icon,
+                        imageVector = icon,
                         contentDescription = title,
-                        tint = Color.White,
-                        modifier = Modifier.size(28.dp)
+                        tint = accent,
+                        modifier = Modifier.size(23.dp)
                     )
                 }
             }
