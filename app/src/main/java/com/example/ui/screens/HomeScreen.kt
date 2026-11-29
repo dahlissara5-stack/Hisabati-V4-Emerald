@@ -72,6 +72,30 @@ fun HomeScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("مرحباً بك", style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground)
+                    Text("إدارة أموالك في مكان واحد", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Surface(
+                    shape = RoundedCornerShape(17.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)),
+                    shadowElevation = 5.dp
+                ) {
+                    Icon(Icons.Rounded.AccountCircle, contentDescription = "حساب المستخدم",
+                        tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(10.dp).size(29.dp))
+                }
+            }
+        }
+
         // Premium dimensional balance panel.
         item {
             Box(
@@ -169,9 +193,9 @@ fun HomeScreen(
         }
 
                item {
-            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                 HomeMetricCard(
-                    label = "الدخل",
+                    label = "الإيرادات",
                     amount = rep.family.externalIncomeCents,
                     privacy = privacy,
                     accent = IncomeGreen,
@@ -184,14 +208,6 @@ fun HomeScreen(
                     privacy = privacy,
                     accent = ExpenseRed,
                     icon = Icons.Rounded.TrendingDown,
-                    modifier = Modifier.weight(1f)
-                )
-                HomeMetricCard(
-                    label = "الديون",
-                    amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
-                    privacy = privacy,
-                    accent = GoldAccent,
-                    icon = Icons.Rounded.AccountBalanceWallet,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -209,7 +225,7 @@ fun HomeScreen(
             )
             SandooqiCard {
                 SectionHeader(
-                    title = "مؤشر الكفاية والميزانية الشهرية",
+                    title = "تنظيم الميزانية",
                     subtitle = "المتبقي من الشهر: $remainingDays يوم • تكفي السيولة قرابة $runwayDays يوم",
                     icon = Icons.Rounded.Speed
                 )
@@ -616,38 +632,30 @@ private fun ShortcutChip(
             .clickable(onClick = onClick)
             .testTag(testTag)
     ) {
-        Column(
-            modifier = Modifier.padding(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Surface(
                 shape = RoundedCornerShape(13.dp),
-                color = accentColor.copy(alpha = 0.22f),
-                shadowElevation = 7.dp
+                color = accentColor.copy(alpha = 0.16f),
+                shadowElevation = 5.dp
             ) {
-                Box(
-                    modifier = Modifier
-                        .padding(7.dp)
-                        .size(27.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    DimensionalGlyph(
-                        icon = icon,
-                        contentDescription = label,
-                        tint = accentColor,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                Box(Modifier.padding(8.dp).size(29.dp), contentAlignment = Alignment.Center) {
+                    DimensionalGlyph(icon, label, accentColor, Modifier.fillMaxSize())
                 }
             }
-            Spacer(Modifier.height(4.dp))
             Text(
                 label,
-                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1
             )
+            Icon(Icons.Rounded.ChevronLeft, contentDescription = null,
+                tint = accentColor, modifier = Modifier.size(22.dp))
         }
     }
 }
