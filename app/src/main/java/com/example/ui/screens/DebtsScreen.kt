@@ -1153,7 +1153,6 @@ fun DebtsScreen(
         }
     }
     }
-    }
 
     if (showAddActivityDialog) {
         AlertDialog(
