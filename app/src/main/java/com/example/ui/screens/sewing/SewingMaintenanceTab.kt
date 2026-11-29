@@ -314,22 +314,53 @@ private fun SewingMaintenanceSection(
                 if (machine.maintenanceRecords.isNotEmpty()) {
                     Text("سجل الصيانة", style = MaterialTheme.typography.titleSmall)
                     machine.maintenanceRecords.forEach { record ->
-                        Text("${record.dateISO} • ${record.title}")
-                        Text("التكلفة: ${MoneyFormat.formatDzd(record.costCents)}")
-                        if (record.details.isNotBlank()) Text(record.details)
-                        Text("ساعات التشغيل عند الصيانة: ${record.operatingHoursAtService}")
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = {
-                                editingServiceRecord = machine.id to record
-                                serviceMachineId = machine.id
-                                serviceDate = record.dateISO
-                                serviceTitle = record.title
-                                serviceDetails = record.details
-                                serviceCost = (record.costCents / 100.0).toString()
-                                serviceNextHours = record.nextDueHours.toString()
-                                serviceNextDate = record.nextDueDateISO
-                            }) { Text("تعديل") }
-                            OutlinedButton(onClick = { deletingServiceRecord = machine.id to record.id }) { Text("حذف") }
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                ) {
+                                    Text(record.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    Text(record.dateISO, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                }
+                                Text(
+                                    "التكلفة: ${MoneyFormat.formatDzd(record.costCents)}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                if (record.details.isNotBlank()) {
+                                    Text(record.details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text(
+                                    "ساعات التشغيل عند الصيانة: ${record.operatingHoursAtService}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedButton(onClick = {
+                                        editingServiceRecord = machine.id to record
+                                        serviceMachineId = machine.id
+                                        serviceDate = record.dateISO
+                                        serviceTitle = record.title
+                                        serviceDetails = record.details
+                                        serviceCost = (record.costCents / 100.0).toString()
+                                        serviceNextHours = record.nextDueHours.toString()
+                                        serviceNextDate = record.nextDueDateISO
+                                    }) { Text("تعديل") }
+                                    OutlinedButton(onClick = { deletingServiceRecord = machine.id to record.id }) { Text("حذف") }
+                                }
+                            }
                         }
                     }
                 }
