@@ -131,73 +131,64 @@ fun BudgetScreen(
                 }
                 Spacer(Modifier.height(12.dp))
 
-                // 3 Summary Boxes
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)),
-                    shadowElevation = 3.dp,
-                    modifier = Modifier.fillMaxWidth()
+                // Compact, color-coded budget overview
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Text(
-                            text = if (state.settings.monthlyFamilyBudgetCents > 0L) "إجمالي الميزانية (محدد يدوياً)" else "إجمالي الميزانية (تلقائي من دخل الشهر)",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = MoneyFormat.formatDzd(effectiveBudgetTotalCents, privacy),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold
-                        )
+                    @Composable
+                    fun SummaryTile(
+                        title: String,
+                        value: String,
+                        icon: androidx.compose.ui.graphics.vector.ImageVector,
+                        accent: androidx.compose.ui.graphics.Color,
+                        modifier: Modifier = Modifier
+                    ) {
+                        Surface(
+                            modifier = modifier,
+                            shape = RoundedCornerShape(18.dp),
+                            color = accent.copy(alpha = 0.09f),
+                            border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(11.dp),
+                                    color = accent.copy(alpha = 0.15f),
+                                    modifier = Modifier.size(34.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(19.dp))
+                                    }
+                                }
+                                Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                                Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 2)
+                            }
+                        }
                     }
-                }
-                Spacer(Modifier.height(8.dp))
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = GoldAccent.copy(alpha = 0.10f),
-                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.30f)),
-                    shadowElevation = 3.dp,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Text(
-                            text = "إجمالي المبالغ المخصصة",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = "- ${MoneyFormat.formatDzd(allocatedSumCents, privacy)}",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = GoldAccent
-                        )
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (remainingBudgetCents >= 0L) IncomeGreen.copy(alpha = 0.12f) else ExpenseRed.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, (if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed).copy(alpha = 0.34f)),
-                    shadowElevation = 3.dp,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Text(
-                            text = "المتبقي من الميزانية",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = MoneyFormat.formatDzd(remainingBudgetCents, privacy),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed
-                        )
-                    }
+                    SummaryTile(
+                        title = "الميزانية",
+                        value = MoneyFormat.formatDzd(effectiveBudgetTotalCents, privacy),
+                        icon = Icons.Rounded.AccountBalanceWallet,
+                        accent = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    SummaryTile(
+                        title = "المخصص",
+                        value = MoneyFormat.formatDzd(allocatedSumCents, privacy),
+                        icon = Icons.Rounded.PieChart,
+                        accent = GoldAccent,
+                        modifier = Modifier.weight(1f)
+                    )
+                    SummaryTile(
+                        title = "المتبقي",
+                        value = MoneyFormat.formatDzd(remainingBudgetCents, privacy),
+                        icon = Icons.Rounded.Savings,
+                        accent = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
 
                 Spacer(Modifier.height(12.dp))
