@@ -69,9 +69,9 @@ val ExpenseRed = Color(0xFFF43F5E)
 val RedSoft = Color(0xFFFFF1F2)
 val RedBorder = Color(0xFFFDA4AF)
 
-val SewingViolet = Color(0xFF0E9F8A)
-val SewingVioletDark = Color(0xFF075E54)
-val SewingVioletSoft = Color(0xFFDDF5EE)
+val SewingAccent = Color(0xFF0E9F8A)
+val SewingAccentDark = Color(0xFF075E54)
+val SewingAccentSoft = Color(0xFFDDF5EE)
 
 val SkyBlue = Color(0xFF0EA5E9)
 val SkyBlueSoft = Color(0xFFE0F2FE)
