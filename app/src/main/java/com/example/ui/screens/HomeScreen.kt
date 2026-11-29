@@ -610,7 +610,7 @@ private fun ShortcutChip(
         tonalElevation = 2.dp,
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.22f)),
         modifier = modifier
-            .heightIn(min = 72.dp)
+            .heightIn(min = 80.dp)
             .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
             .testTag(testTag)
@@ -644,6 +644,7 @@ private fun ShortcutChip(
                 label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1
             )
         }
