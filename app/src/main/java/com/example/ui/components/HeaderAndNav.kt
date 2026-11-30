@@ -38,7 +38,7 @@ fun SandooqiTopHeader(
     currentYM: String,
     darkMode: Boolean,
     privacyMode: Boolean,
-    themeStyle: String = "violet",
+    themeStyle: String = "emerald",
     onToggleDarkMode: () -> Unit,
     onTogglePrivacy: () -> Unit,
     onOpenVoice: () -> Unit,
@@ -80,7 +80,7 @@ fun SandooqiTopHeader(
                             .border(1.dp, Color.White.copy(alpha = 0.30f), RoundedCornerShape(15.dp))
                     ) {
                         Text(
-                            text = "ص",
+                            text = "ح",
                             color = GoldAccent,
                             fontFamily = AlexandriaDisplayFontFamily,
                             fontWeight = FontWeight.ExtraBold,
