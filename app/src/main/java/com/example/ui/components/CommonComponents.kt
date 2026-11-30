@@ -54,20 +54,38 @@ fun SandooqiCard(
         ),
         modifier = modifier.fillMaxWidth().padding(bottom = 1.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        if (isDark) listOf(Color(0xFF142440), containerColor, Color(0xFF0D172B))
-                        else listOf(Color.White, containerColor, Color(0xFFFFFEFC))
+        Box {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            if (isDark) listOf(Color(0xFF142440), containerColor, Color(0xFF0D172B))
+                            else listOf(Color.White, containerColor, Color(0xFFFFFEFC))
+                        )
                     )
-                )
-                .animateContentSize(
-                    animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
-                ),
-            content = content
-        )
+                    .animateContentSize(
+                        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
+                    ),
+                content = content
+            )
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.62f),
+                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.42f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+                            )
+                        )
+                    )
+            )
+        }
     }
 }
 @Composable
@@ -80,7 +98,7 @@ fun SectionHeader(
     val accent = when {
         title.contains("مصروف") -> Color(0xFFFF5368)
         title.contains("ديون") || title.contains("ديْن") -> Color(0xFFFFAD25)
-        title.contains("خياطة") || title.contains("الورشة") -> Color(0xFFB56BFF)
+        title.contains("خياطة") || title.contains("الورشة") -> Color(0xFF0E9F8A)
         title.contains("ميزانية") || title.contains("ادخار") -> Color(0xFF08B982)
         title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> Color(0xFF2476FF)
         title.contains("تقرير") || title.contains("توزيع") -> Color(0xFF00AFC8)
