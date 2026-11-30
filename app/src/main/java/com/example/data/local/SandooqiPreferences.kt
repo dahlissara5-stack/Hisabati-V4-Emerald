@@ -41,7 +41,7 @@ data class SandooqiSettings(
     val budgetEnvelopes: List<BudgetEnvelopeItem> = CatalogDefaults.defaultBudgetEnvelopes,
     val sewingMachines: List<SewingMachine> = emptyList(),
     val customDebtActivities: List<String> = emptyList(),
-    val themeStyle: String = "emerald",
+    val themeStyle: String = "violet",
     val fontFamily: String = "tajawal",
     val iconStyle: String = "modern",
     val appearanceStyle: String = "modern"
@@ -135,8 +135,8 @@ class SandooqiPreferences(private val context: Context) {
             fontFamily = prefs[Keys.FONT_FAMILY] ?: "tajawal",
             iconStyle = prefs[Keys.ICON_STYLE] ?: "modern",
             appearanceStyle = prefs[Keys.APPEARANCE_STYLE] ?: "modern",
-            // Keep the user's explicit palette choice. Emerald remains the default for new installs.
-            themeStyle = prefs[Keys.THEME_STYLE] ?: "emerald"
+            // Keep an explicitly selected palette; use the approved violet identity for new installs.
+            themeStyle = prefs[Keys.THEME_STYLE] ?: "violet"
         )
     }
 
