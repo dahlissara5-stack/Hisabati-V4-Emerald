@@ -160,8 +160,8 @@ private fun HeaderActionButton(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(42.dp)
+            .shadow(7.dp, RoundedCornerShape(13.dp), clip = false)
             .clip(RoundedCornerShape(13.dp))
-            .clip(RoundedCornerShape(12.dp))
             .background(
                 androidx.compose.ui.graphics.Brush.linearGradient(
                     if (isActive) listOf(GoldBadgeBg.copy(alpha = 0.42f), Color.White.copy(alpha = 0.18f))
@@ -263,7 +263,9 @@ private fun NavPrimaryItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
-             .height(if (compact) 50.dp else 54.dp)
+            .height(if (compact) 50.dp else 54.dp)
+            .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
+            .shadow(if (selected) 7.dp else 0.dp, itemShape, clip = false)
             .clip(itemShape)
             .background(
                 if (selected) Brush.linearGradient(
@@ -281,12 +283,27 @@ private fun NavPrimaryItem(
             .padding(horizontal = 2.dp, vertical = 2.dp)
             .testTag("nav_tab_${tab.route}")
     ) {
-        Icon(
-            imageVector = tabIcon(tab, selected, iconStyle),
-            contentDescription = tab.label,
-            tint = tintColor,
-            modifier = Modifier.size(if (compact) 21.dp else 23.dp)
-        )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(if (selected) 29.dp else 27.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(
+                    if (selected) Brush.linearGradient(
+                        listOf(
+                            navAccent(tab).copy(alpha = 0.22f),
+                            navAccent(tab).copy(alpha = 0.10f)
+                        )
+                    ) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
+                )
+        ) {
+            Icon(
+                imageVector = tabIcon(tab, selected, iconStyle),
+                contentDescription = tab.label,
+                tint = tintColor,
+                modifier = Modifier.size(if (compact) 20.dp else 22.dp)
+            )
+        }
         Spacer(Modifier.height(2.dp))
         Text(
             text = when (tab) {
