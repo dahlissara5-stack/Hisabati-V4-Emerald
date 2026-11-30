@@ -10,6 +10,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -25,6 +26,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -66,26 +69,17 @@ fun SandooqiTopHeader(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
+                    Image(
+                        painter = painterResource(id = com.example.R.drawable.ic_launcher_sandooqi_1795699231698),
+                        contentDescription = "شعار حساباتي الرسمي",
+                        contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .size(46.dp)
                             .shadow(9.dp, RoundedCornerShape(16.dp), clip = false)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(
-                                androidx.compose.ui.graphics.Brush.linearGradient(
-                                    listOf(Color(0xFFFFFFFF), Color(0xFF2F8CFF), Color(0xFF55D6AE))
-                                )
-                            )
+                            .background(Color.White)
                             .border(1.dp, Color.White.copy(alpha = 0.72f), RoundedCornerShape(16.dp))
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.AccountBalanceWallet,
-                            contentDescription = "حساباتي",
-                            tint = Color(0xFF064638),
-                            modifier = Modifier.size(27.dp)
-                        )
-                    }
+                    )
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
                             text = "حساباتي",
