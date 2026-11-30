@@ -455,15 +455,32 @@ private fun ToolsSectionTab(
         onClick = onClick,
         modifier = modifier.height(48.dp),
         shape = shape,
-        color = if (selected) accent else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
+        color = if (selected) accent.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (selected) accent.copy(alpha = 0.92f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.48f)
+            if (selected) accent.copy(alpha = 0.88f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.48f)
         ),
         tonalElevation = if (selected) 3.dp else 0.dp,
         shadowElevation = if (selected) 5.dp else 1.dp
     ) {
-        Box(Modifier.fillMaxSize().padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .then(
+                    if (selected) Modifier.background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                accent,
+                                accent.copy(alpha = 0.78f),
+                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.88f)
+                            )
+                        ),
+                        shape
+                    ) else Modifier
+                )
+                .padding(horizontal = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
             Text(
                 text = title,
                 color = if (selected) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface,
