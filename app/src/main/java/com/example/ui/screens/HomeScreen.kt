@@ -70,8 +70,8 @@ fun HomeScreen(
     val expenseBreakdown = if (expenseGroups.size > 6) expenseGroups.take(5) + ("أخرى" to expenseGroups.drop(5).sumOf { it.second }) else expenseGroups
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(start = 14.dp, top = 12.dp, end = 14.dp, bottom = 184.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
             SectionPdfExportButton(
@@ -260,7 +260,7 @@ fun HomeScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(26.dp))
+                    Spacer(Modifier.height(16.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(7.dp)
@@ -301,7 +301,7 @@ fun HomeScreen(
                             .clip(RoundedCornerShape(50))
                             .background(Color(0xFFFFD76A).copy(alpha = 0.95f))
                     )
-                    Spacer(Modifier.height(19.dp))
+                    Spacer(Modifier.height(13.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(9.dp)
@@ -767,7 +767,7 @@ private fun HomeAccountTile(
 ) {
     Surface(
         modifier = modifier
-            .heightIn(min = 124.dp)
+            .heightIn(min = 108.dp)
             .shadow(6.dp, RoundedCornerShape(23.dp), clip = false)
             .clip(RoundedCornerShape(23.dp))
             .clickable(onClick = onClick),
@@ -832,7 +832,7 @@ private fun HomeMetricCard(
 ) {
     Surface(
         modifier = modifier
-            .heightIn(min = 120.dp)
+            .heightIn(min = 108.dp)
             .shadow(5.dp, RoundedCornerShape(23.dp), clip = false),
         shape = RoundedCornerShape(23.dp),
         color = MaterialTheme.colorScheme.surface,
