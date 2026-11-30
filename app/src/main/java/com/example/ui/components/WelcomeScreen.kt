@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 
 private val WelcomeEmerald = Color(0xFF087A5B)
 private val WelcomeBlue = Color(0xFF006BFF)
@@ -84,18 +87,14 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 color = Color.White.copy(alpha = 0.12f),
                 shadowElevation = 18.dp
             ) {
-                Box(
+                Image(
+                    painter = painterResource(id = com.example.R.drawable.ic_launcher_sandooqi_1795699231698),
+                    contentDescription = "شعار حساباتي الرسمي",
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier
-                        .background(Brush.linearGradient(listOf(WelcomeEmerald, WelcomeBlue))),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.AccountBalanceWallet,
-                        contentDescription = "شعار حساباتي",
-                        tint = Color.White,
-                        modifier = Modifier.size(58.dp)
-                    )
-                }
+                        .fillMaxSize()
+                        .padding(8.dp)
+                )
             }
 
             Spacer(Modifier.height(24.dp))
