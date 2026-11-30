@@ -73,74 +73,148 @@ fun HomeScreen(
         contentPadding = PaddingValues(start = 14.dp, top = 12.dp, end = 14.dp, bottom = 184.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Premium dimensional balance panel.
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 3.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(12.dp, RoundedCornerShape(30.dp), clip = false)
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(Color(0xFF064C3C), Color(0xFF087A5B), Color(0xFF0AA77B), Color(0xFF12A98B))
+                        )
+                    )
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).size(190.dp)
+                        .offset(x = 58.dp, y = (-62).dp)
+                        .clip(RoundedCornerShape(100.dp))
+                        .background(Color.White.copy(alpha = 0.10f))
+                )
+                Box(
+                    Modifier.align(Alignment.BottomStart).size(128.dp)
+                        .offset(x = (-42).dp, y = 48.dp)
+                        .clip(RoundedCornerShape(100.dp))
+                        .background(Color(0xFFFFC15A).copy(alpha = 0.18f))
+                )
+                Column(modifier = Modifier.padding(21.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                                text = "حساباتي V4 Emerald",
+                                color = Color.White,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = Color.White.copy(alpha = 0.13f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CalendarMonth,
+                                        contentDescription = null,
+                                        tint = Color.White.copy(alpha = 0.88f),
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Text(
+                                        text = DateUtils.formatYM(state.currentYM),
+                                        color = Color.White.copy(alpha = 0.90f),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+                        }
                         Box(
-                            Modifier.size(7.dp).clip(RoundedCornerShape(50))
-                                .background(Color(0xFF00B8A9))
-                        )
-                        Text(
-                            "لوحة التحكم المالية",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                    }
-                    Text(
-                        "مرحباً بك",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        "كل أموالك وأعمالك في نظرة واحدة",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Surface(
-                        shape = RoundedCornerShape(17.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
-                        shadowElevation = 7.dp
-                    ) {
-                        Icon(
-                            Icons.Rounded.AccountBalanceWallet,
-                            contentDescription = "حساباتي",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(11.dp).size(27.dp)
-                        )
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            modifier = Modifier.size(52.dp)
+                                .shadow(7.dp, RoundedCornerShape(18.dp))
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(
+                                    androidx.compose.ui.graphics.Brush.linearGradient(
+                                        listOf(Color(0xFFFFD76A), Color(0xFFF08A32))
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                Icons.Rounded.CalendarMonth,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Text(
-                                DateUtils.formatYM(state.currentYM),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Bold
+                                imageVector = Icons.Rounded.AccountBalanceWallet,
+                                contentDescription = "الخزينة",
+                                tint = Color(0xFF51220B),
+                                modifier = Modifier.size(31.dp)
                             )
                         }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(25.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color.White.copy(alpha = 0.16f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Rounded.AccountBalance,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                        Text(
+                            text = "إجمالي الرصيد",
+                            color = Color.White.copy(alpha = 0.88f),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Spacer(Modifier.height(7.dp))
+                    MoneyText(
+                        cents = totalBalanceCents,
+                        privacyMode = privacy,
+                        color = Color.White,
+                        style = MaterialTheme.typography.headlineLarge
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Box(
+                        Modifier
+                            .width(54.dp)
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0xFFFFD76A).copy(alpha = 0.95f))
+                    )
+                    Spacer(Modifier.height(13.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        HeroMiniPill(
+                            "الصافي المتوقع",
+                            MoneyFormat.formatDzd(state.expectedFamilyNetCents, privacy),
+                            Icons.Rounded.TrendingUp,
+                            IncomeGreen,
+                            Modifier.weight(1f)
+                        )
+                        HeroMiniPill(
+                            "الديون المفتوحة",
+                            MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy),
+                            Icons.Rounded.ReceiptLong,
+                            GoldAccent,
+                            Modifier.weight(1f)
+                        )
                     }
                 }
             }
