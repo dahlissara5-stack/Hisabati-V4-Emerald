@@ -162,7 +162,7 @@ class SandooqiPreferences(private val context: Context) {
     }
 
     suspend fun setFontFamily(font: String) {
-        val safeFont = font.takeIf { it in setOf("ibm_plex", "cairo", "tajawal", "alexandria") } ?: "tajawal"
+        val safeFont = font.takeIf { it in setOf("ibm_plex", "cairo", "tajawal", "alexandria", "andalus") } ?: "tajawal"
         context.sandooqiDataStore.edit { it[Keys.FONT_FAMILY] = safeFont }
     }
 
