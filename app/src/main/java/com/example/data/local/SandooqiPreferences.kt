@@ -135,8 +135,11 @@ class SandooqiPreferences(private val context: Context) {
             fontFamily = prefs[Keys.FONT_FAMILY] ?: "tajawal",
             iconStyle = prefs[Keys.ICON_STYLE] ?: "modern",
             appearanceStyle = prefs[Keys.APPEARANCE_STYLE] ?: "modern",
-            // Keep an explicitly selected palette; use the approved violet identity for new installs.
-            themeStyle = prefs[Keys.THEME_STYLE] ?: "violet"
+            // Move the old Emerald default to the approved violet identity while preserving other explicit choices.
+            themeStyle = when (prefs[Keys.THEME_STYLE]) {
+                null, "emerald" -> "violet"
+                else -> prefs[Keys.THEME_STYLE] ?: "violet"
+            }
         )
     }
 
