@@ -37,26 +37,32 @@ import com.example.ui.theme.*
 fun SandooqiCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface,
-    borderColor: Color = if (MaterialTheme.colorScheme.background.red < 0.08f) MaterialTheme.colorScheme.primary.copy(alpha = 0.48f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.34f),
+    borderColor: Color = if (MaterialTheme.colorScheme.background.red < 0.08f) MaterialTheme.colorScheme.primary.copy(alpha = 0.52f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.48f),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val isDark = MaterialTheme.colorScheme.background.red < 0.08f
-    val cardShape = RoundedCornerShape(22.dp)
+    val cardShape = RoundedCornerShape(20.dp)
     Surface(
         shape = cardShape,
         color = containerColor,
-        tonalElevation = if (isDark) 4.dp else 2.dp,
-        shadowElevation = if (isDark) 9.dp else 5.dp,
+        tonalElevation = if (isDark) 5.dp else 1.dp,
+        shadowElevation = if (isDark) 11.dp else 8.dp,
         border = BorderStroke(
             1.dp,
-            (if (isDark) MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
-             else borderColor.copy(alpha = 0.52f))
+            if (isDark) MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
+            else borderColor.copy(alpha = 0.72f)
         ),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth().padding(bottom = 1.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        if (isDark) listOf(Color(0xFF142440), containerColor, Color(0xFF0D172B))
+                        else listOf(Color.White, containerColor, Color(0xFFFFFEFC))
+                    )
+                )
                 .animateContentSize(
                     animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
                 ),
