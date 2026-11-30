@@ -310,15 +310,12 @@ fun StatTile(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (icon != null) {
-                Surface(
-                    shape = RoundedCornerShape(15.dp),
-                    color = accentColor.copy(alpha = 0.12f),
+                DimensionalGlyph(
+                    icon = icon,
+                    contentDescription = label,
+                    tint = accentColor,
                     modifier = Modifier.size(42.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(23.dp))
-                    }
-                }
+                )
             } else {
                 Box(
                     Modifier
