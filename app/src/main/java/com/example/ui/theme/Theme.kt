@@ -126,7 +126,7 @@ object SandooqiPalettes {
         darkOnSecondaryContainer = Color(0xFFDBEAFE)
     )
 
-    val all = listOf(violet, emerald, navy, teal, charcoal)
+    val all = listOf(violet, navy, teal, charcoal)
 
     fun resolve(key: String): SandooqiPaletteSpec =
         all.firstOrNull { it.key == key } ?: violet
