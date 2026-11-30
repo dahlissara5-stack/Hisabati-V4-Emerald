@@ -253,33 +253,26 @@ private fun NavPrimaryItem(
 ) {
     val accentColor = navAccent(tab)
     val tintColor by animateColorAsState(
-        targetValue = if (selected) Color.White else accentColor,
+        targetValue = if (selected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
         label = "nav_tint_${tab.route}"
     )
-    val itemShape = MaterialTheme.shapes.medium
+    val itemShape = RoundedCornerShape(16.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
             .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
-            .height(if (compact) 52.dp else 60.dp)
+            .height(if (compact) 54.dp else 62.dp)
             .clip(itemShape)
-            .then(
-                if (selected) Modifier.background(
-                    brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                        listOf(accentColor, accentColor.copy(alpha = 0.82f))
-                    ),
-                    shape = itemShape
-                ) else Modifier.background(
-                    color = accentColor.copy(alpha = if (compact) 0.075f else 0.10f),
-                    shape = itemShape
-                )
+            .background(
+                color = if (selected) accentColor.copy(alpha = 0.13f) else Color.Transparent,
+                shape = itemShape
             )
             .border(
                 width = if (selected) 1.dp else 0.5.dp,
-                color = if (selected) Color.White.copy(alpha = 0.28f)
-                else MaterialTheme.colorScheme.outline.copy(alpha = 0.13f),
+                color = if (selected) accentColor.copy(alpha = 0.38f)
+                else MaterialTheme.colorScheme.outline.copy(alpha = 0.12f),
                 shape = itemShape
             )
             .clickable(onClick = onClick)
@@ -288,22 +281,19 @@ private fun NavPrimaryItem(
     ) {
         Box(
             modifier = Modifier
-                .size(if (compact) 29.dp else 36.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(
-                    if (selected) Color.White.copy(alpha = 0.17f)
-                    else accentColor.copy(alpha = 0.11f)
-                ),
+                .size(if (compact) 28.dp else 35.dp)
+                .clip(RoundedCornerShape(11.dp))
+                .background(accentColor.copy(alpha = if (selected) 0.19f else 0.075f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = tabIcon(tab, selected, iconStyle),
                 contentDescription = tab.label,
                 tint = tintColor,
-                modifier = Modifier.size(if (compact) 21.dp else 24.dp)
+                modifier = Modifier.size(if (compact) 20.dp else 23.dp)
             )
         }
-        Spacer(Modifier.height(1.dp))
+        Spacer(Modifier.height(2.dp))
         Text(
             text = when (tab) {
                 MainNavTab.TREASURY -> "الخزينة"
@@ -313,7 +303,7 @@ private fun NavPrimaryItem(
             color = tintColor,
             style = MaterialTheme.typography.labelSmall,
             fontSize = if (compact) 10.5.sp else 11.5.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis
@@ -321,10 +311,10 @@ private fun NavPrimaryItem(
         Spacer(Modifier.height(2.dp))
         Box(
             modifier = Modifier
-                .width(if (selected) 18.dp else 5.dp)
-                .height(3.dp)
+                .width(if (selected) 16.dp else 4.dp)
+                .height(2.dp)
                 .clip(RoundedCornerShape(50))
-                .background(tintColor.copy(alpha = if (selected) 0.95f else 0.30f))
+                .background(tintColor.copy(alpha = if (selected) 0.95f else 0.24f))
         )
     }
 }
