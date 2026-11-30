@@ -1205,8 +1205,19 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun deleteTailoringOrder(order: TailoringOrderEntity) = viewModelScope.launch {
-        orderDao.deleteById(order.id)
-        showToast("تم حذف الطلبية من الدفتر")
+        val result = db.withTransaction {
+            val current = orderDao.getById(order.id)
+            if (current == null) {
+                "الطلبية غير موجودة"
+            } else {
+                // Remove every ledger movement created by this order in the same transaction.
+                txDao.deleteByOrderId(current.id)
+                orderDao.deleteById(current.id)
+                null
+            }
+        }
+        if (result != null) showToast(result)
+        else showToast("تم حذف الطلبية وحركاتها المالية المرتبطة")
     }
 
     fun recordOrderPayment(order: TailoringOrderEntity, amountCents: Long) = viewModelScope.launch {
@@ -1270,17 +1281,28 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun addSewMaterial(name: String, unit: String, qty: Double, minQty: Double, costPerUnitCents: Long, deductFromTreasury: Boolean) = viewModelScope.launch {
-        if (name.isBlank() || qty <= 0) return@launch
-        materialDao.insert(SewMaterialEntity(name = name.trim(), unit = unit, qty = qty, minQty = minQty, costPerUnitCents = costPerUnitCents))
-        if (deductFromTreasury && costPerUnitCents > 0L) {
-            val total = Math.round(qty * costPerUnitCents)
-            txDao.insert(
-                TransactionEntity(
+        if (name.isBlank() || !qty.isFinite() || qty <= 0.0 || !minQty.isFinite() || minQty < 0.0 || costPerUnitCents < 0L) {
+            showToast("تحقق من اسم المادة والكمية والحد الأدنى والتكلفة")
+            return@launch
+        }
+        val totalValue = qty * costPerUnitCents.toDouble()
+        if (!totalValue.isFinite() || totalValue > Long.MAX_VALUE.toDouble()) {
+            showToast("قيمة المخزون تتجاوز الحد المسموح")
+            return@launch
+        }
+        val total = Math.round(totalValue)
+        db.withTransaction {
+            materialDao.insert(SewMaterialEntity(
+                name = name.trim(), unit = unit, qty = qty, minQty = minQty,
+                costPerUnitCents = costPerUnitCents
+            ))
+            if (deductFromTreasury && total > 0L) {
+                txDao.insert(TransactionEntity(
                     ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
                     type = "out", category = "sew_out", name = "شراء مخزون خياطة: ${name.trim()}",
                     amountCents = total
-                )
-            )
+                ))
+            }
         }
         showToast("تمت إضافة ${name.trim()} للمخزون")
     }
