@@ -81,12 +81,12 @@ val MutedSlate = Color(0xFF52645A)
 
 // Refined Jewel-Toned Midnight Dark Palette (eliminates muddy brown containers)
 val DarkEmeraldHeader = Color(0xFF031B14)
-val DarkBg = Color(0xFF020604)
-val DarkSurface = Color(0xFF08110C)
-val DarkSurfaceVariant = Color(0xFF101D16)
-val DarkBorder = Color(0xFF20A66D)
+val DarkBg = Color(0xFF111C18)
+val DarkSurface = Color(0xFF1B2A23)
+val DarkSurfaceVariant = Color(0xFF26382F)
+val DarkBorder = Color(0xFF347D5D)
 val DarkTextPrimary = Color(0xFFF8FAFC)
-val DarkTextMuted = Color(0xFFB4C8BC)
+val DarkTextMuted = Color(0xFFD0DED6)
 
 // High-saturation accents for the refreshed 3D visual identity
 val VividViolet = Color(0xFF087A5B)
