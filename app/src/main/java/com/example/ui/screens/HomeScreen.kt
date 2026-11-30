@@ -187,7 +187,7 @@ fun HomeScreen(
                     .clip(RoundedCornerShape(30.dp))
                     .background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(Color(0xFF075B46), Color(0xFF087A5B), Color(0xFF079A78), Color(0xFF1269D3))
+                            listOf(Color(0xFF064C3C), Color(0xFF087A5B), Color(0xFF0AA77B), Color(0xFF12A98B))
                         )
                     )
             ) {
