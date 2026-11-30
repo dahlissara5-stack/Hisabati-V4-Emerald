@@ -477,20 +477,12 @@ fun PinLockOverlay(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(MaterialTheme.colorScheme.primary)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Lock,
-                        contentDescription = "قفل صندوقي",
-                        tint = GoldBadgeBg,
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
+                DimensionalGlyph(
+                    icon = Icons.Rounded.Lock,
+                    contentDescription = "قفل صندوقي",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(64.dp)
+                )
                 Text(
                     text = "حساباتي مقفل",
                     style = MaterialTheme.typography.headlineSmall
