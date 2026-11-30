@@ -646,6 +646,37 @@ fun HomeScreen(
                 }
             }
         }
+        item {
+            SectionPdfExportButton(
+                title = "الرئيسية",
+                fileName = "Hisabati_Home_${state.currentYM}.pdf",
+                details = buildList {
+                    val report = state.currentReport
+                    add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
+                    add("إجمالي الرصيد: ${MoneyFormat.formatDzd(report.combinedBalanceCents, false)}")
+                    add("إجمالي المداخيل: ${MoneyFormat.formatDzd(report.combinedIncomeCents, false)}")
+                    add("المصروف النقدي: ${MoneyFormat.formatDzd(report.combinedOutCashCents, false)}")
+                    add("المصروف المسجل: ${MoneyFormat.formatDzd(report.combinedRecordedExpenseCents, false)}")
+                    add("صافي التدفق: ${MoneyFormat.formatDzd(report.combinedNetFlowCents, false)}")
+                    listOf(report.family, report.personal, report.sewing).forEach { account ->
+                        add("")
+                        add(account.title)
+                        add("الرصيد الافتتاحي: ${MoneyFormat.formatDzd(account.openingCents, false)}")
+                        add("المداخيل: ${MoneyFormat.formatDzd(account.externalIncomeCents, false)}")
+                        add("المصروف النقدي: ${MoneyFormat.formatDzd(account.cashOutCents, false)}")
+                        add("التحويلات الواردة: ${MoneyFormat.formatDzd(account.transferInCents, false)}")
+                        add("التحويلات الصادرة: ${MoneyFormat.formatDzd(account.transferOutCents, false)}")
+                        add("الرصيد النهائي: ${MoneyFormat.formatDzd(account.balanceCents, false)}")
+                    }
+                    add("")
+                    add("تفاصيل الحركات المالية")
+                    state.transactions.filter { it.ym == state.currentYM }.sortedBy { it.dateISO }.forEach { tx ->
+                        add("${tx.dateISO} | ${tx.name} | ${tx.category} | ${if (tx.type == "in") "وارد" else if (tx.type == "out") "صادر" else "تحويل"} | ${MoneyFormat.formatDzd(tx.amountCents, false)}")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 
@@ -1062,37 +1093,7 @@ private fun ExpenseDonutCard(
                 }
             }
         }
-        item {
-            SectionPdfExportButton(
-                title = "الرئيسية",
-                fileName = "Hisabati_Home_${state.currentYM}.pdf",
-                details = buildList {
-                    val report = state.currentReport
-                    add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
-                    add("إجمالي الرصيد: ${MoneyFormat.formatDzd(report.combinedBalanceCents, false)}")
-                    add("إجمالي المداخيل: ${MoneyFormat.formatDzd(report.combinedIncomeCents, false)}")
-                    add("المصروف النقدي: ${MoneyFormat.formatDzd(report.combinedOutCashCents, false)}")
-                    add("المصروف المسجل: ${MoneyFormat.formatDzd(report.combinedRecordedExpenseCents, false)}")
-                    add("صافي التدفق: ${MoneyFormat.formatDzd(report.combinedNetFlowCents, false)}")
-                    listOf(report.family, report.personal, report.sewing).forEach { account ->
-                        add("")
-                        add(account.title)
-                        add("الرصيد الافتتاحي: ${MoneyFormat.formatDzd(account.openingCents, false)}")
-                        add("المداخيل: ${MoneyFormat.formatDzd(account.externalIncomeCents, false)}")
-                        add("المصروف النقدي: ${MoneyFormat.formatDzd(account.cashOutCents, false)}")
-                        add("التحويلات الواردة: ${MoneyFormat.formatDzd(account.transferInCents, false)}")
-                        add("التحويلات الصادرة: ${MoneyFormat.formatDzd(account.transferOutCents, false)}")
-                        add("الرصيد النهائي: ${MoneyFormat.formatDzd(account.balanceCents, false)}")
-                    }
-                    add("")
-                    add("تفاصيل الحركات المالية")
-                    state.transactions.filter { it.ym == state.currentYM }.sortedBy { it.dateISO }.forEach { tx ->
-                        add("${tx.dateISO} | ${tx.name} | ${tx.category} | ${if (tx.type == "in") "وارد" else if (tx.type == "out") "صادر" else "تحويل"} | ${MoneyFormat.formatDzd(tx.amountCents, false)}")
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+
 
     }
 }
