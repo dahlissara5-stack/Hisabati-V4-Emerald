@@ -135,10 +135,8 @@ class SandooqiPreferences(private val context: Context) {
             fontFamily = prefs[Keys.FONT_FAMILY] ?: "tajawal",
             iconStyle = prefs[Keys.ICON_STYLE] ?: "modern",
             appearanceStyle = prefs[Keys.APPEARANCE_STYLE] ?: "modern",
-            themeStyle = (prefs[Keys.THEME_STYLE] ?: "emerald").let { savedStyle ->
-                // Emerald is the approved app identity. Older builds stored violet as the default; migrate it once.
-                if (savedStyle == "violet") "emerald" else savedStyle
-            }
+            // Keep the user's explicit palette choice. Emerald remains the default for new installs.
+            themeStyle = prefs[Keys.THEME_STYLE] ?: "emerald"
         )
     }
 
