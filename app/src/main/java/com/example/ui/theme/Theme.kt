@@ -126,10 +126,10 @@ object SandooqiPalettes {
         darkOnSecondaryContainer = Color(0xFFDBEAFE)
     )
 
-    val all = listOf(violet, navy, teal, charcoal)
+    val all = listOf(emerald, navy, teal, violet, charcoal)
 
     fun resolve(key: String): SandooqiPaletteSpec =
-        all.firstOrNull { it.key == key } ?: violet
+        all.firstOrNull { it.key == key } ?: emerald
 
     fun headerBrush(key: String, darkTheme: Boolean): Brush {
         val spec = resolve(key)
@@ -174,7 +174,7 @@ fun resolveSandooqiShapes(appearanceStyle: String): Shapes = when (appearanceSty
 @Composable
 fun SandooqiTheme(
     darkTheme: Boolean = false,
-    themeStyle: String = "violet",
+    themeStyle: String = "emerald",
     fontFamily: String = "tajawal",
     appearanceStyle: String = "modern",
     content: @Composable () -> Unit
