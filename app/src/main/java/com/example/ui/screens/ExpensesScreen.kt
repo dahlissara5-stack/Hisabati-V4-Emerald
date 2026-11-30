@@ -182,6 +182,14 @@ fun ExpensesScreen(
                 selected = subTab == 0,
                 onClick = { subTab = 0 },
                 label = { Text("تسجيل المصاريف", fontWeight = FontWeight.Bold) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Rounded.AddCard,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                },
+                shape = RoundedCornerShape(16.dp),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -193,6 +201,14 @@ fun ExpensesScreen(
                 selected = subTab == 1,
                 onClick = { subTab = 1 },
                 label = { Text("قائمة السوق (${state.marketItems.count { !it.isDone }})", fontWeight = FontWeight.Bold) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Rounded.Checklist,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                },
+                shape = RoundedCornerShape(16.dp),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
