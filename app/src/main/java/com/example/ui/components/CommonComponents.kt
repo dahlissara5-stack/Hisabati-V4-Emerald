@@ -246,7 +246,20 @@ fun StatTile(
         modifier = modifier
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(13.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            accentColor.copy(
+                                alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.20f else 0.08f
+                            ),
+                            containerColor,
+                            containerColor
+                        )
+                    )
+                )
+                .padding(13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
