@@ -22,8 +22,8 @@ val AlexandriaDisplayFontFamily = FontFamily(
 )
 
 // Keep legacy family names as aliases for existing composables.
-val TajawalBodyFontFamily = IbmPlexArabicFontFamily
-val CairoDisplayFontFamily = AlexandriaDisplayFontFamily
+val TajawalBodyFontFamily = TajawalArabicFontFamily
+val CairoDisplayFontFamily = CairoArabicFontFamily
 
 val CairoArabicFontFamily = FontFamily(
     Font(R.font.cairo, FontWeight.Normal),
@@ -46,11 +46,11 @@ fun resolveArabicFontFamily(key: String): FontFamily = when (key) {
     else -> IbmPlexArabicFontFamily
 }
 
-fun sandooqiTypography(fontKey: String = "ibm_plex"): Typography {
+fun sandooqiTypography(fontKey: String = "tajawal"): Typography {
     val selectedFontFamily = resolveArabicFontFamily(fontKey)
     // Keep the approved IBM Plex body + Alexandria headings pairing as the default.
     // When another Arabic font is selected, use it consistently across the typography.
-    val headingFontFamily = if (fontKey == "ibm_plex") AlexandriaDisplayFontFamily else selectedFontFamily
+    val headingFontFamily = if (fontKey == "tajawal") CairoArabicFontFamily else selectedFontFamily
     return Typography(
     displaySmall = TextStyle(
         fontFamily = headingFontFamily,
