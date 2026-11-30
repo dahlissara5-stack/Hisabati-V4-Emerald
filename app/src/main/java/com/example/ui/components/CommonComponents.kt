@@ -44,7 +44,7 @@ fun SandooqiCard(
         shape = MaterialTheme.shapes.large,
         color = containerColor,
         tonalElevation = 3.dp,
-        shadowElevation = if (MaterialTheme.colorScheme.background.red < 0.08f) 14.dp else 8.dp,
+        shadowElevation = if (MaterialTheme.colorScheme.background.red < 0.08f) 14.dp else 10.dp,
         border = BorderStroke(
             1.dp,
             (if (MaterialTheme.colorScheme.background.red < 0.08f) EmeraldBright else borderColor)
