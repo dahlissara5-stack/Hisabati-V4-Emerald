@@ -287,6 +287,11 @@ private fun NavPrimaryItem(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(if (selected) 29.dp else 27.dp)
+                .shadow(
+                    elevation = if (selected) 6.dp else 0.dp,
+                    shape = RoundedCornerShape(10.dp),
+                    clip = false
+                )
                 .clip(RoundedCornerShape(10.dp))
                 .background(
                     if (selected) Brush.linearGradient(
