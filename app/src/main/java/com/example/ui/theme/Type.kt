@@ -35,6 +35,10 @@ val TajawalArabicFontFamily = FontFamily(
     Font(R.font.tajawal, FontWeight.Bold)
 )
 
+// Andalusian-inspired Arabic serif: uses the platform Arabic serif fallback,
+// with strong weights for a traditional calligraphic display character.
+val AndalusArabicFontFamily = FontFamily.Serif
+
 // Keep legacy family names as aliases for existing composables.
 val TajawalBodyFontFamily = TajawalArabicFontFamily
 val CairoDisplayFontFamily = CairoArabicFontFamily
@@ -43,6 +47,7 @@ fun resolveArabicFontFamily(key: String): FontFamily = when (key) {
     "cairo" -> CairoArabicFontFamily
     "tajawal" -> TajawalArabicFontFamily
     "alexandria" -> AlexandriaDisplayFontFamily
+    "andalus" -> AndalusArabicFontFamily
     else -> IbmPlexArabicFontFamily
 }
 
@@ -50,7 +55,11 @@ fun sandooqiTypography(fontKey: String = "tajawal"): Typography {
     val selectedFontFamily = resolveArabicFontFamily(fontKey)
     // Keep the approved IBM Plex body + Alexandria headings pairing as the default.
     // When another Arabic font is selected, use it consistently across the typography.
-    val headingFontFamily = if (fontKey == "tajawal") CairoArabicFontFamily else selectedFontFamily
+    val headingFontFamily = when (fontKey) {
+        "tajawal" -> CairoArabicFontFamily
+        "andalus" -> AndalusArabicFontFamily
+        else -> selectedFontFamily
+    }
     return Typography(
     displaySmall = TextStyle(
         fontFamily = headingFontFamily,
