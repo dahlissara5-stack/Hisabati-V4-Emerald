@@ -190,6 +190,15 @@ interface SewServiceDao {
     @Query("SELECT * FROM sew_services ORDER BY dateISO DESC, id DESC")
     fun observeAll(): Flow<List<SewServiceEntity>>
 
+    @Query("SELECT * FROM sew_services WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SewServiceEntity?
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE sewServiceId IS NULL AND dateISO = :dateISO AND ym = :ym AND (name = :incomeName OR name = :expenseName)")
+    suspend fun countLegacyLinkedTransactions(dateISO: String, ym: String, incomeName: String, expenseName: String): Int
+
+    @Query("DELETE FROM transactions WHERE sewServiceId = :serviceId")
+    suspend fun deleteLinkedTransactions(serviceId: Long): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: SewServiceEntity): Long
 
@@ -221,6 +230,12 @@ interface SewProjectDao {
 
     @Update
     suspend fun update(item: SewProjectEntity)
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE sewProjectId IS NULL AND ((dateISO = :dateISO AND ym = :ym AND (name = :costName OR name = :saleName)) OR name = :paymentName)")
+    suspend fun countLegacyLinkedTransactions(dateISO: String, ym: String, costName: String, saleName: String, paymentName: String): Int
+
+    @Query("DELETE FROM transactions WHERE sewProjectId = :projectId")
+    suspend fun deleteLinkedTransactions(projectId: Long): Int
 
     @Query("DELETE FROM sew_projects WHERE id = :id")
     suspend fun deleteById(id: Long)
