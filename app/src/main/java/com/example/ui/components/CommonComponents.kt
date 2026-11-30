@@ -181,8 +181,22 @@ fun ScreenTitleBanner(
             Box(
                 modifier = Modifier
                     .size(56.dp)
+                    .shadow(9.dp, RoundedCornerShape(18.dp), clip = false)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(Brush.linearGradient(listOf(primary, tertiary))),
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                primary,
+                                tertiary,
+                                primary.copy(alpha = 0.92f)
+                            )
+                        )
+                    )
+                    .border(
+                        1.dp,
+                        Color.White.copy(alpha = 0.34f),
+                        RoundedCornerShape(18.dp)
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
