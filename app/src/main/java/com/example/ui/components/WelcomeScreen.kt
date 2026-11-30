@@ -88,7 +88,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 shadowElevation = 18.dp
             ) {
                 Image(
-                    painter = painterResource(id = com.example.R.drawable.ic_launcher_sandooqi_1795699231698),
+                    painter = painterResource(id = com.example.R.drawable.ic_hisabati_emerald),
                     contentDescription = "شعار حساباتي الرسمي",
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
