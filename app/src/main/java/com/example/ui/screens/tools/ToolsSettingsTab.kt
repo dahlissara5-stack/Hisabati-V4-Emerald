@@ -469,7 +469,7 @@ fun LazyListScope.toolsSettingsTab(
                 )
             }
             Spacer(Modifier.height(8.dp))
-            Text("نوع الخط العربي:", style = MaterialTheme.typography.labelMedium)
+            Text("خط النصوص (العناوين بخط Cairo):", style = MaterialTheme.typography.labelMedium)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -477,7 +477,7 @@ fun LazyListScope.toolsSettingsTab(
                 listOf(
                     "ibm_plex" to "IBM Plex Arabic",
                     "cairo" to "Cairo",
-                    "tajawal" to "Tajawal",
+                    "tajawal" to "Tajawal + Cairo",
                     "alexandria" to "Alexandria"
                 ).forEach { (fontKey, fontLabel) ->
                     FilterChip(
