@@ -81,8 +81,6 @@ fun LazyListScope.toolsSettingsTab(
     onRequestSelectiveReset: () -> Unit,
     onRequestFullReset: () -> Unit
 ) {
-    var categoryMenuExpanded by remember { mutableStateOf(false) }
-
     // 1. Family Members & Restricted Entry Mode
     item {
         SandooqiCard {
@@ -153,6 +151,7 @@ fun LazyListScope.toolsSettingsTab(
 
     // 2. Sewing Defaults & Custom Catalog Product Entry
     item {
+        var categoryMenuExpanded by remember { mutableStateOf(false) }
         SandooqiCard {
             SectionHeader(
                 title = "الأسعار الافتراضية للخياطة وقائمة المنتجات",
