@@ -399,21 +399,25 @@ private fun SewingMaintenanceSection(
                     OutlinedTextField(
                         value = accessoryName,
                         onValueChange = { accessoryName = it },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("اسم القطعة") }
                     )
                     OutlinedTextField(
                         value = accessoryPrice,
                         onValueChange = { accessoryPrice = it },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("سعر الشراء بالدينار") }
                     )
                     OutlinedTextField(
                         value = accessoryQuantity,
                         onValueChange = { accessoryQuantity = it },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("الكمية") }
                     )
                     OutlinedTextField(
                         value = accessoryNotes,
                         onValueChange = { accessoryNotes = it },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("ملاحظات القطعة") }
                     )
                 }
@@ -459,31 +463,37 @@ private fun SewingMaintenanceSection(
                     OutlinedTextField(
                         value = serviceDate,
                         onValueChange = { serviceDate = it },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("تاريخ الصيانة YYYY-MM-DD") }
                     )
                     OutlinedTextField(
                         value = serviceTitle,
                         onValueChange = { serviceTitle = it },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("نوع الصيانة") }
                     )
                     OutlinedTextField(
                         value = serviceDetails,
                         onValueChange = { serviceDetails = it },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("تفاصيل الصيانة") }
                     )
                     OutlinedTextField(
                         value = serviceCost,
                         onValueChange = { serviceCost = it },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("التكلفة بالدينار") }
                     )
                     OutlinedTextField(
                         value = serviceNextHours,
                         onValueChange = { serviceNextHours = it },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("الصيانة القادمة عند ساعات") }
                     )
                     OutlinedTextField(
                         value = serviceNextDate,
                         onValueChange = { serviceNextDate = it },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("تاريخ الصيانة القادمة YYYY-MM-DD") }
                     )
                 }
