@@ -23,7 +23,9 @@ data class TransactionEntity(
     val isCreditPurchase: Boolean = false,
     val personName: String = "",
     val note: String = "",
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val sewServiceId: Long? = null,
+    val sewProjectId: Long? = null
 )
 
 @Entity(tableName = "creditor_debts")
