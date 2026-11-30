@@ -1082,8 +1082,23 @@ fun ExpensesScreen(
                             onClick = {
                                 val q = MoneyFormat.normalizeDigits(marketQty).replace(",", ".").toDoubleOrNull() ?: 1.0
                                 val p = MoneyFormat.parseToCents(marketPrice) ?: 0L
-                                val selectedMarketProduct = allProducts.firstOrNull { it.name.equals(marketName.trim(), ignoreCase = true) }
-                                viewModel.addMarketItem(marketName, q, marketUnit, p, selectedMarketProduct?.imageUri.orEmpty(), selectedMarketProduct?.categoryKey.orEmpty())
+                                val matchingMarketProducts = allProducts.filter {
+                                    it.name.trim().equals(marketName.trim(), ignoreCase = true)
+                                }
+                                // If a product name exists in more than one category, use the
+                                // currently selected catalog category instead of borrowing the
+                                // first matching product photo.
+                                val selectedMarketProduct = matchingMarketProducts.firstOrNull {
+                                    it.categoryKey == selectedCatKey
+                                } ?: matchingMarketProducts.singleOrNull()
+                                viewModel.addMarketItem(
+                                    marketName,
+                                    q,
+                                    marketUnit,
+                                    p,
+                                    selectedMarketProduct?.imageUri.orEmpty(),
+                                    selectedMarketProduct?.categoryKey.orEmpty()
+                                )
                                 marketName = ""
                                 marketPrice = ""
                             },
@@ -1114,11 +1129,15 @@ fun ExpensesScreen(
             }
             items(state.marketItems, key = { it.id }) { item ->
                 val normalizedMarketName = item.name.trim()
-                val marketProduct = allProducts.firstOrNull {
-                    it.name.trim().equals(normalizedMarketName, ignoreCase = true) &&
-                        (item.categoryKey.isBlank() || it.categoryKey == item.categoryKey)
-                } ?: allProducts.firstOrNull {
+                val matchingMarketProducts = allProducts.filter {
                     it.name.trim().equals(normalizedMarketName, ignoreCase = true)
+                }
+                // A saved category is authoritative. Never fall back to another
+                // category with the same product name, as that can display its photo.
+                val marketProduct = if (item.categoryKey.isNotBlank()) {
+                    matchingMarketProducts.firstOrNull { it.categoryKey == item.categoryKey }
+                } else {
+                    matchingMarketProducts.singleOrNull()
                 }
                 // Prefer the image saved with this market row, then the matching
                 // catalog product photo; never borrow a different product's image.
