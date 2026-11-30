@@ -38,15 +38,15 @@ val CharcoalBright = Color(0xFF0284C7)
 val CharcoalContainer = Color(0xFFE0F2FE)
 
 // Crisp Neutral Backgrounds & Surfaces (Light)
-val AppLightBg = Color(0xFFF7F6F0)
+val AppLightBg = Color(0xFFF4F0FF) // Very light lilac foundation for the approved light appearance
 val PureWhiteCard = Color(0xFFFFFFFF)
 val CleanWhite = Color(0xFFFFFFFF)
 val HotBlue = Color(0xFF006BFF)
 val HotBlueBright = Color(0xFF2F8CFF)
 val HotBlueSoft = Color(0xFFE5F0FF)
 val HotBlueBorder = Color(0xFFB8D4FF)
-val SoftSlateSurface = Color(0xFFEEF2EE)
-val SlateBorder = Color(0xFFD8E2DC)
+val SoftSlateSurface = Color(0xFFF8F5FF)
+val SlateBorder = Color(0xFFE5DDF5)
 
 // Semantic aliases: the application's default identity is emerald green.
 val EmeraldHeader = Color(0xFF073B32)
