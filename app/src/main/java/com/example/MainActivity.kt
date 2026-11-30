@@ -1,6 +1,13 @@
 package com.example
 
 import android.os.Bundle
+import android.view.SoundEffectConstants
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
 import androidx.fragment.app.FragmentActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -84,6 +91,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showWelcome by remember { mutableStateOf(true) }
     val context = LocalContext.current
+    val clickSoundView = LocalView.current
     val activity = context as? FragmentActivity
     val lifecycleOwner = LocalLifecycleOwner.current
     val biometricAvailable = remember(context, activity) {
@@ -159,7 +167,25 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         }
 
         Scaffold(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                // Observe completed taps without consuming events from child controls.
+                .pointerInput(state.settings.soundEnabled) {
+                    if (state.settings.soundEnabled) {
+                        awaitEachGesture {
+                            awaitFirstDown(
+                                requireUnconsumed = false,
+                                pass = PointerEventPass.Initial
+                            )
+                            val released = waitForUpOrCancellation(
+                                pass = PointerEventPass.Initial
+                            )
+                            if (released != null) {
+                                clickSoundView.playSoundEffect(SoundEffectConstants.CLICK)
+                            }
+                        }
+                    }
+                },
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             topBar = {
