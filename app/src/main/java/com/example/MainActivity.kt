@@ -200,45 +200,9 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colorStops = arrayOf(
-                                0.0f to MaterialTheme.colorScheme.primary.copy(alpha = 0.055f),
-                                0.22f to MaterialTheme.colorScheme.background,
-                                0.62f to MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
-                                1.0f to MaterialTheme.colorScheme.background
-                            )
-                        )
-                    )
+                    .background(MaterialTheme.colorScheme.background)
                     .padding(innerPadding)
             ) {
-                // Soft emerald and electric-blue ambient light, inspired by the V8 midnight identity.
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(300.dp)
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(
-                                    Color(0xFF00E59B).copy(alpha = if (state.settings.darkMode) 0.15f else 0.07f),
-                                    Color.Transparent
-                                )
-                            )
-                        )
-                )
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .size(240.dp)
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(
-                                    Color(0xFF1677FF).copy(alpha = if (state.settings.darkMode) 0.10f else 0.045f),
-                                    Color.Transparent
-                                )
-                            )
-                        )
-                )
                 AnimatedContent(
                     targetState = state.selectedTab,
                     transitionSpec = {
