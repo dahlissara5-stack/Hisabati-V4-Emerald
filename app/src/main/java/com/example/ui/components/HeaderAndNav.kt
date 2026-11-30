@@ -56,7 +56,7 @@ fun SandooqiTopHeader(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -157,9 +157,9 @@ private fun HeaderActionButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(40.dp)
-            .shadow(5.dp, RoundedCornerShape(13.dp), clip = false)
-            .clip(RoundedCornerShape(13.dp))
+            .size(36.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(
                 androidx.compose.ui.graphics.Brush.linearGradient(
                     if (isActive) listOf(GoldBadgeBg.copy(alpha = 0.42f), Color.White.copy(alpha = 0.18f))
@@ -174,7 +174,7 @@ private fun HeaderActionButton(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = if (isActive) GoldBadgeBg else Color.White,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(19.dp)
         )
     }
 }
@@ -214,8 +214,8 @@ fun SandooqiBottomNav(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 9.dp, vertical = 9.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
+                .padding(horizontal = 8.dp, vertical = 7.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             allTabs.chunked(4).forEach { rowTabs ->
                 Row(
@@ -263,7 +263,7 @@ private fun NavPrimaryItem(
         verticalArrangement = Arrangement.Center,
         modifier = modifier
             .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
-            .height(if (compact) 58.dp else 66.dp)
+            .height(if (compact) 52.dp else 60.dp)
             .clip(itemShape)
             .then(
                 if (selected) Modifier.background(
@@ -288,7 +288,7 @@ private fun NavPrimaryItem(
     ) {
         Box(
             modifier = Modifier
-                .size(if (compact) 34.dp else 40.dp)
+                .size(if (compact) 29.dp else 36.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(
                     if (selected) Color.White.copy(alpha = 0.17f)
@@ -303,7 +303,7 @@ private fun NavPrimaryItem(
                 modifier = Modifier.size(if (compact) 21.dp else 24.dp)
             )
         }
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(1.dp))
         Text(
             text = when (tab) {
                 MainNavTab.TREASURY -> "الخزينة"
