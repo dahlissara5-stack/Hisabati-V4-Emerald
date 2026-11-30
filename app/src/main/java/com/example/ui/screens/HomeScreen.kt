@@ -74,38 +74,6 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            SectionPdfExportButton(
-                title = "الرئيسية",
-                fileName = "Hisabati_Home_${state.currentYM}.pdf",
-                details = buildList {
-                    val report = state.currentReport
-                    add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
-                    add("إجمالي الرصيد: ${MoneyFormat.formatDzd(report.combinedBalanceCents, false)}")
-                    add("إجمالي المداخيل: ${MoneyFormat.formatDzd(report.combinedIncomeCents, false)}")
-                    add("المصروف النقدي: ${MoneyFormat.formatDzd(report.combinedOutCashCents, false)}")
-                    add("المصروف المسجل: ${MoneyFormat.formatDzd(report.combinedRecordedExpenseCents, false)}")
-                    add("صافي التدفق: ${MoneyFormat.formatDzd(report.combinedNetFlowCents, false)}")
-                    listOf(report.family, report.personal, report.sewing).forEach { account ->
-                        add("")
-                        add(account.title)
-                        add("الرصيد الافتتاحي: ${MoneyFormat.formatDzd(account.openingCents, false)}")
-                        add("المداخيل: ${MoneyFormat.formatDzd(account.externalIncomeCents, false)}")
-                        add("المصروف النقدي: ${MoneyFormat.formatDzd(account.cashOutCents, false)}")
-                        add("التحويلات الواردة: ${MoneyFormat.formatDzd(account.transferInCents, false)}")
-                        add("التحويلات الصادرة: ${MoneyFormat.formatDzd(account.transferOutCents, false)}")
-                        add("الرصيد النهائي: ${MoneyFormat.formatDzd(account.balanceCents, false)}")
-                    }
-                    add("")
-                    add("تفاصيل الحركات المالية")
-                    state.transactions.filter { it.ym == state.currentYM }.sortedBy { it.dateISO }.forEach { tx ->
-                        add("${tx.dateISO} | ${tx.name} | ${tx.category} | ${if (tx.type == "in") "وارد" else if (tx.type == "out") "صادر" else "تحويل"} | ${MoneyFormat.formatDzd(tx.amountCents, false)}")
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-
-        item {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -173,153 +141,6 @@ fun HomeScreen(
                                 fontWeight = FontWeight.Bold
                             )
                         }
-                    }
-                }
-            }
-        }
-
-        // Premium dimensional balance panel.
-        item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .shadow(12.dp, RoundedCornerShape(30.dp), clip = false)
-                    .clip(RoundedCornerShape(30.dp))
-                    .background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(Color(0xFF064C3C), Color(0xFF087A5B), Color(0xFF0AA77B), Color(0xFF12A98B))
-                        )
-                    )
-            ) {
-                Box(
-                    Modifier.align(Alignment.TopEnd).size(190.dp)
-                        .offset(x = 58.dp, y = (-62).dp)
-                        .clip(RoundedCornerShape(100.dp))
-                        .background(Color.White.copy(alpha = 0.10f))
-                )
-                Box(
-                    Modifier.align(Alignment.BottomStart).size(128.dp)
-                        .offset(x = (-42).dp, y = 48.dp)
-                        .clip(RoundedCornerShape(100.dp))
-                        .background(Color(0xFFFFC15A).copy(alpha = 0.18f))
-                )
-                Column(modifier = Modifier.padding(21.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(
-                                text = "حساباتي V4 Emerald",
-                                color = Color.White,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = Color.White.copy(alpha = 0.13f),
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.CalendarMonth,
-                                        contentDescription = null,
-                                        tint = Color.White.copy(alpha = 0.88f),
-                                        modifier = Modifier.size(13.dp)
-                                    )
-                                    Text(
-                                        text = DateUtils.formatYM(state.currentYM),
-                                        color = Color.White.copy(alpha = 0.90f),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                            }
-                        }
-                        Box(
-                            modifier = Modifier.size(52.dp)
-                                .shadow(7.dp, RoundedCornerShape(18.dp))
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(
-                                    androidx.compose.ui.graphics.Brush.linearGradient(
-                                        listOf(Color(0xFFFFD76A), Color(0xFFF08A32))
-                                    )
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.AccountBalanceWallet,
-                                contentDescription = "الخزينة",
-                                tint = Color(0xFF51220B),
-                                modifier = Modifier.size(31.dp)
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(16.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(25.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Color.White.copy(alpha = 0.16f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Rounded.AccountBalance,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(15.dp)
-                            )
-                        }
-                        Text(
-                            text = "إجمالي الرصيد",
-                            color = Color.White.copy(alpha = 0.88f),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                    Spacer(Modifier.height(7.dp))
-                    MoneyText(
-                        cents = totalBalanceCents,
-                        privacyMode = privacy,
-                        color = Color.White,
-                        style = MaterialTheme.typography.headlineLarge
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Box(
-                        Modifier
-                            .width(54.dp)
-                            .height(3.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color(0xFFFFD76A).copy(alpha = 0.95f))
-                    )
-                    Spacer(Modifier.height(13.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(9.dp)
-                    ) {
-                        HeroMiniPill(
-                            "الصافي المتوقع",
-                            MoneyFormat.formatDzd(state.expectedFamilyNetCents, privacy),
-                            Icons.Rounded.TrendingUp,
-                            IncomeGreen,
-                            Modifier.weight(1f)
-                        )
-                        HeroMiniPill(
-                            "الديون المفتوحة",
-                            MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy),
-                            Icons.Rounded.ReceiptLong,
-                            GoldAccent,
-                            Modifier.weight(1f)
-                        )
                     }
                 }
             }
@@ -1167,5 +988,37 @@ private fun ExpenseDonutCard(
                 }
             }
         }
+        item {
+            SectionPdfExportButton(
+                title = "الرئيسية",
+                fileName = "Hisabati_Home_${state.currentYM}.pdf",
+                details = buildList {
+                    val report = state.currentReport
+                    add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
+                    add("إجمالي الرصيد: ${MoneyFormat.formatDzd(report.combinedBalanceCents, false)}")
+                    add("إجمالي المداخيل: ${MoneyFormat.formatDzd(report.combinedIncomeCents, false)}")
+                    add("المصروف النقدي: ${MoneyFormat.formatDzd(report.combinedOutCashCents, false)}")
+                    add("المصروف المسجل: ${MoneyFormat.formatDzd(report.combinedRecordedExpenseCents, false)}")
+                    add("صافي التدفق: ${MoneyFormat.formatDzd(report.combinedNetFlowCents, false)}")
+                    listOf(report.family, report.personal, report.sewing).forEach { account ->
+                        add("")
+                        add(account.title)
+                        add("الرصيد الافتتاحي: ${MoneyFormat.formatDzd(account.openingCents, false)}")
+                        add("المداخيل: ${MoneyFormat.formatDzd(account.externalIncomeCents, false)}")
+                        add("المصروف النقدي: ${MoneyFormat.formatDzd(account.cashOutCents, false)}")
+                        add("التحويلات الواردة: ${MoneyFormat.formatDzd(account.transferInCents, false)}")
+                        add("التحويلات الصادرة: ${MoneyFormat.formatDzd(account.transferOutCents, false)}")
+                        add("الرصيد النهائي: ${MoneyFormat.formatDzd(account.balanceCents, false)}")
+                    }
+                    add("")
+                    add("تفاصيل الحركات المالية")
+                    state.transactions.filter { it.ym == state.currentYM }.sortedBy { it.dateISO }.forEach { tx ->
+                        add("${tx.dateISO} | ${tx.name} | ${tx.category} | ${if (tx.type == "in") "وارد" else if (tx.type == "out") "صادر" else "تحويل"} | ${MoneyFormat.formatDzd(tx.amountCents, false)}")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
     }
 }
