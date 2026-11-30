@@ -22,8 +22,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.border
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -69,7 +72,17 @@ fun HomeScreen(
     val expenseGroups = state.transactions.filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.category != "debt_payment" }.groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }.map { (name, items) -> name to items.sumOf { it.amountCents } }.sortedByDescending { it.second }
     val expenseBreakdown = if (expenseGroups.size > 6) expenseGroups.take(5) + ("أخرى" to expenseGroups.drop(5).sumOf { it.second }) else expenseGroups
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().drawBehind {
+            drawRect(MaterialTheme.colorScheme.background)
+            val bubbleA = Offset(size.width * 0.92f, size.height * 0.12f)
+            val bubbleB = Offset(size.width * 0.08f, size.height * 0.43f)
+            val bubbleC = Offset(size.width * 0.88f, size.height * 0.76f)
+            drawCircle(Color(0x1835D6E8), radius = 132.dp.toPx(), center = bubbleA)
+            drawCircle(Color(0x1835D6A2), radius = 104.dp.toPx(), center = bubbleB)
+            drawCircle(Color(0x188B5CF6), radius = 146.dp.toPx(), center = bubbleC)
+            drawCircle(Color(0x3035D6E8), radius = 132.dp.toPx(), center = bubbleA, style = Stroke(width = 1.5.dp.toPx()))
+            drawCircle(Color(0x308B5CF6), radius = 146.dp.toPx(), center = bubbleC, style = Stroke(width = 1.5.dp.toPx()))
+        },
         contentPadding = PaddingValues(start = 14.dp, top = 12.dp, end = 14.dp, bottom = 184.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -78,13 +91,20 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .shadow(12.dp, RoundedCornerShape(30.dp), clip = false)
+                    .shadow(5.dp, RoundedCornerShape(30.dp), clip = false)
                     .clip(RoundedCornerShape(30.dp))
+                    .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(30.dp))
                     .background(
-                        SandooqiPalettes.heroBrush(
-                            key = state.settings.themeStyle,
-                            darkTheme = state.settings.darkMode
-                        )
+                        if (state.settings.darkMode) {
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(Color(0xE61A2D4D), Color(0xD9132543), Color(0xE61B2448))
+                            )
+                        } else {
+                            SandooqiPalettes.heroBrush(
+                                key = state.settings.themeStyle,
+                                darkTheme = false
+                            )
+                        }
                     )
             ) {
                 Box(
