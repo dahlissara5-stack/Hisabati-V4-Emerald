@@ -40,15 +40,17 @@ fun SandooqiCard(
     borderColor: Color = if (MaterialTheme.colorScheme.background.red < 0.08f) MaterialTheme.colorScheme.primary.copy(alpha = 0.48f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.34f),
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val isDark = MaterialTheme.colorScheme.background.red < 0.08f
+    val cardShape = RoundedCornerShape(22.dp)
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = cardShape,
         color = containerColor,
-        tonalElevation = 3.dp,
-        shadowElevation = if (MaterialTheme.colorScheme.background.red < 0.08f) 14.dp else 10.dp,
+        tonalElevation = if (isDark) 4.dp else 2.dp,
+        shadowElevation = if (isDark) 9.dp else 5.dp,
         border = BorderStroke(
             1.dp,
-            (if (MaterialTheme.colorScheme.background.red < 0.08f) EmeraldBright else borderColor)
-                .copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.72f else 0.62f)
+            (if (isDark) MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
+             else borderColor.copy(alpha = 0.52f))
         ),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -93,8 +95,8 @@ fun SectionHeader(
             if (icon != null) {
                 Box(
                     modifier = Modifier
-                        .size(46.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(14.dp))
                         .background(
                             androidx.compose.ui.graphics.Brush.linearGradient(
                                 listOf(accent.copy(alpha = 0.18f), accent.copy(alpha = 0.09f))
@@ -240,9 +242,11 @@ fun StatTile(
     icon: ImageVector? = null
 ) {
     Surface(
-        shape = RoundedCornerShape(21.dp),
+        shape = RoundedCornerShape(19.dp),
         color = containerColor,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.16f)),
+        tonalElevation = 1.dp,
+        shadowElevation = 3.dp,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.24f)),
         modifier = modifier
     ) {
         Row(
