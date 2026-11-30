@@ -249,7 +249,7 @@ private fun NavPrimaryItem(
     onClick: () -> Unit
 ) {
     val tintColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        targetValue = if (selected) navAccent(tab) else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
         label = "nav_tint_${tab.route}"
     )
@@ -258,10 +258,10 @@ private fun NavPrimaryItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
-            .height(if (compact) 43.dp else 50.dp)
+             .height(if (compact) 46.dp else 52.dp)
             .clip(itemShape)
             .background(
-                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.18f else 0.09f)
+                if (selected) navAccent(tab).copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.22f else 0.12f)
                 else Color.Transparent
             )
             .clickable(onClick = onClick)
