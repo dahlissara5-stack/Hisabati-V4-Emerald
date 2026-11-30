@@ -11,6 +11,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -377,8 +379,11 @@ private fun SewingMaintenanceSection(
             title = { Text(if (editingAccessoryId != null) "تعديل الإكسسوار" else "إضافة إكسسوار للماكينة") },
             text = {
                 Column(
-                    modifier = Modifier.heightIn(max = 450.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 520.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     if (accessoryImageUri.isNotBlank()) {
                         AsyncImage(
@@ -593,29 +598,34 @@ private fun SewingMaintenanceSection(
                     OutlinedTextField(
                         value = draft.name,
                         onValueChange = { draft = draft.copy(name = it) },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("اسم الماكينة") }
                     )
                     OutlinedTextField(
                         value = draft.brand,
                         onValueChange = { draft = draft.copy(brand = it) },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("الماركة") }
                     )
                     OutlinedTextField(
                         value = draft.model,
                         onValueChange = { draft = draft.copy(model = it) },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("الموديل") }
                     )
                     OutlinedTextField(
                         value = draft.serialNumber,
                         onValueChange = { draft = draft.copy(serialNumber = it) },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("الرقم التسلسلي") }
                     )
                     OutlinedTextField(
                         value = draft.purchaseDateISO,
                         onValueChange = { draft = draft.copy(purchaseDateISO = it) },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("تاريخ الشراء YYYY-MM-DD") }
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
                             selected = draft.condition == "new",
                             onClick = { draft = draft.copy(condition = "new") },
@@ -638,6 +648,7 @@ private fun SewingMaintenanceSection(
                                 operatingHours = it.toDoubleOrNull() ?: 0.0
                             )
                         },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("ساعات التشغيل الحالية") }
                     )
                     OutlinedTextField(
@@ -649,6 +660,7 @@ private fun SewingMaintenanceSection(
                                 nextMaintenanceHours = draft.operatingHours + interval
                             )
                         },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("فاصل الصيانة بالساعات") }
                     )
                     OutlinedTextField(
@@ -656,11 +668,13 @@ private fun SewingMaintenanceSection(
                         onValueChange = {
                             draft = draft.copy(nextMaintenanceDateISO = it)
                         },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("موعد الصيانة القادمة YYYY-MM-DD") }
                     )
                     OutlinedTextField(
                         value = draft.notes,
                         onValueChange = { draft = draft.copy(notes = it) },
+                        modifier = Modifier.fillMaxWidth(),
                         label = { Text("ملاحظات") }
                     )
                 }
