@@ -257,15 +257,23 @@ private fun NavPrimaryItem(
         verticalArrangement = Arrangement.Center,
         modifier = modifier
             .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
-            .height(if (compact) 54.dp else 62.dp)
+            .height(if (compact) 56.dp else 64.dp)
+            .shadow(if (selected) 5.dp else 0.dp, itemShape, clip = false)
             .clip(itemShape)
             .background(
-                color = if (selected) accentColor.copy(alpha = 0.13f) else Color.Transparent,
+                brush = if (selected) androidx.compose.ui.graphics.Brush.linearGradient(
+                    listOf(
+                        accentColor.copy(alpha = 0.20f),
+                        accentColor.copy(alpha = 0.09f)
+                    )
+                ) else androidx.compose.ui.graphics.Brush.linearGradient(
+                    listOf(Color.Transparent, Color.Transparent)
+                ),
                 shape = itemShape
             )
             .border(
                 width = if (selected) 1.dp else 0.5.dp,
-                color = if (selected) accentColor.copy(alpha = 0.38f)
+                color = if (selected) accentColor.copy(alpha = 0.48f)
                 else MaterialTheme.colorScheme.outline.copy(alpha = 0.12f),
                 shape = itemShape
             )
