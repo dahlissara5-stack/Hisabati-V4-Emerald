@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 
-private val WelcomeEmerald = Color(0xFF087A5B)
+private val WelcomeViolet = Color(0xFF7C3AED)
 private val WelcomeBlue = Color(0xFF006BFF)
 private val WelcomeTeal = Color(0xFF19B98A)
 
@@ -54,7 +54,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             .fillMaxSize()
             .background(
                 Brush.linearGradient(
-                    colors = listOf(Color(0xFF071B17), Color(0xFF0B302A), Color(0xFF0A2340))
+                    colors = listOf(Color(0xFF160D2B), Color(0xFF241044), Color(0xFF0A2340))
                 )
             )
     ) {
@@ -63,7 +63,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 .align(Alignment.TopEnd)
                 .padding(top = 42.dp, end = 22.dp)
                 .size(150.dp)
-                .background(WelcomeEmerald.copy(alpha = 0.18f), CircleShape)
+                .background(WelcomeViolet.copy(alpha = 0.18f), CircleShape)
         )
         Box(
             modifier = Modifier
@@ -192,7 +192,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(8.dp))
-            Text("حساباتي V4 Emerald  •  إصدارك المالي الذكي", color = Color(0xFF9FB7AE), fontSize = 10.sp, textAlign = TextAlign.Center)
+            Text("حساباتي V4  •  إصدارك المالي الذكي", color = Color(0xFF9FB7AE), fontSize = 10.sp, textAlign = TextAlign.Center)
         }
     }
 }
