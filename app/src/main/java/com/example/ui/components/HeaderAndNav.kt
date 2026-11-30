@@ -69,11 +69,15 @@ fun SandooqiTopHeader(
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(50.dp)
-                            .shadow(7.dp, RoundedCornerShape(16.dp), clip = false)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White.copy(alpha = 0.14f))
-                            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(16.dp))
+                            .size(48.dp)
+                            .shadow(9.dp, RoundedCornerShape(15.dp), clip = false)
+                            .clip(RoundedCornerShape(15.dp))
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.08f))
+                                )
+                            )
+                            .border(1.dp, Color.White.copy(alpha = 0.30f), RoundedCornerShape(15.dp))
                     ) {
                         Text(
                             text = "ص",
@@ -85,7 +89,7 @@ fun SandooqiTopHeader(
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
-                            text = "صندوق",
+                            text = "حساباتي",
                             color = Color.White,
                             fontFamily = AlexandriaDisplayFontFamily,
                             fontWeight = FontWeight.Bold,
@@ -201,18 +205,18 @@ fun SandooqiBottomNav(
 
     Surface(
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.99f),
-        shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
-        tonalElevation = 0.dp,
-        shadowElevation = 5.dp,
-        border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.20f)),
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
+        tonalElevation = 2.dp,
+        shadowElevation = 12.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.34f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                 .padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(1.dp)
+                 .padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             allTabs.chunked(4).forEach { rowTabs ->
                 Row(
@@ -249,7 +253,7 @@ private fun NavPrimaryItem(
     onClick: () -> Unit
 ) {
     val tintColor by animateColorAsState(
-        targetValue = if (selected) navAccent(tab) else MaterialTheme.colorScheme.onSurfaceVariant,
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
         label = "nav_tint_${tab.route}"
     )
@@ -258,11 +262,15 @@ private fun NavPrimaryItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
-             .height(if (compact) 46.dp else 52.dp)
+             .height(if (compact) 50.dp else 54.dp)
             .clip(itemShape)
             .background(
-                if (selected) navAccent(tab).copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.22f else 0.12f)
+                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.26f else 0.13f)
                 else Color.Transparent
+            )
+            .then(
+                if (selected) Modifier.border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.34f), itemShape)
+                else Modifier
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 2.dp, vertical = 2.dp)
@@ -272,7 +280,7 @@ private fun NavPrimaryItem(
             imageVector = tabIcon(tab, selected, iconStyle),
             contentDescription = tab.label,
             tint = tintColor,
-            modifier = Modifier.size(if (compact) 19.dp else 22.dp)
+            modifier = Modifier.size(if (compact) 21.dp else 23.dp)
         )
         Spacer(Modifier.height(2.dp))
         Text(
@@ -283,7 +291,7 @@ private fun NavPrimaryItem(
             },
             color = tintColor,
             style = MaterialTheme.typography.labelSmall,
-            fontSize = if (compact) 9.5.sp else 10.5.sp,
+            fontSize = if (compact) 10.5.sp else 11.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             softWrap = false,
