@@ -44,8 +44,12 @@ fun SandooqiCard(
         shape = MaterialTheme.shapes.large,
         color = containerColor,
         tonalElevation = 1.5.dp,
-        shadowElevation = if (MaterialTheme.colorScheme.background.red < 0.08f) 8.dp else 4.dp,
-        border = BorderStroke(1.dp, borderColor.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.78f else 0.52f)),
+        shadowElevation = if (MaterialTheme.colorScheme.background.red < 0.08f) 11.dp else 5.dp,
+        border = BorderStroke(
+            1.dp,
+            (if (MaterialTheme.colorScheme.background.red < 0.08f) EmeraldBright else borderColor)
+                .copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.62f else 0.52f)
+        ),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -68,7 +72,7 @@ fun SectionHeader(
     val accent = when {
         title.contains("مصروف") -> Color(0xFFFF5368)
         title.contains("ديون") || title.contains("ديْن") -> Color(0xFFFFAD25)
-        title.contains("خياطة") || title.contains("الورشة") -> Color(0xFF9A55F5)
+        title.contains("خياطة") || title.contains("الورشة") -> Color(0xFFB56BFF)
         title.contains("ميزانية") || title.contains("ادخار") -> Color(0xFF08B982)
         title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> Color(0xFF2476FF)
         title.contains("تقرير") || title.contains("توزيع") -> Color(0xFF00AFC8)
