@@ -43,12 +43,12 @@ fun SandooqiCard(
     Surface(
         shape = MaterialTheme.shapes.large,
         color = containerColor,
-        tonalElevation = 1.5.dp,
-        shadowElevation = if (MaterialTheme.colorScheme.background.red < 0.08f) 11.dp else 5.dp,
+        tonalElevation = 3.dp,
+        shadowElevation = if (MaterialTheme.colorScheme.background.red < 0.08f) 14.dp else 8.dp,
         border = BorderStroke(
             1.dp,
             (if (MaterialTheme.colorScheme.background.red < 0.08f) EmeraldBright else borderColor)
-                .copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.62f else 0.52f)
+                .copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.72f else 0.62f)
         ),
         modifier = modifier.fillMaxWidth()
     ) {
