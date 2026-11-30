@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -253,7 +254,7 @@ private fun NavPrimaryItem(
     onClick: () -> Unit
 ) {
     val tintColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        targetValue = if (selected) navAccent(tab) else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
         label = "nav_tint_${tab.route}"
     )
@@ -265,11 +266,15 @@ private fun NavPrimaryItem(
              .height(if (compact) 50.dp else 54.dp)
             .clip(itemShape)
             .background(
-                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.26f else 0.13f)
-                else Color.Transparent
+                if (selected) Brush.linearGradient(
+                    listOf(
+                        navAccent(tab).copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.30f else 0.18f),
+                        navAccent(tab).copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.14f else 0.07f)
+                    )
+                ) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
             )
             .then(
-                if (selected) Modifier.border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.34f), itemShape)
+                if (selected) Modifier.border(1.dp, navAccent(tab).copy(alpha = 0.52f), itemShape)
                 else Modifier
             )
             .clickable(onClick = onClick)
