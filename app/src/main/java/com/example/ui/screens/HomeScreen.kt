@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.border
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
@@ -71,9 +70,10 @@ fun HomeScreen(
 
     val expenseGroups = state.transactions.filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.category != "debt_payment" }.groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }.map { (name, items) -> name to items.sumOf { it.amountCents } }.sortedByDescending { it.second }
     val expenseBreakdown = if (expenseGroups.size > 6) expenseGroups.take(5) + ("أخرى" to expenseGroups.drop(5).sumOf { it.second }) else expenseGroups
+    val homeBackgroundColor = MaterialTheme.colorScheme.background
     LazyColumn(
         modifier = Modifier.fillMaxSize().drawBehind {
-            drawRect(MaterialTheme.colorScheme.background)
+            drawRect(homeBackgroundColor)
             val bubbleA = Offset(size.width * 0.92f, size.height * 0.12f)
             val bubbleB = Offset(size.width * 0.08f, size.height * 0.43f)
             val bubbleC = Offset(size.width * 0.88f, size.height * 0.76f)
