@@ -178,6 +178,9 @@ interface TailoringOrderDao {
     @Update
     suspend fun update(item: TailoringOrderEntity)
 
+    @Query("DELETE FROM transactions WHERE orderId = :orderId")
+    suspend fun deleteLinkedTransactions(orderId: Long): Int
+
     @Query("DELETE FROM tailoring_orders WHERE id = :id")
     suspend fun deleteById(id: Long)
 
