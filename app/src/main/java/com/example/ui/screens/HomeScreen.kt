@@ -88,10 +88,14 @@ fun HomeScreen(
     ) {
         // Three tappable financial overview tiles.
         item {
-            Row(
+            Box(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                contentAlignment = Alignment.Center
             ) {
+                Row(
+                    modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                 HomeAccountTile(
                     label = "الرصيد الكلي",
                     amount = totalBalanceCents,
@@ -116,6 +120,7 @@ fun HomeScreen(
                     icon = Icons.Rounded.ReceiptLong,
                     modifier = Modifier.weight(1f)
                 ) { viewModel.selectTab(MainNavTab.DEBTS) }
+                }
             }
         }
 
@@ -153,10 +158,6 @@ fun HomeScreen(
                 SectionHeader(title = "اختصارات سريعة", icon = Icons.Rounded.Bolt)
                 Spacer(Modifier.height(10.dp))
                   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                          ShortcutChip("مصروف", Icons.Rounded.ShoppingCart, ExpenseRed, Modifier.weight(1f), "shortcut_expense") { viewModel.selectTab(MainNavTab.EXPENSES) }
-                          ShortcutChip("دين / فاتورة", Icons.Rounded.ReceiptLong, GoldAccent, Modifier.weight(1f), "shortcut_debt") { viewModel.selectTab(MainNavTab.DEBTS) }
-                      }
                       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                           ShortcutChip("خياطة", Icons.Rounded.ContentCut, SewingAccent, Modifier.weight(1f), "shortcut_sewing") { viewModel.selectTab(MainNavTab.SEWING) }
                           ShortcutChip("صوت", Icons.Rounded.Mic, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f), "shortcut_voice") { viewModel.setVoiceDialog(true) }
