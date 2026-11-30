@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.components.SectionPdfExportButton
+import com.example.ui.components.DimensionalGlyph
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -615,20 +616,12 @@ private fun HomeAccountTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(accent.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = accent,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+            DimensionalGlyph(
+                icon = icon,
+                contentDescription = label,
+                tint = accent,
+                modifier = Modifier.size(38.dp)
+            )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
@@ -678,19 +671,12 @@ private fun HomeMetricCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(accent, accent.copy(alpha = 0.78f))
-                        )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(imageVector = icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
-            }
+            DimensionalGlyph(
+                icon = icon,
+                contentDescription = label,
+                tint = accent,
+                modifier = Modifier.size(44.dp)
+            )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
