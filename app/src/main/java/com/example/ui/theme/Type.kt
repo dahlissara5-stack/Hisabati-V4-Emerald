@@ -21,10 +21,6 @@ val AlexandriaDisplayFontFamily = FontFamily(
     Font(R.font.alexandria, FontWeight.ExtraBold)
 )
 
-// Keep legacy family names as aliases for existing composables.
-val TajawalBodyFontFamily = TajawalArabicFontFamily
-val CairoDisplayFontFamily = CairoArabicFontFamily
-
 val CairoArabicFontFamily = FontFamily(
     Font(R.font.cairo, FontWeight.Normal),
     Font(R.font.cairo, FontWeight.Medium),
@@ -38,6 +34,10 @@ val TajawalArabicFontFamily = FontFamily(
     Font(R.font.tajawal, FontWeight.SemiBold),
     Font(R.font.tajawal, FontWeight.Bold)
 )
+
+// Keep legacy family names as aliases for existing composables.
+val TajawalBodyFontFamily = TajawalArabicFontFamily
+val CairoDisplayFontFamily = CairoArabicFontFamily
 
 fun resolveArabicFontFamily(key: String): FontFamily = when (key) {
     "cairo" -> CairoArabicFontFamily
