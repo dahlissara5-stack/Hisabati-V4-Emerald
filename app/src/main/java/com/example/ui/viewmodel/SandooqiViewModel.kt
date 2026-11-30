@@ -13,6 +13,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -1884,6 +1885,20 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 previousSettings = prefs.settingsFlow.first()
             }
 
+            // Keep a recoverable copy of the current data before replacing anything.
+            // If the safety copy cannot be written, abort the import before touching the database.
+            val safetyDir = File(getApplication<Application>().filesDir, "safety_backups")
+            if (!safetyDir.exists() && !safetyDir.mkdirs()) {
+                throw IllegalStateException("تعذر إنشاء مجلد نسخة الحماية")
+            }
+            val safetyFile = File(safetyDir, "pre_import_${System.currentTimeMillis()}.json")
+            safetyFile.writeText(exportJsonBackup(), Charsets.UTF_8)
+            safetyDir.listFiles()
+                ?.filter { it.isFile && it.name.startsWith("pre_import_") }
+                ?.sortedByDescending { it.lastModified() }
+                ?.drop(5)
+                ?.forEach { it.delete() }
+
             db.withTransaction {
                 txDao.clearAll(); txDao.insertAll(bundle.transactions)
                 debtDao.clearAll(); debtDao.insertAll(bundle.debts)
@@ -1905,7 +1920,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 if (importSettings) prefs.applySettings(bundle.settings)
             }
 
-            showToast("تمت استعادة النسخة الاحتياطية بنجاح")
+            showToast("تمت الاستعادة بنجاح، وحُفظت نسخة حماية من البيانات السابقة داخل التطبيق")
         } catch (cancelled: CancellationException) {
             previousSettings?.let { old ->
                 withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
