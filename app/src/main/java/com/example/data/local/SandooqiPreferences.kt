@@ -41,8 +41,8 @@ data class SandooqiSettings(
     val budgetEnvelopes: List<BudgetEnvelopeItem> = CatalogDefaults.defaultBudgetEnvelopes,
     val sewingMachines: List<SewingMachine> = emptyList(),
     val customDebtActivities: List<String> = emptyList(),
-    val themeStyle: String = "emerald",
-    val fontFamily: String = "ibm_plex",
+    val themeStyle: String = "violet",
+    val fontFamily: String = "tajawal",
     val iconStyle: String = "modern",
     val appearanceStyle: String = "modern"
 )
@@ -132,7 +132,7 @@ class SandooqiPreferences(private val context: Context) {
             budgetEnvelopes = envelopesList,
             customDebtActivities = customDebtActs,
             sewingMachines = machinesList,
-            fontFamily = prefs[Keys.FONT_FAMILY] ?: "ibm_plex",
+            fontFamily = prefs[Keys.FONT_FAMILY] ?: "tajawal",
             iconStyle = prefs[Keys.ICON_STYLE] ?: "modern",
             appearanceStyle = prefs[Keys.APPEARANCE_STYLE] ?: "modern",
             themeStyle = (prefs[Keys.THEME_STYLE] ?: "violet").let { savedStyle ->
@@ -161,7 +161,7 @@ class SandooqiPreferences(private val context: Context) {
     }
 
     suspend fun setFontFamily(font: String) {
-        val safeFont = font.takeIf { it in setOf("ibm_plex", "cairo", "tajawal", "alexandria") } ?: "ibm_plex"
+        val safeFont = font.takeIf { it in setOf("ibm_plex", "cairo", "tajawal", "alexandria") } ?: "tajawal"
         context.sandooqiDataStore.edit { it[Keys.FONT_FAMILY] = safeFont }
     }
 
