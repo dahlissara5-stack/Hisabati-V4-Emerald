@@ -450,22 +450,25 @@ private fun ToolsSectionTab(
     accent: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit
 ) {
+    val shape = RoundedCornerShape(14.dp)
     Surface(
         onClick = onClick,
-        modifier = modifier.height(42.dp),
-        shape = RoundedCornerShape(15.dp),
-        color = if (selected) accent else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
-        border = if (selected) null else androidx.compose.foundation.BorderStroke(
-            1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.42f)
+        modifier = modifier.height(48.dp),
+        shape = shape,
+        color = if (selected) accent else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (selected) accent.copy(alpha = 0.92f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.48f)
         ),
-        tonalElevation = if (selected) 1.dp else 0.dp
+        tonalElevation = if (selected) 3.dp else 0.dp,
+        shadowElevation = if (selected) 5.dp else 1.dp
     ) {
-        Box(Modifier.fillMaxSize().padding(horizontal = 7.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
             Text(
                 text = title,
                 color = if (selected) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Medium,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.ExtraBold else androidx.compose.ui.text.font.FontWeight.SemiBold,
                 maxLines = 1
             )
         }
