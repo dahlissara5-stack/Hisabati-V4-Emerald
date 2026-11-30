@@ -37,15 +37,15 @@ import com.example.ui.theme.*
 fun SandooqiCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface,
-    borderColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.34f),
+    borderColor: Color = if (MaterialTheme.colorScheme.background.red < 0.08f) MaterialTheme.colorScheme.primary.copy(alpha = 0.48f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.34f),
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = containerColor,
         tonalElevation = 1.5.dp,
-        shadowElevation = 4.dp,
-        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.52f)),
+        shadowElevation = if (MaterialTheme.colorScheme.background.red < 0.08f) 8.dp else 4.dp,
+        border = BorderStroke(1.dp, borderColor.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.78f else 0.52f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
