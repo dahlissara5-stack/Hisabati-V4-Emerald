@@ -41,7 +41,7 @@ data class SandooqiSettings(
     val budgetEnvelopes: List<BudgetEnvelopeItem> = CatalogDefaults.defaultBudgetEnvelopes,
     val sewingMachines: List<SewingMachine> = emptyList(),
     val customDebtActivities: List<String> = emptyList(),
-    val themeStyle: String = "violet",
+    val themeStyle: String = "emerald",
     val fontFamily: String = "ibm_plex",
     val iconStyle: String = "modern",
     val appearanceStyle: String = "modern"
