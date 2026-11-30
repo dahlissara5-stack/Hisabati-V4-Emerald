@@ -10,7 +10,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -26,8 +25,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,20 +66,26 @@ fun SandooqiTopHeader(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Image(
-                        painter = painterResource(id = com.example.R.drawable.ic_hisabati_emerald),
-                        contentDescription = "شعار حساباتي الرسمي",
-                        contentScale = ContentScale.Fit,
+                    Box(
+                        contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(46.dp)
-                            .shadow(9.dp, RoundedCornerShape(16.dp), clip = false)
+                            .size(50.dp)
+                            .shadow(7.dp, RoundedCornerShape(16.dp), clip = false)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White)
-                            .border(1.dp, Color.White.copy(alpha = 0.72f), RoundedCornerShape(16.dp))
-                    )
+                            .background(Color.White.copy(alpha = 0.14f))
+                            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(16.dp))
+                    ) {
+                        Text(
+                            text = "ص",
+                            color = GoldAccent,
+                            fontFamily = AlexandriaDisplayFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 31.sp
+                        )
+                    }
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
-                            text = "حساباتي",
+                            text = "صندوق",
                             color = Color.White,
                             fontFamily = AlexandriaDisplayFontFamily,
                             fontWeight = FontWeight.Bold,
@@ -90,8 +93,8 @@ fun SandooqiTopHeader(
                             maxLines = 1
                         )
                         Text(
-                            text = "خزينة ذكية • ${DateUtils.formatYM(currentYM)}",
-                            color = Color.White.copy(alpha = 0.88f),
+                            text = "إدارة مالية ذكية • ${DateUtils.formatYM(currentYM)}",
+                            color = Color.White.copy(alpha = 0.90f),
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 11.sp,
                             maxLines = 1,
@@ -151,8 +154,8 @@ private fun HeaderActionButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(36.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .size(42.dp)
+            .clip(RoundedCornerShape(13.dp))
             .clip(RoundedCornerShape(12.dp))
             .background(
                 androidx.compose.ui.graphics.Brush.linearGradient(
