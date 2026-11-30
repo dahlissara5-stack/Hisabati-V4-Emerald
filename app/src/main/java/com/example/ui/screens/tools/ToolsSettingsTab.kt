@@ -29,7 +29,6 @@ import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.ElectricBlue
-import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
 import com.example.ui.theme.SandooqiPalettes
@@ -343,7 +342,7 @@ fun LazyListScope.toolsSettingsTab(
                             roundedPreview -> listOf(Icons.Rounded.Home, Icons.Rounded.AccountBalanceWallet, Icons.Rounded.ContentCut, Icons.Rounded.BarChart, Icons.Rounded.Settings)
                             else -> listOf(Icons.Rounded.Home, Icons.Outlined.AccountBalanceWallet, Icons.Rounded.ContentCut, Icons.Outlined.BarChart, Icons.Rounded.Settings)
                         }
-                        val previewColors = listOf(ElectricBlue, EmeraldMain, ExpenseRed, ElectricBlue, EmeraldMain)
+                        val previewColors = listOf(ElectricBlue, IncomeGreen, ExpenseRed, GoldAccent, MaterialTheme.colorScheme.tertiary)
                         previewIcons.forEachIndexed { index, icon ->
                             Icon(icon, contentDescription = null, tint = previewColors[index], modifier = Modifier.size(27.dp))
                         }
@@ -627,7 +626,7 @@ fun LazyListScope.toolsSettingsTab(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("التخزين المحلي (Room DB)", style = MaterialTheme.typography.bodySmall)
-                    Text(storageSummaryText, style = MaterialTheme.typography.labelLarge, color = EmeraldMain)
+                    Text(storageSummaryText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 }
             }
             Spacer(Modifier.height(10.dp))
