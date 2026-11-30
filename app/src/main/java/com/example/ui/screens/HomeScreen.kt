@@ -187,7 +187,7 @@ fun HomeScreen(
                     .clip(RoundedCornerShape(30.dp))
                     .background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(Color(0xFF063B32), Color(0xFF087A5B), Color(0xFF006BFF), Color(0xFF2F8CFF))
+                            listOf(Color(0xFF020906), Color(0xFF06452F), Color(0xFF087A5B), Color(0xFF006BFF), Color(0xFF07131A))
                         )
                     )
             ) {
@@ -203,7 +203,7 @@ fun HomeScreen(
                         .clip(RoundedCornerShape(100.dp))
                         .background(Color(0xFFFFC15A).copy(alpha = 0.18f))
                 )
-                Column(modifier = Modifier.padding(23.dp)) {
+                Column(modifier = Modifier.padding(21.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
