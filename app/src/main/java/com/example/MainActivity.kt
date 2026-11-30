@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -210,6 +211,33 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     )
                     .padding(innerPadding)
             ) {
+                // Soft emerald and electric-blue ambient light, inspired by the V8 midnight identity.
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(300.dp)
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(
+                                    Color(0xFF00E59B).copy(alpha = if (state.settings.darkMode) 0.15f else 0.07f),
+                                    Color.Transparent
+                                )
+                            )
+                        )
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .size(240.dp)
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(
+                                    Color(0xFF1677FF).copy(alpha = if (state.settings.darkMode) 0.10f else 0.045f),
+                                    Color.Transparent
+                                )
+                            )
+                        )
+                )
                 AnimatedContent(
                     targetState = state.selectedTab,
                     transitionSpec = {
