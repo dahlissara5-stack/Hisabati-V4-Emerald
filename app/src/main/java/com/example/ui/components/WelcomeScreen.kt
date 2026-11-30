@@ -167,7 +167,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Brush.horizontalGradient(listOf(WelcomeEmerald, WelcomeBlue))),
+                        .background(Brush.horizontalGradient(listOf(WelcomeViolet, WelcomeBlue))),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
