@@ -210,34 +210,34 @@ fun ToolsScreen(
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     ToolsSectionTab(
-                        title = "التحليلات 📊",
-                        selected = subTab == 0,
-                        modifier = Modifier.weight(1f).testTag("tools_subtab_0"),
-                        accent = MaterialTheme.colorScheme.tertiary,
-                        onClick = { subTab = 0 }
-                    )
-                    ToolsSectionTab(
                         title = "المحاكي والسريع 🤔",
                         selected = subTab == 1,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_1"),
                         accent = MaterialTheme.colorScheme.primary,
                         onClick = { subTab = 1 }
                     )
+                    ToolsSectionTab(
+                        title = "التحليلات 📊",
+                        selected = subTab == 0,
+                        modifier = Modifier.weight(1f).testTag("tools_subtab_0"),
+                        accent = MaterialTheme.colorScheme.tertiary,
+                        onClick = { subTab = 0 }
+                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    ToolsSectionTab(
-                        title = "الحسابات والضمانات 👥",
-                        selected = subTab == 3,
-                        modifier = Modifier.weight(1f).testTag("tools_subtab_3"),
-                        accent = MaterialTheme.colorScheme.secondary,
-                        onClick = { subTab = 3 }
-                    )
                     ToolsSectionTab(
                         title = "الإعدادات والأمان ⚙️",
                         selected = subTab == 2,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_2"),
                         accent = MaterialTheme.colorScheme.tertiary,
                         onClick = { subTab = 2 }
+                    )
+                    ToolsSectionTab(
+                        title = "الحسابات والضمانات 👥",
+                        selected = subTab == 3,
+                        modifier = Modifier.weight(1f).testTag("tools_subtab_3"),
+                        accent = MaterialTheme.colorScheme.secondary,
+                        onClick = { subTab = 3 }
                     )
                 }
             }
