@@ -577,8 +577,11 @@ private fun SewingMaintenanceSection(
             title = { Text(if (draft.id > 0L) "تعديل بيانات الماكينة" else "إضافة ماكينة") },
             text = {
                 Column(
-                    modifier = Modifier.heightIn(max = 450.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 520.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     if (draft.imageUri.isNotBlank()) {
                         AsyncImage(
