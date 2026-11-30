@@ -167,11 +167,11 @@ fun ScreenTitleBanner(
     val primary = MaterialTheme.colorScheme.primary
     val tertiary = MaterialTheme.colorScheme.tertiary
     Surface(
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
-        shadowElevation = 3.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)),
+        tonalElevation = 2.dp,
+        shadowElevation = 7.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.34f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -266,10 +266,10 @@ fun StatTile(
     icon: ImageVector? = null
 ) {
     Surface(
-        shape = RoundedCornerShape(19.dp),
+        shape = RoundedCornerShape(18.dp),
         color = containerColor,
-        tonalElevation = 1.dp,
-        shadowElevation = 3.dp,
+        tonalElevation = 2.dp,
+        shadowElevation = 6.dp,
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.24f)),
         modifier = modifier
     ) {
