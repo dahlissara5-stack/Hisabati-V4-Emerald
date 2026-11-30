@@ -31,6 +31,7 @@ import com.example.ui.components.SectionHeader
 import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
+import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.SandooqiPalettes
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
