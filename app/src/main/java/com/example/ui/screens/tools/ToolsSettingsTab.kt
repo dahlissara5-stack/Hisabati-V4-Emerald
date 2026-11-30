@@ -478,7 +478,8 @@ fun LazyListScope.toolsSettingsTab(
                     "ibm_plex" to "IBM Plex Arabic",
                     "cairo" to "Cairo",
                     "tajawal" to "Tajawal + Cairo",
-                    "alexandria" to "Alexandria"
+                    "alexandria" to "Alexandria",
+                    "andalus" to "أندلسي عريض"
                 ).forEach { (fontKey, fontLabel) ->
                     FilterChip(
                         selected = state.settings.fontFamily == fontKey,
