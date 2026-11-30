@@ -88,8 +88,25 @@ object SandooqiPalettes {
         darkSecondaryContainer = Color(0xFF0C4A6E),
         darkOnSecondaryContainer = Color(0xFFBAE6FD)
     )
-    // Backward-compatible key for users who previously selected the violet theme.
-    val violet = emerald.copy(key = "violet")
+    // Approved Royal Violet + Electric Blue identity from the user's visual reference.
+    val violet = SandooqiPaletteSpec(
+        key = "violet",
+        label = "بنفسجي ملكي وأزرق كهربائي",
+        headerStart = VioletHeaderStart,
+        headerEnd = VioletHeaderEnd,
+        darkHeaderStart = Color(0xFF17102F),
+        darkHeaderEnd = Color(0xFF3B1D69),
+        lightPrimary = VioletPrimary,
+        lightContainer = VioletContainer,
+        darkPrimary = Color(0xFFB99AFF),
+        darkContainer = Color(0xFF39215E),
+        lightSecondary = HotBlue,
+        lightSecondaryContainer = HotBlueSoft,
+        lightOnSecondaryContainer = Color(0xFF0645A5),
+        darkSecondary = Color(0xFF58A6FF),
+        darkSecondaryContainer = Color(0xFF17345E),
+        darkOnSecondaryContainer = Color(0xFFE5F0FF)
+    )
     val charcoal = SandooqiPaletteSpec(
         key = "charcoal",
         label = "جرافيت وسماوي",
@@ -109,10 +126,10 @@ object SandooqiPalettes {
         darkOnSecondaryContainer = Color(0xFFDBEAFE)
     )
 
-    val all = listOf(emerald, navy, teal, charcoal)
+    val all = listOf(violet, emerald, navy, teal, charcoal)
 
     fun resolve(key: String): SandooqiPaletteSpec =
-        if (key == "violet") emerald else all.firstOrNull { it.key == key } ?: emerald
+        all.firstOrNull { it.key == key } ?: violet
 
     fun headerBrush(key: String, darkTheme: Boolean): Brush {
         val spec = resolve(key)
@@ -157,8 +174,8 @@ fun resolveSandooqiShapes(appearanceStyle: String): Shapes = when (appearanceSty
 @Composable
 fun SandooqiTheme(
     darkTheme: Boolean = false,
-    themeStyle: String = "emerald",
-    fontFamily: String = "ibm_plex",
+    themeStyle: String = "violet",
+    fontFamily: String = "tajawal",
     appearanceStyle: String = "modern",
     content: @Composable () -> Unit
 ) {
