@@ -135,29 +135,29 @@ object SandooqiPalettes {
 
 fun resolveSandooqiShapes(appearanceStyle: String): Shapes = when (appearanceStyle) {
     "soft" -> Shapes(
-        small = RoundedCornerShape(14.dp),
-        medium = RoundedCornerShape(18.dp),
-        large = RoundedCornerShape(24.dp),
+        small = RoundedCornerShape(16.dp),
+        medium = RoundedCornerShape(20.dp),
+        large = RoundedCornerShape(25.dp),
         extraLarge = RoundedCornerShape(30.dp)
     )
     "compact" -> Shapes(
-        small = RoundedCornerShape(6.dp),
-        medium = RoundedCornerShape(10.dp),
-        large = RoundedCornerShape(14.dp),
-        extraLarge = RoundedCornerShape(18.dp)
+        small = RoundedCornerShape(10.dp),
+        medium = RoundedCornerShape(14.dp),
+        large = RoundedCornerShape(18.dp),
+        extraLarge = RoundedCornerShape(22.dp)
     )
     else -> Shapes(
-        small = RoundedCornerShape(12.dp),
-        medium = RoundedCornerShape(17.dp),
-        large = RoundedCornerShape(24.dp),
-        extraLarge = RoundedCornerShape(30.dp)
+        small = RoundedCornerShape(14.dp),
+        medium = RoundedCornerShape(18.dp),
+        large = RoundedCornerShape(22.dp),
+        extraLarge = RoundedCornerShape(28.dp)
     )
 }
 
 @Composable
 fun SandooqiTheme(
     darkTheme: Boolean = false,
-    themeStyle: String = "violet",
+    themeStyle: String = "emerald",
     fontFamily: String = "ibm_plex",
     appearanceStyle: String = "modern",
     content: @Composable () -> Unit
