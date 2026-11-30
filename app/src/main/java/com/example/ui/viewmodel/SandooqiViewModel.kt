@@ -1456,7 +1456,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val safePaid = min(priceCents, max(0L, paidCents))
         val costs = max(0L, threadCostCents) + max(0L, suppliesCostCents)
         db.withTransaction {
-            sewServiceDao.insert(
+            val serviceId = sewServiceDao.insert(
                 SewServiceEntity(
                     client = client.trim(),
                     item = item.trim(),
@@ -1475,7 +1475,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     TransactionEntity(
                         ym = ym, dateISO = today, accountId = "sewing", type = "in",
                         category = "sew_in", name = "خدمة خياطة (${client.trim()}): ${item.trim()}",
-                        amountCents = safePaid
+                        amountCents = safePaid, sewServiceId = serviceId
                     )
                 )
             }
@@ -1484,7 +1484,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     TransactionEntity(
                         ym = ym, dateISO = today, accountId = "sewing", type = "out",
                         category = "sew_out", name = "لوازم خدمة خياطة (${client.trim()})",
-                        amountCents = costs
+                        amountCents = costs, sewServiceId = serviceId
                     )
                 )
             }
@@ -1492,7 +1492,28 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم تسجيل خدمة خياطة ${client.trim()}")
     }
 
-    fun deleteSewService(id: Long) = viewModelScope.launch { sewServiceDao.deleteById(id) }
+    fun deleteSewService(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = sewServiceDao.getById(id)
+            if (current == null) {
+                "الخدمة غير موجودة"
+            } else {
+                val legacyCount = sewServiceDao.countLegacyLinkedTransactions(
+                    current.dateISO, current.ym,
+                    "خدمة خياطة (${current.client}): ${current.item}",
+                    "لوازم خدمة خياطة (${current.client})"
+                )
+                if (legacyCount > 0) {
+                    "لا يمكن حذف الخدمة بأمان: توجد حركات مالية قديمة غير مرتبطة بمعرّفها، احتفظ بالسجل حتى لا تضيع المطابقة"
+                } else {
+                    sewServiceDao.deleteLinkedTransactions(id)
+                    sewServiceDao.deleteById(id)
+                    null
+                }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف الخدمة وحركاتها المالية المرتبطة")
+    }
 
     fun addSewProject(
         name: String,
@@ -1515,7 +1536,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val today = DateUtils.todayISO()
         val ym = DateUtils.currentYM()
         db.withTransaction {
-            sewProjectDao.insert(SewProjectEntity(
+            val projectId = sewProjectDao.insert(SewProjectEntity(
                 name = name.trim(), meters = meters, fabricRateCents = fabricRateCents,
                 fabricCostCents = fabricCostCents, suppliesCostCents = suppliesCostCents,
                 otherCostCents = otherCostCents, salePriceCents = salePriceCents,
@@ -1524,12 +1545,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             if (totalCost > 0L) txDao.insert(TransactionEntity(
                 ym = ym, dateISO = today, accountId = "sewing", type = "out",
                 category = "sew_out", name = "تكلفة مشروع خاص: ${name.trim()}",
-                amountCents = totalCost
+                amountCents = totalCost, sewProjectId = projectId
             ))
             if (paidCents > 0L) txDao.insert(TransactionEntity(
                 ym = ym, dateISO = today, accountId = "sewing", type = "in",
                 category = "sew_in", name = "مبيعات مشروع خاص: ${name.trim()}",
-                amountCents = paidCents
+                amountCents = paidCents, sewProjectId = projectId
             ))
         }
         showToast("تم تسجيل المشروع الخاص ${name.trim()}")
@@ -1552,7 +1573,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                             type = "in",
                             category = "sew_in",
                             name = "دفعة مشروع خاص: ${current.name}",
-                            amountCents = amountCents
+                            amountCents = amountCents, sewProjectId = current.id
                         )
                     )
                     null
@@ -1567,7 +1588,29 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         sewProjectDao.update(project.copy(status = status))
     }
 
-    fun deleteSewProject(id: Long) = viewModelScope.launch { sewProjectDao.deleteById(id) }
+    fun deleteSewProject(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = sewProjectDao.getById(id)
+            if (current == null) {
+                "المشروع غير موجود"
+            } else {
+                val legacyCount = sewProjectDao.countLegacyLinkedTransactions(
+                    current.dateISO, current.ym,
+                    "تكلفة مشروع خاص: ${current.name}",
+                    "مبيعات مشروع خاص: ${current.name}",
+                    "دفعة مشروع خاص: ${current.name}"
+                )
+                if (legacyCount > 0) {
+                    "لا يمكن حذف المشروع بأمان: توجد حركات مالية قديمة غير مرتبطة بمعرّفه، احتفظ بالسجل حتى لا تضيع المطابقة"
+                } else {
+                    sewProjectDao.deleteLinkedTransactions(id)
+                    sewProjectDao.deleteById(id)
+                    null
+                }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف المشروع وحركاته المالية المرتبطة")
+    }
 
     fun addSewingMeterIncome(meters: Double, rateCents: Long, note: String) = viewModelScope.launch {
         val amt = Math.round(meters * rateCents)
