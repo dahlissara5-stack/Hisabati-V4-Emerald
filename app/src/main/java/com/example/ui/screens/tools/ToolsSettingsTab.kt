@@ -81,6 +81,8 @@ fun LazyListScope.toolsSettingsTab(
     onRequestSelectiveReset: () -> Unit,
     onRequestFullReset: () -> Unit
 ) {
+    var categoryMenuExpanded by remember { mutableStateOf(false) }
+
     // 1. Family Members & Restricted Entry Mode
     item {
         SandooqiCard {
@@ -157,15 +159,15 @@ fun LazyListScope.toolsSettingsTab(
                 icon = Icons.Rounded.ContentCut
             )
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = meterRate,
                     onValueChange = onMeterRateChange,
                     label = { Text("تسعيرة المتر (دج)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.weight(1f).heightIn(min = 56.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 52.dp)
                 )
                 OutlinedTextField(
                     value = threadRate,
@@ -173,64 +175,76 @@ fun LazyListScope.toolsSettingsTab(
                     label = { Text("تسعيرة الخيط (دج)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f)
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 52.dp)
                 )
+                Button(
+                    onClick = {
+                        viewModel.saveSewingRates(
+                            MoneyFormat.parseToCents(meterRate) ?: 300_00L,
+                            MoneyFormat.parseToCents(threadRate) ?: 100_00L
+                        )
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF7900E8)),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+                    modifier = Modifier.weight(0.85f).heightIn(min = 48.dp)
+                ) { Text("حفظ التسعيرة", maxLines = 1) }
             }
-            Spacer(Modifier.height(8.dp))
-            Button(
-                onClick = {
-                    viewModel.saveSewingRates(
-                        MoneyFormat.parseToCents(meterRate) ?: 300_00L,
-                        MoneyFormat.parseToCents(threadRate) ?: 100_00L
-                    )
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            ) { Text("حفظ التسعيرة") }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             Text("+ إضافة صنف جديد لقائمة المنتجات", style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(6.dp))
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                CatalogDefaults.categoryTabs.forEach { (key, label) ->
-                    FilterChip(
-                        selected = prodCatKey == key,
-                        onClick = { onProdCatKeyChange(key) },
-                        label = { Text(label, maxLines = 1) }
-                    )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = Modifier.weight(0.88f)) {
+                    OutlinedButton(
+                        onClick = { categoryMenuExpanded = true },
+                        shape = RoundedCornerShape(13.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    ) {
+                        Text(CatalogDefaults.categoryTabs.firstOrNull { it.first == prodCatKey }?.second ?: "الفئة", maxLines = 1)
+                        Icon(Icons.Rounded.ExpandMore, contentDescription = "اختيار الفئة")
+                    }
+                    DropdownMenu(
+                        expanded = categoryMenuExpanded,
+                        onDismissRequest = { categoryMenuExpanded = false }
+                    ) {
+                        CatalogDefaults.categoryTabs.forEach { (key, label) ->
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = { onProdCatKeyChange(key); categoryMenuExpanded = false }
+                            )
+                        }
+                    }
                 }
-            }
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = prodEmoji,
-                    onValueChange = { if (it.length <= 4) onProdEmojiChange(it) },
-                    label = { Text("أيقونة") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.weight(0.55f).heightIn(min = 56.dp)
-                )
                 OutlinedTextField(
                     value = prodName,
                     onValueChange = onProdNameChange,
                     label = { Text("اسم الصنف") },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.weight(1.45f).heightIn(min = 56.dp).testTag("custom_product_name_input")
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.weight(1.3f).heightIn(min = 52.dp).testTag("custom_product_name_input")
+                )
+                OutlinedTextField(
+                    value = prodEmoji,
+                    onValueChange = { if (it.length <= 4) onProdEmojiChange(it) },
+                    label = { Text("أيقونة") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.weight(0.62f).heightIn(min = 52.dp)
                 )
                 FilledTonalButton(
                     onClick = {
-                    if (editingProduct != null) {
-                        viewModel.updateCustomProduct(editingProduct!!.name, editingProduct!!.categoryKey, prodName, prodEmoji, prodCatKey, prodUnit, prodImageUri, MoneyFormat.parseToCents(prodPrice) ?: 0L)
-                    } else {
-                        viewModel.addCustomProduct(prodName, prodEmoji, prodCatKey, prodUnit, prodImageUri, MoneyFormat.parseToCents(prodPrice) ?: 0L)
-                    };
-                    onProdNameChange(""); onProdEmojiChange("🛍️"); onProdImageUriChange(""); onProdPriceChange(""); onProdUnitChange("حبة"); onEditingProductChange(null); onProdCatKeyChange("veg")
+                        if (editingProduct != null) {
+                            viewModel.updateCustomProduct(editingProduct!!.name, editingProduct!!.categoryKey, prodName, prodEmoji, prodCatKey, prodUnit, prodImageUri, MoneyFormat.parseToCents(prodPrice) ?: 0L)
+                        } else {
+                            viewModel.addCustomProduct(prodName, prodEmoji, prodCatKey, prodUnit, prodImageUri, MoneyFormat.parseToCents(prodPrice) ?: 0L)
+                        }
+                        onProdNameChange(""); onProdEmojiChange("🛍️"); onProdImageUriChange(""); onProdPriceChange(""); onProdUnitChange("حبة"); onEditingProductChange(null); onProdCatKeyChange("veg")
                     },
+                    contentPadding = PaddingValues(horizontal = 9.dp, vertical = 10.dp),
                     modifier = Modifier.heightIn(min = 48.dp).testTag("add_custom_product_button")
-                ) { Text(if (editingProduct != null) "حفظ التعديل" else "إضافة") }
+                ) { Text(if (editingProduct != null) "حفظ" else "إضافة") }
             }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     FilledTonalButton(onClick = onPickProductImage) { Text("اختيار صورة") }
