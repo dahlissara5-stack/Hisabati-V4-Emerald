@@ -117,24 +117,12 @@ fun SectionHeader(
             modifier = Modifier.weight(1f)
         ) {
             if (icon != null) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(
-                            androidx.compose.ui.graphics.Brush.linearGradient(
-                                listOf(accent.copy(alpha = 0.18f), accent.copy(alpha = 0.09f))
-                            )
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = title,
-                        tint = accent,
-                        modifier = Modifier.size(25.dp)
-                    )
-                }
+                DimensionalGlyph(
+                    icon = icon,
+                    contentDescription = title,
+                    tint = accent,
+                    modifier = Modifier.size(44.dp)
+                )
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
@@ -232,12 +220,42 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    Icon(
-        imageVector = icon,
-        contentDescription = contentDescription,
-        tint = tint,
+    val shape = RoundedCornerShape(14.dp)
+    Box(
         modifier = modifier
-    )
+            .shadow(7.dp, shape, clip = false)
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        tint.copy(alpha = 0.22f),
+                        tint.copy(alpha = 0.10f),
+                        MaterialTheme.colorScheme.surface
+                    )
+                )
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(2.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(Color.Transparent, Color.White.copy(alpha = 0.78f), Color.Transparent)
+                    )
+                )
+        )
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = Modifier
+                .padding(2.dp)
+                .size(22.dp)
+        )
+    }
 }
 @Composable
 fun MoneyText(
