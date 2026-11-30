@@ -604,10 +604,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                         debtDao.update(debt.copy(paidCents = newPaid, settled = newPaid >= debt.amountCents))
                     }
                     val applied = allocations.sumOf { it.amountCents }
-                    txDao.insert(TransactionEntity(
-                        ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                        accountId = "family", type = if (isReceivable) "in" else "out",
-                        if (isReceivable) {
+                    if (isReceivable) {
                         txDao.insert(TransactionEntity(
                             ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
                             accountId = "family", type = "in", category = "extra",
@@ -615,8 +612,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                             amountCents = applied, creditor = creditor
                         ))
                     } else {
-                        // Rent is an expense in its own right; unlike settling a credit purchase,
-                        // it must remain in recorded expenses. Split mixed creditor payments by kind.
+                        // Rent is a real expense; credit-purchase settlements remain excluded to avoid double counting.
                         allocations.groupBy { allocation ->
                             latestDebts.first { it.id == allocation.debtId }.kind
                         }.forEach { (kind, parts) ->
