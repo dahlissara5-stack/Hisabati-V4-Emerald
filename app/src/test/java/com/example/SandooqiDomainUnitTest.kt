@@ -317,7 +317,7 @@ class SandooqiDomainUnitTest {
     @Test
     fun backupManager_missingVersionDefaultsToLegacyVersionTwo() {
         val jsonWithoutVersion = BackupManager.encodeJson(emptyBackupBundle())
-            .replace("\"version\": 3,\\n", "")
+            .replace("\"version\": 3," + System.lineSeparator(), "")
 
         val decoded = BackupManager.decodeJson(jsonWithoutVersion)
 
