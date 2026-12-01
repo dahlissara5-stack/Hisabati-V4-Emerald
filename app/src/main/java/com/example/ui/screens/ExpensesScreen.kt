@@ -1149,6 +1149,32 @@ fun ExpensesScreen(
                         )
                     }
                     Spacer(Modifier.height(6.dp))
+                    val previewQuantity = MoneyFormat.normalizeDigits(marketQty).replace(",", ".").toDoubleOrNull() ?: 0.0
+                    val previewUnitPrice = MoneyFormat.parseToCents(marketPrice) ?: 0L
+                    val previewTotal = Math.round(previewQuantity * previewUnitPrice)
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("المجموع: الكمية × سعر الحبة/الوحدة", style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                if (previewQuantity > 0.0 && previewUnitPrice > 0L)
+                                    "${marketQty} × ${MoneyFormat.formatDzd(previewUnitPrice, false)} = ${MoneyFormat.formatDzd(previewTotal, false)}"
+                                else "—",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -1303,6 +1329,12 @@ fun ExpensesScreen(
                                 "${item.quantity} ${item.unit}  •  سعر الوحدة: ${MoneyFormat.formatDzd(item.unitPriceCents, privacy)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                "المجموع: ${item.quantity} × ${MoneyFormat.formatDzd(item.unitPriceCents, privacy)} = ${MoneyFormat.formatDzd(itemEstimate, privacy)}",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
                             )
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
