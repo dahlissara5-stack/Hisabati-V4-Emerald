@@ -399,10 +399,10 @@ private fun OrderListControls(
                             color = if (order.adjustmentCents < 0L) IncomeGreen else GoldAccent
                         )
                     }
-                    val orderCost = order.materialCostCents + order.laborCents
-                    val estimatedProfit = order.totalCents - orderCost
+                    val estimatedMaterialCost = order.materialCostCents
+                    val estimatedProfit = order.totalCents - estimatedMaterialCost
                     Text(
-                        text = "التكلفة التقديرية: ${MoneyFormat.formatDzd(orderCost, privacy)} • الربح التقديري: ${MoneyFormat.formatDzd(estimatedProfit, privacy)}",
+                        text = "تكلفة المواد التقديرية: ${MoneyFormat.formatDzd(estimatedMaterialCost, privacy)} • الربح التقديري: ${MoneyFormat.formatDzd(estimatedProfit, privacy)}",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         color = if (estimatedProfit >= 0L) IncomeGreen else ExpenseRed
