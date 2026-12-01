@@ -212,9 +212,8 @@ fun MoneyText(
     Text(
         text = MoneyFormat.formatDzd(cents, privacyMode),
         color = color,
-        style = style,
-        fontWeight = FontWeight.SemiBold,
         style = style.copy(fontFeatureSettings = "tnum"),
+        fontWeight = FontWeight.SemiBold,
         modifier = modifier
     )
 }
