@@ -227,13 +227,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
-                        Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.background,
-                                if (state.settings.darkMode) Color(0xFF0B1530) else Color(0xFFF1ECFF),
-                                MaterialTheme.colorScheme.background
-                            )
-                        )
+                        MaterialTheme.colorScheme.background
                     )
                     .padding(innerPadding)
             ) {
