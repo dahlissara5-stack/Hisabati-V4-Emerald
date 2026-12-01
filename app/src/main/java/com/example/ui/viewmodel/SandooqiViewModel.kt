@@ -229,6 +229,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         prefs.setFontFamily(font)
         showToast("تم تحديث نوع الخط")
     }
+
+    fun setLanguage(language: String) = viewModelScope.launch {
+        prefs.setLanguage(language)
+        showToast("تم حفظ اختيار اللغة واتجاه الواجهة")
+    }
     fun setIconStyle(style: String) = viewModelScope.launch {
         prefs.setIconStyle(style)
         showToast("تم تحديث نمط الأيقونات")
