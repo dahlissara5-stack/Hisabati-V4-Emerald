@@ -38,15 +38,15 @@ val CharcoalBright = Color(0xFF0284C7)
 val CharcoalContainer = Color(0xFFE0F2FE)
 
 // Crisp Neutral Backgrounds & Surfaces (Light)
-val AppLightBg = Color(0xFFF6F0FF) // Very light lilac background approved for the refreshed interface
+val AppLightBg = Color(0xFFFBF9F0) // Warm ivory background from the approved reference
 val PureWhiteCard = Color(0xFFFFFFFF)
 val CleanWhite = Color(0xFFFFFFFF)
 val HotBlue = Color(0xFF006BFF)
 val HotBlueBright = Color(0xFF2F8CFF)
 val HotBlueSoft = Color(0xFFE5F0FF)
 val HotBlueBorder = Color(0xFFB8D4FF)
-val SoftSlateSurface = Color(0xFFFCFAFF)
-val SlateBorder = Color(0xFFE9DFFF)
+val SoftSlateSurface = Color(0xFFFFFFFF)
+val SlateBorder = Color(0xFFE5E7EB)
 
 // Semantic aliases: the application's default identity is emerald green.
 val EmeraldHeader = Color(0xFF073B32)
@@ -81,10 +81,10 @@ val MutedSlate = Color(0xFF52645A)
 
 // Refined Jewel-Toned Midnight Dark Palette (eliminates muddy brown containers)
 val DarkEmeraldHeader = Color(0xFF063D33)
-val DarkBg = Color(0xFF070D1F)
-val DarkSurface = Color(0xFF101B32)
-val DarkSurfaceVariant = Color(0xFF182743)
-val DarkBorder = Color(0xFF284365)
+val DarkBg = Color(0xFF020817)
+val DarkSurface = Color(0xFF101A2E)
+val DarkSurfaceVariant = Color(0xFF1C293F)
+val DarkBorder = Color(0xFF29384D)
 val DarkTextPrimary = Color(0xFFF8FAFC)
 val DarkTextMuted = Color(0xFFB7C5D8)
 
