@@ -27,7 +27,9 @@ import kotlinx.coroutines.launch
         MarketItemEntity::class,
         PriceCheckEntity::class,
         WarrantyEntity::class,
-        MonthRecordEntity::class
+        MonthRecordEntity::class,
+        BudgetEnvelopeBalanceEntity::class,
+        BudgetEnvelopeMovementEntity::class
     ],
     version = 7,
     exportSchema = false
@@ -48,6 +50,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
     abstract fun priceCheckDao(): PriceCheckDao
     abstract fun warrantyDao(): WarrantyDao
     abstract fun monthRecordDao(): MonthRecordDao
+    abstract fun budgetEnvelopeDao(): BudgetEnvelopeDao
 
     companion object {
         @Volatile
