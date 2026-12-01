@@ -1282,7 +1282,6 @@ fun ExpensesScreen(
                                 val selectedMarketProduct = matchingMarketProducts
                                     .filter { it.categoryKey == selectedCatKey }
                                     .singleOrNull()
-                                    ?: matchingMarketProducts.singleOrNull()
                                 viewModel.addMarketItem(
                                     marketName,
                                     q,
