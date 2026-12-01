@@ -44,7 +44,7 @@ data class SandooqiSettings(
     val sewingMachines: List<SewingMachine> = emptyList(),
     val customDebtActivities: List<String> = emptyList(),
     val customFamilyExpensePurposes: List<String> = emptyList(),
-    val themeStyle: String = "violet",
+    val themeStyle: String = "emerald",
     val fontFamily: String = "alexandria",
     val iconStyle: String = "modern",
     val appearanceStyle: String = "modern"
@@ -156,8 +156,12 @@ class SandooqiPreferences(private val context: Context) {
             fontFamily = prefs[Keys.FONT_FAMILY] ?: "alexandria",
             iconStyle = prefs[Keys.ICON_STYLE] ?: "modern",
             appearanceStyle = prefs[Keys.APPEARANCE_STYLE] ?: "modern",
-            // Move the old Emerald default to the approved violet identity while preserving other explicit choices.
-            themeStyle = prefs[Keys.THEME_STYLE] ?: "violet"
+            // Use the approved emerald + electric-blue identity. The previous default
+            // was violet; migrate that legacy value to the user's requested palette.
+            themeStyle = when (val savedTheme = prefs[Keys.THEME_STYLE]) {
+                null, "violet" -> "emerald"
+                else -> savedTheme
+            }
         )
     }
 
