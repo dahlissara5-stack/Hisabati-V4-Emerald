@@ -443,6 +443,21 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     "لا يمكن حذف إيداع مرتبط بهدف ادخار من السجل العام؛ استخدم إدارة هدف الادخار"
                 current.name.startsWith("سحب من هدف الادخار:") ->
                     "لا يمكن حذف سحب مرتبط بهدف ادخار من السجل العام؛ استخدم إدارة هدف الادخار"
+                current.name.startsWith("التزام شهري:") ||
+                    current.name.startsWith("قسط خدمات:") ||
+                    current.name.startsWith("قسط فاسيليتي:") ->
+                    "لا يمكن حذف دفعة مرتبطة بالتزام أو خطة أقساط من السجل العام؛ استخدم إدارة الالتزامات"
+                current.name.startsWith("تسديد دين مشتريات للمحل:") ||
+                    current.name.startsWith("تسديد فاتورة للمحل:") ||
+                    current.name.startsWith("تسديد كراء للمحل:") ||
+                    current.name.startsWith("تحصيل مستحق من:") ||
+                    current.name.startsWith("تسديد بند (") ||
+                    current.name.startsWith("تحصيل بند (") ||
+                    current.name.startsWith("تسديد كراء (") ||
+                    current.name.startsWith("تحصيل كراء له (") ||
+                    current.name.startsWith("تحصيل دفعة دين من ") ||
+                    current.name.startsWith("تسديد دفعة دين إلى ") ->
+                    "لا يمكن حذف حركة تسديد أو تحصيل مرتبطة بسجل دين من السجل العام؛ احتفظ بتطابق الدين والدفعات"
                 budgetEnvelopeDao.countMovementsForTransaction(current.id) > 0 ->
                     "لا يمكن حذف حركة مرتبطة بتنظيم الميزانية؛ احفظ تطابق رصيد البند وسجل حركاته"
                 else -> {
