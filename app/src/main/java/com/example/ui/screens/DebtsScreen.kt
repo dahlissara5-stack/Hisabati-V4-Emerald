@@ -142,6 +142,9 @@ fun DebtsScreen(
     }
     var famItem by remember { mutableStateOf(CatalogDefaults.expenseCategories.first()) }
     var famItemMenuExpanded by remember { mutableStateOf(false) }
+    var showAddFamPurposeDialog by remember { mutableStateOf(false) }
+    var newFamPurpose by remember { mutableStateOf("") }
+    val familyExpensePurposes = remember { mutableStateListOf<String>().apply { addAll(CatalogDefaults.expenseCategories) } }
     var famAmt by remember { mutableStateOf("") }
 
     val allRentRecords = remember(state.debts) {
@@ -1331,7 +1334,7 @@ fun DebtsScreen(
                                     onDismissRequest = { famItemMenuExpanded = false },
                                     modifier = Modifier.heightIn(max = 320.dp)
                                 ) {
-                                    CatalogDefaults.expenseCategories.forEach { option ->
+                                    familyExpensePurposes.forEach { option ->
                                         DropdownMenuItem(
                                             text = { Text(option) },
                                             onClick = {
@@ -1341,6 +1344,9 @@ fun DebtsScreen(
                                         )
                                     }
                                 }
+                            }
+                            IconButton(onClick = { newFamPurpose = ""; showAddFamPurposeDialog = true }, modifier = Modifier.testTag("add_family_expense_purpose_button")) {
+                                Icon(Icons.Rounded.AddCircle, contentDescription = "إضافة غرض جديد", tint = MaterialTheme.colorScheme.primary)
                             }
                             OutlinedTextField(
                                 value = famAmt,
@@ -1356,7 +1362,7 @@ fun DebtsScreen(
                             onClick = {
                                 val c = MoneyFormat.parseToCents(famAmt) ?: 0L
                                 viewModel.addFamilyExpense(famPerson, famItem, c)
-                                if (c > 0L) { famItem = CatalogDefaults.expenseCategories.first(); famAmt = "" }
+                                if (c > 0L) { famItem = familyExpensePurposes.first(); famAmt = "" }
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) { Text("تسجيل مصروف لـ $famPerson") }
@@ -1374,6 +1380,37 @@ fun DebtsScreen(
             }
         }
     }
+    }
+
+    if (showAddFamPurposeDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddFamPurposeDialog = false },
+            title = { Text("إضافة غرض مصروف جديد") },
+            text = {
+                OutlinedTextField(
+                    value = newFamPurpose,
+                    onValueChange = { newFamPurpose = it },
+                    label = { Text("اسم الغرض") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("new_family_expense_purpose_input")
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val cleaned = newFamPurpose.trim()
+                    if (cleaned.isNotEmpty()) {
+                        if (familyExpensePurposes.none { it.equals(cleaned, ignoreCase = true) }) {
+                            familyExpensePurposes.add(cleaned)
+                        }
+                        famItem = familyExpensePurposes.first { it.equals(cleaned, ignoreCase = true) }
+                        showAddFamPurposeDialog = false
+                    }
+                }, modifier = Modifier.testTag("confirm_add_family_expense_purpose_button")) { Text("إضافة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddFamPurposeDialog = false }) { Text("إلغاء") }
+            }
+        )
     }
 
     if (showAddActivityDialog) {
