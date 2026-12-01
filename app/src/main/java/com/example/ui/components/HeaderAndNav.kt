@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -195,10 +194,10 @@ fun SandooqiBottomNav(
 
     Surface(
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.99f),
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
-        tonalElevation = 2.dp,
-        shadowElevation = 4.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.34f)),
+        shape = RoundedCornerShape(topStart = 15.dp, topEnd = 15.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -243,7 +242,7 @@ private fun NavPrimaryItem(
     onClick: () -> Unit
 ) {
     val tintColor by animateColorAsState(
-        targetValue = if (selected) EmeraldMain else MaterialTheme.colorScheme.onSurfaceVariant,
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
         label = "nav_tint_${tab.route}"
     )
@@ -257,8 +256,7 @@ private fun NavPrimaryItem(
             .clip(itemShape)
             .background(
                 if (selected) {
-                    if (MaterialTheme.colorScheme.background.red < 0.08f) EmeraldMain.copy(alpha = 0.18f)
-                    else Color(0xFFE8F8F1)
+                    MaterialTheme.colorScheme.primary.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.18f else 0.10f)
                 } else Color.Transparent
             )
             .clickable(onClick = onClick)
