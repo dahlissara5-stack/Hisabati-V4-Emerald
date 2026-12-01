@@ -146,6 +146,7 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f)
                 )
             }
+        }
         item {
             FamilyBalanceAuditCard(
                 report = rep,
@@ -153,7 +154,7 @@ fun HomeScreen(
                 privacy = privacy
             )
         }
-        } // Premium monthly overview
+        // Premium monthly overview
         // Quick Action Shortcuts + Customizable 1-Tap Quick Expenses
         item {
             SandooqiCard {
