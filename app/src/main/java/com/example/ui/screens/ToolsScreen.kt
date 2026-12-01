@@ -20,6 +20,7 @@ import androidx.biometric.BiometricManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.domain.DateUtils
+import com.example.ui.components.ScreenTitleBanner
 import com.example.domain.MoneyFormat
 import com.example.domain.CatalogProduct
 import com.example.ui.screens.tools.toolsAccountsWarrantiesTab
@@ -168,6 +169,13 @@ fun ToolsScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            ScreenTitleBanner(
+                title = "الأدوات والإعدادات",
+                subtitle = "التحليلات والمحاكي والاختصارات والحماية",
+                icon = Icons.Rounded.Build
+            )
+        }
         item {
             SectionPdfExportButton(
                 title = "الأدوات والتحليلات والضمانات",
