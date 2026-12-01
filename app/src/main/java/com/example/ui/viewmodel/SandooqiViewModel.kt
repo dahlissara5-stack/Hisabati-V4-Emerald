@@ -996,22 +996,33 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("أدخل مبلغاً أكبر من الصفر للتخصيص")
             return@launch
         }
-        val available = uiState.value.currentReport.family.balanceCents
-        val alreadyReserved = uiState.value.budgetEnvelopeBalances.values.sum()
-        val unreservedCash = (available - alreadyReserved).coerceAtLeast(0L)
-        if (amount > unreservedCash) {
-            showToast("المبلغ يتجاوز الرصيد المتاح غير المخصص في الخزينة")
-            return@launch
+        val allocated = db.withTransaction {
+            // Recalculate from fresh database values inside the same transaction so
+            // repeated/overlapping allocations cannot reserve the same treasury cash.
+            val ym = DateUtils.currentYM()
+            val transactions = txDao.getAll()
+            val monthRecords = monthDao.getAll().associateBy { it.ym }
+            val settings = prefs.settingsFlow.first()
+            val available = LedgerCalculator.computeMonthlyReport(ym, transactions, monthRecords, settings)
+                .family.balanceCents
+            val alreadyReserved = budgetEnvelopeDao.getAllBalances().sumOf { it.balanceCents.coerceAtLeast(0L) }
+            val unreservedCash = (available - alreadyReserved).coerceAtLeast(0L)
+            if (amount > unreservedCash) {
+                false
+            } else {
+                val current = budgetEnvelopeDao.getBalance(envelope.id)?.balanceCents ?: 0L
+                budgetEnvelopeDao.putBalance(BudgetEnvelopeBalanceEntity(envelope.id, Math.addExact(current, amount)))
+                budgetEnvelopeDao.insertMovement(BudgetEnvelopeMovementEntity(
+                    envelopeId = envelope.id, kind = "allocation", amountCents = amount,
+                    dateISO = DateUtils.todayISO(), note = "تخصيص من الرصيد الموجود في الخزينة"
+                ))
+                true
+            }
         }
-        db.withTransaction {
-            val current = budgetEnvelopeDao.getBalance(envelope.id)?.balanceCents ?: 0L
-            budgetEnvelopeDao.putBalance(BudgetEnvelopeBalanceEntity(envelope.id, Math.addExact(current, amount)))
-            budgetEnvelopeDao.insertMovement(BudgetEnvelopeMovementEntity(
-                envelopeId = envelope.id, kind = "allocation", amountCents = amount,
-                dateISO = DateUtils.todayISO(), note = "تخصيص من الرصيد الموجود في الخزينة"
-            ))
-        }
-        showToast("تم تخصيص ${MoneyFormat.formatDzd(amount)} لبند ${envelope.name} دون تسجيل مصروف")
+        showToast(
+            if (allocated) "تم تخصيص ${MoneyFormat.formatDzd(amount)} لبند ${envelope.name} دون تسجيل مصروف"
+            else "المبلغ يتجاوز الرصيد المتاح غير المخصص في الخزينة"
+        )
     }
 
     // New external income is recorded once in the family ledger and credited to the selected envelope.
