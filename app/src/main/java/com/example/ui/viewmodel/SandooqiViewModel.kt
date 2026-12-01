@@ -438,6 +438,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     "لا يمكن حذف حركة مرتبطة بخدمة خياطة من السجل العام؛ احتفظ بتطابق سجل الخدمة والحركات"
                 current.sewProjectId != null ->
                     "لا يمكن حذف حركة مرتبطة بمشروع خياطة من السجل العام؛ احتفظ بتطابق سجل المشروع والحركات"
+                (current.category == "sav" || current.category == "sav_sew") &&
+                    current.name.startsWith("إيداع في هدف الادخار:") ->
+                    "لا يمكن حذف إيداع مرتبط بهدف ادخار من السجل العام؛ استخدم إدارة هدف الادخار"
+                current.name.startsWith("سحب من هدف الادخار:") ->
+                    "لا يمكن حذف سحب مرتبط بهدف ادخار من السجل العام؛ استخدم إدارة هدف الادخار"
                 budgetEnvelopeDao.countMovementsForTransaction(current.id) > 0 ->
                     "لا يمكن حذف حركة مرتبطة بتنظيم الميزانية؛ احفظ تطابق رصيد البند وسجل حركاته"
                 else -> {
@@ -1292,11 +1297,16 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun deleteGoal(goal: SavingsGoalEntity) = viewModelScope.launch {
-        if (uiState.value.goals.size <= 1 || goal.savedCents > 0L) {
-            showToast("اسحب الرصيد أولاً وتأكد من بقاء هدف واحد على الأقل")
-            return@launch
+        val result = db.withTransaction {
+            val current = goalDao.getById(goal.id)
+            when {
+                current == null -> "هدف الادخار غير موجود"
+                current.savedCents > 0L -> "اسحب الرصيد أولاً قبل حذف الهدف"
+                uiState.value.goals.size <= 1 -> "يجب الإبقاء على هدف ادخار واحد على الأقل"
+                else -> { goalDao.deleteById(current.id); null }
+            }
         }
-        goalDao.deleteById(goal.id)
+        if (result != null) showToast(result) else showToast("تم حذف هدف الادخار الفارغ")
     }
 
     fun addSeasonalBudget(name: String, emoji: String, targetCents: Long, targetYM: String) = viewModelScope.launch {
