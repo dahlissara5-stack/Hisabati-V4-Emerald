@@ -109,10 +109,26 @@ fun ExpensesScreen(
     }
 
     val allProducts = remember(state.settings.customProducts) {
-        // Keep one catalog card per product. Custom entries come first so a
-        // user-selected photo and custom price override the built-in fallback.
-        (state.settings.customProducts + CatalogDefaults.products)
-            .distinctBy { "${it.name.trim().lowercase()}|${it.categoryKey.trim().lowercase()}" }
+        // Keep custom prices and photos, but retain a built-in product photo
+        // when a matching custom entry has no photo of its own.
+        val builtInsByKey = CatalogDefaults.products.associateBy {
+            "${it.name.trim().lowercase()}|${it.categoryKey.trim().lowercase()}"
+        }
+        val customKeys = state.settings.customProducts.map {
+            "${it.name.trim().lowercase()}|${it.categoryKey.trim().lowercase()}"
+        }.toSet()
+        val customWithFallbackPhotos = state.settings.customProducts.map { custom ->
+            val key = "${custom.name.trim().lowercase()}|${custom.categoryKey.trim().lowercase()}"
+            val builtInPhoto = builtInsByKey[key]?.imageUri.orEmpty()
+            if (custom.imageUri.isBlank() && builtInPhoto.isNotBlank()) {
+                custom.copy(imageUri = builtInPhoto)
+            } else {
+                custom
+            }
+        }
+        customWithFallbackPhotos + CatalogDefaults.products.filterNot {
+            "${it.name.trim().lowercase()}|${it.categoryKey.trim().lowercase()}" in customKeys
+        }
     }
 
     val filteredProducts = remember(selectedCatKey, searchProd, allProducts) {
