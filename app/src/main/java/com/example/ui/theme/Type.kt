@@ -16,6 +16,8 @@ val IbmPlexArabicFontFamily = FontFamily(
 )
 
 val AlexandriaDisplayFontFamily = FontFamily(
+    Font(R.font.alexandria, FontWeight.Normal),
+    Font(R.font.alexandria, FontWeight.Medium),
     Font(R.font.alexandria, FontWeight.SemiBold),
     Font(R.font.alexandria, FontWeight.Bold),
     Font(R.font.alexandria, FontWeight.ExtraBold)
