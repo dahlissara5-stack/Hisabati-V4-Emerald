@@ -105,14 +105,20 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         UiControlsPart(tab, repYm, unlocked, toast, dialogs.voice, dialogs.search, dialogs.monthClose, dialogs.quickAdd)
     }
 
+    private val budgetStateFlow = combine(
+        budgetBalancesFlow,
+        budgetMovementsFlow
+    ) { balances, movements -> balances to movements }
+
     val uiState: StateFlow<SandooqiUiState> = combine(
         coreBundleFlow,
         savingsAndSewFlow,
         extrasFlow,
         uiControlsFlow,
-        budgetBalancesFlow,
-        budgetMovementsFlow
-    ) { core, sew, extras, ui, budgetBalances, budgetMovements ->
+        budgetStateFlow
+    ) { core, sew, extras, ui, budgetState ->
+        val budgetBalances = budgetState.first
+        val budgetMovements = budgetState.second
         val curYm = DateUtils.currentYM()
         val today = DateUtils.todayISO()
         val curRep = LedgerCalculator.computeMonthlyReport(curYm, core.txs, extras.months, core.settings)
