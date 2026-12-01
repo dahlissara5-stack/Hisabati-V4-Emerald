@@ -137,7 +137,7 @@ fun SewingScreen(
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             color = MaterialTheme.colorScheme.tertiaryContainer,
-                            shadowElevation = 5.dp
+                            shadowElevation = 0.dp
                         ) {
                             Column(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
