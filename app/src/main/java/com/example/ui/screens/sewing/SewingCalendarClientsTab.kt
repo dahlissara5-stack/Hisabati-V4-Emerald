@@ -196,14 +196,19 @@ private fun ClientsBookAndServiceSection(
     val unifiedProfiles = remember(state.orders, state.measurements, state.sewServices) {
         val names = (state.orders.map { it.client.trim() } +
             state.measurements.map { it.name.trim() } +
-            state.sewServices.map { it.client.trim() }).filter { it.isNotEmpty() }.distinct()
+            state.sewServices.map { it.client.trim() })
+            .filter { it.isNotBlank() }
+            .distinctBy { normalizeSewingClientName(it) }
         names.map { name ->
-            val ordCount = state.orders.count { !it.isCancelled && it.client.trim() == name }
-            val svcCount = state.sewServices.count { it.client.trim() == name }
-            val hasMeas = state.measurements.any { it.name.trim() == name }
-            val totalSpent = state.orders.filter { !it.isCancelled && it.client.trim() == name }.sumOf { it.totalCents } +
-                state.sewServices.filter { it.client.trim() == name }.sumOf { it.priceCents }
-            Triple(name, "$ordCount طلبيات • $svcCount خدمات" + if (hasMeas) " • مقاسات محفوظة" else "", totalSpent)
+            val key = normalizeSewingClientName(name)
+            val matchingOrders = state.orders.filter { normalizeSewingClientName(it.client) == key }
+            val matchingServices = state.sewServices.filter { normalizeSewingClientName(it.client) == key }
+            val matchingMeasurements = state.measurements.filter { normalizeSewingClientName(it.name) == key }
+            val ordCount = matchingOrders.count { !it.isCancelled }
+            val svcCount = matchingServices.size
+            val totalSpent = matchingOrders.filter { !it.isCancelled }.sumOf { it.totalCents } +
+                matchingServices.sumOf { it.priceCents }
+            Triple(name, "$ordCount طلبيات • $svcCount خدمات" + if (matchingMeasurements.isNotEmpty()) " • مقاسات محفوظة" else "", totalSpent)
         }
     }
 
@@ -314,10 +319,11 @@ private fun ClientsBookAndServiceSection(
                 SectionHeader(title = "سجل الزبونات الموحد", subtitle = "المقاسات والطلبيات والخدمات", icon = Icons.Rounded.Groups)
                 Spacer(Modifier.height(6.dp))
                 unifiedProfiles.take(50).forEach { (name, info, total) ->
-                    val expanded = name in expandedProfiles
-                    val clientOrders = state.orders.filter { !it.isCancelled && it.client.trim() == name }.sortedByDescending { it.dateISO }
-                    val clientServices = state.sewServices.filter { it.client.trim() == name }.sortedByDescending { it.dateISO }
-                    val clientMeasurements = state.measurements.filter { it.name.trim() == name }
+                    val profileKey = normalizeSewingClientName(name)
+                    val expanded = profileKey in expandedProfiles
+                    val clientOrders = state.orders.filter { !it.isCancelled && normalizeSewingClientName(it.client) == profileKey }.sortedByDescending { it.dateISO }
+                    val clientServices = state.sewServices.filter { normalizeSewingClientName(it.client) == profileKey }.sortedByDescending { it.dateISO }
+                    val clientMeasurements = state.measurements.filter { normalizeSewingClientName(it.name) == profileKey }
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -328,7 +334,7 @@ private fun ClientsBookAndServiceSection(
                             Text(info, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(MoneyFormat.formatDzd(total, privacy), style = MaterialTheme.typography.labelMedium, color = EmeraldMain)
-                        IconButton(onClick = { expandedProfiles = if (expanded) expandedProfiles - name else expandedProfiles + name }) {
+                        IconButton(onClick = { expandedProfiles = if (expanded) expandedProfiles - profileKey else expandedProfiles + profileKey }) {
                             Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = "تفاصيل سجل الزبونة")
                         }
                     }
@@ -426,3 +432,7 @@ private fun ClientsBookAndServiceSection(
         }
     }
 }
+
+
+private fun normalizeSewingClientName(value: String): String =
+    value.trim().replace(Regex("\\s+"), " ").lowercase()
