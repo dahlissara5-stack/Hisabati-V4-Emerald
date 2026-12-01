@@ -16,6 +16,7 @@ import com.squareup.moshi.Types
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.CancellationException
 
 private val Context.sandooqiDataStore by preferencesDataStore(name = "sandooqi_prefs")
@@ -52,6 +53,7 @@ class SandooqiPreferences(private val context: Context) {
         val DARK_MODE = booleanPreferencesKey("dark_mode")
         val THEME_STYLE = stringPreferencesKey("theme_style_v2")
         val FONT_FAMILY = stringPreferencesKey("font_family")
+        val FONT_ALEXANDRIA_MIGRATED = booleanPreferencesKey("font_alexandria_default_migrated")
         val ICON_STYLE = stringPreferencesKey("icon_style")
         val APPEARANCE_STYLE = stringPreferencesKey("appearance_style")
         val PRIVACY_MODE = booleanPreferencesKey("privacy_mode")
@@ -87,7 +89,16 @@ class SandooqiPreferences(private val context: Context) {
     )
 
     private val sewingMachinesAdapter = moshi.adapter<List<SewingMachine>>(Types.newParameterizedType(List::class.java, SewingMachine::class.java))
-    val settingsFlow: Flow<SandooqiSettings> = context.sandooqiDataStore.data.map { prefs ->
+    val settingsFlow: Flow<SandooqiSettings> = context.sandooqiDataStore.data
+        .onStart {
+            context.sandooqiDataStore.edit { prefs ->
+                if (prefs[Keys.FONT_ALEXANDRIA_MIGRATED] != true) {
+                    prefs[Keys.FONT_FAMILY] = "alexandria"
+                    prefs[Keys.FONT_ALEXANDRIA_MIGRATED] = true
+                }
+            }
+        }
+        .map { prefs ->
         val rawMembers = prefs[Keys.FAMILY_MEMBERS] ?: "إسلام,محمد,يوسف,نعيمة"
         val members = rawMembers.split(",").map { it.trim() }.filter { it.isNotEmpty() }
             .ifEmpty { listOf("إسلام", "محمد", "يوسف", "نعيمة") }
