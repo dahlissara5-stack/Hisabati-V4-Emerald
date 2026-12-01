@@ -152,22 +152,22 @@ object SandooqiPalettes {
 
 fun resolveSandooqiShapes(appearanceStyle: String): Shapes = when (appearanceStyle) {
     "soft" -> Shapes(
-        small = RoundedCornerShape(16.dp),
-        medium = RoundedCornerShape(20.dp),
-        large = RoundedCornerShape(25.dp),
-        extraLarge = RoundedCornerShape(30.dp)
+        small = RoundedCornerShape(12.dp),
+        medium = RoundedCornerShape(16.dp),
+        large = RoundedCornerShape(20.dp),
+        extraLarge = RoundedCornerShape(24.dp)
     )
     "compact" -> Shapes(
         small = RoundedCornerShape(10.dp),
-        medium = RoundedCornerShape(14.dp),
-        large = RoundedCornerShape(18.dp),
-        extraLarge = RoundedCornerShape(22.dp)
+        medium = RoundedCornerShape(12.dp),
+        large = RoundedCornerShape(16.dp),
+        extraLarge = RoundedCornerShape(20.dp)
     )
     else -> Shapes(
-        small = RoundedCornerShape(14.dp),
-        medium = RoundedCornerShape(18.dp),
-        large = RoundedCornerShape(22.dp),
-        extraLarge = RoundedCornerShape(28.dp)
+        small = RoundedCornerShape(11.dp),
+        medium = RoundedCornerShape(15.dp),
+        large = RoundedCornerShape(19.dp),
+        extraLarge = RoundedCornerShape(23.dp)
     )
 }
 
