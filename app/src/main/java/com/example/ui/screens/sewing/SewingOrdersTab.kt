@@ -843,7 +843,7 @@ private fun NewOrderBuilderCard(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (fabSource == "workshop") OutlinedTextField(value = estWastagePctText, onValueChange = { estWastagePctText = it }, label = { Text("هدر القماش %") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.8f))
                 OutlinedTextField(value = estExtraText, onValueChange = { estExtraText = it }, label = { Text("مصاريف إضافية") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = estProfitPctText, onValueChange = { estProfitPctText = it }, label = { Text("هامش الربح %") }, singleLine = true, keyboardOptions = KeyboardType.Decimal, modifier = Modifier.weight(0.8f))
+                OutlinedTextField(value = estProfitPctText, onValueChange = { estProfitPctText = it }, label = { Text("هامش الربح %") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.8f))
             }
             Spacer(Modifier.height(6.dp))
             Surface(
