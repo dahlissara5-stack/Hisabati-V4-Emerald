@@ -40,7 +40,7 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardShape = RoundedCornerShape(15.dp)
+    val cardShape = RoundedCornerShape(18.dp)
     Surface(
         shape = cardShape,
         color = containerColor,
@@ -184,13 +184,24 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    // Flat icon treatment: no bevels, gloss, gradients, or heavy shadows.
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+    // Refined flat icon tile: a soft color wash and precise outline, never 3D.
+    val shape = RoundedCornerShape(13.dp)
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(tint.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.16f else 0.10f))
+            .border(
+                width = 1.dp,
+                color = tint.copy(alpha = 0.18f),
+                shape = shape
+            ),
+        contentAlignment = Alignment.Center
+    ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(25.dp)
+            modifier = Modifier.size(23.dp)
         )
     }
 }
