@@ -265,10 +265,11 @@ fun ExpensesScreen(
                     // Unified Monthly Budget Progress Bar
                     item {
                         Surface(
-                            shape = RoundedCornerShape(24.dp),
+                            shape = RoundedCornerShape(15.dp),
                             color = MaterialTheme.colorScheme.surface,
                             border = BorderStroke(1.dp, (if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.28f)),
-                            shadowElevation = 5.dp,
+                            tonalElevation = 0.dp,
+                            shadowElevation = 0.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Box {
