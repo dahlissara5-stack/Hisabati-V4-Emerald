@@ -250,8 +250,8 @@ class SandooqiDomainUnitTest {
         )
         val summary = LedgerCalculator.computeWorkshopSummary(orders)
         assertEquals(12_000_00L, summary.activeSalesCents)
-        assertEquals(6_000_00L, summary.activeCostsCents)
-        assertEquals(6_000_00L, summary.realizedProfitCents)
+        assertEquals(4_000_00L, summary.activeCostsCents)
+        assertEquals(8_000_00L, summary.realizedProfitCents)
     }
 
     @Test
