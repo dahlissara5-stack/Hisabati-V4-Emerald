@@ -1302,6 +1302,99 @@ fun DebtsScreen(
                         ) { Text("خصم من الحساب العائلي") }
                     }
                 }
+
+                item {
+                    val facilityTransactions = state.transactions
+                        .filter { it.type == "out" && (it.category == "fac" || it.category == "srv") }
+                        .sortedByDescending { it.createdAt }
+                    SandooqiCard {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                SectionHeader(
+                                    title = "سجل خصومات السلف والفاسيليتي",
+                                    subtitle = "كل الأقساط والاقتطاعات المسجلة من الحسابات",
+                                    icon = Icons.Rounded.ReceiptLong
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                                ) {
+                                    Text(
+                                        facilityTransactions.size.toString(),
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
+                            if (facilityTransactions.isEmpty()) {
+                                EmptyStateCard(
+                                    title = "لا توجد خصومات مسجلة بعد",
+                                    description = "ستظهر هنا تفاصيل كل قسط أو خصم فاسيليتي وخدمات فور تسجيله.",
+                                    icon = Icons.Rounded.ReceiptLong
+                                )
+                            } else {
+                                facilityTransactions.take(40).forEachIndexed { index, tx ->
+                                    if (index > 0) {
+                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = (if (tx.category == "srv") GoldAccent else ExpenseRed).copy(alpha = 0.13f)
+                                        ) {
+                                            Icon(
+                                                if (tx.category == "srv") Icons.Rounded.Handshake else Icons.Rounded.CreditScore,
+                                                contentDescription = null,
+                                                tint = if (tx.category == "srv") GoldAccent else ExpenseRed,
+                                                modifier = Modifier.padding(10.dp).size(21.dp)
+                                            )
+                                        }
+                                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text(
+                                                tx.name,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                            Text(
+                                                "${tx.dateISO} • ${when (tx.accountId) {
+                                                    "family" -> "الحساب العائلي"
+                                                    "personal" -> "الحساب الشخصي"
+                                                    "sewing" -> "حساب الورشة"
+                                                    else -> tx.accountId
+                                                }}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        Text(
+                                            "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = ExpenseRed
+                                        )
+                                    }
+                                }
+                                if (facilityTransactions.size > 40) {
+                                    Text(
+                                        "يُعرض أحدث 40 خصماً من أصل ${facilityTransactions.size} عملية.",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             3 -> {
