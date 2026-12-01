@@ -2055,8 +2055,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 priceDao.clearAll(); priceDao.insertAll(bundle.priceChecks)
                 warrantyDao.clearAll(); warrantyDao.insertAll(bundle.warranties)
                 monthDao.clearAll(); monthDao.insertAll(bundle.monthRecords)
-                budgetEnvelopeDao.clearAllBalances(); budgetEnvelopeDao.insertAllBalances(bundle.budgetEnvelopeBalances)
-                budgetEnvelopeDao.clearAllMovements(); budgetEnvelopeDao.insertAllMovements(bundle.budgetEnvelopeMovements)
+                // Version 2 backups predate budget-envelope persistence. Preserve current
+                // envelope balances/history when importing those older files.
+                if (bundle.version >= 3) {
+                    budgetEnvelopeDao.clearAllBalances(); budgetEnvelopeDao.insertAllBalances(bundle.budgetEnvelopeBalances)
+                    budgetEnvelopeDao.clearAllMovements(); budgetEnvelopeDao.insertAllMovements(bundle.budgetEnvelopeMovements)
+                }
 
                 // Keep settings opt-in, and include them in the guarded restore operation.
                 if (importSettings) prefs.applySettings(bundle.settings)
