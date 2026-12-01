@@ -1,5 +1,7 @@
 package com.example
 
+import com.example.data.backup.BackupManager
+import com.example.data.backup.SandooqiBackupBundle
 import com.example.data.local.CreditorDebtEntity
 import com.example.data.local.MonthRecordEntity
 import com.example.data.local.SandooqiSettings
@@ -292,4 +294,41 @@ class SandooqiDomainUnitTest {
         assertEquals("15000", rec.amountText)
         assertEquals("أحمد", rec.party)
     }
+
+    private fun emptyBackupBundle(version: Int = 3) = SandooqiBackupBundle(
+        version = version,
+        exportedAt = "2026-12-01",
+        settings = SandooqiSettings(),
+        transactions = emptyList(),
+        debts = emptyList(),
+        obligations = emptyList(),
+        facPlans = emptyList(),
+        goals = emptyList(),
+        seasonalBudgets = emptyList(),
+        orders = emptyList(),
+        sewMaterials = emptyList(),
+        measurements = emptyList(),
+        marketItems = emptyList(),
+        priceChecks = emptyList(),
+        warranties = emptyList(),
+        monthRecords = emptyList()
+    )
+
+    @Test
+    fun backupManager_missingVersionDefaultsToLegacyVersionTwo() {
+        val jsonWithoutVersion = BackupManager.encodeJson(emptyBackupBundle())
+            .replace(Regex("""(?m)^\\s*"version"\\s*:\\s*3,\\s*\\n"""), "")
+
+        val decoded = BackupManager.decodeJson(jsonWithoutVersion)
+
+        assertEquals(2, decoded?.version)
+    }
+
+    @Test
+    fun backupManager_preservesExplicitVersionThree() {
+        val decoded = BackupManager.decodeJson(BackupManager.encodeJson(emptyBackupBundle(version = 3)))
+
+        assertEquals(3, decoded?.version)
+    }
+
 }
