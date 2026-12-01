@@ -194,7 +194,9 @@ fun SandooqiBottomNav(
     }
 
     Surface(
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.99f),
+        color = MaterialTheme.colorScheme.surface.copy(
+            alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.90f else 0.94f
+        ),
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
