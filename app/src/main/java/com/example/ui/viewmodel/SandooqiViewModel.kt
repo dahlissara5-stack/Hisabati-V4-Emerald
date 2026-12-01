@@ -971,10 +971,14 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun deleteBudgetEnvelope(id: Long) = viewModelScope.launch {
         val balance = budgetEnvelopeDao.getBalance(id)?.balanceCents ?: 0L
-        if (balance != 0L) {
-            showToast("لا يمكن حذف بند له رصيد؛ اسحب رصيده أو حوّله أولاً")
+        val hasHistory = uiState.value.budgetEnvelopeMovements.any {
+            it.envelopeId == id || it.relatedEnvelopeId == id
+        }
+        if (balance != 0L || hasHistory) {
+            showToast("لا يمكن حذف بند له رصيد أو سجل حركات؛ احتفظ به للمراجعة")
             return@launch
         }
+        budgetEnvelopeDao.deleteBalance(id)
         val updated = uiState.value.settings.budgetEnvelopes.filterNot { it.id == id }
         prefs.updateBudgetEnvelopes(updated)
     }
