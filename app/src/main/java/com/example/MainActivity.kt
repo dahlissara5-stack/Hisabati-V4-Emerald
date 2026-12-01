@@ -205,6 +205,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     darkMode = state.settings.darkMode,
                     privacyMode = state.settings.privacyMode,
                     themeStyle = state.settings.themeStyle,
+                    language = state.settings.language,
                     onToggleDarkMode = { viewModel.toggleDarkMode() },
                     onTogglePrivacy = { viewModel.togglePrivacyMode() },
                     onOpenVoice = { viewModel.setVoiceDialog(true) },
