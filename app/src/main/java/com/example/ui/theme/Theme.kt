@@ -181,11 +181,8 @@ fun SandooqiTheme(
     content: @Composable () -> Unit
 ) {
     val spec = SandooqiPalettes.resolve(themeStyle)
-    val useDark = when (themeStyle) {
-        "mono-black" -> true
-        "mono-white" -> false
-        else -> darkTheme
-    }
+    // Palette selection must never override the user's independent light/dark preference.
+    val useDark = darkTheme
     val colorScheme = if (useDark) {
         darkColorScheme(
             primary = spec.darkPrimary,
