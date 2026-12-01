@@ -461,11 +461,11 @@ fun LazyListScope.toolsSettingsTab(
     item {
         SandooqiCard {
             SectionHeader(
-                title = "الألوان والخطوط والأمان والنسخ الاحتياطي",
+                title = settingsLanguageText(state.settings.language, "appearance_security_title"),
                 icon = Icons.Rounded.Storage
             )
             Spacer(Modifier.height(8.dp))
-            Text("لون الواجهة والخلفية العلوية:", style = MaterialTheme.typography.labelMedium)
+            Text(settingsLanguageText(state.settings.language, "palette_label"), style = MaterialTheme.typography.labelMedium)
             Spacer(Modifier.height(6.dp))
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -496,25 +496,25 @@ fun LazyListScope.toolsSettingsTab(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text("تباين أبيض وأسود:", style = MaterialTheme.typography.labelMedium)
+            Text(settingsLanguageText(state.settings.language, "contrast_label"), style = MaterialTheme.typography.labelMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 FilterChip(
                     selected = state.settings.themeStyle == "mono-white",
                     onClick = { viewModel.setThemeStyle("mono-white") },
-                    label = { Text("أبيض / أسود") },
+                    label = { Text(settingsLanguageText(state.settings.language, "white_black")) },
                     leadingIcon = { Icon(Icons.Rounded.LightMode, contentDescription = null) },
                     modifier = Modifier.weight(1f)
                 )
                 FilterChip(
                     selected = state.settings.themeStyle == "mono-black",
                     onClick = { viewModel.setThemeStyle("mono-black") },
-                    label = { Text("أسود / أبيض") },
+                    label = { Text(settingsLanguageText(state.settings.language, "black_white")) },
                     leadingIcon = { Icon(Icons.Rounded.DarkMode, contentDescription = null) },
                     modifier = Modifier.weight(1f)
                 )
             }
             Spacer(Modifier.height(8.dp))
-            Text("خط النصوص — المعتمد: Alexandria", style = MaterialTheme.typography.labelMedium)
+            Text(settingsLanguageText(state.settings.language, "font_label"), style = MaterialTheme.typography.labelMedium)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -540,9 +540,9 @@ fun LazyListScope.toolsSettingsTab(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("معاينة الخط المختار", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(settingsLanguageText(state.settings.language, "font_preview"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("حساباتي — إدارة أموالك بوضوح", style = MaterialTheme.typography.titleMedium)
-                    Text("الإيرادات والمصروفات والميزانية", style = MaterialTheme.typography.bodyMedium)
+                    Text(settingsLanguageText(state.settings.language, "font_sample"), style = MaterialTheme.typography.bodyMedium)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -551,7 +551,7 @@ fun LazyListScope.toolsSettingsTab(
                     onClick = { viewModel.toggleSound() },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {
-                    Text(if (state.settings.soundEnabled) "المؤثرات: مفعّلة" else "المؤثرات: معطّلة", maxLines = 1)
+                    Text(settingsLanguageText(state.settings.language, if (state.settings.soundEnabled) "sound_on" else "sound_off"), maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = { viewModel.toggleDarkMode() },
@@ -563,7 +563,7 @@ fun LazyListScope.toolsSettingsTab(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(4.dp))
-                    Text(if (state.settings.darkMode) "الوضع النهاري" else "الوضع الليلي", maxLines = 1)
+                    Text(settingsLanguageText(state.settings.language, if (state.settings.darkMode) "light_mode" else "dark_mode"), maxLines = 1)
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -741,18 +741,54 @@ private fun settingsLanguageText(language: String, key: String): String {
             "language_title" -> "Langue de l’application"
             "language_subtitle" -> "Choisissez la langue. Votre choix est enregistré et le sens de l’interface s’adapte automatiquement."
             "choose_language" -> "Choisir la langue"
+            "appearance_security_title" -> "Couleurs, polices, sécurité et sauvegarde"
+            "palette_label" -> "Couleur de l’interface et de l’en-tête :"
+            "contrast_label" -> "Contraste noir et blanc :"
+            "white_black" -> "Blanc / Noir"
+            "black_white" -> "Noir / Blanc"
+            "font_label" -> "Police du texte — sélectionnée : Alexandria"
+            "font_preview" -> "Aperçu de la police"
+            "font_sample" -> "Revenus, dépenses et budget"
+            "sound_on" -> "Effets sonores : activés"
+            "sound_off" -> "Effets sonores : désactivés"
+            "light_mode" -> "Mode clair"
+            "dark_mode" -> "Mode sombre"
             else -> key
         }
         "en" -> when (key) {
             "language_title" -> "App language"
             "language_subtitle" -> "Choose your language. Your choice is saved and the interface direction adjusts automatically."
             "choose_language" -> "Choose language"
+            "appearance_security_title" -> "Colors, fonts, security & backup"
+            "palette_label" -> "Interface and header color:"
+            "contrast_label" -> "Black and white contrast:"
+            "white_black" -> "White / Black"
+            "black_white" -> "Black / White"
+            "font_label" -> "Text font — selected: Alexandria"
+            "font_preview" -> "Selected font preview"
+            "font_sample" -> "Income, expenses and budget"
+            "sound_on" -> "Sound effects: on"
+            "sound_off" -> "Sound effects: off"
+            "light_mode" -> "Light mode"
+            "dark_mode" -> "Dark mode"
             else -> key
         }
         else -> when (key) {
             "language_title" -> "لغة التطبيق"
             "language_subtitle" -> "اختر اللغة؛ يتم حفظ اختيارك ويتغير اتجاه الواجهة تلقائياً."
             "choose_language" -> "اختيار اللغة"
+            "appearance_security_title" -> "الألوان والخطوط والأمان والنسخ الاحتياطي"
+            "palette_label" -> "لون الواجهة والخلفية العلوية:"
+            "contrast_label" -> "تباين أبيض وأسود:"
+            "white_black" -> "أبيض / أسود"
+            "black_white" -> "أسود / أبيض"
+            "font_label" -> "خط النصوص — المعتمد: Alexandria"
+            "font_preview" -> "معاينة الخط المختار"
+            "font_sample" -> "الإيرادات والمصروفات والميزانية"
+            "sound_on" -> "المؤثرات: مفعّلة"
+            "sound_off" -> "المؤثرات: معطّلة"
+            "light_mode" -> "الوضع النهاري"
+            "dark_mode" -> "الوضع الليلي"
             else -> key
         }
     }
