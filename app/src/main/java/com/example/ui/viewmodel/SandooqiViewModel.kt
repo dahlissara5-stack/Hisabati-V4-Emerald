@@ -984,8 +984,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             return@launch
         }
         val available = uiState.value.currentReport.family.balanceCents
-        if (amount > available) {
-            showToast("رصيد الخزينة غير كافٍ لهذا التخصيص")
+        val alreadyReserved = uiState.value.budgetEnvelopeBalances.values.sum()
+        val unreservedCash = (available - alreadyReserved).coerceAtLeast(0L)
+        if (amount > unreservedCash) {
+            showToast("المبلغ يتجاوز الرصيد المتاح غير المخصص في الخزينة")
             return@launch
         }
         db.withTransaction {
