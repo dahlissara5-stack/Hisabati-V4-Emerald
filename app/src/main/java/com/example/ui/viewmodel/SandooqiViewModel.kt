@@ -1384,7 +1384,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
         }
         if (result != null) showToast(result)
-        else showToast("تم حذف الطلبية وحركاتها المالية المرتبطة")
+        else showToast("تم حذف الطلبية التي لا تحتوي على حركات مالية")
     }
 
     fun recordOrderPayment(order: TailoringOrderEntity, amountCents: Long) = viewModelScope.launch {
