@@ -390,4 +390,19 @@ interface BudgetEnvelopeDao {
 
     @Insert
     suspend fun insertMovement(item: BudgetEnvelopeMovementEntity): Long
+
+    @Query("SELECT * FROM budget_envelope_movements ORDER BY id ASC")
+    fun observeAllMovements(): Flow<List<BudgetEnvelopeMovementEntity>>
+
+    @Query("DELETE FROM budget_envelope_balances")
+    suspend fun clearAllBalances()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllBalances(items: List<BudgetEnvelopeBalanceEntity>)
+
+    @Query("DELETE FROM budget_envelope_movements")
+    suspend fun clearAllMovements()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllMovements(items: List<BudgetEnvelopeMovementEntity>)
 }
