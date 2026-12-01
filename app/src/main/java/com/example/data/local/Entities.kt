@@ -221,3 +221,22 @@ data class MonthRecordEntity(
     val savedToGoalCents: Long = 0L,
     val carriedForwardCents: Long = 0L
 )
+
+
+@Entity(tableName = "budget_envelope_balances")
+data class BudgetEnvelopeBalanceEntity(
+    @PrimaryKey val envelopeId: Long,
+    val balanceCents: Long = 0L
+)
+
+@Entity(tableName = "budget_envelope_movements")
+data class BudgetEnvelopeMovementEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val envelopeId: Long,
+    val relatedEnvelopeId: Long? = null,
+    val kind: String,
+    val amountCents: Long,
+    val dateISO: String,
+    val note: String = "",
+    val transactionId: Long? = null
+)
