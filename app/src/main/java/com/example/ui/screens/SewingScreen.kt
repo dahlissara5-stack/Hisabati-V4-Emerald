@@ -24,6 +24,7 @@ import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
+import com.example.ui.components.ScreenTitleBanner
 import com.example.ui.components.StatTile
 import com.example.ui.screens.sewing.sewingCalendarItems
 import com.example.ui.screens.sewing.sewingClientsItems
@@ -69,6 +70,13 @@ fun SewingScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            ScreenTitleBanner(
+                title = "الخياطة والورشة",
+                subtitle = "إدارة الطلبيات والعملاء والماكينات والصيانة",
+                icon = Icons.Rounded.ContentCut
+            )
+        }
         item {
             SectionPdfExportButton(
                 title = "الخياطة والورشة",
