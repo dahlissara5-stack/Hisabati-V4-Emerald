@@ -485,7 +485,7 @@ fun LazyListScope.toolsSettingsTab(
                                         Brush.horizontalGradient(
                                             listOf(
                                                 palette.lightPrimary,
-                                                if (palette.key == "violet") ElectricBlue else palette.lightSecondary
+                                                palette.lightSecondary
                                             )
                                         )
                                     )
