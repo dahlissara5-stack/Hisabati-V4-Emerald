@@ -839,20 +839,27 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun payObligationCurrentMonth(obligation: ObligationEntity) = viewModelScope.launch {
-        val unpaid = LedgerCalculator.obligationUnpaidMonths(obligation, DateUtils.currentYM())
-        val targetYm = unpaid.firstOrNull() ?: return@launch
-        val paidSet = obligation.paidMonthsCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableSet()
-        paidSet.add(targetYm)
-        oblDao.update(obligation.copy(paidMonthsCsv = paidSet.joinToString(",")))
-        txDao.insert(
-            TransactionEntity(
+        val result = db.withTransaction {
+            val current = oblDao.getById(obligation.id) ?: return@withTransaction null
+            val targetYm = LedgerCalculator.obligationUnpaidMonths(current, DateUtils.currentYM()).firstOrNull()
+                ?: return@withTransaction ""
+            val paidSet = current.paidMonthsCsv.split(",").map { it.trim() }
+                .filter { it.isNotEmpty() }.toMutableSet()
+            paidSet.add(targetYm)
+            oblDao.update(current.copy(paidMonthsCsv = paidSet.joinToString(",")))
+            txDao.insert(TransactionEntity(
                 ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
                 type = "out", category = "bill",
-                name = "التزام شهري: ${obligation.name} (${DateUtils.formatYM(targetYm)})",
-                amountCents = obligation.amountCents, creditor = obligation.creditor
-            )
-        )
-        showToast("تم دفع ${obligation.name} لشهر ${DateUtils.formatYM(targetYm)}")
+                name = "التزام شهري: ${current.name} (${DateUtils.formatYM(targetYm)})",
+                amountCents = current.amountCents, creditor = current.creditor
+            ))
+            targetYm
+        }
+        when (result) {
+            null -> showToast("الالتزام غير موجود")
+            "" -> showToast("لا توجد دفعة شهرية مستحقة غير مسجلة")
+            else -> showToast("تم دفع ${obligation.name} لشهر ${DateUtils.formatYM(result)}")
+        }
     }
 
     fun deleteObligation(id: Long) = viewModelScope.launch { oblDao.deleteById(id) }
@@ -887,27 +894,28 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun payFacInstallment(plan: FacPlanEntity) = viewModelScope.launch {
         val ym = DateUtils.currentYM()
-        if (plan.paidMonths >= plan.totalMonths || plan.lastPaidYM == ym) {
-            showToast("قسط هذا الشهر مسجل بالفعل")
-            return@launch
-        }
-        val nextPaid = plan.paidMonths + 1
-        val isService = plan.planType == "srv"
-        val category = if (isService) "srv" else "fac"
-        val labelPrefix = if (isService) "قسط خدمات" else "قسط فاسيليتي"
         try {
-            db.withTransaction {
-                facDao.update(plan.copy(paidMonths = nextPaid, lastPaidYM = ym))
-                txDao.insert(
-                    TransactionEntity(
-                        ym = ym, dateISO = DateUtils.todayISO(), accountId = "family",
-                        type = "out", category = category,
-                        name = "$labelPrefix: ${plan.name} ($nextPaid/${plan.totalMonths})",
-                        amountCents = plan.installmentCents
-                    )
-                )
+            val result = db.withTransaction {
+                val current = facDao.getById(plan.id) ?: return@withTransaction null
+                if (current.paidMonths >= current.totalMonths || current.lastPaidYM == ym) {
+                    return@withTransaction 0
+                }
+                val nextPaid = current.paidMonths + 1
+                facDao.update(current.copy(paidMonths = nextPaid, lastPaidYM = ym))
+                val isService = current.planType == "srv"
+                txDao.insert(TransactionEntity(
+                    ym = ym, dateISO = DateUtils.todayISO(), accountId = "family",
+                    type = "out", category = if (isService) "srv" else "fac",
+                    name = "${if (isService) "قسط خدمات" else "قسط فاسيليتي"}: ${current.name} ($nextPaid/${current.totalMonths})",
+                    amountCents = current.installmentCents
+                ))
+                nextPaid
             }
-            showToast("تم خصم ${if (isService) "قسط الخدمات" else "قسط الفاسيليتي"} $nextPaid/${plan.totalMonths}")
+            when (result) {
+                null -> showToast("الخطة غير موجودة")
+                0 -> showToast("قسط هذا الشهر مسجل بالفعل أو اكتملت الخطة")
+                else -> showToast("تم تسجيل القسط رقم $result")
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -1368,9 +1376,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = orderDao.getById(order.id)
             if (current == null) {
                 "الطلبية غير موجودة"
+            } else if (txDao.countLinkedTransactions(current.id) > 0) {
+                "لا يمكن حذف طلبية لها حركات مالية مرتبطة؛ ألغِ الطلبية واحتفظ بسجل الدفعات والاستردادات"
             } else {
-                // Remove every ledger movement created by this order in the same transaction.
-                txDao.deleteByOrderId(current.id)
                 orderDao.deleteById(current.id)
                 null
             }
