@@ -175,6 +175,7 @@ fun SandooqiBottomNav(
     onSelectTab: (MainNavTab) -> Unit,
     familyEntryOnlyMode: Boolean,
     iconStyle: String = "dynamic",
+    language: String = "ar",
     modifier: Modifier = Modifier
 ) {
     val allTabs = if (familyEntryOnlyMode) {
@@ -281,11 +282,7 @@ private fun NavPrimaryItem(
             }
             Spacer(Modifier.width(4.dp))
             Text(
-                text = when (tab) {
-                    MainNavTab.TREASURY -> "الخزينة"
-                    MainNavTab.SEWING -> "الخياطة"
-                    else -> tab.label
-                },
+                text = navLabel(tab, language),
                 color = tintColor,
                 style = MaterialTheme.typography.labelSmall,
                 fontSize = 10.sp,
@@ -317,11 +314,7 @@ private fun NavPrimaryItem(
             }
             Spacer(Modifier.height(2.dp))
             Text(
-                text = when (tab) {
-                    MainNavTab.TREASURY -> "الخزينة"
-                    MainNavTab.SEWING -> "الخياطة"
-                    else -> tab.label
-                },
+                text = navLabel(tab, language),
                 color = tintColor,
                 style = MaterialTheme.typography.labelSmall,
                 fontSize = 11.sp,
@@ -330,6 +323,42 @@ private fun NavPrimaryItem(
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+    }
+}
+
+
+private fun navLabel(tab: MainNavTab, language: String): String {
+    return when (language) {
+        "fr" -> when (tab) {
+            MainNavTab.HOME -> "Accueil"
+            MainNavTab.TREASURY -> "Trésorerie"
+            MainNavTab.SEWING -> "Couture"
+            MainNavTab.REPORTS -> "Rapports"
+            MainNavTab.EXPENSES -> "Dépenses"
+            MainNavTab.DEBTS -> "Dettes"
+            MainNavTab.BUDGET -> "Budget"
+            MainNavTab.TOOLS -> "Outils"
+        }
+        "en" -> when (tab) {
+            MainNavTab.HOME -> "Home"
+            MainNavTab.TREASURY -> "Treasury"
+            MainNavTab.SEWING -> "Sewing"
+            MainNavTab.REPORTS -> "Reports"
+            MainNavTab.EXPENSES -> "Expenses"
+            MainNavTab.DEBTS -> "Debts"
+            MainNavTab.BUDGET -> "Budget"
+            MainNavTab.TOOLS -> "Tools"
+        }
+        else -> when (tab) {
+            MainNavTab.HOME -> "الرئيسية"
+            MainNavTab.TREASURY -> "الخزينة"
+            MainNavTab.SEWING -> "الخياطة"
+            MainNavTab.REPORTS -> "التقارير"
+            MainNavTab.EXPENSES -> "المصاريف"
+            MainNavTab.DEBTS -> "الديون"
+            MainNavTab.BUDGET -> "الميزانية"
+            MainNavTab.TOOLS -> "الأدوات"
         }
     }
 }
