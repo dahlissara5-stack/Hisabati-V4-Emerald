@@ -2004,6 +2004,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val s = uiState.value
         return BackupManager.encodeJson(
             SandooqiBackupBundle(
+                version = 3,
                 exportedAt = DateUtils.todayISO(),
                 settings = s.settings,
                 transactions = s.transactions,
