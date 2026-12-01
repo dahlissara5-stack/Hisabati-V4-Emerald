@@ -1404,8 +1404,21 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun updateTailoringOrder(order: TailoringOrderEntity) = viewModelScope.launch {
-        orderDao.update(order)
-        showToast("تم تحديث بيانات الطلبية")
+        val result = db.withTransaction {
+            val current = orderDao.getById(order.id) ?: return@withTransaction false
+            val netCollected = (current.paidCents - current.refundedCents).coerceAtLeast(0L)
+            if (order.totalCents < netCollected) return@withTransaction false
+            orderDao.update(order.copy(
+                paidCents = current.paidCents,
+                refundedCents = current.refundedCents,
+                stage = current.stage,
+                isDone = current.isDone,
+                isCancelled = current.isCancelled,
+                checklistMask = current.checklistMask
+            ))
+            true
+        }
+        showToast(if (result) "تم تحديث بيانات الطلبية مع الحفاظ على الدفعات وحالة التنفيذ" else "تعذر التحديث: الطلبية غير موجودة أو السعر أقل من صافي المبلغ المحصل")
     }
 
     fun deleteTailoringOrder(order: TailoringOrderEntity) = viewModelScope.launch {
@@ -1450,12 +1463,19 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun updateOrderStage(order: TailoringOrderEntity, newStage: String) = viewModelScope.launch {
         val done = newStage == "تم التسليم"
-        orderDao.update(order.copy(stage = newStage, isDone = done))
+        db.withTransaction {
+            val current = orderDao.getById(order.id) ?: return@withTransaction
+            orderDao.update(current.copy(stage = newStage, isDone = done))
+        }
     }
 
     fun toggleOrderChecklist(order: TailoringOrderEntity, bitIndex: Int) = viewModelScope.launch {
-        val nextMask = order.checklistMask xor (1 shl bitIndex)
-        orderDao.update(order.copy(checklistMask = nextMask))
+        if (bitIndex !in 0..3) return@launch
+        db.withTransaction {
+            val current = orderDao.getById(order.id) ?: return@withTransaction
+            val nextMask = current.checklistMask xor (1 shl bitIndex)
+            orderDao.update(current.copy(checklistMask = nextMask))
+        }
     }
 
     fun cancelOrder(order: TailoringOrderEntity, refundCents: Long) = viewModelScope.launch {
@@ -1809,7 +1829,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun updateSewProjectStatus(project: SewProjectEntity, status: String) = viewModelScope.launch {
-        sewProjectDao.update(project.copy(status = status))
+        db.withTransaction {
+            val current = sewProjectDao.getById(project.id) ?: return@withTransaction
+            sewProjectDao.update(current.copy(status = status))
+        }
     }
 
     fun deleteSewProject(id: Long) = viewModelScope.launch {
