@@ -316,7 +316,9 @@ object LedgerCalculator {
                 collectedNet += netPaid
                 if (!o.isDone) openCount++
                 activeSales += o.totalCents
-                activeCosts += (o.materialCostCents + o.laborCents)
+                // laborCents is the tailoring service price charged to the customer, not a workshop expense.
+                // Only actual material costs are deducted when calculating order profitability.
+                activeCosts += o.materialCostCents
                 receivables += max(0L, o.totalCents - netPaid)
             }
         }
