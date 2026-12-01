@@ -434,9 +434,13 @@ fun ExpensesScreen(
                             val displayLabel = catalogCategoryLabel(key, state.settings.language, label)
                             val isSelected = selectedCatKey == key && searchProd.isBlank()
                             val catDrawable = categoryKeyToDrawable(key)
-                            val categoryPhoto = CatalogDefaults.products.firstOrNull {
-                                it.categoryKey == key && it.imageUri.isNotBlank()
-                            }?.imageUri.orEmpty()
+                            val categoryPhoto = if (key == "gasdrinks" || key == "stilldrinks") {
+                                CatalogDefaults.products.firstOrNull {
+                                    it.categoryKey == key && it.imageUri.isNotBlank()
+                                }?.imageUri.orEmpty()
+                            } else {
+                                ""
+                            }
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
                                 border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
@@ -514,9 +518,13 @@ fun ExpensesScreen(
                                 .height(104.dp)
                         ) {
                             Box(modifier = Modifier.fillMaxSize()) {
-                                val selectedCategoryPhoto = CatalogDefaults.products.firstOrNull {
-                                    it.categoryKey == selectedCatKey && it.imageUri.isNotBlank()
-                                }?.imageUri.orEmpty()
+                                val selectedCategoryPhoto = if (selectedCatKey == "gasdrinks" || selectedCatKey == "stilldrinks") {
+                                    CatalogDefaults.products.firstOrNull {
+                                        it.categoryKey == selectedCatKey && it.imageUri.isNotBlank()
+                                    }?.imageUri.orEmpty()
+                                } else {
+                                    ""
+                                }
                                 if (selectedCategoryPhoto.isNotBlank()) {
                                     AsyncImage(
                                         model = selectedCategoryPhoto,
