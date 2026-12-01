@@ -81,6 +81,9 @@ fun BudgetScreen(
     var newEnvName by remember { mutableStateOf("") }
     var newEnvAmt by remember { mutableStateOf("") }
     var newEnvCategory by remember { mutableStateOf("") }
+    var envelopeNameMenuExpanded by remember { mutableStateOf(false) }
+    var showNewEnvelopeLabelDialog by remember { mutableStateOf(false) }
+    var newEnvelopeLabelText by remember { mutableStateOf("") }
     var activeEnvelope by remember { mutableStateOf<BudgetEnvelopeItem?>(null) }
     var envelopeAction by remember { mutableStateOf("") }
     var envelopeActionAmount by remember { mutableStateOf("") }
@@ -411,13 +414,60 @@ fun BudgetScreen(
                 }
 
                 Spacer(Modifier.height(10.dp))
-                OutlinedTextField(
-                    value = newEnvName,
-                    onValueChange = { newEnvName = it },
-                    label = { Text("إضافة أي تسمية (فواتير، دراسة، نقل، صحة...)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("new_envelope_name_input")
+                val standardEnvelopeNames = listOf(
+                    "الكراء", "المصروف", "خضر", "لحوم", "مواد غذائية",
+                    "إنترنت", "إكسسوارات آلة خياطة", "كهرباء", "غاز", "ديون", "توفير"
                 )
+                val availableEnvelopeNames = standardEnvelopeNames.filter { candidate ->
+                    state.settings.budgetEnvelopes.none { it.name.equals(candidate, ignoreCase = true) }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ExposedDropdownMenuBox(
+                        expanded = envelopeNameMenuExpanded,
+                        onExpandedChange = { envelopeNameMenuExpanded = !envelopeNameMenuExpanded },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        OutlinedTextField(
+                            value = newEnvName,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("اختر بند الميزانية") },
+                            placeholder = { Text("اختر تسمية من القائمة") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = envelopeNameMenuExpanded) },
+                            modifier = Modifier.menuAnchor().fillMaxWidth().testTag("new_envelope_name_input")
+                        )
+                        ExposedDropdownMenu(
+                            expanded = envelopeNameMenuExpanded,
+                            onDismissRequest = { envelopeNameMenuExpanded = false }
+                        ) {
+                            availableEnvelopeNames.forEach { name ->
+                                DropdownMenuItem(
+                                    text = { Text(name) },
+                                    onClick = {
+                                        newEnvName = name
+                                        envelopeNameMenuExpanded = false
+                                    }
+                                )
+                            }
+                            if (availableEnvelopeNames.isEmpty()) {
+                                DropdownMenuItem(text = { Text("كل البنود الافتراضية مضافة") }, onClick = { envelopeNameMenuExpanded = false }, enabled = false)
+                            }
+                        }
+                    }
+                    FilledTonalIconButton(
+                        onClick = {
+                            newEnvelopeLabelText = ""
+                            showNewEnvelopeLabelDialog = true
+                        },
+                        modifier = Modifier.size(54.dp).testTag("add_custom_envelope_label_button")
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = "إضافة تسمية جديدة")
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = newEnvAmt,
@@ -789,6 +839,38 @@ fun BudgetScreen(
                 )
             }
         }
+    }
+
+    if (showNewEnvelopeLabelDialog) {
+        AlertDialog(
+            onDismissRequest = { showNewEnvelopeLabelDialog = false },
+            title = { Text("إضافة تسمية جديدة") },
+            text = {
+                OutlinedTextField(
+                    value = newEnvelopeLabelText,
+                    onValueChange = { newEnvelopeLabelText = it },
+                    label = { Text("اسم البند") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("custom_envelope_label_input")
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val label = newEnvelopeLabelText.trim()
+                        if (label.isNotEmpty() && state.settings.budgetEnvelopes.none { it.name.equals(label, ignoreCase = true) }) {
+                            newEnvName = label
+                            showNewEnvelopeLabelDialog = false
+                        } else if (label.isNotEmpty()) {
+                            viewModel.showToast("هذا البند موجود بالفعل")
+                        }
+                    }
+                ) { Text("إضافة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showNewEnvelopeLabelDialog = false }) { Text("إلغاء") }
+            }
+        )
     }
 
     if (activeEnvelope != null && envelopeAction.isNotBlank()) {
