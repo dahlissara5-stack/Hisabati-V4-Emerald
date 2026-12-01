@@ -1279,9 +1279,10 @@ fun ExpensesScreen(
                                 // If a product name exists in more than one category, use the
                                 // currently selected catalog category instead of borrowing the
                                 // first matching product photo.
-                                val selectedMarketProduct = matchingMarketProducts.firstOrNull {
-                                    it.categoryKey == selectedCatKey
-                                } ?: matchingMarketProducts.singleOrNull()
+                                val selectedMarketProduct = matchingMarketProducts
+                                    .filter { it.categoryKey == selectedCatKey }
+                                    .singleOrNull()
+                                    ?: matchingMarketProducts.singleOrNull()
                                 viewModel.addMarketItem(
                                     marketName,
                                     q,
@@ -1326,7 +1327,9 @@ fun ExpensesScreen(
                 // A saved category is authoritative. Never fall back to another
                 // category with the same product name, as that can display its photo.
                 val marketProduct = if (item.categoryKey.isNotBlank()) {
-                    matchingMarketProducts.firstOrNull { it.categoryKey == item.categoryKey }
+                    matchingMarketProducts
+                        .filter { it.categoryKey == item.categoryKey }
+                        .singleOrNull()
                 } else {
                     matchingMarketProducts.singleOrNull()
                 }
