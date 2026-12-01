@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +46,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
@@ -226,11 +230,13 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        MaterialTheme.colorScheme.background
-                    )
+                    .background(MaterialTheme.colorScheme.background)
                     .padding(innerPadding)
             ) {
+                SectionAtmosphereBackground(
+                    tab = state.selectedTab,
+                    darkMode = state.settings.darkMode
+                )
                 AnimatedContent(
                     targetState = state.selectedTab,
                     transitionSpec = {
@@ -321,5 +327,61 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                 )
             }
         }
+    }
+}
+
+
+@Composable
+private fun SectionAtmosphereBackground(
+    tab: MainNavTab,
+    darkMode: Boolean
+) {
+    val motif = when (tab) {
+        MainNavTab.HOME -> Icons.Rounded.Dashboard
+        MainNavTab.TREASURY -> Icons.Rounded.AccountBalance
+        MainNavTab.EXPENSES -> Icons.Rounded.ShoppingCart
+        MainNavTab.DEBTS -> Icons.Rounded.RequestQuote
+        MainNavTab.BUDGET -> Icons.Rounded.Savings
+        MainNavTab.SEWING -> Icons.Rounded.ContentCut
+        MainNavTab.REPORTS -> Icons.Rounded.Insights
+        MainNavTab.TOOLS -> Icons.Rounded.Tune
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.linearGradient(
+                    if (darkMode) listOf(
+                        MaterialTheme.colorScheme.background,
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
+                    ) else listOf(
+                        MaterialTheme.colorScheme.background,
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+                    )
+                )
+            )
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .offset(x = 54.dp, y = 48.dp)
+                .size(300.dp)
+                .blur(30.dp)
+                .background(
+                    MaterialTheme.colorScheme.primary.copy(alpha = if (darkMode) 0.10f else 0.08f),
+                    CircleShape
+                )
+        )
+        Icon(
+            imageVector = motif,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary.copy(alpha = if (darkMode) 0.10f else 0.085f),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .offset(x = 28.dp, y = 24.dp)
+                .size(260.dp)
+                .blur(18.dp)
+                .alpha(0.95f)
+        )
     }
 }
