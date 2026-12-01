@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.components.SectionPdfExportButton
+import com.example.ui.components.FinanceAreaSwitcher
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -117,6 +118,21 @@ fun BudgetScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item {
+            FinanceAreaSwitcher(
+                selectedBudget = true,
+                onSelectTreasury = { viewModel.selectTab(com.example.ui.viewmodel.MainNavTab.TREASURY) },
+                onSelectBudget = { viewModel.selectTab(com.example.ui.viewmodel.MainNavTab.BUDGET) },
+                language = state.settings.language
+            )
+        }
+        item {
+            ScreenTitleBanner(
+                title = "تنظيم الميزانية والادخار",
+                subtitle = "توزيع الأموال ومتابعة المخصصات وأهداف الادخار",
+                icon = Icons.Rounded.Savings
+            )
+        }
         item {
             SectionPdfExportButton(
                 title = "تنظيم الميزانية والادخار",
