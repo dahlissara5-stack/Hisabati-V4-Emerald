@@ -208,6 +208,9 @@ interface SewServiceDao {
     @Query("SELECT COUNT(*) FROM transactions WHERE sewServiceId IS NULL AND dateISO = :dateISO AND ym = :ym AND (name = :incomeName OR name = :expenseName)")
     suspend fun countLegacyLinkedTransactions(dateISO: String, ym: String, incomeName: String, expenseName: String): Int
 
+    @Query("SELECT COUNT(*) FROM transactions WHERE sewServiceId = :serviceId")
+    suspend fun countLinkedTransactions(serviceId: Long): Int
+
     @Query("DELETE FROM transactions WHERE sewServiceId = :serviceId")
     suspend fun deleteLinkedTransactions(serviceId: Long): Int
 
@@ -245,6 +248,9 @@ interface SewProjectDao {
 
     @Query("SELECT COUNT(*) FROM transactions WHERE sewProjectId IS NULL AND ((dateISO = :dateISO AND ym = :ym AND (name = :costName OR name = :saleName)) OR name = :paymentName)")
     suspend fun countLegacyLinkedTransactions(dateISO: String, ym: String, costName: String, saleName: String, paymentName: String): Int
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE sewProjectId = :projectId")
+    suspend fun countLinkedTransactions(projectId: Long): Int
 
     @Query("DELETE FROM transactions WHERE sewProjectId = :projectId")
     suspend fun deleteLinkedTransactions(projectId: Long): Int
