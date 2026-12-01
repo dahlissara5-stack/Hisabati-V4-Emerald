@@ -1276,17 +1276,24 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             .filter { it.second > 0.0 }
             .groupBy { it.first }
             .mapValues { (_, entries) -> entries.sumOf { it.second } }
-        for ((materialId, usedQty) in normalizedDeductions) {
-            val material = uiState.value.sewMaterials.find { it.id == materialId }
-            if (material == null || !usedQty.isFinite() || usedQty <= 0.0 || usedQty > material.qty + 1e-6) {
-                showToast("الكمية المطلوبة من المخزون غير متوفرة. راجع القماش واللوازم")
-                return@launch
-            }
+        if (normalizedDeductions.values.any { !it.isFinite() || it <= 0.0 }) {
+            showToast("كمية الاستهلاك غير صالحة")
+            return@launch
         }
         val safeDeposit = depositCents
         val today = DateUtils.todayISO()
         val ym = DateUtils.currentYM()
-        db.withTransaction {
+        val stockAndOrderSaved = db.withTransaction {
+            // Read the latest persisted quantities inside the same transaction as the order.
+            val currentMaterials = normalizedDeductions.keys.associateWith { materialId ->
+                materialDao.getById(materialId)
+            }
+            val stockIsAvailable = normalizedDeductions.all { (materialId, usedQty) ->
+                val current = currentMaterials[materialId]
+                current != null && usedQty <= current.qty + 1e-6
+            }
+            if (!stockIsAvailable) return@withTransaction false
+
             val orderId = orderDao.insert(
                 TailoringOrderEntity(
                     client = client.trim(),
@@ -1325,9 +1332,14 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 )
             }
             for ((matId, usedQty) in normalizedDeductions) {
-                val mat = uiState.value.sewMaterials.firstOrNull { it.id == matId } ?: continue
+                val mat = currentMaterials[matId] ?: continue
                 materialDao.update(mat.copy(qty = (mat.qty - usedQty).coerceAtLeast(0.0)))
             }
+            true
+        }
+        if (!stockAndOrderSaved) {
+            showToast("الكمية المطلوبة من المخزون لم تعد متوفرة. حدّث المخزون ثم أعد تسجيل الطلبية")
+            return@launch
         }
         showToast("تم تسجيل طلبية ${client.trim()}")
     }
