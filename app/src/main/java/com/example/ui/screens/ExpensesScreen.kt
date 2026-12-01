@@ -961,6 +961,12 @@ fun ExpensesScreen(
             val estimatedTotal = state.marketItems.filter { !it.isDone }.sumOf {
                 Math.round(it.quantity * it.unitPriceCents)
             }
+            val totalMarketCost = state.marketItems.sumOf {
+                Math.round(it.quantity * it.unitPriceCents)
+            }
+            val completedMarketCost = state.marketItems.filter { it.isDone }.sumOf {
+                Math.round(it.quantity * it.unitPriceCents)
+            }
             val completedMarketCount = state.marketItems.count { it.isDone }
             val pendingMarketCount = state.marketItems.size - completedMarketCount
             val marketCompletion = if (state.marketItems.isEmpty()) 0f
@@ -1038,6 +1044,46 @@ fun ExpensesScreen(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = IncomeGreen,
                                 fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+            item {
+                SandooqiCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "إجمالي تكلفة قائمة السوق",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            MoneyFormat.formatDzd(totalMarketCost, privacy),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("المتبقي للشراء", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                MoneyFormat.formatDzd(estimatedTotal, privacy),
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("تم شراؤه", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                MoneyFormat.formatDzd(completedMarketCost, privacy),
+                                fontWeight = FontWeight.Bold,
+                                color = IncomeGreen
                             )
                         }
                     }
