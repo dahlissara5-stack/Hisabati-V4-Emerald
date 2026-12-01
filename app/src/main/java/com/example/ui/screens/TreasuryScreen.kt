@@ -583,12 +583,12 @@ private fun AccountBalanceCard(
     accountIcon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
     val isNegative = summary.balanceCents < 0L
-    val cardShape = RoundedCornerShape(18.dp)
+    val cardShape = RoundedCornerShape(15.dp)
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(testTag),
         shape = cardShape,
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 1.dp,
+        shadowElevation = 0.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.58f))
     ) {
         Column(
