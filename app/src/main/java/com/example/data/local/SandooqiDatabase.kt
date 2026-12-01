@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
         WarrantyEntity::class,
         MonthRecordEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class SandooqiDatabase : RoomDatabase() {
@@ -81,6 +81,15 @@ abstract class SandooqiDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS budget_envelope_balances (envelopeId INTEGER NOT NULL PRIMARY KEY, balanceCents INTEGER NOT NULL DEFAULT 0)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS budget_envelope_movements (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, envelopeId INTEGER NOT NULL, relatedEnvelopeId INTEGER, kind TEXT NOT NULL, amountCents INTEGER NOT NULL, dateISO TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', transactionId INTEGER)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_budget_envelope_movements_envelopeId ON budget_envelope_movements(envelopeId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_budget_envelope_movements_relatedEnvelopeId ON budget_envelope_movements(relatedEnvelopeId)")
+            }
+        }
+
         fun getInstance(context: Context): SandooqiDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -92,7 +101,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
                 appContext,
                 SandooqiDatabase::class.java,
                 "sandooqi_local.db"
-            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).addCallback(object : Callback() {
+            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).addCallback(object : Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
                     CoroutineScope(Dispatchers.IO).launch {
