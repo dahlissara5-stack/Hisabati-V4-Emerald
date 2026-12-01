@@ -563,6 +563,7 @@ private fun NewOrderBuilderCard(
     var estLaborHourText by remember { mutableStateOf("250") }
     var estUtilitiesText by remember { mutableStateOf("0") }
     var estMachineText by remember { mutableStateOf("0") }
+    var estWastagePctText by remember { mutableStateOf("0") }
     var estExtraText by remember { mutableStateOf("0") }
     var estProfitPctText by remember { mutableStateOf("15") }
 
@@ -590,8 +591,11 @@ private fun NewOrderBuilderCard(
     val enteredDepositCents = MoneyFormat.parseToCents(depositText) ?: 0L
     val depositValid = enteredDepositCents >= 0L && enteredDepositCents <= grandTotalCents
 
-    // Customer-provided fabric is excluded; workshop fabric purchase and entered supplies are included once.
-    val estFabricAndSupplyCost = workshopFabricsBuyCostCents + suppliesCostCents
+    // Customer-owned fabric is never charged to workshop costs.
+    val estWastagePct = MoneyFormat.normalizeDigits(estWastagePctText).replace(",", ".").toDoubleOrNull() ?: 0.0
+    val estWorkshopFabricCost = if (fabSource == "workshop") workshopFabricsBuyCostCents else 0L
+    val estWastageCost = if (fabSource == "workshop") Math.round(estWorkshopFabricCost * (estWastagePct / 100.0)) else 0L
+    val estFabricAndSupplyCost = estWorkshopFabricCost + estWastageCost + suppliesCostCents
     val estHours = MoneyFormat.normalizeDigits(estHoursText).replace(",", ".").toDoubleOrNull() ?: 0.0
     val estHourRate = MoneyFormat.parseToCents(estLaborHourText) ?: 0L
     val estUtilities = MoneyFormat.parseToCents(estUtilitiesText) ?: 0L
@@ -602,7 +606,9 @@ private fun NewOrderBuilderCard(
     val estBaseCost = estFabricAndSupplyCost + estLaborCost + estUtilities + estMachineWear + estExtra
     val estimatorInputsValid = estHours.isFinite() && estHours >= 0.0 && estHourRate >= 0L &&
         estUtilities >= 0L && estMachineWear >= 0L && estExtra >= 0L &&
-        estProfitPct.isFinite() && estProfitPct >= 0.0
+        estWastagePct.isFinite() && estWastagePct >= 0.0 &&
+        estProfitPct.isFinite() && estProfitPct >= 0.0 &&
+        fabricLines.all { it.source == fabSource }
     val estSuggestedCents = if (estimatorInputsValid) Math.round(estBaseCost * (1.0 + estProfitPct / 100.0)) else 0L
 
     val knownClients = remember(state.orders, state.measurements, state.sewServices) {
@@ -813,11 +819,18 @@ private fun NewOrderBuilderCard(
         }
         if (showEstimator) {
             Spacer(Modifier.height(6.dp))
+            Text("مصدر القماش لهذه الطلبية", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = fabSource == "customer", onClick = { if (fabricLines.isEmpty() || fabricLines.all { it.source == "customer" }) fabSource = "customer" }, label = { Text("من عند الزبونة") }, modifier = Modifier.weight(1f))
+                FilterChip(selected = fabSource == "workshop", onClick = { if (fabricLines.isEmpty() || fabricLines.all { it.source == "workshop" }) fabSource = "workshop" }, label = { Text("من عند الخياط") }, modifier = Modifier.weight(1f))
+            }
             Text(
-                "القماش من عند الزبونة لا يدخل في التكلفة. قماش الورشة واللوازم يُحتسبان تلقائياً من تفاصيل الطلبية.",
+                if (fabSource == "customer") "القماش مقدّم من الزبونة ولا يدخل في تكلفة الخياط. تُحسب الخدمة واللوازم والوقت والكهرباء والصيانة والمصاريف والربح."
+                else "القماش على حساب الخياط. أدخل الكمية وسعر الشراء في قسم الأقمشة، وتُحسب نسبة الهدر والبطانة والفازلين واللوازم.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (fabricLines.any { it.source != fabSource }) Text("أزيلي أسطر القماش من النوع الآخر قبل تغيير مصدر القماش حتى لا تختلط الحسابات.", color = ExpenseRed, style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(value = estHoursText, onValueChange = { estHoursText = it }, label = { Text("ساعات العمل") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
                 OutlinedTextField(value = estLaborHourText, onValueChange = { estLaborHourText = it }, label = { Text("أجرة الساعة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
@@ -828,8 +841,9 @@ private fun NewOrderBuilderCard(
                 OutlinedTextField(value = estMachineText, onValueChange = { estMachineText = it }, label = { Text("استهلاك وصيانة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = estExtraText, onValueChange = { estExtraText = it }, label = { Text("نقل/تغليف/إضافات") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = estProfitPctText, onValueChange = { estProfitPctText = it }, label = { Text("ربح %") }, singleLine = true, keyboardOptions = KeyboardType.Decimal, modifier = Modifier.weight(0.8f))
+                if (fabSource == "workshop") OutlinedTextField(value = estWastagePctText, onValueChange = { estWastagePctText = it }, label = { Text("هدر القماش %") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.8f))
+                OutlinedTextField(value = estExtraText, onValueChange = { estExtraText = it }, label = { Text("مصاريف إضافية") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                OutlinedTextField(value = estProfitPctText, onValueChange = { estProfitPctText = it }, label = { Text("هامش الربح %") }, singleLine = true, keyboardOptions = KeyboardType.Decimal, modifier = Modifier.weight(0.8f))
             }
             Spacer(Modifier.height(6.dp))
             Surface(
@@ -838,13 +852,16 @@ private fun NewOrderBuilderCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("القماش واللوازم: ${MoneyFormat.formatDzd(estFabricAndSupplyCost)}", style = MaterialTheme.typography.bodySmall)
-                    Text("أجرة وقتك: ${MoneyFormat.formatDzd(estLaborCost)}", style = MaterialTheme.typography.bodySmall)
-                    Text("الكهرباء والصيانة والمصاريف: ${MoneyFormat.formatDzd(estUtilities + estMachineWear + estExtra)}", style = MaterialTheme.typography.bodySmall)
-                    Text("إجمالي التكلفة: ${MoneyFormat.formatDzd(estBaseCost)}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                    Text("السعر المقترح مع ربح ${estProfitPct.toInt()}%: ${MoneyFormat.formatDzd(estSuggestedCents)}", style = MaterialTheme.typography.titleSmall, color = EmeraldMain, fontWeight = FontWeight.Bold)
+                    Text("القماش: ${MoneyFormat.formatDzd(estWorkshopFabricCost)}", style = MaterialTheme.typography.bodySmall)
+                    if (fabSource == "workshop") Text("الهدر المضاف: ${MoneyFormat.formatDzd(estWastageCost)}", style = MaterialTheme.typography.bodySmall)
+                    Text("اللوازم والبطانة والفازلين: ${MoneyFormat.formatDzd(suppliesCostCents)}", style = MaterialTheme.typography.bodySmall)
+                    Text("أجرة وقت العمل: ${MoneyFormat.formatDzd(estLaborCost)}", style = MaterialTheme.typography.bodySmall)
+                    Text("الكهرباء والصيانة واستهلاك الماكينات: ${MoneyFormat.formatDzd(estUtilities + estMachineWear)}", style = MaterialTheme.typography.bodySmall)
+                    Text("المصاريف الإضافية: ${MoneyFormat.formatDzd(estExtra)}", style = MaterialTheme.typography.bodySmall)
+                    Text("إجمالي تكلفة الخياط: ${MoneyFormat.formatDzd(estBaseCost)}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    Text("سعر البيع المقترح بهامش ${estProfitPct.toInt()}%: ${MoneyFormat.formatDzd(estSuggestedCents)}", style = MaterialTheme.typography.titleSmall, color = EmeraldMain, fontWeight = FontWeight.Bold)
                     Text(
-                        "الربح التقديري: ${MoneyFormat.formatDzd(estSuggestedCents - estBaseCost)}",
+                        "الربح الصافي التقديري: ${MoneyFormat.formatDzd(estSuggestedCents - estBaseCost)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = IncomeGreen
                     )
