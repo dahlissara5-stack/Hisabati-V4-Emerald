@@ -79,11 +79,11 @@ fun SewingScreen(
                     add("إجمالي الطلبيات: ${state.orders.size} | النشطة: ${activeOrders.size} | الملغاة: ${state.orders.count { it.isCancelled }}")
                     add("قيمة الطلبيات النشطة: ${MoneyFormat.formatDzd(activeOrders.sumOf { it.totalCents }, false)}")
                     add("المقبوض الصافي: ${MoneyFormat.formatDzd(activeOrders.sumOf { (it.paidCents - it.refundedCents).coerceAtLeast(0L) }, false)}")
-                    add("تكاليف الطلبيات: ${MoneyFormat.formatDzd(activeOrders.sumOf { it.materialCostCents + it.laborCents }, false)}")
+                    add("تكاليف الطلبيات: ${MoneyFormat.formatDzd(activeOrders.sumOf { it.materialCostCents }, false)}")
                     add("")
                     add("تفاصيل الطلبيات")
                     state.orders.sortedBy { it.dateISO }.forEach { order ->
-                        add("#${order.id} | ${order.client} | ${order.item} | الحالة: ${if (order.isCancelled) "ملغاة" else order.stage} | الإجمالي: ${MoneyFormat.formatDzd(order.totalCents, false)} | المقبوض: ${MoneyFormat.formatDzd(order.paidCents, false)} | المسترد: ${MoneyFormat.formatDzd(order.refundedCents, false)} | تكلفة المواد: ${MoneyFormat.formatDzd(order.materialCostCents, false)} | العمل: ${MoneyFormat.formatDzd(order.laborCents, false)} | تاريخ الطلب: ${order.dateISO} | التسليم: ${order.dueDateISO} | ${order.note}")
+                        add("#${order.id} | ${order.client} | ${order.item} | الحالة: ${if (order.isCancelled) "ملغاة" else order.stage} | الإجمالي: ${MoneyFormat.formatDzd(order.totalCents, false)} | المقبوض: ${MoneyFormat.formatDzd(order.paidCents, false)} | المسترد: ${MoneyFormat.formatDzd(order.refundedCents, false)} | تكلفة المواد: ${MoneyFormat.formatDzd(order.materialCostCents, false)} | أجرة الخدمة: ${MoneyFormat.formatDzd(order.laborCents, false)} | تاريخ الطلب: ${order.dateISO} | التسليم: ${order.dueDateISO} | ${order.note}")
                     }
                     add("")
                     add("خدمات الخياطة")
