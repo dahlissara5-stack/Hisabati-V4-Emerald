@@ -369,3 +369,25 @@ interface MonthRecordDao {
     @Query("DELETE FROM month_records")
     suspend fun clearAll()
 }
+
+
+@Dao
+interface BudgetEnvelopeDao {
+    @Query("SELECT * FROM budget_envelope_balances")
+    fun observeBalances(): Flow<List<BudgetEnvelopeBalanceEntity>>
+
+    @Query("SELECT * FROM budget_envelope_balances WHERE envelopeId = :envelopeId LIMIT 1")
+    suspend fun getBalance(envelopeId: Long): BudgetEnvelopeBalanceEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putBalance(item: BudgetEnvelopeBalanceEntity)
+
+    @Query("UPDATE budget_envelope_balances SET balanceCents = balanceCents + :delta WHERE envelopeId = :envelopeId AND balanceCents + :delta >= 0")
+    suspend fun changeBalance(envelopeId: Long, delta: Long): Int
+
+    @Query("SELECT * FROM budget_envelope_movements WHERE envelopeId = :envelopeId OR relatedEnvelopeId = :envelopeId ORDER BY id DESC")
+    fun observeMovements(envelopeId: Long): Flow<List<BudgetEnvelopeMovementEntity>>
+
+    @Insert
+    suspend fun insertMovement(item: BudgetEnvelopeMovementEntity): Long
+}
