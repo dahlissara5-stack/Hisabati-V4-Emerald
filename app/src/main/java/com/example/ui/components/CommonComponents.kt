@@ -41,17 +41,15 @@ fun SandooqiCard(
     borderColor: Color = if (MaterialTheme.colorScheme.background.red < 0.08f) MaterialTheme.colorScheme.primary.copy(alpha = 0.52f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.48f),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val isDark = MaterialTheme.colorScheme.background.red < 0.08f
     val cardShape = RoundedCornerShape(18.dp)
     Surface(
         shape = cardShape,
         color = containerColor,
-        tonalElevation = if (isDark) 5.dp else 1.dp,
-        shadowElevation = if (isDark) 2.dp else 1.dp,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
         border = BorderStroke(
             1.dp,
-            if (isDark) MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
-            else borderColor.copy(alpha = 0.48f)
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)
         ),
         modifier = modifier.fillMaxWidth().padding(bottom = 1.dp)
     ) {
