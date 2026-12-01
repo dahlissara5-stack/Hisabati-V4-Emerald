@@ -81,40 +81,37 @@ fun HomeScreen(
         contentPadding = PaddingValues(start = 14.dp, top = 12.dp, end = 14.dp, bottom = 184.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Three tappable financial overview tiles.
+        // Main balance receives a full-width hero tile; expenses and debts stay one tap away.
         item {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 HomeAccountTile(
-                    label = "الرصيد الكلي",
+                    label = "إجمالي الرصيد",
                     amount = totalBalanceCents,
                     privacy = privacy,
                     accent = IncomeGreen,
                     icon = Icons.Rounded.AccountBalanceWallet,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 136.dp)
                 ) { viewModel.selectTab(MainNavTab.TREASURY) }
-                HomeAccountTile(
-                    label = "المصروفات",
-                    amount = rep.combinedRecordedExpenseCents,
-                    privacy = privacy,
-                    accent = ExpenseRed,
-                    icon = Icons.Rounded.TrendingDown,
-                    modifier = Modifier.weight(1f)
-                ) { viewModel.selectTab(MainNavTab.EXPENSES) }
-                HomeAccountTile(
-                    label = "الديون",
-                    amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
-                    privacy = privacy,
-                    accent = GoldAccent,
-                    icon = Icons.Rounded.ReceiptLong,
-                    modifier = Modifier.weight(1f)
-                ) { viewModel.selectTab(MainNavTab.DEBTS) }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HomeAccountTile(
+                        label = "المصروفات",
+                        amount = rep.combinedRecordedExpenseCents,
+                        privacy = privacy,
+                        accent = ExpenseRed,
+                        icon = Icons.Rounded.TrendingDown,
+                        modifier = Modifier.weight(1f)
+                    ) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    HomeAccountTile(
+                        label = "الديون",
+                        amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
+                        privacy = privacy,
+                        accent = GoldAccent,
+                        icon = Icons.Rounded.ReceiptLong,
+                        modifier = Modifier.weight(1f)
+                    ) { viewModel.selectTab(MainNavTab.DEBTS) }
                 }
             }
         }
