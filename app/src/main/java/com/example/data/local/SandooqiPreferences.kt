@@ -43,6 +43,7 @@ data class SandooqiSettings(
     val budgetEnvelopes: List<BudgetEnvelopeItem> = CatalogDefaults.defaultBudgetEnvelopes,
     val sewingMachines: List<SewingMachine> = emptyList(),
     val customDebtActivities: List<String> = emptyList(),
+    val customFamilyExpensePurposes: List<String> = emptyList(),
     val themeStyle: String = "violet",
     val fontFamily: String = "alexandria",
     val iconStyle: String = "modern",
@@ -77,6 +78,7 @@ class SandooqiPreferences(private val context: Context) {
         val BUDGET_ENVELOPES_JSON = stringPreferencesKey("budget_envelopes_json")
         val SEWING_MACHINES_JSON = stringPreferencesKey("sewing_machines_json")
         val CUSTOM_DEBT_ACTIVITIES = stringPreferencesKey("custom_debt_activities_csv")
+        val CUSTOM_FAMILY_EXPENSE_PURPOSES_JSON = stringPreferencesKey("custom_family_expense_purposes_json")
     }
 
     private val moshi = Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build()
@@ -91,6 +93,7 @@ class SandooqiPreferences(private val context: Context) {
     )
 
     private val sewingMachinesAdapter = moshi.adapter<List<SewingMachine>>(Types.newParameterizedType(List::class.java, SewingMachine::class.java))
+    private val familyPurposesAdapter = moshi.adapter<List<String>>(Types.newParameterizedType(List::class.java, String::class.java))
     val settingsFlow: Flow<SandooqiSettings> = context.sandooqiDataStore.data
         .onStart {
             context.sandooqiDataStore.edit { prefs ->
@@ -123,6 +126,9 @@ class SandooqiPreferences(private val context: Context) {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .distinct()
+        val customFamilyPurposes = prefs[Keys.CUSTOM_FAMILY_EXPENSE_PURPOSES_JSON]?.let { raw ->
+            runCatching { familyPurposesAdapter.fromJson(raw) }.getOrNull()
+        }?.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
         SandooqiSettings(
             darkMode = prefs[Keys.DARK_MODE] ?: false,
@@ -145,6 +151,7 @@ class SandooqiPreferences(private val context: Context) {
             customProducts = customList,
             budgetEnvelopes = envelopesList,
             customDebtActivities = customDebtActs,
+            customFamilyExpensePurposes = customFamilyPurposes,
             sewingMachines = machinesList,
             fontFamily = prefs[Keys.FONT_FAMILY] ?: "alexandria",
             iconStyle = prefs[Keys.ICON_STYLE] ?: "modern",
@@ -282,6 +289,13 @@ class SandooqiPreferences(private val context: Context) {
         }
     }
 
+    suspend fun updateCustomFamilyExpensePurposes(items: List<String>) {
+        val cleaned = items.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        context.sandooqiDataStore.edit {
+            it[Keys.CUSTOM_FAMILY_EXPENSE_PURPOSES_JSON] = familyPurposesAdapter.toJson(cleaned)
+        }
+    }
+
     suspend fun applySettings(settings: SandooqiSettings) {
         context.sandooqiDataStore.edit {
             it[Keys.DARK_MODE] = settings.darkMode
@@ -304,6 +318,7 @@ class SandooqiPreferences(private val context: Context) {
             it[Keys.BUDGET_ENVELOPES_JSON] = envelopesAdapter.toJson(settings.budgetEnvelopes)
             it[Keys.SEWING_MACHINES_JSON] = sewingMachinesAdapter.toJson(settings.sewingMachines)
             it[Keys.CUSTOM_DEBT_ACTIVITIES] = settings.customDebtActivities.joinToString(",")
+            it[Keys.CUSTOM_FAMILY_EXPENSE_PURPOSES_JSON] = familyPurposesAdapter.toJson(settings.customFamilyExpensePurposes)
             it[Keys.THEME_STYLE] = settings.themeStyle
             it[Keys.FONT_FAMILY] = settings.fontFamily
             it[Keys.ICON_STYLE] = settings.iconStyle
