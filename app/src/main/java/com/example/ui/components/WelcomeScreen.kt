@@ -85,7 +85,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 modifier = Modifier.size(104.dp),
                 shape = RoundedCornerShape(30.dp),
                 color = Color.White.copy(alpha = 0.12f),
-                shadowElevation = 18.dp
+                shadowElevation = 0.dp
             ) {
                 Image(
                     painter = painterResource(id = com.example.R.drawable.ic_hisabati_emerald),
@@ -140,7 +140,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             Spacer(Modifier.height(26.dp))
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(15.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.09f)),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.13f))
             ) {
