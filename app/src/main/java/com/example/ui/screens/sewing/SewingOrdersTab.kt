@@ -324,18 +324,18 @@ private fun OrderListControls(
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Text(
-                                text = "${order.client} — ${order.item}",
+                                text = "${order.client}  •  ${order.item}",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "طلبية #${order.id}  •  التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}",
+                                text = "رقم الطلبية: ${order.id}  •  موعد التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             if (order.phone.isNotBlank()) {
-                                Text("الهاتف: ${order.phone}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("رقم التواصل: ${order.phone}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (isLate) {
                                 Text("تجاوزت موعد التسليم", color = ExpenseRed, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
@@ -371,9 +371,9 @@ private fun OrderListControls(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         listOf(
-                            Triple("الإجمالي", MoneyFormat.formatDzd(order.totalCents, privacy), MaterialTheme.colorScheme.primary),
-                            Triple("المدفوع", MoneyFormat.formatDzd(order.paidCents - order.refundedCents, privacy), IncomeGreen),
-                            Triple("المتبقي", MoneyFormat.formatDzd(rem, privacy), if (rem > 0L && !order.isCancelled) GoldAccent else IncomeGreen)
+                            Triple("قيمة الطلبية", MoneyFormat.formatDzd(order.totalCents, privacy), MaterialTheme.colorScheme.primary),
+                            Triple("المسدّد", MoneyFormat.formatDzd(order.paidCents - order.refundedCents, privacy), IncomeGreen),
+                            Triple("الرصيد المتبقي", MoneyFormat.formatDzd(rem, privacy), if (rem > 0L && !order.isCancelled) GoldAccent else IncomeGreen)
                         ).forEach { (label, value, accent) ->
                             Surface(
                                 modifier = Modifier.weight(1f),
@@ -393,8 +393,8 @@ private fun OrderListControls(
                     }
                     if (order.adjustmentCents != 0L) {
                         Text(
-                            text = if (order.adjustmentCents < 0L) "الخصم المطبق: ${MoneyFormat.formatDzd(-order.adjustmentCents, privacy)}"
-                            else "زيادة السعر: ${MoneyFormat.formatDzd(order.adjustmentCents, privacy)}",
+                            text = if (order.adjustmentCents < 0L) "قيمة الخصم: ${MoneyFormat.formatDzd(-order.adjustmentCents, privacy)}"
+                            else "قيمة الزيادة: ${MoneyFormat.formatDzd(order.adjustmentCents, privacy)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = if (order.adjustmentCents < 0L) IncomeGreen else GoldAccent
                         )
@@ -402,19 +402,19 @@ private fun OrderListControls(
                     val estimatedMaterialCost = order.materialCostCents
                     val estimatedProfit = order.totalCents - estimatedMaterialCost
                     Text(
-                        text = "تكلفة المواد التقديرية: ${MoneyFormat.formatDzd(estimatedMaterialCost, privacy)} • الربح التقديري: ${MoneyFormat.formatDzd(estimatedProfit, privacy)}",
+                        text = "المواد واللوازم المسجّلة: ${MoneyFormat.formatDzd(estimatedMaterialCost, privacy)} • الفارق بعد تكلفتها: ${MoneyFormat.formatDzd(estimatedProfit, privacy)}",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         color = if (estimatedProfit >= 0L) IncomeGreen else ExpenseRed
                     )
                     if (order.fabricsSummary.isNotBlank()) {
-                        Text("الأقمشة: ${order.fabricsSummary}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("تفاصيل الأقمشة: ${order.fabricsSummary}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (order.suppliesSummary.isNotBlank()) {
-                        Text("اللوازم: ${order.suppliesSummary}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("تفاصيل اللوازم: ${order.suppliesSummary}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (order.measurementsSummary.isNotBlank()) {
-                        Text("المقاسات: ${order.measurementsSummary}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("مقاسات التفصيل: ${order.measurementsSummary}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     if (!order.isCancelled) {
@@ -620,15 +620,15 @@ private fun NewOrderBuilderCard(
     }
 
     SandooqiCard {
-        SectionHeader(title = "تسجيل طلبية جديدة", subtitle = "حساب الأقمشة والأمتار واللوازم والمقاسات", icon = Icons.Rounded.ContentCut)
+        SectionHeader(title = "طلبية تفصيل جديدة", subtitle = "بيانات العميل، تفاصيل الموديل، الأقمشة والمقاسات والتكلفة", icon = Icons.Rounded.ContentCut)
         Spacer(Modifier.height(8.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(value = client, onValueChange = { client = it }, label = { Text("اسم الزبونة") }, singleLine = true, modifier = Modifier.weight(1.2f).testTag("sewing_client_input"))
-            OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("الهاتف") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.weight(1f))
+            OutlinedTextField(value = client, onValueChange = { client = it }, label = { Text("اسم العميل") }, singleLine = true, modifier = Modifier.weight(1.2f).testTag("sewing_client_input"))
+            OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("رقم الهاتف") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.weight(1f))
         }
         if (knownClients.isNotEmpty()) {
-            Text("اختيار زبونة سابقة لربط الطلبية بسجلها:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("اختيار عميل مسجّل مسبقاً:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 knownClients.take(12).forEach { (knownName, knownPhone) ->
                     AssistChip(
@@ -962,7 +962,7 @@ private fun NewOrderBuilderCard(
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("save_sewing_order_button")
         ) {
-            Text("تسجيل الطلبية وعرض الحساب")
+            Text("حفظ الطلبية وعرض ملخص الحساب")
         }
     }
 }
