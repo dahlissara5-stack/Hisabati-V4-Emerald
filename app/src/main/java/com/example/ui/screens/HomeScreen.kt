@@ -147,13 +147,6 @@ fun HomeScreen(
                 )
             }
         }
-        item {
-            FamilyBalanceAuditCard(
-                report = rep,
-                history = familyHistory,
-                privacy = privacy
-            )
-        }
         // Premium monthly overview
         // Quick Action Shortcuts + Customizable 1-Tap Quick Expenses
         item {
@@ -425,6 +418,14 @@ fun HomeScreen(
                     ) { viewModel.selectTab(MainNavTab.SEWING) }
                 }
             }
+        }
+
+        item {
+            FamilyBalanceAuditCard(
+                report = rep,
+                history = familyHistory,
+                privacy = privacy
+            )
         }
 
         // Latest activity: newest transactions first.
