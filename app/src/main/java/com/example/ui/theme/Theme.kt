@@ -33,7 +33,7 @@ data class SandooqiPaletteSpec(
 )
 
 object SandooqiPalettes {
-    // Emerald is the default identity; the old violet key remains supported for saved settings.
+    // Emerald is the default identity; legacy violet settings are migrated to emerald.
     val emerald = SandooqiPaletteSpec(
         key = "emerald",
         label = "زمردي وأزرق كهربائي",
@@ -127,7 +127,8 @@ object SandooqiPalettes {
         darkOnSecondaryContainer = Color(0xFFDBEAFE)
     )
 
-    val all = listOf(emerald, navy, teal, violet, charcoal)
+    // Violet remains defined only for compatibility; it is not offered as a selectable palette.
+    val all = listOf(emerald, navy, teal, charcoal)
 
     fun resolve(key: String): SandooqiPaletteSpec =
         all.firstOrNull { it.key == key } ?: emerald
