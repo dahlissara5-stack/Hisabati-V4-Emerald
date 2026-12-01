@@ -223,6 +223,7 @@ fun SandooqiBottomNav(
                             modifier = Modifier.weight(1f),
                             compact = true,
                             iconStyle = iconStyle,
+                            language = language,
                             onClick = { onSelectTab(tab) }
                         )
                     }
@@ -240,6 +241,7 @@ private fun NavPrimaryItem(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     iconStyle: String = "dynamic",
+    language: String = "ar",
     onClick: () -> Unit
 ) {
     val tintColor by animateColorAsState(
