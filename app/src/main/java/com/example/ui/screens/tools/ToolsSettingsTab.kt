@@ -184,7 +184,7 @@ fun LazyListScope.toolsSettingsTab(
                             MoneyFormat.parseToCents(threadRate) ?: 100_00L
                         )
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF7900E8)),
+                    colors = ButtonDefaults.buttonColors(containerColor = ElectricBlue),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                     modifier = Modifier.weight(0.85f).heightIn(min = 48.dp)
                 ) { Text(settingsLanguageText(state.settings.language, "save_rate"), maxLines = 1) }
