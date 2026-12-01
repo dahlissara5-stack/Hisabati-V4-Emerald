@@ -403,7 +403,7 @@ fun HomeScreen(
                         label = "العائلي",
                         amount = rep.family.balanceCents,
                         privacy = privacy,
-                        accent = VividViolet,
+                        accent = VividBlue,
                         icon = Icons.Rounded.Groups,
                         modifier = Modifier.weight(1f)
                     ) { viewModel.selectTab(MainNavTab.TREASURY) }
@@ -419,7 +419,7 @@ fun HomeScreen(
                         label = "الخياطة",
                         amount = rep.sewing.balanceCents,
                         privacy = privacy,
-                        accent = VividPink,
+                        accent = VividCoral,
                         icon = Icons.Rounded.ContentCut,
                         modifier = Modifier.weight(1f)
                     ) { viewModel.selectTab(MainNavTab.SEWING) }
