@@ -8,6 +8,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -232,37 +234,30 @@ fun SandooqiBottomNav(
             alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.90f else 0.94f
         ),
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
+        tonalElevation = 3.dp,
+        shadowElevation = 14.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)),
         modifier = modifier.fillMaxWidth()
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 8.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            allTabs.chunked(4).forEach { rowTabs ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    rowTabs.forEach { tab ->
-                        NavPrimaryItem(
-                            tab = tab,
-                            selected = selectedTab == tab,
-                            modifier = Modifier.weight(1f),
-                            compact = true,
-                            iconStyle = iconStyle,
-                            language = language,
-                            onClick = { onSelectTab(tab) }
-                        )
-                    }
-                    repeat(4 - rowTabs.size) { Spacer(Modifier.weight(1f)) }
-                }
+            allTabs.forEach { tab ->
+                NavPrimaryItem(
+                    tab = tab,
+                    selected = selectedTab == tab,
+                    modifier = Modifier.width(76.dp),
+                    compact = false,
+                    iconStyle = iconStyle,
+                    language = language,
+                    onClick = { onSelectTab(tab) }
+                )
             }
         }
     }
