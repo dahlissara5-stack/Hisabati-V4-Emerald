@@ -194,7 +194,7 @@ fun SandooqiBottomNav(
 
     Surface(
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.99f),
-        shape = RoundedCornerShape(topStart = 15.dp, topEnd = 15.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)),
@@ -246,33 +246,37 @@ private fun NavPrimaryItem(
         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
         label = "nav_tint_${tab.route}"
     )
-    val itemShape = RoundedCornerShape(12.dp)
+    val itemShape = RoundedCornerShape(16.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
-            .height(if (compact) 50.dp else 54.dp)
+            .height(if (compact) 54.dp else 58.dp)
             .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
             .clip(itemShape)
             .background(
-                if (selected) {
-                    MaterialTheme.colorScheme.primary.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.18f else 0.10f)
-                } else Color.Transparent
+                if (selected) MaterialTheme.colorScheme.primary.copy(
+                    alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.22f else 0.09f
+                ) else Color.Transparent
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 2.dp, vertical = 2.dp)
+            .padding(horizontal = 2.dp, vertical = 3.dp)
             .testTag("nav_tab_${tab.route}")
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(if (selected) 29.dp else 27.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(if (selected) 34.dp else 29.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(
+                    if (selected) MaterialTheme.colorScheme.primary
+                    else Color.Transparent
+                )
         ) {
             Icon(
                 imageVector = tabIcon(tab, selected, iconStyle),
                 contentDescription = tab.label,
-                tint = tintColor,
+                tint = if (selected) Color.White else tintColor,
                 modifier = Modifier.size(if (compact) 20.dp else 22.dp)
             )
         }
