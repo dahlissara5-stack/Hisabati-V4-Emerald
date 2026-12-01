@@ -226,7 +226,15 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.background,
+                                if (state.settings.darkMode) Color(0xFF0B1530) else Color(0xFFF1ECFF),
+                                MaterialTheme.colorScheme.background
+                            )
+                        )
+                    )
                     .padding(innerPadding)
             ) {
                 AnimatedContent(
