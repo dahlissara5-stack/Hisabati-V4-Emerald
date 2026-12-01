@@ -133,6 +133,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             .filter { (it.kind == "rent_in" || it.kind == "home_debt_in") && !it.settled }
             .sumOf { max(0L, it.amountCents - it.paidCents) }
         val expectedNet = curRep.family.balanceCents - openDebtsCents - unpaidOblCents + rentAndPersonReceivables
+        val forecast7 = LedgerCalculator.computeFamilyCashForecast(curRep.family.balanceCents, core.debts, core.obls, today, 7)
+        val forecast30 = LedgerCalculator.computeFamilyCashForecast(curRep.family.balanceCents, core.debts, core.obls, today, 30)
         val totalSav = sew.goals.sumOf { max(0L, it.savedCents) }
         val workshop = LedgerCalculator.computeWorkshopSummary(sew.orders)
         val spikes = computeBillSpikes(core.txs)
@@ -172,6 +174,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             unpaidObligationsCents = unpaidOblCents,
             openRentReceivablesCents = rentAndPersonReceivables,
             expectedFamilyNetCents = expectedNet,
+            familyForecast7Days = forecast7,
+            familyForecast30Days = forecast30,
             totalSavingsCents = totalSav,
             workshopSummary = workshop,
             billSpikes = spikes,
