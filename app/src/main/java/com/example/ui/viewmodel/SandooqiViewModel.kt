@@ -1388,7 +1388,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         adjustmentCents: Long = 0L,
         suppliesSummary: String = "",
         workshopFabricBuyCents: Long = 0L,
-        stockDeductions: List<Pair<Long, Double>> = emptyList()
+        stockDeductions: List<Pair<Long, Double>> = emptyList(),
+        onSaved: (() -> Unit)? = null
     ) = viewModelScope.launch {
         if (client.isBlank() || item.isBlank() || totalCents <= 0L) {
             showToast("أدخل اسم الزبونة والموديل والسعر الإجمالي")
@@ -1474,6 +1475,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             return@launch
         }
         showToast("تم تسجيل طلبية ${client.trim()}")
+        onSaved?.invoke()
     }
 
     fun updateTailoringOrder(order: TailoringOrderEntity) = viewModelScope.launch {
