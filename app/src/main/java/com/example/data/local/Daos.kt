@@ -252,6 +252,9 @@ interface SewMaterialDao {
     @Query("SELECT * FROM sew_materials ORDER BY id DESC")
     fun observeAll(): Flow<List<SewMaterialEntity>>
 
+    @Query("SELECT * FROM sew_materials WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SewMaterialEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: SewMaterialEntity): Long
 
