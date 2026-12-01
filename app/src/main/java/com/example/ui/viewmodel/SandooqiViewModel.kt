@@ -1927,7 +1927,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 )
                 if (legacyCount > 0) {
                     "لا يمكن حذف المشروع بأمان: توجد حركات مالية قديمة غير مرتبطة بمعرّفه، احتفظ بالسجل حتى لا تضيع المطابقة"
-                } else if (current.paidCents > 0L || current.fabricCostCents + current.suppliesCostCents + current.otherCostCents > 0L || sewProjectDao.countLinkedTransactions(id) > 0) {
+                } else if (current.paidCents > 0L || current.fabricCostCents > 0L || current.suppliesCostCents > 0L || current.otherCostCents > 0L || sewProjectDao.countLinkedTransactions(id) > 0) {
                     "لا يمكن حذف مشروع له حركات مالية مرتبطة؛ احتفظ بسجل المبيعات والتكاليف"
                 } else {
                     sewProjectDao.deleteById(id)
