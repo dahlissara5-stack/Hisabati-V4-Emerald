@@ -329,6 +329,21 @@ fun HomeScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "توقع الخزينة العائلية بناءً على الديون والالتزامات ذات المواعيد المسجلة",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    AdvisorAlertRow(
+                        text = "الرصيد المتوقع بعد 7 أيام: ${MoneyFormat.formatDzd(state.familyForecast7Days.projectedBalanceCents, privacy)}",
+                        color = if (state.familyForecast7Days.projectedBalanceCents >= 0L) IncomeGreen else ExpenseRed,
+                        onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
+                    )
+                    AdvisorAlertRow(
+                        text = "الرصيد المتوقع بعد 30 يوماً: ${MoneyFormat.formatDzd(state.familyForecast30Days.projectedBalanceCents, privacy)}",
+                        color = if (state.familyForecast30Days.projectedBalanceCents >= 0L) IncomeGreen else ExpenseRed,
+                        onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
+                    )
                     if (overdueCreditors > 0) {
                         AdvisorAlertRow(
                             text = "لديك $overdueCreditors ديون متأخرة السداد تستحق المراجعة.",
