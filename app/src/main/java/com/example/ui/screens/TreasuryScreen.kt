@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.components.SectionPdfExportButton
+import com.example.ui.components.FinanceAreaSwitcher
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -78,6 +79,14 @@ fun TreasuryScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item {
+            FinanceAreaSwitcher(
+                selectedBudget = false,
+                onSelectTreasury = { viewModel.selectTab(com.example.ui.viewmodel.MainNavTab.TREASURY) },
+                onSelectBudget = { viewModel.selectTab(com.example.ui.viewmodel.MainNavTab.BUDGET) },
+                language = state.settings.language
+            )
+        }
         item {
             ScreenTitleBanner(
                 title = "الخزينة والحسابات",
