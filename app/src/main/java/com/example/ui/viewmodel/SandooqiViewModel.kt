@@ -48,6 +48,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     private val _showMonthClose = MutableStateFlow(false)
     private val _showQuickAddSheet = MutableStateFlow(false)
 
+    private val budgetBalancesFlow = budgetEnvelopeDao.observeBalances()
+
     private val coreBundleFlow = combine(
         prefs.settingsFlow,
         txDao.observeAll(),
@@ -106,8 +108,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         coreBundleFlow,
         savingsAndSewFlow,
         extrasFlow,
-        uiControlsFlow
-    ) { core, sew, extras, ui ->
+        uiControlsFlow,
+        budgetBalancesFlow
+    ) { core, sew, extras, ui, budgetBalances ->
         val curYm = DateUtils.currentYM()
         val today = DateUtils.todayISO()
         val curRep = LedgerCalculator.computeMonthlyReport(curYm, core.txs, extras.months, core.settings)
@@ -134,6 +137,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             currentYM = curYm,
             reportYM = ui.reportYm,
             settings = core.settings,
+            budgetEnvelopeBalances = budgetBalances.associate { it.envelopeId to it.balanceCents },
             isAppLocked = locked,
             transactions = core.txs,
             debts = core.debts,
