@@ -361,11 +361,18 @@ fun BudgetScreen(
                                 )
                                 OutlinedButton(
                                     onClick = {
-                                        val parsed = MoneyFormat.parseToCents(envAmtText) ?: env.amountCents
+                                        val parsed = (MoneyFormat.parseToCents(envAmtText) ?: env.amountCents).coerceAtLeast(0L)
                                         if (parsed != env.amountCents) {
                                             viewModel.updateBudgetEnvelopeAmount(env.id, parsed)
                                         }
-                                        viewModel.deductBudgetEnvelopeFromTreasury(env.copy(amountCents = parsed))
+                                        // Allocate only the shortfall between the target and the
+                                        // amount already reserved; repeated taps cannot duplicate it.
+                                        val amountToAllocate = (parsed - envBalanceCents).coerceAtLeast(0L)
+                                        if (amountToAllocate > 0L) {
+                                            viewModel.deductBudgetEnvelopeFromTreasury(env.copy(amountCents = amountToAllocate))
+                                        } else {
+                                            viewModel.showToast("المبلغ المحدد مخصص بالكامل لهذا البند بالفعل")
+                                        }
                                     },
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.heightIn(min = 48.dp).testTag("deduct_envelope_${env.id}")
