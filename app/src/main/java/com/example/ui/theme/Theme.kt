@@ -101,12 +101,12 @@ object SandooqiPalettes {
         lightContainer = Color(0xFFEDE9FE),
         darkPrimary = Color(0xFF8B5CF6),
         darkContainer = Color(0xFF3B2A63),
-        lightSecondary = Color(0xFF10B981),
-        lightSecondaryContainer = Color(0xFFD1FAE5),
-        lightOnSecondaryContainer = Color(0xFF065F46),
-        darkSecondary = Color(0xFF10B981),
-        darkSecondaryContainer = Color(0xFF064E3B),
-        darkOnSecondaryContainer = Color(0xFFD1FAE5)
+        lightSecondary = ElectricBlue,
+        lightSecondaryContainer = ElectricBlueContainer,
+        lightOnSecondaryContainer = Color(0xFF0645A5),
+        darkSecondary = DarkElectricBlue,
+        darkSecondaryContainer = DarkElectricBlueContainer,
+        darkOnSecondaryContainer = Color(0xFFE5F0FF)
     )
     val charcoal = SandooqiPaletteSpec(
         key = "charcoal",
