@@ -1530,11 +1530,13 @@ private fun catalogCategoryLabel(key: String, language: String, fallback: String
     val labels = if (language == "fr") mapOf(
         "veg" to "Légumes", "fruit" to "Fruits", "wmeat" to "Viandes blanches",
         "rmeat" to "Viandes rouges", "fish" to "Poissons", "spices" to "Épices",
-        "food" to "Produits alimentaires", "cleaning" to "Produits d’entretien"
+        "food" to "Produits alimentaires", "gasdrinks" to "Boissons gazeuses",
+        "stilldrinks" to "Boissons non gazeuses", "cleaning" to "Produits d’entretien"
     ) else mapOf(
         "veg" to "Vegetables", "fruit" to "Fruits", "wmeat" to "White meat",
         "rmeat" to "Red meat", "fish" to "Fish", "spices" to "Spices",
-        "food" to "Groceries", "cleaning" to "Cleaning products"
+        "food" to "Groceries", "gasdrinks" to "Soft drinks",
+        "stilldrinks" to "Non-carbonated drinks", "cleaning" to "Cleaning products"
     )
     return labels[key] ?: fallback
 }
