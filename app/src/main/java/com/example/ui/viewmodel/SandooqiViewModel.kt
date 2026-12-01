@@ -750,24 +750,29 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     fun collectRentReceivable(debt: CreditorDebtEntity) = viewModelScope.launch {
         val result = db.withTransaction {
             val current = debtDao.getById(debt.id)
-            if (current == null) null else {
-                val rem = max(0L, current.amountCents - current.paidCents)
-                if (rem <= 0L) 0L else {
-                    val isReceivable = current.kind == "rent_in"
-                    txDao.insert(TransactionEntity(
-                        ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
-                        type = if (isReceivable) "in" else "out",
-                        category = "extra",
-                        name = if (isReceivable) "تحصيل كراء له (${current.rentUnit.ifBlank { current.item }}) من: ${current.creditor}"
-                            else "تسديد كراء (${current.rentUnit.ifBlank { current.item }}) إلى: ${current.creditor}",
-                        amountCents = rem, creditor = current.creditor
-                    ))
-                    debtDao.update(current.copy(paidCents = current.amountCents, settled = true))
-                    rem
+            when {
+                current == null -> null
+                current.kind != "rent_in" && current.kind != "rent_out" -> -1L
+                else -> {
+                    val rem = max(0L, current.amountCents - current.paidCents)
+                    if (rem <= 0L) 0L else {
+                        val isReceivable = current.kind == "rent_in"
+                        txDao.insert(TransactionEntity(
+                            ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
+                            type = if (isReceivable) "in" else "out",
+                            category = "extra",
+                            name = if (isReceivable) "تحصيل كراء له (${current.rentUnit.ifBlank { current.item }}) من: ${current.creditor}"
+                                else "تسديد كراء (${current.rentUnit.ifBlank { current.item }}) إلى: ${current.creditor}",
+                            amountCents = rem, creditor = current.creditor
+                        ))
+                        debtDao.update(current.copy(paidCents = current.amountCents, settled = true))
+                        rem
+                    }
                 }
             }
         }
         if (result == null) showToast("سجل الكراء غير موجود")
+        else if (result == -1L) showToast("هذا السجل ليس من سجلات الكراء")
         else if (result == 0L) showToast("تم تسديد هذا السجل مسبقاً")
         else showToast("تم تسجيل حركة الكراء بقيمة ${MoneyFormat.formatDzd(result)}")
     }
