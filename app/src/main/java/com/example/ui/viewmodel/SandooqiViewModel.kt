@@ -1226,24 +1226,35 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun depositToGoal(goal: SavingsGoalEntity, amountCents: Long, source: String) = viewModelScope.launch {
         if (amountCents <= 0L) return@launch
-        val report = uiState.value.currentReport
-        if (source == "family" && amountCents > report.family.balanceCents) {
-            showToast("الرصيد المتاح في الحساب العائلي غير كافٍ")
-            return@launch
-        }
-        if (source == "sewing" && amountCents > report.sewing.balanceCents) {
-            showToast("الرصيد المتاح في حساب الخياطة غير كافٍ")
-            return@launch
-        }
         val error = db.withTransaction {
             val current = goalDao.getById(goal.id)
             if (current == null) {
                 "هدف الادخار غير موجود"
             } else {
+                if (source == "family" || source == "sewing") {
+                    val ym = DateUtils.currentYM()
+                    val transactions = txDao.getAll()
+                    val monthRecords = monthDao.getAll().associateBy { it.ym }
+                    val settings = prefs.settingsFlow.first()
+                    val report = LedgerCalculator.computeMonthlyReport(ym, transactions, monthRecords, settings)
+                    val available = if (source == "family") report.family.balanceCents else report.sewing.balanceCents
+                    if (amountCents > available) {
+                        return@withTransaction if (source == "family") "الرصيد المتاح في الحساب العائلي غير كافٍ" else "الرصيد المتاح في حساب الخياطة غير كافٍ"
+                    }
+                }
                 val updated = when (source) {
-                    "family" -> current.copy(savedCents = current.savedCents + amountCents, fromHomeCents = current.fromHomeCents + amountCents)
-                    "sewing" -> current.copy(savedCents = current.savedCents + amountCents, fromSewingCents = current.fromSewingCents + amountCents)
-                    else -> current.copy(savedCents = current.savedCents + amountCents, fromExternalCents = current.fromExternalCents + amountCents)
+                    "family" -> current.copy(
+                        savedCents = Math.addExact(current.savedCents, amountCents),
+                        fromHomeCents = Math.addExact(current.fromHomeCents, amountCents)
+                    )
+                    "sewing" -> current.copy(
+                        savedCents = Math.addExact(current.savedCents, amountCents),
+                        fromSewingCents = Math.addExact(current.fromSewingCents, amountCents)
+                    )
+                    else -> current.copy(
+                        savedCents = Math.addExact(current.savedCents, amountCents),
+                        fromExternalCents = Math.addExact(current.fromExternalCents, amountCents)
+                    )
                 }
                 goalDao.update(updated)
                 if (source == "family" || source == "sewing") {
@@ -1259,11 +1270,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 null
             }
         }
-        if (error != null) {
-            showToast(error)
-        } else {
-            showToast("تم إيداع ${MoneyFormat.formatDzd(amountCents)} في ${goal.name}")
-        }
+        if (error != null) showToast(error) else showToast("تم إيداع ${MoneyFormat.formatDzd(amountCents)} في ${goal.name}")
     }
 
     fun withdrawFromGoal(goal: SavingsGoalEntity, amountCents: Long, dest: String) = viewModelScope.launch {
