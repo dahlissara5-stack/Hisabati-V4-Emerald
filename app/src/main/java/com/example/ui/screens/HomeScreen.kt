@@ -83,7 +83,7 @@ fun HomeScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Row(
-                    modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                 HomeAccountTile(
