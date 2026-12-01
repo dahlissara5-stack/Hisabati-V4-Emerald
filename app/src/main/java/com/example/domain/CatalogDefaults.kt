@@ -33,7 +33,8 @@ object CatalogDefaults {
         "rmeat" to "لحوم حمراء",
         "fish" to "أسماك",
         "spices" to "توابل",
-        "food" to "مواد غذائية"
+        "food" to "مواد غذائية",
+        "cleaning" to "مواد النظافة"
     )
 
     val products: List<CatalogProduct> = listOf(
@@ -130,13 +131,28 @@ object CatalogDefaults {
         CatalogProduct("كاكاو", "🍫", "food", "مواد غذائية", "علبة"),
         CatalogProduct("خميرة الخبز", "🧫", "food", "مواد غذائية", "علبة"),
         CatalogProduct("خميرة كيميائية", "🥄", "food", "مواد غذائية", "علبة"),
-        CatalogProduct("زبدة الفول السوداني", "🥜", "food", "مواد غذائية", "علبة")
+        CatalogProduct("زبدة الفول السوداني", "🥜", "food", "مواد غذائية", "علبة"),
+        // مواد النظافة: صور فوتوغرافية مستقلة لكل منتج
+        CatalogProduct("سائل غسل الأواني", "🧴", "cleaning", "مواد النظافة", "لتر",
+            "https://www.trolley.co.uk/img/product/UDH695"),
+        CatalogProduct("مسحوق غسل الملابس", "🧺", "cleaning", "مواد النظافة", "كغ",
+            "https://calimaxmx.vtexassets.com/arquivos/ids/218789/7500435222280.jpg?v=638895925140800000"),
+        CatalogProduct("ماء جافيل", "🧴", "cleaning", "مواد النظافة", "لتر",
+            "https://emf-catalogue.co.uk/api/image/file/13871"),
+        CatalogProduct("منظف الأرضيات", "🧹", "cleaning", "مواد النظافة", "لتر",
+            "https://cdn11.bigcommerce.com/s-axqppvczl4/images/stencil/1280x1280/products/2119/15070/apishkzbk__43361.1644519128.jpg?c=2"),
+        CatalogProduct("منظف المرحاض", "🚽", "cleaning", "مواد النظافة", "لتر",
+            "https://media.naheed.pk/catalog/product/cache/2f2d0cb0c5f92580479e8350be94f387/1/1/1125161-new-1.jpg"),
+        CatalogProduct("منظف الزجاج", "🪟", "cleaning", "مواد النظافة", "قارورة",
+            "https://production-endpoint.azureedge.net/images/6GSJCD1NBSQJ0C3O6KO30/7a53eaef-d987-4d3e-8c33-5c1b91b3c8a5/49647_500x500_500x500.tif.jpg"),
+        CatalogProduct("قفازات التنظيف", "🧤", "cleaning", "مواد النظافة", "زوج",
+            "https://sonee.com.mv/cdn/shop/files/549897.jpg?v=1739249272")
     )
 
     val units = listOf("حبة", "كغ", "غ", "لتر", "مل", "علبة", "حزمة")
 
     val expenseCategories = listOf(
-        "مواد غذائية", "خضر وفواكه", "لحوم وأسماك", "توابل وبهارات", "نقل ومواصلات",
+        "مواد غذائية", "مواد النظافة", "خضر وفواكه", "لحوم وأسماك", "توابل وبهارات", "نقل ومواصلات",
         "فواتير", "صحة ودواء", "ملابس", "تعليم", "صيانة", "أخرى"
     )
 
