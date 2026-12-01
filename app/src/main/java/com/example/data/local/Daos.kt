@@ -25,6 +25,9 @@ interface TransactionDao {
     @Query("DELETE FROM transactions WHERE id = :id")
     suspend fun deleteById(id: Long)
 
+    @Query("SELECT COUNT(*) FROM transactions WHERE orderId = :orderId")
+    suspend fun countLinkedTransactions(orderId: Long): Int
+
     @Query("DELETE FROM transactions WHERE orderId = :orderId")
     suspend fun deleteByOrderId(orderId: Long): Int
 
@@ -186,9 +189,6 @@ interface TailoringOrderDao {
 
     @Update
     suspend fun update(item: TailoringOrderEntity)
-
-    @Query("SELECT COUNT(*) FROM transactions WHERE orderId = :orderId")
-    suspend fun countLinkedTransactions(orderId: Long): Int
 
     @Query("DELETE FROM tailoring_orders WHERE id = :id")
     suspend fun deleteById(id: Long)
