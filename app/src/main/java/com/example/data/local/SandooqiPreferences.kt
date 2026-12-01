@@ -126,9 +126,9 @@ class SandooqiPreferences(private val context: Context) {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .distinct()
-        val customFamilyPurposes = prefs[Keys.CUSTOM_FAMILY_EXPENSE_PURPOSES_JSON]?.let { raw ->
+        val customFamilyPurposes = (prefs[Keys.CUSTOM_FAMILY_EXPENSE_PURPOSES_JSON]?.let { raw ->
             runCatching { familyPurposesAdapter.fromJson(raw) }.getOrNull()
-        }?.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        } ?: emptyList()).map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
         SandooqiSettings(
             darkMode = prefs[Keys.DARK_MODE] ?: false,
