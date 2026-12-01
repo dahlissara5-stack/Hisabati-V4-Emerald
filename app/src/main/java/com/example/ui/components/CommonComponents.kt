@@ -391,29 +391,16 @@ fun EmptyStateCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(62.dp)
-                    .shadow(8.dp, RoundedCornerShape(20.dp))
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
-                        )
-                    ),
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    Modifier.fillMaxWidth().height(22.dp).align(Alignment.TopCenter)
-                        .background(
-                            androidx.compose.ui.graphics.Brush.verticalGradient(
-                                listOf(Color.White.copy(alpha = 0.30f), Color.Transparent)
-                            )
-                        )
-                )
-                DimensionalGlyph(
-                    icon = icon,
+                Icon(
+                    imageVector = icon,
                     contentDescription = title,
-                    tint = Color.White,
-                    modifier = Modifier.size(34.dp)
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp)
                 )
             }
             Text(
