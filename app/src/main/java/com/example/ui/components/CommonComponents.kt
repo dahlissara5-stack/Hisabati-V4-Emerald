@@ -38,7 +38,7 @@ import com.example.ui.theme.*
 fun SandooqiCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface,
-    borderColor: Color = if (MaterialTheme.colorScheme.background.red < 0.08f) MaterialTheme.colorScheme.primary.copy(alpha = 0.52f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.48f),
+    borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val cardShape = RoundedCornerShape(18.dp)
@@ -47,10 +47,7 @@ fun SandooqiCard(
         color = containerColor,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)
-        ),
+        border = BorderStroke(1.dp, borderColor),
         modifier = modifier.fillMaxWidth().padding(bottom = 1.dp)
     ) {
         Box {
