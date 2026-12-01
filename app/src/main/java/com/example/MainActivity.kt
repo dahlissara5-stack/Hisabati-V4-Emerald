@@ -162,7 +162,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         ) {
         if (showWelcome) {
             WelcomeScreen(onEnter = { showWelcome = false })
-            return@SandooqiTheme
+            return@CompositionLocalProvider
         }
 
         if (state.isAppLocked) {
@@ -170,7 +170,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                 onUnlock = { viewModel.unlockApp(it) },
                 onBiometricUnlock = onBiometricUnlock
             )
-            return@SandooqiTheme
+            return@CompositionLocalProvider
         }
 
         BackHandler(enabled = state.selectedTab != MainNavTab.TREASURY && !state.settings.familyEntryOnlyMode) {
