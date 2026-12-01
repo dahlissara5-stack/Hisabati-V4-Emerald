@@ -71,14 +71,9 @@ fun SandooqiTopHeader(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .size(48.dp)
-                            .shadow(9.dp, RoundedCornerShape(15.dp), clip = false)
                             .clip(RoundedCornerShape(15.dp))
-                            .background(
-                                androidx.compose.ui.graphics.Brush.linearGradient(
-                                    listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.08f))
-                                )
-                            )
-                            .border(1.dp, Color.White.copy(alpha = 0.30f), RoundedCornerShape(15.dp))
+                            .background(Color.White.copy(alpha = 0.16f))
+                            .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(15.dp))
                     ) {
                         Text(
                             text = "ح",
@@ -160,14 +155,8 @@ private fun HeaderActionButton(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(42.dp)
-            .shadow(7.dp, RoundedCornerShape(13.dp), clip = false)
             .clip(RoundedCornerShape(13.dp))
-            .background(
-                androidx.compose.ui.graphics.Brush.linearGradient(
-                    if (isActive) listOf(GoldBadgeBg.copy(alpha = 0.42f), Color.White.copy(alpha = 0.18f))
-                    else listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.08f))
-                )
-            )
+            .background(Color.White.copy(alpha = if (isActive) 0.24f else 0.14f))
             .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(13.dp))
             .clickable(onClick = onClick)
             .testTag(testTag)
@@ -208,7 +197,7 @@ fun SandooqiBottomNav(
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.99f),
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
         tonalElevation = 2.dp,
-        shadowElevation = 12.dp,
+        shadowElevation = 4.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.34f)),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -254,7 +243,7 @@ private fun NavPrimaryItem(
     onClick: () -> Unit
 ) {
     val tintColor by animateColorAsState(
-        targetValue = if (selected) navAccent(tab) else MaterialTheme.colorScheme.onSurfaceVariant,
+        targetValue = if (selected) EmeraldMain else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
         label = "nav_tint_${tab.route}"
     )
@@ -265,19 +254,12 @@ private fun NavPrimaryItem(
         modifier = modifier
             .height(if (compact) 50.dp else 54.dp)
             .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
-            .shadow(if (selected) 7.dp else 0.dp, itemShape, clip = false)
             .clip(itemShape)
             .background(
-                if (selected) Brush.linearGradient(
-                    listOf(
-                        navAccent(tab).copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.30f else 0.18f),
-                        navAccent(tab).copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.14f else 0.07f)
-                    )
-                ) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
-            )
-            .then(
-                if (selected) Modifier.border(1.dp, navAccent(tab).copy(alpha = 0.52f), itemShape)
-                else Modifier
+                if (selected) {
+                    if (MaterialTheme.colorScheme.background.red < 0.08f) EmeraldMain.copy(alpha = 0.18f)
+                    else Color(0xFFE8F8F1)
+                } else Color.Transparent
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 2.dp, vertical = 2.dp)
@@ -287,20 +269,7 @@ private fun NavPrimaryItem(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(if (selected) 29.dp else 27.dp)
-                .shadow(
-                    elevation = if (selected) 6.dp else 0.dp,
-                    shape = RoundedCornerShape(10.dp),
-                    clip = false
-                )
                 .clip(RoundedCornerShape(10.dp))
-                .background(
-                    if (selected) Brush.linearGradient(
-                        listOf(
-                            navAccent(tab).copy(alpha = 0.22f),
-                            navAccent(tab).copy(alpha = 0.10f)
-                        )
-                    ) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
-                )
         ) {
             Icon(
                 imageVector = tabIcon(tab, selected, iconStyle),
@@ -327,16 +296,7 @@ private fun NavPrimaryItem(
     }
 }
 
-private fun navAccent(tab: MainNavTab): Color = when (tab) {
-    MainNavTab.HOME -> Color(0xFF087A5B)
-    MainNavTab.TREASURY -> HotBlueBright
-    MainNavTab.SEWING -> Color(0xFFF08A32)
-    MainNavTab.REPORTS -> HotBlue
-    MainNavTab.EXPENSES -> Color(0xFFE65B63)
-    MainNavTab.DEBTS -> Color(0xFFE0A12E)
-    MainNavTab.BUDGET -> Color(0xFF12A879)
-    MainNavTab.TOOLS -> Color(0xFF647A70)
-}
+private fun navAccent(tab: MainNavTab): Color = EmeraldMain
 
 private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): ImageVector {
     if (iconStyle == "modern") {
