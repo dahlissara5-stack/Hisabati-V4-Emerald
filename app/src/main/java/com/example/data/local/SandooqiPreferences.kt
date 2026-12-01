@@ -23,6 +23,7 @@ private val Context.sandooqiDataStore by preferencesDataStore(name = "sandooqi_p
 
 data class SandooqiSettings(
     val darkMode: Boolean = false,
+    val language: String = "ar",
     val privacyMode: Boolean = false,
     val soundEnabled: Boolean = true,
     val monthlyFamilyBudgetCents: Long = 40_000_00L,
@@ -51,6 +52,7 @@ data class SandooqiSettings(
 class SandooqiPreferences(private val context: Context) {
     private object Keys {
         val DARK_MODE = booleanPreferencesKey("dark_mode")
+        val LANGUAGE = stringPreferencesKey("app_language")
         val THEME_STYLE = stringPreferencesKey("theme_style_v2")
         val FONT_FAMILY = stringPreferencesKey("font_family")
         val FONT_ALEXANDRIA_MIGRATED = booleanPreferencesKey("font_alexandria_default_migrated")
@@ -124,6 +126,7 @@ class SandooqiPreferences(private val context: Context) {
 
         SandooqiSettings(
             darkMode = prefs[Keys.DARK_MODE] ?: false,
+            language = (prefs[Keys.LANGUAGE] ?: "ar").takeIf { it in setOf("ar", "fr", "en") } ?: "ar",
             privacyMode = prefs[Keys.PRIVACY_MODE] ?: false,
             soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
             monthlyFamilyBudgetCents = prefs[Keys.MONTHLY_FAMILY_BUDGET] ?: 40_000_00L,
@@ -149,6 +152,11 @@ class SandooqiPreferences(private val context: Context) {
             // Move the old Emerald default to the approved violet identity while preserving other explicit choices.
             themeStyle = prefs[Keys.THEME_STYLE] ?: "violet"
         )
+    }
+
+    suspend fun setLanguage(language: String) {
+        val safeLanguage = language.takeIf { it in setOf("ar", "fr", "en") } ?: "ar"
+        context.sandooqiDataStore.edit { it[Keys.LANGUAGE] = safeLanguage }
     }
 
     suspend fun toggleDarkMode() {
