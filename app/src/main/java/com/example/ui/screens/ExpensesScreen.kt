@@ -415,6 +415,7 @@ fun ExpensesScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         CatalogDefaults.categoryTabs.forEach { (key, label) ->
+                            val displayLabel = catalogCategoryLabel(key, state.settings.language, label)
                             val isSelected = selectedCatKey == key && searchProd.isBlank()
                             val catDrawable = categoryKeyToDrawable(key)
                             Surface(
@@ -434,7 +435,7 @@ fun ExpensesScreen(
                                     if (key == "cleaning") {
                                         AsyncImage(
                                             model = "https://tawreedpro.com/cdn/shop/collections/Households.png?v=1743552797&width=600",
-                                            contentDescription = label,
+                                            contentDescription = displayLabel,
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize()
                                         )
@@ -459,7 +460,7 @@ fun ExpensesScreen(
                                             )
                                     )
                                     Text(
-                                        text = label,
+                                        text = displayLabel,
                                         color = Color.White,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
@@ -475,7 +476,11 @@ fun ExpensesScreen(
 
                     if (searchProd.isBlank()) {
                         Spacer(Modifier.height(10.dp))
-                        val activeCatLabel = CatalogDefaults.categoryTabs.firstOrNull { it.first == selectedCatKey }?.second ?: ""
+                        val activeCatLabel = catalogCategoryLabel(
+                            selectedCatKey,
+                            state.settings.language,
+                            CatalogDefaults.categoryTabs.firstOrNull { it.first == selectedCatKey }?.second ?: ""
+                        )
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier
@@ -596,14 +601,14 @@ fun ExpensesScreen(
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = prod.name,
+                                                text = catalogProductLabel(prod.name, state.settings.language),
                                                 style = MaterialTheme.typography.labelLarge,
                                                 fontWeight = FontWeight.Bold,
                                                 maxLines = 2,
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
-                                                text = "الوحدة: ${prod.defaultUnit}",
+                                                text = catalogUnitLabel(prod.defaultUnit, state.settings.language),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -1467,4 +1472,92 @@ private fun mapProductCategoryToExpenseCategory(categoryKey: String, categoryLab
     "spices" -> "توابل وبهارات"
     "food" -> "مواد غذائية"
     else -> categoryLabel
+}
+
+
+/** UI-only translations: original catalog names, keys and saved values remain unchanged. */
+private fun catalogCategoryLabel(key: String, language: String, fallback: String): String {
+    if (language == "ar") return fallback
+    val labels = if (language == "fr") mapOf(
+        "veg" to "Légumes", "fruit" to "Fruits", "wmeat" to "Viandes blanches",
+        "rmeat" to "Viandes rouges", "fish" to "Poissons", "spices" to "Épices",
+        "food" to "Produits alimentaires", "cleaning" to "Produits d’entretien"
+    ) else mapOf(
+        "veg" to "Vegetables", "fruit" to "Fruits", "wmeat" to "White meat",
+        "rmeat" to "Red meat", "fish" to "Fish", "spices" to "Spices",
+        "food" to "Groceries", "cleaning" to "Cleaning products"
+    )
+    return labels[key] ?: fallback
+}
+
+private fun catalogUnitLabel(unit: String, language: String): String {
+    if (language == "ar") return "الوحدة: $unit"
+    val translated = when (unit) {
+        "حبة" -> if (language == "fr") "pièce" else "piece"
+        "كغ" -> "kg"
+        "غ" -> "g"
+        "لتر" -> if (language == "fr") "litre" else "liter"
+        "مل" -> "ml"
+        "علبة" -> if (language == "fr") "boîte" else "pack"
+        "حزمة" -> if (language == "fr") "botte" else "bundle"
+        "كيس" -> if (language == "fr") "sachet" else "bag"
+        "زوج" -> if (language == "fr") "paire" else "pair"
+        "قارورة" -> if (language == "fr") "bouteille" else "bottle"
+        else -> unit
+    }
+    return if (language == "fr") "Unité : $translated" else "Unit: $translated"
+}
+
+private fun catalogProductLabel(name: String, language: String): String {
+    if (language == "ar") return name
+    val fr = mapOf(
+        "بطاطا" to "Pommes de terre", "طماطم" to "Tomates", "بصل" to "Oignons",
+        "ثوم" to "Ail", "جزر" to "Carottes", "قرعة (كوسة)" to "Courgettes",
+        "فلفل حلو" to "Poivron doux", "فلفل حار" to "Piment", "باذنجان" to "Aubergines",
+        "خيار" to "Concombres", "خس (سلاطة)" to "Laitue", "شفلور / بروكلي" to "Chou-fleur / brocoli",
+        "ملفوف (كرنب)" to "Chou", "جلبانة" to "Petits pois", "معدنوس وقزبر" to "Persil et coriandre",
+        "تفاح" to "Pommes", "موز" to "Bananes", "برتقال" to "Oranges", "فراولة" to "Fraises",
+        "رمان" to "Grenades", "ليمون (قارص)" to "Citron", "تمر" to "Dattes", "عنب" to "Raisins",
+        "دلاع (بطيخ)" to "Pastèque", "دجاج كامل" to "Poulet entier", "صدر دجاج" to "Blanc de poulet",
+        "أفخاذ دجاج" to "Cuisses de poulet", "كبد دجاج" to "Foie de poulet",
+        "ديك رومي (داند)" to "Dinde", "لحم بقري" to "Bœuf", "لحم هبرة" to "Viande maigre",
+        "لحم غنمي" to "Agneau", "مرقاز / نقانق" to "Merguez / saucisses", "سردين" to "Sardines",
+        "جمبري (كروفيت)" to "Crevettes", "خبز" to "Pain", "حليب" to "Lait", "بيض" to "Œufs",
+        "سميد" to "Semoule", "فرينة" to "Farine", "زيت المائدة" to "Huile de table",
+        "زيت زيتون" to "Huile d’olive", "سكر" to "Sucre", "قهوة" to "Café",
+        "جبن (فرماج)" to "Fromage", "زبدة" to "Beurre", "كسكس" to "Couscous",
+        "أرز" to "Riz", "سباغيتي / مقرونة" to "Spaghetti / pâtes", "عدس" to "Lentilles",
+        "لوبيا يابسة" to "Haricots secs", "طماطم مصبرة" to "Concentré de tomate",
+        "حمص يابس" to "Pois chiches secs", "تونة معلبة" to "Thon en boîte",
+        "زيتون" to "Olives", "مايونيز" to "Mayonnaise", "شوفان" to "Avoine",
+        "خل" to "Vinaigre", "عسل" to "Miel", "مربى" to "Confiture", "شاي" to "Thé",
+        "سائل غسل الأواني" to "Liquide vaisselle", "ماء جافيل" to "Eau de Javel",
+        "منظف الأرضيات" to "Nettoyant sols", "منظف المرحاض" to "Nettoyant WC",
+        "منظف الزجاج" to "Nettoyant vitres", "قفازات التنظيف" to "Gants de ménage"
+    )
+    val en = mapOf(
+        "بطاطا" to "Potatoes", "طماطم" to "Tomatoes", "بصل" to "Onions", "ثوم" to "Garlic",
+        "جزر" to "Carrots", "قرعة (كوسة)" to "Zucchini", "فلفل حلو" to "Sweet pepper",
+        "فلفل حار" to "Hot pepper", "باذنجان" to "Eggplant", "خيار" to "Cucumber",
+        "خس (سلاطة)" to "Lettuce", "شفلور / بروكلي" to "Cauliflower / broccoli",
+        "ملفوف (كرنب)" to "Cabbage", "جلبانة" to "Peas", "معدنوس وقزبر" to "Parsley and coriander",
+        "تفاح" to "Apples", "موز" to "Bananas", "برتقال" to "Oranges", "فراولة" to "Strawberries",
+        "رمان" to "Pomegranates", "ليمون (قارص)" to "Lemon", "تمر" to "Dates", "عنب" to "Grapes",
+        "دلاع (بطيخ)" to "Watermelon", "دجاج كامل" to "Whole chicken", "صدر دجاج" to "Chicken breast",
+        "أفخاذ دجاج" to "Chicken thighs", "كبد دجاج" to "Chicken liver", "ديك رومي (داند)" to "Turkey",
+        "لحم بقري" to "Beef", "لحم هبرة" to "Lean meat", "لحم غنمي" to "Lamb",
+        "مرقاز / نقانق" to "Merguez / sausages", "سردين" to "Sardines", "جمبري (كروفيت)" to "Shrimp",
+        "خبز" to "Bread", "حليب" to "Milk", "بيض" to "Eggs", "سميد" to "Semolina",
+        "فرينة" to "Flour", "زيت المائدة" to "Cooking oil", "زيت زيتون" to "Olive oil",
+        "سكر" to "Sugar", "قهوة" to "Coffee", "جبن (فرماج)" to "Cheese", "زبدة" to "Butter",
+        "كسكس" to "Couscous", "أرز" to "Rice", "سباغيتي / مقرونة" to "Spaghetti / pasta",
+        "عدس" to "Lentils", "لوبيا يابسة" to "Dried beans", "طماطم مصبرة" to "Tomato paste",
+        "حمص يابس" to "Dried chickpeas", "تونة معلبة" to "Canned tuna", "زيتون" to "Olives",
+        "مايونيز" to "Mayonnaise", "شوفان" to "Oats", "خل" to "Vinegar", "عسل" to "Honey",
+        "مربى" to "Jam", "شاي" to "Tea", "سائل غسل الأواني" to "Dish soap",
+        "ماء جافيل" to "Bleach", "منظف الأرضيات" to "Floor cleaner",
+        "منظف المرحاض" to "Toilet cleaner", "منظف الزجاج" to "Glass cleaner",
+        "قفازات التنظيف" to "Cleaning gloves"
+    )
+    return (if (language == "fr") fr else en)[name] ?: name
 }
