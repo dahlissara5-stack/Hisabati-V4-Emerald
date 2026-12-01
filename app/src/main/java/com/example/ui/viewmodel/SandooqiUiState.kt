@@ -5,7 +5,7 @@ import com.example.domain.*
 
 enum class MainNavTab(val route: String, val label: String) {
     HOME("home", "الرئيسية"),
-    TREASURY("treasury", "الخزينة"),
+    TREASURY("treasury", "الخزينة والميزانية"),
     EXPENSES("expenses", "المصاريف"),
     DEBTS("debts", "الديون"),
     BUDGET("budget", "الميزانية"),
