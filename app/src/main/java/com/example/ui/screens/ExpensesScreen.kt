@@ -434,6 +434,9 @@ fun ExpensesScreen(
                             val displayLabel = catalogCategoryLabel(key, state.settings.language, label)
                             val isSelected = selectedCatKey == key && searchProd.isBlank()
                             val catDrawable = categoryKeyToDrawable(key)
+                            val categoryPhoto = CatalogDefaults.products.firstOrNull {
+                                it.categoryKey == key && it.imageUri.isNotBlank()
+                            }?.imageUri.orEmpty()
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
                                 border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
@@ -448,7 +451,14 @@ fun ExpensesScreen(
                                     .testTag("catalog_cat_$key")
                             ) {
                                 Box(modifier = Modifier.fillMaxSize()) {
-                                    if (key == "cleaning") {
+                                    if (categoryPhoto.isNotBlank()) {
+                                        AsyncImage(
+                                            model = categoryPhoto,
+                                            contentDescription = displayLabel,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                    } else if (key == "cleaning") {
                                         AsyncImage(
                                             model = "https://tawreedpro.com/cdn/shop/collections/Households.png?v=1743552797&width=600",
                                             contentDescription = displayLabel,
@@ -504,7 +514,17 @@ fun ExpensesScreen(
                                 .height(104.dp)
                         ) {
                             Box(modifier = Modifier.fillMaxSize()) {
-                                if (selectedCatKey == "cleaning") {
+                                val selectedCategoryPhoto = CatalogDefaults.products.firstOrNull {
+                                    it.categoryKey == selectedCatKey && it.imageUri.isNotBlank()
+                                }?.imageUri.orEmpty()
+                                if (selectedCategoryPhoto.isNotBlank()) {
+                                    AsyncImage(
+                                        model = selectedCategoryPhoto,
+                                        contentDescription = activeCatLabel,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                } else if (selectedCatKey == "cleaning") {
                                     AsyncImage(
                                         model = "https://tawreedpro.com/cdn/shop/collections/Households.png?v=1743552797&width=600",
                                         contentDescription = activeCatLabel,
