@@ -38,6 +38,7 @@ fun SandooqiTopHeader(
     darkMode: Boolean,
     privacyMode: Boolean,
     themeStyle: String = "emerald",
+    language: String = "ar",
     onToggleDarkMode: () -> Unit,
     onTogglePrivacy: () -> Unit,
     onOpenVoice: () -> Unit,
@@ -92,7 +93,7 @@ fun SandooqiTopHeader(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "إدارة مالية ذكية • ${DateUtils.formatYM(currentYM)}",
+                            text = "${headerLabel(language, "subtitle")} • ${DateUtils.formatYM(currentYM)}",
                             color = Color.White.copy(alpha = 0.90f),
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 11.sp,
@@ -109,28 +110,28 @@ fun SandooqiTopHeader(
                 ) {
                     HeaderActionButton(
                         icon = if (darkMode) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                        contentDescription = if (darkMode) "الوضع النهاري" else "الوضع الليلي",
+                        contentDescription = headerLabel(language, if (darkMode) "light_mode" else "dark_mode"),
                         testTag = "header_dark_mode_button",
                         isActive = darkMode,
                         onClick = onToggleDarkMode
                     )
                     HeaderActionButton(
                         icon = if (privacyMode) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                        contentDescription = "إخفاء المبالغ",
+                        contentDescription = headerLabel(language, "privacy"),
                         testTag = "header_privacy_button",
                         isActive = privacyMode,
                         onClick = onTogglePrivacy
                     )
                     HeaderActionButton(
                         icon = Icons.Rounded.Mic,
-                        contentDescription = "إدخال صوتي سريع",
+                        contentDescription = headerLabel(language, "voice"),
                         testTag = "header_voice_button",
                         isActive = false,
                         onClick = onOpenVoice
                     )
                     HeaderActionButton(
                         icon = Icons.Rounded.Search,
-                        contentDescription = "بحث شامل",
+                        contentDescription = headerLabel(language, "search"),
                         testTag = "header_search_button",
                         isActive = false,
                         onClick = onOpenSearch
@@ -138,6 +139,39 @@ fun SandooqiTopHeader(
                 }
             }
             HorizontalDivider(color = Color.White.copy(alpha = 0.12f), thickness = 0.8.dp)
+        }
+    }
+}
+
+
+private fun headerLabel(language: String, key: String): String {
+    return when (language) {
+        "fr" -> when (key) {
+            "subtitle" -> "Gestion financière intelligente"
+            "light_mode" -> "Mode clair"
+            "dark_mode" -> "Mode sombre"
+            "privacy" -> "Masquer ou afficher les soldes"
+            "voice" -> "Saisie vocale rapide"
+            "search" -> "Recherche globale"
+            else -> key
+        }
+        "en" -> when (key) {
+            "subtitle" -> "Smart financial management"
+            "light_mode" -> "Light mode"
+            "dark_mode" -> "Dark mode"
+            "privacy" -> "Hide or show balances"
+            "voice" -> "Quick voice entry"
+            "search" -> "Global search"
+            else -> key
+        }
+        else -> when (key) {
+            "subtitle" -> "إدارة مالية ذكية"
+            "light_mode" -> "الوضع النهاري"
+            "dark_mode" -> "الوضع الليلي"
+            "privacy" -> "إخفاء أو إظهار الأرصدة"
+            "voice" -> "تسجيل سريع بالصوت"
+            "search" -> "بحث شامل"
+            else -> key
         }
     }
 }
