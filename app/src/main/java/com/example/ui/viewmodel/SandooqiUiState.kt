@@ -34,6 +34,7 @@ data class SandooqiUiState(
     val reportYM: String = DateUtils.currentYM(),
     val settings: SandooqiSettings = SandooqiSettings(),
     val budgetEnvelopeBalances: Map<Long, Long> = emptyMap(),
+    val budgetEnvelopeMovements: List<BudgetEnvelopeMovementEntity> = emptyList(),
     val isAppLocked: Boolean = false,
 
     // Raw DB lists
