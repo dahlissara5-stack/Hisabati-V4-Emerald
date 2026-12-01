@@ -658,24 +658,29 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     fun paySingleDebt(debt: CreditorDebtEntity) = viewModelScope.launch {
         val result = db.withTransaction {
             val current = debtDao.getById(debt.id)
-            if (current == null) null else {
-                val rem = max(0L, current.amountCents - current.paidCents)
-                if (rem <= 0L) 0L else {
-                    val isReceivable = current.kind == "home_debt_in" || current.kind == "rent_in"
-                    debtDao.update(current.copy(paidCents = current.amountCents, settled = true))
-                    txDao.insert(TransactionEntity(
-                        ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                        accountId = "family", type = if (isReceivable) "in" else "out",
-                        category = if (isReceivable || current.kind == "rent_out") "extra" else "debt_payment",
-                        name = if (isReceivable) "تحصيل بند (${current.item}) من: ${current.creditor}" else if (current.kind == "rent_out") "تسديد كراء (${current.item}) لـ: ${current.creditor}" else "تسديد بند (${current.item}) لـ: ${current.creditor}",
-                        amountCents = rem, creditor = current.creditor
-                    ))
-                    rem
+            when {
+                current == null -> null
+                current.kind !in setOf("home_debt", "bill_debt", "rent_out", "home_debt_in", "rent_in") -> -1L
+                else -> {
+                    val rem = max(0L, current.amountCents - current.paidCents)
+                    if (rem <= 0L) 0L else {
+                        val isReceivable = current.kind == "home_debt_in" || current.kind == "rent_in"
+                        debtDao.update(current.copy(paidCents = current.amountCents, settled = true))
+                        txDao.insert(TransactionEntity(
+                            ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                            accountId = "family", type = if (isReceivable) "in" else "out",
+                            category = if (isReceivable || current.kind == "rent_out") "extra" else "debt_payment",
+                            name = if (isReceivable) "تحصيل بند (${current.item}) من: ${current.creditor}" else if (current.kind == "rent_out") "تسديد كراء (${current.item}) لـ: ${current.creditor}" else "تسديد بند (${current.item}) لـ: ${current.creditor}",
+                            amountCents = rem, creditor = current.creditor
+                        ))
+                        rem
+                    }
                 }
             }
         }
         when (result) {
             null -> showToast("الدين غير موجود")
+            -1L -> showToast("نوع الدين غير مدعوم في هذه العملية")
             0L -> showToast("هذا الدين مسدد مسبقاً")
             else -> showToast("تم تسجيل التسديد/التحصيل: ${MoneyFormat.formatDzd(result)}")
         }
