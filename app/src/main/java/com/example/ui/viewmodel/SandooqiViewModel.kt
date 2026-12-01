@@ -490,10 +490,15 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         dateISO: String,
         isCredit: Boolean,
         shopOrCreditor: String,
-        photoUri: String = ""
+        photoUri: String = "",
+        onSaved: (() -> Unit)? = null
     ) = viewModelScope.launch {
         if (name.isBlank() || !qty.isFinite() || qty <= 0.0 || unitPriceCents <= 0L) {
             showToast("أدخل اسم المنتج والكمية والسعر بشكل صحيح")
+            return@launch
+        }
+        if (isCredit && shopOrCreditor.isBlank()) {
+            showToast("أدخل اسم الدائن أو اختره من القائمة")
             return@launch
         }
         val calculatedTotal = qty * unitPriceCents.toDouble()
@@ -550,6 +555,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             )
         }
         showToast(if (isCredit) "سُجّل ${MoneyFormat.formatDzd(totalCents)} دين عند ${shopOrCreditor.trim()}" else "تم تسجيل مصروف ${MoneyFormat.formatDzd(totalCents)}")
+        onSaved?.invoke()
     }
 
     fun runQuickExpense(preset: QuickExpensePreset) = viewModelScope.launch {
