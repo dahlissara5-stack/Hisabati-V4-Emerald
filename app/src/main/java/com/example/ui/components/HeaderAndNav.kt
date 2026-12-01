@@ -8,8 +8,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -204,24 +202,31 @@ fun SandooqiBottomNav(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)),
         modifier = modifier.fillMaxWidth()
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 8.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            allTabs.forEach { tab ->
-                NavPrimaryItem(
-                    tab = tab,
-                    selected = selectedTab == tab,
-                    modifier = Modifier.width(68.dp),
-                    compact = true,
-                    iconStyle = iconStyle,
-                    onClick = { onSelectTab(tab) }
-                )
+            allTabs.chunked(4).forEach { rowTabs ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    rowTabs.forEach { tab ->
+                        NavPrimaryItem(
+                            tab = tab,
+                            selected = selectedTab == tab,
+                            modifier = Modifier.weight(1f),
+                            compact = true,
+                            iconStyle = iconStyle,
+                            onClick = { onSelectTab(tab) }
+                        )
+                    }
+                    repeat(4 - rowTabs.size) { Spacer(Modifier.weight(1f)) }
+                }
             }
         }
     }
@@ -242,54 +247,90 @@ private fun NavPrimaryItem(
         label = "nav_tint_${tab.route}"
     )
     val itemShape = RoundedCornerShape(16.dp)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        modifier = modifier
-            .height(if (compact) 54.dp else 58.dp)
-            .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
-            .clip(itemShape)
-            .background(
-                if (selected) MaterialTheme.colorScheme.primary.copy(
-                    alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.22f else 0.09f
-                ) else Color.Transparent
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 2.dp, vertical = 3.dp)
-            .testTag("nav_tab_${tab.route}")
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(if (selected) 34.dp else 29.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(
-                    if (selected) MaterialTheme.colorScheme.primary
-                    else Color.Transparent
-                )
+    val itemModifier = modifier
+        .height(if (compact) 42.dp else 58.dp)
+        .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
+        .clip(itemShape)
+        .background(
+            if (selected) MaterialTheme.colorScheme.primary.copy(
+                alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.24f else 0.11f
+            ) else Color.Transparent
+        )
+        .clickable(onClick = onClick)
+        .padding(horizontal = if (compact) 5.dp else 2.dp, vertical = 3.dp)
+        .testTag("nav_tab_${tab.route}")
+    if (compact) {
+        Row(
+            modifier = itemModifier,
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = tabIcon(tab, selected, iconStyle),
-                contentDescription = tab.label,
-                tint = if (selected) Color.White else tintColor,
-                modifier = Modifier.size(if (compact) 20.dp else 22.dp)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(27.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+            ) {
+                Icon(
+                    imageVector = tabIcon(tab, selected, iconStyle),
+                    contentDescription = tab.label,
+                    tint = if (selected) Color.White else tintColor,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = when (tab) {
+                    MainNavTab.TREASURY -> "الخزينة"
+                    MainNavTab.SEWING -> "الخياطة"
+                    else -> tab.label
+                },
+                color = tintColor,
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = 10.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = when (tab) {
-                MainNavTab.TREASURY -> "الخزينة"
-                MainNavTab.SEWING -> "الخياطة"
-                else -> tab.label
-            },
-            color = tintColor,
-            style = MaterialTheme.typography.labelSmall,
-            fontSize = if (compact) 10.5.sp else 11.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis
-        )
+    } else {
+        Column(
+            modifier = itemModifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(if (selected) 34.dp else 29.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+            ) {
+                Icon(
+                    imageVector = tabIcon(tab, selected, iconStyle),
+                    contentDescription = tab.label,
+                    tint = if (selected) Color.White else tintColor,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = when (tab) {
+                    MainNavTab.TREASURY -> "الخزينة"
+                    MainNavTab.SEWING -> "الخياطة"
+                    else -> tab.label
+                },
+                color = tintColor,
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = 11.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
