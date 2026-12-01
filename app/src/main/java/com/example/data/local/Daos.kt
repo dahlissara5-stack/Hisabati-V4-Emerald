@@ -163,6 +163,9 @@ interface SeasonalBudgetDao {
     @Query("SELECT * FROM seasonal_budgets ORDER BY targetYM ASC, id DESC")
     fun observeAll(): Flow<List<SeasonalBudgetEntity>>
 
+    @Query("SELECT * FROM seasonal_budgets WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SeasonalBudgetEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: SeasonalBudgetEntity): Long
 
