@@ -844,10 +844,13 @@ fun ExpensesScreen(
                     Spacer(Modifier.height(10.dp))
                     Button(
                         onClick = {
-                            val qty = MoneyFormat.normalizeDigits(qtyText).replace(",", ".").toDoubleOrNull() ?: 1.0
+                            val qty = MoneyFormat.normalizeDigits(qtyText).replace(",", ".").toDoubleOrNull()
                             val unitCents = MoneyFormat.parseToCents(unitPriceText) ?: 0L
-                            if (itemName.isBlank() || unitCents <= 0L) {
-                                viewModel.showToast("أدخل اسم السلعة والسعر")
+                            if (itemName.isBlank() || qty == null || !qty.isFinite() || qty <= 0.0 || unitCents <= 0L) {
+                                viewModel.showToast("أدخل اسم السلعة والكمية والسعر بشكل صحيح")
+                            } else if (isCredit && shopName.isBlank()) {
+                                viewModel.showToast("اختر الدائن أو أدخل اسمه أولاً")
+                                creditorMenuExpanded = true
                             } else {
                                 viewModel.addGroceryExpense(
                                     name = itemName.trim(),
@@ -858,13 +861,15 @@ fun ExpensesScreen(
                                     dateISO = DateUtils.todayISO(),
                                     isCredit = isCredit,
                                     shopOrCreditor = shopName,
-                                    photoUri = receiptUri
+                                    photoUri = receiptUri,
+                                    onSaved = {
+                                        itemName = ""
+                                        qtyText = "1"
+                                        unitPriceText = ""
+                                        receiptUri = ""
+                                        creditorMenuExpanded = false
+                                    }
                                 )
-                                itemName = ""
-                                qtyText = "1"
-                                unitPriceText = ""
-                                receiptUri = ""
-                                creditorMenuExpanded = false
                             }
                         },
                         modifier = Modifier
