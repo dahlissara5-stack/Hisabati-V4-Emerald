@@ -179,7 +179,7 @@ fun BudgetScreen(
                     ) {
                         Surface(
                             modifier = modifier,
-                            shape = RoundedCornerShape(18.dp),
+                            shape = RoundedCornerShape(15.dp),
                             color = accent.copy(alpha = 0.09f),
                             border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
                         ) {
