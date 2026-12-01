@@ -256,14 +256,14 @@ private fun SewingFinanceDashboardAndCashbox(
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SewingSummaryMetric(
-                    title = "الربح المتوقع",
+                    title = "المبيعات بعد المواد",
                     value = MoneyFormat.formatDzd(ws.projectedActiveProfitCents, privacy),
                     icon = Icons.Rounded.TrendingUp,
                     accent = EmeraldMain,
                     modifier = Modifier.weight(1f)
                 )
                 SewingSummaryMetric(
-                    title = "الربح المحقق",
+                    title = "المحصّل بعد المواد",
                     value = MoneyFormat.formatDzd(ws.realizedProfitCents, privacy),
                     icon = Icons.Rounded.Insights,
                     accent = if (ws.realizedProfitCents >= 0L) IncomeGreen else ExpenseRed,
@@ -291,8 +291,8 @@ private fun SewingFinanceDashboardAndCashbox(
             SectionHeader(title = "ملخص الخدمات والمشاريع", icon = Icons.Rounded.Assessment)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("ربح خدمات الزبائن", MoneyFormat.formatDzd(svcProfitTotal, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("ربح مشاريعي المتوقع", MoneyFormat.formatDzd(prjProfitTotal, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+                StatTile("هامش الخدمات المسجل", MoneyFormat.formatDzd(svcProfitTotal, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+                StatTile("هامش المشاريع المسجل", MoneyFormat.formatDzd(prjProfitTotal, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -319,7 +319,7 @@ private fun SewingFinanceDashboardAndCashbox(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 StatTile("مبيعات الطلبيات", MoneyFormat.formatDzd(monthOrderSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
                 StatTile("تكلفة الطلبيات", MoneyFormat.formatDzd(monthOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("ربح تقديري", MoneyFormat.formatDzd(monthOrderProfit, privacy), if (monthOrderProfit >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+                StatTile("الفارق بعد المواد", MoneyFormat.formatDzd(monthOrderProfit, privacy), if (monthOrderProfit >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
             }
             Spacer(Modifier.height(6.dp))
             Text(
@@ -329,7 +329,7 @@ private fun SewingFinanceDashboardAndCashbox(
             Spacer(Modifier.height(6.dp))
             OutlinedButton(
                 onClick = {
-                    val text = "تقرير الخياطة — ${DateUtils.formatYM(reportYm)}\nالطلبيات: ${monthOrders.size}\nعدد الزبونات: $monthUniqueClients\nمبيعات الطلبيات: ${MoneyFormat.formatDzd(monthOrderSales)}\nتكلفة مواد الطلبيات: ${MoneyFormat.formatDzd(monthOrderCosts)}\nالربح التقديري للطلبيات: ${MoneyFormat.formatDzd(monthOrderProfit)}\nمداخيل الصندوق: ${MoneyFormat.formatDzd(monthSewIn)}\nمصاريف الصندوق: ${MoneyFormat.formatDzd(monthSewOut)}\nصافي حركة الصندوق: ${MoneyFormat.formatDzd(monthSewIn - monthSewOut)}"
+                    val text = "تقرير الخياطة — ${DateUtils.formatYM(reportYm)}\nالطلبيات: ${monthOrders.size}\nعدد الزبونات: $monthUniqueClients\nمبيعات الطلبيات: ${MoneyFormat.formatDzd(monthOrderSales)}\nتكلفة مواد الطلبيات: ${MoneyFormat.formatDzd(monthOrderCosts)}\nالفارق بعد تكلفة المواد: ${MoneyFormat.formatDzd(monthOrderProfit)}\nمداخيل الصندوق: ${MoneyFormat.formatDzd(monthSewIn)}\nمصاريف الصندوق: ${MoneyFormat.formatDzd(monthSewOut)}\nصافي حركة الصندوق: ${MoneyFormat.formatDzd(monthSewIn - monthSewOut)}"
                     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text)
                     }, "مشاركة تقرير الخياطة"))
@@ -353,7 +353,7 @@ private fun SewingFinanceDashboardAndCashbox(
             Spacer(Modifier.height(6.dp))
             val yearCombinedProfit = yearOrderSales - yearOrderCosts + yearServiceProfit + yearProjectProfit
             StatTile(
-                "الربح التقديري للطلبيات والخدمات والمشاريع",
+                "الفارق بعد التكاليف المسجلة",
                 MoneyFormat.formatDzd(yearCombinedProfit, privacy),
                 if (yearCombinedProfit >= 0L) IncomeGreen else ExpenseRed,
                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
@@ -365,7 +365,7 @@ private fun SewingFinanceDashboardAndCashbox(
                 style = MaterialTheme.typography.bodySmall
             )
             Text(
-                "ملاحظة: الربح تقديري حسب التكاليف المسجلة، أما حركة الصندوق فهي المقبوضات والمصروفات المسجلة فعلياً.",
+                "تنبيه: الفارق محسوب من التكاليف المسجلة فقط، ولا يمثل صافي الربح قبل تسجيل أجور العمل والكهرباء واستهلاك الماكينات والصيانة؛ وحركة الصندوق تعرض المقبوضات والمصروفات الفعلية.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
