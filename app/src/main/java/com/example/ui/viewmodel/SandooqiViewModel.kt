@@ -1035,12 +1035,14 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val success = db.withTransaction {
             val current = budgetEnvelopeDao.getBalance(envelope.id)?.balanceCents ?: 0L
             if (amountCents > current) return@withTransaction false
+            // Debit the envelope before inserting the ledger transaction. If the guarded
+            // debit fails, no expense row can be committed accidentally.
+            if (budgetEnvelopeDao.changeBalance(envelope.id, -amountCents) != 1) return@withTransaction false
             val txId = txDao.insert(TransactionEntity(
                 ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
                 type = "out", category = "shop", name = description.trim(), amountCents = amountCents,
                 expenseCategory = envelope.expenseCategory.ifBlank { envelope.name }
             ))
-            if (budgetEnvelopeDao.changeBalance(envelope.id, -amountCents) != 1) return@withTransaction false
             budgetEnvelopeDao.insertMovement(BudgetEnvelopeMovementEntity(
                 envelopeId = envelope.id, kind = "purchase", amountCents = amountCents,
                 dateISO = DateUtils.todayISO(), note = description.trim(), transactionId = txId
@@ -1059,12 +1061,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val success = db.withTransaction {
             val current = budgetEnvelopeDao.getBalance(envelope.id)?.balanceCents ?: 0L
             if (amountCents > current) return@withTransaction false
+            // Guard the envelope debit before recording the treasury transfer.
+            if (budgetEnvelopeDao.changeBalance(envelope.id, -amountCents) != 1) return@withTransaction false
             val txId = txDao.insert(TransactionEntity(
                 ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
                 type = "transfer", category = "budget_cash_withdraw", name = description.ifBlank { "سحب من بند ${envelope.name}" },
                 amountCents = amountCents, transferFromAccountId = "family", transferToAccountId = "cash"
             ))
-            if (budgetEnvelopeDao.changeBalance(envelope.id, -amountCents) != 1) return@withTransaction false
             budgetEnvelopeDao.insertMovement(BudgetEnvelopeMovementEntity(
                 envelopeId = envelope.id, kind = "withdrawal", amountCents = amountCents,
                 dateISO = DateUtils.todayISO(), note = description, transactionId = txId
