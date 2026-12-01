@@ -357,6 +357,36 @@ class SandooqiDomainUnitTest {
     )
 
     @Test
+    fun ledgerCalculator_countsDeferredBillOnPaymentButExcludesCreditPurchaseSettlement() {
+        val settings = SandooqiSettings()
+        val month = MonthRecordEntity(ym = "2026-11", salary1Cents = 20_000L)
+        val transactions = listOf(
+            TransactionEntity(
+                id = 1L, ym = "2026-11", dateISO = "2026-11-10",
+                accountId = "family", type = "out", category = "bill",
+                name = "تسديد فاتورة مؤجلة", amountCents = 3_000L
+            ),
+            TransactionEntity(
+                id = 2L, ym = "2026-11", dateISO = "2026-11-11",
+                accountId = "family", type = "out", category = "debt_payment",
+                name = "تسديد مشتريات بالدين", amountCents = 5_000L
+            ),
+            TransactionEntity(
+                id = 3L, ym = "2026-11", dateISO = "2026-11-01",
+                accountId = "family", type = "out", category = "shop",
+                name = "شراء بالدين", amountCents = 5_000L, isCreditPurchase = true
+            )
+        )
+
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-11", transactions, mapOf("2026-11" to month), settings
+        )
+
+        assertEquals(12_000L, report.family.balanceCents)
+        assertEquals(8_000L, report.family.recordedExpenseCents)
+    }
+
+    @Test
     fun backupManager_missingVersionDefaultsToLegacyVersionTwo() {
         val jsonWithoutVersion = BackupManager.encodeJson(emptyBackupBundle())
             .replace(Regex("""(?m)^\s*"version"\s*:\s*3,\s*\n"""), "")
