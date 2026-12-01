@@ -1451,8 +1451,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = orderDao.getById(order.id)
             if (current == null) {
                 "الطلبية غير موجودة"
-            } else if (txDao.countLinkedTransactions(current.id) > 0) {
-                "لا يمكن حذف طلبية لها حركات مالية مرتبطة؛ ألغِ الطلبية واحتفظ بسجل الدفعات والاستردادات"
+            } else if (current.paidCents > 0L || current.refundedCents > 0L || txDao.countLinkedTransactions(current.id) > 0) {
+                "لا يمكن حذف طلبية لها دفعات أو استردادات؛ ألغِ الطلبية واحتفظ بسجلها المالي"
             } else {
                 orderDao.deleteById(current.id)
                 null
@@ -1789,7 +1789,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 )
                 if (legacyCount > 0) {
                     "لا يمكن حذف الخدمة بأمان: توجد حركات مالية قديمة غير مرتبطة بمعرّفها، احتفظ بالسجل حتى لا تضيع المطابقة"
-                } else if (sewServiceDao.countLinkedTransactions(id) > 0) {
+                } else if (current.paidCents > 0L || sewServiceDao.countLinkedTransactions(id) > 0) {
                     "لا يمكن حذف خدمة لها حركات مالية مرتبطة؛ احتفظ بسجل الدخل والمصاريف"
                 } else {
                     sewServiceDao.deleteById(id)
@@ -1890,7 +1890,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 )
                 if (legacyCount > 0) {
                     "لا يمكن حذف المشروع بأمان: توجد حركات مالية قديمة غير مرتبطة بمعرّفه، احتفظ بالسجل حتى لا تضيع المطابقة"
-                } else if (sewProjectDao.countLinkedTransactions(id) > 0) {
+                } else if (current.paidCents > 0L || current.fabricCostCents + current.suppliesCostCents + current.otherCostCents > 0L || sewProjectDao.countLinkedTransactions(id) > 0) {
                     "لا يمكن حذف مشروع له حركات مالية مرتبطة؛ احتفظ بسجل المبيعات والتكاليف"
                 } else {
                     sewProjectDao.deleteById(id)
