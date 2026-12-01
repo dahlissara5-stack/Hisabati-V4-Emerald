@@ -261,7 +261,7 @@ private fun OrderListControls(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "طلبية #${order.id}  •  م ${order.id}  •  التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}",
+                                text = "طلبية #${order.id}  •  التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
