@@ -128,7 +128,7 @@ fun LazyListScope.toolsSettingsTab(
                         trailingIcon = {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
-                                contentDescription = "إزالة $member",
+                                contentDescription = settingsLanguageText(state.settings.language, "remove_member") + " $member",
                                 modifier = Modifier
                                     .size(16.dp)
                                     .clickable { viewModel.removeFamilyMember(member) }
@@ -144,7 +144,7 @@ fun LazyListScope.toolsSettingsTab(
             ) {
                 Icon(Icons.Rounded.Lock, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("تفعيل وضع أفراد العائلة لـ $selectedFamilyModeMember (تسجيل المشتريات فقط)")
+                Text(settingsLanguageText(state.settings.language, "enable_family_mode") + " $selectedFamilyModeMember")
             }
         }
     }
@@ -202,7 +202,7 @@ fun LazyListScope.toolsSettingsTab(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
                         Text(CatalogDefaults.categoryTabs.firstOrNull { it.first == prodCatKey }?.second ?: "الفئة", maxLines = 1)
-                        Icon(Icons.Rounded.ExpandMore, contentDescription = "اختيار الفئة")
+                        Icon(Icons.Rounded.ExpandMore, contentDescription = settingsLanguageText(state.settings.language, "choose_category"))
                     }
                     DropdownMenu(
                         expanded = categoryMenuExpanded,
@@ -219,7 +219,7 @@ fun LazyListScope.toolsSettingsTab(
                 OutlinedTextField(
                     value = prodName,
                     onValueChange = onProdNameChange,
-                    label = { Text("اسم الصنف") },
+                    label = { Text(settingsLanguageText(state.settings.language, "item_name")) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1.3f).heightIn(min = 52.dp).testTag("custom_product_name_input")
@@ -227,7 +227,7 @@ fun LazyListScope.toolsSettingsTab(
                 OutlinedTextField(
                     value = prodEmoji,
                     onValueChange = { if (it.length <= 4) onProdEmojiChange(it) },
-                    label = { Text("أيقونة") },
+                    label = { Text(settingsLanguageText(state.settings.language, "item_icon")) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(0.62f).heightIn(min = 52.dp)
@@ -243,16 +243,16 @@ fun LazyListScope.toolsSettingsTab(
                     },
                     contentPadding = PaddingValues(horizontal = 9.dp, vertical = 10.dp),
                     modifier = Modifier.heightIn(min = 48.dp).testTag("add_custom_product_button")
-                ) { Text(if (editingProduct != null) "حفظ" else "إضافة") }
+                ) { Text(if (editingProduct != null) settingsLanguageText(state.settings.language, "save") else settingsLanguageText(state.settings.language, "add")) }
             }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalButton(onClick = onPickProductImage) { Text("اختيار صورة") }
-                    if (prodImageUri.isNotBlank()) Text("تم اختيار الصورة", color = IncomeGreen)
-    if (prodImageUri.isNotBlank()) AsyncImage(model = prodImageUri, contentDescription = "صورة المنتج", modifier = Modifier.size(72.dp), contentScale = ContentScale.Crop)
+                    FilledTonalButton(onClick = onPickProductImage) { Text(settingsLanguageText(state.settings.language, "pick_image")) }
+                    if (prodImageUri.isNotBlank()) Text(settingsLanguageText(state.settings.language, "image_selected"), color = IncomeGreen)
+    if (prodImageUri.isNotBlank()) AsyncImage(model = prodImageUri, contentDescription = settingsLanguageText(state.settings.language, "product_image"), modifier = Modifier.size(72.dp), contentScale = ContentScale.Crop)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = prodPrice, onValueChange = onProdPriceChange, label = { Text("السعر (دج)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f), singleLine = true)
-                    OutlinedTextField(value = prodUnit, onValueChange = onProdUnitChange, label = { Text("الوحدة") }, modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(value = prodPrice, onValueChange = onProdPriceChange, label = { Text(settingsLanguageText(state.settings.language, "price_dzd")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(value = prodUnit, onValueChange = onProdUnitChange, label = { Text(settingsLanguageText(state.settings.language, "unit")) }, modifier = Modifier.weight(1f), singleLine = true)
                 }
             if (state.settings.customProducts.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
@@ -268,7 +268,7 @@ fun LazyListScope.toolsSettingsTab(
                             trailingIcon = {
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
-                                    contentDescription = "حذف ${prod.name}",
+                                    contentDescription = settingsLanguageText(state.settings.language, "delete") + " ${prod.name}",
                                     modifier = Modifier
                                         .size(16.dp)
                                         .clickable { viewModel.deleteCustomProduct(prod.name, prod.categoryKey) }
@@ -541,7 +541,7 @@ fun LazyListScope.toolsSettingsTab(
             ) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(settingsLanguageText(state.settings.language, "font_preview"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("حساباتي — إدارة أموالك بوضوح", style = MaterialTheme.typography.titleMedium)
+                    Text(settingsLanguageText(state.settings.language, "app_tagline"), style = MaterialTheme.typography.titleMedium)
                     Text(settingsLanguageText(state.settings.language, "font_sample"), style = MaterialTheme.typography.bodyMedium)
                 }
             }
@@ -612,7 +612,7 @@ fun LazyListScope.toolsSettingsTab(
                         )
                     }
                     Text(
-                        if (biometricAvailable) "متاحة" else "غير متاحة",
+                        if (biometricAvailable) settingsLanguageText(state.settings.language, "available") else settingsLanguageText(state.settings.language, "unavailable"),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (biometricAvailable) IncomeGreen else ExpenseRed,
                         fontWeight = FontWeight.Bold
@@ -620,9 +620,9 @@ fun LazyListScope.toolsSettingsTab(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text("قفل التطبيق بالرمز السري عند الفتح", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(settingsLanguageText(state.settings.language, "app_lock_title"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
-                            "فعّل القفل برمز خاص من 4 إلى 8 أرقام. ويمكنك استخدام بصمة الهاتف بدلاً منه عند توفرها.",
+                            settingsLanguageText(state.settings.language, "app_lock_help"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -632,7 +632,7 @@ fun LazyListScope.toolsSettingsTab(
                         color = (if (state.settings.appLockEnabled) IncomeGreen else ExpenseRed).copy(alpha = 0.16f)
                     ) {
                         Text(
-                            text = if (state.settings.appLockEnabled) "مفعّل" else "معطّل",
+                            text = if (state.settings.appLockEnabled) settingsLanguageText(state.settings.language, "enabled") else settingsLanguageText(state.settings.language, "disabled"),
                             style = MaterialTheme.typography.labelMedium,
                             color = if (state.settings.appLockEnabled) IncomeGreen else ExpenseRed,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -644,7 +644,7 @@ fun LazyListScope.toolsSettingsTab(
             OutlinedTextField(
                 value = pinInput,
                 onValueChange = { value -> if (value.length <= 8 && value.all { it.isDigit() }) onPinInputChange(value) },
-                label = { Text("رمز المدير الجديد (4 إلى 8 أرقام)") },
+                label = { Text(settingsLanguageText(state.settings.language, "new_admin_pin")) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                 shape = RoundedCornerShape(16.dp),
@@ -655,11 +655,11 @@ fun LazyListScope.toolsSettingsTab(
                 Button(
                     onClick = { viewModel.configureAppLock(pinInput, true) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                ) { Text("حفظ وتفعيل القفل") }
+                ) { Text(settingsLanguageText(state.settings.language, "save_enable_lock")) }
                 OutlinedButton(
                     onClick = { viewModel.configureAppLock(pinInput, false) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                ) { Text("تعطيل القفل") }
+                ) { Text(settingsLanguageText(state.settings.language, "disable_lock")) }
             }
             Spacer(Modifier.height(10.dp))
             Surface(
@@ -672,7 +672,7 @@ fun LazyListScope.toolsSettingsTab(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("التخزين المحلي (Room DB)", style = MaterialTheme.typography.bodySmall)
+                    Text(settingsLanguageText(state.settings.language, "local_storage"), style = MaterialTheme.typography.bodySmall)
                     Text(storageSummaryText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 }
             }
@@ -738,6 +738,29 @@ fun LazyListScope.toolsSettingsTab(
 private fun settingsLanguageText(language: String, key: String): String {
     return when (language) {
         "fr" -> when (key) {
+            "remove_member" -> "Supprimer"
+            "enable_family_mode" -> "Activer le mode achats uniquement pour"
+            "choose_category" -> "Choisir une catégorie"
+            "item_name" -> "Nom de l’article"
+            "item_icon" -> "Icône"
+            "save" -> "Enregistrer"
+            "pick_image" -> "Choisir une image"
+            "image_selected" -> "Image sélectionnée"
+            "product_image" -> "Image du produit"
+            "price_dzd" -> "Prix (DZD)"
+            "unit" -> "Unité"
+            "delete" -> "Supprimer"
+            "app_tagline" -> "Hisabati — gérez votre argent clairement"
+            "app_lock_title" -> "Verrouiller l’application avec un code à l’ouverture"
+            "app_lock_help" -> "Activez un code de 4 à 8 chiffres. Vous pouvez aussi utiliser l’empreinte du téléphone si disponible."
+            "available" -> "Disponible"
+            "unavailable" -> "Indisponible"
+            "enabled" -> "Activé"
+            "disabled" -> "Désactivé"
+            "new_admin_pin" -> "Nouveau code administrateur (4 à 8 chiffres)"
+            "save_enable_lock" -> "Enregistrer et activer le verrouillage"
+            "disable_lock" -> "Désactiver le verrouillage"
+            "local_storage" -> "Stockage local (Room DB)"
             "icon_custom_title" -> "Personnalisation des icônes"
             "icon_custom_subtitle" -> "Choisissez le style des icônes de la barre de navigation"
             "icon_style_label" -> "Style des icônes :"
@@ -794,6 +817,29 @@ private fun settingsLanguageText(language: String, key: String): String {
             else -> key
         }
         "en" -> when (key) {
+            "remove_member" -> "Remove"
+            "enable_family_mode" -> "Enable purchases-only mode for"
+            "choose_category" -> "Choose category"
+            "item_name" -> "Item name"
+            "item_icon" -> "Icon"
+            "save" -> "Save"
+            "pick_image" -> "Choose image"
+            "image_selected" -> "Image selected"
+            "product_image" -> "Product image"
+            "price_dzd" -> "Price (DZD)"
+            "unit" -> "Unit"
+            "delete" -> "Delete"
+            "app_tagline" -> "Hisabati — manage your money clearly"
+            "app_lock_title" -> "Lock the app with a passcode on launch"
+            "app_lock_help" -> "Set a 4–8 digit passcode. You can also use your phone’s fingerprint when available."
+            "available" -> "Available"
+            "unavailable" -> "Unavailable"
+            "enabled" -> "Enabled"
+            "disabled" -> "Disabled"
+            "new_admin_pin" -> "New administrator PIN (4 to 8 digits)"
+            "save_enable_lock" -> "Save and enable lock"
+            "disable_lock" -> "Disable lock"
+            "local_storage" -> "Local storage (Room DB)"
             "icon_custom_title" -> "Icon customization"
             "icon_custom_subtitle" -> "Choose the icon style used in the navigation bar"
             "icon_style_label" -> "Icon style:"
@@ -850,6 +896,29 @@ private fun settingsLanguageText(language: String, key: String): String {
             else -> key
         }
         else -> when (key) {
+            "remove_member" -> "إزالة"
+            "enable_family_mode" -> "تفعيل وضع تسجيل المشتريات فقط للفرد"
+            "choose_category" -> "اختيار الفئة"
+            "item_name" -> "اسم الصنف"
+            "item_icon" -> "أيقونة"
+            "save" -> "حفظ"
+            "pick_image" -> "اختيار صورة"
+            "image_selected" -> "تم اختيار الصورة"
+            "product_image" -> "صورة المنتج"
+            "price_dzd" -> "السعر (دج)"
+            "unit" -> "الوحدة"
+            "delete" -> "حذف"
+            "app_tagline" -> "حساباتي — إدارة أموالك بوضوح"
+            "app_lock_title" -> "قفل التطبيق بالرمز السري عند الفتح"
+            "app_lock_help" -> "فعّل القفل برمز خاص من 4 إلى 8 أرقام. ويمكنك استخدام بصمة الهاتف بدلاً منه عند توفرها."
+            "available" -> "متاحة"
+            "unavailable" -> "غير متاحة"
+            "enabled" -> "مفعّل"
+            "disabled" -> "معطّل"
+            "new_admin_pin" -> "رمز المدير الجديد (4 إلى 8 أرقام)"
+            "save_enable_lock" -> "حفظ وتفعيل القفل"
+            "disable_lock" -> "تعطيل القفل"
+            "local_storage" -> "التخزين المحلي (Room DB)"
             "icon_custom_title" -> "تخصيص الشكل والأيقونات"
             "icon_custom_subtitle" -> "تحكم في أسلوب الأيقونات التي تظهر في شريط التنقل"
             "icon_style_label" -> "نمط الأيقونات:"
