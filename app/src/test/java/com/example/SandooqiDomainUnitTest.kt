@@ -4,6 +4,7 @@ import com.example.data.backup.BackupManager
 import com.example.data.backup.SandooqiBackupBundle
 import com.example.data.local.CreditorDebtEntity
 import com.example.data.local.MonthRecordEntity
+import com.example.data.local.ObligationEntity
 import com.example.data.local.SandooqiSettings
 import com.example.data.local.TailoringOrderEntity
 import com.example.data.local.TransactionEntity
@@ -18,6 +19,47 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SandooqiDomainUnitTest {
+
+    @Test
+    fun familyForecast_countsOnlyDatedDebtsAndMonthEndObligationsWithinHorizon() {
+        val debts = listOf(
+            CreditorDebtEntity(
+                creditor = "محل", item = "دين مستحق", amountCents = 1_000L,
+                paidCents = 0L, dueDateISO = "2026-12-05", dateISO = "2026-11-01",
+                ym = "2026-11", kind = "home_debt"
+            ),
+            CreditorDebtEntity(
+                creditor = "زبونة", item = "مبلغ منتظر", amountCents = 500L,
+                dueDateISO = "2026-12-10", dateISO = "2026-11-01",
+                ym = "2026-11", kind = "home_debt_in"
+            ),
+            CreditorDebtEntity(
+                creditor = "غير محدد", item = "بلا موعد", amountCents = 9_000L,
+                dueDateISO = "", dateISO = "2026-11-01", ym = "2026-11",
+                kind = "bill_debt"
+            )
+        )
+        val obligations = listOf(
+            ObligationEntity(
+                name = "فاتورة شهرية", amountCents = 2_000L,
+                startYM = "2026-12", paidMonthsCsv = ""
+            )
+        )
+
+        val sevenDays = LedgerCalculator.computeFamilyCashForecast(
+            10_000L, debts, obligations, "2026-12-01", 7
+        )
+        val thirtyDays = LedgerCalculator.computeFamilyCashForecast(
+            10_000L, debts, obligations, "2026-12-01", 30
+        )
+
+        assertEquals(9_000L, sevenDays.projectedBalanceCents)
+        assertEquals(9_000L, sevenDays.scheduledOutflowsCents)
+        assertEquals(0L, sevenDays.scheduledInflowsCents)
+        assertEquals(7_500L, thirtyDays.projectedBalanceCents)
+        assertEquals(3_000L, thirtyDays.scheduledOutflowsCents)
+        assertEquals(500L, thirtyDays.scheduledInflowsCents)
+    }
 
     @Test
     fun moneyFormat_parsesArabicAndLatinNumeralsAccurately() {
