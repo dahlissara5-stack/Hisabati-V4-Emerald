@@ -1339,11 +1339,26 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun fundSeasonalBudget(season: SeasonalBudgetEntity, addCents: Long) = viewModelScope.launch {
         if (addCents <= 0L) return@launch
-        seasonDao.update(season.copy(savedCents = season.savedCents + addCents))
-        showToast("تم تخصيص ${MoneyFormat.formatDzd(addCents)} لـ ${season.name}")
+        val result = db.withTransaction {
+            val current = seasonDao.getById(season.id) ?: return@withTransaction false
+            seasonDao.update(current.copy(savedCents = Math.addExact(current.savedCents, addCents)))
+            true
+        }
+        showToast(if (result) "تم تخصيص ${MoneyFormat.formatDzd(addCents)} لـ ${season.name}" else "ميزانية الموسم غير موجودة")
     }
 
-    fun deleteSeasonalBudget(id: Long) = viewModelScope.launch { seasonDao.deleteById(id) }
+    fun deleteSeasonalBudget(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = seasonDao.getById(id)
+            when {
+                current == null -> "ميزانية الموسم غير موجودة"
+                current.savedCents > 0L -> "لا يمكن حذف ميزانية لها مبلغ مخصص؛ احتفظ بسجلها"
+                else -> { seasonDao.deleteById(id); null }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف ميزانية الموسم الفارغة")
+    }
+
 
     // --- Tailoring Workshop ---
     fun addTailoringOrder(
