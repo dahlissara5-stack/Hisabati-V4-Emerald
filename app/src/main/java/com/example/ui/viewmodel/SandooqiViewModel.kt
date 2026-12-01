@@ -1547,19 +1547,35 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun consumeSewMaterial(mat: SewMaterialEntity, usedQty: Double) = viewModelScope.launch {
-        if (usedQty <= 0 || usedQty > mat.qty) {
-            showToast("الكمية غير متوفرة")
+        if (!usedQty.isFinite() || usedQty <= 0.0) {
+            showToast("أدخل كمية استهلاك صحيحة")
             return@launch
         }
-        materialDao.update(mat.copy(qty = mat.qty - usedQty))
+        val changed = materialDao.changeQuantity(mat.id, -usedQty) == 1
+        showToast(if (changed) "تم تحديث كمية المخزون" else "الكمية المطلوبة غير متوفرة أو تغير رصيد المخزون")
     }
 
     fun restockSewMaterial(mat: SewMaterialEntity, addQty: Double) = viewModelScope.launch {
-        if (addQty <= 0) return@launch
-        materialDao.update(mat.copy(qty = mat.qty + addQty))
+        if (!addQty.isFinite() || addQty <= 0.0) {
+            showToast("أدخل كمية إضافة صحيحة")
+            return@launch
+        }
+        val changed = materialDao.changeQuantity(mat.id, addQty) == 1
+        showToast(if (changed) "تمت إضافة الكمية إلى المخزون" else "تعذر تحديث سجل المادة")
     }
 
-    fun deleteSewMaterial(id: Long) = viewModelScope.launch { materialDao.deleteById(id) }
+    fun deleteSewMaterial(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = materialDao.getById(id)
+            when {
+                current == null -> "المادة غير موجودة"
+                current.qty > 0.0 -> "لا يمكن حذف مادة ما زالت لها كمية في المخزون؛ استهلكها أو صحح كميتها أولاً"
+                else -> { materialDao.deleteById(id); null }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف سجل المادة الفارغ")
+    }
+
 
     fun addSewingMachine(machine: SewingMachine) = viewModelScope.launch {
         if (machine.name.isBlank()) return@launch
