@@ -584,14 +584,13 @@ private fun HomeAccountTile(
     Surface(
         modifier = modifier
             .heightIn(min = 108.dp)
-            .shadow(6.dp, RoundedCornerShape(23.dp), clip = false)
-            .clip(RoundedCornerShape(23.dp))
+            .clip(RoundedCornerShape(15.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(23.dp),
+        shape = RoundedCornerShape(15.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.34f)),
-        shadowElevation = 4.dp,
-        tonalElevation = 1.dp
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -640,13 +639,12 @@ private fun HomeMetricCard(
 ) {
     Surface(
         modifier = modifier
-            .heightIn(min = 108.dp)
-            .shadow(5.dp, RoundedCornerShape(23.dp), clip = false),
-        shape = RoundedCornerShape(23.dp),
+            .heightIn(min = 108.dp),
+        shape = RoundedCornerShape(15.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
-        shadowElevation = 4.dp,
-        tonalElevation = 1.dp
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -744,8 +742,8 @@ private fun AdvisorAlertRow(text: String, color: Color, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, color.copy(alpha = 0.20f)),
-        shadowElevation = 2.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 0.dp,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -796,14 +794,14 @@ private fun ShortcutChip(
     onClick: () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(15.dp),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 3.dp,
-        tonalElevation = 1.dp,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.26f)),
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier
             .heightIn(min = 78.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(15.dp))
             .clickable(onClick = onClick)
             .testTag(testTag)
     ) {
