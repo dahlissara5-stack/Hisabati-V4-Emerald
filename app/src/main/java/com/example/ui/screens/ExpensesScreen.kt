@@ -1184,34 +1184,41 @@ fun ExpensesScreen(
                                     modifier = Modifier.fillMaxSize()
                                 )
                             } else {
-                                Box(Modifier.fillMaxSize()) {
+                                val dedicatedProductDrawable = marketProduct?.let {
+                                    productSpecificDrawableOrNull(it.name)
+                                }
+                                if (marketProduct != null && dedicatedProductDrawable == null) {
+                                    // Products without an individual photo get their own emoji tile
+                                    // instead of repeating the same category cover across the list.
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(
+                                                Brush.linearGradient(
+                                                    listOf(
+                                                        MaterialTheme.colorScheme.primaryContainer,
+                                                        MaterialTheme.colorScheme.tertiaryContainer
+                                                    )
+                                                )
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = marketProduct.emoji.ifBlank { "🛍️" },
+                                            style = MaterialTheme.typography.headlineSmall
+                                        )
+                                    }
+                                } else {
                                     Image(
                                         painter = painterResource(
-                                            id = marketProduct?.let {
-                                                productKeyToDrawable(it.name, item.categoryKey.ifBlank { it.categoryKey })
-                                            } ?: expenseCategoryToDrawable(item.category, item.name)
+                                            id = dedicatedProductDrawable
+                                                ?: marketProduct?.let { categoryKeyToDrawable(it.categoryKey) }
+                                                ?: expenseCategoryToDrawable(item.category, item.name)
                                         ),
                                         contentDescription = item.name,
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize()
                                     )
-                                    // Category photos are shared by several products. Keep the
-                                    // product's own emoji prominent so market rows never look identical.
-                                    marketProduct?.emoji?.takeIf { it.isNotBlank() }?.let { emoji ->
-                                        Box(
-                                            modifier = Modifier
-                                                .align(Alignment.BottomEnd)
-                                                .padding(3.dp)
-                                                .clip(RoundedCornerShape(8.dp))
-                                                .background(Color.Black.copy(alpha = 0.68f))
-                                                .padding(horizontal = 5.dp, vertical = 2.dp)
-                                        ) {
-                                            Text(
-                                                text = emoji,
-                                                style = MaterialTheme.typography.titleMedium
-                                            )
-                                        }
-                                    }
                                 }
                             }
                         }
@@ -1291,7 +1298,7 @@ fun ExpensesScreen(
 
 
 @DrawableRes
-private fun productKeyToDrawable(productName: String, categoryKey: String): Int = when (productName) {
+private fun productSpecificDrawableOrNull(productName: String): Int? = when (productName.trim()) {
     // خضر وفواكه: صورة مستقلة لكل منتج أساسي
     "طماطم" -> R.drawable.img_prod_tomato
     "بصل" -> R.drawable.img_prod_onion
@@ -1326,8 +1333,12 @@ private fun productKeyToDrawable(productName: String, categoryKey: String): Int 
     "مايونيز" -> R.drawable.img_prod_mayonnaise
     "حليب مجفف" -> R.drawable.img_prod_milk_powder
     "ملح", "ملح الطعام", "ملح خشن" -> R.drawable.img_cat_spices
-    else -> categoryKeyToDrawable(categoryKey)
+    else -> null
 }
+
+@DrawableRes
+private fun productKeyToDrawable(productName: String, categoryKey: String): Int =
+    productSpecificDrawableOrNull(productName) ?: categoryKeyToDrawable(categoryKey)
 
 @DrawableRes
 private fun categoryKeyToDrawable(categoryKey: String): Int = when (categoryKey) {
