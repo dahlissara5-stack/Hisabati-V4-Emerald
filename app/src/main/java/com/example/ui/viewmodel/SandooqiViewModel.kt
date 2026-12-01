@@ -879,7 +879,17 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun deleteObligation(id: Long) = viewModelScope.launch { oblDao.deleteById(id) }
+    fun deleteObligation(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = oblDao.getById(id)
+            when {
+                current == null -> "الالتزام غير موجود"
+                current.paidMonthsCsv.isNotBlank() -> "لا يمكن حذف التزام سُجلت له دفعات؛ احتفظ بسجله للمراجعة"
+                else -> { oblDao.deleteById(id); null }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف الالتزام غير المدفوع")
+    }
 
     fun addFacPlan(
         name: String,
@@ -940,7 +950,17 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun deleteFacPlan(id: Long) = viewModelScope.launch { facDao.deleteById(id) }
+    fun deleteFacPlan(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = facDao.getById(id)
+            when {
+                current == null -> "الخطة غير موجودة"
+                current.paidMonths > 0 -> "لا يمكن حذف خطة سُجلت لها أقساط؛ احتفظ بسجلها"
+                else -> { facDao.deleteById(id); null }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف الخطة غير المدفوعة")
+    }
 
     fun addDeduction(isService: Boolean, name: String, amountCents: Long, targetYM: String) = viewModelScope.launch {
         if (amountCents <= 0L) {
@@ -1716,7 +1736,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 }
             }
         }
-        if (result != null) showToast(result) else showToast("تم حذف الخدمة وحركاتها المالية المرتبطة")
+        if (result != null) showToast(result) else showToast("تم حذف سجل الخدمة الذي لا يحتوي على حركات مالية مرتبطة")
     }
 
     fun addSewProject(
@@ -1814,7 +1834,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 }
             }
         }
-        if (result != null) showToast(result) else showToast("تم حذف المشروع وحركاته المالية المرتبطة")
+        if (result != null) showToast(result) else showToast("تم حذف سجل المشروع الذي لا يحتوي على حركات مالية مرتبطة")
     }
 
     fun addSewingMeterIncome(meters: Double, rateCents: Long, note: String) = viewModelScope.launch {
@@ -2159,23 +2179,43 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         resetSewDebts: Boolean
     ) = viewModelScope.launch {
         val ym = DateUtils.currentYM()
-        if (resetSalary) {
-            val existing = monthDao.getByYm(ym) ?: MonthRecordEntity(ym = ym)
-            monthDao.upsert(existing.copy(salary1Cents = 0L, salary2Cents = 0L))
+        val error = db.withTransaction {
+            val transactions = txDao.getAll()
+            if (resetFamilyMonth) {
+                val familyMonth = transactions.filter { it.accountId == "family" && it.ym == ym }
+                val hasLinkedFinancialState = familyMonth.any {
+                    it.homeDebtId != null || it.isCreditPurchase ||
+                        it.category == "debt_payment" || it.category == "bill" ||
+                        it.name.startsWith("التزام شهري:") ||
+                        it.name.startsWith("تسديد كراء") || it.name.startsWith("تحصيل كراء")
+                }
+                if (hasLinkedFinancialState) {
+                    return@withTransaction "تعذر تصفير حركات العائلة لهذا الشهر: توجد دفعات مرتبطة بديون أو التزامات أو كراء؛ احتفظ بتطابق السجلات"
+                }
+            }
+            if (resetSewingAccount) {
+                val sewingTransactions = transactions.filter {
+                    it.accountId == "sewing" || it.transferFromAccountId == "sewing" || it.transferToAccountId == "sewing"
+                }
+                val hasLinkedFinancialState = sewingTransactions.any {
+                    it.orderId != null || it.sewServiceId != null || it.sewProjectId != null ||
+                        it.name.startsWith("تحصيل دفعة دين") || it.name.startsWith("تسديد دفعة دين")
+                }
+                if (hasLinkedFinancialState) {
+                    return@withTransaction "تعذر تصفير حساب الخياطة: توجد دفعات مرتبطة بطلبيات أو خدمات أو مشاريع أو ديون؛ احتفظ بتطابق السجلات"
+                }
+            }
+            if (resetSalary) {
+                val existing = monthDao.getByYm(ym) ?: MonthRecordEntity(ym = ym)
+                monthDao.upsert(existing.copy(salary1Cents = 0L, salary2Cents = 0L))
+            }
+            if (resetFamilyMonth) txDao.clearFamilyMonth(ym)
+            if (resetSewingAccount) txDao.clearSewingAccount()
+            if (resetHomeDebts) debtDao.clearHomeAndBillDebts()
+            if (resetSewDebts) debtDao.clearSewingDebts()
+            null
         }
-        if (resetFamilyMonth) {
-            txDao.clearFamilyMonth(ym)
-        }
-        if (resetSewingAccount) {
-            txDao.clearSewingAccount()
-        }
-        if (resetHomeDebts) {
-            debtDao.clearHomeAndBillDebts()
-        }
-        if (resetSewDebts) {
-            debtDao.clearSewingDebts()
-        }
-        showToast("تم تصفير الأقسام المحددة بنجاح")
+        if (error != null) showToast(error) else showToast("تم تصفير الأقسام المحددة بنجاح")
     }
 
     fun resetAllData() = viewModelScope.launch {
