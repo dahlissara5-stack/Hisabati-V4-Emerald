@@ -49,6 +49,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     private val _showQuickAddSheet = MutableStateFlow(false)
 
     private val budgetBalancesFlow = budgetEnvelopeDao.observeBalances()
+    private val budgetMovementsFlow = budgetEnvelopeDao.observeAllMovements()
 
     private val coreBundleFlow = combine(
         prefs.settingsFlow,
@@ -109,8 +110,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         savingsAndSewFlow,
         extrasFlow,
         uiControlsFlow,
-        budgetBalancesFlow
-    ) { core, sew, extras, ui, budgetBalances ->
+        budgetBalancesFlow,
+        budgetMovementsFlow
+    ) { core, sew, extras, ui, budgetBalances, budgetMovements ->
         val curYm = DateUtils.currentYM()
         val today = DateUtils.todayISO()
         val curRep = LedgerCalculator.computeMonthlyReport(curYm, core.txs, extras.months, core.settings)
@@ -138,6 +140,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             reportYM = ui.reportYm,
             settings = core.settings,
             budgetEnvelopeBalances = budgetBalances.associate { it.envelopeId to it.balanceCents },
+            budgetEnvelopeMovements = budgetMovements,
             isAppLocked = locked,
             transactions = core.txs,
             debts = core.debts,
@@ -1993,7 +1996,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 marketItems = s.marketItems,
                 priceChecks = s.priceChecks,
                 warranties = s.warranties,
-                monthRecords = s.monthRecords.values.toList()
+                monthRecords = s.monthRecords.values.toList(),
+                budgetEnvelopeBalances = s.budgetEnvelopeBalances.map { (id, balance) -> BudgetEnvelopeBalanceEntity(id, balance) },
+                budgetEnvelopeMovements = s.budgetEnvelopeMovements
             )
         )
     }
@@ -2043,6 +2048,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 priceDao.clearAll(); priceDao.insertAll(bundle.priceChecks)
                 warrantyDao.clearAll(); warrantyDao.insertAll(bundle.warranties)
                 monthDao.clearAll(); monthDao.insertAll(bundle.monthRecords)
+                budgetEnvelopeDao.clearAllBalances(); budgetEnvelopeDao.insertAllBalances(bundle.budgetEnvelopeBalances)
+                budgetEnvelopeDao.clearAllMovements(); budgetEnvelopeDao.insertAllMovements(bundle.budgetEnvelopeMovements)
 
                 // Keep settings opt-in, and include them in the guarded restore operation.
                 if (importSettings) prefs.applySettings(bundle.settings)
