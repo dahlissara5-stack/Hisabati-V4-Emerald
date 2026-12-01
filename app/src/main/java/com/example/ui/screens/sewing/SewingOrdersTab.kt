@@ -237,47 +237,48 @@ private fun OrderListControls(
                 val rem = LedgerCalculator.orderRemainingCents(order)
                 val isLate = !order.isCancelled && !order.isDone && order.dueDateISO.isNotBlank() && order.dueDateISO < today
                 SandooqiCard {
-                    Column(
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (order.photoUri.isNotBlank()) {
                             AsyncImage(
                                 model = order.photoUri,
                                 contentDescription = "صورة الموديل",
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(82.dp).clip(RoundedCornerShape(18.dp))
+                                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp))
                             )
                         }
-                        Text(
-                            text = "طلبية #${order.id}",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "${order.client} — ${order.item}",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                        if (order.phone.isNotBlank()) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
                             Text(
-                                text = "الهاتف: ${order.phone}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                text = "${order.client} — ${order.item}",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
+                            Text(
+                                text = "طلبية #${order.id}  •  م ${order.id}  •  التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (order.phone.isNotBlank()) {
+                                Text("الهاتف: ${order.phone}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (isLate) {
+                                Text("تجاوزت موعد التسليم", color = ExpenseRed, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            }
                         }
                         Surface(
-                            shape = RoundedCornerShape(50),
+                            shape = RoundedCornerShape(10.dp),
                             color = when {
                                 order.isCancelled -> MaterialTheme.colorScheme.errorContainer
                                 order.isDone -> IncomeGreen.copy(alpha = 0.14f)
                                 isLate -> ExpenseRed.copy(alpha = 0.12f)
-                                else -> MaterialTheme.colorScheme.primaryContainer
+                                else -> GoldAccent.copy(alpha = 0.18f)
                             }
                         ) {
                             Text(
@@ -286,23 +287,12 @@ private fun OrderListControls(
                                     order.isCancelled -> MaterialTheme.colorScheme.onErrorContainer
                                     order.isDone -> IncomeGreen
                                     isLate -> ExpenseRed
-                                    else -> MaterialTheme.colorScheme.onPrimaryContainer
+                                    else -> GoldAccent
                                 },
                                 fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.labelMedium,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp)
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
-                        }
-                        Text(
-                            text = "التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}" +
-                                (if (order.fittingDateISO.isNotBlank()) "   •   القياس: ${order.fittingDateISO}" else ""),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (isLate) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = if (isLate) FontWeight.Bold else FontWeight.Medium,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                        if (isLate) {
-                            Text("تجاوزت موعد التسليم", color = ExpenseRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         }
                     }
 
@@ -318,8 +308,8 @@ private fun OrderListControls(
                         ).forEach { (label, value, accent) ->
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(14.dp),
-                                color = accent.copy(alpha = 0.10f)
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
                             ) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 9.dp),
