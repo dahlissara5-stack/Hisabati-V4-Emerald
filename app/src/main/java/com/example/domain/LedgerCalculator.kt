@@ -61,6 +61,13 @@ data class CreditorGroupSummary(
 
 data class DebtPaymentAllocation(val debtId: Long, val amountCents: Long)
 
+data class FamilyCashForecast(
+    val days: Int,
+    val projectedBalanceCents: Long,
+    val scheduledOutflowsCents: Long,
+    val scheduledInflowsCents: Long
+)
+
 data class WorkshopSummary(
     val totalOrdersCount: Int,
     val openOrdersCount: Int,
@@ -301,6 +308,84 @@ object LedgerCalculator {
                 )
             }
             .sortedWith(compareByDescending<CreditorGroupSummary> { it.remainingCents > 0L }.thenByDescending { it.remainingCents })
+    }
+
+    /**
+     * Conservative family-cash forecast from dated debts/receivables and monthly obligations.
+     * Undated debts are deliberately excluded; recurring obligations are assumed due on month-end.
+     * This is an estimate only and never changes the ledger balance.
+     */
+    fun computeFamilyCashForecast(
+        currentBalanceCents: Long,
+        debts: List<CreditorDebtEntity>,
+        obligations: List<ObligationEntity>,
+        todayISO: String,
+        days: Int
+    ): FamilyCashForecast {
+        require(days > 0)
+        val endISO = shiftDateISO(todayISO, days)
+        val datedDebts = debts.filter {
+            !it.settled && it.dueDateISO.isNotBlank() &&
+                it.dueDateISO <= endISO && it.amountCents > it.paidCents
+        }
+        val outgoing = datedDebts.filter { it.kind in setOf("home_debt", "bill_debt", "rent_out") }
+            .sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }
+        val incoming = datedDebts.filter { it.kind in setOf("home_debt_in", "rent_in") }
+            .sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }
+
+        var obligationOut = 0L
+        for (obligation in obligations) {
+            var month = obligation.startYM
+            var guard = 0
+            while (month.isNotBlank() && month <= endISO.take(7) && guard < 36) {
+                val monthEnd = monthEndISO(month)
+                val paid = obligation.paidMonthsCsv.split(",").map { it.trim() }.any { it == month }
+                if (!paid && monthEnd >= todayISO && monthEnd <= endISO) {
+                    obligationOut += max(0L, obligation.amountCents)
+                }
+                month = DateUtils.shiftYM(month, 1)
+                guard++
+            }
+        }
+        val totalOut = outgoing + obligationOut
+        return FamilyCashForecast(
+            days = days,
+            projectedBalanceCents = currentBalanceCents - totalOut + incoming,
+            scheduledOutflowsCents = totalOut,
+            scheduledInflowsCents = incoming
+        )
+    }
+
+    private fun shiftDateISO(iso: String, days: Int): String {
+        return try {
+            val parts = iso.split("-")
+            if (parts.size != 3) return iso
+            val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"), java.util.Locale.US)
+            cal.clear()
+            cal.set(parts[0].toInt(), parts[1].toInt() - 1, parts[2].toInt())
+            cal.add(java.util.Calendar.DAY_OF_MONTH, days)
+            java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply {
+                timeZone = java.util.TimeZone.getTimeZone("UTC")
+            }.format(cal.time)
+        } catch (_: Exception) {
+            iso
+        }
+    }
+
+    private fun monthEndISO(ym: String): String {
+        return try {
+            val parts = ym.split("-")
+            if (parts.size != 2) return ""
+            val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"), java.util.Locale.US)
+            cal.clear()
+            cal.set(parts[0].toInt(), parts[1].toInt() - 1, 1)
+            cal.set(java.util.Calendar.DAY_OF_MONTH, cal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH))
+            java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply {
+                timeZone = java.util.TimeZone.getTimeZone("UTC")
+            }.format(cal.time)
+        } catch (_: Exception) {
+            ""
+        }
     }
 
     fun computeWorkshopSummary(orders: List<TailoringOrderEntity>): WorkshopSummary {
