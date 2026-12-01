@@ -421,17 +421,34 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun deleteTransaction(tx: TransactionEntity) = viewModelScope.launch {
         val error = db.withTransaction {
-            if (tx.transferId != null) {
-                txDao.deleteByTransferId(tx.transferId)
-                null
-            } else {
-                val linkedDebt = if (tx.isCreditPurchase) tx.homeDebtId?.let { debtDao.getById(it) } else null
-                if (linkedDebt != null && linkedDebt.paidCents > 0L) {
-                    "لا يمكن حذف شراء بالدين بعد تسجيل تسديدات عليه؛ احذف أو صحح التسديدات أولاً"
-                } else {
-                    txDao.deleteById(tx.id)
-                    if (linkedDebt != null) debtDao.deleteById(linkedDebt.id)
-                    null
+            val current = txDao.getById(tx.id)
+            when {
+                current == null -> "العملية غير موجودة أو حُذفت مسبقاً"
+                current.transferId != null -> {
+                    if (txDao.countByTransferId(current.transferId) != 2) {
+                        "تعذر حذف التحويل بأمان: طرفا التحويل غير مكتملين"
+                    } else {
+                        txDao.deleteByTransferId(current.transferId)
+                        null
+                    }
+                }
+                current.orderId != null ->
+                    "لا يمكن حذف دفعة أو استرداد مرتبط بطلبية من السجل العام؛ استخدم إدارة الطلبية حتى تبقى الدفعات متطابقة"
+                current.sewServiceId != null ->
+                    "لا يمكن حذف حركة مرتبطة بخدمة خياطة من السجل العام؛ احتفظ بتطابق سجل الخدمة والحركات"
+                current.sewProjectId != null ->
+                    "لا يمكن حذف حركة مرتبطة بمشروع خياطة من السجل العام؛ احتفظ بتطابق سجل المشروع والحركات"
+                budgetEnvelopeDao.countMovementsForTransaction(current.id) > 0 ->
+                    "لا يمكن حذف حركة مرتبطة بتنظيم الميزانية؛ احفظ تطابق رصيد البند وسجل حركاته"
+                else -> {
+                    val linkedDebt = current.homeDebtId?.let { debtDao.getById(it) }
+                    if (linkedDebt != null && linkedDebt.paidCents > 0L) {
+                        "لا يمكن حذف شراء بالدين بعد تسجيل تسديدات عليه؛ احذف أو صحح التسديدات أولاً"
+                    } else {
+                        txDao.deleteById(current.id)
+                        if (linkedDebt != null) debtDao.deleteById(linkedDebt.id)
+                        null
+                    }
                 }
             }
         }
