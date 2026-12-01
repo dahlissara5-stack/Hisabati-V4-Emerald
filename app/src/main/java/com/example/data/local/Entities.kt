@@ -1,6 +1,7 @@
 package com.example.data.local
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "transactions")
@@ -229,7 +230,7 @@ data class BudgetEnvelopeBalanceEntity(
     val balanceCents: Long = 0L
 )
 
-@Entity(tableName = "budget_envelope_movements")
+@Entity(tableName = "budget_envelope_movements", indices = [Index("envelopeId"), Index("relatedEnvelopeId")])
 data class BudgetEnvelopeMovementEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val envelopeId: Long,
