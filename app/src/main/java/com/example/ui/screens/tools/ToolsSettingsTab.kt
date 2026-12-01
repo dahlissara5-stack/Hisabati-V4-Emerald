@@ -417,8 +417,8 @@ fun LazyListScope.toolsSettingsTab(
         var languageMenuExpanded by remember { mutableStateOf(false) }
         SandooqiCard {
             SectionHeader(
-                title = "لغة التطبيق",
-                subtitle = "اختر اللغة؛ يتم حفظ الاختيار وتغيير اتجاه الواجهة. ترجمة النصوص مستمرة على مراحل.",
+                title = settingsLanguageText(state.settings.language, "language_title"),
+                subtitle = settingsLanguageText(state.settings.language, "language_subtitle"),
                 icon = Icons.Rounded.Language
             )
             Box {
@@ -434,7 +434,7 @@ fun LazyListScope.toolsSettingsTab(
                         }
                     )
                     Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Rounded.ExpandMore, contentDescription = "اختيار اللغة")
+                    Icon(Icons.Rounded.ExpandMore, contentDescription = settingsLanguageText(state.settings.language, "choose_language"))
                 }
                 DropdownMenu(
                     expanded = languageMenuExpanded,
@@ -733,6 +733,31 @@ fun LazyListScope.toolsSettingsTab(
         }
     }
 }
+
+
+private fun settingsLanguageText(language: String, key: String): String {
+    return when (language) {
+        "fr" -> when (key) {
+            "language_title" -> "Langue de l’application"
+            "language_subtitle" -> "Choisissez la langue. Votre choix est enregistré et le sens de l’interface s’adapte automatiquement."
+            "choose_language" -> "Choisir la langue"
+            else -> key
+        }
+        "en" -> when (key) {
+            "language_title" -> "App language"
+            "language_subtitle" -> "Choose your language. Your choice is saved and the interface direction adjusts automatically."
+            "choose_language" -> "Choose language"
+            else -> key
+        }
+        else -> when (key) {
+            "language_title" -> "لغة التطبيق"
+            "language_subtitle" -> "اختر اللغة؛ يتم حفظ اختيارك ويتغير اتجاه الواجهة تلقائياً."
+            "choose_language" -> "اختيار اللغة"
+            else -> key
+        }
+    }
+}
+
 
 @Composable
 private fun ResetCheckboxRow(
