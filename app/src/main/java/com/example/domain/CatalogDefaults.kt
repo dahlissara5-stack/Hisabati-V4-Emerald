@@ -34,6 +34,8 @@ object CatalogDefaults {
         "fish" to "أسماك",
         "spices" to "توابل",
         "food" to "مواد غذائية",
+        "gasdrinks" to "مشروبات غازية",
+        "stilldrinks" to "مشروبات غير غازية",
         "cleaning" to "مواد النظافة"
     )
 
@@ -132,6 +134,30 @@ object CatalogDefaults {
         CatalogProduct("خميرة الخبز", "🧫", "food", "مواد غذائية", "علبة"),
         CatalogProduct("خميرة كيميائية", "🥄", "food", "مواد غذائية", "علبة"),
         CatalogProduct("زبدة الفول السوداني", "🥜", "food", "مواد غذائية", "علبة"),
+        // مشروبات غازية متداولة في الجزائر — صور حقيقية لعبوات المنتجات
+        CatalogProduct("سيليكتو قارورة زجاجية 1 لتر", "🥤", "gasdrinks", "مشروبات غازية", "حبة",
+            "https://hamoud-boualem.com/app/uploads/2024/03/1L-verre-1-scaled.jpg"),
+        CatalogProduct("حمود البيضاء قارورة 1 لتر", "🥤", "gasdrinks", "مشروبات غازية", "حبة",
+            "https://hamoud-boualem.com/app/uploads/2024/03/Blanche-1L-pet-min.png"),
+        CatalogProduct("Slim برتقال 25 سل", "🥤", "gasdrinks", "مشروبات غازية", "حبة",
+            "https://hamoud-boualem.com/app/uploads/2024/03/25CL-verre-2-scaled.jpg"),
+        CatalogProduct("حمود كولا 1 لتر", "🥤", "gasdrinks", "مشروبات غازية", "حبة",
+            "https://hamoud-boualem.com/app/uploads/2024/06/cola-bouteillle-1l.png"),
+        CatalogProduct("نڨاوس Classic Orange غازي 2 لتر", "🥤", "gasdrinks", "مشروبات غازية", "حبة",
+            "https://moroccansouq.ca/cdn/shop/files/ngaous-classic-orange-soda-2l-algerian-soft-drink-zaytunamartca-5689903_2048x.png?v=1779707232"),
+        // مشروبات غير غازية متداولة في الجزائر — صور حقيقية للعبوات
+        CatalogProduct("عصير رويبة برتقال 1 لتر", "🧃", "stilldrinks", "مشروبات غير غازية", "حبة",
+            "https://www.nahla.shop/public/images/restaurant/items/item375910290.jpg"),
+        CatalogProduct("عصير نڨاوس برتقال 2 لتر", "🧃", "stilldrinks", "مشروبات غير غازية", "حبة",
+            "https://topribejaia.com/wp-content/uploads/2021/07/Ngaous-Jus-2l.jpg"),
+        CatalogProduct("عصير Ramy برتقال 1 لتر", "🧃", "stilldrinks", "مشروبات غير غازية", "حبة",
+            "https://www.butigon.com/958-large_default/zumo-ramy-de-naranja-1l.jpg"),
+        CatalogProduct("Candia Twist خوخ ومشمش 20 سل", "🧃", "stilldrinks", "مشروبات غير غازية", "حبة",
+            "https://cordoba381175425.wordpress.com/wp-content/uploads/2021/01/produits-candia-algerie-twist-paeche-abricot-1.png"),
+        CatalogProduct("ماء إيفري 1.5 لتر", "💧", "stilldrinks", "مشروبات غير غازية", "حبة",
+            "https://topribejaia.com/wp-content/uploads/2021/07/Ifri-Eau-Minerales-1.5L.jpg"),
+        CatalogProduct("ماء طودجة 1.5 لتر", "💧", "stilldrinks", "مشروبات غير غازية", "حبة",
+            "https://i0.wp.com/www.taibaoline.com/wp-content/uploads/2024/03/Remove-bg.ai_1711223508981.png?fit=600%2C600&ssl=1"),
         // مواد النظافة: صور فوتوغرافية مستقلة لكل منتج
         CatalogProduct("سائل غسل الأواني", "🧴", "cleaning", "مواد النظافة", "لتر",
             "https://www.trolley.co.uk/img/product/UDH695"),
