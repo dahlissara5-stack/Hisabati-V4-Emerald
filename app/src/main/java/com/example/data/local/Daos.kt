@@ -82,6 +82,9 @@ interface ObligationDao {
     @Query("SELECT * FROM obligations ORDER BY id DESC")
     fun observeAll(): Flow<List<ObligationEntity>>
 
+    @Query("SELECT * FROM obligations WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): ObligationEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: ObligationEntity): Long
 
@@ -102,6 +105,9 @@ interface ObligationDao {
 interface FacPlanDao {
     @Query("SELECT * FROM fac_plans ORDER BY id DESC")
     fun observeAll(): Flow<List<FacPlanEntity>>
+
+    @Query("SELECT * FROM fac_plans WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): FacPlanEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: FacPlanEntity): Long
@@ -180,6 +186,9 @@ interface TailoringOrderDao {
 
     @Update
     suspend fun update(item: TailoringOrderEntity)
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE orderId = :orderId")
+    suspend fun countLinkedTransactions(orderId: Long): Int
 
     @Query("DELETE FROM tailoring_orders WHERE id = :id")
     suspend fun deleteById(id: Long)
