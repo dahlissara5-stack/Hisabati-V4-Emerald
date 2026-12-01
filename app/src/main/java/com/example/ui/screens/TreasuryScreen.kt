@@ -79,6 +79,13 @@ fun TreasuryScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
+            ScreenTitleBanner(
+                title = "الخزينة والحسابات",
+                subtitle = "الأرصدة والتحويلات والحركات المالية",
+                icon = Icons.Rounded.AccountBalanceWallet
+            )
+        }
+        item {
             SectionPdfExportButton(
                 title = "الخزينة والحسابات",
                 fileName = "Hisabati_Treasury_${state.currentYM}.pdf",
