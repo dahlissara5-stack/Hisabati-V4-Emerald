@@ -1339,17 +1339,31 @@ fun ExpensesScreen(
                                             style = MaterialTheme.typography.headlineSmall
                                         )
                                     }
-                                } else {
+                                } else if (dedicatedProductDrawable != null) {
                                     Image(
-                                        painter = painterResource(
-                                            id = dedicatedProductDrawable
-                                                ?: marketProduct?.let { categoryKeyToDrawable(it.categoryKey) }
-                                                ?: expenseCategoryToDrawable(item.category, item.name)
-                                        ),
+                                        painter = painterResource(id = dedicatedProductDrawable),
                                         contentDescription = item.name,
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize()
                                     )
+                                } else {
+                                    // Unknown or ambiguous legacy products must not inherit a
+                                    // shared category cover that makes different items look identical.
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(
+                                                Brush.linearGradient(
+                                                    listOf(
+                                                        MaterialTheme.colorScheme.primaryContainer,
+                                                        MaterialTheme.colorScheme.tertiaryContainer
+                                                    )
+                                                )
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("🛒", style = MaterialTheme.typography.headlineSmall)
+                                    }
                                 }
                             }
                         }
