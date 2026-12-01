@@ -382,6 +382,9 @@ interface BudgetEnvelopeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun putBalance(item: BudgetEnvelopeBalanceEntity)
 
+    @Query("DELETE FROM budget_envelope_balances WHERE envelopeId = :envelopeId")
+    suspend fun deleteBalance(envelopeId: Long)
+
     @Query("UPDATE budget_envelope_balances SET balanceCents = balanceCents + :delta WHERE envelopeId = :envelopeId AND balanceCents + :delta >= 0")
     suspend fun changeBalance(envelopeId: Long, delta: Long): Int
 
