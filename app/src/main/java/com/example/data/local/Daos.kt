@@ -376,6 +376,9 @@ interface BudgetEnvelopeDao {
     @Query("SELECT * FROM budget_envelope_balances")
     fun observeBalances(): Flow<List<BudgetEnvelopeBalanceEntity>>
 
+    @Query("SELECT * FROM budget_envelope_balances")
+    suspend fun getAllBalances(): List<BudgetEnvelopeBalanceEntity>
+
     @Query("SELECT * FROM budget_envelope_balances WHERE envelopeId = :envelopeId LIMIT 1")
     suspend fun getBalance(envelopeId: Long): BudgetEnvelopeBalanceEntity?
 
