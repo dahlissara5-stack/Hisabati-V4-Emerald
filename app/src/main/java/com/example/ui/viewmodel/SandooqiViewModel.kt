@@ -1658,8 +1658,26 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun updateSewingMachineHours(id: Long, hours: Double) = viewModelScope.launch {
-        if (!hours.isFinite() || hours < 0.0) return@launch
-        prefs.updateSewingMachines { current -> current.map { if (it.id == id) it.copy(operatingHours = hours) else it } }
+        if (!hours.isFinite() || hours < 0.0) {
+            showToast("أدخل عدداً صحيحاً لساعات التشغيل")
+            return@launch
+        }
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map {
+                if (it.id == id) {
+                    found = true
+                    it.copy(operatingHours = hours)
+                } else it
+            }
+        }
+        showToast(
+            when {
+                !saved -> "تعذر حفظ ساعات التشغيل"
+                !found -> "الماكينة غير موجودة"
+                else -> "تم تحديث ساعات التشغيل"
+            }
+        )
     }
 
     fun addSewingMaintenanceRecord(machineId: Long, record: SewingMaintenanceRecord) = viewModelScope.launch {
