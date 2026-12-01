@@ -98,8 +98,10 @@ fun ReportsScreen(
     }
     val sewingSalesCents = monthlySewingOrders.filterNot { it.isCancelled }.sumOf { it.totalCents } +
         monthlySewingServices.sumOf { it.priceCents }
+    // laborCents is the tailoring fee charged to the customer, not a workshop expense.
+    // Only recorded material and service-supply costs are deducted here.
     val sewingCostsCents = monthlySewingOrders.filterNot { it.isCancelled }
-        .sumOf { it.materialCostCents + it.laborCents } +
+        .sumOf { it.materialCostCents } +
         monthlySewingServices.sumOf { it.threadCostCents + it.suppliesCostCents }
     val sewingCollectedCents = monthlySewingOrders.filterNot { it.isCancelled }
         .sumOf { (it.paidCents - it.refundedCents).coerceAtLeast(0L) } +
@@ -138,11 +140,11 @@ fun ReportsScreen(
                     add("تقرير الخياطة")
                     add("عدد الطلبيات غير الملغاة: ${monthlySewingOrders.count { !it.isCancelled }}")
                     add("المبيعات: ${MoneyFormat.formatDzd(sewingSalesCents, false)}")
-                    add("المقبوضات الصافية: ${MoneyFormat.formatDzd(sewingCollectedCents, false)}")
-                    add("التكاليف: ${MoneyFormat.formatDzd(sewingCostsCents, false)}")
+                    add("المقبوضات بعد الاسترداد: ${MoneyFormat.formatDzd(sewingCollectedCents, false)}")
+                    add("المواد واللوازم المسجلة: ${MoneyFormat.formatDzd(sewingCostsCents, false)}")
                     add("المتبقي عند الزبائن: ${MoneyFormat.formatDzd(sewingReceivablesCents, false)}")
-                    add("الصافي المحقق: ${MoneyFormat.formatDzd(sewingRealizedNetCents, false)}")
-                    add("الصافي المتوقع: ${MoneyFormat.formatDzd(sewingExpectedNetCents, false)}")
+                    add("المحصّل بعد التكاليف المسجلة: ${MoneyFormat.formatDzd(sewingRealizedNetCents, false)}")
+                    add("المبيعات بعد التكاليف المسجلة: ${MoneyFormat.formatDzd(sewingExpectedNetCents, false)}")
                     monthlySewingOrders.forEach { order ->
                         add("طلبية #${order.id} | ${order.client} | ${order.item} | ${if (order.isCancelled) "ملغاة" else order.stage} | الإجمالي: ${MoneyFormat.formatDzd(order.totalCents, false)} | المقبوض: ${MoneyFormat.formatDzd(order.paidCents, false)} | المسترد: ${MoneyFormat.formatDzd(order.refundedCents, false)}")
                     }
@@ -282,7 +284,7 @@ fun ReportsScreen(
                         Modifier.weight(1f)
                     )
                     StatTile(
-                        "تكاليف الطلبيات والخدمات",
+                        "المواد واللوازم المسجلة",
                         MoneyFormat.formatDzd(sewingCostsCents, privacy),
                         ExpenseRed,
                         MaterialTheme.colorScheme.surface,
@@ -292,14 +294,14 @@ fun ReportsScreen(
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatTile(
-                        "صافي المقبوضات بعد التكاليف",
+                        "المحصّل بعد التكاليف المسجلة",
                         MoneyFormat.formatDzd(sewingRealizedNetCents, privacy),
                         if (sewingRealizedNetCents >= 0L) IncomeGreen else ExpenseRed,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
                     )
                     StatTile(
-                        "الصافي المتوقع للطلبيات والخدمات",
+                        "المبيعات بعد التكاليف المسجلة",
                         MoneyFormat.formatDzd(sewingExpectedNetCents, privacy),
                         if (sewingExpectedNetCents >= 0L) IncomeGreen else ExpenseRed,
                         MaterialTheme.colorScheme.surface,
@@ -327,7 +329,7 @@ fun ReportsScreen(
                     )
                 }
                 Text(
-                    "صافي المقبوضات بعد التكاليف = المقبوضات الصافية − التكاليف المسجلة، والصافي المتوقع = المبيعات − التكاليف. يستبعد ملخص الورشة الطلبيات الملغاة بالكامل من المبيعات والتكاليف والمقبوضات. أما التقرير العام فيعرض القبض والاسترداد النقدي في الشهر الذي سُجلت فيه كل حركة؛ لذلك قد تختلف أرقام الشهرين عند إلغاء طلبية أو رد دفعة لاحقاً. الدفعة المستردة ليست إيراداً صافياً.",
+                    "المحصّل بعد التكاليف المسجلة = المقبوضات بعد الاسترداد − المواد واللوازم المسجلة، والمبيعات بعد التكاليف المسجلة = المبيعات − المواد واللوازم. لا تُطرح أجرة الخياطة المسجلة في الطلبية لأنها سعر خدمة للزبون وليست تكلفة ورشة. هذه المؤشرات لا تمثل صافي الربح قبل تسجيل أجور العمل والكهرباء واستهلاك الماكينات والصيانة. تُستبعد الطلبيات الملغاة من ملخص الورشة؛ أما التقرير العام فيعرض القبض والاسترداد في الشهر الذي سُجلت فيه كل حركة، لذلك قد تختلف أرقام الشهرين عند إلغاء طلبية أو رد دفعة لاحقاً.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
