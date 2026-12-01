@@ -10,7 +10,7 @@ import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 @JsonClass(generateAdapter = false)
 data class SandooqiBackupBundle(
     val app: String = "Sandooqi",
-    val version: Int = 2,
+    val version: Int = 3,
     val exportedAt: String,
     val settings: SandooqiSettings,
     val transactions: List<TransactionEntity>,
@@ -27,7 +27,9 @@ data class SandooqiBackupBundle(
     val marketItems: List<MarketItemEntity>,
     val priceChecks: List<PriceCheckEntity>,
     val warranties: List<WarrantyEntity>,
-    val monthRecords: List<MonthRecordEntity>
+    val monthRecords: List<MonthRecordEntity>,
+    val budgetEnvelopeBalances: List<BudgetEnvelopeBalanceEntity> = emptyList(),
+    val budgetEnvelopeMovements: List<BudgetEnvelopeMovementEntity> = emptyList()
 )
 
 object BackupManager {
