@@ -12,6 +12,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -53,6 +54,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -154,6 +157,9 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         fontFamily = state.settings.fontFamily,
         appearanceStyle = state.settings.appearanceStyle
     ) {
+        CompositionLocalProvider(
+            LocalLayoutDirection provides if (state.settings.language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
+        ) {
         if (showWelcome) {
             WelcomeScreen(onEnter = { showWelcome = false })
             return@SandooqiTheme
@@ -327,6 +333,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     }
                 )
             }
+        }
         }
     }
 }
