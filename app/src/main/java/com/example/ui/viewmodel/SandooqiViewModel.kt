@@ -1036,6 +1036,19 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun addCustomFamilyExpensePurpose(label: String) = viewModelScope.launch {
+        val cleaned = label.trim()
+        if (cleaned.isEmpty()) return@launch
+        val defaults = CatalogDefaults.expenseCategories
+        val current = uiState.value.settings.customFamilyExpensePurposes
+        if ((defaults + current).any { it.equals(cleaned, ignoreCase = true) }) {
+            showToast("الغرض موجود مسبقاً")
+            return@launch
+        }
+        prefs.updateCustomFamilyExpensePurposes(current + cleaned)
+        showToast("تمت إضافة الغرض $cleaned وحفظه")
+    }
+
     fun addFamilyExpense(person: String, item: String, amountCents: Long) = viewModelScope.launch {
         if (person.isBlank() || item.isBlank() || amountCents <= 0L) return@launch
         txDao.insert(
