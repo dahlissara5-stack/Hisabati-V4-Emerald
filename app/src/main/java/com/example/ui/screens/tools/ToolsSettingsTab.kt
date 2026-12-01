@@ -412,6 +412,51 @@ fun LazyListScope.toolsSettingsTab(
         }
     }
 
+    // Language preference and layout direction (screen translations are being migrated in stages).
+    item {
+        var languageMenuExpanded by remember { mutableStateOf(false) }
+        SandooqiCard {
+            SectionHeader(
+                title = "لغة التطبيق",
+                subtitle = "اختر اللغة؛ يتم حفظ الاختيار وتغيير اتجاه الواجهة. ترجمة النصوص مستمرة على مراحل.",
+                icon = Icons.Rounded.Language
+            )
+            Box {
+                OutlinedButton(
+                    onClick = { languageMenuExpanded = true },
+                    modifier = Modifier.fillMaxWidth().testTag("app_language_selector")
+                ) {
+                    Text(
+                        when (state.settings.language) {
+                            "fr" -> "Français"
+                            "en" -> "English"
+                            else -> "العربية"
+                        }
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.Rounded.ExpandMore, contentDescription = "اختيار اللغة")
+                }
+                DropdownMenu(
+                    expanded = languageMenuExpanded,
+                    onDismissRequest = { languageMenuExpanded = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("العربية") },
+                        onClick = { viewModel.setLanguage("ar"); languageMenuExpanded = false }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Français") },
+                        onClick = { viewModel.setLanguage("fr"); languageMenuExpanded = false }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("English") },
+                        onClick = { viewModel.setLanguage("en"); languageMenuExpanded = false }
+                    )
+                }
+            }
+        }
+    }
+
     // 3. Appearance, Security, Storage & Backup
     item {
         SandooqiCard {
