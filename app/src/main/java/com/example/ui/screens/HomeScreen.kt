@@ -71,19 +71,8 @@ fun HomeScreen(
 
     val expenseGroups = state.transactions.filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.category != "debt_payment" }.groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }.map { (name, items) -> name to items.sumOf { it.amountCents } }.sortedByDescending { it.second }
     val expenseBreakdown = if (expenseGroups.size > 6) expenseGroups.take(5) + ("أخرى" to expenseGroups.drop(5).sumOf { it.second }) else expenseGroups
-    val homeBackgroundColor = MaterialTheme.colorScheme.background
     LazyColumn(
-        modifier = Modifier.fillMaxSize().drawBehind {
-            drawRect(homeBackgroundColor)
-            val bubbleA = Offset(size.width * 0.92f, size.height * 0.12f)
-            val bubbleB = Offset(size.width * 0.08f, size.height * 0.43f)
-            val bubbleC = Offset(size.width * 0.88f, size.height * 0.76f)
-            drawCircle(Color(0x1835D6E8), radius = 132.dp.toPx(), center = bubbleA)
-            drawCircle(Color(0x1835D6A2), radius = 104.dp.toPx(), center = bubbleB)
-            drawCircle(Color(0x188B5CF6), radius = 146.dp.toPx(), center = bubbleC)
-            drawCircle(Color(0x3035D6E8), radius = 132.dp.toPx(), center = bubbleA, style = Stroke(width = 1.5.dp.toPx()))
-            drawCircle(Color(0x308B5CF6), radius = 146.dp.toPx(), center = bubbleC, style = Stroke(width = 1.5.dp.toPx()))
-        },
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(start = 14.dp, top = 12.dp, end = 14.dp, bottom = 184.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
