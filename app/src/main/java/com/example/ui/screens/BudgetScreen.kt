@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.local.SavingsGoalEntity
 import com.example.data.local.SeasonalBudgetEntity
 import com.example.domain.CatalogDefaults
+import com.example.domain.BudgetEnvelopeItem
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
@@ -80,6 +81,12 @@ fun BudgetScreen(
     var newEnvName by remember { mutableStateOf("") }
     var newEnvAmt by remember { mutableStateOf("") }
     var newEnvCategory by remember { mutableStateOf("") }
+    var activeEnvelope by remember { mutableStateOf<BudgetEnvelopeItem?>(null) }
+    var envelopeAction by remember { mutableStateOf("") }
+    var envelopeActionAmount by remember { mutableStateOf("") }
+    var envelopeActionDescription by remember { mutableStateOf("") }
+    var envelopeTargetId by remember { mutableStateOf<Long?>(null) }
+    var envelopeTargetMenuExpanded by remember { mutableStateOf(false) }
 
     val autoIncomeTotalCents = state.currentReport.family.externalIncomeCents
     val effectiveBudgetTotalCents = if (state.settings.monthlyFamilyBudgetCents > 0L) {
@@ -381,6 +388,23 @@ fun BudgetScreen(
                                     Spacer(Modifier.width(4.dp))
                                     Text("خصم من الخزينة", maxLines = 1)
                                 }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                TextButton(onClick = {
+                                    activeEnvelope = env; envelopeAction = "income"; envelopeActionAmount = ""; envelopeActionDescription = ""
+                                }) { Text("إضافة دخل") }
+                                TextButton(onClick = {
+                                    activeEnvelope = env; envelopeAction = "purchase"; envelopeActionAmount = ""; envelopeActionDescription = ""
+                                }) { Text("شراء") }
+                                TextButton(onClick = {
+                                    activeEnvelope = env; envelopeAction = "withdraw"; envelopeActionAmount = ""; envelopeActionDescription = ""
+                                }) { Text("سحب") }
+                                TextButton(onClick = {
+                                    activeEnvelope = env; envelopeAction = "transfer"; envelopeActionAmount = ""; envelopeActionDescription = ""; envelopeTargetId = null
+                                }) { Text("تحويل") }
                             }
                         }
                     }
@@ -765,6 +789,84 @@ fun BudgetScreen(
                 )
             }
         }
+    }
+
+    if (activeEnvelope != null && envelopeAction.isNotBlank()) {
+        val envelope = activeEnvelope!!
+        val actionTitle = when (envelopeAction) {
+            "income" -> "إضافة دخل إلى ${envelope.name}"
+            "purchase" -> "شراء من بند ${envelope.name}"
+            "withdraw" -> "سحب غير مصروف من ${envelope.name}"
+            else -> "تحويل من ${envelope.name}"
+        }
+        AlertDialog(
+            onDismissRequest = { activeEnvelope = null; envelopeAction = "" },
+            title = { Text(actionTitle) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = envelopeActionAmount,
+                        onValueChange = { envelopeActionAmount = it },
+                        label = { Text("المبلغ (دج)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                    )
+                    if (envelopeAction == "income" || envelopeAction == "purchase" || envelopeAction == "withdraw") {
+                        OutlinedTextField(
+                            value = envelopeActionDescription,
+                            onValueChange = { envelopeActionDescription = it },
+                            label = { Text(if (envelopeAction == "income") "مصدر الدخل / البيان" else "البيان") },
+                            singleLine = true
+                        )
+                    }
+                    if (envelopeAction == "transfer") {
+                        val targets = state.settings.budgetEnvelopes.filter { it.id != envelope.id }
+                        ExposedDropdownMenuBox(
+                            expanded = envelopeTargetMenuExpanded,
+                            onExpandedChange = { envelopeTargetMenuExpanded = !envelopeTargetMenuExpanded }
+                        ) {
+                            OutlinedTextField(
+                                value = targets.firstOrNull { it.id == envelopeTargetId }?.name ?: "اختر البند المستلم",
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("التحويل إلى") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = envelopeTargetMenuExpanded) },
+                                modifier = Modifier.menuAnchor().fillMaxWidth()
+                            )
+                            ExposedDropdownMenu(
+                                expanded = envelopeTargetMenuExpanded,
+                                onDismissRequest = { envelopeTargetMenuExpanded = false }
+                            ) {
+                                targets.forEach { target ->
+                                    DropdownMenuItem(
+                                        text = { Text(target.name) },
+                                        onClick = { envelopeTargetId = target.id; envelopeTargetMenuExpanded = false }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val amount = MoneyFormat.parseToCents(envelopeActionAmount) ?: 0L
+                    when (envelopeAction) {
+                        "income" -> viewModel.addIncomeToBudgetEnvelope(envelope, amount, envelopeActionDescription)
+                        "purchase" -> viewModel.spendBudgetEnvelope(envelope, amount, envelopeActionDescription)
+                        "withdraw" -> viewModel.withdrawBudgetEnvelopeCash(envelope, amount, envelopeActionDescription)
+                        "transfer" -> state.settings.budgetEnvelopes.firstOrNull { it.id == envelopeTargetId }?.let { target ->
+                            viewModel.transferBetweenBudgetEnvelopes(envelope, target, amount)
+                        } ?: viewModel.showToast("اختر البند المستلم أولاً")
+                    }
+                    activeEnvelope = null
+                    envelopeAction = ""
+                }) { Text("تأكيد") }
+            },
+            dismissButton = {
+                TextButton(onClick = { activeEnvelope = null; envelopeAction = "" }) { Text("إلغاء") }
+            }
+        )
     }
 
     if (actionGoal != null) {
