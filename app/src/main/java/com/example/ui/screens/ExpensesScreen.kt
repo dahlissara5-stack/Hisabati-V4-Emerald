@@ -380,7 +380,7 @@ fun ExpensesScreen(
                 SandooqiCard {
                     SectionHeader(
                         title = "كتالوج المشتريات بالصور الحقيقية",
-                        subtitle = "خضر، فواكه، لحوم، أسماك، توابل ومواد غذائية",
+                        subtitle = "خضر، فواكه، لحوم، أسماك، توابل، مواد غذائية ومواد النظافة",
                         icon = Icons.Rounded.Category
                     )
                     Spacer(Modifier.height(8.dp))
@@ -431,12 +431,21 @@ fun ExpensesScreen(
                                     .testTag("catalog_cat_$key")
                             ) {
                                 Box(modifier = Modifier.fillMaxSize()) {
-                                    Image(
-                                        painter = painterResource(id = catDrawable),
-                                        contentDescription = label,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.fillMaxSize()
-                                    )
+                                    if (key == "cleaning") {
+                                        AsyncImage(
+                                            model = "https://tawreedpro.com/cdn/shop/collections/Households.png?v=1743552797&width=600",
+                                            contentDescription = label,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                    } else {
+                                        Image(
+                                            painter = painterResource(id = catDrawable),
+                                            contentDescription = label,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                    }
                                     Box(
                                         modifier = Modifier
                                             .fillMaxSize()
@@ -474,12 +483,21 @@ fun ExpensesScreen(
                                 .height(104.dp)
                         ) {
                             Box(modifier = Modifier.fillMaxSize()) {
-                                Image(
-                                    painter = painterResource(id = categoryKeyToDrawable(selectedCatKey)),
-                                    contentDescription = activeCatLabel,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
+                                if (selectedCatKey == "cleaning") {
+                                    AsyncImage(
+                                        model = "https://tawreedpro.com/cdn/shop/collections/Households.png?v=1743552797&width=600",
+                                        contentDescription = activeCatLabel,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                } else {
+                                    Image(
+                                        painter = painterResource(id = categoryKeyToDrawable(selectedCatKey)),
+                                        contentDescription = activeCatLabel,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
