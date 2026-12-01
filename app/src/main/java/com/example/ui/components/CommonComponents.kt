@@ -47,9 +47,9 @@ fun SandooqiCard(
         shape = cardShape,
         color = containerColor,
         tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
+        shadowElevation = 7.dp,
         border = BorderStroke(1.dp, borderColor),
-        modifier = modifier.fillMaxWidth().padding(bottom = 1.dp)
+        modifier = modifier.fillMaxWidth().padding(bottom = 3.dp)
     ) {
         Box {
             Column(
@@ -188,24 +188,46 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    // Refined flat icon tile: a soft color wash and precise outline, never 3D.
-    val shape = RoundedCornerShape(13.dp)
+    // Balanced jewel-like 3D tile: raised shadow, luminous gradient and inset highlight.
+    val shape = RoundedCornerShape(14.dp)
+    val dark = MaterialTheme.colorScheme.background.red < 0.08f
     Box(
         modifier = modifier
             .clip(shape)
-            .background(tint.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.16f else 0.10f))
+            .background(
+                Brush.linearGradient(
+                    colors = if (dark) listOf(
+                        tint.copy(alpha = 0.34f),
+                        tint.copy(alpha = 0.15f),
+                        MaterialTheme.colorScheme.surface
+                    ) else listOf(
+                        tint.copy(alpha = 0.30f),
+                        tint.copy(alpha = 0.12f),
+                        Color.White
+                    )
+                )
+            )
             .border(
                 width = 1.dp,
-                color = tint.copy(alpha = 0.18f),
+                color = tint.copy(alpha = if (dark) 0.42f else 0.30f),
                 shape = shape
-            ),
+            )
+            .then(Modifier),
         contentAlignment = Alignment.Center
     ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth(0.62f)
+                .height(2.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Color.White.copy(alpha = 0.48f))
+        )
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(23.dp)
+            modifier = Modifier.size(24.dp)
         )
     }
 }
