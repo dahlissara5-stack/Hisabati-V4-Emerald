@@ -1939,9 +1939,18 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun addSewingMeterIncome(meters: Double, rateCents: Long, note: String) = viewModelScope.launch {
-        val amt = Math.round(meters * rateCents)
-        if (meters <= 0 || amt <= 0L) {
-            showToast("أدخل عدد الأمتار والسعر")
+        if (!meters.isFinite() || meters <= 0.0 || rateCents <= 0L) {
+            showToast("أدخل عدد الأمتار والسعر بشكل صحيح")
+            return@launch
+        }
+        val calculatedAmount = meters * rateCents.toDouble()
+        if (!calculatedAmount.isFinite() || calculatedAmount >= Long.MAX_VALUE.toDouble()) {
+            showToast("قيمة مدخول الخياطة تتجاوز الحد المسموح")
+            return@launch
+        }
+        val amt = Math.round(calculatedAmount)
+        if (amt <= 0L) {
+            showToast("قيمة المدخول صغيرة جداً أو غير صالحة")
             return@launch
         }
         txDao.insert(
@@ -1956,8 +1965,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun addSewingThreadExpense(qty: Int, priceCents: Long) = viewModelScope.launch {
-        val amt = qty * priceCents
-        if (qty <= 0 || amt <= 0L) return@launch
+        if (qty <= 0 || priceCents <= 0L || priceCents > Long.MAX_VALUE / qty.toLong()) {
+            showToast("تحقق من عدد بكرات الخيط وسعر الواحدة")
+            return@launch
+        }
+        val amt = qty.toLong() * priceCents
         txDao.insert(
             TransactionEntity(
                 ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
