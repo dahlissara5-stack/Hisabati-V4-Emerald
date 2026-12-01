@@ -144,7 +144,7 @@ private fun SewingMaintenanceSection(
                 } else 0f
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(15.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
