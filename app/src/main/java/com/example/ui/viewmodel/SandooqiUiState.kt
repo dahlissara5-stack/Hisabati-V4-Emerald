@@ -68,6 +68,8 @@ data class SandooqiUiState(
     val unpaidObligationsCents: Long = 0L,
     val openRentReceivablesCents: Long = 0L,
     val expectedFamilyNetCents: Long = 0L,
+    val familyForecast7Days: FamilyCashForecast = FamilyCashForecast(7, 0L, 0L, 0L),
+    val familyForecast30Days: FamilyCashForecast = FamilyCashForecast(30, 0L, 0L, 0L),
     val totalSavingsCents: Long = 0L,
     val workshopSummary: WorkshopSummary = LedgerCalculator.computeWorkshopSummary(emptyList()),
     val billSpikes: List<BillSpikeAlert> = emptyList(),
