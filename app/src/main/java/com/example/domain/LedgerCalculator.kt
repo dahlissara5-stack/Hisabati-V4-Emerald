@@ -335,7 +335,7 @@ object LedgerCalculator {
 
         var obligationOut = 0L
         for (obligation in obligations) {
-            var month = obligation.startYM
+            var month = obligation.startYM.ifBlank { todayISO.take(7) }
             var guard = 0
             while (month.isNotBlank() && month <= endISO.take(7) && guard < 36) {
                 val monthEnd = monthEndISO(month)
