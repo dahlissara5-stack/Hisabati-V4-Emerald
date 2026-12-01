@@ -118,7 +118,76 @@ fun LazyListScope.sewingOrdersItems(
     }
 
     item {
+        OrderFinancialSummary(state = state)
+    }
+
+    item {
         OrderListControls(state = state, viewModel = viewModel, onPayOrder = onPayOrder, onCancelOrder = onCancelOrder)
+    }
+}
+
+@Composable
+private fun OrderFinancialSummary(state: SandooqiUiState) {
+    val summary = state.workshopSummary
+    val privacy = state.settings.privacyMode
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OrderSummaryTile(
+                label = "إجمالي الطلبات",
+                value = MoneyFormat.formatDzd(summary.activeSalesCents, privacy),
+                accent = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            OrderSummaryTile(
+                label = "المحصّل نقداً",
+                value = MoneyFormat.formatDzd(summary.collectedNetCents, privacy),
+                accent = IncomeGreen,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OrderSummaryTile(
+                label = "صافي ربح الورشة",
+                value = MoneyFormat.formatDzd(summary.realizedProfitCents, privacy),
+                accent = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f)
+            )
+            OrderSummaryTile(
+                label = "المتبقي عند الزبائن",
+                value = MoneyFormat.formatDzd(summary.clientReceivablesCents, privacy),
+                accent = if (summary.clientReceivablesCents > 0L) GoldAccent else IncomeGreen,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun OrderSummaryTile(
+    label: String,
+    value: String,
+    accent: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(15.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f))
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                value,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = accent,
+                maxLines = 1
+            )
+        }
     }
 }
 
