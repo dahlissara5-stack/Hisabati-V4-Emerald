@@ -270,6 +270,12 @@ private fun SewingFinanceDashboardAndCashbox(
                     modifier = Modifier.weight(1f)
                 )
             }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "هذه مؤشرات بعد خصم تكلفة المواد المسجلة فقط؛ لا تشمل أجور العمل أو الكهرباء أو استهلاك الماكينات والصيانة والمصاريف التشغيلية غير المسجلة ضمن تكلفة الطلبية.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         // VIP Clients
@@ -321,6 +327,12 @@ private fun SewingFinanceDashboardAndCashbox(
                 StatTile("تكلفة الطلبيات", MoneyFormat.formatDzd(monthOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
                 StatTile("الفارق بعد المواد", MoneyFormat.formatDzd(monthOrderProfit, privacy), if (monthOrderProfit >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
             }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "الفارق محسوب بعد تكلفة المواد المسجلة فقط، وليس ربحاً صافياً شاملاً لأجور العمل والتشغيل.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(Modifier.height(6.dp))
             Text(
                 "حركة الصندوق: المداخيل ${MoneyFormat.formatDzd(monthSewIn, privacy)} • المصاريف ${MoneyFormat.formatDzd(monthSewOut, privacy)} • الصافي ${MoneyFormat.formatDzd(monthSewIn - monthSewOut, privacy)}",
