@@ -42,12 +42,12 @@ fun SandooqiCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val isDark = MaterialTheme.colorScheme.background.red < 0.08f
-    val cardShape = RoundedCornerShape(20.dp)
+    val cardShape = RoundedCornerShape(18.dp)
     Surface(
         shape = cardShape,
         color = containerColor,
         tonalElevation = if (isDark) 5.dp else 1.dp,
-        shadowElevation = if (isDark) 11.dp else 8.dp,
+        shadowElevation = if (isDark) 5.dp else 3.dp,
         border = BorderStroke(
             1.dp,
             if (isDark) MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
@@ -159,7 +159,7 @@ fun ScreenTitleBanner(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 2.dp,
-        shadowElevation = 7.dp,
+        shadowElevation = 2.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.34f)),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -181,30 +181,16 @@ fun ScreenTitleBanner(
         ) {
             Box(
                 modifier = Modifier
-                    .size(56.dp)
-                    .shadow(9.dp, RoundedCornerShape(18.dp), clip = false)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                primary,
-                                tertiary,
-                                primary.copy(alpha = 0.92f)
-                            )
-                        )
-                    )
-                    .border(
-                        1.dp,
-                        Color.White.copy(alpha = 0.34f),
-                        RoundedCornerShape(18.dp)
-                    ),
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = title,
-                    tint = Color.White,
-                    modifier = Modifier.size(31.dp)
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(25.dp)
                 )
             }
             Column(
@@ -235,43 +221,17 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(14.dp)
-    Box(
-        modifier = modifier
-            .shadow(7.dp, shape, clip = false)
-            .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        tint.copy(alpha = 0.22f),
-                        tint.copy(alpha = 0.10f),
-                        MaterialTheme.colorScheme.surface
-                    )
-                )
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .height(2.dp)
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(Color.Transparent, Color.White.copy(alpha = 0.78f), Color.Transparent)
-                    )
-                )
-        )
+    // Flat icon treatment: no bevels, gloss, gradients, or heavy shadows.
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier
-                .padding(2.dp)
-                .size(22.dp)
+            modifier = Modifier.size(25.dp)
         )
     }
 }
+
 @Composable
 fun MoneyText(
     cents: Long,
@@ -302,7 +262,7 @@ fun StatTile(
         shape = RoundedCornerShape(18.dp),
         color = containerColor,
         tonalElevation = 2.dp,
-        shadowElevation = 6.dp,
+        shadowElevation = 2.dp,
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.24f)),
         modifier = modifier
     ) {
