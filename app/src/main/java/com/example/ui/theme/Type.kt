@@ -51,10 +51,9 @@ fun resolveArabicFontFamily(key: String): FontFamily = when (key) {
     else -> IbmPlexArabicFontFamily
 }
 
-fun sandooqiTypography(fontKey: String = "tajawal"): Typography {
+fun sandooqiTypography(fontKey: String = "alexandria"): Typography {
     val selectedFontFamily = resolveArabicFontFamily(fontKey)
-    // Keep the approved IBM Plex body + Alexandria headings pairing as the default.
-    // When another Arabic font is selected, use it consistently across the typography.
+    // Alexandria is the approved app-wide default; selected alternatives remain consistent across typography.
     val headingFontFamily = when (fontKey) {
         "tajawal" -> CairoArabicFontFamily
         "andalus" -> AndalusArabicFontFamily
