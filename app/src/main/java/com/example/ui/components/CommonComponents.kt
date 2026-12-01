@@ -36,7 +36,9 @@ import com.example.ui.theme.*
 @Composable
 fun SandooqiCard(
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
+    containerColor: Color = MaterialTheme.colorScheme.surface.copy(
+        alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.84f else 0.90f
+    ),
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f),
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -129,7 +131,9 @@ fun ScreenTitleBanner(
     val tertiary = MaterialTheme.colorScheme.tertiary
     Surface(
         shape = RoundedCornerShape(15.dp),
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.surface.copy(
+            alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.86f else 0.92f
+        ),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)),
