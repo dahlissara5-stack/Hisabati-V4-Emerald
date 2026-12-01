@@ -42,7 +42,7 @@ data class SandooqiSettings(
     val sewingMachines: List<SewingMachine> = emptyList(),
     val customDebtActivities: List<String> = emptyList(),
     val themeStyle: String = "violet",
-    val fontFamily: String = "tajawal",
+    val fontFamily: String = "alexandria",
     val iconStyle: String = "modern",
     val appearanceStyle: String = "modern"
 )
@@ -132,7 +132,7 @@ class SandooqiPreferences(private val context: Context) {
             budgetEnvelopes = envelopesList,
             customDebtActivities = customDebtActs,
             sewingMachines = machinesList,
-            fontFamily = prefs[Keys.FONT_FAMILY] ?: "tajawal",
+            fontFamily = prefs[Keys.FONT_FAMILY] ?: "alexandria",
             iconStyle = prefs[Keys.ICON_STYLE] ?: "modern",
             appearanceStyle = prefs[Keys.APPEARANCE_STYLE] ?: "modern",
             // Move the old Emerald default to the approved violet identity while preserving other explicit choices.
@@ -162,7 +162,7 @@ class SandooqiPreferences(private val context: Context) {
     }
 
     suspend fun setFontFamily(font: String) {
-        val safeFont = font.takeIf { it in setOf("ibm_plex", "cairo", "tajawal", "alexandria", "andalus") } ?: "tajawal"
+        val safeFont = font.takeIf { it in setOf("ibm_plex", "cairo", "tajawal", "alexandria", "andalus") } ?: "alexandria"
         context.sandooqiDataStore.edit { it[Keys.FONT_FAMILY] = safeFont }
     }
 
