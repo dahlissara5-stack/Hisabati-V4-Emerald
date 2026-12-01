@@ -88,15 +88,15 @@ object SandooqiPalettes {
         darkSecondaryContainer = Color(0xFF0C4A6E),
         darkOnSecondaryContainer = Color(0xFFBAE6FD)
     )
-    // Reference identity: emerald header and surfaces, with violet action accents.
+    // Approved violet identity: rich violet header, electric-blue actions and emerald accents.
     // Keep the persisted "violet" key so existing installations adopt the refreshed design.
     val violet = SandooqiPaletteSpec(
         key = "violet",
-        label = "زمردي وأرجواني",
-        headerStart = Color(0xFF007A58),
-        headerEnd = Color(0xFF008B63),
-        darkHeaderStart = Color(0xFF007A58),
-        darkHeaderEnd = Color(0xFF008B63),
+        label = "أرجواني وأزرق كهربائي",
+        headerStart = Color(0xFF32106B),
+        headerEnd = Color(0xFF6D28D9),
+        darkHeaderStart = Color(0xFF1B1038),
+        darkHeaderEnd = Color(0xFF432080),
         lightPrimary = Color(0xFF8B5CF6),
         lightContainer = Color(0xFFEDE9FE),
         darkPrimary = Color(0xFF8B5CF6),
