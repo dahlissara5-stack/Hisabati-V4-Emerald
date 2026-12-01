@@ -585,7 +585,37 @@ fun ExpensesScreen(
                                             if (prod.imageUri.isNotBlank()) {
                                                 AsyncImage(model = prod.imageUri, contentDescription = prod.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)))
                                             } else {
-                                                Image(painter = painterResource(id = productKeyToDrawable(prod.name, prod.categoryKey)), contentDescription = prod.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)))
+                                                val dedicatedProductDrawable = productSpecificDrawableOrNull(prod.name)
+                                                if (dedicatedProductDrawable != null) {
+                                                    Image(
+                                                        painter = painterResource(id = dedicatedProductDrawable),
+                                                        contentDescription = prod.name,
+                                                        contentScale = ContentScale.Crop,
+                                                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
+                                                    )
+                                                } else {
+                                                    // Do not reuse one category-cover image for every product.
+                                                    // Products without an individual photo use their own emoji tile.
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .fillMaxSize()
+                                                            .clip(RoundedCornerShape(10.dp))
+                                                            .background(
+                                                                Brush.linearGradient(
+                                                                    listOf(
+                                                                        MaterialTheme.colorScheme.primaryContainer,
+                                                                        MaterialTheme.colorScheme.tertiaryContainer
+                                                                    )
+                                                                )
+                                                            ),
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        Text(
+                                                            text = prod.emoji.ifBlank { "🛍️" },
+                                                            style = MaterialTheme.typography.headlineMedium
+                                                        )
+                                                    }
+                                                }
                                             }
                                             Surface(
                                                 shape = RoundedCornerShape(6.dp),
