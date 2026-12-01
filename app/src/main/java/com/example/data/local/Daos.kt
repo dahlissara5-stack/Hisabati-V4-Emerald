@@ -10,6 +10,12 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TransactionDao {
+    @Query("SELECT * FROM transactions WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): TransactionEntity?
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE transferId = :transferId")
+    suspend fun countByTransferId(transferId: Long): Int
+
     @Query("SELECT * FROM transactions ORDER BY dateISO DESC, id DESC")
     fun observeAll(): Flow<List<TransactionEntity>>
 
@@ -391,6 +397,9 @@ interface MonthRecordDao {
 
 @Dao
 interface BudgetEnvelopeDao {
+    @Query("SELECT COUNT(*) FROM budget_envelope_movements WHERE transactionId = :transactionId")
+    suspend fun countMovementsForTransaction(transactionId: Long): Int
+
     @Query("SELECT * FROM budget_envelope_balances")
     fun observeBalances(): Flow<List<BudgetEnvelopeBalanceEntity>>
 
