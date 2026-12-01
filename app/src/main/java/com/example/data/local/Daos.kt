@@ -276,6 +276,9 @@ interface SewMaterialDao {
     @Query("SELECT * FROM sew_materials WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): SewMaterialEntity?
 
+    @Query("UPDATE sew_materials SET qty = qty + :delta WHERE id = :id AND qty + :delta >= 0")
+    suspend fun changeQuantity(id: Long, delta: Double): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: SewMaterialEntity): Long
 
