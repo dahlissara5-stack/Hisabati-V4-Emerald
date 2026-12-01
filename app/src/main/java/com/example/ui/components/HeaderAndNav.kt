@@ -56,20 +56,20 @@ fun SandooqiTopHeader(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                    .padding(horizontal = 8.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // Right (Start in RTL): "ص" emblem + Brand Title + Subtitle
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(48.dp)
+                            .size(42.dp)
                             .clip(RoundedCornerShape(15.dp))
                             .background(Color.White.copy(alpha = 0.16f))
                             .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(15.dp))
@@ -79,7 +79,7 @@ fun SandooqiTopHeader(
                             color = GoldAccent,
                             fontFamily = AlexandriaDisplayFontFamily,
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 31.sp
+                            fontSize = 27.sp
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -88,8 +88,9 @@ fun SandooqiTopHeader(
                             color = Color.White,
                             fontFamily = AlexandriaDisplayFontFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp,
-                            maxLines = 1
+                            fontSize = 20.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "إدارة مالية ذكية • ${DateUtils.formatYM(currentYM)}",
@@ -105,7 +106,7 @@ fun SandooqiTopHeader(
                 // Left (End in RTL): Dark Mode, Privacy, Voice, Search
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     HeaderActionButton(
                         icon = if (darkMode) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
@@ -153,10 +154,10 @@ private fun HeaderActionButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(42.dp)
-            .clip(RoundedCornerShape(13.dp))
+            .size(36.dp)
+            .clip(RoundedCornerShape(12.dp))
             .background(Color.White.copy(alpha = if (isActive) 0.24f else 0.14f))
-            .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(13.dp))
+            .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .testTag(testTag)
     ) {
@@ -164,7 +165,7 @@ private fun HeaderActionButton(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = if (isActive) GoldBadgeBg else Color.White,
-            modifier = Modifier.size(19.dp)
+            modifier = Modifier.size(17.dp)
         )
     }
 }
