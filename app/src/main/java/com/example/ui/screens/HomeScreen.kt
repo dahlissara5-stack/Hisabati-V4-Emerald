@@ -695,14 +695,14 @@ private fun HomeAccountTile(
 ) {
     Surface(
         modifier = modifier
-            .heightIn(min = 108.dp)
-            .clip(RoundedCornerShape(15.dp))
+            .heightIn(min = 118.dp)
+            .clip(RoundedCornerShape(22.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(15.dp),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 0.dp,
-        tonalElevation = 0.dp
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.34f)),
+        shadowElevation = 9.dp,
+        tonalElevation = 2.dp
     ) {
         Column(
             modifier = Modifier
@@ -712,9 +712,9 @@ private fun HomeAccountTile(
                         listOf(accent.copy(alpha = 0.17f), accent.copy(alpha = 0.035f), MaterialTheme.colorScheme.surface)
                     )
                 )
-                .padding(horizontal = 7.dp, vertical = 12.dp),
+                .padding(horizontal = 7.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(7.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             DimensionalGlyph(
                 icon = icon,
@@ -752,11 +752,11 @@ private fun HomeMetricCard(
     Surface(
         modifier = modifier
             .heightIn(min = 108.dp),
-        shape = RoundedCornerShape(15.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 0.dp,
-        tonalElevation = 0.dp
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
+        shadowElevation = 7.dp,
+        tonalElevation = 2.dp
     ) {
         Column(
             modifier = Modifier
