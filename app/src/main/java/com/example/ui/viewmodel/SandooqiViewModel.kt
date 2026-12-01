@@ -652,12 +652,23 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                         allocations.groupBy { allocation ->
                             latestDebts.first { it.id == allocation.debtId }.kind
                         }.forEach { (kind, parts) ->
-                            val isRent = kind == "rent_out"
+                            val category = when (kind) {
+                                "rent_out" -> "extra"
+                                // Unpaid bills have no original expense transaction, so recognize
+                                // them when paid. Credit purchases already carry their expense.
+                                "bill_debt" -> "bill"
+                                else -> "debt_payment"
+                            }
+                            val label = when (kind) {
+                                "rent_out" -> "تسديد كراء للمحل: $creditor"
+                                "bill_debt" -> "تسديد فاتورة للمحل: $creditor"
+                                else -> "تسديد دين مشتريات للمحل: $creditor"
+                            }
                             txDao.insert(TransactionEntity(
                                 ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
                                 accountId = "family", type = "out",
-                                category = if (isRent) "extra" else "debt_payment",
-                                name = if (isRent) "تسديد كراء للمحل: $creditor" else "تسديد دين للمحل: $creditor",
+                                category = category,
+                                name = label,
                                 amountCents = parts.sumOf { it.amountCents }, creditor = creditor
                             ))
                         }
@@ -686,8 +697,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                         txDao.insert(TransactionEntity(
                             ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
                             accountId = "family", type = if (isReceivable) "in" else "out",
-                            category = if (isReceivable || current.kind == "rent_out") "extra" else "debt_payment",
-                            name = if (isReceivable) "تحصيل بند (${current.item}) من: ${current.creditor}" else if (current.kind == "rent_out") "تسديد كراء (${current.item}) لـ: ${current.creditor}" else "تسديد بند (${current.item}) لـ: ${current.creditor}",
+                            category = when {
+                                isReceivable || current.kind == "rent_out" -> "extra"
+                                current.kind == "bill_debt" -> "bill"
+                                else -> "debt_payment"
+                            },
+                            name = if (isReceivable) "تحصيل بند (${current.item}) من: ${current.creditor}" else if (current.kind == "rent_out") "تسديد كراء (${current.item}) لـ: ${current.creditor}" else if (current.kind == "bill_debt") "تسديد فاتورة (${current.item}) لـ: ${current.creditor}" else "تسديد دين مشتريات (${current.item}) لـ: ${current.creditor}",
                             amountCents = rem, creditor = current.creditor
                         ))
                         rem
