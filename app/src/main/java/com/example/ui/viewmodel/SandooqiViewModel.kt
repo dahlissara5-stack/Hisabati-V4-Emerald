@@ -1691,8 +1691,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 )
                 if (legacyCount > 0) {
                     "لا يمكن حذف الخدمة بأمان: توجد حركات مالية قديمة غير مرتبطة بمعرّفها، احتفظ بالسجل حتى لا تضيع المطابقة"
+                } else if (sewServiceDao.countLinkedTransactions(id) > 0) {
+                    "لا يمكن حذف خدمة لها حركات مالية مرتبطة؛ احتفظ بسجل الدخل والمصاريف"
                 } else {
-                    sewServiceDao.deleteLinkedTransactions(id)
                     sewServiceDao.deleteById(id)
                     null
                 }
@@ -1788,8 +1789,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 )
                 if (legacyCount > 0) {
                     "لا يمكن حذف المشروع بأمان: توجد حركات مالية قديمة غير مرتبطة بمعرّفه، احتفظ بالسجل حتى لا تضيع المطابقة"
+                } else if (sewProjectDao.countLinkedTransactions(id) > 0) {
+                    "لا يمكن حذف مشروع له حركات مالية مرتبطة؛ احتفظ بسجل المبيعات والتكاليف"
                 } else {
-                    sewProjectDao.deleteLinkedTransactions(id)
                     sewProjectDao.deleteById(id)
                     null
                 }
