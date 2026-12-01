@@ -125,7 +125,7 @@ private fun SewingFinanceDashboardAndCashbox(
         state.orders.filter { !it.isCancelled && it.dateISO.startsWith(reportYm) }
     }
     val monthOrderSales = remember(monthOrders) { monthOrders.sumOf { it.totalCents } }
-    val monthOrderCosts = remember(monthOrders) { monthOrders.sumOf { it.materialCostCents + it.laborCents } }
+    val monthOrderCosts = remember(monthOrders) { monthOrders.sumOf { it.materialCostCents } }
     val monthOrderProfit = monthOrderSales - monthOrderCosts
     val monthUniqueClients = remember(monthOrders) { monthOrders.map { it.client.trim() }.filter { it.isNotBlank() }.distinct().size }
     val monthSewTxs = remember(state.transactions, reportYm) {
@@ -140,7 +140,7 @@ private fun SewingFinanceDashboardAndCashbox(
         state.orders.filter { !it.isCancelled && it.dateISO.startsWith(reportYear) }
     }
     val yearOrderSales = yearOrders.sumOf { it.totalCents }
-    val yearOrderCosts = yearOrders.sumOf { it.materialCostCents + it.laborCents }
+    val yearOrderCosts = yearOrders.sumOf { it.materialCostCents }
     val yearServiceProfit = state.sewServices.filter { it.dateISO.startsWith(reportYear) }
         .sumOf { it.priceCents - it.threadCostCents - it.suppliesCostCents }
     val yearProjectProfit = state.sewProjects.filter { it.dateISO.startsWith(reportYear) }
@@ -329,7 +329,7 @@ private fun SewingFinanceDashboardAndCashbox(
             Spacer(Modifier.height(6.dp))
             OutlinedButton(
                 onClick = {
-                    val text = "تقرير الخياطة — ${DateUtils.formatYM(reportYm)}\nالطلبيات: ${monthOrders.size}\nعدد الزبونات: $monthUniqueClients\nمبيعات الطلبيات: ${MoneyFormat.formatDzd(monthOrderSales)}\nتكلفة الطلبيات (مواد + أجرة): ${MoneyFormat.formatDzd(monthOrderCosts)}\nالربح التقديري للطلبيات: ${MoneyFormat.formatDzd(monthOrderProfit)}\nمداخيل الصندوق: ${MoneyFormat.formatDzd(monthSewIn)}\nمصاريف الصندوق: ${MoneyFormat.formatDzd(monthSewOut)}\nصافي حركة الصندوق: ${MoneyFormat.formatDzd(monthSewIn - monthSewOut)}"
+                    val text = "تقرير الخياطة — ${DateUtils.formatYM(reportYm)}\nالطلبيات: ${monthOrders.size}\nعدد الزبونات: $monthUniqueClients\nمبيعات الطلبيات: ${MoneyFormat.formatDzd(monthOrderSales)}\nتكلفة مواد الطلبيات: ${MoneyFormat.formatDzd(monthOrderCosts)}\nالربح التقديري للطلبيات: ${MoneyFormat.formatDzd(monthOrderProfit)}\nمداخيل الصندوق: ${MoneyFormat.formatDzd(monthSewIn)}\nمصاريف الصندوق: ${MoneyFormat.formatDzd(monthSewOut)}\nصافي حركة الصندوق: ${MoneyFormat.formatDzd(monthSewIn - monthSewOut)}"
                     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text)
                     }, "مشاركة تقرير الخياطة"))
@@ -348,7 +348,7 @@ private fun SewingFinanceDashboardAndCashbox(
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 StatTile("مبيعات الطلبيات", MoneyFormat.formatDzd(yearOrderSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("تكاليف الطلبيات", MoneyFormat.formatDzd(yearOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+                StatTile("تكلفة مواد الطلبيات", MoneyFormat.formatDzd(yearOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
             }
             Spacer(Modifier.height(6.dp))
             val yearCombinedProfit = yearOrderSales - yearOrderCosts + yearServiceProfit + yearProjectProfit
