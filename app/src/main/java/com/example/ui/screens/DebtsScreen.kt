@@ -140,7 +140,8 @@ fun DebtsScreen(
     var famPerson by remember(state.settings.familyMembers) {
         mutableStateOf(state.settings.familyMembers.firstOrNull() ?: "إسلام")
     }
-    var famItem by remember { mutableStateOf("") }
+    var famItem by remember { mutableStateOf(CatalogDefaults.expenseCategories.first()) }
+    var famItemMenuExpanded by remember { mutableStateOf(false) }
     var famAmt by remember { mutableStateOf("") }
 
     val allRentRecords = remember(state.debts) {
@@ -1310,8 +1311,37 @@ fun DebtsScreen(
                             }
                         }
                         Spacer(Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = famItem, onValueChange = { famItem = it }, label = { Text("الغرض") }, singleLine = true, modifier = Modifier.weight(1.2f))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(modifier = Modifier.weight(1.2f)) {
+                                OutlinedTextField(
+                                    value = famItem,
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    label = { Text("الغرض") },
+                                    singleLine = true,
+                                    trailingIcon = {
+                                        IconButton(onClick = { famItemMenuExpanded = true }) {
+                                            Icon(Icons.Rounded.ArrowDropDown, contentDescription = "اختيار الغرض")
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth().clickable { famItemMenuExpanded = true }.testTag("family_expense_purpose_selector")
+                                )
+                                DropdownMenu(
+                                    expanded = famItemMenuExpanded,
+                                    onDismissRequest = { famItemMenuExpanded = false },
+                                    modifier = Modifier.heightIn(max = 320.dp)
+                                ) {
+                                    CatalogDefaults.expenseCategories.forEach { option ->
+                                        DropdownMenuItem(
+                                            text = { Text(option) },
+                                            onClick = {
+                                                famItem = option
+                                                famItemMenuExpanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
                             OutlinedTextField(
                                 value = famAmt,
                                 onValueChange = { famAmt = it },
@@ -1326,7 +1356,7 @@ fun DebtsScreen(
                             onClick = {
                                 val c = MoneyFormat.parseToCents(famAmt) ?: 0L
                                 viewModel.addFamilyExpense(famPerson, famItem, c)
-                                if (famItem.isNotBlank() && c > 0L) { famItem = ""; famAmt = "" }
+                                if (c > 0L) { famItem = CatalogDefaults.expenseCategories.first(); famAmt = "" }
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) { Text("تسجيل مصروف لـ $famPerson") }
