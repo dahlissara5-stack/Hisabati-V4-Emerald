@@ -559,11 +559,12 @@ private fun NewOrderBuilderCard(
 
     // Pricing Estimator
     var showEstimator by remember { mutableStateOf(false) }
-    var estFabText by remember { mutableStateOf("0") }
     var estHoursText by remember { mutableStateOf("0") }
-    var estLaborHourText by remember { mutableStateOf("0") }
+    var estLaborHourText by remember { mutableStateOf("250") }
+    var estUtilitiesText by remember { mutableStateOf("0") }
+    var estMachineText by remember { mutableStateOf("0") }
     var estExtraText by remember { mutableStateOf("0") }
-    var estProfitPctText by remember { mutableStateOf("0") }
+    var estProfitPctText by remember { mutableStateOf("15") }
 
     val orderPhotoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -589,17 +590,28 @@ private fun NewOrderBuilderCard(
     val enteredDepositCents = MoneyFormat.parseToCents(depositText) ?: 0L
     val depositValid = enteredDepositCents >= 0L && enteredDepositCents <= grandTotalCents
 
-    val estMatCents = if (suppliesCostCents + workshopFabricsBuyCostCents > 0L) {
-        suppliesCostCents + workshopFabricsBuyCostCents
-    } else {
-        MoneyFormat.parseToCents(estFabText) ?: 0L
-    }
+    // Customer-provided fabric is excluded; workshop fabric purchase and entered supplies are included once.
+    val estFabricAndSupplyCost = workshopFabricsBuyCostCents + suppliesCostCents
     val estHours = MoneyFormat.normalizeDigits(estHoursText).replace(",", ".").toDoubleOrNull() ?: 0.0
     val estHourRate = MoneyFormat.parseToCents(estLaborHourText) ?: 0L
+    val estUtilities = MoneyFormat.parseToCents(estUtilitiesText) ?: 0L
+    val estMachineWear = MoneyFormat.parseToCents(estMachineText) ?: 0L
     val estExtra = MoneyFormat.parseToCents(estExtraText) ?: 0L
     val estProfitPct = MoneyFormat.normalizeDigits(estProfitPctText).replace(",", ".").toDoubleOrNull() ?: 0.0
-    val estBaseCost = estMatCents + Math.round(estHours * estHourRate) + estExtra
-    val estSuggestedCents = Math.round(estBaseCost * (1.0 + estProfitPct / 100.0))
+    val estLaborCost = Math.round(estHours * estHourRate)
+    val estBaseCost = estFabricAndSupplyCost + estLaborCost + estUtilities + estMachineWear + estExtra
+    val estimatorInputsValid = estHours.isFinite() && estHours >= 0.0 && estHourRate >= 0L &&
+        estUtilities >= 0L && estMachineWear >= 0L && estExtra >= 0L &&
+        estProfitPct.isFinite() && estProfitPct >= 0.0
+    val estSuggestedCents = if (estimatorInputsValid) Math.round(estBaseCost * (1.0 + estProfitPct / 100.0)) else 0L
+
+    val knownClients = remember(state.orders, state.measurements, state.sewServices) {
+        (state.orders.map { it.client to it.phone } +
+            state.measurements.map { it.name to it.phone } +
+            state.sewServices.map { it.client to "" })
+            .filter { it.first.isNotBlank() }
+            .distinctBy { it.first.trim().replace(Regex("\\s+"), " ").lowercase() }
+    }
 
     SandooqiCard {
         SectionHeader(title = "تسجيل طلبية جديدة", subtitle = "حساب الأقمشة والأمتار واللوازم والمقاسات", icon = Icons.Rounded.ContentCut)
@@ -608,6 +620,18 @@ private fun NewOrderBuilderCard(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(value = client, onValueChange = { client = it }, label = { Text("اسم الزبونة") }, singleLine = true, modifier = Modifier.weight(1.2f).testTag("sewing_client_input"))
             OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("الهاتف") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.weight(1f))
+        }
+        if (knownClients.isNotEmpty()) {
+            Text("اختيار زبونة سابقة لربط الطلبية بسجلها:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                knownClients.take(12).forEach { (knownName, knownPhone) ->
+                    AssistChip(
+                        onClick = { client = knownName; if (knownPhone.isNotBlank()) phone = knownPhone },
+                        label = { Text(knownName, maxLines = 1) },
+                        leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) }
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(6.dp))
         OutlinedTextField(value = item, onValueChange = { item = it }, label = { Text("نوع اللباس / الموديل (قندورة، قفطان...)") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("sewing_item_input"))
@@ -789,22 +813,55 @@ private fun NewOrderBuilderCard(
         }
         if (showEstimator) {
             Spacer(Modifier.height(6.dp))
+            Text(
+                "القماش من عند الزبونة لا يدخل في التكلفة. قماش الورشة واللوازم يُحتسبان تلقائياً من تفاصيل الطلبية.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = estFabText, onValueChange = { estFabText = it }, label = { Text("تقدير المواد") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = estHoursText, onValueChange = { estHoursText = it }, label = { Text("الساعات") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.8f))
+                OutlinedTextField(value = estHoursText, onValueChange = { estHoursText = it }, label = { Text("ساعات العمل") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
                 OutlinedTextField(value = estLaborHourText, onValueChange = { estLaborHourText = it }, label = { Text("أجرة الساعة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
             }
+            Text("يشمل الوقت: القياسات والباترون والقص والخياطة والكيّ والتشطيب.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = estExtraText, onValueChange = { estExtraText = it }, label = { Text("طرز/إضافات") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = estProfitPctText, onValueChange = { estProfitPctText = it }, label = { Text("ربح %") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.8f))
+                OutlinedTextField(value = estUtilitiesText, onValueChange = { estUtilitiesText = it }, label = { Text("كهرباء") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                OutlinedTextField(value = estMachineText, onValueChange = { estMachineText = it }, label = { Text("استهلاك وصيانة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
             }
-            Spacer(Modifier.height(4.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("السعر المقترح: ${MoneyFormat.formatDzd(estSuggestedCents)}", style = MaterialTheme.typography.titleSmall, color = EmeraldMain)
-                TextButton(onClick = {
-                    val diff = estSuggestedCents - (fabricLaborCents + workshopFabricsPriceCents + suppliesCostCents + adjustmentCents)
-                    flatLaborText = MoneyFormat.formatNumberOnly(max(0L, diff))
-                }) { Text("اعتماد السعر") }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(value = estExtraText, onValueChange = { estExtraText = it }, label = { Text("نقل/تغليف/إضافات") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                OutlinedTextField(value = estProfitPctText, onValueChange = { estProfitPctText = it }, label = { Text("ربح %") }, singleLine = true, keyboardOptions = KeyboardType.Decimal, modifier = Modifier.weight(0.8f))
+            }
+            Spacer(Modifier.height(6.dp))
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("القماش واللوازم: ${MoneyFormat.formatDzd(estFabricAndSupplyCost)}", style = MaterialTheme.typography.bodySmall)
+                    Text("أجرة وقتك: ${MoneyFormat.formatDzd(estLaborCost)}", style = MaterialTheme.typography.bodySmall)
+                    Text("الكهرباء والصيانة والمصاريف: ${MoneyFormat.formatDzd(estUtilities + estMachineWear + estExtra)}", style = MaterialTheme.typography.bodySmall)
+                    Text("إجمالي التكلفة: ${MoneyFormat.formatDzd(estBaseCost)}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    Text("السعر المقترح مع ربح ${estProfitPct.toInt()}%: ${MoneyFormat.formatDzd(estSuggestedCents)}", style = MaterialTheme.typography.titleSmall, color = EmeraldMain, fontWeight = FontWeight.Bold)
+                    Text(
+                        "الربح التقديري: ${MoneyFormat.formatDzd(estSuggestedCents - estBaseCost)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = IncomeGreen
+                    )
+                }
+            }
+            if (!estimatorInputsValid) {
+                Text("تحققي من الساعات والمصاريف ونسبة الربح؛ يجب ألا تكون سالبة.", color = ExpenseRed, style = MaterialTheme.typography.bodySmall)
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(
+                    enabled = estimatorInputsValid && estSuggestedCents > 0L,
+                    onClick = {
+                        val alreadyCharged = fabricLaborCents + workshopFabricsPriceCents + suppliesCostCents + adjustmentCents
+                        val remainingSuggestedPrice = (estSuggestedCents - alreadyCharged).coerceAtLeast(0L)
+                        flatLaborText = MoneyFormat.formatNumberOnly(remainingSuggestedPrice)
+                    }
+                ) { Text("اعتماد السعر المقترح") }
             }
         }
 
@@ -882,11 +939,9 @@ private fun NewOrderBuilderCard(
                     adjustmentCents = adjustmentCents,
                     suppliesSummary = supText,
                     workshopFabricBuyCents = workshopFabricsBuyCostCents,
-                    stockDeductions = stockDeductions
+                    stockDeductions = stockDeductions,
+                    onSaved = onSaved
                 )
-                if (client.isNotBlank() && item.isNotBlank() && grandTotalCents > 0L) {
-                    onSaved()
-                }
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("save_sewing_order_button")
         ) {
