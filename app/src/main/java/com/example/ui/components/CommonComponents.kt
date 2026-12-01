@@ -47,11 +47,11 @@ fun SandooqiCard(
         shape = cardShape,
         color = containerColor,
         tonalElevation = if (isDark) 5.dp else 1.dp,
-        shadowElevation = if (isDark) 5.dp else 3.dp,
+        shadowElevation = if (isDark) 2.dp else 1.dp,
         border = BorderStroke(
             1.dp,
             if (isDark) MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
-            else borderColor.copy(alpha = 0.72f)
+            else borderColor.copy(alpha = 0.48f)
         ),
         modifier = modifier.fillMaxWidth().padding(bottom = 1.dp)
     ) {
@@ -59,32 +59,10 @@ fun SandooqiCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(
-                            if (isDark) listOf(Color(0xFF142440), containerColor, Color(0xFF0D172B))
-                            else listOf(Color.White, containerColor, Color(0xFFFFFEFC))
-                        )
-                    )
                     .animateContentSize(
                         animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
                     ),
                 content = content
-            )
-            Box(
-                Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .height(2.dp)
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.62f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.42f),
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
-                            )
-                        )
-                    )
             )
         }
     }
@@ -159,22 +137,13 @@ fun ScreenTitleBanner(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 2.dp,
-        shadowElevation = 2.dp,
+        shadowElevation = 1.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.34f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f),
-                            MaterialTheme.colorScheme.surface,
-                            MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.42f)
-                        )
-                    )
-                )
                 .padding(horizontal = 16.dp, vertical = 15.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(13.dp)
@@ -244,7 +213,8 @@ fun MoneyText(
         text = MoneyFormat.formatDzd(cents, privacyMode),
         color = color,
         style = style,
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.SemiBold,
+        style = style.copy(fontFeatureSettings = "tnum"),
         modifier = modifier
     )
 }
@@ -269,17 +239,6 @@ fun StatTile(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            accentColor.copy(
-                                alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.20f else 0.08f
-                            ),
-                            containerColor,
-                            containerColor
-                        )
-                    )
-                )
                 .padding(13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
