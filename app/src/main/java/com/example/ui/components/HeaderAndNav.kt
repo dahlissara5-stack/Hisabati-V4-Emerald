@@ -205,6 +205,52 @@ private fun HeaderActionButton(
     }
 }
 
+
+@Composable
+fun FinanceAreaSwitcher(
+    selectedBudget: Boolean,
+    onSelectTreasury: () -> Unit,
+    onSelectBudget: () -> Unit,
+    language: String = "ar"
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+    ) {
+        Row(
+            modifier = Modifier.padding(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            val treasuryLabel = when (language) {
+                "fr" -> "Trésorerie"
+                "en" -> "Treasury"
+                else -> "الخزينة"
+            }
+            val budgetLabel = when (language) {
+                "fr" -> "Budget & épargne"
+                "en" -> "Budget & savings"
+                else -> "تنظيم الميزانية والادخار"
+            }
+            FilterChip(
+                selected = !selectedBudget,
+                onClick = onSelectTreasury,
+                label = { Text(treasuryLabel, maxLines = 1) },
+                leadingIcon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null) },
+                modifier = Modifier.weight(1f).testTag("finance_area_treasury")
+            )
+            FilterChip(
+                selected = selectedBudget,
+                onClick = onSelectBudget,
+                label = { Text(budgetLabel, maxLines = 1) },
+                leadingIcon = { Icon(Icons.Rounded.Savings, contentDescription = null) },
+                modifier = Modifier.weight(1f).testTag("finance_area_budget")
+            )
+        }
+    }
+}
+
 @Composable
 fun SandooqiBottomNav(
     selectedTab: MainNavTab,
@@ -224,7 +270,6 @@ fun SandooqiBottomNav(
             MainNavTab.REPORTS,
             MainNavTab.EXPENSES,
             MainNavTab.DEBTS,
-            MainNavTab.BUDGET,
             MainNavTab.TOOLS
         )
     }
@@ -251,7 +296,7 @@ fun SandooqiBottomNav(
             allTabs.forEach { tab ->
                 NavPrimaryItem(
                     tab = tab,
-                    selected = selectedTab == tab,
+                    selected = selectedTab == tab || (tab == MainNavTab.TREASURY && selectedTab == MainNavTab.BUDGET),
                     modifier = Modifier.width(76.dp),
                     compact = false,
                     iconStyle = iconStyle,
@@ -363,7 +408,7 @@ private fun navLabel(tab: MainNavTab, language: String): String {
     return when (language) {
         "fr" -> when (tab) {
             MainNavTab.HOME -> "Accueil"
-            MainNavTab.TREASURY -> "Trésorerie"
+            MainNavTab.TREASURY -> "Trésorerie & budget"
             MainNavTab.SEWING -> "Couture"
             MainNavTab.REPORTS -> "Rapports"
             MainNavTab.EXPENSES -> "Dépenses"
@@ -373,7 +418,7 @@ private fun navLabel(tab: MainNavTab, language: String): String {
         }
         "en" -> when (tab) {
             MainNavTab.HOME -> "Home"
-            MainNavTab.TREASURY -> "Treasury"
+            MainNavTab.TREASURY -> "Treasury & budget"
             MainNavTab.SEWING -> "Sewing"
             MainNavTab.REPORTS -> "Reports"
             MainNavTab.EXPENSES -> "Expenses"
@@ -383,7 +428,7 @@ private fun navLabel(tab: MainNavTab, language: String): String {
         }
         else -> when (tab) {
             MainNavTab.HOME -> "الرئيسية"
-            MainNavTab.TREASURY -> "الخزينة"
+            MainNavTab.TREASURY -> "الخزينة والميزانية"
             MainNavTab.SEWING -> "الخياطة"
             MainNavTab.REPORTS -> "التقارير"
             MainNavTab.EXPENSES -> "المصاريف"
