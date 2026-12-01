@@ -54,7 +54,7 @@ class SandooqiDomainUnitTest {
         )
 
         assertEquals(9_000L, sevenDays.projectedBalanceCents)
-        assertEquals(9_000L, sevenDays.scheduledOutflowsCents)
+        assertEquals(1_000L, sevenDays.scheduledOutflowsCents)
         assertEquals(0L, sevenDays.scheduledInflowsCents)
         assertEquals(7_500L, thirtyDays.projectedBalanceCents)
         assertEquals(3_000L, thirtyDays.scheduledOutflowsCents)
