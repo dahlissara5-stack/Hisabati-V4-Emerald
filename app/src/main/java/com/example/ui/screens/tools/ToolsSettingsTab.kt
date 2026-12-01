@@ -85,8 +85,8 @@ fun LazyListScope.toolsSettingsTab(
     item {
         SandooqiCard {
             SectionHeader(
-                title = "أفراد العائلة ووضع التسجيل المقيد",
-                subtitle = "إدارة أفراد الأسرة وتفعيل وضع تسجيل المشتريات فقط",
+                title = settingsLanguageText(state.settings.language, "family_title"),
+                subtitle = settingsLanguageText(state.settings.language, "family_subtitle"),
                 icon = Icons.Rounded.Groups
             )
             Spacer(Modifier.height(8.dp))
@@ -98,7 +98,7 @@ fun LazyListScope.toolsSettingsTab(
                 OutlinedTextField(
                     value = newMember,
                     onValueChange = onNewMemberChange,
-                    label = { Text("إضافة اسم فرد جديد...") },
+                    label = { Text(settingsLanguageText(state.settings.language, "new_member_hint")) },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("new_family_member_input")
@@ -112,7 +112,7 @@ fun LazyListScope.toolsSettingsTab(
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
-                    Text("إضافة")
+                    Text(settingsLanguageText(state.settings.language, "add"))
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -154,7 +154,7 @@ fun LazyListScope.toolsSettingsTab(
         var categoryMenuExpanded by remember { mutableStateOf(false) }
         SandooqiCard {
             SectionHeader(
-                title = "الأسعار الافتراضية للخياطة وقائمة المنتجات",
+                title = settingsLanguageText(state.settings.language, "sewing_catalog_title"),
                 icon = Icons.Rounded.ContentCut
             )
             Spacer(Modifier.height(8.dp))
@@ -162,7 +162,7 @@ fun LazyListScope.toolsSettingsTab(
                 OutlinedTextField(
                     value = meterRate,
                     onValueChange = onMeterRateChange,
-                    label = { Text("تسعيرة المتر (دج)") },
+                    label = { Text(settingsLanguageText(state.settings.language, "meter_rate")) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(14.dp),
@@ -171,7 +171,7 @@ fun LazyListScope.toolsSettingsTab(
                 OutlinedTextField(
                     value = threadRate,
                     onValueChange = onThreadRateChange,
-                    label = { Text("تسعيرة الخيط (دج)") },
+                    label = { Text(settingsLanguageText(state.settings.language, "thread_rate")) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(14.dp),
@@ -187,11 +187,11 @@ fun LazyListScope.toolsSettingsTab(
                     colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF7900E8)),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                     modifier = Modifier.weight(0.85f).heightIn(min = 48.dp)
-                ) { Text("حفظ التسعيرة", maxLines = 1) }
+                ) { Text(settingsLanguageText(state.settings.language, "save_rate"), maxLines = 1) }
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            Text("+ إضافة صنف جديد لقائمة المنتجات", style = MaterialTheme.typography.titleSmall)
+            Text(settingsLanguageText(state.settings.language, "add_catalog_item"), style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = Modifier.weight(0.88f)) {
@@ -738,6 +738,15 @@ fun LazyListScope.toolsSettingsTab(
 private fun settingsLanguageText(language: String, key: String): String {
     return when (language) {
         "fr" -> when (key) {
+            "family_title" -> "Membres de la famille et accès restreint"
+            "family_subtitle" -> "Gérez les membres et activez le mode achats uniquement"
+            "new_member_hint" -> "Ajouter le nom d’un membre..."
+            "add" -> "Ajouter"
+            "sewing_catalog_title" -> "Tarifs de couture et catalogue de produits"
+            "meter_rate" -> "Tarif du mètre (DZD)"
+            "thread_rate" -> "Tarif du fil (DZD)"
+            "save_rate" -> "Enregistrer le tarif"
+            "add_catalog_item" -> "+ Ajouter un article au catalogue"
             "language_title" -> "Langue de l’application"
             "language_subtitle" -> "Choisissez la langue. Votre choix est enregistré et le sens de l’interface s’adapte automatiquement."
             "choose_language" -> "Choisir la langue"
@@ -756,6 +765,15 @@ private fun settingsLanguageText(language: String, key: String): String {
             else -> key
         }
         "en" -> when (key) {
+            "family_title" -> "Family members and restricted access"
+            "family_subtitle" -> "Manage family members and enable purchases-only mode"
+            "new_member_hint" -> "Add a family member’s name..."
+            "add" -> "Add"
+            "sewing_catalog_title" -> "Sewing default rates and product catalog"
+            "meter_rate" -> "Fabric meter rate (DZD)"
+            "thread_rate" -> "Thread rate (DZD)"
+            "save_rate" -> "Save rate"
+            "add_catalog_item" -> "+ Add a new catalog item"
             "language_title" -> "App language"
             "language_subtitle" -> "Choose your language. Your choice is saved and the interface direction adjusts automatically."
             "choose_language" -> "Choose language"
@@ -774,6 +792,15 @@ private fun settingsLanguageText(language: String, key: String): String {
             else -> key
         }
         else -> when (key) {
+            "family_title" -> "أفراد العائلة ووضع التسجيل المقيد"
+            "family_subtitle" -> "إدارة أفراد الأسرة وتفعيل وضع تسجيل المشتريات فقط"
+            "new_member_hint" -> "إضافة اسم فرد جديد..."
+            "add" -> "إضافة"
+            "sewing_catalog_title" -> "الأسعار الافتراضية للخياطة وقائمة المنتجات"
+            "meter_rate" -> "تسعيرة المتر (دج)"
+            "thread_rate" -> "تسعيرة الخيط (دج)"
+            "save_rate" -> "حفظ التسعيرة"
+            "add_catalog_item" -> "+ إضافة صنف جديد لقائمة المنتجات"
             "language_title" -> "لغة التطبيق"
             "language_subtitle" -> "اختر اللغة؛ يتم حفظ اختيارك ويتغير اتجاه الواجهة تلقائياً."
             "choose_language" -> "اختيار اللغة"
