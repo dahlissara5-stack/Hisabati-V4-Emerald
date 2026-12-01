@@ -1023,21 +1023,22 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("أدخل البيان والمبلغ")
             return@launch
         }
-        db.withTransaction {
+        val success = db.withTransaction {
             val current = budgetEnvelopeDao.getBalance(envelope.id)?.balanceCents ?: 0L
-            if (amountCents > current) throw IllegalStateException("رصيد البند غير كافٍ")
+            if (amountCents > current) return@withTransaction false
             val txId = txDao.insert(TransactionEntity(
                 ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
                 type = "out", category = "shop", name = description.trim(), amountCents = amountCents,
                 expenseCategory = envelope.expenseCategory.ifBlank { envelope.name }
             ))
-            check(budgetEnvelopeDao.changeBalance(envelope.id, -amountCents) == 1)
+            if (budgetEnvelopeDao.changeBalance(envelope.id, -amountCents) != 1) return@withTransaction false
             budgetEnvelopeDao.insertMovement(BudgetEnvelopeMovementEntity(
                 envelopeId = envelope.id, kind = "purchase", amountCents = amountCents,
                 dateISO = DateUtils.todayISO(), note = description.trim(), transactionId = txId
             ))
+            true
         }
-        showToast("تم تسجيل المصروف مرة واحدة وخصمه من البند والخزينة")
+        showToast(if (success) "تم تسجيل المصروف مرة واحدة وخصمه من البند والخزينة" else "رصيد البند غير كافٍ")
     }
 
     // Cash withdrawn for a non-expense purpose leaves the treasury without appearing in expense reports.
@@ -1046,30 +1047,31 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("أدخل مبلغاً أكبر من الصفر")
             return@launch
         }
-        db.withTransaction {
+        val success = db.withTransaction {
             val current = budgetEnvelopeDao.getBalance(envelope.id)?.balanceCents ?: 0L
-            if (amountCents > current) throw IllegalStateException("رصيد البند غير كافٍ")
+            if (amountCents > current) return@withTransaction false
             val txId = txDao.insert(TransactionEntity(
                 ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
                 type = "transfer", category = "budget_cash_withdraw", name = description.ifBlank { "سحب من بند ${envelope.name}" },
                 amountCents = amountCents, transferFromAccountId = "family", transferToAccountId = "cash"
             ))
-            check(budgetEnvelopeDao.changeBalance(envelope.id, -amountCents) == 1)
+            if (budgetEnvelopeDao.changeBalance(envelope.id, -amountCents) != 1) return@withTransaction false
             budgetEnvelopeDao.insertMovement(BudgetEnvelopeMovementEntity(
                 envelopeId = envelope.id, kind = "withdrawal", amountCents = amountCents,
                 dateISO = DateUtils.todayISO(), note = description, transactionId = txId
             ))
+            true
         }
-        showToast("تم السحب دون تسجيله كمصروف")
+        showToast(if (success) "تم السحب دون تسجيله كمصروف" else "رصيد البند غير كافٍ")
     }
 
     fun transferBetweenBudgetEnvelopes(from: BudgetEnvelopeItem, to: BudgetEnvelopeItem, amountCents: Long) = viewModelScope.launch {
         if (from.id == to.id || amountCents <= 0L) return@launch
-        db.withTransaction {
+        val success = db.withTransaction {
             val source = budgetEnvelopeDao.getBalance(from.id)?.balanceCents ?: 0L
-            if (amountCents > source) throw IllegalStateException("رصيد البند المصدر غير كافٍ")
+            if (amountCents > source) return@withTransaction false
             val target = budgetEnvelopeDao.getBalance(to.id)?.balanceCents ?: 0L
-            check(budgetEnvelopeDao.changeBalance(from.id, -amountCents) == 1)
+            if (budgetEnvelopeDao.changeBalance(from.id, -amountCents) != 1) return@withTransaction false
             budgetEnvelopeDao.putBalance(BudgetEnvelopeBalanceEntity(to.id, Math.addExact(target, amountCents)))
             budgetEnvelopeDao.insertMovement(BudgetEnvelopeMovementEntity(
                 envelopeId = from.id, relatedEnvelopeId = to.id, kind = "transfer_out",
@@ -1079,8 +1081,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 envelopeId = to.id, relatedEnvelopeId = from.id, kind = "transfer_in",
                 amountCents = amountCents, dateISO = DateUtils.todayISO(), note = "تحويل من ${from.name}"
             ))
+            true
         }
-        showToast("تم التحويل بين البندين دون تغيير الخزينة")
+        showToast(if (success) "تم التحويل بين البندين دون تغيير الخزينة" else "رصيد البند المصدر غير كافٍ")
     }
 
     fun quickAddIncome(accountId: String, name: String, amountCents: Long) = viewModelScope.launch {
