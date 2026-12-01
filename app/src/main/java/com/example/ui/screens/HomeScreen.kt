@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
+import com.example.domain.LedgerCalculator
 import com.example.ui.components.MoneyText
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
@@ -71,6 +72,10 @@ fun HomeScreen(
 
     val expenseGroups = state.transactions.filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.category != "debt_payment" }.groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }.map { (name, items) -> name to items.sumOf { it.amountCents } }.sortedByDescending { it.second }
     val expenseBreakdown = if (expenseGroups.size > 6) expenseGroups.take(5) + ("أخرى" to expenseGroups.drop(5).sumOf { it.second }) else expenseGroups
+    val familyHistory = (state.monthRecords.keys + state.transactions.filter { it.accountId == "family" }.map { it.ym })
+        .distinct().filter { it < state.currentYM }.sortedDescending().take(8).map { month ->
+            month to LedgerCalculator.computeMonthlyReport(month, state.transactions, state.monthRecords, state.settings).family.balanceCents
+        }
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(start = 14.dp, top = 12.dp, end = 14.dp, bottom = 184.dp),
@@ -141,6 +146,13 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f)
                 )
             }
+        item {
+            FamilyBalanceAuditCard(
+                report = rep,
+                history = familyHistory,
+                privacy = privacy
+            )
+        }
         } // Premium monthly overview
         // Quick Action Shortcuts + Customizable 1-Tap Quick Expenses
         item {
@@ -570,6 +582,90 @@ fun HomeScreen(
     }
 }
 
+
+
+@Composable
+private fun FamilyBalanceAuditCard(
+    report: com.example.domain.MonthlyCashReport,
+    history: List<Pair<String, Long>>,
+    privacy: Boolean
+) {
+    val family = report.family
+    val salary = report.salary1Cents + report.salary2Cents
+    val otherIncome = (family.externalIncomeCents - salary).coerceAtLeast(0L)
+    SandooqiCard {
+        SectionHeader(
+            title = "كشف تكوين الرصيد العائلي",
+            subtitle = "اعرف كيف تكوّن الرصيد الحالي ومن أين جاء المرحّل",
+            icon = Icons.Rounded.AccountBalance
+        )
+        Spacer(Modifier.height(10.dp))
+        FamilyAuditLine("الرصيد المرحّل من الفترات السابقة", family.openingCents, privacy)
+        FamilyAuditLine("الراتب المسجل هذا الشهر", salary, privacy, IncomeGreen)
+        FamilyAuditLine("مداخيل أخرى هذا الشهر", otherIncome, privacy, IncomeGreen)
+        FamilyAuditLine("تحويلات واردة", family.transferInCents, privacy, IncomeGreen)
+        FamilyAuditLine("المصروفات والسحوبات النقدية", family.cashOutCents, privacy, ExpenseRed)
+        FamilyAuditLine("تحويلات صادرة", family.transferOutCents, privacy, ExpenseRed)
+        Spacer(Modifier.height(8.dp))
+        Divider(color = MaterialTheme.colorScheme.outlineVariant)
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("الرصيد العائلي الحالي", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            MoneyText(family.balanceCents, privacy, style = MaterialTheme.typography.titleMedium, color = IncomeGreen)
+        }
+        if (history.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                "تطور الرصيد في الأشهر السابقة",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(6.dp))
+            history.forEach { (month, balance) ->
+                FamilyAuditLine("نهاية ${DateUtils.formatYM(month)}", balance, privacy)
+            }
+        } else {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "لا توجد سجلات مالية عائلية قبل هذا الشهر.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun FamilyAuditLine(
+    label: String,
+    amount: Long,
+    privacy: Boolean,
+    accent: Color = MaterialTheme.colorScheme.onSurface
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            label,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        MoneyText(
+            cents = amount,
+            privacyMode = privacy,
+            style = MaterialTheme.typography.labelMedium,
+            color = accent
+        )
+    }
+}
 
 @Composable
 private fun HomeAccountTile(
