@@ -144,7 +144,9 @@ fun DebtsScreen(
     var famItemMenuExpanded by remember { mutableStateOf(false) }
     var showAddFamPurposeDialog by remember { mutableStateOf(false) }
     var newFamPurpose by remember { mutableStateOf("") }
-    val familyExpensePurposes = remember { mutableStateListOf<String>().apply { addAll(CatalogDefaults.expenseCategories) } }
+    val familyExpensePurposes = remember(state.settings.customFamilyExpensePurposes) {
+        (CatalogDefaults.expenseCategories + state.settings.customFamilyExpensePurposes).distinct()
+    }
     var famAmt by remember { mutableStateOf("") }
 
     val allRentRecords = remember(state.debts) {
@@ -1399,10 +1401,8 @@ fun DebtsScreen(
                 Button(onClick = {
                     val cleaned = newFamPurpose.trim()
                     if (cleaned.isNotEmpty()) {
-                        if (familyExpensePurposes.none { it.equals(cleaned, ignoreCase = true) }) {
-                            familyExpensePurposes.add(cleaned)
-                        }
-                        famItem = familyExpensePurposes.first { it.equals(cleaned, ignoreCase = true) }
+                        viewModel.addCustomFamilyExpensePurpose(cleaned)
+                        famItem = cleaned
                         showAddFamPurposeDialog = false
                     }
                 }, modifier = Modifier.testTag("confirm_add_family_expense_purpose_button")) { Text("إضافة") }
