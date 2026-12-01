@@ -203,7 +203,7 @@ fun ToolsScreen(
                     .fillMaxWidth()
                     .background(
                         MaterialTheme.colorScheme.surface,
-                        RoundedCornerShape(20.dp)
+                        RoundedCornerShape(15.dp)
                     )
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(7.dp)
