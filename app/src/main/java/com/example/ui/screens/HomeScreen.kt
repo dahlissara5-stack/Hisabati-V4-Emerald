@@ -503,7 +503,8 @@ fun HomeScreen(
                                         color = accent,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.ExtraBold,
-                                        maxLines = 1
+                                        maxLines = 2,
+                                        softWrap = true
                                     )
                                 }
                             }
