@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.domain.LedgerCalculator
@@ -87,7 +88,7 @@ fun HomeScreen(
                     privacy = privacy,
                     accent = IncomeGreen,
                     icon = Icons.Rounded.AccountBalanceWallet,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 136.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 174.dp)
                 ) { viewModel.selectTab(MainNavTab.TREASURY) }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -99,7 +100,7 @@ fun HomeScreen(
                         privacy = privacy,
                         accent = ExpenseRed,
                         icon = Icons.Rounded.TrendingDown,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).heightIn(min = 146.dp)
                     ) { viewModel.selectTab(MainNavTab.EXPENSES) }
                     HomeAccountTile(
                         label = "الديون",
@@ -107,7 +108,7 @@ fun HomeScreen(
                         privacy = privacy,
                         accent = GoldAccent,
                         icon = Icons.Rounded.ReceiptLong,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).heightIn(min = 146.dp)
                     ) { viewModel.selectTab(MainNavTab.DEBTS) }
                 }
             }
@@ -683,57 +684,71 @@ private fun HomeAccountTile(
 ) {
     Surface(
         modifier = modifier
-            .heightIn(min = 118.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .heightIn(min = 136.dp)
+            .shadow(14.dp, RoundedCornerShape(24.dp), clip = false)
+            .clip(RoundedCornerShape(24.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.34f)),
-        shadowElevation = 9.dp,
-        tonalElevation = 2.dp
+        border = BorderStroke(1.4.dp, accent.copy(alpha = 0.48f)),
+        shadowElevation = 0.dp,
+        tonalElevation = 3.dp
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        listOf(accent.copy(alpha = 0.17f), accent.copy(alpha = 0.035f), MaterialTheme.colorScheme.surface)
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(
+                            accent.copy(alpha = 0.24f),
+                            accent.copy(alpha = 0.10f),
+                            MaterialTheme.colorScheme.surface
+                        )
                     )
                 )
-                .padding(horizontal = 7.dp, vertical = 14.dp),
+                .padding(horizontal = 12.dp, vertical = 17.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             DimensionalGlyph(
                 icon = icon,
                 contentDescription = label,
                 tint = accent,
-                modifier = Modifier.size(38.dp)
+                modifier = Modifier.size(48.dp)
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium.copy(
+                style = MaterialTheme.typography.titleSmall.copy(
                     fontFamily = AlexandriaDisplayFontFamily,
+                    fontSize = 17.sp,
+                    shadow = Shadow(
+                        color = accent.copy(alpha = 0.38f),
+                        offset = Offset(1.2f, 1.8f),
+                        blurRadius = 2.4f
+                    )
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            MoneyText(
+                cents = amount,
+                privacyMode = privacy,
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontSize = 24.sp,
+                    lineHeight = 30.sp,
                     shadow = Shadow(
                         color = accent.copy(alpha = 0.26f),
                         offset = Offset(0.8f, 1.2f),
                         blurRadius = 1.8f
                     )
                 ),
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.ExtraBold,
-                maxLines = 1
-            )
-            MoneyText(
-                cents = amount,
-                privacyMode = privacy,
-                style = MaterialTheme.typography.titleSmall,
                 color = accent
             )
         }
     }
 }
-
 
 @Composable
 private fun HomeMetricCard(
