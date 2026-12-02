@@ -45,7 +45,9 @@ fun ToolsScreen(
             ) == BiometricManager.BIOMETRIC_SUCCESS
         }.getOrDefault(false)
     }
-    var subTab by remember { mutableIntStateOf(1) } // 0=التحليلات, 1=المحاكى والسريع, 2=الإعدادات والأمان, 3=الحسابات والضمانات
+    var subTab by remember(state.selectedTab) {
+        mutableIntStateOf(if (state.selectedTab == com.example.ui.viewmodel.MainNavTab.REPORTS) 4 else 1)
+    } // 0=التحليلات, 1=المحاكى والسريع, 2=الإعدادات والأمان, 3=الحسابات والضمانات, 4=التقارير
 
     val toolsTabAccent = when (subTab) {
         0 -> MaterialTheme.colorScheme.tertiary
@@ -234,6 +236,13 @@ fun ToolsScreen(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     ToolsSectionTab(
+                        title = "التقارير 📊",
+                        selected = subTab == 4,
+                        modifier = Modifier.weight(1f).testTag("tools_subtab_reports"),
+                        accent = MaterialTheme.colorScheme.primary,
+                        onClick = { subTab = 4 }
+                    )
+                    ToolsSectionTab(
                         title = "الإعدادات والأمان ⚙️",
                         selected = subTab == 2,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_2"),
@@ -252,6 +261,8 @@ fun ToolsScreen(
         }
 
         when (subTab) {
+            4 -> ReportsScreen(state = state, viewModel = viewModel)
+
             0 -> toolsAnalyticsTab(
                 state = state,
                 viewModel = viewModel,
