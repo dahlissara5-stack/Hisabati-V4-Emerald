@@ -34,6 +34,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -260,11 +262,11 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     when (targetTab) {
                         MainNavTab.HOME -> HomeScreen(state = state, viewModel = viewModel)
                         MainNavTab.TREASURY -> TreasuryScreen(state = state, viewModel = viewModel)
-                        MainNavTab.EXPENSES -> ExpensesScreen(state = state, viewModel = viewModel)
+                        MainNavTab.EXPENSES -> TransactionsHub(state = state, viewModel = viewModel)
                         MainNavTab.DEBTS -> DebtsScreen(state = state, viewModel = viewModel)
                         MainNavTab.BUDGET -> BudgetScreen(state = state, viewModel = viewModel)
                         MainNavTab.SEWING -> SewingScreen(state = state, viewModel = viewModel)
-                        MainNavTab.REPORTS -> ReportsScreen(state = state, viewModel = viewModel)
+                        MainNavTab.REPORTS -> ToolsScreen(state = state, viewModel = viewModel)
                         MainNavTab.TOOLS -> ToolsScreen(state = state, viewModel = viewModel)
                     }
                 }
@@ -393,5 +395,37 @@ private fun SectionAtmosphereBackground(
                 .blur(18.dp)
                 .alpha(0.95f)
         )
+    }
+}
+
+
+@Composable
+private fun TransactionsHub(
+    state: com.example.ui.viewmodel.SandooqiUiState,
+    viewModel: SandooqiViewModel
+) {
+    var showDebts by remember { mutableStateOf(false) }
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = !showDebts,
+                onClick = { showDebts = false },
+                label = { Text("المصاريف") },
+                leadingIcon = { Icon(Icons.Rounded.ShoppingBasket, contentDescription = null) },
+                modifier = Modifier.weight(1f).testTag("transactions_expenses_tab")
+            )
+            FilterChip(
+                selected = showDebts,
+                onClick = { showDebts = true },
+                label = { Text("الديون") },
+                leadingIcon = { Icon(Icons.Rounded.ReceiptLong, contentDescription = null) },
+                modifier = Modifier.weight(1f).testTag("transactions_debts_tab")
+            )
+        }
+        if (showDebts) DebtsScreen(state = state, viewModel = viewModel)
+        else ExpensesScreen(state = state, viewModel = viewModel)
     }
 }
