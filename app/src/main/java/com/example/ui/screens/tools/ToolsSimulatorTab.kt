@@ -219,7 +219,8 @@ fun LazyListScope.toolsSimulatorTab(
                                     Text(
                                         text = "${preset.icon} ${preset.name} (${MoneyFormat.formatNumberOnly(preset.amountCents)} دج)",
                                         style = MaterialTheme.typography.labelMedium,
-                                        maxLines = 1,
+                                        maxLines = 2,
+                                        softWrap = true,
                                         modifier = Modifier.weight(1f)
                                     )
                                     Icon(
