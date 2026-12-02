@@ -1068,10 +1068,12 @@ fun ExpensesScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         MoneyFormat.formatDzd(tx.amountCents, privacy),
-                                        style = MaterialTheme.typography.titleSmall,
+                                        modifier = Modifier.weight(1f),
+                                        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                         fontWeight = FontWeight.Bold,
                                         color = ExpenseRed,
-                                        maxLines = 2,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                                        maxLines = 3,
                                         softWrap = true
                                     )
                                     IconButton(onClick = { viewModel.deleteTransaction(tx) }) {
