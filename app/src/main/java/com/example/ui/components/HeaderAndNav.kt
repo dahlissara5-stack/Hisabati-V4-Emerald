@@ -338,9 +338,10 @@ private fun NavPrimaryItem(
 ) {
     val isHome = tab == MainNavTab.HOME
     val shape = RoundedCornerShape(if (isHome) 20.dp else 16.dp)
+    val accent = navAccent(tab)
     val itemColor = when {
-        selected -> MaterialTheme.colorScheme.primary
-        isHome -> MaterialTheme.colorScheme.primary.copy(alpha = 0.09f)
+        selected -> accent
+        isHome -> accent.copy(alpha = 0.09f)
         else -> Color.Transparent
     }
     Surface(
@@ -352,7 +353,7 @@ private fun NavPrimaryItem(
         shadowElevation = if (selected) 5.dp else 0.dp,
         border = if (selected || isHome) BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.primary.copy(alpha = if (selected) 0.48f else 0.22f)
+            accent.copy(alpha = if (selected) 0.52f else 0.28f)
         ) else null
     ) {
         Column(
@@ -363,7 +364,7 @@ private fun NavPrimaryItem(
             Icon(
                 imageVector = tabIcon(tab, selected, iconStyle),
                 contentDescription = bottomNavLabel(tab, language),
-                tint = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (selected) Color.White else accent.copy(alpha = 0.88f),
                 modifier = Modifier.size(if (isHome) 27.dp else 22.dp)
             )
             Spacer(Modifier.height(3.dp))
@@ -381,7 +382,15 @@ private fun NavPrimaryItem(
     }
 }
 
-private fun navAccent(tab: MainNavTab): Color = EmeraldMain
+private fun navAccent(tab: MainNavTab): Color = when (tab) {
+    MainNavTab.HOME -> EmeraldMain
+    MainNavTab.TREASURY -> HotBlue
+    MainNavTab.SEWING -> SewingAccent
+    MainNavTab.EXPENSES, MainNavTab.DEBTS -> ExpenseRed
+    MainNavTab.BUDGET -> VividViolet
+    MainNavTab.REPORTS -> SkyBlue
+    MainNavTab.TOOLS -> Color(0xFF64748B)
+}
 
 private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): ImageVector {
     if (iconStyle == "modern") {
