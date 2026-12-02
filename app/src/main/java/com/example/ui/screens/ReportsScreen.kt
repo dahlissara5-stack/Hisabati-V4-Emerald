@@ -474,7 +474,7 @@ fun ReportsScreen(
                             Canvas(modifier = Modifier.size(132.dp)) {
                                 var startAngle = -90f
                                 val strokeWidth = 20.dp.toPx()
-                                categoryTotals.take(6).forEachIndexed { index, entry ->
+                                categoryTotals.forEachIndexed { index, entry ->
                                     val sweep = entry.value.toFloat() / totalOut.toFloat() * 360f
                                     drawArc(
                                         color = categoryColors[index % categoryColors.size],
