@@ -23,6 +23,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -81,7 +83,18 @@ fun LazyListScope.sewingOrdersItems(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("طلبيات الخياطة", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        "طلبيات الخياطة",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontFamily = AlexandriaDisplayFontFamily,
+                            shadow = Shadow(
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                                offset = Offset(1.4f, 2.0f),
+                                blurRadius = 2.8f
+                            )
+                        ),
+                        fontWeight = FontWeight.ExtraBold
+                    )
                     Text(
                         "${state.workshopSummary.openOrdersCount} جارية من أصل ${state.workshopSummary.totalOrdersCount}",
                         style = MaterialTheme.typography.bodySmall,
@@ -182,8 +195,16 @@ private fun OrderSummaryTile(
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 value,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontFamily = AlexandriaDisplayFontFamily,
+                    fontFeatureSettings = "tnum",
+                    shadow = Shadow(
+                        color = accent.copy(alpha = 0.22f),
+                        offset = Offset(0.8f, 1.2f),
+                        blurRadius = 1.8f
+                    )
+                ),
+                fontWeight = FontWeight.ExtraBold,
                 color = accent,
                 maxLines = 1
             )
