@@ -261,7 +261,7 @@ fun ToolsScreen(
         }
 
         when (subTab) {
-            4 -> ReportsScreen(state = state, viewModel = viewModel)
+            4 -> item { ReportsScreen(state = state, viewModel = viewModel) }
 
             0 -> toolsAnalyticsTab(
                 state = state,
