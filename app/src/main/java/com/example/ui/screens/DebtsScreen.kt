@@ -894,7 +894,10 @@ fun DebtsScreen(
                                                     Text(
                                                         text = "${MoneyFormat.formatDzd(d.amountCents, privacy)} (مدفوع ${MoneyFormat.formatDzd(d.paidCents, privacy)}) • متبقي ${MoneyFormat.formatDzd(remItem, privacy)}",
                                                         style = MaterialTheme.typography.labelSmall,
-                                                        color = if (remItem > 0L) accentColor else IncomeGreen
+                                                        color = if (remItem > 0L) accentColor else IncomeGreen,
+                                                        modifier = Modifier.weight(1f),
+                                                        maxLines = 2,
+                                                        softWrap = true
                                                     )
                                                     if (overdueDays > 0) {
                                                         Text(
