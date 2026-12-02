@@ -428,5 +428,15 @@ private fun bottomNavLabel(tab: MainNavTab, language: String): String {
             else -> "المعاملات"
         }
     }
-    return navLabel(tab, language)
+    return when (tab) {
+        MainNavTab.HOME -> when (language) { "en" -> "Home"; "fr" -> "Accueil"; else -> "الرئيسية" }
+        MainNavTab.TREASURY -> when (language) { "en" -> "Treasury"; "fr" -> "Trésorerie"; else -> "الخزينة" }
+        MainNavTab.SEWING -> when (language) { "en" -> "Sewing"; "fr" -> "Couture"; else -> "الخياطة" }
+        MainNavTab.TOOLS -> when (language) { "en" -> "Settings"; "fr" -> "Paramètres"; else -> "الإعدادات" }
+        MainNavTab.BUDGET -> when (language) { "en" -> "Budget"; "fr" -> "Budget"; else -> "الميزانية" }
+        MainNavTab.REPORTS -> when (language) { "en" -> "Reports"; "fr" -> "Rapports"; else -> "التقارير" }
+        MainNavTab.EXPENSES, MainNavTab.DEBTS -> when (language) {
+            "en" -> "Transactions"; "fr" -> "Opérations"; else -> "المعاملات"
+        }
+    }
 }
