@@ -297,18 +297,24 @@ private fun ClientsBookAndServiceSection(
             if (filteredMeas.isEmpty()) {
                 Text("لا توجد مقاسات مسجلة", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
+                Text(
+                    "المقاسات المحفوظة (${filteredMeas.size})",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
                 filteredMeas.forEach { m ->
                     val summary = "اللباس:${m.garmentType} • طول:${m.len} كتف:${m.shoulder} صدر:${m.chest} خصر:${m.waist} أرداف:${m.hip} كم:${m.sleeve}"
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)
                     ) {
                         Column(
                             modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
                                     m.name,
                                     style = MaterialTheme.typography.titleMedium,
@@ -321,18 +327,18 @@ private fun ClientsBookAndServiceSection(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text("الطول: ${m.len.ifBlank { "—" }}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                                    Text("الكتف: ${m.shoulder.ifBlank { "—" }}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                                    MeasurementValueCell("الطول", m.len, Modifier.weight(1f))
+                                    MeasurementValueCell("الكتف", m.shoulder, Modifier.weight(1f))
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text("الصدر: ${m.chest.ifBlank { "—" }}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                                    Text("الخصر: ${m.waist.ifBlank { "—" }}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                                    MeasurementValueCell("الصدر", m.chest, Modifier.weight(1f))
+                                    MeasurementValueCell("الخصر", m.waist, Modifier.weight(1f))
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text("الأرداف: ${m.hip.ifBlank { "—" }}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                                    Text("الكم: ${m.sleeve.ifBlank { "—" }}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                                    MeasurementValueCell("الأرداف", m.hip, Modifier.weight(1f))
+                                    MeasurementValueCell("الكم", m.sleeve, Modifier.weight(1f))
                                 }
                             }
                             if (m.note.isNotBlank()) {
@@ -524,6 +530,40 @@ private fun ClientsBookAndServiceSection(
     }
 }
 
+
+@Composable
+private fun MeasurementValueCell(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                value.ifBlank { "—" },
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
 
 private fun normalizeSewingClientName(value: String): String =
     value.trim().replace(Regex("\\s+"), " ").lowercase()
