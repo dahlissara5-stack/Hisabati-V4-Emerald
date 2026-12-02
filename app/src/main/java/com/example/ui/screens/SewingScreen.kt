@@ -255,12 +255,11 @@ fun SewingScreen(
             }
         }
 
-        // 5 Sewing Tabs matching Sandooqi_V12_Ready
+        // Two adjacent tabs per row for easier tapping and clearer labels.
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(7.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 listOf(
                     0 to "الطلبيات",
@@ -269,18 +268,35 @@ fun SewingScreen(
                     3 to "الورشة",
                     4 to "المالية",
                     5 to "الصيانة"
-                ).forEach { (idx, label) ->
-                    FilterChip(
-                        selected = subTab == idx,
-                        onClick = { subTab = idx },
-                        label = { Text(label, maxLines = 1, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        border = if (subTab == idx) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)) else null,
-                        modifier = Modifier.heightIn(min = 44.dp).testTag("sewing_subtab_$idx")
-                    )
+                ).chunked(2).forEach { pair ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        pair.forEach { (idx, label) ->
+                            FilterChip(
+                                selected = subTab == idx,
+                                onClick = { subTab = idx },
+                                label = {
+                                    Text(
+                                        label,
+                                        maxLines = 1,
+                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                ),
+                                border = if (subTab == idx) BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                                ) else null,
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                    .testTag("sewing_subtab_$idx")
+                            )
+                        }
+                    }
                 }
             }
         }
