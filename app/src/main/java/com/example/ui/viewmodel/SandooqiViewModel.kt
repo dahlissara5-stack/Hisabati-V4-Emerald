@@ -1651,18 +1651,45 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
 
     fun addSewingMachine(machine: SewingMachine) = viewModelScope.launch {
-        if (machine.name.isBlank()) return@launch
+        if (machine.name.isBlank()) {
+            showToast("أدخل اسم الماكينة")
+            return@launch
+        }
+        if (!machine.operatingHours.isFinite() || machine.operatingHours < 0.0 ||
+            !machine.maintenanceIntervalHours.isFinite() || machine.maintenanceIntervalHours < 0.0 ||
+            !machine.nextMaintenanceHours.isFinite() || machine.nextMaintenanceHours < 0.0
+        ) {
+            showToast("تحقق من ساعات التشغيل وفاصل الصيانة")
+            return@launch
+        }
         val saved = prefs.updateSewingMachines { current ->
             val nextId = (current.maxOfOrNull { it.id } ?: 0L) + 1L
-            current + machine.copy(id = nextId, name = machine.name.trim(), operatingHours = max(0.0, machine.operatingHours), maintenanceIntervalHours = max(0.0, machine.maintenanceIntervalHours))
+            current + machine.copy(id = nextId, name = machine.name.trim())
         }
         showToast(if (saved) "تمت إضافة الماكينة ${machine.name.trim()}" else "تعذر حفظ الماكينة، بيانات التخزين لم تتغير")
     }
     fun updateSewingMachine(machine: SewingMachine) = viewModelScope.launch {
-        val saved = prefs.updateSewingMachines { current ->
-            current.map { if (it.id == machine.id) machine.copy(name = machine.name.trim(), operatingHours = max(0.0, machine.operatingHours), maintenanceIntervalHours = max(0.0, machine.maintenanceIntervalHours)) else it }
+        if (machine.name.isBlank()) {
+            showToast("أدخل اسم الماكينة")
+            return@launch
         }
-        showToast(if (saved) "تم تحديث بيانات الماكينة" else "تعذر حفظ بيانات الماكينة")
+        if (!machine.operatingHours.isFinite() || machine.operatingHours < 0.0 ||
+            !machine.maintenanceIntervalHours.isFinite() || machine.maintenanceIntervalHours < 0.0 ||
+            !machine.nextMaintenanceHours.isFinite() || machine.nextMaintenanceHours < 0.0
+        ) {
+            showToast("تحقق من ساعات التشغيل وفاصل الصيانة")
+            return@launch
+        }
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map {
+                if (it.id == machine.id) {
+                    found = true
+                    machine.copy(name = machine.name.trim())
+                } else it
+            }
+        }
+        showToast(if (!saved) "تعذر حفظ بيانات الماكينة" else if (found) "تم تحديث بيانات الماكينة" else "الماكينة غير موجودة")
     }
 
     fun deleteSewingMachine(id: Long) = viewModelScope.launch {
