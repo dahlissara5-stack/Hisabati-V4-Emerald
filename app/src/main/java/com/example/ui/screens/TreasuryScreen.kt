@@ -585,9 +585,11 @@ fun TreasuryScreen(
                             Text(
                                 text = "$prefix${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
                                 color = amtColor,
-                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.Bold,
-                                maxLines = 2,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                                maxLines = 3,
                                 softWrap = true
                             )
                             IconButton(onClick = { viewModel.deleteTransaction(tx) }) {
