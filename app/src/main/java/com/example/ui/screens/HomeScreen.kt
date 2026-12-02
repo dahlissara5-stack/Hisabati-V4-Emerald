@@ -417,14 +417,6 @@ fun HomeScreen(
             }
         }
 
-        item {
-            FamilyBalanceAuditCard(
-                report = rep,
-                history = familyHistory,
-                privacy = privacy
-            )
-        }
-
         // Latest activity: newest transactions first.
         item {
             val latestTransactions = state.transactions
@@ -599,7 +591,7 @@ fun HomeScreen(
 
 
 @Composable
-private fun FamilyBalanceAuditCard(
+fun FamilyBalanceAuditCard(
     report: com.example.domain.MonthlyCashReport,
     history: List<Pair<String, Long>>,
     privacy: Boolean
