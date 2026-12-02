@@ -15,6 +15,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -133,7 +135,14 @@ fun SewingScreen(
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(
                                 "حساباتي V4 Emerald • الخياطة",
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontFamily = com.example.ui.theme.AlexandriaDisplayFontFamily,
+                                    shadow = Shadow(
+                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                                        offset = Offset(1f, 1.5f),
+                                        blurRadius = 2f
+                                    )
+                                ),
                                 fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold
                             )
                             Text(
