@@ -689,7 +689,8 @@ private fun AccountBalanceCard(
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                     }
-                }                Surface(
+                }
+                Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(13.dp),
                     color = ExpenseRed.copy(alpha = 0.10f),
