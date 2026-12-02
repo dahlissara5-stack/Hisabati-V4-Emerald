@@ -349,7 +349,9 @@ private fun OrderListControls(
                                 text = "${order.client}  •  ${order.item}",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                softWrap = true
                             )
                             Text(
                                 text = "رقم الطلبية: ${order.id}  •  موعد التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}",
@@ -463,14 +465,16 @@ private fun OrderListControls(
                             }
                         }
                         Spacer(Modifier.height(4.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             prepSteps.forEachIndexed { idx, stepLabel ->
                                 val checked = (order.checklistMask and (1 shl idx)) != 0
                                 FilterChip(
                                     selected = checked,
                                     onClick = { viewModel.toggleOrderChecklist(order, idx) },
                                     label = { Text(stepLabel, maxLines = 1, fontWeight = if (checked) FontWeight.Bold else FontWeight.Normal) },
-                                    modifier = Modifier.weight(1f),
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = MaterialTheme.colorScheme.primary,
                                         selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -480,11 +484,14 @@ private fun OrderListControls(
                             }
                         }
                         Spacer(Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             if (rem > 0L) {
                                 Button(
                                     onClick = { onPayOrder(order) },
-                                    modifier = Modifier.weight(1f).heightIn(min = 46.dp)
+                                    modifier = Modifier.heightIn(min = 46.dp)
                                 ) { Text("دفعة", fontWeight = FontWeight.Bold) }
                             }
                             OutlinedButton(
@@ -496,7 +503,7 @@ private fun OrderListControls(
                                     }
                                     context.startActivity(Intent.createChooser(sendIntent, "إشعار جاهزية الطلبية"))
                                 },
-                                modifier = Modifier.weight(1f).heightIn(min = 46.dp)
+                                modifier = Modifier.heightIn(min = 46.dp)
                             ) { Text("جاهزة", fontWeight = FontWeight.SemiBold) }
                             OutlinedButton(
                                 onClick = {
@@ -516,7 +523,7 @@ private fun OrderListControls(
                                     }
                                     context.startActivity(Intent.createChooser(sendIntent, "مشاركة وصل الطلبية"))
                                 },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier
                             ) { Text("وصل") }
                             IconButton(onClick = { onCancelOrder(order) }) {
                                 Icon(Icons.Rounded.Cancel, contentDescription = "إلغاء الطلبية", tint = ExpenseRed)
