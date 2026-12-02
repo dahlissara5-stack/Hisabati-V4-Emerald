@@ -69,15 +69,32 @@ fun SandooqiTopHeader(
                         modifier = Modifier
                             .size(42.dp)
                             .clip(RoundedCornerShape(15.dp))
-                            .background(Color.White.copy(alpha = 0.16f))
-                            .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(15.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(
+                                        Color.White.copy(alpha = 0.28f),
+                                        GoldAccent.copy(alpha = 0.22f),
+                                        Color.White.copy(alpha = 0.10f)
+                                    )
+                                )
+                            )
+                            .border(1.2.dp, Color.White.copy(alpha = 0.62f), RoundedCornerShape(15.dp))
                     ) {
                         Text(
                             text = "ح",
-                            color = GoldAccent,
+                            color = Color.White,
                             fontFamily = AlexandriaDisplayFontFamily,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 27.sp
+                        )
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 5.dp)
+                                .width(17.dp)
+                                .height(2.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(GoldAccent)
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
