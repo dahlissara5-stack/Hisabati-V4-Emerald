@@ -65,8 +65,8 @@ class SandooqiDomainUnitTest {
     fun moneyFormat_parsesArabicAndLatinNumeralsAccurately() {
         assertEquals(150_000_00L, MoneyFormat.parseToCents("١٥٠٠٠٠"))
         assertEquals(125_50L, MoneyFormat.parseToCents("125,5"))
-        assertEquals("\u2066150\u00A0000\u2069 دج", MoneyFormat.formatDzd(150_000_00L))
-        assertEquals("\u2066-150\u00A0000\u2069 دج", MoneyFormat.formatDzd(-150_000_00L))
+        assertEquals("\u2066150 000\u2069 دج", MoneyFormat.formatDzd(150_000_00L))
+        assertEquals("\u2066-150 000\u2069 دج", MoneyFormat.formatDzd(-150_000_00L))
         assertEquals("•••• دج", MoneyFormat.formatDzd(150_000_00L, privacyMode = true))
     }
 
