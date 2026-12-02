@@ -215,7 +215,7 @@ fun BudgetScreen(
                                     }
                                 }
                                 Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                                Text(value, style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 2, softWrap = true)
+                                Text(value, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 3, softWrap = true)
                             }
                         }
                     }
