@@ -835,19 +835,13 @@ private fun NewOrderBuilderCard(
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = mLen, onValueChange = { mLen = it }, label = { Text("الطول") }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = mSh, onValueChange = { mSh = it }, label = { Text("الكتف") }, singleLine = true, modifier = Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = mChest, onValueChange = { mChest = it }, label = { Text("الصدر") }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = mWaist, onValueChange = { mWaist = it }, label = { Text("الخصر") }, singleLine = true, modifier = Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = mHip, onValueChange = { mHip = it }, label = { Text("الأرداف") }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = mSleeve, onValueChange = { mSleeve = it }, label = { Text("الكم") }, singleLine = true, modifier = Modifier.weight(1f))
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = mLen, onValueChange = { mLen = it }, label = { Text("الطول") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = mSh, onValueChange = { mSh = it }, label = { Text("الكتف") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = mChest, onValueChange = { mChest = it }, label = { Text("الصدر") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = mWaist, onValueChange = { mWaist = it }, label = { Text("الخصر") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = mHip, onValueChange = { mHip = it }, label = { Text("الأرداف") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = mSleeve, onValueChange = { mSleeve = it }, label = { Text("الكم") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
             OutlinedTextField(value = mNote, onValueChange = { mNote = it }, label = { Text("ملاحظات المقاسات") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         }
@@ -871,19 +865,19 @@ private fun NewOrderBuilderCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (fabricLines.any { it.source != fabSource }) Text("أزيلي أسطر القماش من النوع الآخر قبل تغيير مصدر القماش حتى لا تختلط الحسابات.", color = ExpenseRed, style = MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = estHoursText, onValueChange = { estHoursText = it }, label = { Text("ساعات العمل") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = estLaborHourText, onValueChange = { estLaborHourText = it }, label = { Text("أجرة الساعة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = estHoursText, onValueChange = { estHoursText = it }, label = { Text("ساعات العمل") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = estLaborHourText, onValueChange = { estLaborHourText = it }, label = { Text("أجرة الساعة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             }
             Text("يشمل الوقت: القياسات والباترون والقص والخياطة والكيّ والتشطيب.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = estUtilitiesText, onValueChange = { estUtilitiesText = it }, label = { Text("كهرباء") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = estMachineText, onValueChange = { estMachineText = it }, label = { Text("استهلاك وصيانة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = estUtilitiesText, onValueChange = { estUtilitiesText = it }, label = { Text("كهرباء") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = estMachineText, onValueChange = { estMachineText = it }, label = { Text("استهلاك وصيانة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (fabSource == "workshop") OutlinedTextField(value = estWastagePctText, onValueChange = { estWastagePctText = it }, label = { Text("هدر القماش %") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.8f))
-                OutlinedTextField(value = estExtraText, onValueChange = { estExtraText = it }, label = { Text("مصاريف إضافية") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = estProfitPctText, onValueChange = { estProfitPctText = it }, label = { Text("هامش الربح %") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.8f))
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (fabSource == "workshop") OutlinedTextField(value = estWastagePctText, onValueChange = { estWastagePctText = it }, label = { Text("هدر القماش %") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = estExtraText, onValueChange = { estExtraText = it }, label = { Text("مصاريف إضافية") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = estProfitPctText, onValueChange = { estProfitPctText = it }, label = { Text("هامش الربح %") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             }
             Spacer(Modifier.height(6.dp))
             Surface(
@@ -926,14 +920,11 @@ private fun NewOrderBuilderCard(
         Spacer(Modifier.height(10.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(value = orderMeterRateText, onValueChange = { orderMeterRateText = it }, label = { Text("أجرة المتر (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-            OutlinedTextField(value = flatLaborText, onValueChange = { flatLaborText = it }, label = { Text("أتعاب بدون أمتار") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f).testTag("sewing_total_input"))
-        }
-        Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(value = adjustmentText, onValueChange = { adjustmentText = it }, label = { Text("خصم / زيادة (+/- دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-            OutlinedTextField(value = depositText, onValueChange = { depositText = it }, label = { Text("العربون (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(value = orderMeterRateText, onValueChange = { orderMeterRateText = it }, label = { Text("أجرة المتر (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = flatLaborText, onValueChange = { flatLaborText = it }, label = { Text("أتعاب بدون أمتار") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag("sewing_total_input"))
+            OutlinedTextField(value = adjustmentText, onValueChange = { adjustmentText = it }, label = { Text("خصم / زيادة (+/- دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = depositText, onValueChange = { depositText = it }, label = { Text("العربون (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
         }
         Spacer(Modifier.height(8.dp))
         Surface(
