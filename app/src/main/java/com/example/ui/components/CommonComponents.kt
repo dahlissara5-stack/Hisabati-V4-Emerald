@@ -252,6 +252,8 @@ fun MoneyText(
         color = color,
         style = style.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.ExtraBold,
+        maxLines = 2,
+        softWrap = true,
         modifier = modifier
     )
 }
@@ -311,9 +313,11 @@ fun StatTile(
                 )
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                     fontWeight = FontWeight.ExtraBold,
-                    color = accentColor
+                    color = accentColor,
+                    maxLines = 2,
+                    softWrap = true
                 )
             }
         }
