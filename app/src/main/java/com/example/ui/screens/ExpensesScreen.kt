@@ -1070,7 +1070,9 @@ fun ExpensesScreen(
                                         MoneyFormat.formatDzd(tx.amountCents, privacy),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = ExpenseRed
+                                        color = ExpenseRed,
+                                        maxLines = 2,
+                                        softWrap = true
                                     )
                                     IconButton(onClick = { viewModel.deleteTransaction(tx) }) {
                                         Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
