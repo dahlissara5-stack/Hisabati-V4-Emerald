@@ -127,7 +127,7 @@ fun HomeScreen(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HomeFeatureTile("المعاملات", Icons.Rounded.SwapHoriz, HotBlue, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
-                    HomeFeatureTile("مصروف العائلة", Icons.Rounded.Home, VividCoral, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    HomeFeatureTile("مصروف العائلة", Icons.Rounded.Groups, VividCoral, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HomeFeatureTile("التقارير", Icons.Rounded.BarChart, VividGold, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.REPORTS) }
