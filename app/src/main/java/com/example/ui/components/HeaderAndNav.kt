@@ -339,9 +339,8 @@ private fun NavPrimaryItem(
     val isHome = tab == MainNavTab.HOME
     val shape = RoundedCornerShape(if (isHome) 20.dp else 16.dp)
     val itemColor = when {
-        isHome && selected -> MaterialTheme.colorScheme.primary
-        isHome -> MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
-        selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+        selected -> MaterialTheme.colorScheme.primary
+        isHome -> MaterialTheme.colorScheme.primary.copy(alpha = 0.09f)
         else -> Color.Transparent
     }
     Surface(
@@ -349,11 +348,11 @@ private fun NavPrimaryItem(
         modifier = modifier.height(if (isHome) 68.dp else 60.dp).testTag("nav_tab_${tab.route}"),
         shape = shape,
         color = itemColor,
-        tonalElevation = if (isHome) 2.dp else 0.dp,
-        shadowElevation = if (isHome && selected) 7.dp else 0.dp,
-        border = if (isHome) BorderStroke(
+        tonalElevation = if (selected) 2.dp else 0.dp,
+        shadowElevation = if (selected) 5.dp else 0.dp,
+        border = if (selected || isHome) BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.primary.copy(alpha = if (selected) 0.55f else 0.25f)
+            MaterialTheme.colorScheme.primary.copy(alpha = if (selected) 0.48f else 0.22f)
         ) else null
     ) {
         Column(
@@ -364,17 +363,13 @@ private fun NavPrimaryItem(
             Icon(
                 imageVector = tabIcon(tab, selected, iconStyle),
                 contentDescription = bottomNavLabel(tab, language),
-                tint = if (isHome && selected) Color.White
-                    else if (selected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(if (isHome) 27.dp else 22.dp)
             )
             Spacer(Modifier.height(3.dp))
             Text(
                 text = bottomNavLabel(tab, language),
-                color = if (isHome && selected) Color.White
-                    else if (selected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = if (selected || isHome) FontWeight.Bold else FontWeight.Medium,
                 fontSize = if (isHome) 10.sp else 9.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
