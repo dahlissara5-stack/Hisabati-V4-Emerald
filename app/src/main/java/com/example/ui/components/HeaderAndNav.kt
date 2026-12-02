@@ -1,9 +1,5 @@
 package com.example.ui.components
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -260,45 +256,66 @@ fun SandooqiBottomNav(
     language: String = "ar",
     modifier: Modifier = Modifier
 ) {
-    val allTabs = if (familyEntryOnlyMode) {
-        listOf(MainNavTab.EXPENSES)
-    } else {
-        listOf(
-            MainNavTab.HOME,
-            MainNavTab.TREASURY,
-            MainNavTab.SEWING,
-            MainNavTab.REPORTS,
-            MainNavTab.EXPENSES,
-            MainNavTab.DEBTS,
-            MainNavTab.TOOLS
-        )
+    if (familyEntryOnlyMode) {
+        Surface(
+            color = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+            tonalElevation = 2.dp,
+            shadowElevation = 7.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
+            modifier = modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                NavPrimaryItem(
+                    tab = MainNavTab.EXPENSES,
+                    selected = selectedTab == MainNavTab.EXPENSES,
+                    modifier = Modifier.weight(1f),
+                    iconStyle = iconStyle,
+                    language = language,
+                    onClick = { onSelectTab(MainNavTab.EXPENSES) }
+                )
+            }
+        }
+        return
     }
 
+    // ترتيب العناصر داخل RTL: التقرير، الخزينة، الرئيسية، الخياطة، الإعدادات.
+    // العناصر الخمسة ثابتة؛ لا توجد حركة أو تغيير متحرك في الحجم أو اللون.
+    val visibleTabs = listOf(
+        MainNavTab.REPORTS,
+        MainNavTab.TREASURY,
+        MainNavTab.HOME,
+        MainNavTab.SEWING,
+        MainNavTab.TOOLS
+    )
+
     Surface(
-        color = MaterialTheme.colorScheme.surface.copy(
-            alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.90f else 0.94f
-        ),
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
-        tonalElevation = 3.dp,
-        shadowElevation = 14.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        tonalElevation = 2.dp,
+        shadowElevation = 8.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 8.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                .padding(horizontal = 7.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            allTabs.forEach { tab ->
+            visibleTabs.forEach { tab ->
+                val isSelected = selectedTab == tab ||
+                    (tab == MainNavTab.TREASURY && selectedTab == MainNavTab.BUDGET)
                 NavPrimaryItem(
                     tab = tab,
-                    selected = selectedTab == tab || (tab == MainNavTab.TREASURY && selectedTab == MainNavTab.BUDGET),
-                    modifier = Modifier.width(84.dp),
-                    compact = false,
+                    selected = isSelected,
+                    modifier = Modifier.weight(if (tab == MainNavTab.HOME) 1.18f else 1f),
+                    compact = tab == MainNavTab.HOME,
                     iconStyle = iconStyle,
                     language = language,
                     onClick = { onSelectTab(tab) }
@@ -318,124 +335,52 @@ private fun NavPrimaryItem(
     language: String = "ar",
     onClick: () -> Unit
 ) {
-    val tintColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
-        label = "nav_tint_${tab.route}"
-    )
-    val itemShape = RoundedCornerShape(16.dp)
-    val itemModifier = modifier
-        .height(if (compact) 42.dp else 64.dp)
-        .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
-        .clip(itemShape)
-        .background(
-            if (selected) MaterialTheme.colorScheme.primary.copy(
-                alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.24f else 0.11f
-            ) else Color.Transparent
-        )
-        .clickable(onClick = onClick)
-        .padding(horizontal = if (compact) 5.dp else 2.dp, vertical = 3.dp)
-        .testTag("nav_tab_${tab.route}")
-    if (compact) {
-        Row(
-            modifier = itemModifier,
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+    val isHome = tab == MainNavTab.HOME
+    val shape = RoundedCornerShape(if (isHome) 20.dp else 16.dp)
+    val itemColor = when {
+        isHome && selected -> MaterialTheme.colorScheme.primary
+        isHome -> MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+        selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+        else -> Color.Transparent
+    }
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(if (isHome) 76.dp else 62.dp).testTag("nav_tab_${tab.route}"),
+        shape = shape,
+        color = itemColor,
+        tonalElevation = if (isHome) 2.dp else 0.dp,
+        shadowElevation = if (isHome && selected) 7.dp else 0.dp,
+        border = if (isHome) BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.primary.copy(alpha = if (selected) 0.55f else 0.25f)
+        ) else null
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 5.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(27.dp)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
-            ) {
-                Icon(
-                    imageVector = tabIcon(tab, selected, iconStyle),
-                    contentDescription = tab.label,
-                    tint = if (selected) Color.White else tintColor,
-                    modifier = Modifier.size(19.dp)
-                )
-            }
-            Spacer(Modifier.width(4.dp))
+            Icon(
+                imageVector = tabIcon(tab, selected, iconStyle),
+                contentDescription = navLabel(tab, language),
+                tint = if (isHome && selected) Color.White
+                    else if (selected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(if (isHome) 31.dp else 25.dp)
+            )
+            Spacer(Modifier.height(3.dp))
             Text(
                 text = navLabel(tab, language),
-                color = tintColor,
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (isHome && selected) Color.White
+                    else if (selected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = if (selected || isHome) FontWeight.Bold else FontWeight.Medium,
+                fontSize = if (isHome) 11.sp else 10.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
-        }
-    } else {
-        Column(
-            modifier = itemModifier,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(if (selected) 34.dp else 29.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
-            ) {
-                Icon(
-                    imageVector = tabIcon(tab, selected, iconStyle),
-                    contentDescription = tab.label,
-                    tint = if (selected) Color.White else tintColor,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = navLabel(tab, language),
-                color = tintColor,
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 11.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                maxLines = 2,
-                softWrap = true,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-
-private fun navLabel(tab: MainNavTab, language: String): String {
-    return when (language) {
-        "fr" -> when (tab) {
-            MainNavTab.HOME -> "Accueil"
-            MainNavTab.TREASURY -> "Trésorerie & budget"
-            MainNavTab.SEWING -> "Couture"
-            MainNavTab.REPORTS -> "Rapports"
-            MainNavTab.EXPENSES -> "Dépenses"
-            MainNavTab.DEBTS -> "Dettes"
-            MainNavTab.BUDGET -> "Budget"
-            MainNavTab.TOOLS -> "Outils"
-        }
-        "en" -> when (tab) {
-            MainNavTab.HOME -> "Home"
-            MainNavTab.TREASURY -> "Treasury & budget"
-            MainNavTab.SEWING -> "Sewing"
-            MainNavTab.REPORTS -> "Reports"
-            MainNavTab.EXPENSES -> "Expenses"
-            MainNavTab.DEBTS -> "Debts"
-            MainNavTab.BUDGET -> "Budget"
-            MainNavTab.TOOLS -> "Tools"
-        }
-        else -> when (tab) {
-            MainNavTab.HOME -> "الرئيسية"
-            MainNavTab.TREASURY -> "الخزينة والميزانية"
-            MainNavTab.SEWING -> "الخياطة"
-            MainNavTab.REPORTS -> "التقارير"
-            MainNavTab.EXPENSES -> "المصاريف"
-            MainNavTab.DEBTS -> "الديون"
-            MainNavTab.BUDGET -> "الميزانية"
-            MainNavTab.TOOLS -> "الأدوات"
         }
     }
 }
