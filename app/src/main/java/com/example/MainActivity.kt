@@ -349,56 +349,30 @@ private fun SectionAtmosphereBackground(
     tab: MainNavTab,
     darkMode: Boolean
 ) {
-    val motif = when (tab) {
-        MainNavTab.HOME -> Icons.Rounded.Dashboard
-        MainNavTab.TREASURY -> Icons.Rounded.AccountBalance
-        MainNavTab.EXPENSES -> Icons.Rounded.ShoppingCart
-        MainNavTab.DEBTS -> Icons.Rounded.RequestQuote
-        MainNavTab.BUDGET -> Icons.Rounded.Savings
-        MainNavTab.SEWING -> Icons.Rounded.ContentCut
-        MainNavTab.REPORTS -> Icons.Rounded.Insights
-        MainNavTab.TOOLS -> Icons.Rounded.Tune
+    val accent = when (tab) {
+        MainNavTab.HOME -> Color(0xFF087B59)
+        MainNavTab.TREASURY -> Color(0xFF006BFF)
+        MainNavTab.EXPENSES -> Color(0xFFE54868)
+        MainNavTab.DEBTS -> Color(0xFFF2A20A)
+        MainNavTab.BUDGET -> Color(0xFF8B5CF6)
+        MainNavTab.SEWING -> Color(0xFF0E9F8A)
+        MainNavTab.REPORTS -> Color(0xFF00AFC8)
+        MainNavTab.TOOLS -> Color(0xFF64748B)
     }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.linearGradient(
-                    if (darkMode) listOf(
+                    listOf(
                         MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
-                    ) else listOf(
-                        MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+                        MaterialTheme.colorScheme.surface,
+                        accent.copy(alpha = if (darkMode) 0.055f else 0.035f)
                     )
                 )
             )
-    ) {
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .offset(x = 54.dp, y = 48.dp)
-                .size(300.dp)
-                .blur(30.dp)
-                .background(
-                    MaterialTheme.colorScheme.primary.copy(alpha = if (darkMode) 0.10f else 0.08f),
-                    CircleShape
-                )
-        )
-        Icon(
-            imageVector = motif,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = if (darkMode) 0.10f else 0.085f),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .offset(x = 28.dp, y = 24.dp)
-                .size(260.dp)
-                .blur(18.dp)
-                .alpha(0.95f)
-        )
-    }
+    )
 }
-
 
 @Composable
 private fun TransactionsHub(
