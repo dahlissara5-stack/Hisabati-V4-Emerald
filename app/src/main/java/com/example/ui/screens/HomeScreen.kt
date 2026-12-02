@@ -668,12 +668,15 @@ private fun FamilyAuditLine(
             label,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            softWrap = true
         )
         MoneyText(
             cents = amount,
             privacyMode = privacy,
-            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.widthIn(max = 148.dp),
+            style = MaterialTheme.typography.labelSmall,
             color = accent
         )
     }
