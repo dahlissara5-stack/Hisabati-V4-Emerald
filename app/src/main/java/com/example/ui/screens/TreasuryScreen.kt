@@ -331,21 +331,24 @@ fun TreasuryScreen(
                 Text("إلى حساب:", style = MaterialTheme.typography.labelMedium)
                 AccountChoiceRow(selected = toAcc, onSelect = { toAcc = it })
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     OutlinedTextField(
                         value = transferAmt,
                         onValueChange = { transferAmt = it },
                         label = { Text("المبلغ (دج)") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f).testTag("transfer_amount_input")
+                        modifier = Modifier.fillMaxWidth().testTag("transfer_amount_input")
                     )
                     OutlinedTextField(
                         value = transferNote,
                         onValueChange = { transferNote = it },
                         label = { Text("ملاحظة") },
                         singleLine = true,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
                 Spacer(Modifier.height(10.dp))
@@ -426,13 +429,16 @@ fun TreasuryScreen(
                     )
                 }
                 Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     OutlinedTextField(
                         value = manualName,
                         onValueChange = { manualName = it },
                         label = { Text("البيان") },
                         singleLine = true,
-                        modifier = Modifier.weight(1.3f)
+                        modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = manualAmt,
@@ -440,7 +446,7 @@ fun TreasuryScreen(
                         label = { Text("المبلغ (دج)") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
                 Spacer(Modifier.height(10.dp))
