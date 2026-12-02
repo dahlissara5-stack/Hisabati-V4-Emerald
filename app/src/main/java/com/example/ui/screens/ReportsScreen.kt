@@ -238,7 +238,9 @@ fun ReportsScreen(
                             blurRadius = 2f
                         )
                     ),
-                    color = if (net >= 0L) IncomeGreen else ExpenseRed
+                    color = if (net >= 0L) IncomeGreen else ExpenseRed,
+                    maxLines = 2,
+                    softWrap = true
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -589,7 +591,11 @@ fun ReportsScreen(
                             text = MoneyFormat.formatDzd(tx.amountCents, privacy),
                             color = if (tx.type == "in") IncomeGreen else ExpenseRed,
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                            maxLines = 2,
+                            softWrap = true,
+                            modifier = Modifier.weight(0.9f)
                         )
                     }
                 }
