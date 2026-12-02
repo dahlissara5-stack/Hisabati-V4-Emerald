@@ -352,11 +352,11 @@ private fun SectionAtmosphereBackground(
     val accent = when (tab) {
         MainNavTab.HOME -> Color(0xFF087B59)
         MainNavTab.TREASURY -> Color(0xFF006BFF)
-        MainNavTab.EXPENSES -> Color(0xFFE54868)
-        MainNavTab.DEBTS -> Color(0xFFF2A20A)
-        MainNavTab.BUDGET -> Color(0xFF8B5CF6)
-        MainNavTab.SEWING -> Color(0xFF0E9F8A)
-        MainNavTab.REPORTS -> Color(0xFF00AFC8)
+        MainNavTab.EXPENSES -> Color(0xFF006BFF)
+        MainNavTab.DEBTS -> Color(0xFF006BFF)
+        MainNavTab.BUDGET -> Color(0xFF12BFA0)
+        MainNavTab.SEWING -> Color(0xFF8B5CF6)
+        MainNavTab.REPORTS -> Color(0xFFFFB000)
         MainNavTab.TOOLS -> Color(0xFF64748B)
     }
     Box(
