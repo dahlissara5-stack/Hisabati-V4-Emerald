@@ -867,6 +867,11 @@ private fun HomeFeatureTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val deepAccent = Color(
+        red = accent.red * 0.56f,
+        green = accent.green * 0.56f,
+        blue = accent.blue * 0.56f
+    )
     Surface(
         modifier = modifier
             .height(126.dp)
@@ -882,7 +887,7 @@ private fun HomeFeatureTile(
             Box(
                 Modifier.fillMaxSize().background(
                     androidx.compose.ui.graphics.Brush.linearGradient(
-                        listOf(accent.copy(alpha = 0.96f), accent.copy(alpha = 0.72f), Color(0xFF101B45))
+                        listOf(accent, accent.copy(alpha = 0.88f), deepAccent)
                     )
                 )
             )
