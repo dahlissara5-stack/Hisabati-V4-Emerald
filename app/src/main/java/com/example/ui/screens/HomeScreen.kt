@@ -727,7 +727,7 @@ private fun HomeAccountTile(
             MoneyText(
                 cents = amount,
                 privacyMode = privacy,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.titleSmall,
                 color = accent
             )
         }
