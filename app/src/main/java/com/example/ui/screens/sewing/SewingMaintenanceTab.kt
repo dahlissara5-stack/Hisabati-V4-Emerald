@@ -246,7 +246,16 @@ private fun SewingMaintenanceSection(
                     value = hoursDrafts[machine.id] ?: machine.operatingHours.toString(),
                     onValueChange = { hoursDrafts[machine.id] = it },
                     label = { Text("تحديث ساعات التشغيل") },
-                    singleLine = true
+                    singleLine = true,
+                    isError = hoursDrafts[machine.id]?.let { raw ->
+                        raw.toDoubleOrNull()?.let { !it.isFinite() || it < 0.0 } ?: true
+                    } ?: false,
+                    supportingText = {
+                        if (hoursDrafts[machine.id]?.let { raw ->
+                                raw.toDoubleOrNull()?.let { !it.isFinite() || it < 0.0 } ?: true
+                            } == true
+                        ) Text("أدخل رقماً صالحاً غير سالب")
+                    }
                 )
                 TextButton(onClick = {
                     val hours = hoursDrafts[machine.id]?.toDoubleOrNull()
