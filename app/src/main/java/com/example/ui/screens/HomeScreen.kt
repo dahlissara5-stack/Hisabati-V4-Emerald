@@ -692,7 +692,7 @@ private fun HomeAccountTile(
     Surface(
         modifier = modifier
             .heightIn(min = 136.dp)
-            .shadow(14.dp, RoundedCornerShape(24.dp), clip = false)
+            .shadow(6.dp, RoundedCornerShape(24.dp), clip = false)
             .clip(RoundedCornerShape(24.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(24.dp),
@@ -727,12 +727,7 @@ private fun HomeAccountTile(
                 text = label,
                 style = MaterialTheme.typography.titleSmall.copy(
                     fontFamily = AlexandriaDisplayFontFamily,
-                    fontSize = 17.sp,
-                    shadow = Shadow(
-                        color = accent.copy(alpha = 0.38f),
-                        offset = Offset(1.2f, 1.8f),
-                        blurRadius = 2.4f
-                    )
+                    fontSize = 17.sp
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.ExtraBold,
@@ -769,7 +764,7 @@ private fun HomeMetricCard(
     Surface(
         modifier = modifier
             .heightIn(min = 132.dp)
-            .shadow(10.dp, RoundedCornerShape(22.dp), clip = false),
+            .shadow(4.dp, RoundedCornerShape(22.dp), clip = false),
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.3.dp, accent.copy(alpha = 0.38f)),
@@ -798,12 +793,7 @@ private fun HomeMetricCard(
                 text = label,
                 style = MaterialTheme.typography.titleSmall.copy(
                     fontSize = 15.sp,
-                    fontFamily = AlexandriaDisplayFontFamily,
-                    shadow = Shadow(
-                        color = accent.copy(alpha = 0.22f),
-                        offset = Offset(0.7f, 1f),
-                        blurRadius = 1.5f
-                    )
+                    fontFamily = AlexandriaDisplayFontFamily
                 ),
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 2,
