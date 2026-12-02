@@ -586,7 +586,9 @@ fun TreasuryScreen(
                                 text = "$prefix${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
                                 color = amtColor,
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2,
+                                softWrap = true
                             )
                             IconButton(onClick = { viewModel.deleteTransaction(tx) }) {
                                 Icon(
