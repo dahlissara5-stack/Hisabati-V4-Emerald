@@ -147,7 +147,7 @@ private fun OrderFinancialSummary(state: SandooqiUiState) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OrderSummaryTile(
-                label = "صافي ربح الورشة",
+                label = "المحصّل بعد المواد",
                 value = MoneyFormat.formatDzd(summary.realizedProfitCents, privacy),
                 accent = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f)
