@@ -72,10 +72,6 @@ fun HomeScreen(
 
     val expenseGroups = state.transactions.filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.category != "debt_payment" }.groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }.map { (name, items) -> name to items.sumOf { it.amountCents } }.sortedByDescending { it.second }
     val expenseBreakdown = if (expenseGroups.size > 6) expenseGroups.take(5) + ("أخرى" to expenseGroups.drop(5).sumOf { it.second }) else expenseGroups
-    val familyHistory = (state.monthRecords.keys + state.transactions.filter { it.accountId == "family" }.map { it.ym })
-        .distinct().filter { it < state.currentYM }.sortedDescending().take(8).map { month ->
-            month to LedgerCalculator.computeMonthlyReport(month, state.transactions, state.monthRecords, state.settings).family.balanceCents
-        }
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(start = 14.dp, top = 12.dp, end = 14.dp, bottom = 184.dp),
