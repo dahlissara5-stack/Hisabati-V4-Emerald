@@ -118,7 +118,13 @@ private fun WorkshopStockAndProjectsSection(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (low) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Text("تكلفة الوحدة: ${MoneyFormat.formatDzd(mat.costPerUnitCents, privacy)} • قيمة المخزون: ${MoneyFormat.formatDzd(Math.round(mat.qty * mat.costPerUnitCents.toDouble()).coerceAtLeast(0L), privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                "تكلفة الوحدة: ${MoneyFormat.formatDzd(mat.costPerUnitCents, privacy)} • قيمة المخزون: ${MoneyFormat.formatDzd(Math.round(mat.qty * mat.costPerUnitCents.toDouble()).coerceAtLeast(0L), privacy)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 3,
+                                softWrap = true
+                            )
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             OutlinedButton(onClick = { viewModel.consumeSewMaterial(mat, 1.0) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("-1") }
@@ -200,8 +206,20 @@ private fun WorkshopStockAndProjectsSection(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("${p.name} ($statusLbl)", style = MaterialTheme.typography.titleSmall)
-                            Text("تكلفة: ${MoneyFormat.formatDzd(cost, privacy)} • بيع: ${MoneyFormat.formatDzd(p.salePriceCents, privacy)} • ربح متوقع: ${MoneyFormat.formatDzd(profit, privacy)}", style = MaterialTheme.typography.bodySmall, color = EmeraldMain)
-                            Text("المحصّل: ${MoneyFormat.formatDzd(p.paidCents, privacy)} • المتبقي: ${MoneyFormat.formatDzd((p.salePriceCents - p.paidCents).coerceAtLeast(0L), privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                "تكلفة: ${MoneyFormat.formatDzd(cost, privacy)} • بيع: ${MoneyFormat.formatDzd(p.salePriceCents, privacy)} • ربح متوقع: ${MoneyFormat.formatDzd(profit, privacy)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = EmeraldMain,
+                                maxLines = 3,
+                                softWrap = true
+                            )
+                            Text(
+                                "المحصّل: ${MoneyFormat.formatDzd(p.paidCents, privacy)} • المتبقي: ${MoneyFormat.formatDzd((p.salePriceCents - p.paidCents).coerceAtLeast(0L), privacy)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 3,
+                                softWrap = true
+                            )
                         }
                         Row {
                             if (p.paidCents < p.salePriceCents) {
