@@ -693,9 +693,9 @@ private fun HomeAccountTile(
     onClick: () -> Unit
 ) {
     val tileGradient = when (label) {
-        "إجمالي الرصيد" -> listOf(Color(0xFF00845F), Color(0xFF075FE4))
-        "المصروفات" -> listOf(Color(0xFFE94B68), Color(0xFFB42345))
-        "الديون" -> listOf(Color(0xFFF2A20A), Color(0xFF9A5700))
+        "إجمالي الرصيد" -> listOf(Color(0xFF75E2BC), Color(0xFF8DBBFF))
+        "المصروفات" -> listOf(Color(0xFFFFB2C1), Color(0xFFFF879E))
+        "الديون" -> listOf(Color(0xFFFFDE91), Color(0xFFFFB76B))
         else -> listOf(accent, accent.copy(alpha = 0.82f))
     }
     val deepAccent = tileGradient.last()
@@ -707,7 +707,7 @@ private fun HomeAccountTile(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(24.dp),
         color = deepAccent,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.34f)),
+        border = BorderStroke(1.dp, Color(0xFF17324D).copy(alpha = 0.16f)),
         shadowElevation = 0.dp,
         tonalElevation = 0.dp
     ) {
@@ -734,8 +734,8 @@ private fun HomeAccountTile(
             ) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White.copy(alpha = 0.17f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
+                    color = Color(0xFF17324D).copy(alpha = 0.08f),
+                    border = BorderStroke(1.dp, Color(0xFF17324D).copy(alpha = 0.15f))
                 ) {
                     Box(
                         modifier = Modifier.size(48.dp),
@@ -744,7 +744,7 @@ private fun HomeAccountTile(
                         Icon(
                             imageVector = icon,
                             contentDescription = label,
-                            tint = Color.White,
+                            tint = Color(0xFF17324D),
                             modifier = Modifier.size(27.dp)
                         )
                     }
@@ -755,7 +755,7 @@ private fun HomeAccountTile(
                         fontFamily = AlexandriaDisplayFontFamily,
                         fontSize = 17.sp
                     ),
-                    color = Color.White.copy(alpha = 0.96f),
+                    color = Color(0xFF17324D),
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 2,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -772,7 +772,7 @@ private fun HomeAccountTile(
                             blurRadius = 2f
                         )
                     ),
-                    color = Color.White
+                    color = Color(0xFF17324D)
                 )
             }
         }
