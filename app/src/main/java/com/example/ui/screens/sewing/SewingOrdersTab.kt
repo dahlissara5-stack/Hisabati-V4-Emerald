@@ -734,9 +734,9 @@ private fun NewOrderBuilderCard(
             Spacer(Modifier.height(4.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = fabRateText, onValueChange = { fabRateText = it }, label = { Text(if (fabSource == "workshop") "سعر البيع/م" else "قيمة/م (معلومة)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = fabLaborRateText, onValueChange = { fabLaborRateText = it }, label = { Text("أجرة الخياطة/م") }, singleLine = true, keyboardOptions = KeyboardType.Decimal, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = fabLaborRateText, onValueChange = { fabLaborRateText = it }, label = { Text("أجرة الخياطة/م") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
                 if (fabSource == "workshop") {
-                    OutlinedTextField(value = fabBuyRateText, onValueChange = { fabBuyRateText = it }, label = { Text("سعر الشراء/م") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = fabBuyRateText, onValueChange = { fabBuyRateText = it }, label = { Text("سعر الشراء/م") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
                 }
             }
             Spacer(Modifier.height(6.dp))
