@@ -390,17 +390,14 @@ private fun OrderListControls(
                     }
 
                     Spacer(Modifier.height(12.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         listOf(
                             Triple("قيمة الطلبية", MoneyFormat.formatDzd(order.totalCents, privacy), MaterialTheme.colorScheme.primary),
                             Triple("المسدّد", MoneyFormat.formatDzd(order.paidCents - order.refundedCents, privacy), IncomeGreen),
                             Triple("الرصيد المتبقي", MoneyFormat.formatDzd(rem, privacy), if (rem > 0L && !order.isCancelled) GoldAccent else IncomeGreen)
                         ).forEach { (label, value, accent) ->
                             Surface(
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(10.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
                             ) {
@@ -730,14 +727,14 @@ private fun NewOrderBuilderCard(
                     border = if (fabSource == "workshop") androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = fabName, onValueChange = { fabName = it }, label = { Text("نوع القماش") }, singleLine = true, modifier = Modifier.weight(1.2f))
-                OutlinedTextField(value = fabMetersText, onValueChange = { fabMetersText = it }, label = { Text("الأمتار") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.8f))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = fabName, onValueChange = { fabName = it }, label = { Text("نوع القماش") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = fabMetersText, onValueChange = { fabMetersText = it }, label = { Text("الأمتار") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             }
             Spacer(Modifier.height(4.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = fabRateText, onValueChange = { fabRateText = it }, label = { Text(if (fabSource == "workshop") "سعر البيع/م" else "قيمة/م (معلومة)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = fabLaborRateText, onValueChange = { fabLaborRateText = it }, label = { Text("أجرة الخياطة/م") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = fabRateText, onValueChange = { fabRateText = it }, label = { Text(if (fabSource == "workshop") "سعر البيع/م" else "قيمة/م (معلومة)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = fabLaborRateText, onValueChange = { fabLaborRateText = it }, label = { Text("أجرة الخياطة/م") }, singleLine = true, keyboardOptions = KeyboardType.Decimal, modifier = Modifier.fillMaxWidth())
                 if (fabSource == "workshop") {
                     OutlinedTextField(value = fabBuyRateText, onValueChange = { fabBuyRateText = it }, label = { Text("سعر الشراء/م") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
                 }
@@ -786,16 +783,16 @@ private fun NewOrderBuilderCard(
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(value = supName, onValueChange = { supName = it }, label = { Text("المادة") }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = supCostText, onValueChange = { supCostText = it }, label = { Text("التكلفة (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.9f))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = supName, onValueChange = { supName = it }, label = { Text("المادة") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = supCostText, onValueChange = { supCostText = it }, label = { Text("التكلفة (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
                 FilledTonalButton(onClick = {
                     val c = MoneyFormat.parseToCents(supCostText) ?: 0L
                     if (supName.isNotBlank() && c >= 0L) {
                         supplyLines.add(DraftSupplyLine(supName.trim(), c))
                         supCostText = ""
                     }
-                }) { Text("إضافة") }
+                }, modifier = Modifier.fillMaxWidth()) { Text("إضافة المادة") }
             }
             if (state.sewMaterials.isNotEmpty()) {
                 Text("سحب سريع من مخزون الورشة (-1):", style = MaterialTheme.typography.labelSmall)
