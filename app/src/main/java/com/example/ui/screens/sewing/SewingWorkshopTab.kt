@@ -106,27 +106,28 @@ private fun WorkshopStockAndProjectsSection(
                 Spacer(Modifier.height(8.dp))
                 state.sewMaterials.forEach { mat ->
                     val low = mat.qty <= mat.minQty
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(mat.name, style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                "${mat.qty} ${mat.unit}" + if (low) " • مخزون منخفض!" else "",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (low) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                "تكلفة الوحدة: ${MoneyFormat.formatDzd(mat.costPerUnitCents, privacy)} • قيمة المخزون: ${MoneyFormat.formatDzd(Math.round(mat.qty * mat.costPerUnitCents.toDouble()).coerceAtLeast(0L), privacy)}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 3,
-                                softWrap = true
-                            )
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(mat.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, softWrap = true)
+                        Text(
+                            "${mat.qty} ${mat.unit}" + if (low) " • مخزون منخفض!" else "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (low) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            "تكلفة الوحدة: ${MoneyFormat.formatDzd(mat.costPerUnitCents, privacy)} • قيمة المخزون: ${MoneyFormat.formatDzd(Math.round(mat.qty * mat.costPerUnitCents.toDouble()).coerceAtLeast(0L), privacy)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 3,
+                            softWrap = true
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             OutlinedButton(onClick = { viewModel.consumeSewMaterial(mat, 1.0) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("-1") }
                             Spacer(Modifier.width(4.dp))
                             OutlinedButton(onClick = { viewModel.restockSewMaterial(mat, 1.0) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("+1") }
