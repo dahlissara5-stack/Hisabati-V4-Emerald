@@ -8,7 +8,7 @@ import kotlin.math.roundToLong
 
 object MoneyFormat {
     private val symbols = DecimalFormatSymbols(Locale.FRENCH).apply {
-        groupingSeparator = '\u00A0'
+        groupingSeparator = ' '
         decimalSeparator = '.'
     }
     private val wholeFormatter = DecimalFormat("#,##0", symbols)
