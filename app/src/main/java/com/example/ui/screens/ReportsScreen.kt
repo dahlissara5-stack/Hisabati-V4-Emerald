@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -228,9 +229,16 @@ fun ReportsScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = MoneyFormat.formatDzd(net, privacy),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = if (net >= 0L) IncomeGreen else ExpenseRed,
-                    fontWeight = FontWeight.ExtraBold
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontFeatureSettings = "tnum",
+                        shadow = Shadow(
+                            color = (if (net >= 0L) IncomeGreen else ExpenseRed).copy(alpha = 0.20f),
+                            offset = Offset(1.2f, 2f),
+                            blurRadius = 2f
+                        )
+                    ),
+                    color = if (net >= 0L) IncomeGreen else ExpenseRed
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
