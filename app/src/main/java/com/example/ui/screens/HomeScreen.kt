@@ -692,69 +692,92 @@ private fun HomeAccountTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val tileGradient = when (label) {
+        "إجمالي الرصيد" -> listOf(Color(0xFF00845F), Color(0xFF075FE4))
+        "المصروفات" -> listOf(Color(0xFFE94B68), Color(0xFFB42345))
+        "الديون" -> listOf(Color(0xFFF2A20A), Color(0xFF9A5700))
+        else -> listOf(accent, accent.copy(alpha = 0.82f))
+    }
+    val deepAccent = tileGradient.last()
     Surface(
         modifier = modifier
-            .heightIn(min = 136.dp)
-            .shadow(6.dp, RoundedCornerShape(24.dp), clip = false)
+            .heightIn(min = 146.dp)
+            .shadow(8.dp, RoundedCornerShape(24.dp), clip = false)
             .clip(RoundedCornerShape(24.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.4.dp, accent.copy(alpha = 0.48f)),
+        color = deepAccent,
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.34f)),
         shadowElevation = 0.dp,
-        tonalElevation = 3.dp
+        tonalElevation = 0.dp
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    androidx.compose.ui.graphics.Brush.linearGradient(
-                        listOf(
-                            accent.copy(alpha = 0.24f),
-                            accent.copy(alpha = 0.10f),
-                            MaterialTheme.colorScheme.surface
+        Box {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(androidx.compose.ui.graphics.Brush.linearGradient(tileGradient))
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(12.dp)
+                    .size(76.dp)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(Color.White.copy(alpha = 0.07f))
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.White.copy(alpha = 0.17f),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
+                ) {
+                    Box(
+                        modifier = Modifier.size(48.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = label,
+                            tint = Color.White,
+                            modifier = Modifier.size(27.dp)
                         )
-                    )
+                    }
+                }
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontFamily = AlexandriaDisplayFontFamily,
+                        fontSize = 17.sp
+                    ),
+                    color = Color.White.copy(alpha = 0.96f),
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 2,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
-                .padding(horizontal = 12.dp, vertical = 17.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(9.dp)
-        ) {
-            DimensionalGlyph(
-                icon = icon,
-                contentDescription = label,
-                tint = accent,
-                modifier = Modifier.size(48.dp)
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.titleSmall.copy(
-                    fontFamily = AlexandriaDisplayFontFamily,
-                    fontSize = 17.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.ExtraBold,
-                maxLines = 2,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
-            MoneyText(
-                cents = amount,
-                privacyMode = privacy,
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontSize = 24.sp,
-                    lineHeight = 30.sp,
-                    shadow = Shadow(
-                        color = accent.copy(alpha = 0.26f),
-                        offset = Offset(0.8f, 1.2f),
-                        blurRadius = 1.8f
-                    )
-                ),
-                color = accent
-            )
+                MoneyText(
+                    cents = amount,
+                    privacyMode = privacy,
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontSize = if (label == "إجمالي الرصيد") 27.sp else 22.sp,
+                        lineHeight = if (label == "إجمالي الرصيد") 33.sp else 28.sp,
+                        shadow = Shadow(
+                            color = Color(0x66000000),
+                            offset = Offset(0.8f, 1.4f),
+                            blurRadius = 2f
+                        )
+                    ),
+                    color = Color.White
+                )
+            }
         }
     }
 }
-
 @Composable
 private fun HomeMetricCard(
     label: String,
