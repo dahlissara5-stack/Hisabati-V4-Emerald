@@ -3,8 +3,8 @@ package com.example.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Executive Cobalt & Sapphire Primary Palette
-val NavyHeaderStart = Color(0xFF0A1228)
-val NavyHeaderEnd = Color(0xFF1E3A8A)
+val NavyHeaderStart = Color(0xFF2563EB)
+val NavyHeaderEnd = Color(0xFF60A5FA)
 val NavyPrimary = Color(0xFF2563EB)
 val NavyBright = Color(0xFF3B82F6)
 val NavyContainer = Color(0xFFDBEAFE)
@@ -17,8 +17,8 @@ val DarkElectricBlue = Color(0xFF58A6FF)
 val DarkElectricBlueContainer = Color(0xFF123B78)
 
 // Crisp Ocean Teal Palette
-val TealHeaderStart = Color(0xFF08232E)
-val TealHeaderEnd = Color(0xFF0F766E)
+val TealHeaderStart = Color(0xFF0D9488)
+val TealHeaderEnd = Color(0xFF2DD4BF)
 val TealPrimary = Color(0xFF0D9488)
 val TealBright = Color(0xFF14B8A6)
 val TealContainer = Color(0xFFCCFBF1)
@@ -31,9 +31,9 @@ val VioletBright = Color(0xFF8B5CF6)
 val VioletContainer = Color(0xFFEDE9FE)
 
 // Executive Graphite & Cyan Palette
-val CharcoalHeaderStart = Color(0xFF111827)
-val CharcoalHeaderEnd = Color(0xFF1E293B)
-val CharcoalPrimary = Color(0xFF0F172A)
+val CharcoalHeaderStart = Color(0xFF475569)
+val CharcoalHeaderEnd = Color(0xFF0EA5E9)
+val CharcoalPrimary = Color(0xFF2563EB)
 val CharcoalBright = Color(0xFF0284C7)
 val CharcoalContainer = Color(0xFFE0F2FE)
 
@@ -49,8 +49,8 @@ val SoftSlateSurface = Color(0xFFFFFFFF)
 val SlateBorder = Color(0xFFE5E7EB)
 
 // Semantic aliases: the application's default identity is emerald green.
-val EmeraldHeader = Color(0xFF073B32)
-val EmeraldMain = Color(0xFF087A5B)
+val EmeraldHeader = Color(0xFF00A878)
+val EmeraldMain = Color(0xFF087F5B)
 val EmeraldBright = Color(0xFF19B98A)
 val EmeraldMintBg = Color(0xFFD9F3E8)
 val EmeraldSoft = Color(0xFFEEF7F0)
