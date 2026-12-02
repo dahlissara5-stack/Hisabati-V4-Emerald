@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -462,8 +463,45 @@ fun ReportsScreen(
             item {
                 SandooqiCard {
                     SectionHeader(title = "توزيع المصاريف حسب الفئة", icon = Icons.Rounded.DonutLarge)
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(12.dp))
                     val categoryColors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, IncomeGreen, ExpenseRed, MaterialTheme.colorScheme.secondary, SewingAccent)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(148.dp)) {
+                            Canvas(modifier = Modifier.size(132.dp)) {
+                                var startAngle = -90f
+                                val strokeWidth = 20.dp.toPx()
+                                categoryTotals.take(6).forEachIndexed { index, entry ->
+                                    val sweep = entry.value.toFloat() / totalOut.toFloat() * 360f
+                                    drawArc(
+                                        color = categoryColors[index % categoryColors.size],
+                                        startAngle = startAngle,
+                                        sweepAngle = (sweep - 2.5f).coerceAtLeast(0f),
+                                        useCenter = false,
+                                        style = Stroke(width = strokeWidth)
+                                    )
+                                    startAngle += sweep
+                                }
+                            }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    "إجمالي المصاريف",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    MoneyFormat.formatDzd(totalOut, privacy),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
                     categoryTotals.take(6).forEachIndexed { index, (cat, cents) ->
                         val ratio = min(1f, cents.toFloat() / totalOut.toFloat())
                         val animatedRatio by androidx.compose.animation.core.animateFloatAsState(
