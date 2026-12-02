@@ -131,6 +131,29 @@ fun ExpensesScreen(
         }
     }
 
+    // A photo assigned to multiple distinct catalog products is ambiguous.
+    // Hide it rather than making unrelated products look identical.
+    val duplicateCatalogImageUris = remember(allProducts) {
+        allProducts
+            .filter { it.imageUri.isNotBlank() }
+            .groupBy { it.imageUri.trim() }
+            .filterValues { products ->
+                products.map { "${it.name.trim().lowercase()}|${it.categoryKey.trim().lowercase()}" }.distinct().size > 1
+            }
+            .keys
+    }
+    // Older market-list rows may still contain a duplicated photo saved before
+    // the catalog fix. Detect collisions without deleting or rewriting user data.
+    val duplicateMarketImageUris = remember(state.marketItems) {
+        state.marketItems
+            .filter { it.imageUri.isNotBlank() }
+            .groupBy { it.imageUri.trim() }
+            .filterValues { items ->
+                items.map { it.name.trim().lowercase() }.distinct().size > 1
+            }
+            .keys
+    }
+
     val filteredProducts = remember(selectedCatKey, searchProd, allProducts) {
         val q = searchProd.trim()
         allProducts.filter {
@@ -626,7 +649,7 @@ fun ExpensesScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Box(modifier = Modifier.size(52.dp)) {
-                                            if (prod.imageUri.isNotBlank()) {
+                                            if (prod.imageUri.isNotBlank() && prod.imageUri.trim() !in duplicateCatalogImageUris) {
                                                 AsyncImage(model = prod.imageUri, contentDescription = prod.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)))
                                             } else {
                                                 val dedicatedProductDrawable = productSpecificDrawableOrNull(prod.name)
@@ -1334,7 +1357,12 @@ fun ExpensesScreen(
                 }
                 // Prefer the image saved with this market row, then the matching
                 // catalog product photo; never borrow a different product's image.
-                val savedMarketImage = item.imageUri.ifBlank { marketProduct?.imageUri.orEmpty() }
+                val candidateMarketImage = item.imageUri.ifBlank { marketProduct?.imageUri.orEmpty() }
+                val savedMarketImage = candidateMarketImage.takeIf { image ->
+                    image.isNotBlank() &&
+                        image.trim() !in duplicateCatalogImageUris &&
+                        image.trim() !in duplicateMarketImageUris
+                }.orEmpty()
                 val itemEstimate = Math.round(item.quantity * item.unitPriceCents)
                 SandooqiCard {
                     Row(
