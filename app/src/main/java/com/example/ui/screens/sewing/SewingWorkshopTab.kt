@@ -81,11 +81,12 @@ private fun WorkshopStockAndProjectsSection(
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = matQty, onValueChange = { matQty = it }, label = { Text("الكمية") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
                 OutlinedTextField(value = matUnitCost, onValueChange = { matUnitCost = it }, label = { Text("تكلفة الوحدة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = matMin, onValueChange = { matMin = it }, label = { Text("حد التنبيه") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
             }
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = matMin, onValueChange = { matMin = it }, label = { Text("حد التنبيه للمخزون") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = deductTreasury, onCheckedChange = { deductTreasury = it })
                 Text("خصم التكلفة من خزينة الخياطة", style = MaterialTheme.typography.bodySmall)
