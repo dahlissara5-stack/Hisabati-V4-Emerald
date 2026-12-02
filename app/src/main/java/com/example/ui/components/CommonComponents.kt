@@ -252,8 +252,8 @@ fun StatTile(
     Surface(
         shape = RoundedCornerShape(15.dp),
         color = containerColor,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
+        tonalElevation = 1.dp,
+        shadowElevation = 3.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)),
         modifier = modifier
     ) {
