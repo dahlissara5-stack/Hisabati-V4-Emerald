@@ -364,9 +364,9 @@ fun BudgetScreen(
                                 Text("اربط فئة المصروف لعرض الاستهلاك", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
 
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 OutlinedTextField(
                                     value = envAmtText,
@@ -380,7 +380,7 @@ fun BudgetScreen(
                                     suffix = { Text("دج") },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                    modifier = Modifier.weight(1f).testTag("envelope_amount_${env.id}")
+                                    modifier = Modifier.fillMaxWidth().testTag("envelope_amount_${env.id}")
                                 )
                                 OutlinedButton(
                                     onClick = {
@@ -398,7 +398,7 @@ fun BudgetScreen(
                                         }
                                     },
                                     shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier.heightIn(min = 48.dp).testTag("deduct_envelope_${env.id}")
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("deduct_envelope_${env.id}")
                                 ) {
                                     Icon(Icons.Rounded.CheckCircleOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
@@ -575,14 +575,17 @@ fun BudgetScreen(
                     icon = Icons.Rounded.Tune
                 )
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     OutlinedTextField(
                         value = monthlyText,
                         onValueChange = { monthlyText = it },
                         label = { Text("السقف الشهري (دج)") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f).testTag("monthly_budget_input")
+                        modifier = Modifier.fillMaxWidth().testTag("monthly_budget_input")
                     )
                     OutlinedTextField(
                         value = weeklyText,
@@ -590,7 +593,7 @@ fun BudgetScreen(
                         label = { Text("السقف الأسبوعي (اختياري)") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
                 Spacer(Modifier.height(10.dp))
