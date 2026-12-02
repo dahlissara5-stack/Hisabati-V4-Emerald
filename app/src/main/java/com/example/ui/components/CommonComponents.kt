@@ -278,22 +278,22 @@ fun StatTile(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(13.dp),
+                .padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             if (icon != null) {
                 DimensionalGlyph(
                     icon = icon,
                     contentDescription = label,
                     tint = accentColor,
-                    modifier = Modifier.size(42.dp)
+                    modifier = Modifier.size(30.dp)
                 )
             } else {
                 Box(
                     Modifier
-                        .width(4.dp)
-                        .height(42.dp)
+                        .width(3.dp)
+                        .height(34.dp)
                         .clip(RoundedCornerShape(5.dp))
                         .background(
                             Brush.verticalGradient(
@@ -308,8 +308,10 @@ fun StatTile(
             ) {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    softWrap = true
                 )
                 Text(
                     text = value,
