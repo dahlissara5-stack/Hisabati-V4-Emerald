@@ -41,6 +41,10 @@ fun TreasuryScreen(
 ) {
     val report = state.currentReport
     val privacy = state.settings.privacyMode
+    val familyHistory = (state.monthRecords.keys + state.transactions.filter { it.accountId == "family" }.map { it.ym })
+        .distinct().filter { it < state.currentYM }.sortedDescending().take(8).map { month ->
+            month to LedgerCalculator.computeMonthlyReport(month, state.transactions, state.monthRecords, state.settings).family.balanceCents
+        }
 
     var s1Text by remember(report.ym, report.salary1Cents) {
         mutableStateOf(if (report.salary1Cents > 0L) MoneyFormat.formatNumberOnly(report.salary1Cents) else "")
@@ -153,6 +157,15 @@ fun TreasuryScreen(
                 testTag = "card_account_sewing",
                 accentColor = GoldAccent,
                 accountIcon = Icons.Rounded.ContentCut
+            )
+        }
+
+        // Detailed family balance audit belongs with treasury account details, not the home dashboard.
+        item {
+            FamilyBalanceAuditCard(
+                report = report,
+                history = familyHistory,
+                privacy = privacy
             )
         }
 
