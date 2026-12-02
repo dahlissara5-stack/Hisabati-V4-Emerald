@@ -803,12 +803,6 @@ private fun HomeAccountTile(
                             ),
                             color = Color(0xFFFFE58A)
                         )
-                        Text(
-                            "دج",
-                            color = Color(0xFFB9FFD9),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
-                        )
                     }
                 }
             }
