@@ -425,18 +425,22 @@ private fun OrderListControls(
                     val estimatedProfit = order.totalCents - estimatedMaterialCost
                     Text(
                         text = "المواد واللوازم المسجّلة: ${MoneyFormat.formatDzd(estimatedMaterialCost, privacy)} • الفارق بعد تكلفتها: ${MoneyFormat.formatDzd(estimatedProfit, privacy)}",
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        color = if (estimatedProfit >= 0L) IncomeGreen else ExpenseRed
+                        color = if (estimatedProfit >= 0L) IncomeGreen else ExpenseRed,
+                        maxLines = 3,
+                        softWrap = true,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Start
                     )
                     if (order.fabricsSummary.isNotBlank()) {
-                        Text("تفاصيل الأقمشة: ${order.fabricsSummary}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("تفاصيل الأقمشة: ${order.fabricsSummary}", modifier = Modifier.fillMaxWidth().padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, softWrap = true)
                     }
                     if (order.suppliesSummary.isNotBlank()) {
-                        Text("تفاصيل اللوازم: ${order.suppliesSummary}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("تفاصيل اللوازم: ${order.suppliesSummary}", modifier = Modifier.fillMaxWidth().padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, softWrap = true)
                     }
                     if (order.measurementsSummary.isNotBlank()) {
-                        Text("مقاسات التفصيل: ${order.measurementsSummary}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("مقاسات التفصيل: ${order.measurementsSummary}", modifier = Modifier.fillMaxWidth().padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, softWrap = true)
                     }
 
                     if (!order.isCancelled) {
