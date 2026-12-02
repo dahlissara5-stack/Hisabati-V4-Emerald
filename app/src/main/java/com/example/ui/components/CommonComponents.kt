@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -102,7 +104,14 @@ fun SectionHeader(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = AlexandriaDisplayFontFamily,
+                        shadow = Shadow(
+                            color = accent.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.42f else 0.28f),
+                            offset = Offset(1.2f, 1.8f),
+                            blurRadius = 2.2f
+                        )
+                    ),
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -157,7 +166,14 @@ fun ScreenTitleBanner(
             ) {
                 Text(
                     title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = AlexandriaDisplayFontFamily,
+                        shadow = Shadow(
+                            color = primary.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.46f else 0.30f),
+                            offset = Offset(1.5f, 2f),
+                            blurRadius = 2.6f
+                        )
+                    ),
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -235,7 +251,7 @@ fun MoneyText(
         text = MoneyFormat.formatDzd(cents, privacyMode),
         color = color,
         style = style.copy(fontFeatureSettings = "tnum"),
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.ExtraBold,
         modifier = modifier
     )
 }
