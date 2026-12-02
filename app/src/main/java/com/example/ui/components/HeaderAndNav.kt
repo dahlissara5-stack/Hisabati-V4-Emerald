@@ -376,7 +376,7 @@ private fun NavPrimaryItem(
                     else if (selected) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = if (selected || isHome) FontWeight.Bold else FontWeight.Medium,
-                fontSize = if (isHome) 9.sp else 8.sp,
+                fontSize = if (isHome) 10.sp else 9.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
