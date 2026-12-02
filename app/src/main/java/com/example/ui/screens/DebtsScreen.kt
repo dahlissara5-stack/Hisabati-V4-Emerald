@@ -1415,39 +1415,48 @@ fun DebtsScreen(
                             }
                         }
                         Spacer(Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(modifier = Modifier.weight(1.2f)) {
-                                OutlinedTextField(
-                                    value = famItem,
-                                    onValueChange = {},
-                                    readOnly = true,
-                                    label = { Text("الغرض") },
-                                    singleLine = true,
-                                    trailingIcon = {
-                                        IconButton(onClick = { famItemMenuExpanded = true }) {
-                                            Icon(Icons.Rounded.ArrowDropDown, contentDescription = "اختيار الغرض")
-                                        }
-                                    },
-                                    modifier = Modifier.fillMaxWidth().clickable { famItemMenuExpanded = true }.testTag("family_expense_purpose_selector")
-                                )
-                                DropdownMenu(
-                                    expanded = famItemMenuExpanded,
-                                    onDismissRequest = { famItemMenuExpanded = false },
-                                    modifier = Modifier.heightIn(max = 320.dp)
-                                ) {
-                                    familyExpensePurposes.forEach { option ->
-                                        DropdownMenuItem(
-                                            text = { Text(option) },
-                                            onClick = {
-                                                famItem = option
-                                                famItemMenuExpanded = false
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(modifier = Modifier.weight(1f)) {
+                                    OutlinedTextField(
+                                        value = famItem,
+                                        onValueChange = {},
+                                        readOnly = true,
+                                        label = { Text("الغرض") },
+                                        singleLine = true,
+                                        trailingIcon = {
+                                            IconButton(onClick = { famItemMenuExpanded = true }) {
+                                                Icon(Icons.Rounded.ArrowDropDown, contentDescription = "اختيار الغرض")
                                             }
-                                        )
+                                        },
+                                        modifier = Modifier.fillMaxWidth().clickable { famItemMenuExpanded = true }.testTag("family_expense_purpose_selector")
+                                    )
+                                    DropdownMenu(
+                                        expanded = famItemMenuExpanded,
+                                        onDismissRequest = { famItemMenuExpanded = false },
+                                        modifier = Modifier.heightIn(max = 320.dp)
+                                    ) {
+                                        familyExpensePurposes.forEach { option ->
+                                            DropdownMenuItem(
+                                                text = { Text(option) },
+                                                onClick = {
+                                                    famItem = option
+                                                    famItemMenuExpanded = false
+                                                }
+                                            )
+                                        }
                                     }
                                 }
-                            }
-                            IconButton(onClick = { newFamPurpose = ""; showAddFamPurposeDialog = true }, modifier = Modifier.testTag("add_family_expense_purpose_button")) {
-                                Icon(Icons.Rounded.AddCircle, contentDescription = "إضافة غرض جديد", tint = MaterialTheme.colorScheme.primary)
+                                IconButton(
+                                    onClick = { newFamPurpose = ""; showAddFamPurposeDialog = true },
+                                    modifier = Modifier.testTag("add_family_expense_purpose_button")
+                                ) {
+                                    Icon(Icons.Rounded.AddCircle, contentDescription = "إضافة غرض جديد", tint = MaterialTheme.colorScheme.primary)
+                                }
                             }
                             OutlinedTextField(
                                 value = famAmt,
@@ -1455,7 +1464,7 @@ fun DebtsScreen(
                                 label = { Text("المبلغ (دج)") },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
                         Spacer(Modifier.height(8.dp))
