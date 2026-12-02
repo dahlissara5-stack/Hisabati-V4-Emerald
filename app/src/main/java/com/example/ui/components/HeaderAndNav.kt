@@ -297,7 +297,7 @@ fun SandooqiBottomNav(
                 NavPrimaryItem(
                     tab = tab,
                     selected = selectedTab == tab || (tab == MainNavTab.TREASURY && selectedTab == MainNavTab.BUDGET),
-                    modifier = Modifier.width(76.dp),
+                    modifier = Modifier.width(84.dp),
                     compact = false,
                     iconStyle = iconStyle,
                     language = language,
@@ -325,7 +325,7 @@ private fun NavPrimaryItem(
     )
     val itemShape = RoundedCornerShape(16.dp)
     val itemModifier = modifier
-        .height(if (compact) 42.dp else 58.dp)
+        .height(if (compact) 42.dp else 64.dp)
         .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
         .clip(itemShape)
         .background(
@@ -395,8 +395,9 @@ private fun NavPrimaryItem(
                 style = MaterialTheme.typography.labelSmall,
                 fontSize = 11.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                maxLines = 1,
-                softWrap = false,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 2,
+                softWrap = true,
                 overflow = TextOverflow.Ellipsis
             )
         }
