@@ -43,12 +43,12 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardShape = RoundedCornerShape(18.dp)
+    val cardShape = RoundedCornerShape(20.dp)
     Surface(
         shape = cardShape,
         color = containerColor,
         tonalElevation = 0.dp,
-        shadowElevation = 3.dp,
+        shadowElevation = 5.dp,
         border = BorderStroke(1.dp, borderColor),
         modifier = modifier.fillMaxWidth().padding(bottom = 3.dp)
     ) {
