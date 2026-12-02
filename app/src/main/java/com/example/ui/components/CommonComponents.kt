@@ -72,14 +72,14 @@ fun SectionHeader(
     action: (@Composable () -> Unit)? = null
 ) {
     val accent = when {
-        title.contains("مصروف") -> Color(0xFFFF5368)
-        title.contains("ديون") || title.contains("ديْن") -> Color(0xFFFFAD25)
-        title.contains("خياطة") || title.contains("الورشة") -> Color(0xFF0E9F8A)
-        title.contains("ميزانية") || title.contains("ادخار") -> Color(0xFF08B982)
-        title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> Color(0xFF2476FF)
-        title.contains("تقرير") || title.contains("توزيع") -> Color(0xFF00AFC8)
+        title.contains("مصروف") -> VividCoral
+        title.contains("ديون") || title.contains("ديْن") -> VividGold
+        title.contains("خياطة") || title.contains("الورشة") -> VividViolet
+        title.contains("ميزانية") || title.contains("ادخار") -> VividTeal
+        title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> EmeraldMain
+        title.contains("تقرير") || title.contains("توزيع") -> VividGold
         title.contains("تنبيه") || title.contains("مستشار") -> Color(0xFFFF8B36)
-        title.contains("عائلة") -> Color(0xFFE548A5)
+        title.contains("عائلة") -> VividCoral
         else -> MaterialTheme.colorScheme.primary
     }
     Row(
