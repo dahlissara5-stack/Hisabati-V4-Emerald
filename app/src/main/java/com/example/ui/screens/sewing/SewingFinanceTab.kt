@@ -583,7 +583,8 @@ private fun SewingSummaryMetric(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1
+                    maxLines = 2,
+                    softWrap = true
                 )
             }
             Text(
@@ -591,7 +592,8 @@ private fun SewingSummaryMetric(
                 style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                 color = accent,
                 fontWeight = FontWeight.ExtraBold,
-                maxLines = 2
+                maxLines = 3,
+                softWrap = true
             )
         }
     }
