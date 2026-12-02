@@ -333,7 +333,15 @@ private fun ClientsBookAndServiceSection(
                             Text(name, style = MaterialTheme.typography.titleSmall)
                             Text(info, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(MoneyFormat.formatDzd(total, privacy), style = MaterialTheme.typography.labelMedium, color = EmeraldMain)
+                        Text(
+                            MoneyFormat.formatDzd(total, privacy),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = EmeraldMain,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                            maxLines = 2,
+                            softWrap = true,
+                            modifier = Modifier.weight(0.9f)
+                        )
                         IconButton(onClick = { expandedProfiles = if (expanded) expandedProfiles - profileKey else expandedProfiles + profileKey }) {
                             Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = "تفاصيل سجل الزبونة")
                         }
