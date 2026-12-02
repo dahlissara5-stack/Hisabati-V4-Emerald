@@ -131,7 +131,7 @@ fun ScreenTitleBanner(
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface.copy(
-            alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.86f else 0.92f
+            alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.86f else 0.58f
         ),
         tonalElevation = 0.dp,
         shadowElevation = 6.dp,
