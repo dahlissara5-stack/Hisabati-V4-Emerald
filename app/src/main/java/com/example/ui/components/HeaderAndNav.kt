@@ -282,12 +282,15 @@ fun SandooqiBottomNav(
         return
     }
 
-    // ترتيب العناصر داخل RTL: التقرير، الخزينة، الرئيسية، الخياطة، الإعدادات.
-    // العناصر الخمسة ثابتة؛ لا توجد حركة أو تغيير متحرك في الحجم أو اللون.
+    // ترتيب العناصر داخل RTL من اليمين إلى اليسار:
+    // التقرير، الخزينة، المصاريف، الرئيسية، الديون، الخياطة، الإعدادات.
+    // تبقى وجهات التطبيق السبع ظاهرة دائماً، والرئيسية في المنتصف.
     val visibleTabs = listOf(
         MainNavTab.REPORTS,
         MainNavTab.TREASURY,
+        MainNavTab.EXPENSES,
         MainNavTab.HOME,
+        MainNavTab.DEBTS,
         MainNavTab.SEWING,
         MainNavTab.TOOLS
     )
@@ -314,7 +317,7 @@ fun SandooqiBottomNav(
                 NavPrimaryItem(
                     tab = tab,
                     selected = isSelected,
-                    modifier = Modifier.weight(if (tab == MainNavTab.HOME) 1.18f else 1f),
+                    modifier = Modifier.weight(if (tab == MainNavTab.HOME) 1.12f else 1f),
                     compact = tab == MainNavTab.HOME,
                     iconStyle = iconStyle,
                     language = language,
@@ -345,7 +348,7 @@ private fun NavPrimaryItem(
     }
     Surface(
         onClick = onClick,
-        modifier = modifier.height(if (isHome) 76.dp else 62.dp).testTag("nav_tab_${tab.route}"),
+        modifier = modifier.height(if (isHome) 68.dp else 60.dp).testTag("nav_tab_${tab.route}"),
         shape = shape,
         color = itemColor,
         tonalElevation = if (isHome) 2.dp else 0.dp,
@@ -366,7 +369,7 @@ private fun NavPrimaryItem(
                 tint = if (isHome && selected) Color.White
                     else if (selected) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(if (isHome) 31.dp else 25.dp)
+                modifier = Modifier.size(if (isHome) 27.dp else 22.dp)
             )
             Spacer(Modifier.height(3.dp))
             Text(
@@ -375,7 +378,7 @@ private fun NavPrimaryItem(
                     else if (selected) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = if (selected || isHome) FontWeight.Bold else FontWeight.Medium,
-                fontSize = if (isHome) 11.sp else 10.sp,
+                fontSize = if (isHome) 9.sp else 8.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
