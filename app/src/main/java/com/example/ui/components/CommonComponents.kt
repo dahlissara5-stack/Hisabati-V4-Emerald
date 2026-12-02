@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -200,6 +201,7 @@ fun DimensionalGlyph(
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
     Box(
         modifier = modifier
+            .shadow(7.dp, shape, clip = false)
             .clip(shape)
             .background(
                 Brush.linearGradient(
@@ -234,7 +236,7 @@ fun DimensionalGlyph(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(27.dp)
         )
     }
 }
