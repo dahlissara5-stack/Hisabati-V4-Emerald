@@ -840,7 +840,9 @@ fun DebtsScreen(
                                         fontWeight = FontWeight.SemiBold,
                                         textAlign = TextAlign.Center,
                                         color = if (group.remainingCents > 0L) accentColor else IncomeGreen,
-                                        modifier = Modifier.fillMaxWidth()
+                                        modifier = Modifier.fillMaxWidth(),
+                                        maxLines = 4,
+                                        softWrap = true
                                     )
                                 }
                             }
