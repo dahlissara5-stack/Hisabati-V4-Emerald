@@ -282,16 +282,13 @@ fun SandooqiBottomNav(
         return
     }
 
-    // ترتيب العناصر داخل RTL من اليمين إلى اليسار:
-    // التقرير، الخزينة، المصاريف، الرئيسية، الديون، الخياطة، الإعدادات.
-    // تبقى وجهات التطبيق السبع ظاهرة دائماً، والرئيسية في المنتصف.
+    // خمسة أزرار: الخزينة، الخياطة، الرئيسية، المعاملات، الإعدادات.
+    // التقارير داخل الإعدادات، والمصاريف والديون داخل المعاملات.
     val visibleTabs = listOf(
-        MainNavTab.REPORTS,
         MainNavTab.TREASURY,
-        MainNavTab.EXPENSES,
-        MainNavTab.HOME,
-        MainNavTab.DEBTS,
         MainNavTab.SEWING,
+        MainNavTab.HOME,
+        MainNavTab.EXPENSES,
         MainNavTab.TOOLS
     )
 
@@ -411,8 +408,7 @@ private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): Imag
     return when (tab) {
         MainNavTab.HOME -> if (useRounded) Icons.Rounded.Home else Icons.Outlined.Home
         MainNavTab.TREASURY -> if (useRounded) Icons.Rounded.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet
-        MainNavTab.EXPENSES -> if (useRounded) Icons.Rounded.ShoppingBasket else Icons.Outlined.ShoppingBasket
-        MainNavTab.DEBTS -> if (useRounded) Icons.Rounded.ReceiptLong else Icons.Outlined.ReceiptLong
+        MainNavTab.EXPENSES, MainNavTab.DEBTS -> if (useRounded) Icons.Rounded.SwapHoriz else Icons.Outlined.SwapHoriz
         MainNavTab.BUDGET -> if (useRounded) Icons.Rounded.Savings else Icons.Outlined.Savings
         MainNavTab.SEWING -> if (useRounded) Icons.Rounded.ContentCut else Icons.Outlined.ContentCut
         MainNavTab.REPORTS -> if (useRounded) Icons.Rounded.BarChart else Icons.Outlined.BarChart
