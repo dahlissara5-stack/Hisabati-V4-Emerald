@@ -48,7 +48,7 @@ fun SandooqiCard(
         shape = cardShape,
         color = containerColor,
         tonalElevation = 0.dp,
-        shadowElevation = 4.dp,
+        shadowElevation = 3.dp,
         border = BorderStroke(1.dp, borderColor),
         modifier = modifier.fillMaxWidth().padding(bottom = 3.dp)
     ) {
@@ -142,11 +142,9 @@ fun ScreenTitleBanner(
     val primary = MaterialTheme.colorScheme.primary
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surface.copy(
-            alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.86f else 0.58f
-        ),
+        color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
-        shadowElevation = 6.dp,
+        shadowElevation = 4.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -203,7 +201,7 @@ fun DimensionalGlyph(
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
     Box(
         modifier = modifier
-            .shadow(7.dp, shape, clip = false)
+            .shadow(4.dp, shape, clip = false)
             .clip(shape)
             .background(
                 Brush.linearGradient(
@@ -212,8 +210,8 @@ fun DimensionalGlyph(
                         tint.copy(alpha = 0.15f),
                         MaterialTheme.colorScheme.surface
                     ) else listOf(
-                        tint.copy(alpha = 0.30f),
-                        tint.copy(alpha = 0.12f),
+                        tint.copy(alpha = 0.24f),
+                        tint.copy(alpha = 0.10f),
                         Color.White
                     )
                 )
