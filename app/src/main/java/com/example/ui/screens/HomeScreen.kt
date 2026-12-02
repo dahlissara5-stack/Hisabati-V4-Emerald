@@ -844,7 +844,8 @@ private fun HeroMiniPill(
                     color = Color.White,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1
+                    maxLines = 2,
+                    softWrap = true
                 )
             }
         }
@@ -1065,7 +1066,8 @@ private fun ExpenseDonutCard(
                                     MoneyFormat.formatDzd(entry.second, privacy),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1
+                                    maxLines = 2,
+                                    softWrap = true
                                 )
                             }
                             Text(
