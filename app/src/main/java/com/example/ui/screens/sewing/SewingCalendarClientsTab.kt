@@ -221,10 +221,22 @@ private fun ClientsBookAndServiceSection(
                 icon = Icons.Rounded.Straighten
             )
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = mName, onValueChange = { mName = it }, label = { Text("اسم الزبونة") }, singleLine = true, modifier = Modifier.weight(1.2f))
-                OutlinedTextField(value = mPhone, onValueChange = { mPhone = it }, label = { Text("الهاتف") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.weight(1f))
-            }
+            OutlinedTextField(
+                value = mName,
+                onValueChange = { mName = it },
+                label = { Text("اسم الزبونة") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(2.dp))
+            OutlinedTextField(
+                value = mPhone,
+                onValueChange = { mPhone = it },
+                label = { Text("رقم الهاتف") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                modifier = Modifier.fillMaxWidth()
+            )
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(
                 value = mGarmentType, onValueChange = { mGarmentType = it },
