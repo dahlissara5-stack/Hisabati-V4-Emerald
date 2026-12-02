@@ -215,9 +215,9 @@ fun TreasuryScreen(
                     )
                 }
                 Spacer(Modifier.height(14.dp))
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     OutlinedTextField(
                         value = s1Text,
@@ -226,7 +226,7 @@ fun TreasuryScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier
-                            .weight(1f)
+                            .fillMaxWidth()
                             .testTag("salary_1_input")
                     )
                     OutlinedTextField(
@@ -236,7 +236,7 @@ fun TreasuryScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier
-                            .weight(1f)
+                            .fillMaxWidth()
                             .testTag("salary_2_input")
                     )
                 }
