@@ -206,7 +206,8 @@ private fun OrderSummaryTile(
                 ),
                 fontWeight = FontWeight.ExtraBold,
                 color = accent,
-                maxLines = 1
+                maxLines = 2,
+                softWrap = true
             )
         }
     }
