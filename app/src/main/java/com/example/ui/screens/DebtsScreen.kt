@@ -173,6 +173,7 @@ fun DebtsScreen(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
                 .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
                 .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)
         ) {
             listOf(
@@ -225,7 +226,7 @@ fun DebtsScreen(
                         if (subTab == idx) tabAccent.copy(alpha = 0.9f)
                         else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
                     ),
-                    modifier = Modifier.weight(1f).testTag("debts_subtab_$idx")
+                    modifier = Modifier.testTag("debts_subtab_$idx")
                 )
             }
         }
