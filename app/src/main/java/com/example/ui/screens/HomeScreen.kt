@@ -122,8 +122,8 @@ fun HomeScreen(
                     icon = Icons.Rounded.Apps
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HomeFeatureTile("الخياطة", Icons.Rounded.ContentCut, Color(0xFF8B35E8), Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.SEWING) }
-                    HomeFeatureTile("الخزينة", Icons.Rounded.AccountBalanceWallet, Color(0xFF00A878), Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.TREASURY) }
+                    HomeFeatureTile("الخياطة", Icons.Rounded.ContentCut, VividViolet, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.SEWING) }
+                    HomeFeatureTile("الخزينة", Icons.Rounded.AccountBalanceWallet, EmeraldBright, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.TREASURY) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HomeFeatureTile("المعاملات", Icons.Rounded.SwapHoriz, HotBlue, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
@@ -131,7 +131,7 @@ fun HomeScreen(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HomeFeatureTile("التقارير", Icons.Rounded.BarChart, VividGold, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.REPORTS) }
-                    HomeFeatureTile("تنظيم الميزانية", Icons.Rounded.Savings, Color(0xFF00AFC8), Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.BUDGET) }
+                    HomeFeatureTile("تنظيم الميزانية", Icons.Rounded.Savings, VividTeal, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.BUDGET) }
                 }
             }
         }
