@@ -761,12 +761,13 @@ private fun HomeMetricCard(
 ) {
     Surface(
         modifier = modifier
-            .heightIn(min = 108.dp),
-        shape = RoundedCornerShape(20.dp),
+            .heightIn(min = 132.dp)
+            .shadow(10.dp, RoundedCornerShape(22.dp), clip = false),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
-        shadowElevation = 7.dp,
-        tonalElevation = 2.dp
+        border = BorderStroke(1.3.dp, accent.copy(alpha = 0.38f)),
+        shadowElevation = 0.dp,
+        tonalElevation = 3.dp
     ) {
         Column(
             modifier = Modifier
@@ -784,11 +785,12 @@ private fun HomeMetricCard(
                 icon = icon,
                 contentDescription = label,
                 tint = accent,
-                modifier = Modifier.size(44.dp)
+                modifier = Modifier.size(48.dp)
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge.copy(
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontSize = 15.sp,
                     fontFamily = AlexandriaDisplayFontFamily,
                     shadow = Shadow(
                         color = accent.copy(alpha = 0.22f),
@@ -804,7 +806,7 @@ private fun HomeMetricCard(
             MoneyText(
                 cents = amount,
                 privacyMode = privacy,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 25.sp),
                 color = accent
             )
         }
