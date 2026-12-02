@@ -542,7 +542,9 @@ fun QuickAddBottomSheet(
                                             text = MoneyFormat.formatDzd(preset.amountCents, privacyMode),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = IncomeGreen,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 2,
+                                            softWrap = true
                                         )
                                     }
                                 }
