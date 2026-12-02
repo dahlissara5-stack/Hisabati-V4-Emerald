@@ -196,47 +196,56 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    // Balanced jewel-like 3D tile: raised shadow, luminous gradient and inset highlight.
-    val shape = RoundedCornerShape(14.dp)
+    // Jewel-style emblem: deep lower edge, luminous face and a raised two-layer symbol.
+    val shape = RoundedCornerShape(15.dp)
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
     Box(
         modifier = modifier
-            .shadow(4.dp, shape, clip = false)
+            .shadow(if (dark) 6.dp else 5.dp, shape, clip = false)
             .clip(shape)
             .background(
                 Brush.linearGradient(
                     colors = if (dark) listOf(
-                        tint.copy(alpha = 0.34f),
-                        tint.copy(alpha = 0.15f),
+                        tint.copy(alpha = 0.48f),
+                        tint.copy(alpha = 0.22f),
                         MaterialTheme.colorScheme.surface
                     ) else listOf(
-                        tint.copy(alpha = 0.24f),
-                        tint.copy(alpha = 0.10f),
+                        tint.copy(alpha = 0.34f),
+                        tint.copy(alpha = 0.14f),
                         Color.White
                     )
                 )
             )
             .border(
-                width = 1.dp,
-                color = tint.copy(alpha = if (dark) 0.42f else 0.30f),
+                width = 1.2.dp,
+                color = if (dark) tint.copy(alpha = 0.62f) else tint.copy(alpha = 0.42f),
                 shape = shape
-            )
-            .then(Modifier),
+            ),
         contentAlignment = Alignment.Center
     ) {
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .fillMaxWidth(0.62f)
+                .fillMaxWidth(0.66f)
                 .height(2.dp)
                 .clip(RoundedCornerShape(50))
-                .background(Color.White.copy(alpha = 0.48f))
+                .background(Color.White.copy(alpha = if (dark) 0.56f else 0.78f))
+        )
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = Color.Black.copy(alpha = if (dark) 0.34f else 0.20f),
+            modifier = Modifier
+                .offset(x = 1.dp, y = 2.dp)
+                .size(30.dp)
         )
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(27.dp)
+            modifier = Modifier
+                .offset(x = (-0.5).dp, y = (-0.5).dp)
+                .size(29.dp)
         )
     }
 }
