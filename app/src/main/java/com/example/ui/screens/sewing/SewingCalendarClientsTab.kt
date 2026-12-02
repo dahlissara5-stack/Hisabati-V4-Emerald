@@ -385,11 +385,12 @@ private fun ClientsBookAndServiceSection(
                 OutlinedTextField(value = svcRate, onValueChange = { svcRate = it }, label = { Text("سعر المتر (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
             }
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = svcThread, onValueChange = { svcThread = it }, label = { Text("تكلفة الخيط") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = svcSupplies, onValueChange = { svcSupplies = it }, label = { Text("لوازم أخرى") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = svcPaid, onValueChange = { svcPaid = it }, label = { Text("المقبوض (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                OutlinedTextField(value = svcSupplies, onValueChange = { svcSupplies = it }, label = { Text("لوازم أخرى") }, singleLine = true, keyboardOptions = KeyboardType.Decimal), modifier = Modifier.weight(1f))
             }
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = svcPaid, onValueChange = { svcPaid = it }, label = { Text("المقبوض (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(6.dp))
             Text(
                 "ثمن الخياطة: ${MoneyFormat.formatDzd(svcPriceCents, privacy)} • الربح المتوقع: ${MoneyFormat.formatDzd(svcExpectedProfit, privacy)}",
