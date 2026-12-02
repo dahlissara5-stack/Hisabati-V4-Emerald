@@ -318,7 +318,7 @@ fun StatTile(
                     style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                     fontWeight = FontWeight.ExtraBold,
                     color = accentColor,
-                    maxLines = 2,
+                    maxLines = 3,
                     softWrap = true
                 )
             }
