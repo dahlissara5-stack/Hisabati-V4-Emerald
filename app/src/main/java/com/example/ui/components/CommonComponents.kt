@@ -39,9 +39,7 @@ import com.example.ui.theme.*
 @Composable
 fun SandooqiCard(
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surface.copy(
-        alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.84f else 0.58f
-    ),
+    containerColor: Color = MaterialTheme.colorScheme.surface,
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f),
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -50,7 +48,7 @@ fun SandooqiCard(
         shape = cardShape,
         color = containerColor,
         tonalElevation = 0.dp,
-        shadowElevation = 7.dp,
+        shadowElevation = 4.dp,
         border = BorderStroke(1.dp, borderColor),
         modifier = modifier.fillMaxWidth().padding(bottom = 3.dp)
     ) {
@@ -114,13 +112,17 @@ fun SectionHeader(
                         )
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.ExtraBold
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 2,
+                    softWrap = true
                 )
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        softWrap = true
                     )
                 }
             }
