@@ -165,7 +165,7 @@ fun TreasuryScreen(
         // Detailed family balance audit belongs with treasury account details, not the home dashboard.
         item {
             FamilyBalanceAuditCard(
-                report = report,
+                summary = report.family,
                 history = familyHistory,
                 privacy = privacy
             )
@@ -625,44 +625,165 @@ private fun AccountBalanceCard(
     accountIcon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
     val isNegative = summary.balanceCents < 0L
-    val cardShape = RoundedCornerShape(18.dp)
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(testTag),
-        shape = cardShape,
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
-        shadowElevation = 3.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.58f))
+        tonalElevation = 2.dp,
+        shadowElevation = 4.dp,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.42f))
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
-            horizontalAlignment = Alignment.End
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = summary.title,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(3.dp))
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                MoneyText(
-                    cents = summary.balanceCents,
-                    privacyMode = privacyMode,
-                    style = MaterialTheme.typography.headlineMedium.copy(fontSize = 25.sp, fontWeight = FontWeight.ExtraBold),
-                    color = if (isNegative) ExpenseRed else MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Spacer(Modifier.height(9.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.32f), thickness = 0.7.dp)
-            Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(accountIcon, contentDescription = null, tint = accentColor, modifier = Modifier.size(21.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    summary.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Text(
+                text = MoneyFormat.formatDzd(summary.balanceCents, privacyMode),
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = 27.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontFeatureSettings = "tnum"
+                ),
+                color = if (isNegative) ExpenseRed else accentColor,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.28f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(13.dp),
+                    color = ExpenseRed.copy(alpha = 0.10f),
+                    border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.22f))
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("خروج", color = ExpenseRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            MoneyFormat.formatDzd(summary.totalOutDisplayCents, privacyMode),
+                            color = ExpenseRed,
+                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                            fontWeight = FontWeight.ExtraBold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
+                }
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(13.dp),
+                    color = IncomeGreen.copy(alpha = 0.10f),
+                    border = BorderStroke(1.dp, IncomeGreen.copy(alpha = 0.22f))
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("دخل", color = IncomeGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            MoneyFormat.formatDzd(summary.totalInDisplayCents, privacyMode),
+                            color = IncomeGreen,
+                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                            fontWeight = FontWeight.ExtraBold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FamilyBalanceAuditCard(
+    summary: AccountCashSummary,
+    history: List<Pair<String, Long>>,
+    privacy: Boolean
+) {
+    SandooqiCard(modifier = Modifier.fillMaxWidth()) {
+        SectionHeader(
+            title = "كشف تكوين الرصيد العائلي",
+            subtitle = "تفصيل مصادر الرصيد والحركات المؤثرة فيه",
+            icon = Icons.Rounded.AccountBalance
+        )
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("الرصيد العائلي الحالي", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(
+                    MoneyFormat.formatDzd(summary.balanceCents, privacy),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        val rows = listOf(
+            "الرصيد الافتتاحي" to summary.openingCents,
+            "المداخيل الخارجية" to summary.externalIncomeCents,
+            "التحويلات الواردة" to summary.transferInCents,
+            "المصروف النقدي" to -summary.cashOutCents,
+            "التحويلات الصادرة" to -summary.transferOutCents,
+            "المصروف المسجل" to -summary.recordedExpenseCents
+        )
+        rows.forEachIndexed { index, (label, amount) ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("خروج: ${MoneyFormat.formatDzd(summary.totalOutDisplayCents, privacyMode)}", color = ExpenseRed, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium)
-                Text("دخل: ${MoneyFormat.formatDzd(summary.totalInDisplayCents, privacyMode)}", color = IncomeGreen, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium)
+                Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    MoneyFormat.formatDzd(kotlin.math.abs(amount), privacy).let { if (amount < 0L) "−$it" else it },
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                    fontWeight = FontWeight.Bold,
+                    color = if (amount < 0L) ExpenseRed else IncomeGreen
+                )
+            }
+            if (index != rows.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.20f))
+        }
+        if (history.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Text("تطور الرصيد في الأشهر السابقة", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            history.forEach { (month, balance) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(DateUtils.formatYM(month), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        MoneyFormat.formatDzd(balance, privacy),
+                        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }
