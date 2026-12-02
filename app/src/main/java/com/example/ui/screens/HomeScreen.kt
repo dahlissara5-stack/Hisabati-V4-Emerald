@@ -873,11 +873,12 @@ private fun HeroMiniPill(
 private fun AdvisorAlertRow(text: String, color: Color, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 0.dp,
+        color = color.copy(alpha = 0.075f),
+        border = BorderStroke(1.dp, color.copy(alpha = 0.34f)),
+        shadowElevation = 1.dp,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 62.dp)
             .clickable(onClick = onClick)
     ) {
         Row(
