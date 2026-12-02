@@ -164,14 +164,6 @@ fun BudgetScreen(
             )
         }
 
-        item {
-            ScreenTitleBanner(
-                title = "تنظيم الميزانية",
-                subtitle = "خطط مصروفك ووزّع المبالغ وتابع المتبقي بوضوح",
-                icon = Icons.Rounded.AccountBalanceWallet
-            )
-        }
-
         // Monthly Budget Organizer (matching V12 design)
         item {
             SandooqiCard {
@@ -308,13 +300,17 @@ fun BudgetScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Row(
+                                    modifier = Modifier.weight(1f),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Text(
                                         text = env.name,
                                         style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 2,
+                                        softWrap = true,
+                                        modifier = Modifier.weight(1f)
                                     )
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
