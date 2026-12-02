@@ -472,7 +472,7 @@ private fun ToolsSectionTab(
     val shape = RoundedCornerShape(14.dp)
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 54.dp),
+        modifier = modifier.heightIn(min = 64.dp),
         shape = shape,
         color = if (selected) accent.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
         border = androidx.compose.foundation.BorderStroke(
