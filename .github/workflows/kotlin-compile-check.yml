@@ -36,3 +36,5 @@ jobs:
         run: gradle :app:compileDebugKotlin --stacktrace
 # Run Kotlin compile check after report consistency fix
 # Verify individual market product image mapping
+
+# Ensure latest sewing UI layout is compiled
