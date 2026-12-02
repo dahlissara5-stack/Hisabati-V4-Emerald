@@ -310,7 +310,8 @@ fun SandooqiBottomNav(
         ) {
             visibleTabs.forEach { tab ->
                 val isSelected = selectedTab == tab ||
-                    (tab == MainNavTab.TREASURY && selectedTab == MainNavTab.BUDGET)
+                    (tab == MainNavTab.TREASURY && selectedTab == MainNavTab.BUDGET) ||
+                    (tab == MainNavTab.TOOLS && selectedTab == MainNavTab.REPORTS)
                 NavPrimaryItem(
                     tab = tab,
                     selected = isSelected,
@@ -362,7 +363,7 @@ private fun NavPrimaryItem(
         ) {
             Icon(
                 imageVector = tabIcon(tab, selected, iconStyle),
-                contentDescription = navLabel(tab, language),
+                contentDescription = bottomNavLabel(tab, language),
                 tint = if (isHome && selected) Color.White
                     else if (selected) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -370,7 +371,7 @@ private fun NavPrimaryItem(
             )
             Spacer(Modifier.height(3.dp))
             Text(
-                text = navLabel(tab, language),
+                text = bottomNavLabel(tab, language),
                 color = if (isHome && selected) Color.White
                     else if (selected) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -417,3 +418,15 @@ private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): Imag
 }
 
 
+
+
+private fun bottomNavLabel(tab: MainNavTab, language: String): String {
+    if (tab == MainNavTab.EXPENSES || tab == MainNavTab.DEBTS) {
+        return when (language) {
+            "en" -> "Transactions"
+            "fr" -> "Opérations"
+            else -> "المعاملات"
+        }
+    }
+    return navLabel(tab, language)
+}
