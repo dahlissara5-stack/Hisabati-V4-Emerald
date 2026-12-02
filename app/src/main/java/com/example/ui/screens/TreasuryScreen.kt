@@ -657,6 +657,7 @@ private fun AccountBalanceCard(
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontSize = 27.sp,
                     fontWeight = FontWeight.ExtraBold,
+                    fontFamily = com.example.ui.theme.AlexandriaDisplayFontFamily,
                     fontFeatureSettings = "tnum"
                 ),
                 color = if (isNegative) ExpenseRed else accentColor,
@@ -669,26 +670,6 @@ private fun AccountBalanceCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Surface(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(13.dp),
-                    color = ExpenseRed.copy(alpha = 0.10f),
-                    border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.22f))
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text("خروج", color = ExpenseRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                        Text(
-                            MoneyFormat.formatDzd(summary.totalOutDisplayCents, privacyMode),
-                            color = ExpenseRed,
-                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                            fontWeight = FontWeight.ExtraBold,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                    }
-                }
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(13.dp),
@@ -708,7 +689,27 @@ private fun AccountBalanceCard(
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                     }
+                }                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(13.dp),
+                    color = ExpenseRed.copy(alpha = 0.10f),
+                    border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.22f))
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("خروج", color = ExpenseRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            MoneyFormat.formatDzd(summary.totalOutDisplayCents, privacyMode),
+                            color = ExpenseRed,
+                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                            fontWeight = FontWeight.ExtraBold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
                 }
+
             }
         }
     }
