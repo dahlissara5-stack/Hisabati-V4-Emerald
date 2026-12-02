@@ -1699,7 +1699,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun updateSewingMachineHours(id: Long, hours: Double) = viewModelScope.launch {
         if (!hours.isFinite() || hours < 0.0) {
-            showToast("أدخل عدداً صحيحاً لساعات التشغيل")
+            showToast("أدخل قيمة صحيحة غير سالبة لساعات التشغيل")
             return@launch
         }
         var found = false
