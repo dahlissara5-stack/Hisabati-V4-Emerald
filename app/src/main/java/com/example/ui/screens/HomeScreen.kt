@@ -115,6 +115,28 @@ fun HomeScreen(
         }
 
         item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(
+                    title = "الأقسام الرئيسية",
+                    subtitle = "وصول سريع بتصميم ثلاثي الأبعاد",
+                    icon = Icons.Rounded.Apps
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HomeFeatureTile("الخياطة", Icons.Rounded.ContentCut, Color(0xFF8B35E8), Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.SEWING) }
+                    HomeFeatureTile("الخزينة", Icons.Rounded.AccountBalanceWallet, Color(0xFF00A878), Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.TREASURY) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HomeFeatureTile("المعاملات", Icons.Rounded.SwapHoriz, HotBlue, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    HomeFeatureTile("مصروف العائلة", Icons.Rounded.Home, Color(0xFFFF8A24), Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HomeFeatureTile("التقارير", Icons.Rounded.BarChart, Color(0xFF6554E8), Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.REPORTS) }
+                    HomeFeatureTile("تنظيم الميزانية", Icons.Rounded.Savings, Color(0xFF00AFC8), Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.BUDGET) }
+                }
+            }
+        }
+
+        item {
             SectionHeader(
                 title = "حركة العائلة هذا الشهر",
                 subtitle = "ملخص الإيرادات والمصروفات المسجلة",
@@ -692,11 +714,112 @@ private fun HomeAccountTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val tileGradient = when (label) {
-        "إجمالي الرصيد" -> listOf(Color(0xFF75E2BC), Color(0xFF8DBBFF))
-        "المصروفات" -> listOf(Color(0xFFFFB2C1), Color(0xFFFF879E))
-        "الديون" -> listOf(Color(0xFFFFDE91), Color(0xFFFFB76B))
-        else -> listOf(accent, accent.copy(alpha = 0.82f))
+    if (label == "إجمالي الرصيد") {
+        Surface(
+            modifier = modifier
+                .heightIn(min = 188.dp)
+                .shadow(18.dp, RoundedCornerShape(30.dp), clip = false)
+                .clip(RoundedCornerShape(30.dp))
+                .clickable(onClick = onClick),
+            shape = RoundedCornerShape(30.dp),
+            color = Color(0xFF006B38),
+            border = BorderStroke(2.dp, Color(0xFF62FFB1)),
+            shadowElevation = 0.dp,
+            tonalElevation = 0.dp
+        ) {
+            Box {
+                Box(
+                    Modifier.fillMaxSize().background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(Color(0xFF003D24), Color(0xFF008A45), Color(0xFF004B2D))
+                        )
+                    )
+                )
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(12.dp).size(112.dp)
+                        .clip(RoundedCornerShape(56.dp))
+                        .background(Color(0xFF7DFFB5).copy(alpha = 0.10f))
+                )
+                Box(
+                    Modifier.align(Alignment.BottomStart).padding(10.dp).size(88.dp)
+                        .clip(RoundedCornerShape(44.dp))
+                        .background(Color(0xFFB5FFD7).copy(alpha = 0.08f))
+                )
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Box(
+                        Modifier.size(94.dp)
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(Color(0xFFDAFFF0), Color(0xFF62DFA4))
+                                )
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Rounded.AccountBalanceWallet,
+                            contentDescription = "محفظة الرصيد",
+                            tint = Color(0xFF005B36),
+                            modifier = Modifier.size(60.dp)
+                        )
+                        Surface(
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(7.dp),
+                            shape = RoundedCornerShape(50),
+                            color = Color(0xFFFFC247),
+                            border = BorderStroke(1.dp, Color(0xFFFFF0B8))
+                        ) {
+                            Icon(
+                                Icons.Rounded.Paid,
+                                contentDescription = "نقود",
+                                tint = Color(0xFF754500),
+                                modifier = Modifier.padding(3.dp).size(22.dp)
+                            )
+                        }
+                    }
+                    Column(
+                        Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Text(
+                            label,
+                            color = Color.White,
+                            fontFamily = AlexandriaDisplayFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 20.sp
+                        )
+                        MoneyText(
+                            cents = amount,
+                            privacyMode = privacy,
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontFamily = AlexandriaDisplayFontFamily,
+                                fontSize = 34.sp,
+                                lineHeight = 42.sp,
+                                fontWeight = FontWeight.ExtraBold
+                            ),
+                            color = Color(0xFFFFE58A)
+                        )
+                        Text(
+                            "دج",
+                            color = Color(0xFFB9FFD9),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+            }
+        }
+        return
+    }
+
+    val tileGradient = if (label == "المصروفات") {
+        listOf(Color(0xFFFFB2C1), Color(0xFFFF879E))
+    } else {
+        listOf(Color(0xFFFFDE91), Color(0xFFFFB76B))
     }
     val deepAccent = tileGradient.last()
     Surface(
@@ -712,49 +835,20 @@ private fun HomeAccountTile(
         tonalElevation = 0.dp
     ) {
         Box {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(androidx.compose.ui.graphics.Brush.linearGradient(tileGradient))
-            )
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(12.dp)
-                    .size(76.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(Color.White.copy(alpha = 0.07f))
-            )
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.linearGradient(tileGradient)))
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color(0xFF17324D).copy(alpha = 0.08f),
-                    border = BorderStroke(1.dp, Color(0xFF17324D).copy(alpha = 0.15f))
-                ) {
-                    Box(
-                        modifier = Modifier.size(48.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = label,
-                            tint = Color(0xFF17324D),
-                            modifier = Modifier.size(27.dp)
-                        )
+                Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFF17324D).copy(alpha = 0.08f)) {
+                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                        Icon(icon, contentDescription = label, tint = Color(0xFF17324D), modifier = Modifier.size(27.dp))
                     }
                 }
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontFamily = AlexandriaDisplayFontFamily,
-                        fontSize = 17.sp
-                    ),
+                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = AlexandriaDisplayFontFamily, fontSize = 17.sp),
                     color = Color(0xFF17324D),
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 2,
@@ -763,11 +857,65 @@ private fun HomeAccountTile(
                 MoneyText(
                     cents = amount,
                     privacyMode = privacy,
-                    style = MaterialTheme.typography.headlineSmall.copy(
-                        fontSize = if (label == "إجمالي الرصيد") 27.sp else 22.sp,
-                        lineHeight = if (label == "إجمالي الرصيد") 33.sp else 28.sp,
-                    ),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp, lineHeight = 28.sp),
                     color = Color(0xFF17324D)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeFeatureTile(
+    label: String,
+    icon: ImageVector,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier
+            .height(126.dp)
+            .shadow(10.dp, RoundedCornerShape(25.dp), clip = false)
+            .clip(RoundedCornerShape(25.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(25.dp),
+        color = accent,
+        border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.82f)),
+        shadowElevation = 0.dp
+    ) {
+        Box {
+            Box(
+                Modifier.fillMaxSize().background(
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(accent.copy(alpha = 0.96f), accent.copy(alpha = 0.72f), Color(0xFF101B45))
+                    )
+                )
+            )
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(9.dp).size(54.dp)
+                    .clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.12f))
+            )
+            Column(
+                Modifier.fillMaxSize().padding(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                DimensionalGlyph(
+                    icon = icon,
+                    contentDescription = label,
+                    tint = Color.White,
+                    modifier = Modifier.size(53.dp)
+                )
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    label,
+                    color = Color.White,
+                    fontFamily = AlexandriaDisplayFontFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp,
+                    maxLines = 2,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
             }
         }
