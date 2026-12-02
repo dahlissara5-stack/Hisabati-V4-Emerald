@@ -13,6 +13,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CreditorDebtEntity
@@ -174,7 +176,18 @@ private fun SewingFinanceDashboardAndCashbox(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("مستحقات الزبائن", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "مستحقات الزبائن",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontFamily = AlexandriaDisplayFontFamily,
+                            shadow = Shadow(
+                                color = GoldAccent.copy(alpha = 0.28f),
+                                offset = Offset(1.0f, 1.5f),
+                                blurRadius = 2.0f
+                            )
+                        ),
+                        fontWeight = FontWeight.ExtraBold
+                    )
                     Text("إجمالي الذمم: ${MoneyFormat.formatDzd(ws.clientReceivablesCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = GoldAccent)
                 }
                 Button(onClick = { showReceivables = !showReceivables }) {
@@ -565,7 +578,7 @@ private fun SewingSummaryMetric(
             }
             Text(
                 value,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                 color = accent,
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 2
