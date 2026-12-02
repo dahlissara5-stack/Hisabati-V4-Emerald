@@ -246,7 +246,8 @@ fun TreasuryScreen(
                         viewModel.saveSalaries(state.currentYM, c1, c2)
                     },
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .widthIn(min = 180.dp, max = 280.dp)
+                        .align(Alignment.CenterHorizontally)
                         .heightIn(min = 48.dp)
                         .testTag("save_salaries_button")
                 ) {
@@ -269,13 +270,13 @@ fun TreasuryScreen(
                 Spacer(Modifier.height(10.dp))
                 if (totalSal > 0L) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         AllocationPresetButton(
                             label = "60/20/20",
                             sub = "عائلي/شخصي/ادخار",
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.width(148.dp)
                         ) {
                             val personalPart = (totalSal * 20L) / 100L
                             val goal = state.goals.firstOrNull()
@@ -287,7 +288,7 @@ fun TreasuryScreen(
                         AllocationPresetButton(
                             label = "50/30/20",
                             sub = "مرن ومتوازن",
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.width(148.dp)
                         ) {
                             val personalPart = (totalSal * 30L) / 100L
                             val goal = state.goals.firstOrNull()
@@ -299,7 +300,7 @@ fun TreasuryScreen(
                         AllocationPresetButton(
                             label = "70/15/15",
                             sub = "أولوية البيت",
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.width(148.dp)
                         ) {
                             val personalPart = (totalSal * 15L) / 100L
                             val goal = state.goals.firstOrNull()
@@ -620,11 +621,9 @@ private fun AccountBalanceCard(
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(testTag),
         shape = cardShape,
-        color = MaterialTheme.colorScheme.surface.copy(
-            alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.84f else 0.58f
-        ),
+        color = MaterialTheme.colorScheme.surface,
         tonalElevation = 1.dp,
-        shadowElevation = 6.dp,
+        shadowElevation = 3.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.58f))
     ) {
         Column(
@@ -676,7 +675,7 @@ private fun AllocationPresetButton(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-            Text(sub, fontSize = 10.sp, maxLines = 1)
+            Text(sub, fontSize = 10.sp, maxLines = 2, softWrap = true)
         }
     }
 }
