@@ -403,18 +403,49 @@ private fun ClientsBookAndServiceSection(
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
                         ) {
-                            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("سجل المقاسات (${clientMeasurements.size})", style = MaterialTheme.typography.labelLarge)
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text("سجل المقاسات (${clientMeasurements.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 clientMeasurements.forEach { m ->
-                                    Text("• ${m.garmentType}: طول ${m.len}، صدر ${m.chest}، خصر ${m.waist}، أرداف ${m.hip}", style = MaterialTheme.typography.bodySmall)
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surface
+                                    ) {
+                                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text(m.garmentType, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                            Text("الطول: ${m.len.ifBlank { "—" }}  •  الكتف: ${m.shoulder.ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
+                                            Text("الصدر: ${m.chest.ifBlank { "—" }}  •  الخصر: ${m.waist.ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
+                                            Text("الأرداف: ${m.hip.ifBlank { "—" }}  •  الكم: ${m.sleeve.ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
+                                        }
+                                    }
                                 }
-                                Text("سجل الطلبيات (${clientOrders.size})", style = MaterialTheme.typography.labelLarge)
+                                Text("سجل الطلبيات (${clientOrders.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 clientOrders.forEach { o ->
-                                    Text("• ${o.dateISO} — ${o.item} — ${MoneyFormat.formatDzd(o.totalCents, privacy)} — ${o.stage}", style = MaterialTheme.typography.bodySmall)
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surface
+                                    ) {
+                                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text(o.item, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                            Text("التاريخ: ${o.dateISO}  •  المرحلة: ${o.stage}", style = MaterialTheme.typography.bodySmall)
+                                            Text("القيمة: ${MoneyFormat.formatDzd(o.totalCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = EmeraldMain)
+                                        }
+                                    }
                                 }
-                                Text("سجل الخدمات (${clientServices.size})", style = MaterialTheme.typography.labelLarge)
+                                Text("سجل الخدمات (${clientServices.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 clientServices.forEach { svc ->
-                                    Text("• ${svc.dateISO} — ${svc.item} — ${MoneyFormat.formatDzd(svc.priceCents, privacy)}", style = MaterialTheme.typography.bodySmall)
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surface
+                                    ) {
+                                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text(svc.item, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                            Text("التاريخ: ${svc.dateISO}", style = MaterialTheme.typography.bodySmall)
+                                            Text("القيمة: ${MoneyFormat.formatDzd(svc.priceCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = EmeraldMain)
+                                        }
+                                    }
                                 }
                                 if (clientOrders.isEmpty() && clientServices.isEmpty() && clientMeasurements.isEmpty()) {
                                     Text("لا توجد تفاصيل محفوظة بعد", style = MaterialTheme.typography.bodySmall)
