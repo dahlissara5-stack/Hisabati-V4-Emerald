@@ -766,11 +766,6 @@ private fun HomeAccountTile(
                     style = MaterialTheme.typography.headlineSmall.copy(
                         fontSize = if (label == "إجمالي الرصيد") 27.sp else 22.sp,
                         lineHeight = if (label == "إجمالي الرصيد") 33.sp else 28.sp,
-                        shadow = Shadow(
-                            color = Color(0x66000000),
-                            offset = Offset(0.8f, 1.4f),
-                            blurRadius = 2f
-                        )
                     ),
                     color = Color(0xFF17324D)
                 )
