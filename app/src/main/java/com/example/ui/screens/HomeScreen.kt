@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -710,9 +711,16 @@ private fun HomeAccountTile(
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFamily = AlexandriaDisplayFontFamily,
+                    shadow = Shadow(
+                        color = accent.copy(alpha = 0.26f),
+                        offset = Offset(0.8f, 1.2f),
+                        blurRadius = 1.8f
+                    )
+                ),
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 maxLines = 1
             )
             MoneyText(
@@ -764,8 +772,15 @@ private fun HomeMetricCard(
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontFamily = AlexandriaDisplayFontFamily,
+                    shadow = Shadow(
+                        color = accent.copy(alpha = 0.22f),
+                        offset = Offset(0.7f, 1f),
+                        blurRadius = 1.5f
+                    )
+                ),
+                fontWeight = FontWeight.ExtraBold,
                 maxLines = 2,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
