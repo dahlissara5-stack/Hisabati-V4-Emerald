@@ -166,6 +166,12 @@ fun ToolsScreen(
         }
     }
 
+    // ReportsScreen owns its scrolling list; keep it out of the tools LazyColumn.
+    if (subTab == 4) {
+        ReportsScreen(state = state, viewModel = viewModel)
+        return
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
@@ -261,7 +267,7 @@ fun ToolsScreen(
         }
 
         when (subTab) {
-            4 -> item { ReportsScreen(state = state, viewModel = viewModel) }
+            4 -> Unit
 
             0 -> toolsAnalyticsTab(
                 state = state,
