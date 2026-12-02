@@ -336,11 +336,18 @@ private fun SewingFinanceDashboardAndCashbox(
                 style = MaterialTheme.typography.bodySmall
             )
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile("مبيعات الطلبيات", MoneyFormat.formatDzd(monthOrderSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
                 StatTile("تكلفة الطلبيات", MoneyFormat.formatDzd(monthOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("الفارق بعد المواد", MoneyFormat.formatDzd(monthOrderProfit, privacy), if (monthOrderProfit >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
             }
+            Spacer(Modifier.height(6.dp))
+            StatTile(
+                "الفارق بعد المواد",
+                MoneyFormat.formatDzd(monthOrderProfit, privacy),
+                if (monthOrderProfit >= 0L) IncomeGreen else ExpenseRed,
+                MaterialTheme.colorScheme.surfaceVariant,
+                Modifier.fillMaxWidth()
+            )
             Spacer(Modifier.height(4.dp))
             Text(
                 "الفارق محسوب بعد تكلفة المواد المسجلة فقط، وليس ربحاً صافياً شاملاً لأجور العمل والتشغيل.",
@@ -388,7 +395,9 @@ private fun SewingFinanceDashboardAndCashbox(
             Spacer(Modifier.height(6.dp))
             Text(
                 "حركة الصندوق خلال السنة: وارد ${MoneyFormat.formatDzd(yearCashIn, privacy)} • صادر ${MoneyFormat.formatDzd(yearCashOut, privacy)} • الصافي ${MoneyFormat.formatDzd(yearCashIn - yearCashOut, privacy)}",
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 4,
+                softWrap = true
             )
             Text(
                 "تنبيه: الفارق محسوب من التكاليف المسجلة فقط، ولا يمثل صافي الربح قبل تسجيل أجور العمل والكهرباء واستهلاك الماكينات والصيانة؛ وحركة الصندوق تعرض المقبوضات والمصروفات الفعلية.",
