@@ -127,10 +127,10 @@ fun HomeScreen(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HomeFeatureTile("المعاملات", Icons.Rounded.SwapHoriz, HotBlue, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
-                    HomeFeatureTile("مصروف العائلة", Icons.Rounded.Home, Color(0xFFFF8A24), Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    HomeFeatureTile("مصروف العائلة", Icons.Rounded.Home, VividCoral, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HomeFeatureTile("التقارير", Icons.Rounded.BarChart, Color(0xFF6554E8), Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.REPORTS) }
+                    HomeFeatureTile("التقارير", Icons.Rounded.BarChart, VividGold, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.REPORTS) }
                     HomeFeatureTile("تنظيم الميزانية", Icons.Rounded.Savings, Color(0xFF00AFC8), Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.BUDGET) }
                 }
             }
