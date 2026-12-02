@@ -43,16 +43,31 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardShape = RoundedCornerShape(20.dp)
+    val cardShape = RoundedCornerShape(22.dp)
+    val dark = MaterialTheme.colorScheme.background.red < 0.08f
+    val glassBase = if (dark) GlassSurfaceDark else GlassSurfaceLight
+    val glassBorder = if (dark) GlassBorderDark else GlassBorderLight
     Surface(
         shape = cardShape,
-        color = containerColor,
+        color = containerColor.copy(alpha = if (dark) 0.88f else 0.90f),
         tonalElevation = 0.dp,
-        shadowElevation = 5.dp,
-        border = BorderStroke(1.dp, borderColor),
+        shadowElevation = if (dark) 7.dp else 5.dp,
+        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.72f).let { if (dark) glassBorder else it }),
         modifier = modifier.fillMaxWidth().padding(bottom = 3.dp)
     ) {
-        Box {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            GlassHighlight.copy(alpha = if (dark) 0.10f else 0.34f),
+                            glassBase.copy(alpha = if (dark) 0.16f else 0.10f),
+                            Color.Transparent
+                        )
+                    )
+                )
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -140,12 +155,13 @@ fun ScreenTitleBanner(
     modifier: Modifier = Modifier
 ) {
     val primary = MaterialTheme.colorScheme.primary
+    val dark = MaterialTheme.colorScheme.background.red < 0.08f
     Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(20.dp),
+        color = if (dark) GlassSurfaceDark else GlassSurfaceLight,
         tonalElevation = 0.dp,
-        shadowElevation = 4.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)),
+        shadowElevation = 5.dp,
+        border = BorderStroke(1.dp, if (dark) GlassBorderDark else GlassBorderLight),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
