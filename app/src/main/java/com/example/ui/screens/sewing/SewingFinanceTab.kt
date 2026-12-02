@@ -417,11 +417,12 @@ private fun SewingFinanceDashboardAndCashbox(
 
             // 1) Meter Income
             Text("1. تسجيل مدخول بالمتر", style = MaterialTheme.typography.labelLarge, color = EmeraldMain)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = meterCount, onValueChange = { meterCount = it }, label = { Text("الأمتار") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.8f))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = meterCount, onValueChange = { meterCount = it }, label = { Text("الأمتار") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
                 OutlinedTextField(value = meterRate, onValueChange = { meterRate = it }, label = { Text("سعر المتر") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = meterNote, onValueChange = { meterNote = it }, label = { Text("الوصف") }, singleLine = true, modifier = Modifier.weight(1.2f))
             }
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = meterNote, onValueChange = { meterNote = it }, label = { Text("الوصف") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(4.dp))
             Button(
                 onClick = {
@@ -439,15 +440,16 @@ private fun SewingFinanceDashboardAndCashbox(
 
             // 2) Thread Consumption
             Text("2. تسجيل استهلاك الخيط", style = MaterialTheme.typography.labelLarge, color = ExpenseRed)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(value = threadQty, onValueChange = { threadQty = it }, label = { Text("العدد") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(0.8f))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = threadQty, onValueChange = { threadQty = it }, label = { Text("العدد") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
                 OutlinedTextField(value = threadPrice, onValueChange = { threadPrice = it }, label = { Text("السعر/بكرة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                FilledTonalButton(onClick = {
-                    val q = MoneyFormat.normalizeDigits(threadQty).toIntOrNull() ?: 1
-                    val p = MoneyFormat.parseToCents(threadPrice) ?: 0L
-                    viewModel.addSewingThreadExpense(q, p)
-                }) { Text("خصم الخيط") }
             }
+            Spacer(Modifier.height(6.dp))
+            FilledTonalButton(onClick = {
+                val q = MoneyFormat.normalizeDigits(threadQty).toIntOrNull() ?: 1
+                val p = MoneyFormat.parseToCents(threadPrice) ?: 0L
+                viewModel.addSewingThreadExpense(q, p)
+            }, modifier = Modifier.fillMaxWidth()) { Text("خصم الخيط") }
 
             Spacer(Modifier.height(10.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
@@ -455,15 +457,16 @@ private fun SewingFinanceDashboardAndCashbox(
 
             // 3) Manual Sewing Expense
             Text("3. تسجيل مصروف يدوي للورشة", style = MaterialTheme.typography.labelLarge, color = ExpenseRed)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = manualName, onValueChange = { manualName = it }, label = { Text("اسم الاستهلاك") }, singleLine = true, modifier = Modifier.weight(1.2f))
                 OutlinedTextField(value = manualAmt, onValueChange = { manualAmt = it }, label = { Text("المبلغ") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.9f))
-                FilledTonalButton(onClick = {
-                    val c = MoneyFormat.parseToCents(manualAmt) ?: 0L
-                    viewModel.addManualTransaction("sewing", "out", "استهلاك خياطة: $manualName", c, "sew_out")
-                    if (manualName.isNotBlank() && c > 0L) { manualName = ""; manualAmt = "" }
-                }) { Text("خصم") }
             }
+            Spacer(Modifier.height(6.dp))
+            FilledTonalButton(onClick = {
+                val c = MoneyFormat.parseToCents(manualAmt) ?: 0L
+                viewModel.addManualTransaction("sewing", "out", "استهلاك خياطة: $manualName", c, "sew_out")
+                if (manualName.isNotBlank() && c > 0L) { manualName = ""; manualAmt = "" }
+            }, modifier = Modifier.fillMaxWidth()) { Text("خصم المصروف") }
 
             Spacer(Modifier.height(10.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
@@ -489,11 +492,12 @@ private fun SewingFinanceDashboardAndCashbox(
                 FilterChip(selected = dIsReceivable, onClick = { dIsReceivable = true }, label = { Text("دين لكِ عند زبون (+)") }, modifier = Modifier.weight(1f))
                 FilterChip(selected = !dIsReceivable, onClick = { dIsReceivable = false }, label = { Text("دين عليكِ لمحل (-)") }, modifier = Modifier.weight(1f))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = dName, onValueChange = { dName = it }, label = { Text("الاسم") }, singleLine = true, modifier = Modifier.weight(1.1f))
-                OutlinedTextField(value = dAmt, onValueChange = { dAmt = it }, label = { Text("المبلغ") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.9f))
-                OutlinedTextField(value = dDue, onValueChange = { dDue = it }, label = { Text("الاستحقاق") }, singleLine = true, modifier = Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = dName, onValueChange = { dName = it }, label = { Text("الاسم") }, singleLine = true, modifier = Modifier.weight(1.2f))
+                OutlinedTextField(value = dAmt, onValueChange = { dAmt = it }, label = { Text("المبلغ") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.8f))
             }
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = dDue, onValueChange = { dDue = it }, label = { Text("الاستحقاق") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(6.dp))
             Button(
                 onClick = {
