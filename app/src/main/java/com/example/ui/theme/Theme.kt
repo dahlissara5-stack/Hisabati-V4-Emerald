@@ -88,8 +88,8 @@ object SandooqiPalettes {
         darkSecondaryContainer = Color(0xFF0C4A6E),
         darkOnSecondaryContainer = Color(0xFFBAE6FD)
     )
-    // Approved violet identity: rich violet header, electric-blue actions and emerald accents.
-    // Keep the persisted "violet" key so existing installations adopt the refreshed design.
+    // Retain the legacy violet palette definition for compatibility with older saved settings.
+    // New and migrated installations use emerald; violet is not selectable.
     val violet = SandooqiPaletteSpec(
         key = "violet",
         label = "أرجواني وأزرق كهربائي",
@@ -127,7 +127,7 @@ object SandooqiPalettes {
         darkOnSecondaryContainer = Color(0xFFDBEAFE)
     )
 
-    // Violet remains defined only for compatibility; it is not offered as a selectable palette.
+    // Legacy violet is retained internally only; it is excluded from selectable palettes.
     val all = listOf(emerald, navy, teal, charcoal)
 
     fun resolve(key: String): SandooqiPaletteSpec =
