@@ -153,6 +153,13 @@ fun HomeScreen(
                           ShortcutChip("خياطة", Icons.Rounded.ContentCut, SewingAccent, Modifier.weight(1f), "shortcut_sewing") { viewModel.selectTab(MainNavTab.SEWING) }
                           ShortcutChip("صوت", Icons.Rounded.Mic, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f), "shortcut_voice") { viewModel.setVoiceDialog(true) }
                       }
+                      ShortcutChip(
+                          "تنظيم الميزانية",
+                          Icons.Rounded.Savings,
+                          HotBlue,
+                          Modifier.fillMaxWidth(),
+                          "shortcut_budget"
+                      ) { viewModel.selectTab(MainNavTab.BUDGET) }
                   }
                 if (state.settings.quickExpenses.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
