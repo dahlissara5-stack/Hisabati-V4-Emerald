@@ -789,11 +789,11 @@ private fun HomeMetricCard(
 ) {
     Surface(
         modifier = modifier
-            .heightIn(min = 132.dp)
-            .shadow(4.dp, RoundedCornerShape(22.dp), clip = false),
+            .heightIn(min = 136.dp)
+            .shadow(6.dp, RoundedCornerShape(22.dp), clip = false),
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.3.dp, accent.copy(alpha = 0.38f)),
+        border = BorderStroke(1.5.dp, accent.copy(alpha = 0.52f)),
         shadowElevation = 0.dp,
         tonalElevation = 3.dp
     ) {
@@ -802,7 +802,7 @@ private fun HomeMetricCard(
                 .fillMaxWidth()
                 .background(
                     androidx.compose.ui.graphics.Brush.horizontalGradient(
-                        listOf(accent.copy(alpha = 0.13f), MaterialTheme.colorScheme.surface)
+                        listOf(accent.copy(alpha = 0.20f), MaterialTheme.colorScheme.surface)
                     )
                 )
                 .padding(horizontal = 9.dp, vertical = 13.dp),
@@ -829,7 +829,7 @@ private fun HomeMetricCard(
             MoneyText(
                 cents = amount,
                 privacyMode = privacy,
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 25.sp),
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 27.sp),
                 color = accent
             )
         }
