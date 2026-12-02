@@ -384,11 +384,11 @@ private fun NavPrimaryItem(
 
 private fun navAccent(tab: MainNavTab): Color = when (tab) {
     MainNavTab.HOME -> EmeraldMain
-    MainNavTab.TREASURY -> HotBlue
-    MainNavTab.SEWING -> SewingAccent
-    MainNavTab.EXPENSES, MainNavTab.DEBTS -> ExpenseRed
-    MainNavTab.BUDGET -> VividViolet
-    MainNavTab.REPORTS -> SkyBlue
+    MainNavTab.TREASURY -> EmeraldBright
+    MainNavTab.SEWING -> VividViolet
+    MainNavTab.EXPENSES, MainNavTab.DEBTS -> HotBlue
+    MainNavTab.BUDGET -> VividTeal
+    MainNavTab.REPORTS -> VividGold
     MainNavTab.TOOLS -> Color(0xFF64748B)
 }
 
