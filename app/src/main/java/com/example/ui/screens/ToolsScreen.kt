@@ -236,13 +236,6 @@ fun ToolsScreen(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     ToolsSectionTab(
-                        title = "التقارير 📊",
-                        selected = subTab == 4,
-                        modifier = Modifier.weight(1f).testTag("tools_subtab_reports"),
-                        accent = MaterialTheme.colorScheme.primary,
-                        onClick = { subTab = 4 }
-                    )
-                    ToolsSectionTab(
                         title = "الإعدادات والأمان ⚙️",
                         selected = subTab == 2,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_2"),
@@ -257,6 +250,13 @@ fun ToolsScreen(
                         onClick = { subTab = 3 }
                     )
                 }
+                ToolsSectionTab(
+                    title = "التقارير والإحصائيات 📊",
+                    selected = subTab == 4,
+                    modifier = Modifier.fillMaxWidth().testTag("tools_subtab_reports"),
+                    accent = MaterialTheme.colorScheme.primary,
+                    onClick = { subTab = 4 }
+                )
             }
         }
 
