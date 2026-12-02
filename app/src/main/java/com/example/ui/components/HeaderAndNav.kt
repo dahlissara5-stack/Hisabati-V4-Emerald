@@ -309,12 +309,13 @@ fun SandooqiBottomNav(
         MainNavTab.TOOLS
     )
 
+    val dark = MaterialTheme.colorScheme.background.red < 0.08f
     Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        tonalElevation = 2.dp,
-        shadowElevation = 8.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)),
+        color = if (dark) GlassSurfaceDark else GlassSurfaceLight,
+        shape = RoundedCornerShape(24.dp),
+        tonalElevation = 0.dp,
+        shadowElevation = 10.dp,
+        border = BorderStroke(1.dp, if (dark) GlassBorderDark else GlassBorderLight),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
