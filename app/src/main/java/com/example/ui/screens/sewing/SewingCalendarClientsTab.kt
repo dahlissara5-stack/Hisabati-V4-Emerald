@@ -292,24 +292,60 @@ private fun ClientsBookAndServiceSection(
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                     ) {
-                        Column(modifier = Modifier.padding(10.dp)) {
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("${m.name} — ${m.garmentType} ${if (m.phone.isNotBlank()) "(${m.phone})" else ""}", style = MaterialTheme.typography.titleSmall)
-                                Row {
-                                    TextButton(onClick = { onStartOrderForClient(m.name, m.phone, summary) }) { Text("استخدام في طلبية") }
-                                    IconButton(onClick = {
-                                        editingMeasurementId = m.id; mName = m.name; mPhone = m.phone
-                                        mGarmentType = m.garmentType; mLen = m.len; mSh = m.shoulder
-                                        mChest = m.chest; mWaist = m.waist; mHip = m.hip
-                                        mSleeve = m.sleeve; mNote = m.note
-                                    }) { Icon(Icons.Rounded.Edit, contentDescription = "تعديل المقاسات") }
-                                    IconButton(onClick = { viewModel.deleteMeasurement(m.id) }) {
-                                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
-                                    }
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    m.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    "نوع اللباس: ${m.garmentType}" + if (m.phone.isNotBlank()) "  •  الهاتف: ${m.phone}" else "",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("الطول: ${m.len.ifBlank { "—" }}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                                    Text("الكتف: ${m.shoulder.ifBlank { "—" }}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("الصدر: ${m.chest.ifBlank { "—" }}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                                    Text("الخصر: ${m.waist.ifBlank { "—" }}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("الأرداف: ${m.hip.ifBlank { "—" }}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                                    Text("الكم: ${m.sleeve.ifBlank { "—" }}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                                 }
                             }
-                            Text(summary, style = MaterialTheme.typography.bodySmall)
-                            if (m.note.isNotBlank()) Text("ملاحظة: ${m.note}", style = MaterialTheme.typography.labelSmall)
+                            if (m.note.isNotBlank()) {
+                                Text(
+                                    "ملاحظة: ${m.note}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TextButton(onClick = { onStartOrderForClient(m.name, m.phone, summary) }) { Text("استخدام في طلبية") }
+                                IconButton(onClick = {
+                                    editingMeasurementId = m.id; mName = m.name; mPhone = m.phone
+                                    mGarmentType = m.garmentType; mLen = m.len; mSh = m.shoulder
+                                    mChest = m.chest; mWaist = m.waist; mHip = m.hip
+                                    mSleeve = m.sleeve; mNote = m.note
+                                }) { Icon(Icons.Rounded.Edit, contentDescription = "تعديل المقاسات") }
+                                IconButton(onClick = { viewModel.deleteMeasurement(m.id) }) {
+                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
+                                }
+                            }
                         }
                     }
                 }
