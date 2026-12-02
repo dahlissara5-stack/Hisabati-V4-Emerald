@@ -210,20 +210,20 @@ fun BudgetScreen(
                             border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
                         ) {
                             Column(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Surface(
                                     shape = RoundedCornerShape(11.dp),
                                     color = accent.copy(alpha = 0.15f),
-                                    modifier = Modifier.size(34.dp)
+                                    modifier = Modifier.size(28.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(19.dp))
+                                        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
                                     }
                                 }
                                 Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                                Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 2)
+                                Text(value, style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 2, softWrap = true)
                             }
                         }
                     }
@@ -338,25 +338,26 @@ fun BudgetScreen(
 
                             if (env.expenseCategory.isNotBlank()) {
                                 Text("الفئة: ${env.expenseCategory}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        Text(MoneyFormat.formatDzd(envSpentCents), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = ExpenseRed)
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(MoneyFormat.formatDzd(envSpentCents), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = ExpenseRed, maxLines = 2, softWrap = true)
+                                        }
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("الميزانية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(MoneyFormat.formatDzd(env.amountCents), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 2, softWrap = true)
+                                        }
                                     }
-                                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("الميزانية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        Text(MoneyFormat.formatDzd(env.amountCents), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                                    }
-                                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("المتبقي من سقف البند", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        Text(MoneyFormat.formatDzd(envRemainingCents), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = if (envRemainingCents < 0L) ExpenseRed else IncomeGreen)
-                                    }
-                                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("الرصيد المخصص", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        Text(MoneyFormat.formatDzd(envBalanceCents), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("المتبقي من سقف البند", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(MoneyFormat.formatDzd(envRemainingCents), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = if (envRemainingCents < 0L) ExpenseRed else IncomeGreen, maxLines = 2, softWrap = true)
+                                        }
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("الرصيد المخصص", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(MoneyFormat.formatDzd(envBalanceCents), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 2, softWrap = true)
+                                        }
                                     }
                                 }
                                 LinearProgressIndicator(progress = { if (env.amountCents > 0L) (envSpentCents.toFloat() / env.amountCents.toFloat()).coerceIn(0f, 1f) else 0f }, modifier = Modifier.fillMaxWidth(), color = if (envSpendPct >= 100) ExpenseRed else if (envSpendPct >= 80) GoldAccent else IncomeGreen)
