@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 
-private val WelcomeViolet = Color(0xFF7C3AED)
+private val WelcomeEmerald = Color(0xFF08B985)
 private val WelcomeBlue = Color(0xFF006BFF)
 private val WelcomeTeal = Color(0xFF19B98A)
 
@@ -54,7 +54,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             .fillMaxSize()
             .background(
                 Brush.linearGradient(
-                    colors = listOf(Color(0xFF160D2B), Color(0xFF241044), Color(0xFF0A2340))
+                    colors = listOf(Color(0xFF062A27), Color(0xFF073D3A), Color(0xFF092B45))
                 )
             )
     ) {
@@ -63,7 +63,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 .align(Alignment.TopEnd)
                 .padding(top = 42.dp, end = 22.dp)
                 .size(150.dp)
-                .background(WelcomeViolet.copy(alpha = 0.18f), CircleShape)
+                .background(WelcomeEmerald.copy(alpha = 0.18f), CircleShape)
         )
         Box(
             modifier = Modifier
@@ -167,7 +167,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Brush.horizontalGradient(listOf(WelcomeViolet, WelcomeBlue))),
+                        .background(Brush.horizontalGradient(listOf(WelcomeEmerald, WelcomeBlue))),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
