@@ -50,6 +50,8 @@ private fun SewingMaintenanceSection(
     val hoursDrafts = remember { mutableStateMapOf<Long, String>() }
     var showForm by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf(SewingMachine(0L, "")) }
+    var machineOperatingHoursInput by remember { mutableStateOf("0.0") }
+    var machineMaintenanceIntervalInput by remember { mutableStateOf("0.0") }
     var deleteMachineId by remember { mutableStateOf<Long?>(null) }
     var serviceMachineId by remember { mutableStateOf<Long?>(null) }
     var serviceDate by remember { mutableStateOf("") }
@@ -102,6 +104,8 @@ private fun SewingMaintenanceSection(
             Button(
                 onClick = {
                     draft = SewingMachine(0L, "")
+                    machineOperatingHoursInput = "0.0"
+                    machineMaintenanceIntervalInput = "0.0"
                     showForm = true
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
@@ -230,6 +234,8 @@ private fun SewingMaintenanceSection(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         draft = machine
+                        machineOperatingHoursInput = machine.operatingHours.toString()
+                        machineMaintenanceIntervalInput = machine.maintenanceIntervalHours.toString()
                         showForm = true
                     }) { Text("تعديل البيانات") }
                     OutlinedButton(onClick = {
@@ -243,7 +249,8 @@ private fun SewingMaintenanceSection(
                     singleLine = true
                 )
                 TextButton(onClick = {
-                    hoursDrafts[machine.id]?.toDoubleOrNull()?.let { hours ->
+                    val hours = hoursDrafts[machine.id]?.toDoubleOrNull()
+                    if (hours != null && hours.isFinite() && hours >= 0.0) {
                         viewModel.updateSewingMachineHours(machine.id, hours)
                         hoursDrafts.remove(machine.id)
                     }
@@ -658,26 +665,28 @@ private fun SewingMaintenanceSection(
                         )
                     }
                     OutlinedTextField(
-                        value = draft.operatingHours.toString(),
-                        onValueChange = {
-                            draft = draft.copy(
-                                operatingHours = it.toDoubleOrNull() ?: 0.0
-                            )
-                        },
+                        value = machineOperatingHoursInput,
+                        onValueChange = { machineOperatingHoursInput = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("ساعات التشغيل الحالية") }
+                        label = { Text("ساعات التشغيل الحالية") },
+                        isError = machineOperatingHoursInput.toDoubleOrNull()?.let { !it.isFinite() || it < 0.0 } ?: true,
+                        supportingText = {
+                            if (machineOperatingHoursInput.toDoubleOrNull()?.let { !it.isFinite() || it < 0.0 } != false) {
+                                Text("أدخل رقماً صالحاً غير سالب")
+                            }
+                        }
                     )
                     OutlinedTextField(
-                        value = draft.maintenanceIntervalHours.toString(),
-                        onValueChange = {
-                            val interval = (it.toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
-                            draft = draft.copy(
-                                maintenanceIntervalHours = interval,
-                                nextMaintenanceHours = draft.operatingHours + interval
-                            )
-                        },
+                        value = machineMaintenanceIntervalInput,
+                        onValueChange = { machineMaintenanceIntervalInput = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("فاصل الصيانة بالساعات") }
+                        label = { Text("فاصل الصيانة بالساعات") },
+                        isError = machineMaintenanceIntervalInput.toDoubleOrNull()?.let { !it.isFinite() || it < 0.0 } ?: true,
+                        supportingText = {
+                            if (machineMaintenanceIntervalInput.toDoubleOrNull()?.let { !it.isFinite() || it < 0.0 } != false) {
+                                Text("أدخل رقماً صالحاً غير سالب")
+                            }
+                        }
                     )
                     OutlinedTextField(
                         value = draft.nextMaintenanceDateISO,
@@ -697,13 +706,24 @@ private fun SewingMaintenanceSection(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    if (draft.name.isNotBlank()) {
-                        val saved = draft.copy(
-                            nextMaintenanceHours = if (draft.nextMaintenanceHours > draft.operatingHours) draft.nextMaintenanceHours else draft.operatingHours + draft.maintenanceIntervalHours
-                        )
-                        if (draft.id > 0L) viewModel.updateSewingMachine(saved)
-                        else viewModel.addSewingMachine(saved)
-                        showForm = false
+                    val operatingHours = machineOperatingHoursInput.toDoubleOrNull()
+                    val maintenanceInterval = machineMaintenanceIntervalInput.toDoubleOrNull()
+                    if (
+                        draft.name.isNotBlank() &&
+                        operatingHours != null && operatingHours.isFinite() && operatingHours >= 0.0 &&
+                        maintenanceInterval != null && maintenanceInterval.isFinite() && maintenanceInterval >= 0.0
+                    ) {
+                        val nextDueHours = operatingHours + maintenanceInterval
+                        if (nextDueHours.isFinite()) {
+                            val saved = draft.copy(
+                                operatingHours = operatingHours,
+                                maintenanceIntervalHours = maintenanceInterval,
+                                nextMaintenanceHours = if (draft.nextMaintenanceHours > operatingHours) draft.nextMaintenanceHours else nextDueHours
+                            )
+                            if (draft.id > 0L) viewModel.updateSewingMachine(saved)
+                            else viewModel.addSewingMachine(saved)
+                            showForm = false
+                        }
                     }
                 }) { Text("حفظ") }
             },
