@@ -182,42 +182,19 @@ private fun CustomerMeasurementArchiveCard(
     var hip by remember { mutableStateOf("") }
     var sleeve by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
+    var selectedMeasurement by remember { mutableStateOf<CustomerMeasurementEntity?>(null) }
+    var editingMeasurement by remember { mutableStateOf(false) }
 
     SandooqiCard {
         SectionHeader(
             title = "ملفات مقاسات الزبائن",
-            subtitle = "حفظ القياسات والرجوع إليها عند الطلبات القادمة",
+            subtitle = "حفظ القياسات والرجوع إليها وتحديثها عند الطلبات القادمة",
             icon = Icons.Rounded.Person
         )
-        OutlinedTextField(
-            value = clientName,
-            onValueChange = { clientName = it },
-            label = { Text("اسم الزبون أو الزبونة") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = phone,
-            onValueChange = { phone = it },
-            label = { Text("رقم الهاتف (اختياري)") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = garmentType,
-            onValueChange = { garmentType = it },
-            label = { Text("نوع اللباس أو ملف القياس") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        val fields = listOf(
-            "الطول" to length,
-            "عرض الكتفين" to shoulder,
-            "محيط الصدر" to chest,
-            "محيط الخصر" to waist,
-            "محيط الورك" to hip,
-            "طول الكم" to sleeve
-        )
+        OutlinedTextField(value = clientName, onValueChange = { clientName = it }, label = { Text("اسم الزبون أو الزبونة") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("رقم الهاتف (اختياري)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = garmentType, onValueChange = { garmentType = it }, label = { Text("نوع اللباس أو ملف القياس") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        val fields = listOf("الطول" to length, "عرض الكتفين" to shoulder, "محيط الصدر" to chest, "محيط الخصر" to waist, "محيط الورك" to hip, "طول الكم" to sleeve)
         fields.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { (label, value) ->
@@ -242,34 +219,18 @@ private fun CustomerMeasurementArchiveCard(
                 }
             }
         }
-        OutlinedTextField(
-            value = note,
-            onValueChange = { note = it },
-            label = { Text("ملاحظات إضافية (اختياري)") },
-            modifier = Modifier.fillMaxWidth(),
-            minLines = 2
-        )
+        OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("ملاحظات إضافية (اختياري)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
         Button(
             onClick = {
-                if (clientName.isBlank()) {
-                    viewModel.showToast("أدخل اسم الزبون أولاً")
-                } else if (listOf(length, shoulder, chest, waist, hip, sleeve).all { it.isBlank() }) {
-                    viewModel.showToast("أدخل قياساً واحداً على الأقل")
-                } else {
-                    viewModel.addMeasurement(
-                        CustomerMeasurementEntity(
-                            name = clientName.trim(),
-                            phone = phone.trim(),
-                            garmentType = garmentType.trim().ifBlank { "عام" },
-                            len = length,
-                            shoulder = shoulder,
-                            chest = chest,
-                            waist = waist,
-                            hip = hip,
-                            sleeve = sleeve,
-                            note = note.trim()
-                        )
-                    )
+                if (clientName.isBlank()) viewModel.showToast("أدخل اسم الزبون أولاً")
+                else if (listOf(length, shoulder, chest, waist, hip, sleeve).all { it.isBlank() }) viewModel.showToast("أدخل قياساً واحداً على الأقل")
+                else {
+                    viewModel.addMeasurement(CustomerMeasurementEntity(
+                        name = clientName.trim(), phone = phone.trim(),
+                        garmentType = garmentType.trim().ifBlank { "عام" },
+                        len = length, shoulder = shoulder, chest = chest,
+                        waist = waist, hip = hip, sleeve = sleeve, note = note.trim()
+                    ))
                     clientName = ""; phone = ""; garmentType = "عام"
                     length = ""; shoulder = ""; chest = ""; waist = ""; hip = ""; sleeve = ""; note = ""
                 }
@@ -281,38 +242,21 @@ private fun CustomerMeasurementArchiveCard(
             Text("حفظ ملف المقاسات")
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Text(
-            "الملفات المحفوظة: ${state.measurements.size}",
-            style = MaterialTheme.typography.titleSmall
-        )
+        Text("الملفات المحفوظة: \${state.measurements.size}", style = MaterialTheme.typography.titleSmall)
         if (state.measurements.isEmpty()) {
-            Text(
-                "لا توجد ملفات مقاسات محفوظة بعد.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Text("لا توجد ملفات مقاسات محفوظة بعد.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             state.measurements.forEach { measurement ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                ) {
+                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(measurement.name, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            "${measurement.garmentType} • ${listOf(measurement.len, measurement.shoulder, measurement.chest, measurement.waist, measurement.hip, measurement.sleeve).count { it.isNotBlank() }} قياسات",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        if (measurement.phone.isNotBlank()) {
-                            Text(measurement.phone, style = MaterialTheme.typography.labelSmall)
-                        }
+                        Text("\${measurement.garmentType} • \${listOf(measurement.len, measurement.shoulder, measurement.chest, measurement.waist, measurement.hip, measurement.sleeve).count { it.isNotBlank() }} قياسات", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (measurement.phone.isNotBlank()) Text(measurement.phone, style = MaterialTheme.typography.labelSmall)
                     }
-                    TextButton(onClick = {
-                        viewModel.showToast(
-                            "الطول: ${measurement.len.ifBlank { "—" }} | الصدر: ${measurement.chest.ifBlank { "—" }} | الخصر: ${measurement.waist.ifBlank { "—" }} | الورك: ${measurement.hip.ifBlank { "—" }}"
-                        )
-                    }) { Text("عرض") }
+                    TextButton(onClick = { selectedMeasurement = measurement; editingMeasurement = false }) { Text("التفاصيل") }
+                    IconButton(onClick = { selectedMeasurement = measurement; editingMeasurement = true }) {
+                        Icon(Icons.Rounded.Edit, contentDescription = "تعديل ملف المقاسات")
+                    }
                     IconButton(onClick = { viewModel.deleteMeasurement(measurement.id) }) {
                         Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف ملف المقاسات")
                     }
@@ -320,14 +264,74 @@ private fun CustomerMeasurementArchiveCard(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
-        Text(
-            "تُحفظ الملفات في قاعدة بيانات التطبيق وتبقى بعد إغلاقه. احذف الملف فقط إذا لم تعد تحتاجه.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+        Text("تُحفظ الملفات في قاعدة بيانات التطبيق وتبقى بعد إغلاقه. يمكنك عرض التفاصيل وتعديلها لاحقاً.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+
+    selectedMeasurement?.let { original ->
+        var draft by remember(original.id) { mutableStateOf(original) }
+        AlertDialog(
+            onDismissRequest = { selectedMeasurement = null },
+            title = { Text(if (editingMeasurement) "تعديل مقاسات \${original.name}" else "تفاصيل مقاسات \${original.name}") },
+            text = {
+                Column(modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    if (editingMeasurement) {
+                        OutlinedTextField(value = draft.name, onValueChange = { draft = draft.copy(name = it) }, label = { Text("اسم الزبون") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = draft.phone, onValueChange = { draft = draft.copy(phone = it) }, label = { Text("رقم الهاتف") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = draft.garmentType, onValueChange = { draft = draft.copy(garmentType = it) }, label = { Text("نوع اللباس") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        listOf("الطول" to draft.len, "عرض الكتفين" to draft.shoulder, "محيط الصدر" to draft.chest, "محيط الخصر" to draft.waist, "محيط الورك" to draft.hip, "طول الكم" to draft.sleeve).forEach { (label, value) ->
+                            OutlinedTextField(
+                                value = value,
+                                onValueChange = { next ->
+                                    val safe = next.filter { it.isDigit() || it == '.' || it == ',' }
+                                    draft = when (label) {
+                                        "الطول" -> draft.copy(len = safe)
+                                        "عرض الكتفين" -> draft.copy(shoulder = safe)
+                                        "محيط الصدر" -> draft.copy(chest = safe)
+                                        "محيط الخصر" -> draft.copy(waist = safe)
+                                        "محيط الورك" -> draft.copy(hip = safe)
+                                        else -> draft.copy(sleeve = safe)
+                                    }
+                                },
+                                label = { Text(label) }, singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        OutlinedTextField(value = draft.note, onValueChange = { draft = draft.copy(note = it) }, label = { Text("ملاحظات") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                    } else {
+                        Text("نوع اللباس: \${original.garmentType}")
+                        if (original.phone.isNotBlank()) Text("الهاتف: \${original.phone}")
+                        listOf("الطول" to original.len, "عرض الكتفين" to original.shoulder, "محيط الصدر" to original.chest, "محيط الخصر" to original.waist, "محيط الورك" to original.hip, "طول الكم" to original.sleeve).forEach { (label, value) ->
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(value.ifBlank { "—" }, style = MaterialTheme.typography.titleSmall)
+                            }
+                        }
+                        if (original.note.isNotBlank()) {
+                            HorizontalDivider()
+                            Text("ملاحظات", style = MaterialTheme.typography.titleSmall)
+                            Text(original.note)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                if (editingMeasurement) {
+                    TextButton(onClick = {
+                        if (draft.name.isBlank()) viewModel.showToast("اسم الزبون مطلوب")
+                        else {
+                            viewModel.updateMeasurement(draft)
+                            selectedMeasurement = null
+                        }
+                    }) { Text("حفظ التعديل") }
+                } else {
+                    TextButton(onClick = { editingMeasurement = true }) { Text("تعديل") }
+                }
+            },
+            dismissButton = { TextButton(onClick = { selectedMeasurement = null }) { Text("إغلاق") } }
         )
     }
 }
-
 @Composable
 private fun SewingReferenceGuideCard() {
     var guideType by remember { mutableStateOf("الأقمشة") }
