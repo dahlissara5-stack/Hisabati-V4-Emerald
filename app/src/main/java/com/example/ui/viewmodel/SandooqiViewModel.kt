@@ -1,6 +1,7 @@
 package com.example.ui.viewmodel
 
 import android.app.Application
+import android.util.Base64
 import androidx.lifecycle.AndroidViewModel
 import androidx.room.withTransaction
 import androidx.lifecycle.viewModelScope
@@ -12,6 +13,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.max
@@ -2305,11 +2307,23 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         return hits
     }
 
-    fun exportJsonBackup(): String {
+    suspend fun exportJsonBackup(): String = withContext(Dispatchers.IO) {
         val s = uiState.value
-        return BackupManager.encodeJson(
+        val patternBackups = s.sewingPatterns.map { pattern ->
+            val source = File(pattern.uri)
+            require(source.isFile && source.canRead()) { "تعذر قراءة ملف الباترون: ${pattern.name}" }
+            val bytes = source.readBytes()
+            require(bytes.isNotEmpty() && bytes.size <= 20 * 1024 * 1024) { "حجم ملف الباترون غير صالح: ${pattern.name}" }
+            com.example.data.backup.SewingPatternBackup(
+                name = pattern.name,
+                mimeType = pattern.mimeType,
+                addedAt = pattern.addedAt,
+                contentBase64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+            )
+        }
+        BackupManager.encodeJson(
             SandooqiBackupBundle(
-                version = 3,
+                version = 4,
                 exportedAt = DateUtils.todayISO(),
                 settings = s.settings,
                 transactions = s.transactions,
@@ -2328,12 +2342,27 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 warranties = s.warranties,
                 monthRecords = s.monthRecords.values.toList(),
                 budgetEnvelopeBalances = s.budgetEnvelopeBalances.map { (id, balance) -> BudgetEnvelopeBalanceEntity(id, balance) },
-                budgetEnvelopeMovements = s.budgetEnvelopeMovements
+                budgetEnvelopeMovements = s.budgetEnvelopeMovements,
+                sewingPatterns = patternBackups
             )
         )
     }
 
-    fun isValidJsonBackup(raw: String): Boolean = BackupManager.decodeJson(raw) != null
+    fun isValidJsonBackup(raw: String): Boolean {
+        val bundle = BackupManager.decodeJson(raw) ?: return false
+        if (bundle.version < 4) return true
+        return runCatching {
+            var totalBytes = 0L
+            bundle.sewingPatterns.forEach { pattern ->
+                require(pattern.name.isNotBlank() && pattern.contentBase64.isNotBlank())
+                val bytes = Base64.decode(pattern.contentBase64, Base64.DEFAULT)
+                require(bytes.isNotEmpty() && bytes.size <= 20 * 1024 * 1024)
+                totalBytes += bytes.size
+                require(totalBytes <= 80L * 1024 * 1024)
+            }
+            true
+        }.getOrDefault(false)
+    }
 
     fun importJsonBackup(raw: String, importSettings: Boolean = false) = viewModelScope.launch {
         val bundle = BackupManager.decodeJson(raw)
@@ -2356,6 +2385,54 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
             val safetyFile = File(safetyDir, "pre_import_${System.currentTimeMillis()}.json")
             safetyFile.writeText(exportJsonBackup(), Charsets.UTF_8)
+
+            // Older backups did not contain portable pattern files; keep the current archive.
+            val replacePatterns = bundle.version >= 4
+            val appFiles = getApplication<Application>().filesDir
+            val livePatternDir = File(appFiles, "sewing_patterns")
+            var stagedPatternDir: File? = null
+            var previousPatternDir: File? = null
+            var installedPatternDir: File? = null
+            val importedPatterns = if (replacePatterns) withContext(Dispatchers.IO) {
+                val stage = File(appFiles, "sewing_patterns_import_${System.currentTimeMillis()}")
+                check(stage.mkdirs()) { "تعذر تجهيز ملفات الباترونات" }
+                stagedPatternDir = stage
+                var totalBytes = 0L
+                bundle.sewingPatterns.mapIndexed { index, pattern ->
+                    require(pattern.name.isNotBlank())
+                    val bytes = Base64.decode(pattern.contentBase64, Base64.DEFAULT)
+                    require(bytes.isNotEmpty() && bytes.size <= 20 * 1024 * 1024)
+                    totalBytes += bytes.size
+                    require(totalBytes <= 80L * 1024 * 1024)
+                    val fileName = "pattern_${index + 1}_${System.currentTimeMillis()}.pdf"
+                    val target = File(stage, fileName)
+                    target.writeBytes(bytes)
+                    check(target.length() == bytes.size.toLong())
+                    SewingPatternEntity(
+                        name = pattern.name,
+                        uri = File(livePatternDir, fileName).absolutePath,
+                        mimeType = pattern.mimeType.ifBlank { "application/pdf" },
+                        addedAt = pattern.addedAt
+                    )
+                }
+            } else emptyList()
+
+            if (replacePatterns) withContext(Dispatchers.IO) {
+                if (livePatternDir.exists()) {
+                    val oldDir = File(appFiles, "sewing_patterns_previous_${System.currentTimeMillis()}")
+                    check(livePatternDir.renameTo(oldDir)) { "تعذر حفظ ملفات الباترونات الحالية" }
+                    previousPatternDir = oldDir
+                }
+                val stage = stagedPatternDir ?: error("مجلد الباترونات المؤقت غير موجود")
+                if (!stage.renameTo(livePatternDir)) {
+                    previousPatternDir?.renameTo(livePatternDir)
+                    previousPatternDir = null
+                    error("تعذر تثبيت ملفات الباترونات المستوردة")
+                }
+                stagedPatternDir = null
+                installedPatternDir = livePatternDir
+            }
+
             safetyDir.listFiles()
                 ?.filter { it.isFile && it.name.startsWith("pre_import_") }
                 ?.sortedByDescending { it.lastModified() }
@@ -2384,11 +2461,16 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     budgetEnvelopeDao.clearAllBalances(); budgetEnvelopeDao.insertAllBalances(bundle.budgetEnvelopeBalances)
                     budgetEnvelopeDao.clearAllMovements(); budgetEnvelopeDao.insertAllMovements(bundle.budgetEnvelopeMovements)
                 }
+                if (replacePatterns) {
+                    sewingPatternDao.clearAll()
+                    importedPatterns.forEach { sewingPatternDao.insert(it) }
+                }
 
                 // Keep settings opt-in, and include them in the guarded restore operation.
                 if (importSettings) prefs.applySettings(bundle.settings)
             }
 
+            previousPatternDir?.let { withContext(Dispatchers.IO) { it.deleteRecursively() } }
             showToast("تمت الاستعادة بنجاح، وحُفظت نسخة حماية من البيانات السابقة داخل التطبيق")
         } catch (cancelled: CancellationException) {
             previousSettings?.let { old ->
@@ -2396,6 +2478,18 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
             throw cancelled
         } catch (_: Exception) {
+            // If the database transaction fails, restore the previous files as well.
+            withContext(NonCancellable + Dispatchers.IO) {
+                val appFiles = getApplication<Application>().filesDir
+                File(appFiles, "sewing_patterns_import").deleteRecursively()
+                val previous = appFiles.listFiles()?.filter { it.isDirectory && it.name.startsWith("sewing_patterns_previous_") }?.maxByOrNull { it.lastModified() }
+                val live = File(appFiles, "sewing_patterns")
+                if (previous != null) {
+                    live.deleteRecursively()
+                    previous.renameTo(live)
+                }
+                appFiles.listFiles()?.filter { it.isDirectory && it.name.startsWith("sewing_patterns_import_") }?.forEach { it.deleteRecursively() }
+            }
             previousSettings?.let { old ->
                 withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
             }
