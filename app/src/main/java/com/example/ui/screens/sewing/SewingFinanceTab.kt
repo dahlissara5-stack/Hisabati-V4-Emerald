@@ -211,7 +211,7 @@ private fun SewingFinanceDashboardAndCashbox(
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("all" to "الكل", "delivered" to "المسلّمة", "open" to "الجارية").forEach { (k, lbl) ->
-                        FilterChip(selected = recFilter == k, onClick = { recFilter = k }, label = { Text(lbl) }, modifier = Modifier.weight(1f))
+                        FilterChip(selected = recFilter == k, onClick = { recFilter = k }, label = { Text(lbl, fontWeight = if (recFilter == k) FontWeight.Bold else FontWeight.Medium) }, shape = RoundedCornerShape(50), modifier = Modifier.weight(1f))
                     }
                 }
                 Spacer(Modifier.height(6.dp))
