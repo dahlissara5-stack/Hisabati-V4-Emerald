@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
         BudgetEnvelopeBalanceEntity::class,
         BudgetEnvelopeMovementEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 abstract class SandooqiDatabase : RoomDatabase() {
@@ -93,6 +93,13 @@ abstract class SandooqiDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Add kitchen width without affecting existing customer measurements.
+                db.execSQL("ALTER TABLE customer_measurements ADD COLUMN width TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun getInstance(context: Context): SandooqiDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -104,7 +111,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
                 appContext,
                 SandooqiDatabase::class.java,
                 "sandooqi_local.db"
-            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).addCallback(object : Callback() {
+            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).addCallback(object : Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
                     CoroutineScope(Dispatchers.IO).launch {
