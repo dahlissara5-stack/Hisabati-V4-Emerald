@@ -2355,13 +2355,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val bundle = BackupManager.decodeJson(raw) ?: return false
         if (bundle.version < 4) return true
         return runCatching {
-            var totalBytes = 0L
+            var totalEncodedChars = 0L
             bundle.sewingPatterns.forEach { pattern ->
                 require(pattern.name.isNotBlank() && pattern.contentBase64.isNotBlank())
-                val bytes = Base64.decode(pattern.contentBase64, Base64.DEFAULT)
-                require(bytes.isNotEmpty() && bytes.size <= 20 * 1024 * 1024)
-                totalBytes += bytes.size
-                require(totalBytes <= 80L * 1024 * 1024)
+                val encodedSize = pattern.contentBase64.length.toLong()
+                require(encodedSize <= 28L * 1024 * 1024)
+                totalEncodedChars += encodedSize
+                require(totalEncodedChars <= 112L * 1024 * 1024)
             }
             true
         }.getOrDefault(false)
