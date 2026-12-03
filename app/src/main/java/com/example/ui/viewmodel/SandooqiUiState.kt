@@ -50,6 +50,7 @@ data class SandooqiUiState(
     val sewDebts: List<CreditorDebtEntity> = emptyList(),
     val sewMaterials: List<SewMaterialEntity> = emptyList(),
     val measurements: List<CustomerMeasurementEntity> = emptyList(),
+    val sewingPatterns: List<SewingPatternEntity> = emptyList(),
     val marketItems: List<MarketItemEntity> = emptyList(),
     val priceChecks: List<PriceCheckEntity> = emptyList(),
     val warranties: List<WarrantyEntity> = emptyList(),
