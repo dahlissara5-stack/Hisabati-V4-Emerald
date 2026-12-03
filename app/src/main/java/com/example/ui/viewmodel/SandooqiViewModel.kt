@@ -1456,7 +1456,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     photoUri = photoUri,
                     fabricsSummary = fabricsSummary,
                     suppliesSummary = suppliesSummary,
-                    measurementsSummary = measurementsSummary
+                    measurementsSummary = measurementsSummary,
+                    stageHistory = "${System.currentTimeMillis()}|جديدة"
                 )
             )
             if (safeDeposit > 0L) {
@@ -1502,7 +1503,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 stage = current.stage,
                 isDone = current.isDone,
                 isCancelled = current.isCancelled,
-                checklistMask = current.checklistMask
+                checklistMask = current.checklistMask,
+                stageHistory = current.stageHistory
             ))
             true
         }
@@ -1553,7 +1555,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val done = newStage == "تم التسليم"
         db.withTransaction {
             val current = orderDao.getById(order.id) ?: return@withTransaction
-            orderDao.update(current.copy(stage = newStage, isDone = done))
+            if (current.stage != newStage) {
+                val event = "${System.currentTimeMillis()}|${newStage.replace("\n", " ").replace("|", " ")}"
+                val history = listOf(current.stageHistory.trim(), event)
+                    .filter { it.isNotBlank() }
+                    .joinToString("\n")
+                orderDao.update(current.copy(stage = newStage, isDone = done, stageHistory = history))
+            }
         }
     }
 
@@ -1577,6 +1585,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 else -> {
                     orderDao.update(current.copy(
                         isCancelled = true, stage = "ملغاة",
+                        stageHistory = listOf(current.stageHistory.trim(), "${System.currentTimeMillis()}|ملغاة").filter { it.isNotBlank() }.joinToString("\n"),
                         refundedCents = current.refundedCents + refundCents
                     ))
                     if (refundCents > 0L) txDao.insert(TransactionEntity(
