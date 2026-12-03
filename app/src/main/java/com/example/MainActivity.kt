@@ -396,16 +396,32 @@ private fun TransactionsHub(
             FilterChip(
                 selected = !showDebts,
                 onClick = { showDebts = false },
-                label = { Text("المصاريف") },
+                label = { Text("المصاريف", fontWeight = FontWeight.Bold) },
                 leadingIcon = { Icon(Icons.Rounded.ShoppingBasket, contentDescription = null) },
-                modifier = Modifier.weight(1f).testTag("transactions_expenses_tab")
+                shape = RoundedCornerShape(50),
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                    labelColor = MaterialTheme.colorScheme.onSurface,
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                border = BorderStroke(1.dp, if (!showDebts) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
+                modifier = Modifier.weight(1f).heightIn(min = 46.dp).testTag("transactions_expenses_tab")
             )
             FilterChip(
                 selected = showDebts,
                 onClick = { showDebts = true },
-                label = { Text("الديون") },
+                label = { Text("الديون", fontWeight = FontWeight.Bold) },
                 leadingIcon = { Icon(Icons.Rounded.ReceiptLong, contentDescription = null) },
-                modifier = Modifier.weight(1f).testTag("transactions_debts_tab")
+                shape = RoundedCornerShape(50),
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                    labelColor = MaterialTheme.colorScheme.onSurface,
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                border = BorderStroke(1.dp, if (showDebts) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
+                modifier = Modifier.weight(1f).heightIn(min = 46.dp).testTag("transactions_debts_tab")
             )
         }
         if (showDebts) DebtsScreen(state = state, viewModel = viewModel)
