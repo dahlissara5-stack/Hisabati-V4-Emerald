@@ -429,13 +429,15 @@ private fun ClientsBookAndServiceSection(
                                     MeasurementValueCell("الطول", m.len, Modifier.weight(1f))
                                     MeasurementValueCell(if (m.garmentType == "كوزينة") "العرض" else "الكتف", if (m.garmentType == "كوزينة") m.width else m.shoulder, Modifier.weight(1f))
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    MeasurementValueCell("الصدر", m.chest, Modifier.weight(1f))
-                                    MeasurementValueCell("الخصر", m.waist, Modifier.weight(1f))
-                                }
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    MeasurementValueCell("الأرداف", m.hip, Modifier.weight(1f))
-                                    MeasurementValueCell("الكم", m.sleeve, Modifier.weight(1f))
+                                if (m.garmentType != "كوزينة") {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        MeasurementValueCell("الصدر", m.chest, Modifier.weight(1f))
+                                        MeasurementValueCell("الخصر", m.waist, Modifier.weight(1f))
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        MeasurementValueCell("الأرداف", m.hip, Modifier.weight(1f))
+                                        MeasurementValueCell("الكم", m.sleeve, Modifier.weight(1f))
+                                    }
                                 }
                             }
                             if (m.note.isNotBlank()) {
