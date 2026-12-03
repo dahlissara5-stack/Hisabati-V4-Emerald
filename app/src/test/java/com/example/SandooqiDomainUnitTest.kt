@@ -424,4 +424,13 @@ class SandooqiDomainUnitTest {
         assertTrue(!csv.contains("فستان"))
     }
 
+    @Test
+    fun backupManager_rejectsUnsupportedBackupVersions() {
+        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 4))
+        val unsupportedLegacyBackup = BackupManager.encodeJson(emptyBackupBundle(version = 1))
+
+        assertNull(BackupManager.decodeJson(futureBackup))
+        assertNull(BackupManager.decodeJson(unsupportedLegacyBackup))
+    }
+
 }
