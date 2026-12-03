@@ -249,14 +249,14 @@ fun FinanceAreaSwitcher(
             FilterChip(
                 selected = !selectedBudget,
                 onClick = onSelectTreasury,
-                label = { Text(treasuryLabel, maxLines = 1) },
+                label = { Text(treasuryLabel, style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, maxLines = 2, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
                 leadingIcon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null) },
                 modifier = Modifier.weight(1f).testTag("finance_area_treasury")
             )
             FilterChip(
                 selected = selectedBudget,
                 onClick = onSelectBudget,
-                label = { Text(budgetLabel, maxLines = 1) },
+                label = { Text(budgetLabel, style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, maxLines = 2, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
                 leadingIcon = { Icon(Icons.Rounded.Savings, contentDescription = null) },
                 modifier = Modifier.weight(1f).testTag("finance_area_budget")
             )
