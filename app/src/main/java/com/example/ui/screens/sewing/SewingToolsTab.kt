@@ -1,8 +1,22 @@
 package com.example.ui.screens.sewing
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.core.content.FileProvider
+import androidx.activity.result.IntentSenderRequest
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.RESULT_FORMAT_PDF
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.SCANNER_MODE_FULL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
@@ -16,6 +30,7 @@ import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
@@ -255,35 +270,60 @@ private fun SewingScannedPatternArchive(
     viewModel: SandooqiViewModel
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var patternName by remember { mutableStateOf("") }
+
+    val saveDocument: (Uri, String, String) -> Unit = { sourceUri, name, mimeType ->
+        scope.launch {
+            val savedPath = withContext(Dispatchers.IO) {
+                copyPatternIntoAppStorage(context, sourceUri, name, mimeType)
+            }
+            if (savedPath != null) {
+                viewModel.addSewingPattern(name, savedPath, mimeType)
+                patternName = ""
+            } else {
+                viewModel.showToast("تعذر نسخ الملف إلى أرشيف التطبيق")
+            }
+        }
+    }
+
     val documentPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri != null) {
-            val permissionSaved = try {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-                true
-            } catch (_: SecurityException) {
-                false
+            val displayName = context.contentResolver.query(
+                uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }.orEmpty()
+            val savedName = patternName.trim().ifBlank {
+                displayName.substringBeforeLast('.').ifBlank { "باترون ورقي" }
             }
-            if (!permissionSaved) {
-                viewModel.showToast("مصدر الملف لا يسمح بحفظ صلاحية الوصول؛ اختر الملف من تطبيق الملفات")
+            val mimeType = context.contentResolver.getType(uri)
+                ?: if (displayName.endsWith(".pdf", ignoreCase = true)) "application/pdf" else "image/jpeg"
+            saveDocument(uri, savedName, mimeType)
+        }
+    }
+
+    val scannerOptions = remember {
+        GmsDocumentScannerOptions.Builder()
+            .setGalleryImportAllowed(true)
+            .setPageLimit(20)
+            .setResultFormats(RESULT_FORMAT_PDF)
+            .setScannerMode(SCANNER_MODE_FULL)
+            .build()
+    }
+    val scanner = remember { GmsDocumentScanning.getClient(scannerOptions) }
+    val scannerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val scanResult = GmsDocumentScanningResult.fromActivityResultIntent(result.data)
+            val pdfUri = scanResult?.getPdf()?.getUri()
+            if (pdfUri != null) {
+                saveDocument(pdfUri, patternName.trim().ifBlank { "باترون ممسوح" }, "application/pdf")
             } else {
-                val displayName = context.contentResolver.query(
-                    uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
-                )?.use { cursor ->
-                    if (cursor.moveToFirst()) cursor.getString(0) else null
-                }.orEmpty()
-                val savedName = patternName.trim().ifBlank {
-                    displayName.substringBeforeLast('.').ifBlank { "باترون ورقي" }
-                }
-                val mimeType = context.contentResolver.getType(uri)
-                    ?: if (displayName.endsWith(".pdf", ignoreCase = true)) "application/pdf" else "image/*"
-                viewModel.addSewingPattern(savedName, uri.toString(), mimeType)
-                patternName = ""
+                viewModel.showToast("لم يُنتج الماسح ملف PDF صالحاً")
             }
         }
     }
@@ -291,11 +331,11 @@ private fun SewingScannedPatternArchive(
     SandooqiCard {
         SectionHeader(
             title = "أرشيف الباترونات الورقية",
-            subtitle = "${state.sewingPatterns.size} ملف محفوظ في مكتبة الورشة",
+            subtitle = "${state.sewingPatterns.size} ملف محفوظ داخل التطبيق",
             icon = Icons.Rounded.DocumentScanner
         )
         Text(
-            "امسح الباترون بكاميرا الهاتف أو تطبيق مسح المستندات، ثم استورد ملف PDF أو صورة هنا. سيحفظ التطبيق مرجع الملف لتعود إليه لاحقاً.",
+            "امسح الباترون مباشرة بالكاميرا، صحّح الحواف والقصّ داخل الماسح، ثم احفظه PDF في أرشيف التطبيق. ويمكنك أيضاً استيراد صورة أو PDF موجود.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -308,12 +348,33 @@ private fun SewingScannedPatternArchive(
             modifier = Modifier.fillMaxWidth()
         )
         Button(
+            onClick = {
+                val activity = context.findActivity()
+                if (activity == null) {
+                    viewModel.showToast("تعذر فتح الماسح من هذه الشاشة")
+                } else {
+                    scanner.getStartScanIntent(activity)
+                        .addOnSuccessListener { sender ->
+                            scannerLauncher.launch(IntentSenderRequest.Builder(sender).build())
+                        }
+                        .addOnFailureListener {
+                            viewModel.showToast("تعذر تشغيل الماسح؛ تحقق من خدمات Google Play أو استورد ملفاً جاهزاً")
+                        }
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Rounded.DocumentScanner, contentDescription = null)
+            Spacer(Modifier.width(7.dp))
+            Text("مسح باترون بالكاميرا")
+        }
+        OutlinedButton(
             onClick = { documentPicker.launch(arrayOf("application/pdf", "image/*")) },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null)
+            Icon(Icons.Rounded.AttachFile, contentDescription = null)
             Spacer(Modifier.width(7.dp))
-            Text("استيراد مسح ورقي أو PDF")
+            Text("استيراد صورة أو PDF موجود")
         }
         if (state.sewingPatterns.isEmpty()) {
             Text(
@@ -331,20 +392,30 @@ private fun SewingScannedPatternArchive(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(pattern.name, style = MaterialTheme.typography.titleSmall)
                         Text(
-                            if (pattern.mimeType == "application/pdf") "ملف PDF" else "صورة محفوظة",
+                            if (pattern.mimeType == "application/pdf") "ملف PDF محفوظ محلياً" else "صورة محفوظة محلياً",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     TextButton(onClick = {
                         try {
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW)
-                                    .setDataAndType(Uri.parse(pattern.uri), pattern.mimeType)
-                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            )
+                            val file = File(pattern.uri)
+                            if (!file.exists()) {
+                                viewModel.showToast("ملف الباترون غير موجود في أرشيف التطبيق")
+                            } else {
+                                val contentUri = FileProvider.getUriForFile(
+                                    context,
+                                    "${context.packageName}.fileprovider",
+                                    file
+                                )
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW)
+                                        .setDataAndType(contentUri, pattern.mimeType)
+                                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                )
+                            }
                         } catch (_: Exception) {
-                            viewModel.showToast("تعذر فتح الملف؛ ربما تم نقله أو حذفه من الجهاز")
+                            viewModel.showToast("لا يوجد تطبيق مناسب لفتح هذا الملف")
                         }
                     }) { Text("فتح") }
                     IconButton(onClick = { viewModel.deleteSewingPattern(pattern.id) }) {
@@ -354,9 +425,40 @@ private fun SewingScannedPatternArchive(
             }
         }
         Text(
-            "ملاحظة: يحتفظ الأرشيف بإذن الوصول إلى الملف الأصلي؛ لا تحذف الملف من تطبيق الملفات أو تغيّر مكانه.",
+            "تُنسخ الملفات إلى مساحة التطبيق الخاصة؛ لذلك تبقى محفوظة حتى لو حُذف الملف الأصلي من مجلد التنزيلات.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+private fun copyPatternIntoAppStorage(
+    context: Context,
+    sourceUri: Uri,
+    suggestedName: String,
+    mimeType: String
+): String? {
+    return try {
+        val directory = File(context.filesDir, "sewing_patterns")
+        if (!directory.exists() && !directory.mkdirs()) return null
+        val safeName = suggestedName.trim()
+            .replace(Regex("[^\\p{L}\\p{N}_-]+"), "_")
+            .take(48)
+            .ifBlank { "pattern" }
+        val extension = if (mimeType == "application/pdf") "pdf" else "jpg"
+        val target = File(directory, "${safeName}_${System.currentTimeMillis()}.$extension")
+        val input = context.contentResolver.openInputStream(sourceUri) ?: return null
+        input.use { source ->
+            target.outputStream().use { output -> source.copyTo(output) }
+        }
+        target.absolutePath
+    } catch (_: Exception) {
+        null
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
