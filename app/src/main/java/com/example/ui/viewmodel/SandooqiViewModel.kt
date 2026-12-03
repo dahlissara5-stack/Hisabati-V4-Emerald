@@ -1504,7 +1504,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 isDone = current.isDone,
                 isCancelled = current.isCancelled,
                 checklistMask = current.checklistMask,
-                stageHistory = current.stageHistory
+                stageHistory = current.stageHistory,
+                assignedWorker = current.assignedWorker
             ))
             true
         }
