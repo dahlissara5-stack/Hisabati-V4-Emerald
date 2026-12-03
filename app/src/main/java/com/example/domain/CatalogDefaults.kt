@@ -48,7 +48,7 @@ object CatalogDefaults {
         CatalogProduct("جزر", "🥕", "veg", "خضر", "كغ", "https://commons.wikimedia.org/wiki/Special:FilePath/Fresh%20carrots.jpg?width=480"),
         CatalogProduct("قرعة (كوسة)", "🥒", "veg", "خضر", "كغ", "https://commons.wikimedia.org/wiki/Special:FilePath/Zucchini.jpg?width=480"),
         CatalogProduct("فلفل حلو", "🫑", "veg", "خضر", "كغ", "https://commons.wikimedia.org/wiki/Special:FilePath/Bell%20pepper.jpg?width=480"),
-        CatalogProduct("فلفل حار", "🌶️", "veg", "خضر", "كغ", "https://commons.wikimedia.org/wiki/Special:FilePath/Chili%20peppers.jpg?width=480"),
+        CatalogProduct("فلفل حار", "🌶️", "veg", "خضر", "كغ", "https://commons.wikimedia.org/wiki/Special:FilePath/Chilli%20pepper.jpg?width=480"),
         CatalogProduct("باذنجان", "🍆", "veg", "خضر", "كغ", "https://commons.wikimedia.org/wiki/Special:FilePath/Eggplant.jpg?width=480"),
         CatalogProduct("خيار", "🥒", "veg", "خضر", "كغ", "https://commons.wikimedia.org/wiki/Special:FilePath/FRESH%20CUCUMBER.jpg?width=480"),
         CatalogProduct("خس (سلاطة)", "🥬", "veg", "خضر", "حبة", "https://commons.wikimedia.org/wiki/Special:FilePath/Lettuce.jpg?width=480"),
