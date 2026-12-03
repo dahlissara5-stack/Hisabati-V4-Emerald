@@ -715,6 +715,19 @@ private fun HomeAccountTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val formattedAmountLength = MoneyFormat.formatDzd(amount, privacy).length
+    val heroAmountFontSize = when {
+        formattedAmountLength > 16 -> 22.sp
+        formattedAmountLength > 13 -> 25.sp
+        formattedAmountLength > 10 -> 29.sp
+        else -> 34.sp
+    }
+    val compactAmountFontSize = when {
+        formattedAmountLength > 16 -> 15.sp
+        formattedAmountLength > 13 -> 17.sp
+        formattedAmountLength > 10 -> 19.sp
+        else -> if (label == "العائلي") 29.sp else 22.sp
+    }
     if (label == "إجمالي الرصيد") {
         Surface(
             modifier = modifier
@@ -798,8 +811,8 @@ private fun HomeAccountTile(
                             privacyMode = privacy,
                             style = MaterialTheme.typography.headlineMedium.copy(
                                 fontFamily = AlexandriaDisplayFontFamily,
-                                fontSize = 34.sp,
-                                lineHeight = 42.sp,
+                                fontSize = heroAmountFontSize,
+                                lineHeight = heroAmountFontSize * 1.24f,
                                 fontWeight = FontWeight.ExtraBold
                             ),
                             color = Color(0xFFFFE58A)
@@ -854,7 +867,7 @@ private fun HomeAccountTile(
                 MoneyText(
                     cents = amount,
                     privacyMode = privacy,
-                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = if (isFamilyAccount) 29.sp else 22.sp, lineHeight = if (isFamilyAccount) 36.sp else 28.sp),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = compactAmountFontSize, lineHeight = compactAmountFontSize * 1.28f),
                     color = tileTextColor
                 )
             }
