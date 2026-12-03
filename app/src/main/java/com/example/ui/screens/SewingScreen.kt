@@ -292,6 +292,7 @@ fun SewingScreen(
                                     1.dp,
                                     MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
                                 ) else null,
+                                shape = RoundedCornerShape(50),
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                     .testTag("sewing_subtab_$idx")
                             )
