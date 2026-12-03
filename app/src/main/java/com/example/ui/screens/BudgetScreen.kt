@@ -402,7 +402,7 @@ fun BudgetScreen(
                                 ) {
                                     Icon(Icons.Rounded.CheckCircleOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("خصم من الخزينة", maxLines = 1)
+                                    Text("تخصيص من الخزينة", maxLines = 1)
                                 }
                             }
                             Row(
