@@ -13,6 +13,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
@@ -113,6 +116,7 @@ fun ToolsScreen(
     var showImportConfirm by remember { mutableStateOf(false) }
     var pendingBackupRaw by remember { mutableStateOf<String?>(null) }
     var importBackupSettings by remember { mutableStateOf(false) }
+    val backupScope = rememberCoroutineScope()
 
     val dbSizeBytes = remember(state.transactions.size, state.debts.size, state.orders.size) {
         runCatching { context.getDatabasePath("sandooqi_local.db").length() }.getOrDefault(0L)
@@ -137,12 +141,17 @@ fun ToolsScreen(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
         if (uri != null) {
-            try {
-                val json = viewModel.exportJsonBackup()
-                context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
-                viewModel.showToast("تم حفظ النسخة الاحتياطية بنجاح")
-            } catch (_: Exception) {
-                viewModel.showToast("تعذر حفظ ملف النسخة الاحتياطية")
+            backupScope.launch {
+                try {
+                    val json = viewModel.exportJsonBackup()
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                            ?: throw IllegalStateException("تعذر فتح ملف الحفظ")
+                    }
+                    viewModel.showToast("تم حفظ النسخة الاحتياطية بنجاح")
+                } catch (_: Exception) {
+                    viewModel.showToast("تعذر حفظ النسخة الاحتياطية أو أحد ملفات الباترونات")
+                }
             }
         }
     }
