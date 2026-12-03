@@ -2473,6 +2473,16 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             previousPatternDir?.let { withContext(Dispatchers.IO) { it.deleteRecursively() } }
             showToast("تمت الاستعادة بنجاح، وحُفظت نسخة حماية من البيانات السابقة داخل التطبيق")
         } catch (cancelled: CancellationException) {
+            withContext(NonCancellable + Dispatchers.IO) {
+                val appFiles = getApplication<Application>().filesDir
+                val previous = appFiles.listFiles()?.filter { it.isDirectory && it.name.startsWith("sewing_patterns_previous_") }?.maxByOrNull { it.lastModified() }
+                val live = File(appFiles, "sewing_patterns")
+                if (previous != null) {
+                    live.deleteRecursively()
+                    previous.renameTo(live)
+                }
+                appFiles.listFiles()?.filter { it.isDirectory && it.name.startsWith("sewing_patterns_import_") }?.forEach { it.deleteRecursively() }
+            }
             previousSettings?.let { old ->
                 withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
             }
