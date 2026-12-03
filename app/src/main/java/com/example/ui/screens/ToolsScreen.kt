@@ -475,7 +475,7 @@ private fun ToolsSectionTab(
     accent: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(50)
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 64.dp),
