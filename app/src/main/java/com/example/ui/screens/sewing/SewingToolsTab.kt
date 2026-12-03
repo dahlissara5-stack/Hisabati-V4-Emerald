@@ -636,6 +636,7 @@ private fun copyPatternIntoAppStorage(
     suggestedName: String,
     mimeType: String
 ): String? {
+    var target: File? = null
     return try {
         val directory = File(context.filesDir, "sewing_patterns")
         if (!directory.exists() && !directory.mkdirs()) return null
@@ -649,13 +650,19 @@ private fun copyPatternIntoAppStorage(
             mimeType.contains("webp", ignoreCase = true) -> "webp"
             else -> "jpg"
         }
-        val target = File(directory, "${safeName}_${System.currentTimeMillis()}.$extension")
+        target = File(directory, "${safeName}_${System.currentTimeMillis()}.$extension")
         val input = context.contentResolver.openInputStream(sourceUri) ?: return null
         input.use { source ->
             target.outputStream().use { output -> source.copyTo(output) }
         }
-        target.absolutePath
+        if (target.length() <= 0L) {
+            target.delete()
+            null
+        } else {
+            target.absolutePath
+        }
     } catch (_: Exception) {
+        target?.delete()
         null
     }
 }
