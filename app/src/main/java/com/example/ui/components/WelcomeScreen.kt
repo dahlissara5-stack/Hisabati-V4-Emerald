@@ -211,10 +211,15 @@ private fun WelcomeFeature(
             }
         }
         Spacer(Modifier.size(13.dp))
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
             Text(title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(3.dp))
-            Text(description, color = Color(0xFFC8C1D8), fontSize = 11.sp)
+            Text(
+                description,
+                color = Color(0xFFDCEBFF),
+                fontSize = 12.sp,
+                lineHeight = 17.sp
+            )
         }
     }
 }
