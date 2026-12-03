@@ -73,7 +73,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     private val sewingBundleFlow = combine(
-        sewingBundleFlow,
+        savingsAndSewFlow,
         sewingPatternDao.observeAll()
     ) { sewingData, patterns ->
         sewingData.copy(patterns = patterns)
@@ -120,7 +120,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     val uiState: StateFlow<SandooqiUiState> = combine(
         coreBundleFlow,
-        savingsAndSewFlow,
+        sewingBundleFlow,
         extrasFlow,
         uiControlsFlow,
         budgetStateFlow
