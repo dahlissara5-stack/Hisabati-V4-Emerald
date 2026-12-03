@@ -502,7 +502,7 @@ fun ReportsScreen(
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    categoryTotals.take(6).forEachIndexed { index, (cat, cents) ->
+                    categoryTotals.forEachIndexed { index, (cat, cents) ->
                         val ratio = min(1f, cents.toFloat() / totalOut.toFloat())
                         val animatedRatio by androidx.compose.animation.core.animateFloatAsState(
                             targetValue = ratio,
