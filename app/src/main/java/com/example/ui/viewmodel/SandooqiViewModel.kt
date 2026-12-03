@@ -2372,6 +2372,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
 
         var previousSettings: SandooqiSettings? = null
+        val appFiles = getApplication<Application>().filesDir
+        val livePatternDir = File(appFiles, "sewing_patterns")
+        var stagedPatternDir: File? = null
+        var previousPatternDir: File? = null
+        var installedPatternDir: File? = null
         try {
             if (importSettings) {
                 previousSettings = prefs.settingsFlow.first()
@@ -2384,15 +2389,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 throw IllegalStateException("تعذر إنشاء مجلد نسخة الحماية")
             }
             val safetyFile = File(safetyDir, "pre_import_${System.currentTimeMillis()}.json")
-            safetyFile.writeText(exportJsonBackup(), Charsets.UTF_8)
+            withContext(Dispatchers.IO) {
+                safetyFile.writeText(exportJsonBackup(), Charsets.UTF_8)
+            }
 
             // Older backups did not contain portable pattern files; keep the current archive.
             val replacePatterns = bundle.version >= 4
-            val appFiles = getApplication<Application>().filesDir
-            val livePatternDir = File(appFiles, "sewing_patterns")
-            var stagedPatternDir: File? = null
-            var previousPatternDir: File? = null
-            var installedPatternDir: File? = null
             val importedPatterns = if (replacePatterns) withContext(Dispatchers.IO) {
                 val stage = File(appFiles, "sewing_patterns_import_${System.currentTimeMillis()}")
                 check(stage.mkdirs()) { "تعذر تجهيز ملفات الباترونات" }
@@ -2470,18 +2472,22 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 if (importSettings) prefs.applySettings(bundle.settings)
             }
 
-            previousPatternDir?.let { withContext(Dispatchers.IO) { it.deleteRecursively() } }
+            withContext(Dispatchers.IO) {
+                previousPatternDir?.deleteRecursively()
+                stagedPatternDir?.deleteRecursively()
+            }
+            previousPatternDir = null
+            installedPatternDir = null
+            stagedPatternDir = null
             showToast("تمت الاستعادة بنجاح، وحُفظت نسخة حماية من البيانات السابقة داخل التطبيق")
         } catch (cancelled: CancellationException) {
             withContext(NonCancellable + Dispatchers.IO) {
-                val appFiles = getApplication<Application>().filesDir
-                val previous = appFiles.listFiles()?.filter { it.isDirectory && it.name.startsWith("sewing_patterns_previous_") }?.maxByOrNull { it.lastModified() }
-                val live = File(appFiles, "sewing_patterns")
-                if (previous != null) {
-                    live.deleteRecursively()
-                    previous.renameTo(live)
+                stagedPatternDir?.deleteRecursively()
+                if (installedPatternDir != null) livePatternDir.deleteRecursively()
+                previousPatternDir?.let { previous ->
+                    if (livePatternDir.exists()) livePatternDir.deleteRecursively()
+                    previous.renameTo(livePatternDir)
                 }
-                appFiles.listFiles()?.filter { it.isDirectory && it.name.startsWith("sewing_patterns_import_") }?.forEach { it.deleteRecursively() }
             }
             previousSettings?.let { old ->
                 withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
@@ -2490,15 +2496,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         } catch (_: Exception) {
             // If the database transaction fails, restore the previous files as well.
             withContext(NonCancellable + Dispatchers.IO) {
-                val appFiles = getApplication<Application>().filesDir
-                File(appFiles, "sewing_patterns_import").deleteRecursively()
-                val previous = appFiles.listFiles()?.filter { it.isDirectory && it.name.startsWith("sewing_patterns_previous_") }?.maxByOrNull { it.lastModified() }
-                val live = File(appFiles, "sewing_patterns")
-                if (previous != null) {
-                    live.deleteRecursively()
-                    previous.renameTo(live)
+                stagedPatternDir?.deleteRecursively()
+                if (installedPatternDir != null) livePatternDir.deleteRecursively()
+                previousPatternDir?.let { previous ->
+                    if (livePatternDir.exists()) livePatternDir.deleteRecursively()
+                    previous.renameTo(livePatternDir)
                 }
-                appFiles.listFiles()?.filter { it.isDirectory && it.name.startsWith("sewing_patterns_import_") }?.forEach { it.deleteRecursively() }
             }
             previousSettings?.let { old ->
                 withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
