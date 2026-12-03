@@ -645,6 +645,13 @@ private fun AccountBalanceCard(
     accountIcon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
     val isNegative = summary.balanceCents < 0L
+    val balanceText = MoneyFormat.formatDzd(summary.balanceCents, privacyMode)
+    val balanceFontSize = when {
+        balanceText.length > 17 -> 18.sp
+        balanceText.length > 14 -> 20.sp
+        balanceText.length > 11 -> 23.sp
+        else -> 27.sp
+    }
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(testTag),
         shape = RoundedCornerShape(22.dp),
@@ -673,9 +680,9 @@ private fun AccountBalanceCard(
                 )
             }
             Text(
-                text = MoneyFormat.formatDzd(summary.balanceCents, privacyMode),
+                text = balanceText,
                 style = MaterialTheme.typography.headlineMedium.copy(
-                    fontSize = 27.sp,
+                    fontSize = balanceFontSize,
                     fontWeight = FontWeight.ExtraBold,
                     fontFamily = com.example.ui.theme.AlexandriaDisplayFontFamily,
                     fontFeatureSettings = "tnum"
