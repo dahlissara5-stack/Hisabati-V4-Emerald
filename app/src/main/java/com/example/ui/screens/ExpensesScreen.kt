@@ -559,6 +559,15 @@ fun ExpensesScreen(
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize()
                                     )
+                                } else if (selectedCatKey == "veg") {
+                                    // Use a real market photograph for the vegetables category,
+                                    // not the old 3D illustrative category artwork.
+                                    AsyncImage(
+                                        model = "https://images.unsplash.com/photo-1771659753573-e8498a262168?auto=format&fit=crop&fm=jpg&q=80&w=1400",
+                                        contentDescription = activeCatLabel,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
                                 } else if (selectedCatKey == "cleaning") {
                                     AsyncImage(
                                         model = "https://tawreedpro.com/cdn/shop/collections/Households.png?v=1743552797&width=600",
