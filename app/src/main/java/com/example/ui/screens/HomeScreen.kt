@@ -821,9 +821,9 @@ private fun HomeAccountTile(
     val deepAccent = tileGradient.last()
     Surface(
         modifier = modifier
-             .heightIn(min = if (isFamilyAccount) 176.dp else 146.dp)
+            .heightIn(min = if (isFamilyAccount) 176.dp else 146.dp)
             .shadow(if (isFamilyAccount) 12.dp else 8.dp, RoundedCornerShape(if (isFamilyAccount) 28.dp else 24.dp), clip = false)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(if (isFamilyAccount) 28.dp else 24.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(if (isFamilyAccount) 28.dp else 24.dp),
         color = deepAccent,
