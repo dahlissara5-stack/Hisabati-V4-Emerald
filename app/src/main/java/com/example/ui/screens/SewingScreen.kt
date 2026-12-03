@@ -34,6 +34,7 @@ import com.example.ui.screens.sewing.sewingFinanceItems
 import com.example.ui.screens.sewing.sewingOrdersItems
 import com.example.ui.screens.sewing.sewingWorkshopItems
 import com.example.ui.screens.sewing.sewingMaintenanceItems
+import com.example.ui.screens.sewing.sewingToolsItems
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.SewingAccentSoft
 import com.example.ui.viewmodel.SandooqiUiState
@@ -267,7 +268,8 @@ fun SewingScreen(
                     2 to "الزبائن",
                     3 to "الورشة",
                     4 to "المالية",
-                    5 to "الصيانة"
+                    5 to "الصيانة",
+                    6 to "أدوات التفصيل"
                 ).chunked(2).forEach { pair ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -347,6 +349,7 @@ fun SewingScreen(
             3 -> sewingWorkshopItems(state = state, viewModel = viewModel)
 
             5 -> sewingMaintenanceItems(state = state, viewModel = viewModel)
+            6 -> sewingToolsItems()
             4 -> sewingFinanceItems(
                 state = state,
                 viewModel = viewModel,
