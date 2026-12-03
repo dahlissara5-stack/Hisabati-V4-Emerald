@@ -260,26 +260,31 @@ private fun SewingScannedPatternArchive(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri != null) {
-            try {
+            val permissionSaved = try {
                 context.contentResolver.takePersistableUriPermission(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
+                true
             } catch (_: SecurityException) {
-                // Some document providers grant a temporary read permission only.
+                false
             }
-            val displayName = context.contentResolver.query(
-                uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
-            )?.use { cursor ->
-                if (cursor.moveToFirst()) cursor.getString(0) else null
-            }.orEmpty()
-            val savedName = patternName.trim().ifBlank {
-                displayName.substringBeforeLast('.').ifBlank { "باترون ورقي" }
+            if (!permissionSaved) {
+                viewModel.showToast("مصدر الملف لا يسمح بحفظ صلاحية الوصول؛ اختر الملف من تطبيق الملفات")
+            } else {
+                val displayName = context.contentResolver.query(
+                    uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                }.orEmpty()
+                val savedName = patternName.trim().ifBlank {
+                    displayName.substringBeforeLast('.').ifBlank { "باترون ورقي" }
+                }
+                val mimeType = context.contentResolver.getType(uri)
+                    ?: if (displayName.endsWith(".pdf", ignoreCase = true)) "application/pdf" else "image/*"
+                viewModel.addSewingPattern(savedName, uri.toString(), mimeType)
+                patternName = ""
             }
-            val mimeType = context.contentResolver.getType(uri)
-                ?: if (displayName.endsWith(".pdf", ignoreCase = true)) "application/pdf" else "image/*"
-            viewModel.addSewingPattern(savedName, uri.toString(), mimeType)
-            patternName = ""
         }
     }
 
