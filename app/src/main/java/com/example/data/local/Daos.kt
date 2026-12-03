@@ -308,6 +308,9 @@ interface SewingPatternDao {
 
     @Query("DELETE FROM sewing_patterns WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM sewing_patterns")
+    suspend fun clearAll()
 }
 
 @Dao
