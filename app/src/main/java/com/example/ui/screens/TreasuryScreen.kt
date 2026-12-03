@@ -533,6 +533,7 @@ fun TreasuryScreen(
                                 MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
                             )
                         } else null,
+                        shape = RoundedCornerShape(50),
                         modifier = Modifier.heightIn(min = 40.dp)
                     )
                 }
@@ -577,7 +578,7 @@ fun TreasuryScreen(
                                 else -> ExpenseRed
                             }
                             Surface(
-                                shape = RoundedCornerShape(13.dp),
+                                shape = RoundedCornerShape(50),
                                 color = movementColor.copy(alpha = 0.13f),
                                 border = BorderStroke(1.dp, movementColor.copy(alpha = 0.22f))
                             ) {
