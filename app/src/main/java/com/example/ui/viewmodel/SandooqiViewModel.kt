@@ -1565,6 +1565,15 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun assignOrderWorker(order: TailoringOrderEntity, workerName: String) = viewModelScope.launch {
+        val normalizedName = workerName.trim().replace(Regex("\\s+"), " ")
+        db.withTransaction {
+            val current = orderDao.getById(order.id) ?: return@withTransaction
+            orderDao.update(current.copy(assignedWorker = normalizedName))
+        }
+        showToast(if (normalizedName.isBlank()) "تم إلغاء تعيين الخياط" else "تم تعيين الطلبية إلى $normalizedName")
+    }
+
     fun toggleOrderChecklist(order: TailoringOrderEntity, bitIndex: Int) = viewModelScope.launch {
         if (bitIndex !in 0..3) return@launch
         db.withTransaction {
