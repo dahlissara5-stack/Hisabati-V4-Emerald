@@ -176,7 +176,7 @@ private fun SewingReferenceGuideCard() {
         SectionHeader(
             title = "دليل الأقمشة والغُرز",
             subtitle = "معلومات سريعة تساعدك على اختيار القماش وطريقة الخياطة",
-            icon = Icons.Rounded.Info
+            icon = Icons.Rounded.Straighten
         )
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
