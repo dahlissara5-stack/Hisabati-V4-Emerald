@@ -533,12 +533,11 @@ fun TreasuryScreen(
                             selectedContainerColor = MaterialTheme.colorScheme.primary,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         ),
-                        border = if (historyFilter == id) {
-                            BorderStroke(
-                                1.dp,
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
-                            )
-                        } else null,
+                        border = BorderStroke(
+                            1.dp,
+                            if (historyFilter == id) MaterialTheme.colorScheme.primary.copy(alpha = 0.82f)
+                            else MaterialTheme.colorScheme.outline.copy(alpha = 0.68f)
+                        ),
                         shape = RoundedCornerShape(50),
                         modifier = Modifier.heightIn(min = 40.dp)
                     )
