@@ -212,7 +212,7 @@ fun DebtsScreen(
                             tint = if (subTab == idx) MaterialTheme.colorScheme.onPrimary else tabAccent
                         )
                     },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(50),
                     colors = FilterChipDefaults.filterChipColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
                         labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
