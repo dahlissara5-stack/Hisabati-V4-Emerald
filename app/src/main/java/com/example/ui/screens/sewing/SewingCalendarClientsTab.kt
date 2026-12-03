@@ -1,6 +1,15 @@
 package com.example.ui.screens.sewing
 
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.data.local.CustomerMeasurementEntity
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
@@ -160,6 +170,7 @@ private fun ClientsBookAndServiceSection(
     onStartOrderForClient: (name: String, phone: String, measSummary: String) -> Unit
 ) {
     val privacy = state.settings.privacyMode
+    val context = LocalContext.current
     var mName by remember { mutableStateOf("") }
     var mPhone by remember { mutableStateOf("") }
     var mGarmentType by remember { mutableStateOf("لباس") }
@@ -171,6 +182,20 @@ private fun ClientsBookAndServiceSection(
     var mHip by remember { mutableStateOf("") }
     var mSleeve by remember { mutableStateOf("") }
     var mNote by remember { mutableStateOf("") }
+    var mModelImages by remember { mutableStateOf<List<String>>(emptyList()) }
+    val modelImagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia(8)
+    ) { selectedUris ->
+        selectedUris.forEach { uri ->
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
+        }
+        mModelImages = (mModelImages + selectedUris.map { it.toString() }).distinct().take(8)
+    }
     var measSearch by remember { mutableStateOf("") }
     var editingMeasurementId by remember { mutableStateOf<Long?>(null) }
     var expandedProfiles by remember { mutableStateOf(setOf<String>()) }
@@ -295,19 +320,56 @@ private fun ClientsBookAndServiceSection(
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(value = mNote, onValueChange = { mNote = it }, label = { Text("ملاحظات (رقبة، قماش...)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = {
+                    modelImagePicker.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("إضافة صور للموديل (${mModelImages.size}/8)")
+            }
+            if (mModelImages.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    mModelImages.forEachIndexed { index, imageUri ->
+                        Box(modifier = Modifier.size(92.dp)) {
+                            AsyncImage(
+                                model = imageUri,
+                                contentDescription = "صورة موديل ${index + 1}",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp))
+                            )
+                            IconButton(
+                                onClick = { mModelImages = mModelImages.filterIndexed { i, _ -> i != index } },
+                                modifier = Modifier.align(Alignment.TopEnd).size(30.dp)
+                            ) {
+                                Icon(Icons.Rounded.Close, contentDescription = "حذف الصورة")
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             Button(
                 onClick = {
                     val measurement = CustomerMeasurementEntity(
                         id = editingMeasurementId ?: 0L,
                         name = mName.trim(), phone = mPhone, garmentType = mGarmentType.ifBlank { "عام" },
                         len = mLen, width = mWidth, shoulder = mSh, chest = mChest, waist = mWaist,
-                        hip = mHip, sleeve = mSleeve, note = mNote
+                        hip = mHip, sleeve = mSleeve, note = mNote,
+                        modelImageUris = mModelImages.joinToString("\\n")
                     )
                     if (editingMeasurementId == null) viewModel.addMeasurement(measurement)
                     else viewModel.updateMeasurement(measurement)
                     if (mName.isNotBlank()) {
                         editingMeasurementId = null
-                        mName = ""; mPhone = ""; mGarmentType = "لباس"; mLen = ""; mWidth = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""
+                        mName = ""; mPhone = ""; mGarmentType = "لباس"; mLen = ""; mWidth = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""; mModelImages = emptyList()
                     }
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -382,6 +444,22 @@ private fun ClientsBookAndServiceSection(
                                     color = MaterialTheme.colorScheme.secondary
                                 )
                             }
+                            val savedModelImages = m.modelImageUris.split("\\n").filter { it.isNotBlank() }
+                            if (savedModelImages.isNotEmpty()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    savedModelImages.forEachIndexed { index, imageUri ->
+                                        AsyncImage(
+                                            model = imageUri,
+                                            contentDescription = "صورة موديل ${index + 1}",
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.size(96.dp).clip(RoundedCornerShape(12.dp))
+                                        )
+                                    }
+                                }
+                            }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.End,
@@ -393,6 +471,7 @@ private fun ClientsBookAndServiceSection(
                                     mGarmentType = m.garmentType; mLen = m.len; mWidth = m.width; mSh = m.shoulder
                                     mChest = m.chest; mWaist = m.waist; mHip = m.hip
                                     mSleeve = m.sleeve; mNote = m.note
+                                    mModelImages = m.modelImageUris.split("\\n").filter { it.isNotBlank() }
                                 }) { Icon(Icons.Rounded.Edit, contentDescription = "تعديل المقاسات") }
                                 IconButton(onClick = { viewModel.deleteMeasurement(m.id) }) {
                                     Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
