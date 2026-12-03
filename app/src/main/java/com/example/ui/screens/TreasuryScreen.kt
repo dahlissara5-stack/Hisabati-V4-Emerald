@@ -145,6 +145,18 @@ fun TreasuryScreen(
             )
         }
         item {
+            val reservedBudgetCents = state.budgetEnvelopeBalances.values.sumOf { it.coerceAtLeast(0L) }
+            val spentFromBudgetThisMonthCents = state.budgetEnvelopeMovements
+                .filter { it.kind == "purchase" && it.dateISO.startsWith(state.currentYM) }
+                .sumOf { it.amountCents }
+            BudgetReserveSummaryCard(
+                familyBalanceCents = report.family.balanceCents,
+                reservedCents = reservedBudgetCents,
+                spentThisMonthCents = spentFromBudgetThisMonthCents,
+                privacy = privacy
+            )
+        }
+        item {
             AccountBalanceCard(
                 summary = report.personal,
                 privacyMode = privacy,
@@ -723,6 +735,113 @@ private fun AccountBalanceCard(
                 }
 
             }
+        }
+    }
+}
+
+@Composable
+private fun BudgetReserveSummaryCard(
+    familyBalanceCents: Long,
+    reservedCents: Long,
+    spentThisMonthCents: Long,
+    privacy: Boolean
+) {
+    val availableCents = familyBalanceCents - reservedCents
+    SandooqiCard(modifier = Modifier.fillMaxWidth().testTag("family_budget_reserve_summary")) {
+        SectionHeader(
+            title = "مخصصات الميزانية العائلية",
+            subtitle = "الأموال المحجوزة والمصروف منها والمتاح في الحساب",
+            icon = Icons.Rounded.PieChart
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                BudgetReserveMetric(
+                    title = "المخصص حالياً",
+                    amount = reservedCents,
+                    privacy = privacy,
+                    accent = GoldAccent,
+                    modifier = Modifier.weight(1f)
+                )
+                BudgetReserveMetric(
+                    title = "المصروف هذا الشهر",
+                    amount = spentThisMonthCents,
+                    privacy = privacy,
+                    accent = ExpenseRed,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = (if (availableCents >= 0L) IncomeGreen else ExpenseRed).copy(alpha = 0.09f),
+                border = BorderStroke(
+                    1.dp,
+                    (if (availableCents >= 0L) IncomeGreen else ExpenseRed).copy(alpha = 0.28f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        "المتاح خارج المخصصات",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        MoneyFormat.formatDzd(availableCents, privacy),
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.ExtraBold,
+                            fontFeatureSettings = "tnum"
+                        ),
+                        color = if (availableCents >= 0L) IncomeGreen else ExpenseRed,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BudgetReserveMetric(
+    title: String,
+    amount: Long,
+    privacy: Boolean,
+    accent: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = accent.copy(alpha = 0.09f),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.25f))
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Text(
+                title,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                MoneyFormat.formatDzd(amount, privacy),
+                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                color = accent,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2,
+                softWrap = true,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
         }
     }
 }
