@@ -66,6 +66,15 @@ data class DraftSupplyLine(
     val stockQty: Double = 0.0
 )
 
+data class DraftFabricStockUse(
+    val stockId: Long,
+    val name: String,
+    val usedMeters: Double,
+    val wasteMeters: Double
+) {
+    val totalMeters: Double get() = usedMeters + wasteMeters
+}
+
 fun LazyListScope.sewingOrdersItems(
     state: SandooqiUiState,
     viewModel: SandooqiViewModel,
@@ -674,6 +683,12 @@ private fun NewOrderBuilderCard(
     var fabBuyRateText by remember { mutableStateOf("") }
     val fabricLines = remember { mutableStateListOf<DraftFabricLine>() }
 
+    // Fabric consumption from workshop meter stock (separate from customer-owned fabric).
+    var selectedFabricStockId by remember { mutableStateOf<Long?>(null) }
+    var fabricUsedMetersText by remember { mutableStateOf("") }
+    var fabricWasteMetersText by remember { mutableStateOf("0") }
+    val fabricStockUses = remember { mutableStateListOf<DraftFabricStockUse>() }
+
     // Supplies & stock
     var showSupplies by remember { mutableStateOf(false) }
     var supName by remember { mutableStateOf("خيط") }
@@ -894,6 +909,93 @@ private fun NewOrderBuilderCard(
             }
         }
 
+        // Actual fabric consumption and waste from the workshop meter stock.
+        Spacer(Modifier.height(8.dp))
+        SandooqiCard {
+            SectionHeader(
+                title = "استهلاك القماش والهدر",
+                subtitle = "يسجل الاستهلاك الفعلي ويخصم الكمية مرة واحدة عند حفظ الطلبية",
+                icon = Icons.Rounded.ContentCut
+            )
+            val meterFabrics = state.sewMaterials.filter { it.unit == "متر" }
+            var fabricStockMenuExpanded by remember { mutableStateOf(false) }
+            val selectedFabricStock = meterFabrics.firstOrNull { it.id == selectedFabricStockId }
+            TextButton(
+                onClick = { fabricStockMenuExpanded = true },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = meterFabrics.isNotEmpty()
+            ) {
+                Text(selectedFabricStock?.let { "${it.name} • المتوفر ${it.qty} م" } ?: "اختيار قماش من مخزون الأمتار")
+            }
+            DropdownMenu(
+                expanded = fabricStockMenuExpanded,
+                onDismissRequest = { fabricStockMenuExpanded = false }
+            ) {
+                meterFabrics.forEach { fabric ->
+                    DropdownMenuItem(
+                        text = { Text("${fabric.name} • ${fabric.qty} م") },
+                        onClick = {
+                            selectedFabricStockId = fabric.id
+                            fabricStockMenuExpanded = false
+                        }
+                    )
+                }
+            }
+            if (meterFabrics.isEmpty()) {
+                Text("أضف القماش أولاً إلى مخزون الورشة بوحدة «متر» من تبويب الورشة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = fabricUsedMetersText,
+                        onValueChange = { fabricUsedMetersText = it },
+                        label = { Text("المستخدم (م)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = fabricWasteMetersText,
+                        onValueChange = { fabricWasteMetersText = it },
+                        label = { Text("الهدر (م)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                OutlinedButton(
+                    onClick = {
+                        val used = MoneyFormat.normalizeDigits(fabricUsedMetersText).replace(",", ".").toDoubleOrNull() ?: 0.0
+                        val waste = MoneyFormat.normalizeDigits(fabricWasteMetersText).replace(",", ".").toDoubleOrNull() ?: 0.0
+                        val stock = selectedFabricStock
+                        if (stock != null && used > 0.0 && used.isFinite() && waste >= 0.0 && waste.isFinite()) {
+                            val existingIndex = fabricStockUses.indexOfFirst { it.stockId == stock.id }
+                            if (existingIndex >= 0) {
+                                val old = fabricStockUses[existingIndex]
+                                fabricStockUses[existingIndex] = old.copy(usedMeters = old.usedMeters + used, wasteMeters = old.wasteMeters + waste)
+                            } else {
+                                fabricStockUses.add(DraftFabricStockUse(stock.id, stock.name, used, waste))
+                            }
+                            fabricUsedMetersText = ""
+                            fabricWasteMetersText = "0"
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("+ تسجيل استهلاك القماش") }
+                fabricStockUses.forEachIndexed { index, use ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("${use.name}: مستخدم ${use.usedMeters} م + هدر ${use.wasteMeters} م = خصم ${use.totalMeters} م", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { fabricStockUses.removeAt(index) }) {
+                            Icon(Icons.Rounded.Close, contentDescription = "إزالة استهلاك القماش")
+                        }
+                    }
+                }
+            }
+        }
+
         // Collapsible Section 2: Supplies & Stock
         Spacer(Modifier.height(6.dp))
         FilledTonalButton(onClick = { showSupplies = !showSupplies }, modifier = Modifier.fillMaxWidth()) {
@@ -1091,7 +1193,10 @@ private fun NewOrderBuilderCard(
             enabled = adjustmentValid && depositValid && client.isNotBlank() && item.isNotBlank() && grandTotalCents > 0L,
             onClick = {
                 val dep = enteredDepositCents
-                val fabText = fabricLines.joinToString(" | ") { "${it.name} (${it.meters}م)" }
+                val fabricUsageText = fabricStockUses.joinToString(" | ") {
+                    "${it.name}: مستخدم ${it.usedMeters}م، هدر ${it.wasteMeters}م، إجمالي مخصوم ${it.totalMeters}م"
+                }
+                val fabText = (fabricLines.map { "${it.name} (${it.meters}م)" } + fabricUsageText.takeIf { it.isNotBlank() }).filterNotNull().joinToString(" | ")
                 val supText = supplyLines.joinToString(" | ") { "${it.name} (${MoneyFormat.formatNumberOnly(sOrZero(it.costCents))} دج)" }
                 val measText = listOfNotNull(
                     mLen.takeIf { it.isNotBlank() }?.let { "طول:$it" },
@@ -1105,7 +1210,7 @@ private fun NewOrderBuilderCard(
                 ).joinToString(" • ")
                 val stockDeductions = supplyLines.mapNotNull { line ->
                     line.stockId?.let { id -> id to line.stockQty }
-                }
+                } + fabricStockUses.map { use -> use.stockId to use.totalMeters }
                 viewModel.addTailoringOrder(
                     client = client,
                     phone = phone,
