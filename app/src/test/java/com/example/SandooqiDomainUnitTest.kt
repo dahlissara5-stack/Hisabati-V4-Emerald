@@ -403,4 +403,25 @@ class SandooqiDomainUnitTest {
         assertEquals(3, decoded?.version)
     }
 
+    @Test
+    fun monthlyCsv_includesOnlyTailoringOrdersFromSelectedMonth() {
+        val orders = listOf(
+            TailoringOrderEntity(
+                id = 1L, client = "سارة", item = "قفطان",
+                totalCents = 12_000L, dateISO = "2026-11-10"
+            ),
+            TailoringOrderEntity(
+                id = 2L, client = "ليلى", item = "فستان",
+                totalCents = 18_000L, dateISO = "2026-12-02"
+            )
+        )
+
+        val csv = BackupManager.buildMonthlyCsv("2026-11", emptyList(), orders)
+
+        assertTrue(csv.contains("سارة"))
+        assertTrue(csv.contains("قفطان"))
+        assertTrue(!csv.contains("ليلى"))
+        assertTrue(!csv.contains("فستان"))
+    }
+
 }
