@@ -841,6 +841,16 @@ private fun NewOrderBuilderCard(
             .distinctBy { it.first.trim().replace(Regex("\\s+"), " ").lowercase() }
     }
 
+    // When a client name is entered, show only that client's saved measurement profiles.
+    // Leaving the name blank keeps the full archive available for manual selection.
+    val matchingMeasurements = remember(state.measurements, client) {
+        val normalizedClient = client.trim().replace(Regex("\\s+"), " ").lowercase()
+        if (normalizedClient.isBlank()) state.measurements
+        else state.measurements.filter {
+            it.name.trim().replace(Regex("\\s+"), " ").lowercase() == normalizedClient
+        }
+    }
+
     SandooqiCard {
         SectionHeader(title = "طلبية تفصيل جديدة", subtitle = "بيانات العميل، تفاصيل الموديل، الأقمشة والمقاسات والتكلفة", icon = Icons.Rounded.ContentCut)
         Spacer(Modifier.height(8.dp))
@@ -1128,18 +1138,30 @@ private fun NewOrderBuilderCard(
         }
         if (showMeasurements) {
             Spacer(Modifier.height(6.dp))
-            if (state.measurements.isNotEmpty()) {
+            if (matchingMeasurements.isNotEmpty()) {
+                Text(
+                    if (client.isBlank()) "اختاري ملف المقاسات المطلوب نسخه:"
+                    else "ملفات المقاسات المطابقة للزبون: $client",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    state.measurements.forEach { m ->
+                    matchingMeasurements.forEach { m ->
                         AssistChip(
                             onClick = {
                                 mLen = m.len; mWidth = m.width; mSh = m.shoulder; mChest = m.chest
                                 mWaist = m.waist; mHip = m.hip; mSleeve = m.sleeve; mNote = m.note
                             },
-                            label = { Text("نسخ: ${m.name}") }
+                            label = { Text("نسخ: ${m.garmentType}") }
                         )
                     }
                 }
+            } else if (client.isNotBlank()) {
+                Text(
+                    "لا يوجد ملف مقاسات محفوظ بهذا الاسم. يمكنك إدخال المقاسات يدوياً أو حفظ ملفه أولاً في أرشيف المقاسات.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = mLen, onValueChange = { mLen = it }, label = { Text("الطول") }, singleLine = true, modifier = Modifier.fillMaxWidth())
