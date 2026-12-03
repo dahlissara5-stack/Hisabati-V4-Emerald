@@ -656,36 +656,19 @@ fun ExpensesScreen(
                                             if (prod.imageUri.isNotBlank() && prod.imageUri.trim() !in duplicateCatalogImageUris) {
                                                 AsyncImage(model = prod.imageUri, contentDescription = prod.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)))
                                             } else {
-                                                val dedicatedProductDrawable = productSpecificDrawableOrNull(prod.name)
-                                                if (dedicatedProductDrawable != null) {
-                                                    Image(
-                                                        painter = painterResource(id = dedicatedProductDrawable),
-                                                        contentDescription = prod.name,
-                                                        contentScale = ContentScale.Crop,
-                                                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
+                                                // Never substitute an illustration for a product photograph.
+                                                // Until a real photo is available, show a neutral emoji placeholder.
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxSize()
+                                                        .clip(RoundedCornerShape(10.dp))
+                                                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Text(
+                                                        text = prod.emoji.ifBlank { "🛍️" },
+                                                        style = MaterialTheme.typography.headlineMedium
                                                     )
-                                                } else {
-                                                    // Do not reuse one category-cover image for every product.
-                                                    // Products without an individual photo use their own emoji tile.
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .fillMaxSize()
-                                                            .clip(RoundedCornerShape(10.dp))
-                                                            .background(
-                                                                Brush.linearGradient(
-                                                                    listOf(
-                                                                        MaterialTheme.colorScheme.primaryContainer,
-                                                                        MaterialTheme.colorScheme.tertiaryContainer
-                                                                    )
-                                                                )
-                                                            ),
-                                                        contentAlignment = Alignment.Center
-                                                    ) {
-                                                        Text(
-                                                            text = prod.emoji.ifBlank { "🛍️" },
-                                                            style = MaterialTheme.typography.headlineMedium
-                                                        )
-                                                    }
                                                 }
                                             }
                                             Surface(
@@ -1490,35 +1473,17 @@ fun ExpensesScreen(
                                         modifier = Modifier.fillMaxSize()
                                     )
                                 } else {
-                                    val dedicatedProductDrawable = marketProduct?.let {
-                                        productSpecificDrawableOrNull(it.name)
-                                    }
-                                    if (dedicatedProductDrawable != null) {
-                                        Image(
-                                            painter = painterResource(id = dedicatedProductDrawable),
-                                            contentDescription = item.name,
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxSize()
+                                    // Keep illustrations out of the shopping list when no real photo exists.
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            marketProduct?.emoji?.ifBlank { "🛒" } ?: "🛒",
+                                            style = MaterialTheme.typography.headlineMedium
                                         )
-                                    } else {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxSize()
-                                                .background(
-                                                    Brush.linearGradient(
-                                                        listOf(
-                                                            MaterialTheme.colorScheme.primaryContainer,
-                                                            MaterialTheme.colorScheme.tertiaryContainer
-                                                        )
-                                                    )
-                                                ),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                marketProduct?.emoji?.ifBlank { "🛒" } ?: "🛒",
-                                                style = MaterialTheme.typography.headlineMedium
-                                            )
-                                        }
                                     }
                                 }
                             }
@@ -1630,49 +1595,6 @@ fun ExpensesScreen(
     }
 }
 
-
-@DrawableRes
-private fun productSpecificDrawableOrNull(productName: String): Int? = when (productName.trim()) {
-    // خضر وفواكه: صورة مستقلة لكل منتج أساسي
-    "طماطم" -> R.drawable.img_prod_tomato
-    "بصل" -> R.drawable.img_prod_onion
-    "ثوم" -> R.drawable.img_prod_garlic
-    "جزر" -> R.drawable.img_prod_carrot
-    "قرعة (كوسة)" -> R.drawable.img_prod_zucchini
-    "فلفل حلو" -> R.drawable.img_prod_green_pepper
-    "فلفل حار" -> R.drawable.img_prod_chili
-    "باذنجان" -> R.drawable.img_prod_eggplant
-    "خيار" -> R.drawable.img_prod_cucumber
-    "خس (سلاطة)" -> R.drawable.img_prod_lettuce
-    "شفلور / بروكلي" -> R.drawable.img_prod_cauliflower
-    "جلبانة" -> R.drawable.img_prod_peas
-    "تفاح" -> R.drawable.img_prod_apple
-    "موز" -> R.drawable.img_prod_banana
-    "برتقال" -> R.drawable.img_prod_orange
-    "فراولة" -> R.drawable.img_prod_strawberry
-    "فرينة" -> R.drawable.img_prod_flour
-    "سميد" -> R.drawable.img_prod_semolina
-    "كسكس" -> R.drawable.img_prod_couscous
-    "سباغيتي / مقرونة" -> R.drawable.img_prod_spaghetti
-    "شعيرية", "لسان الطير" -> R.drawable.img_prod_vermicelli
-    "أرز" -> R.drawable.img_prod_rice
-    "عدس" -> R.drawable.img_prod_lentils
-    "لوبيا يابسة", "فاصولياء بيضاء" -> R.drawable.img_prod_white_beans
-    "حمص يابس" -> R.drawable.img_prod_chickpeas
-    "طماطم مصبرة" -> R.drawable.img_prod_tomato_paste
-    "تونة معلبة" -> R.drawable.img_prod_tuna
-    "سردين معلب" -> R.drawable.img_prod_sardines
-    "هريسة" -> R.drawable.img_prod_harissa
-    "زيتون" -> R.drawable.img_prod_olives
-    "مايونيز" -> R.drawable.img_prod_mayonnaise
-    "حليب مجفف" -> R.drawable.img_prod_milk_powder
-    "ملح", "ملح الطعام", "ملح خشن" -> R.drawable.img_cat_spices
-    else -> null
-}
-
-@DrawableRes
-private fun productKeyToDrawable(productName: String, categoryKey: String): Int =
-    productSpecificDrawableOrNull(productName) ?: categoryKeyToDrawable(categoryKey)
 
 @DrawableRes
 private fun categoryKeyToDrawable(categoryKey: String): Int = when (categoryKey) {
