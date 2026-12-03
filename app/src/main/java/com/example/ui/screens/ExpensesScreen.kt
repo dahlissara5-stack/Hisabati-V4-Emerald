@@ -1117,6 +1117,7 @@ fun ExpensesScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.ExtraBold,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     maxLines = 2,
                                     softWrap = true
                                 )
@@ -1126,6 +1127,7 @@ fun ExpensesScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     maxLines = 2,
                                     softWrap = true
                                 )
@@ -1194,6 +1196,7 @@ fun ExpensesScreen(
                             modifier = Modifier.fillMaxWidth(),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             maxLines = 2,
                             softWrap = true
                         )
@@ -1223,13 +1226,18 @@ fun ExpensesScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("المتبقي للشراء", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    "المتبقي للشراء",
+                                    modifier = Modifier.weight(1f),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
                                 Text(
                                     MoneyFormat.formatDzd(estimatedTotal, privacy),
                                     modifier = Modifier.weight(1f),
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -1239,13 +1247,18 @@ fun ExpensesScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("تم شراؤه", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    "تم شراؤه",
+                                    modifier = Modifier.weight(1f),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
                                 Text(
                                     MoneyFormat.formatDzd(completedMarketCost, privacy),
                                     modifier = Modifier.weight(1f),
                                     fontWeight = FontWeight.Bold,
                                     color = IncomeGreen,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     maxLines = 1,
                                     softWrap = false
                                 )
