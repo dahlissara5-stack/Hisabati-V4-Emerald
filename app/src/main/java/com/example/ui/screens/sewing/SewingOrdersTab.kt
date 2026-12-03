@@ -151,6 +151,10 @@ fun LazyListScope.sewingOrdersItems(
     }
 
     item {
+        FabricConsumptionAuditCard(orders = state.orders)
+    }
+
+    item {
         OrderListControls(state = state, viewModel = viewModel, onPayOrder = onPayOrder, onCancelOrder = onCancelOrder)
     }
 }
@@ -647,6 +651,74 @@ private fun OrderListControls(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun FabricConsumptionAuditCard(orders: List<TailoringOrderEntity>) {
+    val entries = remember(orders) {
+        orders.filter { it.fabricsSummary.contains("إجمالي مخصوم") }
+            .sortedByDescending { it.id }
+    }
+    var expanded by remember { mutableStateOf(false) }
+
+    SandooqiCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("سجل مراجعة استهلاك القماش", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    "${entries.size} طلبية تحتوي على تفاصيل الاستهلاك والهدر",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            TextButton(onClick = { expanded = !expanded }) {
+                Text(if (expanded) "إخفاء" else "مراجعة")
+                Icon(
+                    if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = null
+                )
+            }
+        }
+        if (expanded) {
+            if (entries.isEmpty()) {
+                Text(
+                    "لا توجد سجلات استهلاك قماش محفوظة بعد. ستظهر هنا تفاصيل الأمتار المستخدمة والهدر بعد حفظ الطلبيات الجديدة.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                entries.forEach { order ->
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            "طلبية #${order.id} • ${order.client} • ${order.item}",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            order.fabricsSummary.split(" | ")
+                                .filter { it.contains("إجمالي مخصوم") }
+                                .joinToString("\\n"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+            Text(
+                "سجل للمراجعة فقط؛ لا يغيّر الكميات أو القيود المالية.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }
