@@ -41,6 +41,9 @@ import com.example.ui.theme.*
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.math.roundToLong
 
 data class DraftFabricLine(
@@ -459,6 +462,57 @@ private fun OrderListControls(
                                     ),
                                     border = if (order.stage == st) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
                                 )
+                            }
+                        }
+                        val productionStageIndex = CatalogDefaults.sewingStages.indexOf(order.stage).coerceAtLeast(0)
+                        val productionProgress = if (CatalogDefaults.sewingStages.size <= 1) 1f else
+                            productionStageIndex.toFloat() / (CatalogDefaults.sewingStages.size - 1).toFloat()
+                        val productionHistory = parseProductionStageHistory(order.stageHistory)
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("تقدم الإنتاج", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("${(productionProgress * 100).toInt()}%", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                            }
+                            LinearProgressIndicator(
+                                progress = productionProgress,
+                                modifier = Modifier.fillMaxWidth().height(8.dp),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+                            Text(
+                                "سجل مراحل التنفيذ",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (productionHistory.isEmpty()) {
+                                Text(
+                                    "سيبدأ تسجيل أوقات المراحل من أول تغيير قادم",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            } else {
+                                productionHistory.takeLast(5).asReversed().forEach { event ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(event.second, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                                        Text(
+                                            SimpleDateFormat("dd/MM/yyyy  HH:mm", Locale.getDefault()).format(Date(event.first)),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
                             }
                         }
                         Spacer(Modifier.height(4.dp))
@@ -1032,3 +1086,15 @@ private fun NewOrderBuilderCard(
 }
 
 private fun sOrZero(cents: Long): Long = max(0L, cents)
+
+
+private fun parseProductionStageHistory(raw: String): List<Pair<Long, String>> =
+    raw.lineSequence().mapNotNull { line ->
+        val separator = line.indexOf('|')
+        if (separator <= 0 || separator == line.lastIndex) null
+        else {
+            val timestamp = line.substring(0, separator).toLongOrNull()
+            val stage = line.substring(separator + 1).trim()
+            if (timestamp == null || stage.isBlank()) null else timestamp to stage
+        }
+    }.toList()
