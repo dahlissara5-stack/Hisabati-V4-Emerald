@@ -1432,7 +1432,18 @@ fun ExpensesScreen(
                         .filter { it.categoryKey == item.categoryKey }
                         .singleOrNull()
                 } else {
-                    matchingMarketProducts.singleOrNull()
+                    // Legacy market rows may not have a category saved. Recover a
+                    // photo only when the product-name match is unambiguous, or
+                    // exactly one matching catalog entry has a usable photo.
+                    val photographedMatches = matchingMarketProducts.filter {
+                        it.imageUri.isNotBlank() &&
+                            it.imageUri.trim() !in duplicateCatalogImageUris
+                    }
+                    when {
+                        matchingMarketProducts.size == 1 -> matchingMarketProducts.single()
+                        photographedMatches.size == 1 -> photographedMatches.single()
+                        else -> null
+                    }
                 }
                 // Prefer the image saved with this market row, then the matching
                 // catalog product photo; never borrow a different product's image.
