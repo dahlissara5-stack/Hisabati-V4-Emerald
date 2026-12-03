@@ -52,6 +52,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
     abstract fun warrantyDao(): WarrantyDao
     abstract fun monthRecordDao(): MonthRecordDao
     abstract fun budgetEnvelopeDao(): BudgetEnvelopeDao
+    abstract fun sewingPatternDao(): SewingPatternDao
 
     companion object {
         @Volatile
