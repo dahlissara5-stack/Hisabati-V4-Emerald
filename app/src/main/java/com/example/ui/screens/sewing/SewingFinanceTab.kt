@@ -1,6 +1,7 @@
 package com.example.ui.screens.sewing
 
 import android.content.Intent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -211,7 +212,24 @@ private fun SewingFinanceDashboardAndCashbox(
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("all" to "الكل", "delivered" to "المسلّمة", "open" to "الجارية").forEach { (k, lbl) ->
-                        FilterChip(selected = recFilter == k, onClick = { recFilter = k }, label = { Text(lbl, fontWeight = if (recFilter == k) FontWeight.Bold else FontWeight.Medium) }, shape = RoundedCornerShape(50), modifier = Modifier.weight(1f))
+                        FilterChip(
+                            selected = recFilter == k,
+                            onClick = { recFilter = k },
+                            label = { Text(lbl, fontWeight = if (recFilter == k) FontWeight.Bold else FontWeight.Medium) },
+                            shape = RoundedCornerShape(50),
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                                labelColor = MaterialTheme.colorScheme.onSurface,
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            border = BorderStroke(
+                                1.dp,
+                                if (recFilter == k) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.outline.copy(alpha = 0.68f)
+                            ),
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -522,8 +540,32 @@ private fun SewingFinanceDashboardAndCashbox(
             SectionHeader(title = "ديون الخياطة", subtitle = "مستحقات لكِ عند زبائن أو ديون لوازم عليكِ", icon = Icons.Rounded.ReceiptLong)
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = dIsReceivable, onClick = { dIsReceivable = true }, label = { Text("دين لكِ عند زبون (+)") }, modifier = Modifier.weight(1f))
-                FilterChip(selected = !dIsReceivable, onClick = { dIsReceivable = false }, label = { Text("دين عليكِ لمحل (-)") }, modifier = Modifier.weight(1f))
+                FilterChip(
+                    selected = dIsReceivable,
+                    onClick = { dIsReceivable = true },
+                    label = { Text("دين لكِ عند زبون (+)", maxLines = 1) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                        labelColor = MaterialTheme.colorScheme.onSurface,
+                        selectedContainerColor = IncomeGreen,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    border = BorderStroke(1.dp, if (dIsReceivable) IncomeGreen else MaterialTheme.colorScheme.outline.copy(alpha = 0.68f)),
+                    modifier = Modifier.weight(1f)
+                )
+                FilterChip(
+                    selected = !dIsReceivable,
+                    onClick = { dIsReceivable = false },
+                    label = { Text("دين عليكِ لمحل (-)", maxLines = 1) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                        labelColor = MaterialTheme.colorScheme.onSurface,
+                        selectedContainerColor = ExpenseRed,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    border = BorderStroke(1.dp, if (!dIsReceivable) ExpenseRed else MaterialTheme.colorScheme.outline.copy(alpha = 0.68f)),
+                    modifier = Modifier.weight(1f)
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = dName, onValueChange = { dName = it }, label = { Text("الاسم") }, singleLine = true, modifier = Modifier.weight(1.2f))
@@ -545,7 +587,23 @@ private fun SewingFinanceDashboardAndCashbox(
             OutlinedTextField(value = dSearch, onValueChange = { dSearch = it }, label = { Text("بحث في ديون الخياطة...") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf("all" to "الكل", "open" to "غير مسددة", "paid" to "مسددة", "late" to "متأخرة").forEach { (k, lbl) ->
-                    FilterChip(selected = dFilter == k, onClick = { dFilter = k }, label = { Text(lbl, maxLines = 1) }, modifier = Modifier.weight(1f))
+                    FilterChip(
+                        selected = dFilter == k,
+                        onClick = { dFilter = k },
+                        label = { Text(lbl, maxLines = 1, fontWeight = if (dFilter == k) FontWeight.Bold else FontWeight.Medium) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                            labelColor = MaterialTheme.colorScheme.onSurface,
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = BorderStroke(
+                            1.dp,
+                            if (dFilter == k) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outline.copy(alpha = 0.68f)
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
             filteredSewDebts.forEach { d ->
