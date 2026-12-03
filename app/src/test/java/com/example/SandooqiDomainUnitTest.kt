@@ -2,6 +2,7 @@ package com.example
 
 import com.example.data.backup.BackupManager
 import com.example.data.backup.SandooqiBackupBundle
+import com.example.data.backup.SewingPatternBackup
 import com.example.data.local.CreditorDebtEntity
 import com.example.data.local.MonthRecordEntity
 import com.example.data.local.ObligationEntity
@@ -422,6 +423,34 @@ class SandooqiDomainUnitTest {
         assertTrue(csv.contains("قفطان"))
         assertTrue(!csv.contains("ليلى"))
         assertTrue(!csv.contains("فستان"))
+    }
+
+
+    @Test
+    fun backupManager_roundTripsPortableSewingPatternFiles() {
+        val pattern = SewingPatternBackup(
+            name = "باترون قفطان.pdf",
+            mimeType = "application/pdf",
+            addedAt = 1_796_000_000_000L,
+            contentBase64 = "JVBERi0xLjQK"
+        )
+        val json = BackupManager.encodeJson(
+            emptyBackupBundle(version = 4).copy(sewingPatterns = listOf(pattern))
+        )
+
+        val decoded = BackupManager.decodeJson(json)
+
+        assertEquals(listOf(pattern), decoded?.sewingPatterns)
+    }
+
+    @Test
+    fun backupManager_legacyBackupWithoutPatternListDefaultsToEmpty() {
+        val json = BackupManager.encodeJson(emptyBackupBundle(version = 3))
+            .replace(Regex("""(?m)^\\s*"sewingPatterns"\\s*:\\s*\\[\\],?\\s*\\n"""), "")
+
+        val decoded = BackupManager.decodeJson(json)
+
+        assertEquals(emptyList<SewingPatternBackup>(), decoded?.sewingPatterns)
     }
 
     @Test
