@@ -483,7 +483,7 @@ private fun ToolsSectionTab(
         color = if (selected) accent.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (selected) accent.copy(alpha = 0.88f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.48f)
+            if (selected) accent.copy(alpha = 0.88f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.72f)
         ),
         tonalElevation = if (selected) 3.dp else 0.dp,
         shadowElevation = if (selected) 5.dp else 1.dp
