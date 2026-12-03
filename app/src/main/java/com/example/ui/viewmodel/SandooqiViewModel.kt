@@ -33,6 +33,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     private val sewProjectDao = db.sewProjectDao()
     private val materialDao = db.sewMaterialDao()
     private val measDao = db.customerMeasurementDao()
+    private val sewingPatternDao = db.sewingPatternDao()
     private val marketDao = db.marketItemDao()
     private val priceDao = db.priceCheckDao()
     private val warrantyDao = db.warrantyDao()
@@ -66,9 +67,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         seasonDao.observeAll(),
         orderDao.observeAll(),
         materialDao.observeAll(),
-        measDao.observeAll()
-    ) { goals, seasons, orders, mats, meas ->
-        SavingsSewPart(goals, seasons, orders, mats, meas)
+        measDao.observeAll(),
+        sewingPatternDao.observeAll()
+    ) { goals, seasons, orders, mats, meas, patterns ->
+        SavingsSewPart(goals, seasons, orders, mats, meas, patterns)
     }
 
     private val sewWorkFlow = combine(
@@ -162,6 +164,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             sewDebts = core.debts.filter { it.kind == "sew_debt_in" || it.kind == "sew_debt_out" },
             sewMaterials = sew.mats,
             measurements = sew.meas,
+            sewingPatterns = sew.patterns,
             marketItems = extras.market,
             priceChecks = extras.prices,
             warranties = extras.warranties,
@@ -1611,6 +1614,26 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         if (error != null) showToast(error) else showToast("تم إلغاء الطلبية وتسجيل الاسترداد")
     }
 
+    fun addSewingPattern(name: String, uri: String, mimeType: String) = viewModelScope.launch {
+        if (name.isBlank() || uri.isBlank()) {
+            showToast("تعذر حفظ الملف؛ تحقق من الاسم ومصدر الملف")
+            return@launch
+        }
+        sewingPatternDao.insert(
+            SewingPatternEntity(
+                name = name.trim(),
+                uri = uri,
+                mimeType = mimeType.ifBlank { "application/octet-stream" }
+            )
+        )
+        showToast("تم حفظ الباترون في مكتبة الورشة")
+    }
+
+    fun deleteSewingPattern(id: Long) = viewModelScope.launch {
+        sewingPatternDao.deleteById(id)
+        showToast("تم حذف سجل الباترون من المكتبة")
+    }
+
     fun addSewMaterial(name: String, unit: String, qty: Double, minQty: Double, costPerUnitCents: Long, deductFromTreasury: Boolean) = viewModelScope.launch {
         if (name.isBlank() || !qty.isFinite() || qty <= 0.0 || !minQty.isFinite() || minQty < 0.0 || costPerUnitCents < 0L) {
             showToast("تحقق من اسم المادة والكمية والحد الأدنى والتكلفة")
@@ -2465,7 +2488,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val seasons: List<SeasonalBudgetEntity>,
         val orders: List<TailoringOrderEntity>,
         val mats: List<SewMaterialEntity>,
-        val meas: List<CustomerMeasurementEntity>
+        val meas: List<CustomerMeasurementEntity>,
+        val patterns: List<SewingPatternEntity>
     )
 
     private data class ExtrasPart(
