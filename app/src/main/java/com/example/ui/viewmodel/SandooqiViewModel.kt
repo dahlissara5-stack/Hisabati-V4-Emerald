@@ -2463,6 +2463,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             sewProjectDao.clearAll()
             materialDao.clearAll()
             measDao.clearAll()
+            sewingPatternDao.clearAll()
             marketDao.clearAll()
             priceDao.clearAll()
             warrantyDao.clearAll()
@@ -2472,7 +2473,18 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             monthDao.upsert(MonthRecordEntity(ym = DateUtils.currentYM(), salary1Cents = 0L, salary2Cents = 0L))
             goalDao.insert(SavingsGoalEntity(name = "حصّالة الطوارئ والعيد", targetCents = 50_000_00L))
         }
-        showToast("تم تصفير جميع البيانات")
+
+        // Pattern files live outside Room, so remove their private archive after
+        // the database transaction has safely cleared the corresponding records.
+        val patternsDeleted = withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val patternsDir = File(getApplication<Application>().filesDir, "sewing_patterns")
+            !patternsDir.exists() || patternsDir.deleteRecursively()
+        }
+        if (patternsDeleted) {
+            showToast("تم تصفير جميع البيانات")
+        } else {
+            showToast("تم تصفير البيانات، لكن تعذر حذف بعض ملفات الباترونات")
+        }
     }
 
     private fun accountTitle(id: String) = when (id) {
