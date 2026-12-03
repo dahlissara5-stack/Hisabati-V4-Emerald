@@ -168,6 +168,7 @@ data class CustomerMeasurementEntity(
     val phone: String = "",
     val garmentType: String = "عام",
     val len: String = "",
+    val width: String = "",
     val shoulder: String = "",
     val chest: String = "",
     val waist: String = "",
