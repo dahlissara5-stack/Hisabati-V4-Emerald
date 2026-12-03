@@ -1403,16 +1403,34 @@ fun DebtsScreen(
                                                     )
                                                 }
                                             }
-                                            Text(
-                                                "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
+                                            Row(
                                                 modifier = Modifier.fillMaxWidth(),
-                                                style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = ExpenseRed,
-                                                textAlign = TextAlign.End,
-                                                maxLines = 1,
-                                                softWrap = false
-                                            )
+                                                horizontalArrangement = Arrangement.End,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Surface(
+                                                    shape = RoundedCornerShape(50),
+                                                    color = ExpenseRed.copy(alpha = 0.13f),
+                                                    border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.22f))
+                                                ) {
+                                                    Icon(
+                                                        Icons.Rounded.ArrowUpward,
+                                                        contentDescription = "خصم",
+                                                        tint = ExpenseRed,
+                                                        modifier = Modifier.padding(6.dp).size(15.dp)
+                                                    )
+                                                }
+                                                Spacer(Modifier.width(7.dp))
+                                                Text(
+                                                    "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = ExpenseRed,
+                                                    textAlign = TextAlign.End,
+                                                    maxLines = 1,
+                                                    softWrap = false
+                                                )
+                                            }
                                         }
                                     }
                                 }
