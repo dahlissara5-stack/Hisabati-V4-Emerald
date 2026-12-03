@@ -714,12 +714,11 @@ private fun AccountBalanceCard(
                         Text(
                             MoneyFormat.formatDzd(summary.totalInDisplayCents, privacyMode),
                             color = IncomeGreen,
-                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 12.sp, fontFeatureSettings = "tnum"),
+                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 11.sp, lineHeight = 13.sp, fontFeatureSettings = "tnum"),
                             fontWeight = FontWeight.ExtraBold,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
+                            maxLines = 2,
+                            softWrap = true
                         )
                     }
                 }
@@ -737,9 +736,11 @@ private fun AccountBalanceCard(
                         Text(
                             MoneyFormat.formatDzd(summary.totalOutDisplayCents, privacyMode),
                             color = ExpenseRed,
-                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 11.sp, lineHeight = 13.sp, fontFeatureSettings = "tnum"),
                             fontWeight = FontWeight.ExtraBold,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            maxLines = 2,
+                            softWrap = true
                         )
                     }
                 }
