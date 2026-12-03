@@ -143,8 +143,8 @@ fun ToolsScreen(
         if (uri != null) {
             backupScope.launch {
                 try {
-                    val json = viewModel.exportJsonBackup()
                     withContext(Dispatchers.IO) {
+                        val json = viewModel.exportJsonBackup()
                         context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
                             ?: throw IllegalStateException("تعذر فتح ملف الحفظ")
                     }
