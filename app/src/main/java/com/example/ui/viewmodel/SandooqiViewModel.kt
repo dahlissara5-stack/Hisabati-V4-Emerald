@@ -2309,11 +2309,14 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     suspend fun exportJsonBackup(): String = withContext(Dispatchers.IO) {
         val s = uiState.value
+        var totalPatternBytes = 0L
         val patternBackups = s.sewingPatterns.map { pattern ->
             val source = File(pattern.uri)
             require(source.isFile && source.canRead()) { "تعذر قراءة ملف الباترون: ${pattern.name}" }
             val bytes = source.readBytes()
             require(bytes.isNotEmpty() && bytes.size <= 20 * 1024 * 1024) { "حجم ملف الباترون غير صالح: ${pattern.name}" }
+            totalPatternBytes += bytes.size
+            require(totalPatternBytes <= 80L * 1024 * 1024) { "إجمالي ملفات الباترونات يتجاوز الحد المسموح للنسخة الاحتياطية" }
             com.example.data.backup.SewingPatternBackup(
                 name = pattern.name,
                 mimeType = pattern.mimeType,
@@ -2377,6 +2380,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         var stagedPatternDir: File? = null
         var previousPatternDir: File? = null
         var installedPatternDir: File? = null
+        var databaseImportCommitted = false
         try {
             if (importSettings) {
                 previousSettings = prefs.settingsFlow.first()
@@ -2471,8 +2475,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 // Keep settings opt-in, and include them in the guarded restore operation.
                 if (importSettings) prefs.applySettings(bundle.settings)
             }
+            databaseImportCommitted = true
 
-            withContext(Dispatchers.IO) {
+            withContext(NonCancellable + Dispatchers.IO) {
                 previousPatternDir?.deleteRecursively()
                 stagedPatternDir?.deleteRecursively()
             }
@@ -2481,30 +2486,34 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             stagedPatternDir = null
             showToast("تمت الاستعادة بنجاح، وحُفظت نسخة حماية من البيانات السابقة داخل التطبيق")
         } catch (cancelled: CancellationException) {
-            withContext(NonCancellable + Dispatchers.IO) {
-                stagedPatternDir?.deleteRecursively()
-                if (installedPatternDir != null) livePatternDir.deleteRecursively()
-                previousPatternDir?.let { previous ->
-                    if (livePatternDir.exists()) livePatternDir.deleteRecursively()
-                    previous.renameTo(livePatternDir)
+            if (!databaseImportCommitted) {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    stagedPatternDir?.deleteRecursively()
+                    if (installedPatternDir != null) livePatternDir.deleteRecursively()
+                    previousPatternDir?.let { previous ->
+                        if (livePatternDir.exists()) livePatternDir.deleteRecursively()
+                        previous.renameTo(livePatternDir)
+                    }
                 }
-            }
-            previousSettings?.let { old ->
-                withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
+                previousSettings?.let { old ->
+                    withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
+                }
             }
             throw cancelled
         } catch (_: Exception) {
-            // If the database transaction fails, restore the previous files as well.
-            withContext(NonCancellable + Dispatchers.IO) {
-                stagedPatternDir?.deleteRecursively()
-                if (installedPatternDir != null) livePatternDir.deleteRecursively()
-                previousPatternDir?.let { previous ->
-                    if (livePatternDir.exists()) livePatternDir.deleteRecursively()
-                    previous.renameTo(livePatternDir)
+            // If the database transaction failed, restore only files moved by this import.
+            if (!databaseImportCommitted) {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    stagedPatternDir?.deleteRecursively()
+                    if (installedPatternDir != null) livePatternDir.deleteRecursively()
+                    previousPatternDir?.let { previous ->
+                        if (livePatternDir.exists()) livePatternDir.deleteRecursively()
+                        previous.renameTo(livePatternDir)
+                    }
                 }
-            }
-            previousSettings?.let { old ->
-                withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
+                previousSettings?.let { old ->
+                    withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
+                }
             }
             showToast("تعذر استيراد النسخة الاحتياطية؛ لم يتم اعتماد التغييرات")
         }
