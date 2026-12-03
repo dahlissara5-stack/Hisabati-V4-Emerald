@@ -35,7 +35,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import android.net.Uri
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -1502,30 +1504,48 @@ fun ExpensesScreen(
                                     .background(MaterialTheme.colorScheme.surfaceVariant),
                                 contentAlignment = Alignment.Center
                             ) {
-                                val marketPhotoPainter = rememberAsyncImagePainter(
-                                    model = savedMarketImage.takeIf { it.isNotBlank() }
-                                )
-                                if (marketPhotoPainter.state is AsyncImagePainter.State.Success) {
-                                    Image(
-                                        painter = marketPhotoPainter,
+                                val context = LocalContext.current
+                                // Built-in catalog photos are Android drawable resources.
+                                // Resolve them directly instead of relying on Coil to interpret
+                                // a hard-coded android.resource URI (which may fail on some devices).
+                                val localDrawableId = remember(savedMarketImage, context) {
+                                    if (savedMarketImage.startsWith("android.resource://")) {
+                                        val resourceName = Uri.parse(savedMarketImage).lastPathSegment.orEmpty()
+                                        context.resources.getIdentifier(
+                                            resourceName,
+                                            "drawable",
+                                            context.packageName
+                                        ).takeIf { it != 0 }
+                                    } else null
+                                }
+                                when {
+                                    localDrawableId != null -> Image(
+                                        painter = painterResource(localDrawableId),
                                         contentDescription = item.name,
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize()
                                     )
-                                } else {
-                                    // Keep product emoji and 3D illustrations out of the market list.
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Inventory2,
-                                            contentDescription = item.name,
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(28.dp)
-                                        )
+                                    savedMarketImage.isNotBlank() -> AsyncImage(
+                                        model = savedMarketImage,
+                                        contentDescription = item.name,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                    else -> {
+                                        // Keep product emoji and 3D illustrations out of the market list.
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Inventory2,
+                                                contentDescription = item.name,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(28.dp)
+                                            )
+                                        }
                                     }
                                 }
                             }
