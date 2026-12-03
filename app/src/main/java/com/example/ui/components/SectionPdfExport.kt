@@ -27,8 +27,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.ceil
+import kotlin.math.max
 
-/** Multi-page Arabic PDF export for a section's actual data. Export never mutates app data. */
+/** Branded, multi-page Arabic PDF report. Export never mutates app data. */
 @Composable
 fun SectionPdfExportButton(
     title: String,
@@ -57,25 +58,61 @@ fun SectionPdfExportButton(
     }
 }
 
-private fun drawRtlText(
-    canvas: Canvas,
-    value: String,
-    paint: Paint,
-    width: Int,
-    x: Float,
-    y: Float
-) {
-    val textPaint = TextPaint(paint)
-    val layout = StaticLayout.Builder.obtain(value, 0, value.length, textPaint, width)
+private enum class BlockType { METRIC, SECTION, ROW }
+
+private data class PdfBlock(
+    val text: String,
+    val type: BlockType,
+    val secondary: String = ""
+)
+
+private fun makeBlocks(details: List<String>): List<PdfBlock> {
+    val clean = details.map { it.trim() }.filter { it.isNotBlank() }
+    val metrics = clean.filter {
+        it.startsWith("إجمالي الرصيد:") || it.startsWith("المداخيل:") ||
+            it.startsWith("المصروف النقدي:") || it.startsWith("المصروف المسجل:") ||
+            it.startsWith("صافي التدفق:")
+    }
+    val metricBlocks = metrics.map { line ->
+        val parts = line.split(":", limit = 2)
+        PdfBlock(parts.firstOrNull().orEmpty(), BlockType.METRIC, parts.getOrNull(1)?.trim().orEmpty())
+    }
+    val remaining = clean.filterNot { it in metrics }
+    val blocks = mutableListOf<PdfBlock>()
+    var previousWasSection = false
+    remaining.forEach { line ->
+        val isSection = line in setOf(
+            "توزيع المصاريف حسب الفئة",
+            "تفاصيل الحركات الشهرية",
+            "تقرير الخياطة",
+            "مقارنة آخر ستة أشهر"
+        )
+        if (isSection) {
+            blocks += PdfBlock(line, BlockType.SECTION)
+            previousWasSection = true
+        } else {
+            val parts = line.split(" | ")
+            val display = when {
+                parts.size >= 3 -> parts.joinToString("     •     ")
+                else -> line
+            }
+            blocks += PdfBlock(display, BlockType.ROW)
+            previousWasSection = false
+        }
+    }
+    return buildList {
+        addAll(metricBlocks)
+        addAll(blocks)
+    }
+}
+
+private fun makeLayout(value: String, paint: TextPaint, width: Int): StaticLayout =
+    StaticLayout.Builder.obtain(value, 0, value.length, paint, width)
         .setAlignment(Layout.Alignment.ALIGN_NORMAL)
         .setTextDirection(TextDirectionHeuristics.RTL)
         .setIncludePad(false)
+        .setLineSpacing(2f, 1.05f)
         .build()
-    canvas.save()
-    canvas.translate(x, y)
-    layout.draw(canvas)
-    canvas.restore()
-}
 
 private fun writeSectionPdf(
     context: android.content.Context,
@@ -86,90 +123,182 @@ private fun writeSectionPdf(
     val document = PdfDocument()
     val pageWidth = 595
     val pageHeight = 842
-    val margin = 38f
+    val margin = 34f
     val contentWidth = (pageWidth - margin * 2).toInt()
-    val bodyTop = 104f
-    val bodyHeight = 680f
-    val bodyText = details.filter { it.isNotBlank() }.joinToString("\n") { it.trim() }
-        .ifBlank { "لا توجد سجلات مسجلة في هذا القسم خلال الفترة المحددة." }
+    val contentTop = 154f
+    val contentBottom = 780f
+    val emerald = android.graphics.Color.rgb(0, 105, 82)
+    val purple = android.graphics.Color.rgb(91, 55, 153)
+    val blue = android.graphics.Color.rgb(0, 107, 255)
+    val ink = android.graphics.Color.rgb(39, 43, 52)
+    val muted = android.graphics.Color.rgb(112, 116, 126)
+    val pale = android.graphics.Color.rgb(246, 243, 252)
+    val line = android.graphics.Color.rgb(225, 222, 233)
+    val green = android.graphics.Color.rgb(20, 145, 99)
+    val red = android.graphics.Color.rgb(205, 69, 82)
 
-    val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.rgb(42, 39, 49)
-        textSize = 10.5f
-        typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-    }
-    val bodyLayout = StaticLayout.Builder.obtain(bodyText, 0, bodyText.length, textPaint, contentWidth)
-        .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-        .setTextDirection(TextDirectionHeuristics.RTL)
-        .setIncludePad(true)
-        .setLineSpacing(3f, 1.08f)
-        .build()
-    val pages = maxOf(1, ceil(bodyLayout.height / bodyHeight).toInt())
-
+    val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = emerald }
+    val accentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = blue }
+    val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = pale }
+    val whitePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE }
+    val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = line; strokeWidth = 1f }
     val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.rgb(77, 38, 145)
-        textSize = 20f
+        color = android.graphics.Color.WHITE
+        textSize = 21f
         typeface = Typeface.create("sans-serif", Typeface.BOLD)
         textAlign = Paint.Align.RIGHT
     }
-    val subtitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.rgb(105, 99, 113)
-        textSize = 9f
+    val brandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.rgb(220, 246, 239)
+        textSize = 10f
+        typeface = Typeface.create("sans-serif", Typeface.BOLD)
         textAlign = Paint.Align.RIGHT
-        typeface = Typeface.create("sans-serif", Typeface.NORMAL)
     }
-    val rulePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.rgb(220, 211, 232)
-        strokeWidth = 1f
+    val metaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = muted
+        textSize = 8.5f
+        textAlign = Paint.Align.RIGHT
+    }
+    val sectionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = purple
+        textSize = 12f
+        typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        textAlign = Paint.Align.RIGHT
     }
     val footerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.rgb(110, 104, 118)
+        color = muted
         textSize = 8f
         textAlign = Paint.Align.CENTER
     }
-    val dateText = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(Date())
+    val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ink
+        textSize = 9.2f
+        typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+    }
+    val metricLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = muted
+        textSize = 8.2f
+        textAlign = Paint.Align.RIGHT
+        typeface = Typeface.create("sans-serif", Typeface.BOLD)
+    }
+    val metricValuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = emerald
+        textSize = 11.5f
+        textAlign = Paint.Align.RIGHT
+        typeface = Typeface.create("sans-serif", Typeface.BOLD)
+    }
+
+    val dateText = SimpleDateFormat("yyyy-MM-dd  HH:mm", Locale.ROOT).format(Date())
+    val blocks = makeBlocks(details)
+    val metrics = blocks.filter { it.type == BlockType.METRIC }
+    val bodyBlocks = blocks.filter { it.type != BlockType.METRIC }
+    val metricRows = metrics.chunked(2)
+    val metricHeight = 48f
+    val metricGap = 8f
+    val metricsHeight = if (metricRows.isEmpty()) 0f else metricRows.size * metricHeight + (metricRows.size - 1) * metricGap
+    val firstPageTop = contentTop + metricsHeight + if (metrics.isNotEmpty()) 12f else 0f
+
+    // Pre-measure and paginate content so no row is cut between pages.
+    val pages = mutableListOf<MutableList<PdfBlock>>()
+    var current = mutableListOf<PdfBlock>()
+    var y = firstPageTop
+    bodyBlocks.forEach { block ->
+        val rowWidth = contentWidth - 24
+        val layout = makeLayout(block.text, bodyPaint, rowWidth)
+        val height = when (block.type) {
+            BlockType.SECTION -> 34f
+            BlockType.ROW -> max(30f, layout.height + 16f)
+            BlockType.METRIC -> metricHeight
+        }
+        if (y + height > contentBottom && current.isNotEmpty()) {
+            pages += current
+            current = mutableListOf()
+            y = contentTop
+        }
+        current += block
+        y += height
+    }
+    if (current.isNotEmpty() || pages.isEmpty()) pages += current
 
     try {
-        for (pageIndex in 0 until pages) {
-            val info = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageIndex + 1).create()
-            val page = document.startPage(info)
-            val canvas: Canvas = page.canvas
-            canvas.drawText("حساباتي V4 Emerald", pageWidth - margin, 38f, subtitlePaint.apply {
-                textSize = 10f
-                typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        pages.forEachIndexed { pageIndex, pageBlocks ->
+            val pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageIndex + 1).create()
+            val page = document.startPage(pageInfo)
+            val canvas = page.canvas
+
+            // Branded report masthead.
+            canvas.drawRoundRect(0f, 0f, pageWidth.toFloat(), 132f, 0f, 0f, headerPaint)
+            canvas.drawRoundRect(pageWidth - 12f, 0f, pageWidth.toFloat(), 132f, 0f, 0f, accentPaint)
+            canvas.drawText("حساباتي V4 Emerald", pageWidth - margin, 30f, brandPaint)
+            val titleLayout = makeLayout(title, TextPaint(titlePaint), contentWidth)
+            canvas.save()
+            canvas.translate(margin, 43f)
+            titleLayout.draw(canvas)
+            canvas.restore()
+            canvas.drawText("تقرير مالي وإداري", pageWidth - margin, 105f, brandPaint)
+            canvas.drawText("تاريخ الإصدار: $dateText", margin, 105f, brandPaint.apply {
+                textAlign = Paint.Align.LEFT
             })
-            drawRtlText(canvas, title, titlePaint, contentWidth, margin, 48f)
-            drawRtlText(
-                canvas,
-                "تاريخ التصدير: $dateText",
-                subtitlePaint,
-                contentWidth,
-                margin,
-                73f
-            )
-            canvas.drawLine(margin, 96f, pageWidth - margin, 96f, rulePaint)
+            brandPaint.textAlign = Paint.Align.RIGHT
 
-            canvas.save()
-            canvas.clipRect(margin, bodyTop, pageWidth - margin, bodyTop + bodyHeight)
-            canvas.translate(margin, bodyTop - pageIndex * bodyHeight)
-            bodyLayout.draw(canvas)
-            canvas.restore()
+            var cursor = contentTop
+            if (pageIndex == 0 && metrics.isNotEmpty()) {
+                metricRows.forEach { pair ->
+                    val cardW = (contentWidth - metricGap) / 2f
+                    pair.forEachIndexed { index, metric ->
+                        val left = if (index == 0) margin else margin + cardW + metricGap
+                        val right = left + cardW
+                        canvas.drawRoundRect(left, cursor, right, cursor + metricHeight, 10f, 10f, cardPaint)
+                        canvas.drawRect(left, cursor + 7f, left + 3f, cursor + metricHeight - 7f, accentPaint)
+                        canvas.drawText(metric.text, right - 10f, cursor + 17f, metricLabelPaint)
+                        val valueLayout = makeLayout(metric.secondary, TextPaint(metricValuePaint), (cardW - 20f).toInt())
+                        canvas.save()
+                        canvas.translate(left + 8f, cursor + 23f)
+                        valueLayout.draw(canvas)
+                        canvas.restore()
+                    }
+                    cursor += metricHeight + metricGap
+                }
+                cursor += 4f
+            }
 
-            canvas.drawLine(margin, 802f, pageWidth - margin, 802f, rulePaint)
-            val footer = "صفحة ${pageIndex + 1} من $pages"
-            val footerLayout = StaticLayout.Builder.obtain(
-                footer, 0, footer.length, TextPaint(footerPaint), contentWidth
+            pageBlocks.forEach { block ->
+                when (block.type) {
+                    BlockType.SECTION -> {
+                        canvas.drawRoundRect(margin, cursor, pageWidth - margin, cursor + 27f, 7f, 7f, cardPaint)
+                        canvas.drawRect(margin, cursor + 5f, margin + 3f, cursor + 22f, accentPaint)
+                        canvas.drawText(block.text, pageWidth - margin - 10f, cursor + 18f, sectionPaint)
+                        cursor += 34f
+                    }
+                    BlockType.ROW -> {
+                        val layout = makeLayout(block.text, bodyPaint, contentWidth - 24)
+                        val rowHeight = max(30f, layout.height + 16f)
+                        canvas.drawRoundRect(margin, cursor, pageWidth - margin, cursor + rowHeight - 3f, 6f, 6f, whitePaint)
+                        canvas.drawRoundRect(margin, cursor, pageWidth - margin, cursor + rowHeight - 3f, 6f, 6f, cardPaint.apply {
+                            alpha = 105
+                        })
+                        cardPaint.alpha = 255
+                        canvas.save()
+                        canvas.translate(margin + 12f, cursor + 8f)
+                        layout.draw(canvas)
+                        canvas.restore()
+                        cursor += rowHeight
+                    }
+                    BlockType.METRIC -> Unit
+                }
+            }
+
+            canvas.drawLine(margin, 802f, pageWidth - margin, 802f, dividerPaint)
+            canvas.drawText(
+                "حساباتي V4 Emerald     •     صفحة ${pageIndex + 1} من ${pages.size}",
+                pageWidth / 2f,
+                820f,
+                footerPaint
             )
-                .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                .setTextDirection(TextDirectionHeuristics.RTL)
-                .setIncludePad(false)
-                .build()
-            canvas.save()
-            canvas.translate(margin, 808f)
-            footerLayout.draw(canvas)
-            canvas.restore()
+            canvas.drawText("تقرير مُنشأ من بيانات التطبيق", pageWidth - margin, 820f, metaPaint)
             document.finishPage(page)
         }
+
         context.contentResolver.openOutputStream(uri)?.use { document.writeTo(it) }
             ?: error("تعذر فتح ملف الوجهة")
     } finally {
