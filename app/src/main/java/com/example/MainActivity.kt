@@ -100,8 +100,13 @@ class MainActivity : FragmentActivity() {
 @Composable
 fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var showWelcome by remember { mutableStateOf(true) }
     val context = LocalContext.current
+    val welcomePreferences = remember(context) {
+        context.getSharedPreferences("hisabati_ui", 0)
+    }
+    var showWelcome by remember(welcomePreferences) {
+        mutableStateOf(!welcomePreferences.getBoolean("welcome_seen", false))
+    }
     val clickSoundView = LocalView.current
     val activity = context as? FragmentActivity
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -164,7 +169,10 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
             LocalLayoutDirection provides if (state.settings.language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
         ) {
         if (showWelcome) {
-            WelcomeScreen(onEnter = { showWelcome = false })
+            WelcomeScreen(onEnter = {
+                welcomePreferences.edit().putBoolean("welcome_seen", true).apply()
+                showWelcome = false
+            })
             return@CompositionLocalProvider
         }
 
