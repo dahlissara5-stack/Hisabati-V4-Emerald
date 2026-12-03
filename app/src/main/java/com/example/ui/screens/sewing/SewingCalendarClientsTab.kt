@@ -315,7 +315,7 @@ private fun ClientsBookAndServiceSection(
             if (editingMeasurementId != null) {
                 TextButton(onClick = {
                     editingMeasurementId = null; mName = ""; mPhone = ""; mGarmentType = "لباس"
-                    mLen = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""
+                    mLen = ""; mWidth = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""
                 }) { Text("إلغاء التعديل") }
             }
 
@@ -338,7 +338,7 @@ private fun ClientsBookAndServiceSection(
                     color = MaterialTheme.colorScheme.primary
                 )
                 filteredMeas.forEach { m ->
-                    val summary = "اللباس:${m.garmentType} • طول:${m.len}" + (if (m.garmentType == "كوزينة") " • عرض:${m.width}" else " كتف:${m.shoulder} صدر:${m.chest} خصر:${m.waist} أرداف:${m.hip} كم:${m.sleeve}"
+                    val summary = "اللباس:${m.garmentType} • طول:${m.len}" + (if (m.garmentType == "كوزينة") " • عرض:${m.width}" else " كتف:${m.shoulder} صدر:${m.chest} خصر:${m.waist} أرداف:${m.hip} كم:${m.sleeve}")
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -454,8 +454,10 @@ private fun ClientsBookAndServiceSection(
                                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                             Text(m.garmentType, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                             Text("الطول: ${m.len.ifBlank { "—" }}  •  ${if (m.garmentType == "كوزينة") "العرض: ${m.width.ifBlank { "—" }}" else "الكتف: ${m.shoulder.ifBlank { "—" }}"}", style = MaterialTheme.typography.bodySmall)
-                                            Text("الصدر: ${m.chest.ifBlank { "—" }}  •  الخصر: ${m.waist.ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
-                                            Text("الأرداف: ${m.hip.ifBlank { "—" }}  •  الكم: ${m.sleeve.ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
+                                            if (m.garmentType != "كوزينة") {
+                                                Text("الصدر: ${m.chest.ifBlank { "—" }}  •  الخصر: ${m.waist.ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
+                                                Text("الأرداف: ${m.hip.ifBlank { "—" }}  •  الكم: ${m.sleeve.ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
+                                            }
                                         }
                                     }
                                 }
