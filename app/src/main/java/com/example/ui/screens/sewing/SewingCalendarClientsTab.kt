@@ -164,6 +164,7 @@ private fun ClientsBookAndServiceSection(
     var mPhone by remember { mutableStateOf("") }
     var mGarmentType by remember { mutableStateOf("لباس") }
     var mLen by remember { mutableStateOf("") }
+    var mWidth by remember { mutableStateOf("") }
     var mSh by remember { mutableStateOf("") }
     var mChest by remember { mutableStateOf("") }
     var mWaist by remember { mutableStateOf("") }
@@ -270,19 +271,26 @@ private fun ClientsBookAndServiceSection(
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = mLen, onValueChange = { mLen = it }, label = { Text("الطول") }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = mSh, onValueChange = { mSh = it }, label = { Text("الكتف") }, singleLine = true, modifier = Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = mChest, onValueChange = { mChest = it }, label = { Text("الصدر") }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = mWaist, onValueChange = { mWaist = it }, label = { Text("الخصر") }, singleLine = true, modifier = Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = mHip, onValueChange = { mHip = it }, label = { Text("الأرداف") }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = mSleeve, onValueChange = { mSleeve = it }, label = { Text("الكم") }, singleLine = true, modifier = Modifier.weight(1f))
+            if (mGarmentType == "كوزينة") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = mLen, onValueChange = { mLen = it }, label = { Text("الطول") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = mWidth, onValueChange = { mWidth = it }, label = { Text("العرض") }, singleLine = true, modifier = Modifier.weight(1f))
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = mLen, onValueChange = { mLen = it }, label = { Text("الطول") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = mSh, onValueChange = { mSh = it }, label = { Text("الكتف") }, singleLine = true, modifier = Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = mChest, onValueChange = { mChest = it }, label = { Text("الصدر") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = mWaist, onValueChange = { mWaist = it }, label = { Text("الخصر") }, singleLine = true, modifier = Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = mHip, onValueChange = { mHip = it }, label = { Text("الأرداف") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = mSleeve, onValueChange = { mSleeve = it }, label = { Text("الكم") }, singleLine = true, modifier = Modifier.weight(1f))
+                }
             }
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(value = mNote, onValueChange = { mNote = it }, label = { Text("ملاحظات (رقبة، قماش...)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -292,14 +300,14 @@ private fun ClientsBookAndServiceSection(
                     val measurement = CustomerMeasurementEntity(
                         id = editingMeasurementId ?: 0L,
                         name = mName.trim(), phone = mPhone, garmentType = mGarmentType.ifBlank { "عام" },
-                        len = mLen, shoulder = mSh, chest = mChest, waist = mWaist,
+                        len = mLen, width = mWidth, shoulder = mSh, chest = mChest, waist = mWaist,
                         hip = mHip, sleeve = mSleeve, note = mNote
                     )
                     if (editingMeasurementId == null) viewModel.addMeasurement(measurement)
                     else viewModel.updateMeasurement(measurement)
                     if (mName.isNotBlank()) {
                         editingMeasurementId = null
-                        mName = ""; mPhone = ""; mGarmentType = "لباس"; mLen = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""
+                        mName = ""; mPhone = ""; mGarmentType = "لباس"; mLen = ""; mWidth = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""
                     }
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -330,7 +338,7 @@ private fun ClientsBookAndServiceSection(
                     color = MaterialTheme.colorScheme.primary
                 )
                 filteredMeas.forEach { m ->
-                    val summary = "اللباس:${m.garmentType} • طول:${m.len} كتف:${m.shoulder} صدر:${m.chest} خصر:${m.waist} أرداف:${m.hip} كم:${m.sleeve}"
+                    val summary = "اللباس:${m.garmentType} • طول:${m.len}" + (if (m.garmentType == "كوزينة") " • عرض:${m.width}" else " كتف:${m.shoulder} صدر:${m.chest} خصر:${m.waist} أرداف:${m.hip} كم:${m.sleeve}"
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -356,7 +364,7 @@ private fun ClientsBookAndServiceSection(
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     MeasurementValueCell("الطول", m.len, Modifier.weight(1f))
-                                    MeasurementValueCell("الكتف", m.shoulder, Modifier.weight(1f))
+                                    MeasurementValueCell(if (m.garmentType == "كوزينة") "العرض" else "الكتف", if (m.garmentType == "كوزينة") m.width else m.shoulder, Modifier.weight(1f))
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     MeasurementValueCell("الصدر", m.chest, Modifier.weight(1f))
@@ -382,7 +390,7 @@ private fun ClientsBookAndServiceSection(
                                 TextButton(onClick = { onStartOrderForClient(m.name, m.phone, summary) }) { Text("استخدام في طلبية") }
                                 IconButton(onClick = {
                                     editingMeasurementId = m.id; mName = m.name; mPhone = m.phone
-                                    mGarmentType = m.garmentType; mLen = m.len; mSh = m.shoulder
+                                    mGarmentType = m.garmentType; mLen = m.len; mWidth = m.width; mSh = m.shoulder
                                     mChest = m.chest; mWaist = m.waist; mHip = m.hip
                                     mSleeve = m.sleeve; mNote = m.note
                                 }) { Icon(Icons.Rounded.Edit, contentDescription = "تعديل المقاسات") }
@@ -445,7 +453,7 @@ private fun ClientsBookAndServiceSection(
                                     ) {
                                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                             Text(m.garmentType, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                                            Text("الطول: ${m.len.ifBlank { "—" }}  •  الكتف: ${m.shoulder.ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
+                                            Text("الطول: ${m.len.ifBlank { "—" }}  •  ${if (m.garmentType == "كوزينة") "العرض: ${m.width.ifBlank { "—" }}" else "الكتف: ${m.shoulder.ifBlank { "—" }}"}", style = MaterialTheme.typography.bodySmall)
                                             Text("الصدر: ${m.chest.ifBlank { "—" }}  •  الخصر: ${m.waist.ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
                                             Text("الأرداف: ${m.hip.ifBlank { "—" }}  •  الكم: ${m.sleeve.ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
                                         }
