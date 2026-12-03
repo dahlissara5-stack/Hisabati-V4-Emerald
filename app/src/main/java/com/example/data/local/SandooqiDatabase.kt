@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
         BudgetEnvelopeBalanceEntity::class,
         BudgetEnvelopeMovementEntity::class
     ],
-    version = 10,
+    version = 11,
     exportSchema = false
 )
 abstract class SandooqiDatabase : RoomDatabase() {
@@ -114,6 +114,13 @@ abstract class SandooqiDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Optional worker assignment; existing orders remain unassigned.
+                db.execSQL("ALTER TABLE tailoring_orders ADD COLUMN assignedWorker TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun getInstance(context: Context): SandooqiDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -125,7 +132,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
                 appContext,
                 SandooqiDatabase::class.java,
                 "sandooqi_local.db"
-            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).addCallback(object : Callback() {
+            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11).addCallback(object : Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
                     CoroutineScope(Dispatchers.IO).launch {
