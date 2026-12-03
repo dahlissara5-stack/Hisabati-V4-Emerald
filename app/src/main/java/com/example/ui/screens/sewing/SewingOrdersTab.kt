@@ -138,6 +138,10 @@ fun LazyListScope.sewingOrdersItems(
     }
 
     item {
+        WorkerLoadSummary(state = state)
+    }
+
+    item {
         OrderListControls(state = state, viewModel = viewModel, onPayOrder = onPayOrder, onCancelOrder = onCancelOrder)
     }
 }
@@ -1142,3 +1146,51 @@ private fun parseProductionStageHistory(raw: String): List<Pair<Long, String>> =
             if (timestamp == null || stage.isBlank()) null else timestamp to stage
         }
     }.toList()
+
+@Composable
+private fun WorkerLoadSummary(state: SandooqiUiState) {
+    val workers = state.orders
+        .filter { !it.isCancelled && it.assignedWorker.isNotBlank() }
+        .groupBy { it.assignedWorker.trim() }
+        .map { (name, orders) ->
+            Triple(name, orders.count { !it.isDone }, orders.count { it.isDone })
+        }
+        .sortedWith(compareByDescending<Triple<String, Int, Int>> { it.second }.thenBy { it.first })
+
+    SandooqiCard {
+        SectionHeader(
+            title = "توزيع العمل على الخياطين",
+            subtitle = "متابعة الطلبيات الجارية والمنجزة لكل خياط",
+            icon = Icons.Rounded.Groups
+        )
+        if (workers.isEmpty()) {
+            Text(
+                "لم يتم تعيين خياطين بعد. عيّن مسؤولاً لكل طلبية ليظهر توزيع العمل هنا.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            workers.forEach { (name, active, completed) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        AssistChip(
+                            onClick = {},
+                            label = { Text("$active جارية") },
+                            leadingIcon = { Icon(Icons.Rounded.PendingActions, contentDescription = null) }
+                        )
+                        AssistChip(
+                            onClick = {},
+                            label = { Text("$completed منجزة") },
+                            leadingIcon = { Icon(Icons.Rounded.CheckCircle, contentDescription = null) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
