@@ -443,6 +443,7 @@ private fun SewingScannedPatternArchive(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var patternName by remember { mutableStateOf("") }
+    var pendingDeletePattern by remember { mutableStateOf<Triple<Long, String, String>?>(null) }
 
     val saveDocument: (Uri, String, String) -> Unit = { sourceUri, name, mimeType ->
         scope.launch {
@@ -590,8 +591,7 @@ private fun SewingScannedPatternArchive(
                         }
                     }) { Text("فتح") }
                     IconButton(onClick = {
-                        File(pattern.uri).delete()
-                        viewModel.deleteSewingPattern(pattern.id)
+                        pendingDeletePattern = Triple(pattern.id, pattern.uri, pattern.name)
                     }) {
                         Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف سجل الباترون")
                     }
@@ -602,6 +602,30 @@ private fun SewingScannedPatternArchive(
             "تُنسخ الملفات إلى مساحة التطبيق الخاصة؛ لذلك تبقى محفوظة حتى لو حُذف الملف الأصلي من مجلد التنزيلات.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+
+    pendingDeletePattern?.let { pending ->
+        AlertDialog(
+            onDismissRequest = { pendingDeletePattern = null },
+            title = { Text("حذف الباترون؟") },
+            text = { Text("سيُحذف الملف «${pending.third}» من أرشيف التطبيق نهائياً.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        val fileDeleted = withContext(Dispatchers.IO) {
+                            val file = File(pending.second)
+                            !file.exists() || file.delete()
+                        }
+                        if (fileDeleted) viewModel.deleteSewingPattern(pending.first)
+                        else viewModel.showToast("تعذر حذف الملف؛ لم يُحذف سجل الباترون")
+                        pendingDeletePattern = null
+                    }
+                }) { Text("حذف نهائياً") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeletePattern = null }) { Text("إلغاء") }
+            }
         )
     }
 }
