@@ -1069,15 +1069,27 @@ fun ExpensesScreen(
                                         )
                                     }
                                 }
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = ExpenseRed.copy(alpha = 0.13f),
+                                        border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.22f))
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.ArrowUpward,
+                                            contentDescription = "مصروف",
+                                            tint = ExpenseRed,
+                                            modifier = Modifier.padding(7.dp).size(17.dp)
+                                        )
+                                    }
                                     Text(
-                                        MoneyFormat.formatDzd(tx.amountCents, privacy),
-                                        modifier = Modifier.weight(1f),
+                                        "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
+                                        modifier = Modifier.widthIn(max = 128.dp),
                                         style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                         fontWeight = FontWeight.Bold,
                                         color = ExpenseRed,
                                         textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                                        maxLines = 3,
+                                        maxLines = 2,
                                         softWrap = true
                                     )
                                     IconButton(onClick = { viewModel.deleteTransaction(tx) }) {
