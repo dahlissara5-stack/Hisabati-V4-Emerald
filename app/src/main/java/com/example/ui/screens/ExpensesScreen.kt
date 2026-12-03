@@ -234,7 +234,7 @@ fun ExpensesScreen(
                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                 ),
-                border = if (subTab == 0) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)) else null,
+                border = BorderStroke(1.dp, if (subTab == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
                 modifier = Modifier.weight(1f).heightIn(min = 44.dp).testTag("expenses_subtab_record")
             )
             FilterChip(
@@ -253,7 +253,7 @@ fun ExpensesScreen(
                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                 ),
-                border = if (subTab == 1) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)) else null,
+                border = BorderStroke(1.dp, if (subTab == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
                 modifier = Modifier.weight(1f).heightIn(min = 44.dp).testTag("expenses_subtab_market")
             )
         }
