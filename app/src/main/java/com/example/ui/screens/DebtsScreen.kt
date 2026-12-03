@@ -215,7 +215,7 @@ fun DebtsScreen(
                     },
                     shape = RoundedCornerShape(50),
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
                         labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         iconColor = tabAccent,
                         selectedContainerColor = tabAccent,
@@ -225,7 +225,7 @@ fun DebtsScreen(
                     border = androidx.compose.foundation.BorderStroke(
                         if (subTab == idx) 1.25.dp else 0.7.dp,
                         if (subTab == idx) tabAccent.copy(alpha = 0.9f)
-                        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
                     ),
                     modifier = Modifier.testTag("debts_subtab_$idx")
                 )
