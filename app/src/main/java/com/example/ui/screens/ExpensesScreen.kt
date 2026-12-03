@@ -515,12 +515,15 @@ fun ExpensesScreen(
                                     Text(
                                         text = displayLabel,
                                         color = Color.White,
-                                        style = MaterialTheme.typography.labelMedium,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
                                         fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        maxLines = 2,
+                                        softWrap = true,
                                         modifier = Modifier
-                                            .align(Alignment.BottomStart)
-                                            .padding(horizontal = 8.dp, vertical = 6.dp)
+                                            .fillMaxWidth()
+                                            .align(Alignment.BottomCenter)
+                                            .padding(horizontal = 5.dp, vertical = 4.dp)
                                     )
                                 }
                             }
