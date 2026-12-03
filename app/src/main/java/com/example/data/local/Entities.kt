@@ -174,7 +174,8 @@ data class CustomerMeasurementEntity(
     val waist: String = "",
     val hip: String = "",
     val sleeve: String = "",
-    val note: String = ""
+    val note: String = "",
+    val modelImageUris: String = ""
 )
 
 @Entity(tableName = "market_items")
