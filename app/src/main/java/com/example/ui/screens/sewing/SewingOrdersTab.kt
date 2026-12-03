@@ -331,6 +331,8 @@ private fun OrderListControls(
                 val rem = LedgerCalculator.orderRemainingCents(order)
                 val isLate = !order.isCancelled && !order.isDone && order.dueDateISO.isNotBlank() && order.dueDateISO < today
                 SandooqiCard {
+                    var workerDialogOpen by remember(order.id) { mutableStateOf(false) }
+                    var workerDraft by remember(order.id) { mutableStateOf(order.assignedWorker) }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -390,6 +392,48 @@ private fun OrderListControls(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            if (order.assignedWorker.isBlank()) "لم يُعيّن خياط بعد" else "الخياط المسؤول: ${order.assignedWorker}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (order.assignedWorker.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        OutlinedButton(onClick = { workerDraft = order.assignedWorker; workerDialogOpen = true }) {
+                            Icon(Icons.Rounded.Person, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text(if (order.assignedWorker.isBlank()) "تعيين خياط" else "تغيير")
+                        }
+                    }
+                    if (workerDialogOpen) {
+                        AlertDialog(
+                            onDismissRequest = { workerDialogOpen = false },
+                            title = { Text("تعيين الخياط للطلبية") },
+                            text = {
+                                OutlinedTextField(
+                                    value = workerDraft,
+                                    onValueChange = { workerDraft = it },
+                                    label = { Text("اسم الخياط / الخياطة") },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    viewModel.assignOrderWorker(order, workerDraft)
+                                    workerDialogOpen = false
+                                }) { Text("حفظ التعيين") }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { workerDialogOpen = false }) { Text("إلغاء") }
+                            }
+                        )
                     }
 
                     Spacer(Modifier.height(12.dp))
