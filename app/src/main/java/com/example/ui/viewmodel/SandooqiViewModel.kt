@@ -2307,7 +2307,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         return hits
     }
 
-    suspend fun exportJsonBackup(): String = withContext(Dispatchers.IO) {
+    fun exportJsonBackup(): String {
         val s = uiState.value
         var totalPatternBytes = 0L
         val patternBackups = s.sewingPatterns.map { pattern ->
@@ -2324,7 +2324,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 contentBase64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
             )
         }
-        BackupManager.encodeJson(
+        return BackupManager.encodeJson(
             SandooqiBackupBundle(
                 version = 4,
                 exportedAt = DateUtils.todayISO(),
