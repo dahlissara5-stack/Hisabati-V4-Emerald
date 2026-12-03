@@ -249,9 +249,19 @@ private fun writeSectionPdf(
                         val left = if (index == 0) margin else margin + cardW + metricGap
                         val right = left + cardW
                         canvas.drawRoundRect(left, cursor, right, cursor + metricHeight, 10f, 10f, cardPaint)
-                        canvas.drawRect(left, cursor + 7f, left + 3f, cursor + metricHeight - 7f, accentPaint)
+                        val metricAccent = when {
+                            metric.text.contains("المداخيل") -> green
+                            metric.text.contains("المصروف") -> red
+                            metric.text.contains("صافي التدفق") -> if (
+                                metric.secondary.trim().startsWith("-") || metric.secondary.contains("−")
+                            ) red else green
+                            else -> blue
+                        }
+                        val metricAccentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = metricAccent }
+                        canvas.drawRoundRect(left, cursor + 7f, left + 3f, cursor + metricHeight - 7f, 2f, 2f, metricAccentPaint)
                         canvas.drawText(metric.text, right - 10f, cursor + 17f, metricLabelPaint)
-                        val valueLayout = makeLayout(metric.secondary, TextPaint(metricValuePaint), (cardW - 20f).toInt())
+                        val valuePaint = TextPaint(metricValuePaint).apply { color = metricAccent }
+                        val valueLayout = makeLayout(metric.secondary, valuePaint, (cardW - 20f).toInt())
                         canvas.save()
                         canvas.translate(left + 8f, cursor + 23f)
                         valueLayout.draw(canvas)
