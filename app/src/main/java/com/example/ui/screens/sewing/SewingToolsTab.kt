@@ -24,13 +24,13 @@ private fun SewingMeasurementAndUnitTools() {
     var selectedTab by remember { mutableIntStateOf(0) }
     var unitMode by remember { mutableStateOf("سم ↔ بوصة") }
     var sourceValue by remember { mutableStateOf("") }
+    var selectedDirection by remember { mutableStateOf(true) }
     val parsedValue = sourceValue.trim().replace(',', '.').toDoubleOrNull()
     val convertedValue = when (unitMode) {
-        "سم ↔ بوصة" -> parsedValue?.times(when (selectedDirection) { true -> 1.0 / 2.54; false -> 2.54 })
-        "متر ↔ ياردة" -> parsedValue?.times(when (selectedDirection) { true -> 1.0936133; false -> 1.0 / 1.0936133 })
-        else -> parsedValue?.times(when (selectedDirection) { true -> 100.0; false -> 0.01 })
+        "سم ↔ بوصة" -> parsedValue?.times(if (selectedDirection) 1.0 / 2.54 else 2.54)
+        "متر ↔ ياردة" -> parsedValue?.times(if (selectedDirection) 1.0936133 else 1.0 / 1.0936133)
+        else -> parsedValue?.times(if (selectedDirection) 100.0 else 0.01)
     }
-    var selectedDirection by remember { mutableStateOf(true) }
 
     val measurementFields = listOf(
         "الطول" to remember { mutableStateOf("") },
@@ -87,13 +87,13 @@ private fun SewingMeasurementAndUnitTools() {
         } else {
             Text("اختر نوع التحويل ثم أدخل القيمة. يمكنك عكس الاتجاه بضغطة واحدة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                listOf("سم ↔ بوصة", "متر ↔ ياردة", "متر ↔ سم").forEachIndexed { index, mode ->
-                    SegmentedButton(
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("سم ↔ بوصة", "متر ↔ ياردة", "متر ↔ سم").forEach { mode ->
+                    FilterChip(
                         selected = unitMode == mode,
                         onClick = { unitMode = mode; sourceValue = ""; selectedDirection = true },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = 3)
-                    ) { Text(mode) }
+                        label = { Text(mode) }
+                    )
                 }
             }
             Spacer(Modifier.height(8.dp))
