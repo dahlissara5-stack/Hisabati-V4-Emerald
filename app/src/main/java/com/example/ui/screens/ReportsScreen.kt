@@ -602,6 +602,8 @@ fun ReportsScreen(
                             Text(label, fontWeight = if (txTypeFilter == key) FontWeight.Bold else FontWeight.Medium)
                         },
                         colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                            labelColor = MaterialTheme.colorScheme.onSurface,
                             selectedContainerColor = MaterialTheme.colorScheme.primary,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         ),
