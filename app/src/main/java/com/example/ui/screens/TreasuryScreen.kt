@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -495,7 +496,10 @@ fun TreasuryScreen(
                 modifier = Modifier.fillMaxWidth().testTag("treasury_history_search")
             )
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 listOf("all" to "الكل", "family" to "العائلي", "personal" to "الشخصي", "sewing" to "الخياطة").forEach { (id, label) ->
                     FilterChip(
                         selected = historyFilter == id,
@@ -595,11 +599,12 @@ fun TreasuryScreen(
                                 text = "$prefix${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
                                 color = amtColor,
                                 modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                style = MaterialTheme.typography.titleSmall.copy(fontSize = 12.sp, fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.Bold,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                                maxLines = 3,
-                                softWrap = true
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                             IconButton(onClick = { viewModel.deleteTransaction(tx) }) {
                                 Icon(
@@ -662,6 +667,9 @@ private fun AccountBalanceCard(
                 ),
                 color = if (isNegative) ExpenseRed else accentColor,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth()
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.28f))
@@ -684,9 +692,12 @@ private fun AccountBalanceCard(
                         Text(
                             MoneyFormat.formatDzd(summary.totalInDisplayCents, privacyMode),
                             color = IncomeGreen,
-                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 12.sp, fontFeatureSettings = "tnum"),
                             fontWeight = FontWeight.ExtraBold,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
