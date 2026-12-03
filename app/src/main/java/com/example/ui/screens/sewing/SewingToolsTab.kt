@@ -1,6 +1,8 @@
 package com.example.ui.screens.sewing
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -87,7 +89,10 @@ private fun SewingMeasurementAndUnitTools() {
         } else {
             Text("اختر نوع التحويل ثم أدخل القيمة. يمكنك عكس الاتجاه بضغطة واحدة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 listOf("سم ↔ بوصة", "متر ↔ ياردة", "متر ↔ سم").forEach { mode ->
                     FilterChip(
                         selected = unitMode == mode,
