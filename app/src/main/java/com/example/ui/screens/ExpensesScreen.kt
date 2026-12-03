@@ -665,8 +665,7 @@ fun ExpensesScreen(
                                             if (prod.imageUri.isNotBlank() && prod.imageUri.trim() !in duplicateCatalogImageUris) {
                                                 AsyncImage(model = prod.imageUri, contentDescription = prod.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)))
                                             } else {
-                                                // Never substitute an illustration for a product photograph.
-                                                // Until a real photo is available, show a neutral emoji placeholder.
+                                                // Use a neutral product placeholder; never show 3D emoji as a product photo.
                                                 Box(
                                                     modifier = Modifier
                                                         .fillMaxSize()
@@ -674,22 +673,13 @@ fun ExpensesScreen(
                                                         .background(MaterialTheme.colorScheme.surfaceVariant),
                                                     contentAlignment = Alignment.Center
                                                 ) {
-                                                    Text(
-                                                        text = prod.emoji.ifBlank { "🛍️" },
-                                                        style = MaterialTheme.typography.headlineMedium
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.Inventory2,
+                                                        contentDescription = prod.name,
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier.size(26.dp)
                                                     )
                                                 }
-                                            }
-                                            Surface(
-                                                shape = RoundedCornerShape(6.dp),
-                                                color = Color.Black.copy(alpha = 0.65f),
-                                                modifier = Modifier.align(Alignment.BottomEnd)
-                                            ) {
-                                                Text(
-                                                    text = prod.emoji,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    modifier = Modifier.padding(horizontal = 3.dp, vertical = 1.dp)
-                                                )
                                             }
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
@@ -1485,16 +1475,18 @@ fun ExpensesScreen(
                                         modifier = Modifier.fillMaxSize()
                                     )
                                 } else {
-                                    // Keep illustrations out of the shopping list when no real photo exists.
+                                    // Keep product emoji and 3D illustrations out of the market list.
                                     Box(
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .background(MaterialTheme.colorScheme.surfaceVariant),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Text(
-                                            marketProduct?.emoji?.ifBlank { "🛒" } ?: "🛒",
-                                            style = MaterialTheme.typography.headlineMedium
+                                        Icon(
+                                            imageVector = Icons.Rounded.Inventory2,
+                                            contentDescription = item.name,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(28.dp)
                                         )
                                     }
                                 }
