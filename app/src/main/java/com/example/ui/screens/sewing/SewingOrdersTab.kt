@@ -707,7 +707,7 @@ private fun FabricConsumptionAuditCard(orders: List<TailoringOrderEntity>) {
                         Text(
                             order.fabricsSummary.split(" | ")
                                 .filter { it.contains("إجمالي مخصوم") }
-                                .joinToString("\\n"),
+                                .joinToString("\n"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
