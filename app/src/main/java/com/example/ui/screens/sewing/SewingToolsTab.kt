@@ -185,6 +185,7 @@ private fun CustomerMeasurementArchiveCard(
     var note by remember { mutableStateOf("") }
     var selectedMeasurement by remember { mutableStateOf<CustomerMeasurementEntity?>(null) }
     var editingMeasurement by remember { mutableStateOf(false) }
+    var pendingDeleteMeasurement by remember { mutableStateOf<CustomerMeasurementEntity?>(null) }
 
     SandooqiCard {
         SectionHeader(
@@ -259,7 +260,7 @@ private fun CustomerMeasurementArchiveCard(
                     IconButton(onClick = { selectedMeasurement = measurement; editingMeasurement = true }) {
                         Icon(Icons.Rounded.Edit, contentDescription = "تعديل ملف المقاسات")
                     }
-                    IconButton(onClick = { viewModel.deleteMeasurement(measurement.id) }) {
+                    IconButton(onClick = { pendingDeleteMeasurement = measurement }) {
                         Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف ملف المقاسات")
                     }
                 }
@@ -332,6 +333,23 @@ private fun CustomerMeasurementArchiveCard(
                 }
             },
             dismissButton = { TextButton(onClick = { selectedMeasurement = null }) { Text("إغلاق") } }
+        )
+    }
+
+    pendingDeleteMeasurement?.let { pending ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteMeasurement = null },
+            title = { Text("حذف ملف المقاسات؟") },
+            text = { Text("هل تريد حذف ملف مقاسات «${pending.name}» (${pending.garmentType}) نهائياً؟") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteMeasurement(pending.id)
+                    pendingDeleteMeasurement = null
+                }) { Text("حذف نهائياً") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteMeasurement = null }) { Text("إلغاء") }
+            }
         )
     }
 }
