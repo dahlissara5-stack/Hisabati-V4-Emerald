@@ -82,10 +82,11 @@ object BackupManager {
                 ).joinToString(";") { csvEscape(it) }
             )
         }
-        if (orders.isNotEmpty()) {
+        val monthlyOrders = orders.filter { it.dateISO.startsWith(ym) }
+        if (monthlyOrders.isNotEmpty()) {
             sb.appendLine()
             sb.appendLine("طلبية خياطة;التاريخ;الزبونة;الموديل;الحالة;الإجمالي (دج);المدفوع (دج)")
-            for (o in orders) {
+            for (o in monthlyOrders) {
                 sb.appendLine(
                     listOf(
                         "طلبية",
