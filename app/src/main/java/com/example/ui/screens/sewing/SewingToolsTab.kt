@@ -226,7 +226,7 @@ private fun SewingPatternLibraryCard() {
         SectionHeader(
             title = "مكتبة الباترونات القابلة للتحميل",
             subtitle = "مصادر موثوقة لفتح الباترونات وتنزيل ملفاتها من مواقعها الأصلية",
-            icon = Icons.Rounded.Download
+            icon = Icons.Rounded.AttachFile
         )
         Spacer(Modifier.height(8.dp))
         sources.forEach { (name, description, url) ->
