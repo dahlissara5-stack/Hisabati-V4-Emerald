@@ -162,7 +162,7 @@ private fun ClientsBookAndServiceSection(
     val privacy = state.settings.privacyMode
     var mName by remember { mutableStateOf("") }
     var mPhone by remember { mutableStateOf("") }
-    var mGarmentType by remember { mutableStateOf("عام") }
+    var mGarmentType by remember { mutableStateOf("لباس") }
     var mLen by remember { mutableStateOf("") }
     var mSh by remember { mutableStateOf("") }
     var mChest by remember { mutableStateOf("") }
@@ -238,11 +238,37 @@ private fun ClientsBookAndServiceSection(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(6.dp))
-            OutlinedTextField(
-                value = mGarmentType, onValueChange = { mGarmentType = it },
-                label = { Text("نوع اللباس / مجموعة المقاسات (مثلاً: فستان، قندورة، سروال)") },
-                singleLine = true, modifier = Modifier.fillMaxWidth()
-            )
+            var garmentTypeMenuExpanded by remember { mutableStateOf(false) }
+            Box(modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = mGarmentType,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("نوع اللباس") },
+                    trailingIcon = {
+                        IconButton(onClick = { garmentTypeMenuExpanded = true }) {
+                            Icon(Icons.Rounded.ArrowDropDown, contentDescription = "اختيار نوع اللباس")
+                        }
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().clickable { garmentTypeMenuExpanded = true }
+                )
+                DropdownMenu(
+                    expanded = garmentTypeMenuExpanded,
+                    onDismissRequest = { garmentTypeMenuExpanded = false },
+                    modifier = Modifier.fillMaxWidth(0.88f)
+                ) {
+                    listOf("لباس", "كوزينة", "دراوات", "تروسات حمام", "سراويل").forEach { garment ->
+                        DropdownMenuItem(
+                            text = { Text(garment) },
+                            onClick = {
+                                mGarmentType = garment
+                                garmentTypeMenuExpanded = false
+                            }
+                        )
+                    }
+                }
+            }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = mLen, onValueChange = { mLen = it }, label = { Text("الطول") }, singleLine = true, modifier = Modifier.weight(1f))
