@@ -1,5 +1,8 @@
 package com.example.ui.screens.sewing
 
+import android.content.Intent
+import android.net.Uri
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -11,6 +14,7 @@ import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.SandooqiCard
@@ -136,6 +140,7 @@ private fun SewingMeasurementAndUnitTools() {
     }
 
     SewingReferenceGuideCard()
+    SewingPatternLibraryCard()
 }
 
 @Composable
@@ -197,6 +202,40 @@ private fun SewingReferenceGuideCard() {
         }
         Text(
             "ملاحظة: خصائص القماش تختلف حسب تركيبته ووزنه وتشطيبه؛ جرّب الغرزة والإبرة على قصاصة قبل تنفيذ القطعة.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun SewingPatternLibraryCard() {
+    val context = LocalContext.current
+    val sources = listOf(
+        Triple("FreeSewing", "باترونات تُنشأ حسب القياسات ويمكن تصديرها بصيغة PDF.", "https://freesewing.eu/"),
+        Triple("Mood Fabrics", "مكتبة كبيرة من باترونات PDF المجانية مصنفة حسب نوع القطعة.", "https://blog.moodfabrics.com/free-sewing-patterns/"),
+        Triple("Peppermint", "صفحة الباترونات المجانية المتاحة حالياً؛ بعض التصاميم الأخرى مدفوعة.", "https://peppermintmag.com/sewing-pattern-category/free/")
+    )
+    SandooqiCard {
+        SectionHeader(
+            title = "مكتبة الباترونات القابلة للتحميل",
+            subtitle = "مصادر موثوقة لفتح الباترونات وتنزيل ملفاتها من مواقعها الأصلية",
+            icon = Icons.Rounded.Download
+        )
+        Spacer(Modifier.height(8.dp))
+        sources.forEach { (name, description, url) ->
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(
+                    onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("فتح الباترونات") }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+        Text(
+            "تختلف شروط الاستخدام من باترون لآخر؛ راجع الترخيص قبل الطباعة أو الاستخدام التجاري.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
