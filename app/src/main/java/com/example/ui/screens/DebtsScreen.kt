@@ -1314,23 +1314,25 @@ fun DebtsScreen(
                         .filter { it.type == "out" && (it.category == "fac" || it.category == "srv") }
                         .sortedByDescending { it.createdAt }
                     SandooqiCard {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            SectionHeader(
+                                title = "سجل خصومات السلف والفاسيليتي",
+                                subtitle = "كل الأقساط والاقتطاعات المسجلة من الحسابات",
+                                icon = Icons.Rounded.ReceiptLong
+                            )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                                horizontalArrangement = Arrangement.End
                             ) {
-                                SectionHeader(
-                                    title = "سجل خصومات السلف والفاسيليتي",
-                                    subtitle = "كل الأقساط والاقتطاعات المسجلة من الحسابات",
-                                    icon = Icons.Rounded.ReceiptLong
-                                )
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
                                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
                                 ) {
                                     Text(
-                                        facilityTransactions.size.toString(),
+                                        "عدد العمليات: ${facilityTransactions.size}",
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold,
@@ -1349,45 +1351,69 @@ fun DebtsScreen(
                                     if (index > 0) {
                                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
                                     }
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                        verticalAlignment = Alignment.CenterVertically
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)
                                     ) {
-                                        Surface(
-                                            shape = RoundedCornerShape(12.dp),
-                                            color = (if (tx.category == "srv") GoldAccent else ExpenseRed).copy(alpha = 0.13f)
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                            verticalArrangement = Arrangement.spacedBy(7.dp)
                                         ) {
-                                            Icon(
-                                                if (tx.category == "srv") Icons.Rounded.Handshake else Icons.Rounded.CreditScore,
-                                                contentDescription = null,
-                                                tint = if (tx.category == "srv") GoldAccent else ExpenseRed,
-                                                modifier = Modifier.padding(10.dp).size(21.dp)
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(9.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Surface(
+                                                    shape = RoundedCornerShape(10.dp),
+                                                    color = (if (tx.category == "srv") GoldAccent else ExpenseRed).copy(alpha = 0.13f)
+                                                ) {
+                                                    Icon(
+                                                        if (tx.category == "srv") Icons.Rounded.Handshake else Icons.Rounded.CreditScore,
+                                                        contentDescription = null,
+                                                        tint = if (tx.category == "srv") GoldAccent else ExpenseRed,
+                                                        modifier = Modifier.padding(9.dp).size(20.dp)
+                                                    )
+                                                }
+                                                Column(
+                                                    modifier = Modifier.weight(1f),
+                                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                                ) {
+                                                    Text(
+                                                        tx.name,
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        maxLines = 2,
+                                                        softWrap = true
+                                                    )
+                                                    Text(
+                                                        "${tx.dateISO} • ${when (tx.accountId) {
+                                                            "family" -> "الحساب العائلي"
+                                                            "personal" -> "الحساب الشخصي"
+                                                            "sewing" -> "حساب الورشة"
+                                                            else -> tx.accountId
+                                                        }}",
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        maxLines = 2,
+                                                        softWrap = true
+                                                    )
+                                                }
+                                            }
+                                            Text(
+                                                "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
+                                                modifier = Modifier.fillMaxWidth(),
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = ExpenseRed,
+                                                textAlign = TextAlign.End,
+                                                maxLines = 1,
+                                                softWrap = false
                                             )
                                         }
-                                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                            Text(
-                                                tx.name,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-                                            Text(
-                                                "${tx.dateISO} • ${when (tx.accountId) {
-                                                    "family" -> "الحساب العائلي"
-                                                    "personal" -> "الحساب الشخصي"
-                                                    "sewing" -> "حساب الورشة"
-                                                    else -> tx.accountId
-                                                }}",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                        Text(
-                                            "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = ExpenseRed
-                                        )
                                     }
                                 }
                                 if (facilityTransactions.size > 40) {
