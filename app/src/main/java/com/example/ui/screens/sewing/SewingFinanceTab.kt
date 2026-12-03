@@ -152,6 +152,16 @@ private fun SewingFinanceDashboardAndCashbox(
     val yearCashIn = yearTransactions.filter { it.type == "in" }.sumOf { it.amountCents }
     val yearCashOut = yearTransactions.filter { it.type == "out" }.sumOf { it.amountCents }
 
+    // Outstanding balances from standalone sewing debts, kept separate from order receivables.
+    val sewingDebtReceivableCents = remember(state.sewDebts) {
+        state.sewDebts.filter { it.kind == "sew_debt_in" }
+            .sumOf { max(0L, it.amountCents - it.paidCents) }
+    }
+    val sewingDebtPayableCents = remember(state.sewDebts) {
+        state.sewDebts.filter { it.kind == "sew_debt_out" }
+            .sumOf { max(0L, it.amountCents - it.paidCents) }
+    }
+
     val filteredSewDebts = remember(state.sewDebts, dSearch, dFilter, today) {
         val q = dSearch.trim().lowercase()
         state.sewDebts.filter { d ->
@@ -284,6 +294,29 @@ private fun SewingFinanceDashboardAndCashbox(
                     modifier = Modifier.weight(1f)
                 )
             }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SewingSummaryMetric(
+                    title = "ديون مستحقة لك",
+                    value = MoneyFormat.formatDzd(sewingDebtReceivableCents, privacy),
+                    icon = Icons.Rounded.CallReceived,
+                    accent = IncomeGreen,
+                    modifier = Modifier.weight(1f)
+                )
+                SewingSummaryMetric(
+                    title = "ديون مستحقة عليك",
+                    value = MoneyFormat.formatDzd(sewingDebtPayableCents, privacy),
+                    icon = Icons.Rounded.CallMade,
+                    accent = ExpenseRed,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "ديون الخياطة المستقلة تُعرض منفصلة عن المتبقي من الطلبيات، وتُحسب بالأرصدة غير المسددة فقط.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(Modifier.height(6.dp))
             Text(
                 "هذه مؤشرات بعد خصم تكلفة المواد المسجلة فقط؛ لا تشمل أجور العمل أو الكهرباء أو استهلاك الماكينات والصيانة والمصاريف التشغيلية غير المسجلة ضمن تكلفة الطلبية.",
