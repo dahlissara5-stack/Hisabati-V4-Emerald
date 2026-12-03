@@ -1390,12 +1390,20 @@ fun ExpensesScreen(
                                 val matchingMarketProducts = allProducts.filter {
                                     it.name.trim().equals(marketName.trim(), ignoreCase = true)
                                 }
-                                // If a product name exists in more than one category, use the
-                                // currently selected catalog category instead of borrowing the
-                                // first matching product photo.
-                                val selectedMarketProduct = matchingMarketProducts
-                                    .filter { it.categoryKey == selectedCatKey }
-                                    .singleOrNull()
+                                // Prefer the currently selected category, but allow an exact
+                                // name match from another category when the user typed the product
+                                // directly into the market list. Resolve duplicate catalog rows only
+                                // when they agree on one distinct, non-ambiguous photo.
+                                val categoryMatches = matchingMarketProducts.filter { it.categoryKey == selectedCatKey }
+                                val marketCandidates = if (categoryMatches.isNotEmpty()) categoryMatches else matchingMarketProducts
+                                val usableMarketPhotos = marketCandidates.filter {
+                                    it.imageUri.isNotBlank() && it.imageUri.trim() !in duplicateCatalogImageUris
+                                }
+                                val selectedMarketProduct = when {
+                                    usableMarketPhotos.map { it.imageUri.trim() }.distinct().size == 1 -> usableMarketPhotos.first()
+                                    marketCandidates.size == 1 -> marketCandidates.first()
+                                    else -> null
+                                }
                                 viewModel.addMarketItem(
                                     marketName,
                                     q,
@@ -1437,23 +1445,28 @@ fun ExpensesScreen(
                 val matchingMarketProducts = allProducts.filter {
                     it.name.trim().equals(normalizedMarketName, ignoreCase = true)
                 }
-                // A saved category is authoritative. Never fall back to another
-                // category with the same product name, as that can display its photo.
+                // Resolve by saved category first. If duplicate catalog rows exist,
+                // use a photo only when all usable candidates agree on one image URI.
                 val marketProduct = if (item.categoryKey.isNotBlank()) {
-                    matchingMarketProducts
-                        .filter { it.categoryKey == item.categoryKey }
-                        .singleOrNull()
+                    val categoryMatches = matchingMarketProducts.filter { it.categoryKey == item.categoryKey }
+                    val photographedMatches = categoryMatches.filter {
+                        it.imageUri.isNotBlank() && it.imageUri.trim() !in duplicateCatalogImageUris
+                    }
+                    when {
+                        photographedMatches.map { it.imageUri.trim() }.distinct().size == 1 -> photographedMatches.first()
+                        categoryMatches.size == 1 -> categoryMatches.first()
+                        else -> null
+                    }
                 } else {
                     // Legacy market rows may not have a category saved. Recover a
-                    // photo only when the product-name match is unambiguous, or
-                    // exactly one matching catalog entry has a usable photo.
+                    // photo only when the product-name match is unambiguous.
                     val photographedMatches = matchingMarketProducts.filter {
                         it.imageUri.isNotBlank() &&
                             it.imageUri.trim() !in duplicateCatalogImageUris
                     }
                     when {
+                        photographedMatches.map { it.imageUri.trim() }.distinct().size == 1 -> photographedMatches.first()
                         matchingMarketProducts.size == 1 -> matchingMarketProducts.single()
-                        photographedMatches.size == 1 -> photographedMatches.single()
                         else -> null
                     }
                 }
@@ -1463,7 +1476,6 @@ fun ExpensesScreen(
                 val savedMarketImage = candidateMarketImage.takeIf { image ->
                     val normalizedImage = image.trim().lowercase()
                     image.isNotBlank() &&
-                        !normalizedImage.startsWith("android.resource://") &&
                         !normalizedImage.startsWith("file:///android_asset/") &&
                         normalizedImage !in duplicateCatalogImageUris.map { it.trim().lowercase() } &&
                         normalizedImage !in duplicateMarketImageUris.map { it.trim().lowercase() }
