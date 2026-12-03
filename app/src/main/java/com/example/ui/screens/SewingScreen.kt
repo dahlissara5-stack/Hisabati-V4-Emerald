@@ -349,7 +349,7 @@ fun SewingScreen(
             3 -> sewingWorkshopItems(state = state, viewModel = viewModel)
 
             5 -> sewingMaintenanceItems(state = state, viewModel = viewModel)
-            6 -> sewingToolsItems()
+            6 -> sewingToolsItems(state = state, viewModel = viewModel)
             4 -> sewingFinanceItems(
                 state = state,
                 viewModel = viewModel,
