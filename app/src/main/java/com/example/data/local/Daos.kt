@@ -299,6 +299,18 @@ interface SewMaterialDao {
 }
 
 @Dao
+interface SewingPatternDao {
+    @Query("SELECT * FROM sewing_patterns ORDER BY addedAt DESC, id DESC")
+    fun observeAll(): Flow<List<SewingPatternEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(item: SewingPatternEntity): Long
+
+    @Query("DELETE FROM sewing_patterns WHERE id = :id")
+    suspend fun deleteById(id: Long)
+}
+
+@Dao
 interface CustomerMeasurementDao {
     @Query("SELECT * FROM customer_measurements ORDER BY name ASC")
     fun observeAll(): Flow<List<CustomerMeasurementEntity>>
