@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
         BudgetEnvelopeBalanceEntity::class,
         BudgetEnvelopeMovementEntity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = false
 )
 abstract class SandooqiDatabase : RoomDatabase() {
@@ -100,6 +100,13 @@ abstract class SandooqiDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Store one or more model-photo URIs for each measurement set.
+                db.execSQL("ALTER TABLE customer_measurements ADD COLUMN modelImageUris TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun getInstance(context: Context): SandooqiDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -111,7 +118,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
                 appContext,
                 SandooqiDatabase::class.java,
                 "sandooqi_local.db"
-            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).addCallback(object : Callback() {
+            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).addCallback(object : Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
                     CoroutineScope(Dispatchers.IO).launch {
