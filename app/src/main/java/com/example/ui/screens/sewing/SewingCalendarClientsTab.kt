@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.draw.clip
@@ -377,7 +378,7 @@ private fun ClientsBookAndServiceSection(
             if (editingMeasurementId != null) {
                 TextButton(onClick = {
                     editingMeasurementId = null; mName = ""; mPhone = ""; mGarmentType = "لباس"
-                    mLen = ""; mWidth = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""
+                    mLen = ""; mWidth = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""; mModelImages = emptyList()
                 }) { Text("إلغاء التعديل") }
             }
 
