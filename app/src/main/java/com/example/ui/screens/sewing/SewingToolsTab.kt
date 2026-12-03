@@ -30,7 +30,6 @@ import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
@@ -418,7 +417,10 @@ private fun SewingScannedPatternArchive(
                             viewModel.showToast("لا يوجد تطبيق مناسب لفتح هذا الملف")
                         }
                     }) { Text("فتح") }
-                    IconButton(onClick = { viewModel.deleteSewingPattern(pattern.id) }) {
+                    IconButton(onClick = {
+                        File(pattern.uri).delete()
+                        viewModel.deleteSewingPattern(pattern.id)
+                    }) {
                         Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف سجل الباترون")
                     }
                 }
@@ -445,7 +447,12 @@ private fun copyPatternIntoAppStorage(
             .replace(Regex("[^\\p{L}\\p{N}_-]+"), "_")
             .take(48)
             .ifBlank { "pattern" }
-        val extension = if (mimeType == "application/pdf") "pdf" else "jpg"
+        val extension = when {
+            mimeType == "application/pdf" -> "pdf"
+            mimeType.contains("png", ignoreCase = true) -> "png"
+            mimeType.contains("webp", ignoreCase = true) -> "webp"
+            else -> "jpg"
+        }
         val target = File(directory, "${safeName}_${System.currentTimeMillis()}.$extension")
         val input = context.contentResolver.openInputStream(sourceUri) ?: return null
         input.use { source ->
