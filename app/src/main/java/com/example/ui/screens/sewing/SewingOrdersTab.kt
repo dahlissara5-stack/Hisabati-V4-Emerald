@@ -581,6 +581,7 @@ private fun NewOrderBuilderCard(
     // Measurements
     var showMeasurements by remember { mutableStateOf(prefillMeasSummary.isNotBlank()) }
     var mLen by remember { mutableStateOf("") }
+    var mWidth by remember { mutableStateOf("") }
     var mSh by remember { mutableStateOf("") }
     var mChest by remember { mutableStateOf("") }
     var mWaist by remember { mutableStateOf("") }
@@ -856,7 +857,7 @@ private fun NewOrderBuilderCard(
                     state.measurements.forEach { m ->
                         AssistChip(
                             onClick = {
-                                mLen = m.len; mSh = m.shoulder; mChest = m.chest
+                                mLen = m.len; mWidth = m.width; mSh = m.shoulder; mChest = m.chest
                                 mWaist = m.waist; mHip = m.hip; mSleeve = m.sleeve; mNote = m.note
                             },
                             label = { Text("نسخ: ${m.name}") }
@@ -866,6 +867,7 @@ private fun NewOrderBuilderCard(
             }
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = mLen, onValueChange = { mLen = it }, label = { Text("الطول") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = mWidth, onValueChange = { mWidth = it }, label = { Text("العرض") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = mSh, onValueChange = { mSh = it }, label = { Text("الكتف") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = mChest, onValueChange = { mChest = it }, label = { Text("الصدر") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = mWaist, onValueChange = { mWaist = it }, label = { Text("الخصر") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -991,6 +993,7 @@ private fun NewOrderBuilderCard(
                 val supText = supplyLines.joinToString(" | ") { "${it.name} (${MoneyFormat.formatNumberOnly(sOrZero(it.costCents))} دج)" }
                 val measText = listOfNotNull(
                     mLen.takeIf { it.isNotBlank() }?.let { "طول:$it" },
+                    mWidth.takeIf { it.isNotBlank() }?.let { "عرض:$it" },
                     mSh.takeIf { it.isNotBlank() }?.let { "كتف:$it" },
                     mChest.takeIf { it.isNotBlank() }?.let { "صدر:$it" },
                     mWaist.takeIf { it.isNotBlank() }?.let { "خصر:$it" },
