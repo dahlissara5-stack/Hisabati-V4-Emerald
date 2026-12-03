@@ -1366,7 +1366,7 @@ fun DebtsScreen(
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Surface(
-                                                    shape = RoundedCornerShape(10.dp),
+                                                    shape = RoundedCornerShape(50),
                                                     color = (if (tx.category == "srv") GoldAccent else ExpenseRed).copy(alpha = 0.13f)
                                                 ) {
                                                     Icon(
