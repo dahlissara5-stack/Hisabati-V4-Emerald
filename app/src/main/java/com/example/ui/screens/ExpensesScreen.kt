@@ -458,12 +458,12 @@ fun ExpensesScreen(
                             val displayLabel = catalogCategoryLabel(key, state.settings.language, label)
                             val isSelected = selectedCatKey == key && searchProd.isBlank()
                             val catDrawable = categoryKeyToDrawable(key)
-                            val categoryPhoto = if (key == "gasdrinks" || key == "stilldrinks") {
-                                CatalogDefaults.products.firstOrNull {
+                            val categoryPhoto = when (key) {
+                                "veg" -> "https://images.unsplash.com/photo-1771659753573-e8498a262168?auto=format&fit=crop&fm=jpg&q=80&w=1400"
+                                "gasdrinks", "stilldrinks" -> CatalogDefaults.products.firstOrNull {
                                     it.categoryKey == key && it.imageUri.isNotBlank()
                                 }?.imageUri.orEmpty()
-                            } else {
-                                ""
+                                else -> ""
                             }
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
@@ -1448,9 +1448,12 @@ fun ExpensesScreen(
                 // catalog product photo; never borrow a different product's image.
                 val candidateMarketImage = item.imageUri.ifBlank { marketProduct?.imageUri.orEmpty() }
                 val savedMarketImage = candidateMarketImage.takeIf { image ->
+                    val normalizedImage = image.trim().lowercase()
                     image.isNotBlank() &&
-                        image.trim() !in duplicateCatalogImageUris &&
-                        image.trim() !in duplicateMarketImageUris
+                        !normalizedImage.startsWith("android.resource://") &&
+                        !normalizedImage.startsWith("file:///android_asset/") &&
+                        normalizedImage !in duplicateCatalogImageUris.map { it.trim().lowercase() } &&
+                        normalizedImage !in duplicateMarketImageUris.map { it.trim().lowercase() }
                 }.orEmpty()
                 val itemEstimate = Math.round(item.quantity * item.unitPriceCents)
                 SandooqiCard {
