@@ -606,12 +606,15 @@ fun TreasuryScreen(
                                 )
                             }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
                             Text(
                                 text = "$prefix${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
                                 color = amtColor,
-                                modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.titleSmall.copy(fontSize = 12.sp, fontFeatureSettings = "tnum"),
+                                modifier = Modifier.widthIn(max = 116.dp),
+                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp, fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.Bold,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
                                 maxLines = 1,
