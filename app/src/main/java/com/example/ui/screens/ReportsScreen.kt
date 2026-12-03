@@ -605,7 +605,8 @@ fun ReportsScreen(
                             selectedContainerColor = MaterialTheme.colorScheme.primary,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         ),
-                        border = if (txTypeFilter == key) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.72f)) else null
+                        border = if (txTypeFilter == key) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.72f)) else null,
+                        shape = RoundedCornerShape(50)
                     )
                 }
             }
@@ -638,11 +639,11 @@ fun ReportsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(13.dp),
+                            shape = RoundedCornerShape(50),
                             color = movementColor.copy(alpha = 0.13f),
                             border = BorderStroke(1.dp, movementColor.copy(alpha = 0.22f))
                         ) {
-                            Box(modifier = Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+                            Box(modifier = Modifier.size(38.dp), contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = when {
                                         isTransfer -> Icons.Rounded.SwapHoriz
