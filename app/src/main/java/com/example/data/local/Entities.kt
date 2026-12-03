@@ -117,7 +117,9 @@ data class TailoringOrderEntity(
     val checklistMask: Int = 0, // bitmask for 4 prep steps: قص, سرفلة, خياطة, كيّ وتغليف
     val isDone: Boolean = false,
     val isCancelled: Boolean = false,
-    val note: String = ""
+    val note: String = "",
+    // Append-only timestamped production-stage events: epochMillis|stage, one per line.
+    val stageHistory: String = ""
 )
 
 @Entity(tableName = "sew_services")
