@@ -412,18 +412,19 @@ fun HomeScreen(
                     icon = Icons.Rounded.AccountBalanceWallet
                 )
                 Spacer(Modifier.height(12.dp))
+                // Give the family account clear visual priority, with the other two accounts beneath it.
+                HomeAccountTile(
+                    label = "العائلي",
+                    amount = rep.family.balanceCents,
+                    privacy = privacy,
+                    accent = VividBlue,
+                    icon = Icons.Rounded.Groups,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 176.dp)
+                ) { viewModel.selectTab(MainNavTab.TREASURY) }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    HomeAccountTile(
-                        label = "العائلي",
-                        amount = rep.family.balanceCents,
-                        privacy = privacy,
-                        accent = VividBlue,
-                        icon = Icons.Rounded.Groups,
-                        modifier = Modifier.weight(1f)
-                    ) { viewModel.selectTab(MainNavTab.TREASURY) }
                     HomeAccountTile(
                         label = "الشخصي",
                         amount = rep.personal.balanceCents,
@@ -810,40 +811,42 @@ private fun HomeAccountTile(
         return
     }
 
-    val tileGradient = if (label == "المصروفات") {
-        listOf(Color(0xFFFFB2C1), Color(0xFFFF879E))
-    } else {
-        listOf(Color(0xFFFFDE91), Color(0xFFFFB76B))
+    val isFamilyAccount = label == "العائلي"
+    val tileGradient = when {
+        label == "المصروفات" -> listOf(Color(0xFFFFB2C1), Color(0xFFFF879E))
+        isFamilyAccount -> listOf(Color(0xFF168BCE), Color(0xFF0757A6))
+        else -> listOf(Color(0xFFFFDE91), Color(0xFFFFB76B))
     }
+    val tileTextColor = if (isFamilyAccount) Color.White else Color(0xFF17324D)
     val deepAccent = tileGradient.last()
     Surface(
         modifier = modifier
-            .heightIn(min = 146.dp)
-            .shadow(8.dp, RoundedCornerShape(24.dp), clip = false)
+             .heightIn(min = if (isFamilyAccount) 176.dp else 146.dp)
+            .shadow(if (isFamilyAccount) 12.dp else 8.dp, RoundedCornerShape(if (isFamilyAccount) 28.dp else 24.dp), clip = false)
             .clip(RoundedCornerShape(24.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(if (isFamilyAccount) 28.dp else 24.dp),
         color = deepAccent,
-        border = BorderStroke(1.dp, Color(0xFF17324D).copy(alpha = 0.16f)),
+        border = BorderStroke(if (isFamilyAccount) 2.dp else 1.dp, if (isFamilyAccount) Color(0xFF8BD8FF) else Color(0xFF17324D).copy(alpha = 0.16f)),
         shadowElevation = 0.dp,
         tonalElevation = 0.dp
     ) {
         Box {
             Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.linearGradient(tileGradient)))
             Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = if (isFamilyAccount) 20.dp else 14.dp, vertical = if (isFamilyAccount) 20.dp else 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(if (isFamilyAccount) 10.dp else 8.dp)
             ) {
-                Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFF17324D).copy(alpha = 0.08f)) {
-                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = label, tint = Color(0xFF17324D), modifier = Modifier.size(27.dp))
+                Surface(shape = RoundedCornerShape(18.dp), color = tileTextColor.copy(alpha = 0.12f)) {
+                    Box(Modifier.size(if (isFamilyAccount) 60.dp else 48.dp), contentAlignment = Alignment.Center) {
+                        Icon(icon, contentDescription = label, tint = tileTextColor, modifier = Modifier.size(if (isFamilyAccount) 36.dp else 27.dp))
                     }
                 }
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = AlexandriaDisplayFontFamily, fontSize = 17.sp),
-                    color = Color(0xFF17324D),
+                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = AlexandriaDisplayFontFamily, fontSize = if (isFamilyAccount) 21.sp else 17.sp),
+                    color = tileTextColor,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 2,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -851,8 +854,8 @@ private fun HomeAccountTile(
                 MoneyText(
                     cents = amount,
                     privacyMode = privacy,
-                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp, lineHeight = 28.sp),
-                    color = Color(0xFF17324D)
+                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = if (isFamilyAccount) 29.sp else 22.sp, lineHeight = if (isFamilyAccount) 36.sp else 28.sp),
+                    color = tileTextColor
                 )
             }
         }
