@@ -129,4 +129,71 @@ private fun SewingMeasurementAndUnitTools() {
             Text("التحويلات تقريبية إلى 3 منازل عشرية، ويمكنك إدخال الفواصل العشرية بالنقطة أو الفاصلة.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+
+    SewingReferenceGuideCard()
+}
+
+@Composable
+private fun SewingReferenceGuideCard() {
+    var guideType by remember { mutableStateOf("الأقمشة") }
+    var selectedItem by remember { mutableStateOf("قطن") }
+    val fabricGuide = listOf(
+        "قطن" to "مريح ويمتص الرطوبة، مناسب للقمصان والملابس اليومية. قد ينكمش؛ يُفضّل غسل العينة قبل القص.",
+        "كتان" to "قماش طبيعي جيد التهوية، مناسب للصيف. يتجعد بسهولة ويحتاج تثبيتاً دقيقاً أثناء القص.",
+        "صوف" to "دافئ وله أنواع وأوزان متعددة. استخدم إبرة مناسبة واختبر الغرزة على قصاصة أولاً.",
+        "حرير" to "ناعم وانسيابي وحساس للشد والثقب. استخدم إبرة رفيعة ودبابيس دقيقة.",
+        "جينز" to "متين وثقيل نسبياً. يحتاج إبرة قوية وغرزة مناسبة للسماكة، خصوصاً عند تقاطع الطبقات.",
+        "بوليستر" to "متين وقليل التجعد وسريع الجفاف. اضبط حرارة الكي بحذر لتجنب تلف الألياف."
+    )
+    val stitchGuide = listOf(
+        "غرزة مستقيمة" to "الغرزة الأساسية لخياطة الوصلات العادية. اضبط طولها حسب سماكة القماش واختبر الشد.",
+        "غرزة متعرجة" to "تساعد على إنهاء الحواف والحد من تنسل الأقمشة، وتفيد أيضاً في الأقمشة المرنة.",
+        "غرزة مخفية" to "تستخدم لثنيات الحاشية عندما تريد أن تكون الغرز قليلة الظهور على الوجه.",
+        "غرزة أوفرلوك" to "تغلف حافة القماش وتجمع الطبقات، وتناسب إنهاء الحواف بكفاءة.",
+        "غرزة تثبيت" to "تُنفذ في بداية الخياطة ونهايتها لمنع تفكك الخيط.",
+        "غرزة كشكشة" to "تُستخدم لتجميع القماش؛ تُترك أطراف الخيط ثم تُسحب بالتساوي للوصول إلى التجميع المطلوب."
+    )
+    val items = if (guideType == "الأقمشة") fabricGuide else stitchGuide
+    val selectedDescription = items.firstOrNull { it.first == selectedItem }?.second ?: items.first().second
+
+    SandooqiCard {
+        SectionHeader(
+            title = "دليل الأقمشة والغُرز",
+            subtitle = "معلومات سريعة تساعدك على اختيار القماش وطريقة الخياطة",
+            icon = Icons.Rounded.Info
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("الأقمشة", "الغُرز").forEach { type ->
+                FilterChip(
+                    selected = guideType == type,
+                    onClick = { guideType = type; selectedItem = if (type == "الأقمشة") fabricGuide.first().first else stitchGuide.first().first },
+                    label = { Text(type) }
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        items.forEach { (name, _) ->
+            FilterChip(
+                selected = selectedItem == name,
+                onClick = { selectedItem = name },
+                label = { Text(name) }
+            )
+        }
+        Surface(
+            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(selectedItem, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text(selectedDescription, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        Text(
+            "ملاحظة: خصائص القماش تختلف حسب تركيبته ووزنه وتشطيبه؛ جرّب الغرزة والإبرة على قصاصة قبل تنفيذ القطعة.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
