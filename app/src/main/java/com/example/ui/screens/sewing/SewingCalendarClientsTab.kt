@@ -299,14 +299,14 @@ private fun ClientsBookAndServiceSection(
                     else viewModel.updateMeasurement(measurement)
                     if (mName.isNotBlank()) {
                         editingMeasurementId = null
-                        mName = ""; mPhone = ""; mGarmentType = "عام"; mLen = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""
+                        mName = ""; mPhone = ""; mGarmentType = "لباس"; mLen = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""
                     }
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) { Text(if (editingMeasurementId == null) "حفظ مجموعة المقاسات" else "تحديث مجموعة المقاسات") }
             if (editingMeasurementId != null) {
                 TextButton(onClick = {
-                    editingMeasurementId = null; mName = ""; mPhone = ""; mGarmentType = "عام"
+                    editingMeasurementId = null; mName = ""; mPhone = ""; mGarmentType = "لباس"
                     mLen = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""
                 }) { Text("إلغاء التعديل") }
             }
