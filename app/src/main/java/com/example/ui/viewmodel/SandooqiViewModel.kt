@@ -67,10 +67,16 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         seasonDao.observeAll(),
         orderDao.observeAll(),
         materialDao.observeAll(),
-        measDao.observeAll(),
+        measDao.observeAll()
+    ) { goals, seasons, orders, mats, meas ->
+        SavingsSewPart(goals, seasons, orders, mats, meas)
+    }
+
+    private val sewingBundleFlow = combine(
+        sewingBundleFlow,
         sewingPatternDao.observeAll()
-    ) { goals, seasons, orders, mats, meas, patterns ->
-        SavingsSewPart(goals, seasons, orders, mats, meas, patterns)
+    ) { sewingData, patterns ->
+        sewingData.copy(patterns = patterns)
     }
 
     private val sewWorkFlow = combine(
@@ -2489,7 +2495,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val orders: List<TailoringOrderEntity>,
         val mats: List<SewMaterialEntity>,
         val meas: List<CustomerMeasurementEntity>,
-        val patterns: List<SewingPatternEntity>
+        val patterns: List<SewingPatternEntity> = emptyList()
     )
 
     private data class ExtrasPart(
