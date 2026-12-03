@@ -653,12 +653,26 @@ private fun NewOrderBuilderCard(
         SectionHeader(title = "طلبية تفصيل جديدة", subtitle = "بيانات العميل، تفاصيل الموديل، الأقمشة والمقاسات والتكلفة", icon = Icons.Rounded.ContentCut)
         Spacer(Modifier.height(8.dp))
 
-        Column(
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            OutlinedTextField(value = client, onValueChange = { client = it }, label = { Text("اسم العميل") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("sewing_client_input"))
-            OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("رقم الهاتف") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(
+                value = client,
+                onValueChange = { client = it },
+                label = { Text("اسم العميل") },
+                singleLine = true,
+                modifier = Modifier.weight(1f).testTag("sewing_client_input")
+            )
+            OutlinedTextField(
+                value = phone,
+                onValueChange = { phone = it },
+                label = { Text("رقم الهاتف") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                modifier = Modifier.weight(1f)
+            )
         }
         if (knownClients.isNotEmpty()) {
             Text("اختيار عميل مسجّل مسبقاً:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -675,12 +689,25 @@ private fun NewOrderBuilderCard(
         Spacer(Modifier.height(6.dp))
         OutlinedTextField(value = item, onValueChange = { item = it }, label = { Text("نوع اللباس / الموديل (قندورة، قفطان...)") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("sewing_item_input"))
         Spacer(Modifier.height(6.dp))
-        Column(
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            OutlinedTextField(value = fittingISO, onValueChange = { fittingISO = it }, label = { Text("موعد التجربة") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = dueISO, onValueChange = { dueISO = it }, label = { Text("موعد التسليم") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(
+                value = fittingISO,
+                onValueChange = { fittingISO = it },
+                label = { Text("موعد التجربة") },
+                singleLine = true,
+                modifier = Modifier.weight(1f)
+            )
+            OutlinedTextField(
+                value = dueISO,
+                onValueChange = { dueISO = it },
+                label = { Text("موعد التسليم") },
+                singleLine = true,
+                modifier = Modifier.weight(1f)
+            )
         }
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
