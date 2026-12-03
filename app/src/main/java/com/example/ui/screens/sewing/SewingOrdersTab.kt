@@ -1161,7 +1161,7 @@ private fun WorkerLoadSummary(state: SandooqiUiState) {
         SectionHeader(
             title = "توزيع العمل على الخياطين",
             subtitle = "متابعة الطلبيات الجارية والمنجزة لكل خياط",
-            icon = Icons.Rounded.Groups
+            icon = Icons.Rounded.Person
         )
         if (workers.isEmpty()) {
             Text(
@@ -1178,16 +1178,12 @@ private fun WorkerLoadSummary(state: SandooqiUiState) {
                 ) {
                     Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        AssistChip(
-                            onClick = {},
-                            label = { Text("$active جارية") },
-                            leadingIcon = { Icon(Icons.Rounded.PendingActions, contentDescription = null) }
-                        )
-                        AssistChip(
-                            onClick = {},
-                            label = { Text("$completed منجزة") },
-                            leadingIcon = { Icon(Icons.Rounded.CheckCircle, contentDescription = null) }
-                        )
+                        Surface(shape = RoundedCornerShape(8.dp), color = GoldAccent.copy(alpha = 0.14f)) {
+                            Text("$active جارية", modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), style = MaterialTheme.typography.labelSmall)
+                        }
+                        Surface(shape = RoundedCornerShape(8.dp), color = IncomeGreen.copy(alpha = 0.14f)) {
+                            Text("$completed منجزة", modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), style = MaterialTheme.typography.labelSmall)
+                        }
                     }
                 }
             }
