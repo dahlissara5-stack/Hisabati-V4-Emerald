@@ -5,6 +5,9 @@ import com.example.ui.components.SectionPdfExportButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -52,6 +55,7 @@ fun ReportsScreen(
     val privacy = state.settings.privacyMode
     val rep = state.selectedReport
     var txQuery by remember { mutableStateOf("") }
+    var txTypeFilter by remember { mutableStateOf("all") }
 
     val csvLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/csv")
@@ -80,6 +84,12 @@ fun ReportsScreen(
         val q = txQuery.trim().lowercase()
         state.transactions.filter {
             it.ym == rep.ym && (q.isEmpty() || it.name.lowercase().contains(q) || it.creditor.lowercase().contains(q))
+        }
+    }
+
+    val visibleMonthTx = remember(monthTx, txTypeFilter) {
+        monthTx.filter { tx ->
+            txTypeFilter == "all" || tx.type == txTypeFilter
         }
     }
 
@@ -579,16 +589,48 @@ fun ReportsScreen(
             )
         }
 
-        if (monthTx.isEmpty()) {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                listOf("all" to "الكل", "in" to "المداخيل", "out" to "المصاريف").forEach { (key, label) ->
+                    FilterChip(
+                        selected = txTypeFilter == key,
+                        onClick = { txTypeFilter = key },
+                        label = {
+                            Text(label, fontWeight = if (txTypeFilter == key) FontWeight.Bold else FontWeight.Medium)
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (txTypeFilter == key) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.72f)) else null
+                    )
+                }
+            }
+        }
+
+        if (visibleMonthTx.isEmpty()) {
             item {
                 EmptyStateCard(
                     title = "لا توجد حركات مطابقة في هذا الشهر",
-                    description = "جرّب الانتقال إلى شهر آخر أو إزالة نص البحث.",
+                    description = "جرّب تغيير نوع الحركة أو إزالة نص البحث.",
                     icon = Icons.Rounded.SearchOff
                 )
             }
         } else {
-            items(monthTx, key = { it.id }) { tx ->
+            items(visibleMonthTx, key = { it.id }) { tx ->
+                val isTransfer = LedgerCalculator.isInternalTransfer(tx)
+                val isCredit = tx.isCreditPurchase
+                val isIn = tx.type == "in" || (isTransfer && LedgerCalculator.transferDirectionFor(tx, tx.accountId) == "in")
+                val movementColor = when {
+                    isTransfer -> MaterialTheme.colorScheme.primary
+                    isCredit -> com.example.ui.theme.GoldAccent
+                    isIn -> IncomeGreen
+                    else -> ExpenseRed
+                }
+                val amountPrefix = if (isIn) "+" else "-"
                 SandooqiCard {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -596,44 +638,41 @@ fun ReportsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (tx.type == "in") IncomeGreen.copy(alpha = 0.13f)
-                            else ExpenseRed.copy(alpha = 0.13f)
+                            shape = RoundedCornerShape(13.dp),
+                            color = movementColor.copy(alpha = 0.13f),
+                            border = BorderStroke(1.dp, movementColor.copy(alpha = 0.22f))
                         ) {
-                            Box(
-                                modifier = Modifier.size(42.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
+                            Box(modifier = Modifier.size(42.dp), contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = if (tx.type == "in") Icons.Rounded.ArrowDownward
-                                    else Icons.Rounded.ArrowUpward,
+                                    imageVector = when {
+                                        isTransfer -> Icons.Rounded.SwapHoriz
+                                        isCredit -> Icons.Rounded.CreditCard
+                                        isIn -> Icons.Rounded.ArrowDownward
+                                        else -> Icons.Rounded.ArrowUpward
+                                    },
                                     contentDescription = null,
-                                    tint = if (tx.type == "in") IncomeGreen else ExpenseRed
+                                    tint = movementColor
                                 )
                             }
                         }
                         Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
+                            Text(tx.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             Text(
-                                tx.name,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                "${tx.dateISO} • ${tx.expenseCategory.ifBlank { tx.category }}",
+                                "${tx.dateISO} • ${tx.expenseCategory.ifBlank { tx.category }}" + if (isCredit) " • دين" else "",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Text(
-                            text = MoneyFormat.formatDzd(tx.amountCents, privacy),
-                            color = if (tx.type == "in") IncomeGreen else ExpenseRed,
-                            style = MaterialTheme.typography.titleSmall,
+                            text = "$amountPrefix${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
+                            color = movementColor,
+                            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                             fontWeight = FontWeight.Bold,
                             textAlign = androidx.compose.ui.text.style.TextAlign.End,
                             maxLines = 2,
                             softWrap = true,
-                            modifier = Modifier.weight(0.9f)
+                            modifier = Modifier.widthIn(max = 132.dp)
                         )
                     }
                 }
