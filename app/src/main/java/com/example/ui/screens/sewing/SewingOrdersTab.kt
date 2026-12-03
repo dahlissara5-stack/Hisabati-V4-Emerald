@@ -558,6 +558,7 @@ private fun NewOrderBuilderCard(
 
     var orderMeterRateText by remember { mutableStateOf(MoneyFormat.formatNumberOnly(state.settings.meterPriceCents)) }
     var flatLaborText by remember { mutableStateOf("0") }
+    var alkafText by remember { mutableStateOf("0") }
     var adjustmentText by remember { mutableStateOf("0") }
     var depositText by remember { mutableStateOf("0") }
 
@@ -607,10 +608,11 @@ private fun NewOrderBuilderCard(
     val workshopFabricsBuyCostCents = fabricLines.sumOf { it.workshopBuyCostCents }
     val suppliesCostCents = supplyLines.sumOf { it.costCents }
     val flatLaborCents = MoneyFormat.parseToCents(flatLaborText) ?: 0L
+    val alkafCents = MoneyFormat.parseToCents(alkafText) ?: 0L
     val adjustmentCents = MoneyFormat.parseToCents(adjustmentText) ?: 0L
-    val preAdjustmentCents = fabricLaborCents + flatLaborCents + workshopFabricsPriceCents + suppliesCostCents
+    val preAdjustmentCents = fabricLaborCents + flatLaborCents + alkafCents + workshopFabricsPriceCents + suppliesCostCents
     val pricingInputsValid = listOf(
-        fabricLaborCents, flatLaborCents, workshopFabricsPriceCents, suppliesCostCents
+        fabricLaborCents, flatLaborCents, alkafCents, workshopFabricsPriceCents, suppliesCostCents
     ).all { it >= 0L }
     // A negative adjustment is a discount; it may never exceed the pre-discount subtotal.
     val calculatedOrderTotal = if (pricingInputsValid) {
@@ -935,7 +937,7 @@ private fun NewOrderBuilderCard(
                 TextButton(
                     enabled = estimatorInputsValid && estSuggestedCents > 0L,
                     onClick = {
-                        val alreadyCharged = fabricLaborCents + workshopFabricsPriceCents + suppliesCostCents + adjustmentCents
+                        val alreadyCharged = fabricLaborCents + workshopFabricsPriceCents + suppliesCostCents + alkafCents + adjustmentCents
                         val remainingSuggestedPrice = (estSuggestedCents - alreadyCharged).coerceAtLeast(0L)
                         flatLaborText = MoneyFormat.formatNumberOnly(remainingSuggestedPrice)
                     }
@@ -950,6 +952,7 @@ private fun NewOrderBuilderCard(
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(value = orderMeterRateText, onValueChange = { orderMeterRateText = it }, label = { Text("أجرة المتر (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = flatLaborText, onValueChange = { flatLaborText = it }, label = { Text("أتعاب بدون أمتار") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag("sewing_total_input"))
+            OutlinedTextField(value = alkafText, onValueChange = { alkafText = it }, label = { Text("الكف (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = adjustmentText, onValueChange = { adjustmentText = it }, label = { Text("خصم / زيادة (+/- دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = depositText, onValueChange = { depositText = it }, label = { Text("العربون (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
         }
@@ -972,7 +975,7 @@ private fun NewOrderBuilderCard(
                 }
                 Text("المجموع النهائي للطلبية: ${MoneyFormat.formatDzd(grandTotalCents)}", style = MaterialTheme.typography.titleMedium, color = EmeraldMain)
                 Text(
-                    "أتعاب الخياطة: ${MoneyFormat.formatDzd(fabricLaborCents + flatLaborCents)} • قماش الورشة: ${MoneyFormat.formatDzd(workshopFabricsPriceCents)} • لوازم: ${MoneyFormat.formatDzd(suppliesCostCents)}",
+                    "أجرة الخياطة: ${MoneyFormat.formatDzd(fabricLaborCents + flatLaborCents + alkafCents)} (منها الكف ${MoneyFormat.formatDzd(alkafCents)}) • قماش الورشة: ${MoneyFormat.formatDzd(workshopFabricsPriceCents)} • لوازم: ${MoneyFormat.formatDzd(suppliesCostCents)}",
                     style = MaterialTheme.typography.bodySmall
                 )
                 if (!adjustmentValid) Text("الخصم أكبر من المجموع أو توجد قيمة سالبة غير صالحة", color = ExpenseRed, style = MaterialTheme.typography.bodySmall)
@@ -1005,7 +1008,7 @@ private fun NewOrderBuilderCard(
                     totalCents = grandTotalCents,
                     depositCents = dep,
                     materialCostCents = workshopFabricsBuyCostCents + suppliesCostCents,
-                    laborCents = fabricLaborCents + flatLaborCents,
+                    laborCents = fabricLaborCents + flatLaborCents + alkafCents,
                     dueISO = dueISO,
                     fittingISO = fittingISO,
                     fabricsSummary = fabText,
