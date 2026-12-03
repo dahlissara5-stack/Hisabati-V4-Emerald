@@ -43,6 +43,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import coil.compose.AsyncImagePainter
+import coil.compose.rememberAsyncImagePainter
 import com.example.R
 import com.example.domain.CatalogDefaults
 import com.example.domain.DateUtils
@@ -662,8 +664,18 @@ fun ExpensesScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Box(modifier = Modifier.size(52.dp)) {
-                                            if (prod.imageUri.isNotBlank() && prod.imageUri.trim() !in duplicateCatalogImageUris) {
-                                                AsyncImage(model = prod.imageUri, contentDescription = prod.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)))
+                                            val productPhotoPainter = rememberAsyncImagePainter(
+                                                model = prod.imageUri.takeIf {
+                                                    it.isNotBlank() && it.trim() !in duplicateCatalogImageUris
+                                                }
+                                            )
+                                            if (productPhotoPainter.state is AsyncImagePainter.State.Success) {
+                                                Image(
+                                                    painter = productPhotoPainter,
+                                                    contentDescription = prod.name,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
+                                                )
                                             } else {
                                                 // Use a neutral product placeholder; never show 3D emoji as a product photo.
                                                 Box(
@@ -1478,9 +1490,12 @@ fun ExpensesScreen(
                                     .background(MaterialTheme.colorScheme.surfaceVariant),
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (savedMarketImage.isNotBlank()) {
-                                    AsyncImage(
-                                        model = savedMarketImage,
+                                val marketPhotoPainter = rememberAsyncImagePainter(
+                                    model = savedMarketImage.takeIf { it.isNotBlank() }
+                                )
+                                if (marketPhotoPainter.state is AsyncImagePainter.State.Success) {
+                                    Image(
+                                        painter = marketPhotoPainter,
                                         contentDescription = item.name,
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize()
