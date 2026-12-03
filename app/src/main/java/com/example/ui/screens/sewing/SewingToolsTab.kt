@@ -2,10 +2,13 @@ package com.example.ui.screens.sewing
 
 import android.content.Intent
 import android.net.Uri
+import android.provider.OpenableColumns
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -19,10 +22,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.viewmodel.SandooqiUiState
+import com.example.ui.viewmodel.SandooqiViewModel
 import java.util.Locale
 
-fun LazyListScope.sewingToolsItems() {
+fun LazyListScope.sewingToolsItems(state: SandooqiUiState, viewModel: SandooqiViewModel) {
     item { SewingMeasurementAndUnitTools() }
+    item { SewingScannedPatternArchive(state = state, viewModel = viewModel) }
 }
 
 @Composable
@@ -236,6 +242,114 @@ private fun SewingPatternLibraryCard() {
         }
         Text(
             "تختلف شروط الاستخدام من باترون لآخر؛ راجع الترخيص قبل الطباعة أو الاستخدام التجاري.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+
+@Composable
+private fun SewingScannedPatternArchive(
+    state: SandooqiUiState,
+    viewModel: SandooqiViewModel
+) {
+    val context = LocalContext.current
+    var patternName by remember { mutableStateOf("") }
+    val documentPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: SecurityException) {
+                // Some document providers grant a temporary read permission only.
+            }
+            val displayName = context.contentResolver.query(
+                uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }.orEmpty()
+            val savedName = patternName.trim().ifBlank {
+                displayName.substringBeforeLast('.').ifBlank { "باترون ورقي" }
+            }
+            val mimeType = context.contentResolver.getType(uri)
+                ?: if (displayName.endsWith(".pdf", ignoreCase = true)) "application/pdf" else "image/*"
+            viewModel.addSewingPattern(savedName, uri.toString(), mimeType)
+            patternName = ""
+        }
+    }
+
+    SandooqiCard {
+        SectionHeader(
+            title = "أرشيف الباترونات الورقية",
+            subtitle = "${state.sewingPatterns.size} ملف محفوظ في مكتبة الورشة",
+            icon = Icons.Rounded.DocumentScanner
+        )
+        Text(
+            "امسح الباترون بكاميرا الهاتف أو تطبيق مسح المستندات، ثم استورد ملف PDF أو صورة هنا. سيحفظ التطبيق مرجع الملف لتعود إليه لاحقاً.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = patternName,
+            onValueChange = { patternName = it },
+            label = { Text("اسم الباترون (اختياري)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Button(
+            onClick = { documentPicker.launch(arrayOf("application/pdf", "image/*")) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null)
+            Spacer(Modifier.width(7.dp))
+            Text("استيراد مسح ورقي أو PDF")
+        }
+        if (state.sewingPatterns.isEmpty()) {
+            Text(
+                "لا توجد باترونات محفوظة بعد.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            state.sewingPatterns.forEach { pattern ->
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(pattern.name, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            if (pattern.mimeType == "application/pdf") "ملف PDF" else "صورة محفوظة",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    TextButton(onClick = {
+                        try {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW)
+                                    .setDataAndType(Uri.parse(pattern.uri), pattern.mimeType)
+                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            )
+                        } catch (_: Exception) {
+                            viewModel.showToast("تعذر فتح الملف؛ ربما تم نقله أو حذفه من الجهاز")
+                        }
+                    }) { Text("فتح") }
+                    IconButton(onClick = { viewModel.deleteSewingPattern(pattern.id) }) {
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف سجل الباترون")
+                    }
+                }
+            }
+        }
+        Text(
+            "ملاحظة: يحتفظ الأرشيف بإذن الوصول إلى الملف الأصلي؛ لا تحذف الملف من تطبيق الملفات أو تغيّر مكانه.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
