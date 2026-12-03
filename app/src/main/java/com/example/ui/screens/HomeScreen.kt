@@ -509,7 +509,8 @@ fun HomeScreen(
                                         text = transaction.name.ifBlank { "عملية مالية" },
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1
+                                        maxLines = 2,
+                                        softWrap = true
                                     )
                                     Text(
                                         text = "${transaction.dateISO} • " + when {
@@ -1259,7 +1260,8 @@ private fun ExpenseDonutCard(
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1
+                                    maxLines = 2,
+                                    softWrap = true
                                 )
                                 Text(
                                     MoneyFormat.formatDzd(entry.second, privacy),
