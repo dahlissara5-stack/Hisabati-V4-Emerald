@@ -164,6 +164,15 @@ data class SewMaterialEntity(
     val costPerUnitCents: Long = 0L
 )
 
+@Entity(tableName = "sewing_patterns")
+data class SewingPatternEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val uri: String,
+    val mimeType: String = "application/pdf",
+    val addedAt: Long = System.currentTimeMillis()
+)
+
 @Entity(tableName = "customer_measurements")
 data class CustomerMeasurementEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
