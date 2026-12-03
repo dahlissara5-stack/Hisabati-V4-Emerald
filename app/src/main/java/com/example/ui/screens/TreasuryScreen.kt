@@ -408,6 +408,8 @@ fun TreasuryScreen(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                            labelColor = MaterialTheme.colorScheme.onSurface,
                             selectedContainerColor = MaterialTheme.colorScheme.primary,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         ),
@@ -416,7 +418,7 @@ fun TreasuryScreen(
                                 1.dp,
                                 MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
                             )
-                        } else null,
+                        } else BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
                         modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                     )
                     FilterChip(
@@ -429,6 +431,8 @@ fun TreasuryScreen(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                            labelColor = MaterialTheme.colorScheme.onSurface,
                             selectedContainerColor = MaterialTheme.colorScheme.primary,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         ),
@@ -437,7 +441,7 @@ fun TreasuryScreen(
                                 1.dp,
                                 MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
                             )
-                        } else null,
+                        } else BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
                         modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                     )
                 }
@@ -524,6 +528,8 @@ fun TreasuryScreen(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                            labelColor = MaterialTheme.colorScheme.onSurface,
                             selectedContainerColor = MaterialTheme.colorScheme.primary,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         ),
@@ -971,12 +977,14 @@ private fun AccountChoiceRow(
                     )
                 },
                 colors = FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                    labelColor = MaterialTheme.colorScheme.onSurface,
                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 border = if (selected == id) {
                     BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.78f))
-                } else null,
+                } else BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
                 modifier = Modifier.weight(1f).heightIn(min = 44.dp)
             )
         }
