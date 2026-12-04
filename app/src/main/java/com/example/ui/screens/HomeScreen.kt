@@ -1125,59 +1125,137 @@ private fun HomeFeatureTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val tileShape = RoundedCornerShape(25.dp)
     val deepAccent = Color(
-        red = accent.red * 0.56f,
-        green = accent.green * 0.56f,
-        blue = accent.blue * 0.56f
+        red = accent.red * 0.42f,
+        green = accent.green * 0.42f,
+        blue = accent.blue * 0.42f
     )
+    val subtitle = when (label) {
+        "الخياطة" -> "إدارة الورشة والطلبات"
+        "الخزينة" -> "الأرصدة والحسابات"
+        "المعاملات" -> "حركة الأموال اليومية"
+        "مصروف العائلة" -> "النفقات والمشتريات"
+        "التقارير" -> "تحليل الأداء المالي"
+        "تنظيم الميزانية" -> "خططك وأهدافك المالية"
+        else -> "إدارة ومتابعة"
+    }
     Surface(
         modifier = modifier
-            .height(126.dp)
-            .shadow(10.dp, RoundedCornerShape(25.dp), clip = false)
-            .clip(RoundedCornerShape(25.dp))
+            .height(116.dp)
+            .shadow(13.dp, tileShape, clip = false)
+            .clip(tileShape)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(25.dp),
-        color = accent,
-        border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.82f)),
+        shape = tileShape,
+        color = deepAccent,
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.48f)),
         shadowElevation = 0.dp
     ) {
         Box {
             Box(
                 Modifier.fillMaxSize().background(
                     androidx.compose.ui.graphics.Brush.linearGradient(
-                        listOf(accent, accent.copy(alpha = 0.88f), deepAccent)
+                        colors = listOf(
+                            accent.copy(alpha = 0.98f),
+                            deepAccent,
+                            Color(0xFF071B25)
+                        ),
+                        start = Offset(0f, 0f),
+                        end = Offset(800f, 700f)
                     )
                 )
             )
+            // Layered light creates a sculpted, dimensional backdrop.
             Box(
-                Modifier.align(Alignment.TopEnd).padding(9.dp).size(54.dp)
-                    .clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.12f))
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .offset(x = 22.dp, y = 5.dp)
+                    .size(118.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.075f))
+                    .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
             )
-            Column(
-                Modifier.fillMaxSize().padding(10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+            Box(
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .offset(x = 8.dp, y = 5.dp)
+                    .size(88.dp)
+                    .clip(CircleShape)
+                    .background(deepAccent.copy(alpha = 0.48f))
+                    .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+            )
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .padding(start = 13.dp, end = 11.dp, top = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                DimensionalGlyph(
-                    icon = icon,
-                    contentDescription = label,
-                    tint = Color.White,
-                    modifier = Modifier.size(53.dp)
-                )
-                Spacer(Modifier.height(5.dp))
-                Text(
-                    label,
-                    color = Color.White,
-                    fontFamily = AlexandriaDisplayFontFamily,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 15.sp,
-                    maxLines = 2,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        label,
+                        color = Color.White,
+                        fontFamily = AlexandriaDisplayFontFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 15.sp,
+                        maxLines = 2
+                    )
+                    Text(
+                        subtitle,
+                        color = Color.White.copy(alpha = 0.76f),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 2
+                    )
+                    Box(
+                        Modifier
+                            .width(32.dp)
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.72f))
+                    )
+                }
+                Box(
+                    Modifier
+                        .size(76.dp)
+                        .shadow(9.dp, RoundedCornerShape(24.dp), clip = false)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(
+                                    Color.White.copy(alpha = 0.27f),
+                                    Color.White.copy(alpha = 0.08f),
+                                    deepAccent.copy(alpha = 0.42f)
+                                ),
+                                start = Offset(0f, 0f),
+                                end = Offset(180f, 190f)
+                            )
+                        )
+                        .border(1.dp, Color.White.copy(alpha = 0.48f), RoundedCornerShape(24.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    DimensionalGlyph(
+                        icon = icon,
+                        contentDescription = label,
+                        tint = Color.White,
+                        modifier = Modifier.size(58.dp)
+                    )
+                }
             }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .align(Alignment.TopCenter)
+                    .background(Color.White.copy(alpha = 0.54f))
+            )
         }
     }
 }
+
 @Composable
 private fun HomeMetricCard(
     label: String,
