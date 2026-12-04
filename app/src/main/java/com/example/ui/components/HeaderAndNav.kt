@@ -299,7 +299,8 @@ fun SandooqiBottomNav(
     familyEntryOnlyMode: Boolean,
     iconStyle: String = "dynamic",
     language: String = "ar",
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onQuickAdd: () -> Unit = {}
 ) {
     val visibleTabs = if (familyEntryOnlyMode) {
         listOf(MainNavTab.EXPENSES)
@@ -330,14 +331,61 @@ fun SandooqiBottomNav(
                 NavPrimaryItem(
                     tab = tab,
                     selected = isSelected,
-                    modifier = Modifier.weight(if (tab == MainNavTab.HOME) 1.18f else 1f),
+                    modifier = Modifier.weight(1f),
                     compact = tab == MainNavTab.HOME,
-                    iconStyle = if (iconStyle == "outlined") "modern" else iconStyle,
+                    iconStyle = "modern",
                     language = language,
                     onClick = { onSelectTab(tab) }
                 )
+                if (tab == MainNavTab.HOME && !familyEntryOnlyMode) {
+                    QuickAddNavItem(
+                        language = language,
+                        modifier = Modifier.weight(0.92f),
+                        onClick = onQuickAdd
+                    )
+                }
             }
         }
+    }
+}
+
+
+@Composable
+private fun QuickAddNavItem(
+    language: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = modifier.height(66.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Surface(
+            onClick = onClick,
+            modifier = Modifier.size(43.dp).testTag("quick_add_fab"),
+            shape = RoundedCornerShape(15.dp),
+            color = HotBlue,
+            shadowElevation = 9.dp,
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.48f))
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    Icons.Rounded.Add,
+                    contentDescription = if (language == "en") "Quick add" else if (language == "fr") "Ajouter" else "إضافة سريعة",
+                    tint = Color.White,
+                    modifier = Modifier.size(25.dp)
+                )
+            }
+        }
+        Spacer(Modifier.height(3.dp))
+        Text(
+            text = when (language) { "en" -> "Add"; "fr" -> "Ajouter"; else -> "إضافة" },
+            color = HotBlue,
+            fontWeight = FontWeight.Bold,
+            fontSize = 8.sp,
+            maxLines = 1
+        )
     }
 }
 
