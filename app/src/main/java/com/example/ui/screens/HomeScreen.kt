@@ -1153,6 +1153,33 @@ private fun HomeObjectIllustration(label: String, modifier: Modifier = Modifier)
                 drawRoundRect(Color(0xFFB6DDE1), Offset(13f, 61f), Size(36f, 8f), CornerRadius(2f))
                 drawLine(Color(0xFFDAF5F5), Offset(18f, 65f), Offset(44f, 65f), 1.5f)
             }
+            "إيرادات العائلة" -> {
+                // A stack of polished gold coins, with separate highlights and engraved rims.
+                drawCircle(Color(0xFF8E5D19), 22f, Offset(39f, 65f))
+                drawRoundRect(Color(0xFFB67A22), Offset(17f, 53f), Size(44f, 13f), CornerRadius(5f))
+                drawRoundRect(Brush.linearGradient(listOf(Color(0xFFFFF0A8), Color(0xFFFFC64D), Color(0xFFB87920))), Offset(17f, 47f), Size(44f, 13f), CornerRadius(5f))
+                drawCircle(Color(0xFF9E691D), 19f, Offset(66f, 43f))
+                drawRoundRect(Color(0xFFD99B32), Offset(47f, 31f), Size(38f, 13f), CornerRadius(5f))
+                drawRoundRect(Brush.linearGradient(listOf(Color(0xFFFFEBA0), Color(0xFFFFC64D), Color(0xFFCB8B27))), Offset(47f, 25f), Size(38f, 13f), CornerRadius(5f))
+                drawCircle(Color(0xFFFFF0B2), 5f, Offset(36f, 53f))
+                drawCircle(Color(0xFFFFF0B2), 4f, Offset(66f, 31f))
+                drawLine(Color(0xFFFFE8A0), Offset(22f, 62f), Offset(55f, 62f), 1.5f)
+            }
+            "مصروفات العائلة" -> {
+                // A compact metallic shopping trolley, with a visible basket and wheels.
+                drawLine(Color(0xFFEAF4F5), Offset(12f, 17f), Offset(23f, 17f), 5f)
+                drawLine(Color(0xFFEAF4F5), Offset(22f, 17f), Offset(33f, 63f), 5f)
+                drawPath(Path().apply { moveTo(29f, 28f); lineTo(88f, 28f); lineTo(78f, 61f); lineTo(36f, 61f); close() }, Brush.linearGradient(listOf(Color(0xFFFFE6A6), Color(0xFFD68B35), Color(0xFF87501F))))
+                drawLine(Color(0xFFFFF1C9), Offset(42f, 31f), Offset(45f, 58f), 2f)
+                drawLine(Color(0xFFFFF1C9), Offset(58f, 31f), Offset(58f, 58f), 2f)
+                drawLine(Color(0xFFFFF1C9), Offset(74f, 31f), Offset(70f, 58f), 2f)
+                drawLine(Color(0xFFFFF1C9), Offset(31f, 43f), Offset(84f, 43f), 2f)
+                drawLine(Color(0xFFB9D0D4), Offset(36f, 63f), Offset(78f, 63f), 4f)
+                drawCircle(Color(0xFF102D3A), 8f, Offset(43f, 76f))
+                drawCircle(Color(0xFF102D3A), 8f, Offset(73f, 76f))
+                drawCircle(Color(0xFFE6F0EF), 3f, Offset(43f, 76f))
+                drawCircle(Color(0xFFE6F0EF), 3f, Offset(73f, 76f))
+            }
             "الخزينة" -> {
                 drawRoundRect(Color(0xFF07131D), Offset(12f, 13f), Size(76f, 76f), CornerRadius(13f))
                 drawRoundRect(Brush.linearGradient(listOf(Color(0xFF9EB7C0), Color(0xFF45616D), Color(0xFF182D39)), Offset(12f, 12f), Offset(90f, 90f)), Offset(17f, 10f), Size(68f, 76f), CornerRadius(11f))
@@ -1425,11 +1452,9 @@ private fun HomeMetricCard(
                         .border(1.dp, Color.White.copy(alpha = 0.58f), RoundedCornerShape(17.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    DimensionalGlyph(
-                        icon = icon,
-                        contentDescription = label,
-                        tint = Color.White,
-                        modifier = Modifier.size(39.dp)
+                    HomeObjectIllustration(
+                        label = label,
+                        modifier = Modifier.size(54.dp)
                     )
                 }
                 Text(
