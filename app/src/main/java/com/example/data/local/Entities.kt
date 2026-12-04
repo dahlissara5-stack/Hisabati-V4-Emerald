@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "transactions")
+@Entity(tableName = "transactions", indices = [Index(value = ["idempotencyKey"], unique = true)])
 data class TransactionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val ym: String,
@@ -26,7 +26,8 @@ data class TransactionEntity(
     val note: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     val sewServiceId: Long? = null,
-    val sewProjectId: Long? = null
+    val sewProjectId: Long? = null,
+    val idempotencyKey: String? = null
 )
 
 @Entity(tableName = "creditor_debts")

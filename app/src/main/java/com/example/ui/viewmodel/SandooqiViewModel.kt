@@ -1603,23 +1603,29 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         else showToast("تم حذف الطلبية التي لا تحتوي على حركات مالية")
     }
 
-    fun recordOrderPayment(order: TailoringOrderEntity, amountCents: Long) = viewModelScope.launch {
+    fun recordOrderPayment(order: TailoringOrderEntity, amountCents: Long, requestId: String) = viewModelScope.launch {
         val error = db.withTransaction {
             val current = orderDao.getById(order.id)
             when {
                 current == null -> "الطلبية غير موجودة"
                 current.isCancelled -> "لا يمكن تحصيل دفعة لطلبية ملغاة"
                 amountCents <= 0L -> "أدخل مبلغاً أكبر من الصفر"
+                requestId.isBlank() -> "تعذر التحقق من معرّف الدفعة؛ أعد فتح نافذة الدفع"
                 amountCents > LedgerCalculator.orderRemainingCents(current) -> "المبلغ يتجاوز المتبقي للطلبية"
                 else -> {
-                    orderDao.update(current.copy(paidCents = current.paidCents + amountCents))
-                    txDao.insert(TransactionEntity(
+                    val transactionId = txDao.insertIfNew(TransactionEntity(
                         ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
                         type = "in", category = "sew_in",
                         name = "دفعة طلبية (${current.client}): ${current.item}",
-                        amountCents = amountCents, orderId = current.id
+                        amountCents = amountCents, orderId = current.id,
+                        idempotencyKey = requestId.trim()
                     ))
-                    null
+                    if (transactionId == -1L) {
+                        "هذه الدفعة سبق تسجيلها؛ لم يُضف أي مبلغ مرة ثانية"
+                    } else {
+                        orderDao.update(current.copy(paidCents = current.paidCents + amountCents))
+                        null
+                    }
                 }
             }
         }

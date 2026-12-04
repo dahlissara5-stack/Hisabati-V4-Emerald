@@ -76,6 +76,7 @@ fun SewingScreen(
 
     var payOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
     var payOrderAmt by remember { mutableStateOf("") }
+    var payOrderRequestId by remember { mutableStateOf("") }
     var cancelOrderTarget by remember { mutableStateOf<TailoringOrderEntity?>(null) }
     var refundAmtText by remember { mutableStateOf("") }
 
@@ -382,6 +383,7 @@ fun SewingScreen(
                 onPayOrder = { order ->
                     payOrder = order
                     payOrderAmt = MoneyFormat.formatNumberOnly(LedgerCalculator.orderRemainingCents(order))
+                    payOrderRequestId = java.util.UUID.randomUUID().toString()
                 },
                 onCancelOrder = { order ->
                     cancelOrderTarget = order
@@ -417,6 +419,7 @@ fun SewingScreen(
                 onPayOrder = { order ->
                     payOrder = order
                     payOrderAmt = MoneyFormat.formatNumberOnly(LedgerCalculator.orderRemainingCents(order))
+                    payOrderRequestId = java.util.UUID.randomUUID().toString()
                 },
                 onPaySewDebt = { debt ->
                     paySewDebtTarget = debt
@@ -429,7 +432,7 @@ fun SewingScreen(
     if (payOrder != null) {
         val o = payOrder!!
         AlertDialog(
-            onDismissRequest = { payOrder = null },
+            onDismissRequest = { payOrder = null; payOrderRequestId = "" },
             title = { Text("تسديد دفعة لطلبية ${o.client}") },
             text = {
                 OutlinedTextField(
@@ -446,12 +449,13 @@ fun SewingScreen(
                 Button(
                     enabled = paymentCents > 0L && paymentCents <= remainingCents,
                     onClick = {
-                        viewModel.recordOrderPayment(o, paymentCents)
+                        viewModel.recordOrderPayment(o, paymentCents, payOrderRequestId)
                         payOrder = null
+                        payOrderRequestId = ""
                     }
                 ) { Text("تسجيل الدفعة") }
             },
-            dismissButton = { TextButton(onClick = { payOrder = null }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { payOrder = null; payOrderRequestId = "" }) { Text("إلغاء") } }
         )
     }
 
