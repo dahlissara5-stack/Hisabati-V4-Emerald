@@ -197,7 +197,7 @@ object LedgerCalculator {
                     runningFamily = pmRec.carriedForwardCents
                 }
             }
-            autoFamilyCarryover = max(0L, runningFamily)
+            autoFamilyCarryover = runningFamily
         }
         val familyOpening = explicitCarryover ?: autoFamilyCarryover
 

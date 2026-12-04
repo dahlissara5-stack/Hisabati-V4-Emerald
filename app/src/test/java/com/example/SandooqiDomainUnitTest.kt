@@ -93,6 +93,38 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
+    fun ledgerCalculator_preservesNegativeAutomaticFamilyCarryover() {
+        val settings = SandooqiSettings()
+        val priorMonth = MonthRecordEntity(
+            ym = "2026-10",
+            salary1Cents = 10_000L,
+            salary2Cents = 0L,
+            isClosed = false
+        )
+        val transactions = listOf(
+            TransactionEntity(
+                id = 1L,
+                ym = "2026-10",
+                dateISO = "2026-10-20",
+                accountId = "family",
+                type = "out",
+                category = "shop",
+                name = "مصروف يتجاوز الدخل",
+                amountCents = 12_500L
+            )
+        )
+
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-11",
+            transactions,
+            mapOf("2026-10" to priorMonth),
+            settings
+        )
+
+        assertEquals(-2_500L, report.family.openingCents)
+    }
+
+    @Test
     fun ledgerCalculator_avoidsDoubleCountingCreditPurchasesOnSettlement() {
         val settings = SandooqiSettings()
         val m1 = MonthRecordEntity(ym = "2026-11", salary1Cents = 100_000_00L)
