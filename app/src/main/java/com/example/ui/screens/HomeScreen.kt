@@ -1176,6 +1176,15 @@ private fun HomeFeatureTile(
         "تنظيم الميزانية" -> "خططك وأهدافك المالية"
         else -> "إدارة ومتابعة"
     }
+    val photoUrl = when (label) {
+        "الخياطة" -> "https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=85"
+        "الخزينة" -> "https://images.unsplash.com/photo-1633107939557-d4cb1703cb19?auto=format&fit=crop&w=900&q=85"
+        "المعاملات" -> "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=85"
+        "مصروف العائلة" -> "https://images.unsplash.com/photo-1721219178064-7758ebc5580d?auto=format&fit=crop&w=900&q=85"
+        "التقارير" -> "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=85"
+        "تنظيم الميزانية" -> "https://images.unsplash.com/photo-1554224154-22dec7ec8818?auto=format&fit=crop&w=900&q=85"
+        else -> ""
+    }
     Surface(
         modifier = modifier
             .height(116.dp)
@@ -1188,13 +1197,21 @@ private fun HomeFeatureTile(
         shadowElevation = 0.dp
     ) {
         Box {
+            if (photoUrl.isNotBlank()) {
+                AsyncImage(
+                    model = photoUrl,
+                    contentDescription = label,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
             Box(
                 Modifier.fillMaxSize().background(
                     androidx.compose.ui.graphics.Brush.linearGradient(
                         colors = listOf(
-                            accent.copy(alpha = 0.98f),
-                            deepAccent,
-                            Color(0xFF071B25)
+                            accent.copy(alpha = 0.62f),
+                            deepAccent.copy(alpha = 0.70f),
+                            Color(0xFF071B25).copy(alpha = 0.78f)
                         ),
                         start = Offset(0f, 0f),
                         end = Offset(800f, 700f)
@@ -1273,9 +1290,11 @@ private fun HomeFeatureTile(
                         .border(1.dp, Color.White.copy(alpha = 0.48f), RoundedCornerShape(24.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    HomeObjectIllustration(
-                        label = label,
-                        modifier = Modifier.fillMaxSize()
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        tint = Color.White,
+                        modifier = Modifier.size(34.dp)
                     )
                 }
             }
