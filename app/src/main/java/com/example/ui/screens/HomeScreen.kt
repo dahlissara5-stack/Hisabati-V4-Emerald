@@ -1359,62 +1359,103 @@ private fun ShortcutChip(
     testTag: String,
     onClick: () -> Unit
 ) {
+    val tileShape = RoundedCornerShape(20.dp)
     Surface(
-        shape = RoundedCornerShape(15.dp),
+        shape = tileShape,
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 0.dp,
-        tonalElevation = 0.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 9.dp,
+        tonalElevation = 2.dp,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.34f)),
         modifier = modifier
-            .heightIn(min = 78.dp)
-            .clip(RoundedCornerShape(15.dp))
+            .heightIn(min = 86.dp)
+            .clip(tileShape)
             .clickable(onClick = onClick)
             .testTag(testTag)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    androidx.compose.ui.graphics.Brush.horizontalGradient(
-                        listOf(accentColor.copy(alpha = 0.16f), accentColor.copy(alpha = 0.035f), MaterialTheme.colorScheme.surface)
-                    )
-                )
-                .padding(horizontal = 12.dp, vertical = 13.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+        Box {
             Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(15.dp))
+                Modifier
+                    .fillMaxSize()
                     .background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(accentColor, accentColor.copy(alpha = 0.72f))
+                            colors = listOf(
+                                accentColor.copy(alpha = 0.19f),
+                                MaterialTheme.colorScheme.surface,
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)
+                            ),
+                            start = Offset(0f, 0f),
+                            end = Offset(900f, 700f)
                         )
-                    ),
-                contentAlignment = Alignment.Center
+                    )
+            )
+            // Soft top reflection gives the shortcut a raised, glass-like finish.
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .align(Alignment.TopCenter)
+                    .background(Color.White.copy(alpha = 0.58f))
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(50.dp)
+                        .shadow(7.dp, RoundedCornerShape(17.dp), clip = false)
+                        .clip(RoundedCornerShape(17.dp))
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                colors = listOf(
+                                    accentColor.copy(alpha = 0.98f),
+                                    accentColor.copy(alpha = 0.70f),
+                                    accentColor.copy(alpha = 0.88f)
+                                ),
+                                start = Offset(0f, 0f),
+                                end = Offset(150f, 170f)
+                            )
+                        )
+                        .border(
+                            1.dp,
+                            Color.White.copy(alpha = 0.48f),
+                            RoundedCornerShape(17.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(5.dp)
+                            .size(15.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.16f))
+                    )
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        tint = Color.White,
+                        modifier = Modifier.size(27.dp)
+                    )
+                }
+                Text(
+                    label,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1
+                )
                 Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = Color.White,
-                    modifier = Modifier.size(23.dp)
+                    Icons.Rounded.ChevronLeft,
+                    contentDescription = null,
+                    tint = accentColor,
+                    modifier = Modifier.size(21.dp)
                 )
             }
-            Text(
-                label,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1
-            )
-            Icon(
-                Icons.Rounded.ChevronLeft,
-                contentDescription = null,
-                tint = accentColor,
-                modifier = Modifier.size(20.dp)
-            )
         }
     }
 }
