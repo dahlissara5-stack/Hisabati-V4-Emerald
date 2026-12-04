@@ -403,9 +403,10 @@ fun QuickAddBottomSheet(
     onQuickPreset: (QuickExpensePreset) -> Unit,
     onAddExpense: (person: String?, item: String, amountCents: Long) -> Unit,
     onAddDebt: (creditor: String, item: String, amountCents: Long) -> Unit,
-    onAddIncome: (accountId: String, name: String, amountCents: Long) -> Unit
+    onAddIncome: (accountId: String, name: String, amountCents: Long) -> Unit,
+    initialTab: Int = 0
 ) {
-    var activeTab by remember { mutableIntStateOf(0) } // 0=مصروف, 1=دين محل, 2=دخل/خياطة
+    var activeTab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 2)) } // 0=مصروف, 1=دين محل, 2=دخل/خياطة
     var expItem by remember { mutableStateOf("") }
     var expAmount by remember { mutableStateOf("") }
     var expPerson by remember(familyMembers) { mutableStateOf(familyMembers.firstOrNull() ?: "عام") }
