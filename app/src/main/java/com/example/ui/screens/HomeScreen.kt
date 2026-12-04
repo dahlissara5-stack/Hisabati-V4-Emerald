@@ -1029,11 +1029,9 @@ private fun HomeAccountTile(
                                 .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(18.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            DimensionalGlyph(
-                                icon = Icons.Rounded.AccountBalanceWallet,
-                                contentDescription = "محفظة الرصيد",
-                                tint = Color(0xFFB8FFE4),
-                                modifier = Modifier.size(43.dp)
+                            HomeObjectIllustration(
+                                label = "إجمالي الرصيد",
+                                modifier = Modifier.size(50.dp)
                             )
                         }
                     }
@@ -1152,6 +1150,18 @@ private fun HomeObjectIllustration(label: String, modifier: Modifier = Modifier)
                 drawCircle(Color(0xFF9C681F), 5f, Offset(76f, 43f))
                 drawRoundRect(Color(0xFFB6DDE1), Offset(13f, 61f), Size(36f, 8f), CornerRadius(2f))
                 drawLine(Color(0xFFDAF5F5), Offset(18f, 65f), Offset(44f, 65f), 1.5f)
+            }
+            "إجمالي الرصيد" -> {
+                // Emerald leather wallet with a raised gold clasp and visible banknotes.
+                drawRoundRect(Color(0xFF071C1A), Offset(10f, 29f), Size(82f, 54f), CornerRadius(12f))
+                drawRoundRect(Brush.linearGradient(listOf(Color(0xFF62C7A2), Color(0xFF14765D), Color(0xFF064236)), Offset(13f, 26f), Offset(88f, 82f)), Offset(10f, 24f), Size(80f, 54f), CornerRadius(12f))
+                drawRoundRect(Color(0xFF0B4D3D), Offset(17f, 33f), Size(66f, 38f), CornerRadius(8f))
+                drawRoundRect(Color(0xFFDAE7D7), Offset(24f, 12f), Size(40f, 28f), CornerRadius(4f))
+                drawRoundRect(Color(0xFF9CC9AD), Offset(29f, 17f), Size(31f, 17f), CornerRadius(3f))
+                drawLine(Color(0xFFF0D27E), Offset(29f, 24f), Offset(53f, 24f), 2f)
+                drawRoundRect(Brush.linearGradient(listOf(Color(0xFFFFE8A0), Color(0xFFCF9A37))), Offset(65f, 42f), Size(28f, 20f), CornerRadius(6f))
+                drawCircle(Color(0xFFFFF0B8), 4f, Offset(78f, 52f))
+                drawLine(Color(0xFFB4F1D7), Offset(18f, 30f), Offset(76f, 30f), 1.6f)
             }
             "إيرادات العائلة" -> {
                 // A stack of polished gold coins, with separate highlights and engraved rims.
