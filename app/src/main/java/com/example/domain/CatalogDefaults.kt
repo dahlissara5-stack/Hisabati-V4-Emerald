@@ -96,7 +96,7 @@ object CatalogDefaults {
         CatalogProduct("قصبر (كزبرة يابسة)", "🌿", "spices", "توابل وبهارات", "غ", "https://cdn.pixabay.com/photo/2013/07/25/12/03/coriander-166990_1280.jpg"),
         CatalogProduct("كروية", "🌱", "spices", "توابل وبهارات", "غ", "https://cdn.pixabay.com/photo/2015/11/18/17/14/whole-cumin-1049551_1280.jpg"),
         CatalogProduct("زعتر ورند", "🍃", "spices", "توابل وبهارات", "حزمة", "https://cdn.pixabay.com/photo/2013/06/01/03/07/thyme-115348_1280.jpg"),
-        CatalogProduct("ثوم وبصل بودرة", "🧄", "spices", "توابل وبهارات", "علبة", "https://cdn.pixabay.com/photo/2016/05/23/20/07/still-life-food-1408377_1280.jpg"),
+        CatalogProduct("ثوم وبصل بودرة", "🧄", "spices", "توابل وبهارات", "علبة", "https://cdn.pixabay.com/photo/2016/05/22/12/19/still-life-1408377_1280.jpg"),
         CatalogProduct("ملح", "🧂", "spices", "توابل وبهارات", "كغ", "https://cdn.pixabay.com/photo/2015/10/22/11/31/salt-1001054_1280.jpg"),
         // مواد غذائية
         CatalogProduct("خبز", "🥖", "food", "مواد غذائية", "حبة", "https://commons.wikimedia.org/wiki/Special:FilePath/Photograph%20of%20Bread.jpg?width=480"),
