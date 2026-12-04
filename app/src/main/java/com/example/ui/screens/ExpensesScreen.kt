@@ -97,6 +97,8 @@ fun ExpensesScreen(
     }
 
     var marketName by remember { mutableStateOf("") }
+    var selectedMarketProduct by remember { mutableStateOf<CatalogProduct?>(null) }
+    var marketSuggestionsExpanded by remember { mutableStateOf(false) }
     var marketQty by remember { mutableStateOf("1") }
     var marketUnit by remember { mutableStateOf("حبة") }
     var marketPrice by remember { mutableStateOf("") }
@@ -1385,20 +1387,71 @@ fun ExpensesScreen(
                         )
                     }
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = marketName,
-                        onValueChange = { marketName = it },
-                        label = {
-                            Text(
-                                "غرض للشراء",
-                                fontWeight = FontWeight.Bold
-                            )
-                        },
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                        shape = RoundedCornerShape(10.dp),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    val marketProductSuggestions = remember(marketName, allProducts) {
+                        if (marketName.isBlank()) emptyList()
+                        else allProducts.filter {
+                            it.name.contains(marketName.trim(), ignoreCase = true)
+                        }.distinctBy { "${it.name.trim().lowercase()}|${it.categoryKey.trim().lowercase()}" }
+                            .take(8)
+                    }
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        OutlinedTextField(
+                            value = marketName,
+                            onValueChange = {
+                                marketName = it
+                                selectedMarketProduct = null
+                                marketSuggestionsExpanded = it.isNotBlank()
+                            },
+                            label = {
+                                Text(
+                                    "غرض للشراء",
+                                    fontWeight = FontWeight.Bold
+                                )
+                            },
+                            supportingText = {
+                                Text(if (selectedMarketProduct != null) "تم اختيار المنتج من الكتالوج وستُستخدم صورته الخاصة" else "اكتب اسم المنتج واختره من الاقتراحات لربط صورته الصحيحة")
+                            },
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                            shape = RoundedCornerShape(10.dp),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            trailingIcon = {
+                                if (selectedMarketProduct != null) {
+                                    Icon(Icons.Rounded.CheckCircle, contentDescription = "منتج محدد", tint = IncomeGreen)
+                                }
+                            }
+                        )
+                        DropdownMenu(
+                            expanded = marketSuggestionsExpanded && marketProductSuggestions.isNotEmpty() && selectedMarketProduct == null,
+                            onDismissRequest = { marketSuggestionsExpanded = false },
+                            modifier = Modifier.heightIn(max = 280.dp)
+                        ) {
+                            marketProductSuggestions.forEach { product ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Column {
+                                            Text(product.name, fontWeight = FontWeight.Bold)
+                                            Text(product.categoryLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    },
+                                    leadingIcon = {
+                                        AsyncImage(
+                                            model = product.imageUri.takeIf { it.isNotBlank() },
+                                            contentDescription = null,
+                                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    },
+                                    onClick = {
+                                        selectedMarketProduct = product
+                                        marketName = product.name
+                                        marketUnit = product.defaultUnit
+                                        marketSuggestionsExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
@@ -1459,32 +1512,20 @@ fun ExpensesScreen(
                             onClick = {
                                 val q = MoneyFormat.normalizeDigits(marketQty).replace(",", ".").toDoubleOrNull() ?: 1.0
                                 val p = MoneyFormat.parseToCents(marketPrice) ?: 0L
-                                val matchingMarketProducts = allProducts.filter {
+                                val chosenProduct = selectedMarketProduct?.takeIf {
                                     it.name.trim().equals(marketName.trim(), ignoreCase = true)
-                                }
-                                // Prefer the currently selected category, but allow an exact
-                                // name match from another category when the user typed the product
-                                // directly into the market list. Resolve duplicate catalog rows only
-                                // when they agree on one distinct, non-ambiguous photo.
-                                val categoryMatches = matchingMarketProducts.filter { it.categoryKey == selectedCatKey }
-                                val marketCandidates = if (categoryMatches.isNotEmpty()) categoryMatches else matchingMarketProducts
-                                val usableMarketPhotos = marketCandidates.filter {
-                                    it.imageUri.isNotBlank() && it.imageUri.trim() !in duplicateCatalogImageUris
-                                }
-                                val selectedMarketProduct = when {
-                                    usableMarketPhotos.map { it.imageUri.trim() }.distinct().size == 1 -> usableMarketPhotos.first()
-                                    marketCandidates.size == 1 -> marketCandidates.first()
-                                    else -> null
                                 }
                                 viewModel.addMarketItem(
                                     marketName,
                                     q,
                                     marketUnit,
                                     p,
-                                    selectedMarketProduct?.imageUri.orEmpty(),
-                                    selectedMarketProduct?.categoryKey.orEmpty()
+                                    chosenProduct?.imageUri.orEmpty(),
+                                    chosenProduct?.categoryKey.orEmpty()
                                 )
                                 marketName = ""
+                                selectedMarketProduct = null
+                                marketSuggestionsExpanded = false
                                 marketPrice = ""
                             },
                             modifier = Modifier.weight(1f)
