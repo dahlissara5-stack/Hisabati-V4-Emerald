@@ -1386,10 +1386,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun withdrawFromGoal(goal: SavingsGoalEntity, amountCents: Long, dest: String) = viewModelScope.launch {
-        if (amountCents <= 0L || amountCents > goal.savedCents) {
-            showToast("المبلغ أكبر من الرصيد المدخر")
+        if (amountCents <= 0L) {
+            showToast("أدخل مبلغاً صحيحاً للسحب")
             return@launch
         }
+        // Validate against the latest database balance inside the transaction.
+        // The goal passed by Compose may be a stale snapshot after a recent deposit.
         val error = db.withTransaction {
             val current = goalDao.getById(goal.id)
             when {
