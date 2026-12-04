@@ -25,6 +25,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -247,6 +249,107 @@ fun ScreenTitleBanner(
                     Box(
                         Modifier
                             .width(38.dp)
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0xFFFFC857))
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PhotographicScreenBanner(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    imageUrl: String,
+    modifier: Modifier = Modifier
+) {
+    val dark = MaterialTheme.colorScheme.background.red < 0.08f
+    val shape = RoundedCornerShape(25.dp)
+    Surface(
+        shape = shape,
+        color = if (dark) Color(0xFF102725) else Color(0xFF173B3A),
+        shadowElevation = 15.dp,
+        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(148.dp)
+                .clip(shape)
+        ) {
+            AsyncImage(
+                model = imageUrl,
+                contentDescription = title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                Color(0xF2081718),
+                                Color(0xD90B292B),
+                                Color(0x55204455)
+                            )
+                        )
+                    )
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 20.dp, y = (-34).dp)
+                    .size(132.dp)
+                    .clip(RoundedCornerShape(66.dp))
+                    .background(Color.White.copy(alpha = 0.07f))
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(58.dp)
+                        .clip(RoundedCornerShape(19.dp))
+                        .background(
+                            Brush.linearGradient(
+                                listOf(Color(0xFFFFD783).copy(alpha = 0.30f), Color.White.copy(alpha = 0.12f))
+                            )
+                        )
+                        .border(1.dp, Color.White.copy(alpha = 0.34f), RoundedCornerShape(19.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(icon, contentDescription = title, tint = Color(0xFFFFD783), modifier = Modifier.size(31.dp))
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleLarge.copy(fontFamily = AlexandriaDisplayFontFamily),
+                        color = Color.White,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 2
+                    )
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFE0F1E9),
+                        maxLines = 2
+                    )
+                    Box(
+                        Modifier
+                            .width(42.dp)
                             .height(3.dp)
                             .clip(RoundedCornerShape(50))
                             .background(Color(0xFFFFC857))
