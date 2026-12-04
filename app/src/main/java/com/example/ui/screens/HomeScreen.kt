@@ -1186,6 +1186,14 @@ private fun HomeMetricCard(
     icon: ImageVector,
     modifier: Modifier = Modifier
 ) {
+    // Keep long balances readable on compact phones without clipping the currency.
+    val formattedAmountLength = MoneyFormat.formatDzd(amount, privacy).length
+    val amountFontSize = when {
+        formattedAmountLength > 17 -> 14.sp
+        formattedAmountLength > 14 -> 16.sp
+        formattedAmountLength > 11 -> 18.sp
+        else -> 22.sp
+    }
     Surface(
         modifier = modifier
             .heightIn(min = 136.dp)
@@ -1228,7 +1236,10 @@ private fun HomeMetricCard(
             MoneyText(
                 cents = amount,
                 privacyMode = privacy,
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 27.sp),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = amountFontSize,
+                    lineHeight = amountFontSize * 1.24f
+                ),
                 color = accent
             )
         }
