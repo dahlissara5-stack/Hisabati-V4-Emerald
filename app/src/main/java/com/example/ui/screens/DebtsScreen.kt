@@ -167,7 +167,7 @@ fun DebtsScreen(
                 title = "الديون والالتزامات",
                 subtitle = "إدارة المستحقات والمدفوعات بوضوح",
                 icon = Icons.Rounded.ReceiptLong,
-                imageUrl = "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1400&q=85"
+                imageUrl = "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&w=1400&q=85"
             )
         }
     Column(modifier = Modifier.fillMaxSize()) {
