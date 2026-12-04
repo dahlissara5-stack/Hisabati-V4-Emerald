@@ -77,16 +77,12 @@ class GoogleDriveBackupService(
                 .put("parents", JSONArray().put("appDataFolder"))
                 .put("description", "Hisabati V4 Emerald application backup")
 
+            // RequestBody supplies each part's Content-Type. Do not also pass
+            // Content-Type in part headers: OkHttp rejects duplicate part headers.
             val multipart = MultipartBody.Builder()
                 .setType("multipart/related".toMediaType())
-                .addPart(
-                    okhttp3.Headers.headersOf("Content-Type", "application/json; charset=UTF-8"),
-                    metadata.toString().toRequestBody(JSON_MIME.toMediaType())
-                )
-                .addPart(
-                    okhttp3.Headers.headersOf("Content-Type", JSON_MIME),
-                    payload.toRequestBody(JSON_MIME.toMediaType())
-                )
+                .addPart(metadata.toString().toRequestBody("application/json; charset=UTF-8".toMediaType()))
+                .addPart(payload.toRequestBody(JSON_MIME.toMediaType()))
                 .build()
 
             val request = Request.Builder()
