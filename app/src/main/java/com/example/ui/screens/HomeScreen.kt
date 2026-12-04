@@ -1208,10 +1208,11 @@ private fun HomeFeatureTile(
             Box(
                 Modifier.fillMaxSize().background(
                     androidx.compose.ui.graphics.Brush.linearGradient(
+                        // Keep the real photograph visible while retaining a readable text-safe gradient.
                         colors = listOf(
-                            accent.copy(alpha = 0.62f),
-                            deepAccent.copy(alpha = 0.70f),
-                            Color(0xFF071B25).copy(alpha = 0.78f)
+                            accent.copy(alpha = 0.22f),
+                            deepAccent.copy(alpha = 0.38f),
+                            Color(0xFF071B25).copy(alpha = 0.56f)
                         ),
                         start = Offset(0f, 0f),
                         end = Offset(800f, 700f)
@@ -1258,7 +1259,7 @@ private fun HomeFeatureTile(
                     )
                     Text(
                         subtitle,
-                        color = Color.White.copy(alpha = 0.76f),
+                        color = Color.White.copy(alpha = 0.90f),
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 2
