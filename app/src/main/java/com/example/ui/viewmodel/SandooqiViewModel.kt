@@ -2258,6 +2258,18 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم تعديل المنتج")
     }
 
+    fun setCatalogProductImage(name: String, categoryKey: String, imageUri: String) = viewModelScope.launch {
+        val current = uiState.value.settings.customProducts
+        val existing = current.firstOrNull { it.name == name && it.categoryKey == categoryKey }
+        val base = existing ?: CatalogDefaults.products.firstOrNull {
+            it.name == name && it.categoryKey == categoryKey
+        } ?: return@launch
+        val updated = current.filterNot { it.name == name && it.categoryKey == categoryKey } +
+            base.copy(imageUri = imageUri)
+        prefs.updateCustomProducts(updated)
+        showToast("تم حفظ صورة $name")
+    }
+
     fun deleteCustomProduct(name: String, categoryKey: String) = viewModelScope.launch {
         val updated = uiState.value.settings.customProducts.filterNot { it.name == name && it.categoryKey == categoryKey }
         prefs.updateCustomProducts(updated)
