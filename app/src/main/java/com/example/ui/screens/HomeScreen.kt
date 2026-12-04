@@ -125,12 +125,12 @@ fun HomeScreen(
     }.sortedByDescending { it.second - it.third }.take(3)
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(start = 14.dp, top = 12.dp, end = 14.dp, bottom = 184.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Main balance receives a full-width hero tile; expenses and debts stay one tap away.
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 HomeAccountTile(
                     label = "إجمالي الرصيد",
                     amount = totalBalanceCents,
@@ -141,7 +141,7 @@ fun HomeScreen(
                 ) { viewModel.selectTab(MainNavTab.TREASURY) }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     HomeAccountTile(
                         label = "المصروفات",
@@ -164,13 +164,13 @@ fun HomeScreen(
         }
 
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 SectionHeader(
                     title = "الأقسام الرئيسية",
                     subtitle = "وصول سريع بتصميم ثلاثي الأبعاد",
                     icon = Icons.Rounded.Apps
                 )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     HomeFeatureTile("الخياطة", Icons.Rounded.ContentCut, VividViolet, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.SEWING) }
                     HomeFeatureTile("الخزينة", Icons.Rounded.AccountBalanceWallet, EmeraldBright, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.TREASURY) }
                 }
@@ -1031,9 +1031,11 @@ private fun HomeAccountTile(
                                 .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(18.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            HomeObjectIllustration(
-                                label = "إجمالي الرصيد",
-                                modifier = Modifier.size(50.dp)
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = label,
+                                tint = Color(0xFFFFD783),
+                                modifier = Modifier.size(29.dp)
                             )
                         }
                     }
@@ -1106,9 +1108,11 @@ private fun HomeAccountTile(
                         .border(1.dp, Color.White.copy(alpha = 0.52f), RoundedCornerShape(20.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    HomeObjectIllustration(
-                        label = label,
-                        modifier = Modifier.size(if (isFamilyAccount) 60.dp else 50.dp)
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        tint = tileTextColor,
+                        modifier = Modifier.size(if (isFamilyAccount) 34.dp else 30.dp)
                     )
                 }
                 Text(
@@ -1128,29 +1132,6 @@ private fun HomeAccountTile(
             }
         }
     }
-}
-
-@Composable
-private fun HomeObjectIllustration(label: String, modifier: Modifier = Modifier) {
-    val photoUrl = when (label) {
-        "إجمالي الرصيد" -> "https://images.unsplash.com/photo-1633107939557-d4cb1703cb19?auto=format&fit=crop&w=1000&q=85"
-        "إيرادات العائلة" -> "https://images.unsplash.com/photo-1649274496773-c40eacd66e2d?auto=format&fit=crop&w=1000&q=85"
-        "مصروفات العائلة" -> "https://images.unsplash.com/photo-1721219178064-7758ebc5580d?auto=format&fit=crop&w=1000&q=85"
-        "المصروفات" -> "https://images.unsplash.com/photo-1704713911962-409fa07a4a3a?auto=format&fit=crop&w=1000&q=85"
-        "الديون", "التقارير" -> "https://images.unsplash.com/photo-1762427354397-854a52e0ded7?auto=format&fit=crop&w=1000&q=85"
-        "الخياطة" -> "https://images.unsplash.com/photo-1727924306332-7e981ef2f7e9?auto=format&fit=crop&w=1000&q=85"
-        "الخزينة" -> "https://cdn.pixabay.com/photo/2017/02/08/19/57/safe-2049948_1280.jpg"
-        "المعاملات" -> "https://images.unsplash.com/photo-1764865988208-cc886b3d33c6?auto=format&fit=crop&w=1000&q=85"
-        "تنظيم الميزانية" -> "https://images.unsplash.com/photo-1762831063004-bbd3ea38ba3a?auto=format&fit=crop&w=1000&q=85"
-        "الصيانة" -> "https://images.unsplash.com/photo-1760378367757-af1a1a7f062e?auto=format&fit=crop&w=1000&q=85"
-        else -> "https://images.unsplash.com/photo-1762831063004-bbd3ea38ba3a?auto=format&fit=crop&w=1000&q=85"
-    }
-    coil.compose.AsyncImage(
-        model = photoUrl,
-        contentDescription = label,
-        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-        modifier = modifier.clip(RoundedCornerShape(16.dp))
-    )
 }
 
 @Composable
@@ -1187,7 +1168,7 @@ private fun HomeFeatureTile(
     }
     Surface(
         modifier = modifier
-            .height(116.dp)
+            .height(122.dp)
             .shadow(13.dp, tileShape, clip = false)
             .clip(tileShape)
             .clickable(onClick = onClick),
@@ -1210,9 +1191,9 @@ private fun HomeFeatureTile(
                     androidx.compose.ui.graphics.Brush.linearGradient(
                         // Keep the real photograph visible while retaining a readable text-safe gradient.
                         colors = listOf(
-                            accent.copy(alpha = 0.22f),
-                            deepAccent.copy(alpha = 0.38f),
-                            Color(0xFF071B25).copy(alpha = 0.56f)
+                            accent.copy(alpha = 0.34f),
+                            deepAccent.copy(alpha = 0.54f),
+                            Color(0xFF06131C).copy(alpha = 0.72f)
                         ),
                         start = Offset(0f, 0f),
                         end = Offset(800f, 700f)
@@ -1259,7 +1240,10 @@ private fun HomeFeatureTile(
                     )
                     Text(
                         subtitle,
-                        color = Color.White.copy(alpha = 0.90f),
+                        color = Color.White.copy(alpha = 0.98f),
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            shadow = Shadow(Color.Black.copy(alpha = 0.78f), Offset(0f, 1.5f), 3f)
+                        ),
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 2
@@ -1380,9 +1364,11 @@ private fun HomeMetricCard(
                         .border(1.dp, Color.White.copy(alpha = 0.58f), RoundedCornerShape(17.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    HomeObjectIllustration(
-                        label = label,
-                        modifier = Modifier.size(54.dp)
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        tint = Color.White,
+                        modifier = Modifier.size(31.dp)
                     )
                 }
                 Text(
