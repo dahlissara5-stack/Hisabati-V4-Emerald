@@ -66,6 +66,9 @@ fun HomeScreen(
     } else if (rep.family.balanceCents > 0L) 30 else 0
 
     val overdueCreditors = state.creditorGroups.count { it.hasOverdue }
+    val todayISO = DateUtils.todayISO()
+    val overdueOrders = state.orders.count { !it.isCancelled && !it.isDone && it.dueDateISO.isNotBlank() && it.dueDateISO < todayISO }
+    val forecastAtRisk = state.familyForecast7Days.projectedBalanceCents < 0L || state.familyForecast30Days.projectedBalanceCents < 0L
     val memberExpenses = state.settings.familyMembers.associateWith { member ->
         state.transactions
             .filter { it.ym == state.currentYM && it.category == "fam" && it.personName == member }
@@ -361,6 +364,13 @@ fun HomeScreen(
                         color = if (state.familyForecast30Days.projectedBalanceCents >= 0L) IncomeGreen else ExpenseRed,
                         onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
                     )
+                    if (forecastAtRisk) {
+                        AdvisorAlertRow(
+                            text = "تنبيه: قد يصبح الرصيد العائلي سالباً خلال فترة التوقع؛ راجع الديون والالتزامات قبل إضافة مصروفات جديدة.",
+                            color = ExpenseRed,
+                            onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
+                        )
+                    }
                     if (overdueCreditors > 0) {
                         AdvisorAlertRow(
                             text = "لديك $overdueCreditors ديون متأخرة السداد تستحق المراجعة.",
@@ -373,6 +383,13 @@ fun HomeScreen(
                             text = "ارتفاع غير معتاد في ${spike.name} بنسبة +${spike.increasePct}%.",
                             color = GoldAccent,
                             onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
+                        )
+                    }
+                    if (overdueOrders > 0) {
+                        AdvisorAlertRow(
+                            text = "هناك $overdueOrders طلبيات تجاوزت موعد التسليم؛ حدّث مواعيدها أو سجّل إنجازها.",
+                            color = ExpenseRed,
+                            onClick = { viewModel.selectTab(MainNavTab.SEWING) }
                         )
                     }
                     if (state.dueTodayOrdersCount > 0) {
@@ -389,7 +406,7 @@ fun HomeScreen(
                             onClick = { viewModel.selectTab(MainNavTab.SEWING) }
                         )
                     }
-                    if (overdueCreditors == 0 && state.billSpikes.isEmpty() && state.dueTodayOrdersCount == 0 && state.lowStockMaterialsCount == 0) {
+                    if (overdueCreditors == 0 && !forecastAtRisk && state.billSpikes.isEmpty() && overdueOrders == 0 && state.dueTodayOrdersCount == 0 && state.lowStockMaterialsCount == 0) {
                         AdvisorAlertRow(
                             text = "الوضع المالي مستقر! استمر في تخصيص نسبة من الفائض للادخار.",
                             color = IncomeGreen,
