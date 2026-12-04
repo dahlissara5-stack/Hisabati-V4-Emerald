@@ -6,6 +6,7 @@ on:
     branches:
       - feature/sewing-maintenance-and-budget
       - feature/purple-3d-redesign
+      - feature/hisabati-v5-emerald-vision
   workflow_dispatch:
 
 permissions:
