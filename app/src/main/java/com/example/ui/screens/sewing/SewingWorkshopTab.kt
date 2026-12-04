@@ -44,6 +44,7 @@ private fun WorkshopStockAndProjectsSection(
     var matMin by remember { mutableStateOf("2") }
     var matUnitCost by remember { mutableStateOf("") }
     var deductTreasury by remember { mutableStateOf(true) }
+    val materialQuantityDrafts = remember { mutableStateMapOf<Long, String>() }
 
     // Own Project form (مشاريعي الخاصة)
     var prjName by remember { mutableStateOf("") }
@@ -126,12 +127,35 @@ private fun WorkshopStockAndProjectsSection(
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            OutlinedButton(onClick = { viewModel.consumeSewMaterial(mat, 1.0) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("-1") }
-                            Spacer(Modifier.width(4.dp))
-                            OutlinedButton(onClick = { viewModel.restockSewMaterial(mat, 1.0) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("+1") }
+                            OutlinedTextField(
+                                value = materialQuantityDrafts[mat.id] ?: "1",
+                                onValueChange = { raw ->
+                                    materialQuantityDrafts[mat.id] = raw.filter { it.isDigit() || it == '.' || it == ',' }
+                                },
+                                label = { Text("الكمية") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.weight(0.75f)
+                            )
+                            OutlinedButton(
+                                onClick = {
+                                    val amount = MoneyFormat.normalizeDigits(materialQuantityDrafts[mat.id] ?: "1").replace(",", ".").toDoubleOrNull() ?: 0.0
+                                    viewModel.consumeSewMaterial(mat, amount)
+                                },
+                                contentPadding = PaddingValues(horizontal = 9.dp),
+                                modifier = Modifier.weight(1f)
+                            ) { Text("استهلاك") }
+                            OutlinedButton(
+                                onClick = {
+                                    val amount = MoneyFormat.normalizeDigits(materialQuantityDrafts[mat.id] ?: "1").replace(",", ".").toDoubleOrNull() ?: 0.0
+                                    viewModel.restockSewMaterial(mat, amount)
+                                },
+                                contentPadding = PaddingValues(horizontal = 9.dp),
+                                modifier = Modifier.weight(1f)
+                            ) { Text("إضافة") }
                             IconButton(onClick = { viewModel.deleteSewMaterial(mat.id) }) {
                                 Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
                             }
