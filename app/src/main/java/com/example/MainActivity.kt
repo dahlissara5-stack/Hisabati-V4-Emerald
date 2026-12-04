@@ -153,6 +153,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         }
     } else null
     val snackbarHostState = remember { SnackbarHostState() }
+    var sewingFabAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     LaunchedEffect(state.toastMessage) {
         val msg = state.toastMessage
@@ -239,7 +240,13 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
             floatingActionButton = {
                 if (!state.settings.familyEntryOnlyMode) {
                     FloatingActionButton(
-                        onClick = { viewModel.setQuickAddSheet(true) },
+                        onClick = {
+                            if (state.selectedTab == MainNavTab.SEWING) {
+                                sewingFabAction?.invoke() ?: viewModel.setQuickAddSheet(true)
+                            } else {
+                                viewModel.setQuickAddSheet(true)
+                            }
+                        },
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = Color.White,
                         shape = RoundedCornerShape(16.dp),
@@ -277,7 +284,11 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                         MainNavTab.EXPENSES -> TransactionsHub(state = state, viewModel = viewModel)
                         MainNavTab.DEBTS -> DebtsScreen(state = state, viewModel = viewModel)
                         MainNavTab.BUDGET -> BudgetScreen(state = state, viewModel = viewModel)
-                        MainNavTab.SEWING -> SewingScreen(state = state, viewModel = viewModel)
+                        MainNavTab.SEWING -> SewingScreen(
+                            state = state,
+                            viewModel = viewModel,
+                            onFabActionChange = { action -> sewingFabAction = action }
+                        )
                         MainNavTab.REPORTS -> ToolsScreen(state = state, viewModel = viewModel)
                         MainNavTab.TOOLS -> ToolsScreen(state = state, viewModel = viewModel)
                     }
