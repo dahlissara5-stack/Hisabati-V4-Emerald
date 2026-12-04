@@ -51,7 +51,7 @@ private fun SewingMaintenanceSection(
     var showForm by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf(SewingMachine(0L, "")) }
     var machineOperatingHoursInput by remember { mutableStateOf("0.0") }
-    var machineMaintenanceIntervalInput by remember { mutableStateOf("0.0") }
+    var machineMaintenanceIntervalInput by remember { mutableStateOf("500.0") }
     var deleteMachineId by remember { mutableStateOf<Long?>(null) }
     var serviceMachineId by remember { mutableStateOf<Long?>(null) }
     var serviceDate by remember { mutableStateOf("") }
@@ -105,7 +105,7 @@ private fun SewingMaintenanceSection(
                 onClick = {
                     draft = SewingMachine(0L, "")
                     machineOperatingHoursInput = "0.0"
-                    machineMaintenanceIntervalInput = "0.0"
+                    machineMaintenanceIntervalInput = "500.0"
                     showForm = true
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
@@ -690,9 +690,9 @@ private fun SewingMaintenanceSection(
                         onValueChange = { machineMaintenanceIntervalInput = it },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("فاصل الصيانة بالساعات") },
-                        isError = machineMaintenanceIntervalInput.toDoubleOrNull()?.let { !it.isFinite() || it < 0.0 } ?: true,
+                        isError = machineMaintenanceIntervalInput.toDoubleOrNull()?.let { !it.isFinite() || it <= 0.0 } ?: true,
                         supportingText = {
-                            if (machineMaintenanceIntervalInput.toDoubleOrNull()?.let { !it.isFinite() || it < 0.0 } != false) {
+                            if (machineMaintenanceIntervalInput.toDoubleOrNull()?.let { !it.isFinite() || it <= 0.0 } != false) {
                                 Text("أدخل رقماً صالحاً غير سالب")
                             }
                         }
@@ -720,7 +720,7 @@ private fun SewingMaintenanceSection(
                     if (
                         draft.name.isNotBlank() &&
                         operatingHours != null && operatingHours.isFinite() && operatingHours >= 0.0 &&
-                        maintenanceInterval != null && maintenanceInterval.isFinite() && maintenanceInterval >= 0.0
+                        maintenanceInterval != null && maintenanceInterval.isFinite() && maintenanceInterval > 0.0
                     ) {
                         val nextDueHours = operatingHours + maintenanceInterval
                         if (nextDueHours.isFinite()) {
