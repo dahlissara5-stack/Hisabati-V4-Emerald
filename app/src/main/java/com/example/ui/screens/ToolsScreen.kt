@@ -3,6 +3,11 @@ package com.example.ui.screens
 import com.example.ui.components.SectionPdfExportButton
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
+import com.example.data.backup.GoogleDriveBackupService
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -117,6 +122,128 @@ fun ToolsScreen(
     var pendingBackupRaw by remember { mutableStateOf<String?>(null) }
     var importBackupSettings by remember { mutableStateOf(false) }
     val backupScope = rememberCoroutineScope()
+    val googleDriveService = remember { GoogleDriveBackupService() }
+    var googleDriveConnected by remember { mutableStateOf(false) }
+    var googleDriveBusy by remember { mutableStateOf(false) }
+    var googleDriveBackups by remember { mutableStateOf<List<GoogleDriveBackupService.RemoteBackup>>(emptyList()) }
+    var pendingDriveAction by remember { mutableStateOf<((String) -> Unit)?>(null) }
+
+    val googleDriveAuthorizationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { activityResult ->
+        try {
+            val authorizationResult = Identity.getAuthorizationClient(context)
+                .getAuthorizationResultFromIntent(activityResult.data)
+            val token = authorizationResult.accessToken
+            if (token.isNullOrBlank()) {
+                googleDriveBusy = false
+                viewModel.showToast("لم يمنح Google إذن الوصول إلى Drive")
+            } else {
+                googleDriveConnected = true
+                pendingDriveAction?.invoke(token)
+            }
+        } catch (error: Exception) {
+            googleDriveBusy = false
+            viewModel.showToast("تعذر إكمال تفويض Google Drive: ${error.localizedMessage ?: "خطأ غير معروف"}")
+        } finally {
+            pendingDriveAction = null
+        }
+    }
+
+    val requestGoogleDriveAccess: ((String) -> Unit) -> Unit = { action ->
+        pendingDriveAction = action
+        googleDriveBusy = true
+        val request = AuthorizationRequest.builder()
+            .setRequestedScopes(
+                listOf(Scope("https://www.googleapis.com/auth/drive.appdata"))
+            )
+            .build()
+        Identity.getAuthorizationClient(context)
+            .authorize(request)
+            .addOnSuccessListener { authorizationResult ->
+                if (authorizationResult.hasResolution()) {
+                    val pendingIntent = authorizationResult.pendingIntent
+                    if (pendingIntent == null) {
+                        googleDriveBusy = false
+                        pendingDriveAction = null
+                        viewModel.showToast("تعذر فتح نافذة إذن Google Drive")
+                    } else {
+                        googleDriveAuthorizationLauncher.launch(
+                            IntentSenderRequest.Builder(pendingIntent.intentSender).build()
+                        )
+                    }
+                } else {
+                    val token = authorizationResult.accessToken
+                    if (token.isNullOrBlank()) {
+                        googleDriveBusy = false
+                        pendingDriveAction = null
+                        viewModel.showToast("لم يتم الحصول على إذن Google Drive")
+                    } else {
+                        googleDriveConnected = true
+                        pendingDriveAction = null
+                        action(token)
+                    }
+                }
+            }
+            .addOnFailureListener { error ->
+                googleDriveBusy = false
+                pendingDriveAction = null
+                viewModel.showToast("فشل طلب إذن Google Drive: ${error.localizedMessage ?: "حاول مجدداً"}")
+            }
+    }
+
+    val uploadBackupToGoogleDrive: () -> Unit = {
+        requestGoogleDriveAccess { token ->
+            backupScope.launch {
+                try {
+                    val json = withContext(Dispatchers.IO) { viewModel.exportJsonBackup() }
+                    val uploaded = googleDriveService.uploadBackup(token, json)
+                    viewModel.showToast("تم رفع النسخة إلى Google Drive بنجاح")
+                    googleDriveBackups = googleDriveService.listBackups(token)
+                } catch (error: Exception) {
+                    viewModel.showToast("تعذر رفع النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                } finally {
+                    googleDriveBusy = false
+                }
+            }
+        }
+    }
+
+    val refreshGoogleDriveBackups: () -> Unit = {
+        requestGoogleDriveAccess { token ->
+            backupScope.launch {
+                try {
+                    googleDriveBackups = googleDriveService.listBackups(token)
+                    viewModel.showToast("تم تحديث قائمة النسخ على Google Drive")
+                } catch (error: Exception) {
+                    viewModel.showToast("تعذر جلب النسخ: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                } finally {
+                    googleDriveBusy = false
+                }
+            }
+        }
+    }
+
+    val restoreGoogleDriveBackup: (String) -> Unit = { fileId ->
+        requestGoogleDriveAccess { token ->
+            backupScope.launch {
+                try {
+                    val raw = googleDriveService.downloadBackup(token, fileId)
+                    if (viewModel.isValidJsonBackup(raw)) {
+                        pendingBackupRaw = raw
+                        importBackupSettings = false
+                        showImportConfirm = true
+                    } else {
+                        viewModel.showToast("النسخة الموجودة على Google Drive غير صالحة")
+                    }
+                } catch (error: Exception) {
+                    viewModel.showToast("تعذر تنزيل النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                } finally {
+                    googleDriveBusy = false
+                }
+            }
+        }
+    }
 
     val dbSizeBytes = remember(state.transactions.size, state.debts.size, state.orders.size) {
         runCatching { context.getDatabasePath("sandooqi_local.db").length() }.getOrDefault(0L)
@@ -350,6 +477,13 @@ fun ToolsScreen(
                 onResetSewDebtsChange = { resetSewDebts = it },
                 onExportBackup = { exportJsonLauncher.launch("Sandooqi_Backup_${DateUtils.todayISO()}.json") },
                 onImportBackup = { importJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                googleDriveConnected = googleDriveConnected,
+                googleDriveBusy = googleDriveBusy,
+                googleDriveBackups = googleDriveBackups,
+                onConnectGoogleDrive = refreshGoogleDriveBackups,
+                onUploadGoogleDriveBackup = uploadBackupToGoogleDrive,
+                onRefreshGoogleDriveBackups = refreshGoogleDriveBackups,
+                onRestoreGoogleDriveBackup = restoreGoogleDriveBackup,
                 onRequestSelectiveReset = { showSelectiveResetConfirm = true },
                 onRequestFullReset = { showResetConfirm = true }
             )
