@@ -69,6 +69,10 @@ fun HomeScreen(
     val todayISO = DateUtils.todayISO()
     val overdueOrders = state.orders.count { !it.isCancelled && !it.isDone && it.dueDateISO.isNotBlank() && it.dueDateISO < todayISO }
     val forecastAtRisk = state.familyForecast7Days.projectedBalanceCents < 0L || state.familyForecast30Days.projectedBalanceCents < 0L
+    val daysUntilMonthEnd = (daysInMonth - dayOfMonth).coerceAtLeast(0)
+    val monthEndForecast = LedgerCalculator.computeFamilyCashForecast(
+        rep.family.balanceCents, state.debts, state.obligations, todayISO = DateUtils.todayISO(), days = daysUntilMonthEnd
+    )
     val memberExpenses = state.settings.familyMembers.associateWith { member ->
         state.transactions
             .filter { it.ym == state.currentYM && it.category == "fam" && it.personName == member }
@@ -546,6 +550,28 @@ fun HomeScreen(
                         color = if (state.familyForecast30Days.projectedBalanceCents >= 0L) IncomeGreen else ExpenseRed,
                         onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
                     )
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = HotBlue.copy(alpha = 0.07f),
+                        border = BorderStroke(1.dp, HotBlue.copy(alpha = 0.24f))
+                    ) {
+                        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("تقدير الرصيد حتى نهاية الشهر", style = MaterialTheme.typography.labelLarge, color = HotBlue, fontWeight = FontWeight.ExtraBold)
+                            MoneyText(monthEndForecast.projectedBalanceCents, privacy, style = MaterialTheme.typography.headlineSmall, color = if (monthEndForecast.projectedBalanceCents >= 0L) IncomeGreen else ExpenseRed)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("التزامات وديون متوقعة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    MoneyText(monthEndForecast.scheduledOutflowsCents, privacy, style = MaterialTheme.typography.titleSmall, color = ExpenseRed)
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("تحصيلات مسجلة متوقعة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    MoneyText(monthEndForecast.scheduledInflowsCents, privacy, style = MaterialTheme.typography.titleSmall, color = IncomeGreen)
+                                }
+                            }
+                            Text("يشمل الديون ذات تاريخ الاستحقاق والالتزامات الشهرية غير المسددة حتى نهاية الشهر. لا يفترض مصروفات أو إيرادات مستقبلية غير مسجلة، لذلك قد يختلف الرصيد الفعلي.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                     if (forecastAtRisk) {
                         AdvisorAlertRow(
                             text = "تنبيه: قد يصبح الرصيد العائلي سالباً خلال فترة التوقع؛ راجع الديون والالتزامات قبل إضافة مصروفات جديدة.",
