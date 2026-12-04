@@ -119,10 +119,30 @@ class GoogleDriveBackupService(
                     throw apiError(response.code, response.body?.string().orEmpty())
                 }
                 val body = response.body ?: throw IOException("استجابة Google Drive فارغة")
-                if (body.contentLength() > MAX_BACKUP_BYTES) {
+                val declaredLength = body.contentLength()
+                if (declaredLength > MAX_BACKUP_BYTES) {
                     throw IOException("حجم النسخة الاحتياطية يتجاوز الحد المسموح")
                 }
-                body.bytes().toString(StandardCharsets.UTF_8)
+
+                // Enforce the limit while streaming too: some HTTP responses do not
+                // provide Content-Length, so checking only the header is insufficient.
+                body.byteStream().use { input ->
+                    val output = java.io.ByteArrayOutputStream(
+                        if (declaredLength in 0..MAX_BACKUP_BYTES) declaredLength.toInt() else 32 * 1024
+                    )
+                    val buffer = ByteArray(8 * 1024)
+                    var totalBytes = 0L
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        totalBytes += count
+                        if (totalBytes > MAX_BACKUP_BYTES) {
+                            throw IOException("حجم النسخة الاحتياطية يتجاوز الحد المسموح")
+                        }
+                        output.write(buffer, 0, count)
+                    }
+                    output.toByteArray().toString(StandardCharsets.UTF_8)
+                }
             }
         }
 
