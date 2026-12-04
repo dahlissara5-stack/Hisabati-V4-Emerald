@@ -38,6 +38,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import android.net.Uri
+import android.content.Intent
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.R
 import com.example.domain.CatalogDefaults
+import com.example.domain.CatalogProduct
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.EmptyStateCard
@@ -69,6 +71,7 @@ fun ExpensesScreen(
     viewModel: SandooqiViewModel
 ) {
     val privacy = state.settings.privacyMode
+    val appContext = LocalContext.current
     var subTab by remember { mutableIntStateOf(0) } // 0 = Expenses, 1 = Market List
     var selectedCatKey by remember { mutableStateOf("veg") }
     var searchProd by remember { mutableStateOf("") }
@@ -109,6 +112,25 @@ fun ExpensesScreen(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) receiptUri = uri.toString()
+    }
+
+    var pendingCatalogPhotoProduct by remember { mutableStateOf<CatalogProduct?>(null) }
+    val catalogPhotoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        val product = pendingCatalogPhotoProduct
+        if (uri != null && product != null) {
+            try {
+                appContext.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: SecurityException) {
+                // The platform photo picker may already grant durable access.
+            }
+            viewModel.setCatalogProductImage(product.name, product.categoryKey, uri.toString())
+        }
+        pendingCatalogPhotoProduct = null
     }
 
     val allProducts = remember(state.settings.customProducts) {
@@ -712,6 +734,29 @@ fun ExpensesScreen(
                                                             modifier = Modifier.size(26.dp)
                                                         )
                                                     }
+                                                }
+                                            }
+                                            Surface(
+                                                modifier = Modifier
+                                                    .align(Alignment.BottomEnd)
+                                                    .size(28.dp)
+                                                    .clickable {
+                                                        pendingCatalogPhotoProduct = prod
+                                                        catalogPhotoPicker.launch(
+                                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                                        )
+                                                    },
+                                                shape = RoundedCornerShape(50),
+                                                color = MaterialTheme.colorScheme.primary,
+                                                shadowElevation = 3.dp
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.Add,
+                                                        contentDescription = "إضافة صورة للمنتج ${prod.name}",
+                                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                                        modifier = Modifier.size(19.dp)
+                                                    )
                                                 }
                                             }
                                         }
