@@ -1771,7 +1771,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             return@launch
         }
         if (!machine.operatingHours.isFinite() || machine.operatingHours < 0.0 ||
-            !machine.maintenanceIntervalHours.isFinite() || machine.maintenanceIntervalHours < 0.0 ||
+            !machine.maintenanceIntervalHours.isFinite() || machine.maintenanceIntervalHours <= 0.0 ||
             !machine.nextMaintenanceHours.isFinite() || machine.nextMaintenanceHours < 0.0
         ) {
             showToast("تحقق من ساعات التشغيل وفاصل الصيانة")
@@ -1789,7 +1789,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             return@launch
         }
         if (!machine.operatingHours.isFinite() || machine.operatingHours < 0.0 ||
-            !machine.maintenanceIntervalHours.isFinite() || machine.maintenanceIntervalHours < 0.0 ||
+            !machine.maintenanceIntervalHours.isFinite() || machine.maintenanceIntervalHours <= 0.0 ||
             !machine.nextMaintenanceHours.isFinite() || machine.nextMaintenanceHours < 0.0
         ) {
             showToast("تحقق من ساعات التشغيل وفاصل الصيانة")
