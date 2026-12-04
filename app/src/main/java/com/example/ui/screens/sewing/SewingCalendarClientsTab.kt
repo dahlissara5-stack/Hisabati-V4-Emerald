@@ -532,7 +532,7 @@ private fun ClientsBookAndServiceSection(
         // Unified Customer Profiles
         if (unifiedProfiles.isNotEmpty()) {
             SandooqiCard {
-                SectionHeader(title = "سجل الزبونات الموحد", subtitle = "المقاسات والطلبيات والخدمات", icon = Icons.Rounded.Groups)
+                SectionHeader(title = "سجل الزبونات الموحد", subtitle = "تجميع حسب الاسم للعرض فقط؛ تحقق من الهاتف قبل اعتماد الهوية", icon = Icons.Rounded.Groups)
                 Spacer(Modifier.height(6.dp))
                 unifiedProfiles.take(50).forEach { (name, info, total) ->
                     val profileKey = normalizeSewingClientName(name)
@@ -563,12 +563,26 @@ private fun ClientsBookAndServiceSection(
                         }
                     }
                     if (expanded) {
+                        val registeredPhones = (clientOrders.map { it.phone } + clientMeasurements.map { it.phone })
+                            .map { it.trim() }
+                            .filter { it.isNotBlank() }
+                            .distinct()
                         Surface(
                             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
                         ) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                when (registeredPhones.size) {
+                                    0 -> Text("لا يوجد رقم هاتف مسجل لهذا الاسم", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    1 -> Text("رقم الهاتف المسجل: ${registeredPhones.first()}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                                    else -> {
+                                        Text("تنبيه: توجد أرقام متعددة لهذا الاسم؛ تحقق من هوية الزبون قبل اعتماد السجل", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                                        registeredPhones.forEach { phone ->
+                                            Text("• $phone", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                }
                                 Text("سجل المقاسات (${clientMeasurements.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 clientMeasurements.forEach { m ->
                                     Surface(
