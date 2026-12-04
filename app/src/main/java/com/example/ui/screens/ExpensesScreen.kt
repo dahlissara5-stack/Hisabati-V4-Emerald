@@ -174,7 +174,11 @@ fun ExpensesScreen(
             .filter { it.imageUri.isNotBlank() }
             .groupBy { it.imageUri.trim() }
             .filterValues { items ->
-                items.map { it.name.trim().lowercase() }.distinct().size > 1
+                // Product identity includes its category: the same display name can
+                // legitimately refer to different catalog entries in separate categories.
+                items.map {
+                    "${it.name.trim().lowercase()}|${it.categoryKey.trim().lowercase()}"
+                }.distinct().size > 1
             }
             .keys
     }
