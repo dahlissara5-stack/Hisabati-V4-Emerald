@@ -33,7 +33,7 @@ import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
-import com.example.ui.components.ScreenTitleBanner
+import com.example.ui.components.PhotographicScreenBanner
 import com.example.ui.components.StatTile
 import com.example.ui.screens.sewing.sewingCalendarItems
 import com.example.ui.screens.sewing.sewingClientsItems
@@ -93,10 +93,11 @@ fun SewingScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            ScreenTitleBanner(
+            PhotographicScreenBanner(
                 title = "الخياطة والورشة",
                 subtitle = "إدارة الطلبيات والعملاء والماكينات والصيانة",
-                icon = Icons.Rounded.ContentCut
+                icon = Icons.Rounded.ContentCut,
+                imageUrl = "https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=1400&q=85"
             )
         }
         item {
