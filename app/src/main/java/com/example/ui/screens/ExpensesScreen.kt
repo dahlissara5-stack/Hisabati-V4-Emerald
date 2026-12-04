@@ -462,7 +462,7 @@ fun ExpensesScreen(
                             val catDrawable = categoryKeyToDrawable(key)
                             val categoryPhoto = when (key) {
                                 "veg" -> "https://images.unsplash.com/photo-1771659753573-e8498a262168?auto=format&fit=crop&fm=jpg&q=80&w=1400"
-                                "gasdrinks", "stilldrinks" -> CatalogDefaults.products.firstOrNull {
+                                "gasdrinks", "stilldrinks", "menwear", "womenwear", "kidswear" -> CatalogDefaults.products.firstOrNull {
                                     it.categoryKey == key && it.imageUri.isNotBlank()
                                 }?.imageUri.orEmpty()
                                 else -> ""
@@ -1702,6 +1702,7 @@ private fun mapProductCategoryToExpenseCategory(categoryKey: String, categoryLab
     "veg", "fruit" -> "خضر وفواكه"
     "wmeat", "rmeat", "fish" -> "لحوم وأسماك"
     "spices" -> "توابل وبهارات"
+    "menwear", "womenwear", "kidswear" -> "ملابس"
     "food" -> "مواد غذائية"
     else -> categoryLabel
 }
@@ -1714,12 +1715,14 @@ private fun catalogCategoryLabel(key: String, language: String, fallback: String
         "veg" to "Légumes", "fruit" to "Fruits", "wmeat" to "Viandes blanches",
         "rmeat" to "Viandes rouges", "fish" to "Poissons", "spices" to "Épices",
         "food" to "Produits alimentaires", "gasdrinks" to "Boissons gazeuses",
-        "stilldrinks" to "Boissons non gazeuses", "cleaning" to "Produits d’entretien"
+        "stilldrinks" to "Boissons non gazeuses", "cleaning" to "Produits d’entretien", "menwear" to "Vêtements hommes",
+        "womenwear" to "Vêtements femmes", "kidswear" to "Vêtements enfants"
     ) else mapOf(
         "veg" to "Vegetables", "fruit" to "Fruits", "wmeat" to "White meat",
         "rmeat" to "Red meat", "fish" to "Fish", "spices" to "Spices",
         "food" to "Groceries", "gasdrinks" to "Soft drinks",
-        "stilldrinks" to "Non-carbonated drinks", "cleaning" to "Cleaning products"
+        "stilldrinks" to "Non-carbonated drinks", "cleaning" to "Cleaning products", "menwear" to "Men’s clothing",
+        "womenwear" to "Women’s clothing", "kidswear" to "Children’s clothing"
     )
     return labels[key] ?: fallback
 }
