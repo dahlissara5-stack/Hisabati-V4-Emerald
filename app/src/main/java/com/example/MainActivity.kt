@@ -172,7 +172,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     ) {
         SideEffect {
             activity?.window?.let { window ->
-                window.statusBarColor = (if (state.settings.darkMode) Color(0xFF061B18) else Color(0xFF07543F)).toArgb()
+                window.statusBarColor = Color.Transparent.toArgb()
                 WindowCompat.getInsetsController(window, clickSoundView).isAppearanceLightStatusBars = false
             }
         }
