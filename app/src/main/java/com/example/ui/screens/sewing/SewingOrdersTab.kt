@@ -351,6 +351,7 @@ private fun OrderListControls(
                     var workerDialogOpen by remember(order.id) { mutableStateOf(false) }
                     var workerDraft by remember(order.id) { mutableStateOf(order.assignedWorker) }
                     var markDeliveredDialogOpen by remember(order.id) { mutableStateOf(false) }
+                    var restoreOrderDialogOpen by remember(order.id) { mutableStateOf(false) }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -675,6 +676,33 @@ private fun OrderListControls(
                             }
                         }
                     } else {
+                        if (order.isDone && !order.isCancelled) {
+                            Button(
+                                onClick = { restoreOrderDialogOpen = true },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                shape = RoundedCornerShape(14.dp)
+                            ) {
+                                Icon(Icons.Rounded.Restore, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("إعادة الطلبية إلى الجاري", fontWeight = FontWeight.Bold)
+                            }
+                            if (restoreOrderDialogOpen) {
+                                AlertDialog(
+                                    onDismissRequest = { restoreOrderDialogOpen = false },
+                                    title = { Text("استرجاع الطلبية من الأرشيف") },
+                                    text = { Text("ستعود الطلبية إلى قائمة الطلبيات الجارية مع الاحتفاظ بسجل المراحل والدفعات السابق.") },
+                                    confirmButton = {
+                                        TextButton(onClick = {
+                                            viewModel.updateOrderStage(order, CatalogDefaults.sewingStages.firstOrNull() ?: "قيد التنفيذ")
+                                            restoreOrderDialogOpen = false
+                                        }) { Text("إعادة إلى الجاري") }
+                                    },
+                                    dismissButton = {
+                                        TextButton(onClick = { restoreOrderDialogOpen = false }) { Text("إلغاء") }
+                                    }
+                                )
+                            }
+                        }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { viewModel.deleteTailoringOrder(order) }) { Text("حذف من الدفتر") }
                         }
