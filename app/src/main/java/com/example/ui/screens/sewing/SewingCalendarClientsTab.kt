@@ -113,7 +113,26 @@ fun LazyListScope.sewingCalendarItems(
                 dayOrders.forEach { o ->
                     val kind = if (o.dueDateISO == iso && o.fittingDateISO == iso) "قياس + تسليم"
                     else if (o.fittingDateISO == iso) "موعد تجربة" else "تسليم"
-                    Text("[$kind] ${o.client}: ${o.item} (${o.stage})", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            "[$kind] ${o.client}: ${o.item} (${o.stage})",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                        if (o.phone.isNotBlank()) {
+                            Text(
+                                "هاتف الزبون: ${o.phone}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                        }
+                    }
                 }
             }
         }
