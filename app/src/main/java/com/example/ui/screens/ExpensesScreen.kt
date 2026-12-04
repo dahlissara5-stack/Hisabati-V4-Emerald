@@ -1541,16 +1541,21 @@ fun ExpensesScreen(
                         else -> null
                     }
                 }
-                // Prefer the image saved with this market row, then the matching
-                // catalog product photo; never borrow a different product's image.
-                val candidateMarketImage = item.imageUri.ifBlank { marketProduct?.imageUri.orEmpty() }
-                val savedMarketImage = candidateMarketImage.takeIf { image ->
-                    val normalizedImage = image.trim().lowercase()
-                    image.isNotBlank() &&
-                        !normalizedImage.startsWith("file:///android_asset/") &&
-                        normalizedImage !in duplicateCatalogImageUris.map { it.trim().lowercase() } &&
-                        normalizedImage !in duplicateMarketImageUris.map { it.trim().lowercase() }
-                }.orEmpty()
+                // Prefer a valid image saved with this market row. If an older row
+                // contains a duplicated/obsolete URI, fall back to the unambiguous
+                // matching catalog photo instead of discarding both candidates.
+                val blockedMarketImages = remember(duplicateCatalogImageUris, duplicateMarketImageUris) {
+                    (duplicateCatalogImageUris + duplicateMarketImageUris)
+                        .map { it.trim().lowercase() }
+                        .toSet()
+                }
+                val savedMarketImage = listOf(item.imageUri, marketProduct?.imageUri.orEmpty())
+                    .firstOrNull { image ->
+                        val normalizedImage = image.trim().lowercase()
+                        image.isNotBlank() &&
+                            !normalizedImage.startsWith("file:///android_asset/") &&
+                            normalizedImage !in blockedMarketImages
+                    }.orEmpty()
                 val itemEstimate = Math.round(item.quantity * item.unitPriceCents)
                 SandooqiCard {
                     Column(
