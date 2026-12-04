@@ -357,6 +357,11 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     },
                     onAddIncome = { accountId, name, amtCents ->
                         viewModel.quickAddIncome(accountId, name, amtCents)
+                    },
+                    initialTab = when (state.selectedTab) {
+                        MainNavTab.DEBTS -> 1
+                        MainNavTab.TREASURY -> 2
+                        else -> 0
                     }
                 )
             }
