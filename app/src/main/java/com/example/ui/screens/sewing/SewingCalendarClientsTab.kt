@@ -199,6 +199,7 @@ private fun ClientsBookAndServiceSection(
     }
     var measSearch by remember { mutableStateOf("") }
     var editingMeasurementId by remember { mutableStateOf<Long?>(null) }
+    var clientSuggestionsDismissed by remember { mutableStateOf(false) }
     var expandedProfiles by remember { mutableStateOf(setOf<String>()) }
 
     var svcClient by remember { mutableStateOf("") }
@@ -225,7 +226,7 @@ private fun ClientsBookAndServiceSection(
     val matchingClients = remember(knownClients, mName, mPhone, editingMeasurementId) {
         val nameQuery = normalizeSewingClientName(mName)
         val phoneQuery = mPhone.filter(Char::isDigit)
-        if (editingMeasurementId != null || (nameQuery.isBlank() && phoneQuery.isBlank())) emptyList()
+        if (editingMeasurementId != null || clientSuggestionsDismissed || (nameQuery.isBlank() && phoneQuery.isBlank())) emptyList()
         else knownClients.filter { (name, phone) ->
             (nameQuery.isNotBlank() && normalizeSewingClientName(name).contains(nameQuery)) ||
                 (phoneQuery.isNotBlank() && phone.filter(Char::isDigit).contains(phoneQuery))
@@ -268,14 +269,14 @@ private fun ClientsBookAndServiceSection(
             Box(modifier = Modifier.fillMaxWidth()) {
                 OutlinedTextField(
                     value = mName,
-                    onValueChange = { mName = it },
+                    onValueChange = { mName = it; clientSuggestionsDismissed = false },
                     label = { Text("اسم الزبونة") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 DropdownMenu(
                     expanded = matchingClients.isNotEmpty(),
-                    onDismissRequest = { mName = mName },
+                    onDismissRequest = { clientSuggestionsDismissed = true },
                     modifier = Modifier.fillMaxWidth(0.9f)
                 ) {
                     matchingClients.forEach { (clientName, clientPhone) ->
@@ -291,6 +292,7 @@ private fun ClientsBookAndServiceSection(
                             onClick = {
                                 mName = clientName
                                 if (clientPhone.isNotBlank()) mPhone = clientPhone
+                                clientSuggestionsDismissed = true
                             }
                         )
                     }
@@ -299,7 +301,7 @@ private fun ClientsBookAndServiceSection(
             Spacer(Modifier.height(2.dp))
             OutlinedTextField(
                 value = mPhone,
-                onValueChange = { mPhone = it },
+                onValueChange = { mPhone = it; clientSuggestionsDismissed = false },
                 label = { Text("رقم الهاتف") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
