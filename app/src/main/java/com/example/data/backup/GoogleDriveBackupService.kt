@@ -75,7 +75,7 @@ class GoogleDriveBackupService(
                 .put("name", "Hisabati_V4_Backup_$stamp.json")
                 .put("mimeType", JSON_MIME)
                 .put("parents", JSONArray().put("appDataFolder"))
-                .put("description", "Hisabati V4 Emerald encrypted-in-transit application backup")
+                .put("description", "Hisabati V4 Emerald application backup")
 
             val multipart = MultipartBody.Builder()
                 .setType("multipart/related".toMediaType())
