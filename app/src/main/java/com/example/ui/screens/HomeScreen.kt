@@ -442,16 +442,16 @@ fun HomeScreen(
                         Text(
                             text = when {
                                 previousPeriodExpenses <= 0L -> "لا توجد بيانات كافية للمقارنة عن الفترة السابقة."
-                                expenseChangePct!! > 0 -> "المصروفات أعلى بنسبة $expenseChangePct% من الفترة نفسها الشهر الماضي."
-                                expenseChangePct < 0 -> "المصروفات أقل بنسبة ${kotlin.math.abs(expenseChangePct)}% من الفترة نفسها الشهر الماضي."
+                                expenseChangePct != null && expenseChangePct > 0 -> "المصروفات أعلى بنسبة $expenseChangePct% من الفترة نفسها الشهر الماضي."
+                                expenseChangePct != null && expenseChangePct < 0 -> "المصروفات أقل بنسبة ${kotlin.math.abs(expenseChangePct)}% من الفترة نفسها الشهر الماضي."
                                 else -> "المصروفات مساوية للفترة نفسها الشهر الماضي."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
                             color = when {
                                 previousPeriodExpenses <= 0L -> MaterialTheme.colorScheme.onSurfaceVariant
-                                expenseChangePct!! > 0 -> ExpenseRed
-                                expenseChangePct < 0 -> IncomeGreen
+                                expenseChangePct != null && expenseChangePct > 0 -> ExpenseRed
+                                expenseChangePct != null && expenseChangePct < 0 -> IncomeGreen
                                 else -> MaterialTheme.colorScheme.onSurface
                             }
                         )
