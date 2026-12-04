@@ -28,7 +28,7 @@ import androidx.biometric.BiometricManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.domain.DateUtils
-import com.example.ui.components.ScreenTitleBanner
+import com.example.ui.components.PhotographicScreenBanner
 import com.example.domain.MoneyFormat
 import com.example.domain.CatalogProduct
 import com.example.ui.screens.tools.toolsAccountsWarrantiesTab
@@ -314,10 +314,11 @@ fun ToolsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            ScreenTitleBanner(
+            PhotographicScreenBanner(
                 title = "الأدوات والإعدادات",
                 subtitle = "التحليلات والمحاكي والاختصارات والحماية",
-                icon = Icons.Rounded.Build
+                icon = Icons.Rounded.Build,
+                imageUrl = "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=85"
             )
         }
         item {
