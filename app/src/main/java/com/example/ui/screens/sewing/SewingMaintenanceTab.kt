@@ -47,6 +47,20 @@ private fun SewingMaintenanceSection(
     viewModel: SandooqiViewModel
 ) {
     val machines = state.settings.sewingMachines
+    val maintenanceTodayISO = DateUtils.todayISO()
+    val dueMaintenanceCount = machines.count { machine ->
+        machine.operatingHours >= machine.nextMaintenanceHours ||
+            (machine.nextMaintenanceDateISO.isNotBlank() &&
+                DateUtils.daysBetweenISO(maintenanceTodayISO, machine.nextMaintenanceDateISO)?.let { it <= 0 } == true)
+    }
+    val soonMaintenanceCount = machines.count { machine ->
+        val remaining = machine.nextMaintenanceHours - machine.operatingHours
+        val warningLimit = (machine.maintenanceIntervalHours * 0.1).coerceAtMost(50.0)
+        val daysLeft = if (machine.nextMaintenanceDateISO.isNotBlank()) DateUtils.daysBetweenISO(maintenanceTodayISO, machine.nextMaintenanceDateISO) else null
+        val dueByHours = machine.operatingHours >= machine.nextMaintenanceHours
+        val dueByDate = daysLeft?.let { it <= 0 } == true
+        !dueByHours && !dueByDate && ((remaining > 0.0 && warningLimit > 0.0 && remaining <= warningLimit) || (daysLeft != null && daysLeft in 1..7))
+    }
     val hoursDrafts = remember { mutableStateMapOf<Long, String>() }
     var showForm by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf(SewingMachine(0L, "")) }
@@ -100,6 +114,23 @@ private fun SewingMaintenanceSection(
         SandooqiCard {
             Text("إدارة ماكينات الخياطة", style = MaterialTheme.typography.titleLarge)
             Text("عدد الماكينات: ${machines.size}")
+            Spacer(Modifier.height(8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val healthyCount = (machines.size - dueMaintenanceCount - soonMaintenanceCount).coerceAtLeast(0)
+                val summaries = listOf(
+                    Triple("تحتاج صيانة", dueMaintenanceCount, MaterialTheme.colorScheme.errorContainer),
+                    Triple("قريباً", soonMaintenanceCount, MaterialTheme.colorScheme.tertiaryContainer),
+                    Triple("ضمن الجدول", healthyCount, MaterialTheme.colorScheme.secondaryContainer)
+                )
+                summaries.forEach { summary ->
+                    Surface(modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp), color = summary.third) {
+                        Column(modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(summary.second.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                            Text(summary.first, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick = {
