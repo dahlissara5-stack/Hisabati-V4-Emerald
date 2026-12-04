@@ -35,7 +35,7 @@ import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MoneyText
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
-import com.example.ui.components.ScreenTitleBanner
+import com.example.ui.components.PhotographicScreenBanner
 import com.example.ui.theme.*
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -98,10 +98,11 @@ fun TreasuryScreen(
             )
         }
         item {
-            ScreenTitleBanner(
+            PhotographicScreenBanner(
                 title = "الخزينة والحسابات",
                 subtitle = "الأرصدة والتحويلات والحركات المالية",
-                icon = Icons.Rounded.AccountBalanceWallet
+                icon = Icons.Rounded.AccountBalanceWallet,
+                imageUrl = "https://images.unsplash.com/photo-1633107939557-d4cb1703cb19?auto=format&fit=crop&w=1400&q=85"
             )
         }
         item {
