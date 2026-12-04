@@ -322,7 +322,7 @@ object LedgerCalculator {
         todayISO: String,
         days: Int
     ): FamilyCashForecast {
-        require(days > 0)
+        require(days >= 0)
         val endISO = shiftDateISO(todayISO, days)
         val datedDebts = debts.filter {
             !it.settled && it.dueDateISO.isNotBlank() &&
