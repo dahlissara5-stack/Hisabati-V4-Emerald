@@ -719,7 +719,8 @@ fun ExpensesScreen(
                                                 productImage.isNotBlank() -> AsyncImage(
                                                     model = productImage,
                                                     contentDescription = prod.name,
-                                                    error = painterResource(id = categoryKeyToDrawable(prod.categoryKey)),
+                                                    // Do not substitute a category-wide image on load failure:
+                                                    // it makes different products appear to share the same photo.
                                                     contentScale = ContentScale.Crop,
                                                     modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
                                                 )
