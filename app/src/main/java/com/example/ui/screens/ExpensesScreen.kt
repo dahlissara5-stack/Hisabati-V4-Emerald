@@ -45,8 +45,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import coil.compose.AsyncImagePainter
-import coil.compose.rememberAsyncImagePainter
 import com.example.R
 import com.example.domain.CatalogDefaults
 import com.example.domain.DateUtils
@@ -666,33 +664,51 @@ fun ExpensesScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Box(modifier = Modifier.size(52.dp)) {
-                                            val productPhotoPainter = rememberAsyncImagePainter(
-                                                model = prod.imageUri.takeIf {
-                                                    it.isNotBlank() && it.trim() !in duplicateCatalogImageUris
-                                                }
-                                            )
-                                            if (productPhotoPainter.state is AsyncImagePainter.State.Success) {
-                                                Image(
-                                                    painter = productPhotoPainter,
+                                            val context = LocalContext.current
+                                            val productImage = prod.imageUri.takeIf {
+                                                it.isNotBlank() && it.trim() !in duplicateCatalogImageUris
+                                            }.orEmpty()
+                                            // Android drawable URIs are not consistently decoded by Coil
+                                            // on every device. Resolve bundled product photos as resources.
+                                            val localProductDrawable = remember(productImage, context) {
+                                                if (productImage.startsWith("android.resource://")) {
+                                                    val resourceName = Uri.parse(productImage).lastPathSegment.orEmpty()
+                                                    context.resources.getIdentifier(
+                                                        resourceName,
+                                                        "drawable",
+                                                        context.packageName
+                                                    ).takeIf { it != 0 }
+                                                } else null
+                                            }
+                                            when {
+                                                localProductDrawable != null -> Image(
+                                                    painter = painterResource(localProductDrawable),
                                                     contentDescription = prod.name,
                                                     contentScale = ContentScale.Crop,
                                                     modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
                                                 )
-                                            } else {
-                                                // Use a neutral product placeholder; never show 3D emoji as a product photo.
-                                                Box(
-                                                    modifier = Modifier
-                                                        .fillMaxSize()
-                                                        .clip(RoundedCornerShape(10.dp))
-                                                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Rounded.Inventory2,
-                                                        contentDescription = prod.name,
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        modifier = Modifier.size(26.dp)
-                                                    )
+                                                productImage.isNotBlank() -> AsyncImage(
+                                                    model = productImage,
+                                                    contentDescription = prod.name,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
+                                                )
+                                                else -> {
+                                                    // Keep an explicit neutral fallback; never borrow another product's photo.
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .fillMaxSize()
+                                                            .clip(RoundedCornerShape(10.dp))
+                                                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Rounded.Inventory2,
+                                                            contentDescription = prod.name,
+                                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            modifier = Modifier.size(26.dp)
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
