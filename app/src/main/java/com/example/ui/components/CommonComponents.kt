@@ -43,37 +43,60 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardShape = RoundedCornerShape(26.dp)
+    val cardShape = RoundedCornerShape(25.dp)
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
-    val glassBase = if (dark) GlassSurfaceDark else GlassSurfaceLight
-    val glassBorder = if (dark) GlassBorderDark else GlassBorderLight
+    val edge = if (dark) Color(0xFF29464A) else Color(0xFFE4DED2)
     Surface(
         shape = cardShape,
-        color = containerColor.copy(alpha = if (dark) 0.88f else 0.90f),
+        color = if (dark) Color(0xFF14242A) else Color(0xFFFFFEFC),
         tonalElevation = 0.dp,
-        shadowElevation = if (dark) 11.dp else 8.dp,
-        border = BorderStroke(1.dp, if (dark) glassBorder.copy(alpha = 0.90f) else Color(0xFFDCE9E4)),
-        modifier = modifier.fillMaxWidth().padding(bottom = 3.dp)
+        shadowElevation = if (dark) 15.dp else 11.dp,
+        border = BorderStroke(1.dp, if (dark) Color(0xFF42665F) else borderColor.copy(alpha = 0.88f)),
+        modifier = modifier.fillMaxWidth().padding(bottom = 4.dp)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.linearGradient(
-                        listOf(
-                            GlassHighlight.copy(alpha = if (dark) 0.10f else 0.34f),
-                            glassBase.copy(alpha = if (dark) 0.16f else 0.10f),
-                            Color.Transparent
+                    Brush.verticalGradient(
+                        colors = if (dark) listOf(
+                            Color(0xFF20363A), Color(0xFF14272D), Color(0xFF101E25)
+                        ) else listOf(
+                            Color(0xFFFFFFFF), Color(0xFFFFFEFA), Color(0xFFF1EEE8)
                         )
                     )
                 )
         ) {
+            // Fine bevels and restrained reflections create a tactile crafted finish.
+            Box(
+                Modifier.fillMaxWidth().height(1.dp)
+                    .background(if (dark) Color.White.copy(alpha = 0.22f) else Color.White)
+            )
+            Box(
+                Modifier.align(Alignment.TopStart).width(3.dp).fillMaxHeight()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                if (dark) Color(0xFF62DDB4).copy(alpha = 0.72f) else Color(0xFF159C76).copy(alpha = 0.52f),
+                                edge.copy(alpha = 0.08f)
+                            )
+                        )
+                    )
+            )
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(top = 1.dp, end = 1.dp)
+                    .width(76.dp).height(34.dp)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Color.White.copy(alpha = if (dark) 0.075f else 0.62f), Color.Transparent)
+                        ),
+                        RoundedCornerShape(topEnd = 24.dp, bottomStart = 28.dp)
+                    )
+            )
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .animateContentSize(
-                        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
-                    ),
+                modifier = Modifier.fillMaxWidth().animateContentSize(
+                    animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
+                ),
                 content = content
             )
         }
