@@ -96,6 +96,21 @@ fun HomeScreen(
     val expenseChangePct = if (previousPeriodExpenses > 0L) {
         ((currentPeriodExpenses.toDouble() - previousPeriodExpenses.toDouble()) / previousPeriodExpenses.toDouble() * 100.0).toInt()
     } else null
+    val currentCategorySpend = state.transactions.filter {
+        it.ym == state.currentYM && it.accountId == "family" && it.type == "out" &&
+            it.category != "debt_payment" && (it.dateISO.substringAfterLast("-", "").toIntOrNull() ?: 99) <= dayOfMonth
+    }.groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }.mapValues { (_, items) -> items.sumOf { it.amountCents } }
+    val previousCategorySpend = state.transactions.filter {
+        it.ym == previousMonthKey && it.accountId == "family" && it.type == "out" &&
+            it.category != "debt_payment" && (it.dateISO.substringAfterLast("-", "").toIntOrNull() ?: 99) <= dayOfMonth
+    }.groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }.mapValues { (_, items) -> items.sumOf { it.amountCents } }
+    val unusualCategoryIncreases = currentCategorySpend.mapNotNull { (name, amount) ->
+        val previous = previousCategorySpend[name] ?: 0L
+        val increase = amount - previous
+        if (increase > 0L && (previous == 0L || increase.toDouble() / previous.toDouble() >= 0.25)) {
+            Triple(name, amount, previous)
+        } else null
+    }.sortedByDescending { it.second - it.third }.take(3)
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(start = 14.dp, top = 12.dp, end = 14.dp, bottom = 184.dp),
@@ -455,6 +470,63 @@ fun HomeScreen(
                                 else -> MaterialTheme.colorScheme.onSurface
                             }
                         )
+                    }
+                }
+                if (unusualCategoryIncreases.isNotEmpty()) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = GoldAccent.copy(alpha = 0.07f),
+                        border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.25f))
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(13.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.QueryStats, contentDescription = null, tint = GoldAccent)
+                                Spacer(Modifier.width(7.dp))
+                                Text(
+                                    "بنود تستحق الانتباه",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            Text(
+                                "أعلى الزيادات مقارنة بالفترة نفسها من الشهر الماضي:",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            unusualCategoryIncreases.forEach { (name, current, previous) ->
+                                val pct = if (previous > 0L) ((current - previous).toDouble() / previous.toDouble() * 100).toInt() else null
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                                        Text(
+                                            if (pct == null) "إنفاق جديد خلال هذه الفترة" else "زيادة $pct% عن الفترة السابقة",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = ExpenseRed
+                                        )
+                                    }
+                                    Text(
+                                        MoneyFormat.formatDzd(current, privacy),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = ExpenseRed
+                                    )
+                                }
+                            }
+                            Text(
+                                "هذه مؤشرات للمراجعة وليست دليلاً على وجود خطأ في الإنفاق.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(10.dp))
