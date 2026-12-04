@@ -485,6 +485,7 @@ fun ExpensesScreen(
                                         AsyncImage(
                                             model = categoryPhoto,
                                             contentDescription = displayLabel,
+                                            error = painterResource(id = catDrawable),
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize()
                                         )
@@ -558,6 +559,7 @@ fun ExpensesScreen(
                                     AsyncImage(
                                         model = selectedCategoryPhoto,
                                         contentDescription = activeCatLabel,
+                                        error = painterResource(id = categoryKeyToDrawable(selectedCatKey)),
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize()
                                     )
@@ -690,6 +692,7 @@ fun ExpensesScreen(
                                                 productImage.isNotBlank() -> AsyncImage(
                                                     model = productImage,
                                                     contentDescription = prod.name,
+                                                    error = painterResource(id = categoryKeyToDrawable(prod.categoryKey)),
                                                     contentScale = ContentScale.Crop,
                                                     modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
                                                 )
