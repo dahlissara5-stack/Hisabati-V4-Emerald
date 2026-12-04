@@ -957,13 +957,13 @@ private fun HomeAccountTile(
     if (label == "إجمالي الرصيد") {
         Surface(
             modifier = modifier
-                .heightIn(min = 188.dp)
-                .shadow(18.dp, RoundedCornerShape(30.dp), clip = false)
+                .heightIn(min = 202.dp)
+                .shadow(22.dp, RoundedCornerShape(30.dp), clip = false)
                 .clip(RoundedCornerShape(30.dp))
                 .clickable(onClick = onClick),
             shape = RoundedCornerShape(30.dp),
-            color = Color(0xFF006B38),
-            border = BorderStroke(2.dp, Color(0xFF62FFB1)),
+            color = Color(0xFF071B1B),
+            border = BorderStroke(1.dp, Color(0xFF4BDDB0).copy(alpha = 0.62f)),
             shadowElevation = 0.dp,
             tonalElevation = 0.dp
         ) {
@@ -971,78 +971,92 @@ private fun HomeAccountTile(
                 Box(
                     Modifier.fillMaxSize().background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(Color(0xFF003D24), Color(0xFF008A45), Color(0xFF004B2D))
+                            colors = listOf(Color(0xFF061A18), Color(0xFF064B3C), Color(0xFF0A2B55)),
+                            start = Offset(0f, 0f),
+                            end = Offset(1000f, 900f)
                         )
                     )
                 )
                 Box(
-                    Modifier.align(Alignment.TopEnd).padding(12.dp).size(112.dp)
-                        .clip(RoundedCornerShape(56.dp))
-                        .background(Color(0xFF7DFFB5).copy(alpha = 0.10f))
+                    Modifier.align(Alignment.TopEnd).offset(x = 30.dp, y = (-28).dp).size(170.dp)
+                        .clip(RoundedCornerShape(85.dp))
+                        .background(Color(0xFF36E6B0).copy(alpha = 0.09f))
                 )
                 Box(
-                    Modifier.align(Alignment.BottomStart).padding(10.dp).size(88.dp)
-                        .clip(RoundedCornerShape(44.dp))
-                        .background(Color(0xFFB5FFD7).copy(alpha = 0.08f))
+                    Modifier.align(Alignment.BottomStart).offset(x = (-22).dp, y = 35.dp).size(126.dp)
+                        .clip(RoundedCornerShape(63.dp))
+                        .background(Color(0xFF4B8DFF).copy(alpha = 0.10f))
                 )
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 19.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(17.dp)
                 ) {
-                    Box(
-                        Modifier.size(94.dp)
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(
-                                androidx.compose.ui.graphics.Brush.linearGradient(
-                                    listOf(Color(0xFFDAFFF0), Color(0xFF62DFA4))
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Icon(
-                            Icons.Rounded.AccountBalanceWallet,
-                            contentDescription = "محفظة الرصيد",
-                            tint = Color(0xFF005B36),
-                            modifier = Modifier.size(60.dp)
-                        )
-                        Surface(
-                            modifier = Modifier.align(Alignment.BottomEnd).padding(7.dp),
-                            shape = RoundedCornerShape(50),
-                            color = Color(0xFFFFC247),
-                            border = BorderStroke(1.dp, Color(0xFFFFF0B8))
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                "الثروة الإجمالية",
+                                color = Color(0xFFB7DCD1),
+                                fontFamily = AlexandriaDisplayFontFamily,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 13.sp
+                            )
+                            Text(
+                                "EMERALD  •  TOTAL BALANCE",
+                                color = Color(0xFF71BFA6),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 8.sp,
+                                letterSpacing = 1.15.sp
+                            )
+                        }
+                        Box(
+                            Modifier.size(54.dp)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(
+                                    androidx.compose.ui.graphics.Brush.linearGradient(
+                                        listOf(Color(0xFFB6F7DE).copy(alpha = 0.25f), Color(0xFF3DAB91).copy(alpha = 0.12f))
+                                    )
+                                )
+                                .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(18.dp)),
+                            contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                Icons.Rounded.Paid,
-                                contentDescription = "نقود",
-                                tint = Color(0xFF754500),
-                                modifier = Modifier.padding(3.dp).size(22.dp)
+                                Icons.Rounded.AccountBalanceWallet,
+                                contentDescription = "محفظة الرصيد",
+                                tint = Color(0xFF8AF0C8),
+                                modifier = Modifier.size(30.dp)
                             )
                         }
                     }
-                    Column(
-                        Modifier.weight(1f),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(7.dp)
-                    ) {
-                        Text(
-                            label,
-                            color = Color.White,
+                    MoneyText(
+                        cents = amount,
+                        privacyMode = privacy,
+                        style = MaterialTheme.typography.headlineMedium.copy(
                             fontFamily = AlexandriaDisplayFontFamily,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 20.sp
-                        )
-                        MoneyText(
-                            cents = amount,
-                            privacyMode = privacy,
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontFamily = AlexandriaDisplayFontFamily,
-                                fontSize = heroAmountFontSize,
-                                lineHeight = heroAmountFontSize * 1.24f,
-                                fontWeight = FontWeight.ExtraBold
-                            ),
-                            color = Color(0xFFFFE58A)
-                        )
+                            fontSize = heroAmountFontSize,
+                            lineHeight = heroAmountFontSize * 1.22f,
+                            fontWeight = FontWeight.ExtraBold
+                        ),
+                        color = Color(0xFFFFD783)
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(13.dp))
+                            .background(Color.White.copy(alpha = 0.075f))
+                            .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(13.dp))
+                            .padding(horizontal = 11.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(Color(0xFF56E6B1)))
+                            Text("الرصيد عبر حساباتك", color = Color(0xFFD7EAE4), fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                        }
+                        Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = null, tint = Color(0xFF9BCDBD), modifier = Modifier.size(13.dp))
                     }
                 }
             }
