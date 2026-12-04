@@ -101,6 +101,8 @@ dependencies {
   implementation(libs.androidx.core.ktx)
   implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
   implementation(libs.androidx.biometric)
+  implementation(libs.play.services.auth)
+  implementation(libs.okhttp)
   implementation(libs.androidx.datastore.preferences)
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.runtime.ktx)
