@@ -199,7 +199,7 @@ fun SewingScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(
-                                "حساباتي V4 Emerald • الخياطة",
+                                "حساباتي V5 Emerald Vision • الخياطة",
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontFamily = com.example.ui.theme.AlexandriaDisplayFontFamily,
                                     shadow = Shadow(
@@ -340,9 +340,25 @@ fun SewingScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         pair.forEach { (idx, label) ->
+                            val tabIcon = when (idx) {
+                                0 -> Icons.Rounded.ReceiptLong
+                                1 -> Icons.Rounded.CalendarMonth
+                                2 -> Icons.Rounded.PeopleAlt
+                                3 -> Icons.Rounded.Inventory2
+                                4 -> Icons.Rounded.Payments
+                                5 -> Icons.Rounded.Build
+                                else -> Icons.Rounded.Straighten
+                            }
                             FilterChip(
                                 selected = subTab == idx,
                                 onClick = { subTab = idx },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = tabIcon,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                },
                                 label = {
                                     Text(
                                         label,
