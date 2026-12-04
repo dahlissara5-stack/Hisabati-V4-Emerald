@@ -263,7 +263,7 @@ private fun OrderListControls(
                 "done" -> !o.isCancelled && o.isDone
                 "cancelled" -> o.isCancelled
                 "late" -> !o.isCancelled && !o.isDone && o.dueDateISO.isNotBlank() && o.dueDateISO < today
-                else -> true
+                else -> !o.isCancelled && !o.isDone
             }
             matchQ && matchStatus
         }.let { list ->
@@ -304,7 +304,7 @@ private fun OrderListControls(
                     "open" to "الجارية",
                     "today" to "تسليم اليوم",
                     "late" to "المتأخرة",
-                    "done" to "المسلّمة",
+                    "done" to "الأرشيف",
                     "cancelled" to "الملغاة"
                 ).forEach { (k, lbl) ->
                     FilterChip(
@@ -506,7 +506,7 @@ private fun OrderListControls(
                         Text("مقاسات التفصيل: ${order.measurementsSummary}", modifier = Modifier.fillMaxWidth().padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, softWrap = true)
                     }
 
-                    if (!order.isCancelled) {
+                    if (!order.isCancelled && !order.isDone) {
                         Spacer(Modifier.height(8.dp))
                         Row(
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
