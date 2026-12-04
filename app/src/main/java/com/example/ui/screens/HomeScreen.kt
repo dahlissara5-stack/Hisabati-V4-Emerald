@@ -77,6 +77,25 @@ fun HomeScreen(
 
     val expenseGroups = state.transactions.filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.category != "debt_payment" }.groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }.map { (name, items) -> name to items.sumOf { it.amountCents } }.sortedByDescending { it.second }
     val expenseBreakdown = if (expenseGroups.size > 6) expenseGroups.take(5) + ("أخرى" to expenseGroups.drop(5).sumOf { it.second }) else expenseGroups
+    val currentMonthParts = state.currentYM.split("-")
+    val previousMonthKey = if (currentMonthParts.size == 2) {
+        val year = currentMonthParts[0].toIntOrNull()
+        val month = currentMonthParts[1].toIntOrNull()
+        if (year != null && month != null && month in 1..12) {
+            if (month == 1) "${year - 1}-12" else "${year}-${(month - 1).toString().padStart(2, '0')}"
+        } else ""
+    } else ""
+    val currentPeriodExpenses = state.transactions.filter {
+        it.ym == state.currentYM && it.accountId == "family" && it.type == "out" &&
+            it.category != "debt_payment" && (it.dateISO.substringAfterLast("-", "").toIntOrNull() ?: 99) <= dayOfMonth
+    }.sumOf { it.amountCents }
+    val previousPeriodExpenses = state.transactions.filter {
+        it.ym == previousMonthKey && it.accountId == "family" && it.type == "out" &&
+            it.category != "debt_payment" && (it.dateISO.substringAfterLast("-", "").toIntOrNull() ?: 99) <= dayOfMonth
+    }.sumOf { it.amountCents }
+    val expenseChangePct = if (previousPeriodExpenses > 0L) {
+        ((currentPeriodExpenses.toDouble() - previousPeriodExpenses.toDouble()) / previousPeriodExpenses.toDouble() * 100.0).toInt()
+    } else null
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(start = 14.dp, top = 12.dp, end = 14.dp, bottom = 184.dp),
@@ -383,6 +402,58 @@ fun HomeScreen(
                             text = "توصية مبنية على البيانات المسجلة داخل التطبيق، وليست نصيحة مالية مضمونة.",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+                ) {
+                    Column(
+                        modifier = Modifier.padding(13.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "مقارنة المصروفات مع الشهر الماضي",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "مقارنة أول $dayOfMonth أيام من الشهر الحالي بالفترة نفسها من الشهر السابق",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("هذا الشهر", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                MoneyText(currentPeriodExpenses, privacy, style = MaterialTheme.typography.titleSmall, color = ExpenseRed)
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("الشهر السابق", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                MoneyText(previousPeriodExpenses, privacy, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                            }
+                        }
+                        Text(
+                            text = when {
+                                previousPeriodExpenses <= 0L -> "لا توجد بيانات كافية للمقارنة عن الفترة السابقة."
+                                expenseChangePct!! > 0 -> "المصروفات أعلى بنسبة $expenseChangePct% من الفترة نفسها الشهر الماضي."
+                                expenseChangePct < 0 -> "المصروفات أقل بنسبة ${kotlin.math.abs(expenseChangePct)}% من الفترة نفسها الشهر الماضي."
+                                else -> "المصروفات مساوية للفترة نفسها الشهر الماضي."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = when {
+                                previousPeriodExpenses <= 0L -> MaterialTheme.colorScheme.onSurfaceVariant
+                                expenseChangePct!! > 0 -> ExpenseRed
+                                expenseChangePct < 0 -> IncomeGreen
+                                else -> MaterialTheme.colorScheme.onSurface
+                            }
                         )
                     }
                 }
