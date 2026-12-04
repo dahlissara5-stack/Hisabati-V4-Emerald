@@ -350,6 +350,7 @@ private fun OrderListControls(
                 SandooqiCard {
                     var workerDialogOpen by remember(order.id) { mutableStateOf(false) }
                     var workerDraft by remember(order.id) { mutableStateOf(order.assignedWorker) }
+                    var markDeliveredDialogOpen by remember(order.id) { mutableStateOf(false) }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -594,6 +595,32 @@ private fun OrderListControls(
                                     border = if (checked) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
                                 )
                             }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = { markDeliveredDialogOpen = true },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = IncomeGreen)
+                        ) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("تم التسليم ونقل الطلبية إلى الأرشيف", fontWeight = FontWeight.Bold)
+                        }
+                        if (markDeliveredDialogOpen) {
+                            AlertDialog(
+                                onDismissRequest = { markDeliveredDialogOpen = false },
+                                title = { Text("تأكيد تسليم الطلبية") },
+                                text = { Text("هل تم تسليم هذه الطلبية فعلاً؟ ستُنقل إلى الأرشيف ويمكن مراجعة سجل مراحلها لاحقاً.") },
+                                confirmButton = {
+                                    TextButton(onClick = {
+                                        viewModel.updateOrderStage(order, "تم التسليم")
+                                        markDeliveredDialogOpen = false
+                                    }) { Text("تأكيد التسليم") }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { markDeliveredDialogOpen = false }) { Text("رجوع") }
+                                }
+                            )
                         }
                         Spacer(Modifier.height(6.dp))
                         Row(
