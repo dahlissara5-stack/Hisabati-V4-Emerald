@@ -115,6 +115,36 @@ object LedgerCalculator {
         return try { Math.addExact(subtotalCents, adjustmentCents) } catch (_: ArithmeticException) { null }
     }
 
+    fun validateAccountTransfer(
+        fromAccount: String,
+        toAccount: String,
+        amountCents: Long,
+        availableCents: Long
+    ): String? = when {
+        fromAccount !in setOf("family", "personal", "sewing") ||
+            toAccount !in setOf("family", "personal", "sewing") ->
+            "اختر حساباً صحيحاً للتحويل"
+        fromAccount == toAccount -> "يجب اختيار حسابين مختلفين"
+        amountCents <= 0L -> "أدخل مبلغاً أكبر من الصفر"
+        amountCents > availableCents -> "الرصيد المتاح في الحساب المصدر غير كافٍ"
+        else -> null
+    }
+
+    fun validateManualTransaction(
+        accountId: String,
+        type: String,
+        name: String,
+        amountCents: Long
+    ): String? = when {
+        accountId !in setOf("family", "personal", "sewing") ->
+            "اختر حساباً صحيحاً"
+        type !in setOf("in", "out") ->
+            "نوع الحركة غير صحيح"
+        name.isBlank() -> "أدخل بيان الحركة"
+        amountCents <= 0L -> "أدخل مبلغاً أكبر من الصفر"
+        else -> null
+    }
+
     fun isInternalTransfer(tx: TransactionEntity): Boolean =
         tx.type == "transfer" || tx.category == "account_transfer" || tx.category == "transfer"
 

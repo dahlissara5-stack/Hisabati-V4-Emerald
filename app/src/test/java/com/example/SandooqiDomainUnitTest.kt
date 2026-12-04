@@ -285,6 +285,32 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
+    fun accountTransferValidation_rejectsInvalidAccountsAmountsAndInsufficientBalance() {
+        assertEquals("اختر حساباً صحيحاً للتحويل",
+            LedgerCalculator.validateAccountTransfer("cash", "family", 100L, 1_000L))
+        assertEquals("يجب اختيار حسابين مختلفين",
+            LedgerCalculator.validateAccountTransfer("family", "family", 100L, 1_000L))
+        assertEquals("أدخل مبلغاً أكبر من الصفر",
+            LedgerCalculator.validateAccountTransfer("family", "personal", 0L, 1_000L))
+        assertEquals("الرصيد المتاح في الحساب المصدر غير كافٍ",
+            LedgerCalculator.validateAccountTransfer("family", "sewing", 1_001L, 1_000L))
+        assertNull(LedgerCalculator.validateAccountTransfer("family", "sewing", 1_000L, 1_000L))
+    }
+
+    @Test
+    fun manualTransactionValidation_acceptsOnlySupportedAccountsAndInOutTypes() {
+        assertEquals("اختر حساباً صحيحاً",
+            LedgerCalculator.validateManualTransaction("cash", "in", "إيداع", 100L))
+        assertEquals("نوع الحركة غير صحيح",
+            LedgerCalculator.validateManualTransaction("family", "transfer", "تحويل", 100L))
+        assertEquals("أدخل بيان الحركة",
+            LedgerCalculator.validateManualTransaction("family", "out", "  ", 100L))
+        assertEquals("أدخل مبلغاً أكبر من الصفر",
+            LedgerCalculator.validateManualTransaction("family", "in", "راتب", -1L))
+        assertNull(LedgerCalculator.validateManualTransaction("sewing", "out", "مواد", 100L))
+    }
+
+    @Test
     fun catalogDefaults_containsSpicesCategoryAndReceivablesGrouping() {
         assertTrue(CatalogDefaults.categoryTabs.any { it.first == "spices" && it.second == "توابل" })
         assertTrue(CatalogDefaults.products.count { it.categoryKey == "spices" } >= 10)

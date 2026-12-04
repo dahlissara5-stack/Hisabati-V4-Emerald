@@ -13,6 +13,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -22,6 +23,7 @@ import kotlin.math.roundToInt
 
 class SandooqiViewModel(application: Application) : AndroidViewModel(application) {
     private val db = SandooqiDatabase.getInstance(application)
+    private val financialMutationMutex = Mutex()
     private val prefs = SandooqiPreferences(application)
 
     private val txDao = db.transactionDao()
@@ -388,51 +390,111 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun transferBetweenAccounts(fromAccount: String, toAccount: String, amountCents: Long, note: String) = viewModelScope.launch {
-        if (fromAccount == toAccount || amountCents <= 0L) {
-            showToast("اختر حسابين مختلفين ومبلغاً صحيحاً")
+    fun transferBetweenAccounts(
+        fromAccount: String,
+        toAccount: String,
+        amountCents: Long,
+        note: String,
+        onResult: ((Boolean) -> Unit)? = null
+    ) = viewModelScope.launch {
+        if (!financialMutationMutex.tryLock()) {
+            showToast("هناك عملية مالية قيد التنفيذ، انتظر لحظة")
+            onResult?.invoke(false)
             return@launch
         }
-        val tid = System.currentTimeMillis()
-        val label = note.ifBlank { "تحويل من ${accountTitle(fromAccount)} إلى ${accountTitle(toAccount)}" }
-        val ym = DateUtils.currentYM()
-        val date = DateUtils.todayISO()
-        db.withTransaction {
-            txDao.insert(
-                TransactionEntity(
-                    ym = ym, dateISO = date, accountId = fromAccount, type = "transfer",
-                    category = "account_transfer", name = label, amountCents = amountCents,
-                    transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
+        try {
+            val ym = DateUtils.currentYM()
+            val date = DateUtils.todayISO()
+            val error = db.withTransaction {
+                val transactions = txDao.getAll()
+                val monthRecords = monthDao.getAll().associateBy { it.ym }
+                val settings = prefs.settingsFlow.first()
+                val report = LedgerCalculator.computeMonthlyReport(ym, transactions, monthRecords, settings)
+                val available = when (fromAccount) {
+                    "family" -> report.family.balanceCents
+                    "personal" -> report.personal.balanceCents
+                    "sewing" -> report.sewing.balanceCents
+                    else -> Long.MIN_VALUE
+                }
+                val validation = LedgerCalculator.validateAccountTransfer(
+                    fromAccount, toAccount, amountCents, available
                 )
-            )
-            txDao.insert(
-                TransactionEntity(
-                    ym = ym, dateISO = date, accountId = toAccount, type = "transfer",
-                    category = "account_transfer", name = label, amountCents = amountCents,
-                    transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
-                )
-            )
+                if (validation != null) {
+                    validation
+                } else {
+                    val previousTransferId = transactions.mapNotNull { it.transferId }.maxOrNull() ?: 0L
+                    val nextTransferId = if (previousTransferId == Long.MAX_VALUE) 1L else previousTransferId + 1L
+                    val tid = maxOf(System.currentTimeMillis(), nextTransferId)
+                    val label = note.ifBlank {
+                        "تحويل من ${accountTitle(fromAccount)} إلى ${accountTitle(toAccount)}"
+                    }
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = ym, dateISO = date, accountId = fromAccount, type = "transfer",
+                            category = "account_transfer", name = label, amountCents = amountCents,
+                            transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
+                        )
+                    )
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = ym, dateISO = date, accountId = toAccount, type = "transfer",
+                            category = "account_transfer", name = label, amountCents = amountCents,
+                            transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
+                        )
+                    )
+                    null
+                }
+            }
+            if (error != null) {
+                showToast(error)
+                onResult?.invoke(false)
+            } else {
+                showToast("تم التحويل (${MoneyFormat.formatDzd(amountCents)}) بنجاح")
+                onResult?.invoke(true)
+            }
+        } finally {
+            financialMutationMutex.unlock()
         }
-        showToast("تم التحويل (${MoneyFormat.formatDzd(amountCents)}) بنجاح")
     }
 
-    fun addManualTransaction(accountId: String, type: String, name: String, amountCents: Long, category: String = "extra") = viewModelScope.launch {
-        if (name.isBlank() || amountCents <= 0L) {
-            showToast("أدخل البيان والمبلغ الصحيح")
+    fun addManualTransaction(
+        accountId: String,
+        type: String,
+        name: String,
+        amountCents: Long,
+        category: String = "extra",
+        onResult: ((Boolean) -> Unit)? = null
+    ) = viewModelScope.launch {
+        if (!financialMutationMutex.tryLock()) {
+            showToast("هناك عملية مالية قيد التنفيذ، انتظر لحظة")
+            onResult?.invoke(false)
             return@launch
         }
-        txDao.insert(
-            TransactionEntity(
-                ym = DateUtils.currentYM(),
-                dateISO = DateUtils.todayISO(),
-                accountId = accountId,
-                type = type,
-                category = category,
-                name = name.trim(),
-                amountCents = amountCents
-            )
-        )
-        showToast("تم تسجيل الحركة")
+        try {
+            val validation = LedgerCalculator.validateManualTransaction(accountId, type, name, amountCents)
+            if (validation != null) {
+                showToast(validation)
+                onResult?.invoke(false)
+                return@launch
+            }
+            db.withTransaction {
+                txDao.insert(
+                    TransactionEntity(
+                        ym = DateUtils.currentYM(),
+                        dateISO = DateUtils.todayISO(),
+                        accountId = accountId,
+                        type = type,
+                        category = category,
+                        name = name.trim(),
+                        amountCents = amountCents
+                    )
+                )
+            }
+            showToast("تم تسجيل الحركة")
+            onResult?.invoke(true)
+        } finally {
+            financialMutationMutex.unlock()
+        }
     }
 
     fun deleteTransaction(tx: TransactionEntity) = viewModelScope.launch {

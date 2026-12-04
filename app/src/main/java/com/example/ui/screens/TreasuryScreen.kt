@@ -372,10 +372,11 @@ fun TreasuryScreen(
                 Button(
                     onClick = {
                         val cents = MoneyFormat.parseToCents(transferAmt) ?: 0L
-                        viewModel.transferBetweenAccounts(fromAcc, toAcc, cents, transferNote)
-                        if (cents > 0L && fromAcc != toAcc) {
-                            transferAmt = ""
-                            transferNote = ""
+                        viewModel.transferBetweenAccounts(fromAcc, toAcc, cents, transferNote) { success ->
+                            if (success) {
+                                transferAmt = ""
+                                transferNote = ""
+                            }
                         }
                     },
                     modifier = Modifier
@@ -474,10 +475,11 @@ fun TreasuryScreen(
                 FilledTonalButton(
                     onClick = {
                         val cents = MoneyFormat.parseToCents(manualAmt) ?: 0L
-                        viewModel.addManualTransaction(manualAcc, manualType, manualName, cents)
-                        if (manualName.isNotBlank() && cents > 0L) {
-                            manualName = ""
-                            manualAmt = ""
+                        viewModel.addManualTransaction(manualAcc, manualType, manualName, cents) { success ->
+                            if (success) {
+                                manualName = ""
+                                manualAmt = ""
+                            }
                         }
                     },
                     modifier = Modifier
