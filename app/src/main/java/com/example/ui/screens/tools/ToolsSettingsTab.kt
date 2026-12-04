@@ -1,4 +1,6 @@
 package com.example.ui.screens.tools
+
+import com.example.data.backup.GoogleDriveBackupService
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 
@@ -78,6 +80,13 @@ fun LazyListScope.toolsSettingsTab(
     onResetSewDebtsChange: (Boolean) -> Unit,
     onExportBackup: () -> Unit,
     onImportBackup: () -> Unit,
+    googleDriveConnected: Boolean,
+    googleDriveBusy: Boolean,
+    googleDriveBackups: List<GoogleDriveBackupService.RemoteBackup>,
+    onConnectGoogleDrive: () -> Unit,
+    onUploadGoogleDriveBackup: () -> Unit,
+    onRefreshGoogleDriveBackups: () -> Unit,
+    onRestoreGoogleDriveBackup: (String) -> Unit,
     onRequestSelectiveReset: () -> Unit,
     onRequestFullReset: () -> Unit
 ) {
@@ -693,6 +702,90 @@ fun LazyListScope.toolsSettingsTab(
                     Icon(Icons.Rounded.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(settingsLanguageText(state.settings.language, "backup_import"), maxLines = 1)
+                }
+            }
+        }
+    }
+
+    // Google Drive cloud backup
+    item {
+        SandooqiCard {
+            SectionHeader(
+                title = "النسخ السحابي عبر Google Drive",
+                subtitle = "نسخ بيانات حساباتي واستعادتها بين أجهزتك",
+                icon = Icons.Rounded.Cloud
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                if (googleDriveConnected) "تم منح إذن Google Drive لهذه الجلسة." else "اربط Google Drive عند أول استخدام. سيطلب التطبيق الإذن عند تنفيذ العملية.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                "تُحفظ النسخ في مساحة خاصة بالتطبيق ولا تظهر في ملفات Drive العادية. الاستعادة تتطلب تأكيداً وتنشئ نسخة حماية من بياناتك الحالية.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = onUploadGoogleDriveBackup,
+                    enabled = !googleDriveBusy,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) {
+                    Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("رفع نسخة", maxLines = 1)
+                }
+                OutlinedButton(
+                    onClick = onRefreshGoogleDriveBackups,
+                    enabled = !googleDriveBusy,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) {
+                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("عرض النسخ", maxLines = 1)
+                }
+            }
+            if (googleDriveBusy) {
+                Spacer(Modifier.height(8.dp))
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Text("جارٍ الاتصال بـ Google Drive...", style = MaterialTheme.typography.labelSmall)
+            }
+            Spacer(Modifier.height(8.dp))
+            if (googleDriveBackups.isEmpty()) {
+                Text(
+                    "لا توجد نسخ معروضة حالياً. اضغط «عرض النسخ» للتحقق من حساب Drive.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                googleDriveBackups.forEach { backup ->
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(backup.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    "${backup.modifiedTime} • ${(backup.sizeBytes / 1024L).coerceAtLeast(1L)} KB",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            TextButton(
+                                onClick = { onRestoreGoogleDriveBackup(backup.id) },
+                                enabled = !googleDriveBusy
+                            ) { Text("استعادة") }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
                 }
             }
         }
