@@ -2192,23 +2192,29 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم تسجيل دين الخياطة")
     }
 
-    fun paySewDebt(debt: CreditorDebtEntity, amountCents: Long) = viewModelScope.launch {
+    fun paySewDebt(debt: CreditorDebtEntity, amountCents: Long, requestId: String) = viewModelScope.launch {
         val error = db.withTransaction {
             val current = debtDao.getById(debt.id)
             when {
                 current == null -> "الدين غير موجود"
                 amountCents <= 0L || amountCents > max(0L, current.amountCents - current.paidCents) -> "المبلغ غير صالح أو يتجاوز المتبقي"
+                requestId.isBlank() -> "تعذر التحقق من معرّف الدفعة؛ أعد فتح نافذة الدفع"
                 current.kind != "sew_debt_in" && current.kind != "sew_debt_out" -> "نوع الدين غير صحيح"
                 else -> {
                     val isIn = current.kind == "sew_debt_in"
-                    debtDao.update(current.copy(paidCents = current.paidCents + amountCents, settled = current.paidCents + amountCents >= current.amountCents))
-                    txDao.insert(TransactionEntity(
+                    val transactionId = txDao.insertIfNew(TransactionEntity(
                         ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
                         type = if (isIn) "in" else "out", category = if (isIn) "sew_in" else "sew_out",
                         name = (if (isIn) "تحصيل دفعة دين من " else "تسديد دفعة دين إلى ") + current.creditor,
-                        amountCents = amountCents, creditor = current.creditor
+                        amountCents = amountCents, creditor = current.creditor,
+                        idempotencyKey = requestId.trim()
                     ))
-                    null
+                    if (transactionId == -1L) {
+                        "هذه الدفعة سبق تسجيلها؛ لم يُضف أي مبلغ مرة ثانية"
+                    } else {
+                        debtDao.update(current.copy(paidCents = current.paidCents + amountCents, settled = current.paidCents + amountCents >= current.amountCents))
+                        null
+                    }
                 }
             }
         }

@@ -82,6 +82,7 @@ fun SewingScreen(
 
     var paySewDebtTarget by remember { mutableStateOf<CreditorDebtEntity?>(null) }
     var paySewDebtAmt by remember { mutableStateOf("") }
+    var paySewDebtRequestId by remember { mutableStateOf("") }
 
     val today = DateUtils.todayISO()
     val lateCount = remember(state.orders, today) {
@@ -424,6 +425,7 @@ fun SewingScreen(
                 onPaySewDebt = { debt ->
                     paySewDebtTarget = debt
                     paySewDebtAmt = MoneyFormat.formatNumberOnly(max(0L, debt.amountCents - debt.paidCents))
+                    paySewDebtRequestId = java.util.UUID.randomUUID().toString()
                 }
             )
         }
@@ -494,7 +496,7 @@ fun SewingScreen(
         val d = paySewDebtTarget!!
         val rem = max(0L, d.amountCents - d.paidCents)
         AlertDialog(
-            onDismissRequest = { paySewDebtTarget = null },
+            onDismissRequest = { paySewDebtTarget = null; paySewDebtRequestId = "" },
             title = { Text(if (d.kind == "sew_debt_in") "تحصيل دين من ${d.creditor}" else "تسديد دين إلى ${d.creditor}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -513,12 +515,13 @@ fun SewingScreen(
                 Button(
                     enabled = debtPaymentCents > 0L && debtPaymentCents <= rem,
                     onClick = {
-                        viewModel.paySewDebt(d, debtPaymentCents)
+                        viewModel.paySewDebt(d, debtPaymentCents, paySewDebtRequestId)
                         paySewDebtTarget = null
+                        paySewDebtRequestId = ""
                     }
                 ) { Text("تأكيد الدفعة") }
             },
-            dismissButton = { TextButton(onClick = { paySewDebtTarget = null }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { paySewDebtTarget = null; paySewDebtRequestId = "" }) { Text("إلغاء") } }
         )
     }
 }
