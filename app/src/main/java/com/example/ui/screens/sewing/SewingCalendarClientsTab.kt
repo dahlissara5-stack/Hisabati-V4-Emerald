@@ -215,6 +215,23 @@ private fun ClientsBookAndServiceSection(
     val svcCostsCents = (MoneyFormat.parseToCents(svcThread) ?: 0L) + (MoneyFormat.parseToCents(svcSupplies) ?: 0L)
     val svcExpectedProfit = svcPriceCents - svcCostsCents
 
+    val knownClients = remember(state.orders, state.measurements) {
+        (state.measurements.map { it.name.trim() to it.phone.trim() } +
+            state.orders.map { it.client.trim() to it.phone.trim() })
+            .filter { (name, _) -> name.isNotBlank() }
+            .distinctBy { (name, phone) -> normalizeSewingClientName(name) to phone }
+            .sortedBy { it.first.lowercase() }
+    }
+    val matchingClients = remember(knownClients, mName, mPhone, editingMeasurementId) {
+        val nameQuery = normalizeSewingClientName(mName)
+        val phoneQuery = mPhone.filter(Char::isDigit)
+        if (editingMeasurementId != null || (nameQuery.isBlank() && phoneQuery.isBlank())) emptyList()
+        else knownClients.filter { (name, phone) ->
+            (nameQuery.isNotBlank() && normalizeSewingClientName(name).contains(nameQuery)) ||
+                (phoneQuery.isNotBlank() && phone.filter(Char::isDigit).contains(phoneQuery))
+        }.take(6)
+    }
+
     val filteredMeas = remember(state.measurements, measSearch) {
         val q = measSearch.trim().lowercase()
         state.measurements.filter { q.isEmpty() || it.name.lowercase().contains(q) || it.phone.contains(q) }
@@ -248,13 +265,37 @@ private fun ClientsBookAndServiceSection(
                 icon = Icons.Rounded.Straighten
             )
             Spacer(Modifier.height(8.dp))
-            OutlinedTextField(
-                value = mName,
-                onValueChange = { mName = it },
-                label = { Text("اسم الزبونة") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = mName,
+                    onValueChange = { mName = it },
+                    label = { Text("اسم الزبونة") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                DropdownMenu(
+                    expanded = matchingClients.isNotEmpty(),
+                    onDismissRequest = { mName = mName },
+                    modifier = Modifier.fillMaxWidth(0.9f)
+                ) {
+                    matchingClients.forEach { (clientName, clientPhone) ->
+                        DropdownMenuItem(
+                            text = {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(clientName, fontWeight = FontWeight.SemiBold)
+                                    if (clientPhone.isNotBlank()) {
+                                        Text(clientPhone, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            },
+                            onClick = {
+                                mName = clientName
+                                if (clientPhone.isNotBlank()) mPhone = clientPhone
+                            }
+                        )
+                    }
+                }
+            }
             Spacer(Modifier.height(2.dp))
             OutlinedTextField(
                 value = mPhone,
