@@ -710,8 +710,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تمت إضافة تسمية $cleaned")
     }
 
-    fun payCreditorAmount(creditor: String, paymentCents: Long, isReceivable: Boolean = false) = viewModelScope.launch {
-        if (paymentCents <= 0L || creditor.isBlank()) {
+    fun payCreditorAmount(creditor: String, paymentCents: Long, isReceivable: Boolean = false, requestId: String) = viewModelScope.launch {
+        if (paymentCents <= 0L || creditor.isBlank() || requestId.isBlank()) {
             showToast("أدخل اسم الدائن ومبلغاً أكبر من الصفر")
             return@launch
         }
@@ -738,28 +738,21 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 if (invalid) {
                     Pair("تغيرت بيانات الدين؛ أعد المحاولة", 0L)
                 } else {
-                    for (allocation in allocations) {
-                        val debt = latestDebts.first { it.id == allocation.debtId }
-                        val newPaid = debt.paidCents + allocation.amountCents
-                        debtDao.update(debt.copy(paidCents = newPaid, settled = newPaid >= debt.amountCents))
-                    }
                     val applied = allocations.sumOf { it.amountCents }
-                    if (isReceivable) {
-                        txDao.insert(TransactionEntity(
+                    val paymentTransactions = if (isReceivable) {
+                        listOf(TransactionEntity(
                             ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
                             accountId = "family", type = "in", category = "extra",
                             name = "تحصيل مستحق من: $creditor",
-                            amountCents = applied, creditor = creditor
+                            amountCents = applied, creditor = creditor,
+                            idempotencyKey = "creditor-payment:$requestId:receivable"
                         ))
                     } else {
-                        // Rent is a real expense; credit-purchase settlements remain excluded to avoid double counting.
                         allocations.groupBy { allocation ->
                             latestDebts.first { it.id == allocation.debtId }.kind
-                        }.forEach { (kind, parts) ->
+                        }.map { (kind, parts) ->
                             val category = when (kind) {
                                 "rent_out" -> "extra"
-                                // Unpaid bills have no original expense transaction, so recognize
-                                // them when paid. Credit purchases already carry their expense.
                                 "bill_debt" -> "bill"
                                 else -> "debt_payment"
                             }
@@ -768,16 +761,26 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                                 "bill_debt" -> "تسديد فاتورة للمحل: $creditor"
                                 else -> "تسديد دين مشتريات للمحل: $creditor"
                             }
-                            txDao.insert(TransactionEntity(
+                            TransactionEntity(
                                 ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                                accountId = "family", type = "out",
-                                category = category,
-                                name = label,
-                                amountCents = parts.sumOf { it.amountCents }, creditor = creditor
-                            ))
+                                accountId = "family", type = "out", category = category,
+                                name = label, amountCents = parts.sumOf { it.amountCents },
+                                creditor = creditor,
+                                idempotencyKey = "creditor-payment:$requestId:$kind"
+                            )
                         }
                     }
-                    Pair(null, applied)
+                    val insertedIds = paymentTransactions.map { txDao.insertIfNew(it) }
+                    if (insertedIds.any { it == -1L }) {
+                        Pair("تمت معالجة طلب الدفع هذا مسبقاً", 0L)
+                    } else {
+                        allocations.forEach { allocation ->
+                            val debt = latestDebts.first { it.id == allocation.debtId }
+                            val newPaid = debt.paidCents + allocation.amountCents
+                            debtDao.update(debt.copy(paidCents = newPaid, settled = newPaid >= debt.amountCents))
+                        }
+                        Pair(null, applied)
+                    }
                 }
             }
         }

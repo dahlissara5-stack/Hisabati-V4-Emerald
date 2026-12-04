@@ -70,6 +70,7 @@ fun DebtsScreen(
     val today = remember { DateUtils.todayISO() }
     var subTab by remember { mutableIntStateOf(0) } // 0=Shops/Rent, 1=Bills/Obligations, 2=Fac/Deductions, 3=Family
     var payingCreditor by remember { mutableStateOf<Pair<CreditorGroupSummary, Boolean>?>(null) }
+    var payingRequestId by remember { mutableStateOf("") }
     var payAmountText by remember { mutableStateOf("") }
     var previewPhotoUri by remember { mutableStateOf<String?>(null) }
 
@@ -854,6 +855,7 @@ fun DebtsScreen(
                                 Button(
                                     onClick = {
                                         payingCreditor = group to isRec
+                                        payingRequestId = java.util.UUID.randomUUID().toString()
                                         payAmountText = MoneyFormat.formatNumberOnly(group.remainingCents)
                                     },
                                     colors = ButtonDefaults.buttonColors(
@@ -1603,7 +1605,7 @@ fun DebtsScreen(
     if (payingCreditor != null) {
         val (group, isRec) = payingCreditor!!
         AlertDialog(
-            onDismissRequest = { payingCreditor = null },
+            onDismissRequest = { payingCreditor = null; payingRequestId = "" },
             title = { Text(if (isRec) "تحصيل مستحق: ${group.creditor}" else "تسديد دين: ${group.creditor}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1620,11 +1622,12 @@ fun DebtsScreen(
             confirmButton = {
                 Button(onClick = {
                     val cents = MoneyFormat.parseToCents(payAmountText) ?: 0L
-                    viewModel.payCreditorAmount(group.creditor, cents, isRec)
+                    viewModel.payCreditorAmount(group.creditor, cents, isRec, payingRequestId)
                     payingCreditor = null
+                    payingRequestId = ""
                 }) { Text(if (isRec) "إضافة للخزينة" else "تسديد من الخزينة") }
             },
-            dismissButton = { TextButton(onClick = { payingCreditor = null }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { payingCreditor = null; payingRequestId = "" }) { Text("إلغاء") } }
         )
     }
 
