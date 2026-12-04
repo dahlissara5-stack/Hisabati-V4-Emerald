@@ -677,6 +677,43 @@ private fun OrderListControls(
                         }
                     } else {
                         if (order.isDone && !order.isCancelled) {
+                            val archivedHistory = parseProductionStageHistory(order.stageHistory)
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                Text(
+                                    "سجل مراحل الطلبية المؤرشفة",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                if (archivedHistory.isEmpty()) {
+                                    Text(
+                                        "لا يوجد سجل مراحل سابق محفوظ لهذه الطلبية.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                } else {
+                                    archivedHistory.takeLast(8).asReversed().forEach { event ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                event.second,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                            Text(
+                                                SimpleDateFormat("dd/MM/yyyy  HH:mm", Locale.getDefault()).format(Date(event.first)),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                             Button(
                                 onClick = { restoreOrderDialogOpen = true },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
