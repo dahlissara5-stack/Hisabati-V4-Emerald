@@ -43,7 +43,7 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardShape = RoundedCornerShape(22.dp)
+    val cardShape = RoundedCornerShape(26.dp)
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
     val glassBase = if (dark) GlassSurfaceDark else GlassSurfaceLight
     val glassBorder = if (dark) GlassBorderDark else GlassBorderLight
@@ -51,8 +51,8 @@ fun SandooqiCard(
         shape = cardShape,
         color = containerColor.copy(alpha = if (dark) 0.88f else 0.90f),
         tonalElevation = 0.dp,
-        shadowElevation = if (dark) 7.dp else 5.dp,
-        border = BorderStroke(1.dp, borderColor.copy(alpha = 0.72f).let { if (dark) glassBorder else it }),
+        shadowElevation = if (dark) 11.dp else 8.dp,
+        border = BorderStroke(1.dp, if (dark) glassBorder.copy(alpha = 0.90f) else Color(0xFFDCE9E4)),
         modifier = modifier.fillMaxWidth().padding(bottom = 3.dp)
     ) {
         Box(
