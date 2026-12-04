@@ -37,7 +37,7 @@ import com.example.domain.BudgetEnvelopeItem
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
-import com.example.ui.components.ScreenTitleBanner
+import com.example.ui.components.PhotographicScreenBanner
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
@@ -132,10 +132,11 @@ fun BudgetScreen(
             )
         }
         item {
-            ScreenTitleBanner(
+            PhotographicScreenBanner(
                 title = "تنظيم الميزانية والادخار",
                 subtitle = "توزيع الأموال ومتابعة المخصصات وأهداف الادخار",
-                icon = Icons.Rounded.Savings
+                icon = Icons.Rounded.Savings,
+                imageUrl = "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1400&q=85"
             )
         }
         item {
