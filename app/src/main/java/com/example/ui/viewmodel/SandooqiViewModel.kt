@@ -1639,6 +1639,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 orderDao.update(current.copy(stage = newStage, isDone = done, stageHistory = history))
             }
         }
+        if (done) showToast("تم تسليم الطلبية ونقلها إلى الأرشيف")
     }
 
     fun assignOrderWorker(order: TailoringOrderEntity, workerName: String) = viewModelScope.launch {
