@@ -58,7 +58,7 @@ object CatalogDefaults {
         CatalogProduct("شفلور / بروكلي", "🥦", "veg", "خضر", "حبة", "android.resource://com.aistudio.sandooqi.dzappk.emerald/drawable/img_prod_cauliflower"),
         CatalogProduct("ملفوف (كرنب)", "🥬", "veg", "خضر", "حبة", "https://samvirke.dk/sites/default/files/styles/image_component_large/public/2017-01/kal1.jpg.jpeg?itok=Zrm8XOEe"),
         CatalogProduct("جلبانة", "🫛", "veg", "خضر", "كغ", "android.resource://com.aistudio.sandooqi.dzappk.emerald/drawable/img_prod_peas"),
-        CatalogProduct("معدنوس وقزبر", "🌿", "veg", "خضر", "حبة", "https://francaisefood.com.sa/sites/default/files/styles/1500_auto/public/products/%E2%80%94Pngtree%E2%80%94unlocking%20the%20health%20benefits%20of_19373362.png?itok=pgJp0oOe"),
+        CatalogProduct("معدنوس وقزبر", "🌿", "veg", "خضر", "حبة", "https://gomagcdn.ro/domains2/aromaworld.ro/files/product/original/ulei-esential-patrunjel-seminte-parsley-seed-15ml-226-851211.jpg"),
         // فواكه
         CatalogProduct("تفاح", "🍎", "fruit", "فواكه", "كغ", "android.resource://com.aistudio.sandooqi.dzappk.emerald/drawable/img_prod_apple"),
         CatalogProduct("موز", "🍌", "fruit", "فواكه", "كغ", "android.resource://com.aistudio.sandooqi.dzappk.emerald/drawable/img_prod_banana"),
