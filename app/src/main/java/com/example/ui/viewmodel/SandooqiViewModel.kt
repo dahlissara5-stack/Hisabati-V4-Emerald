@@ -790,18 +790,18 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             else "تم تسديد ${MoneyFormat.formatDzd(applied)} لـ $creditor")
     }
 
-    fun paySingleDebt(debt: CreditorDebtEntity) = viewModelScope.launch {
+    fun paySingleDebt(debt: CreditorDebtEntity, requestId: String) = viewModelScope.launch {
         val result = db.withTransaction {
             val current = debtDao.getById(debt.id)
             when {
                 current == null -> null
                 current.kind !in setOf("home_debt", "bill_debt", "rent_out", "home_debt_in", "rent_in") -> -1L
+                requestId.isBlank() -> -2L
                 else -> {
                     val rem = max(0L, current.amountCents - current.paidCents)
                     if (rem <= 0L) 0L else {
                         val isReceivable = current.kind == "home_debt_in" || current.kind == "rent_in"
-                        debtDao.update(current.copy(paidCents = current.amountCents, settled = true))
-                        txDao.insert(TransactionEntity(
+                        val transactionId = txDao.insertIfNew(TransactionEntity(
                             ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
                             accountId = "family", type = if (isReceivable) "in" else "out",
                             category = when {
@@ -810,9 +810,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                                 else -> "debt_payment"
                             },
                             name = if (isReceivable) "تحصيل بند (${current.item}) من: ${current.creditor}" else if (current.kind == "rent_out") "تسديد كراء (${current.item}) لـ: ${current.creditor}" else if (current.kind == "bill_debt") "تسديد فاتورة (${current.item}) لـ: ${current.creditor}" else "تسديد دين مشتريات (${current.item}) لـ: ${current.creditor}",
-                            amountCents = rem, creditor = current.creditor
+                            amountCents = rem, creditor = current.creditor,
+                            idempotencyKey = "single-debt-payment:$requestId"
                         ))
-                        rem
+                        if (transactionId == -1L) 0L else {
+                            debtDao.update(current.copy(paidCents = current.amountCents, settled = true))
+                            rem
+                        }
                     }
                 }
             }
@@ -820,7 +824,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         when (result) {
             null -> showToast("الدين غير موجود")
             -1L -> showToast("نوع الدين غير مدعوم في هذه العملية")
-            0L -> showToast("هذا الدين مسدد مسبقاً")
+            -2L -> showToast("تعذر التحقق من طلب الدفع")
+            0L -> showToast("هذا الدين مسدد مسبقاً أو سبق تسجيل العملية")
             else -> showToast("تم تسجيل التسديد/التحصيل: ${MoneyFormat.formatDzd(result)}")
         }
     }
@@ -886,33 +891,38 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم تسجيل حركة الكراء ($unit)")
     }
 
-    fun collectRentReceivable(debt: CreditorDebtEntity) = viewModelScope.launch {
+    fun collectRentReceivable(debt: CreditorDebtEntity, requestId: String) = viewModelScope.launch {
         val result = db.withTransaction {
             val current = debtDao.getById(debt.id)
             when {
                 current == null -> null
                 current.kind != "rent_in" && current.kind != "rent_out" -> -1L
+                requestId.isBlank() -> -2L
                 else -> {
                     val rem = max(0L, current.amountCents - current.paidCents)
                     if (rem <= 0L) 0L else {
                         val isReceivable = current.kind == "rent_in"
-                        txDao.insert(TransactionEntity(
+                        val transactionId = txDao.insertIfNew(TransactionEntity(
                             ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
                             type = if (isReceivable) "in" else "out",
                             category = "extra",
                             name = if (isReceivable) "تحصيل كراء له (${current.rentUnit.ifBlank { current.item }}) من: ${current.creditor}"
                                 else "تسديد كراء (${current.rentUnit.ifBlank { current.item }}) إلى: ${current.creditor}",
-                            amountCents = rem, creditor = current.creditor
+                            amountCents = rem, creditor = current.creditor,
+                            idempotencyKey = "rent-settlement:$requestId"
                         ))
-                        debtDao.update(current.copy(paidCents = current.amountCents, settled = true))
-                        rem
+                        if (transactionId == -1L) 0L else {
+                            debtDao.update(current.copy(paidCents = current.amountCents, settled = true))
+                            rem
+                        }
                     }
                 }
             }
         }
         if (result == null) showToast("سجل الكراء غير موجود")
         else if (result == -1L) showToast("هذا السجل ليس من سجلات الكراء")
-        else if (result == 0L) showToast("تم تسديد هذا السجل مسبقاً")
+        else if (result == -2L) showToast("تعذر التحقق من طلب التسديد")
+        else if (result == 0L) showToast("تم تسديد هذا السجل مسبقاً أو سبق تسجيل العملية")
         else showToast("تم تسجيل حركة الكراء بقيمة ${MoneyFormat.formatDzd(result)}")
     }
 
@@ -977,26 +987,30 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun payObligationCurrentMonth(obligation: ObligationEntity) = viewModelScope.launch {
+    fun payObligationCurrentMonth(obligation: ObligationEntity, requestId: String) = viewModelScope.launch {
         val result = db.withTransaction {
             val current = oblDao.getById(obligation.id) ?: return@withTransaction null
+            if (requestId.isBlank()) return@withTransaction ""
             val targetYm = LedgerCalculator.obligationUnpaidMonths(current, DateUtils.currentYM()).firstOrNull()
                 ?: return@withTransaction ""
             val paidSet = current.paidMonthsCsv.split(",").map { it.trim() }
                 .filter { it.isNotEmpty() }.toMutableSet()
             paidSet.add(targetYm)
-            oblDao.update(current.copy(paidMonthsCsv = paidSet.joinToString(",")))
-            txDao.insert(TransactionEntity(
+            val transactionId = txDao.insertIfNew(TransactionEntity(
                 ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
                 type = "out", category = "bill",
                 name = "التزام شهري: ${current.name} (${DateUtils.formatYM(targetYm)})",
-                amountCents = current.amountCents, creditor = current.creditor
+                amountCents = current.amountCents, creditor = current.creditor,
+                idempotencyKey = "obligation-payment:$requestId"
             ))
-            targetYm
+            if (transactionId == -1L) "" else {
+                oblDao.update(current.copy(paidMonthsCsv = paidSet.joinToString(",")))
+                targetYm
+            }
         }
         when (result) {
             null -> showToast("الالتزام غير موجود")
-            "" -> showToast("لا توجد دفعة شهرية مستحقة غير مسجلة")
+            "" -> showToast("لا توجد دفعة شهرية مستحقة غير مسجلة أو سبق تسجيل هذه العملية")
             else -> showToast("تم دفع ${obligation.name} لشهر ${DateUtils.formatYM(result)}")
         }
     }

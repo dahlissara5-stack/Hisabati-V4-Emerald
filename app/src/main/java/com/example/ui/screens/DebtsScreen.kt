@@ -506,7 +506,7 @@ fun DebtsScreen(
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                                     if (!r.settled) {
                                                         OutlinedButton(
-                                                            onClick = { viewModel.collectRentReceivable(r) },
+                                                            onClick = { viewModel.collectRentReceivable(r, java.util.UUID.randomUUID().toString()) },
                                                             modifier = Modifier.testTag("settle_rent_${r.id}")
                                                         ) {
                                                             Text(if (isRec) "تحصيل" else "تسديد")
@@ -931,7 +931,7 @@ fun DebtsScreen(
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 if (remItem > 0L) {
                                                     OutlinedButton(
-                                                        onClick = { viewModel.paySingleDebt(d) },
+                                                        onClick = { viewModel.paySingleDebt(d, java.util.UUID.randomUUID().toString()) },
                                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                                         modifier = Modifier.heightIn(min = 40.dp).testTag("pay_single_debt_${d.id}")
                                                     ) {
@@ -1086,7 +1086,7 @@ fun DebtsScreen(
                             }
                             Row {
                                 if (unpaid.isNotEmpty()) {
-                                    Button(onClick = { viewModel.payObligationCurrentMonth(obl) }) { Text("دفع شهر") }
+                                    Button(onClick = { viewModel.payObligationCurrentMonth(obl, java.util.UUID.randomUUID().toString()) }) { Text("دفع شهر") }
                                 }
                                 IconButton(onClick = { viewModel.deleteObligation(obl.id) }) {
                                     Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
