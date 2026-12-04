@@ -44,7 +44,7 @@ object CatalogDefaults {
 
     val products: List<CatalogProduct> = listOf(
         // خضر
-        CatalogProduct("بطاطا", "🥔", "veg", "خضر", "كغ", "https://commons.wikimedia.org/wiki/Special:FilePath/Fresh%20potatoes.jpg?width=480"),
+        CatalogProduct("بطاطا", "🥔", "veg", "خضر", "كغ", "https://fls-a15f1674-59e5-4511-b241-014900a4c8b4.laravel.cloud/products/5540e53e-c224-425c-825f-282ff475e539.webp"),
         CatalogProduct("طماطم", "🍅", "veg", "خضر", "كغ", "android.resource://com.aistudio.sandooqi.dzappk.emerald/drawable/img_prod_tomato"),
         CatalogProduct("بصل", "🧅", "veg", "خضر", "كغ", "android.resource://com.aistudio.sandooqi.dzappk.emerald/drawable/img_prod_onion"),
         CatalogProduct("ثوم", "🧄", "veg", "خضر", "كغ", "android.resource://com.aistudio.sandooqi.dzappk.emerald/drawable/img_prod_garlic"),
@@ -56,9 +56,9 @@ object CatalogDefaults {
         CatalogProduct("خيار", "🥒", "veg", "خضر", "كغ", "android.resource://com.aistudio.sandooqi.dzappk.emerald/drawable/img_prod_cucumber"),
         CatalogProduct("خس (سلاطة)", "🥬", "veg", "خضر", "حبة", "android.resource://com.aistudio.sandooqi.dzappk.emerald/drawable/img_prod_lettuce"),
         CatalogProduct("شفلور / بروكلي", "🥦", "veg", "خضر", "حبة", "android.resource://com.aistudio.sandooqi.dzappk.emerald/drawable/img_prod_cauliflower"),
-        CatalogProduct("ملفوف (كرنب)", "🥬", "veg", "خضر", "حبة", "https://commons.wikimedia.org/wiki/Special:FilePath/Cabbage.jpg?width=480"),
+        CatalogProduct("ملفوف (كرنب)", "🥬", "veg", "خضر", "حبة", "https://samvirke.dk/sites/default/files/styles/image_component_large/public/2017-01/kal1.jpg.jpeg?itok=Zrm8XOEe"),
         CatalogProduct("جلبانة", "🫛", "veg", "خضر", "كغ", "android.resource://com.aistudio.sandooqi.dzappk.emerald/drawable/img_prod_peas"),
-        CatalogProduct("معدنوس وقزبر", "🌿", "veg", "خضر", "حبة", "https://commons.wikimedia.org/wiki/Special:FilePath/Parsley.jpg?width=480"),
+        CatalogProduct("معدنوس وقزبر", "🌿", "veg", "خضر", "حبة", "https://francaisefood.com.sa/sites/default/files/styles/1500_auto/public/products/%E2%80%94Pngtree%E2%80%94unlocking%20the%20health%20benefits%20of_19373362.png?itok=pgJp0oOe"),
         // فواكه
         CatalogProduct("تفاح", "🍎", "fruit", "فواكه", "كغ", "android.resource://com.aistudio.sandooqi.dzappk.emerald/drawable/img_prod_apple"),
         CatalogProduct("موز", "🍌", "fruit", "فواكه", "كغ", "android.resource://com.aistudio.sandooqi.dzappk.emerald/drawable/img_prod_banana"),
