@@ -37,18 +37,18 @@ object SandooqiPalettes {
     val emerald = SandooqiPaletteSpec(
         key = "emerald",
         label = "زمردي وأزرق كهربائي",
-        headerStart = Color(0xFF00845F),
-        headerEnd = Color(0xFF075FE4),
-        darkHeaderStart = Color(0xFF042D27),
-        darkHeaderEnd = Color(0xFF102F70),
-        lightPrimary = Color(0xFF087B59),
-        lightContainer = Color(0xFFD6F5E9),
-        darkPrimary = Color(0xFF42E0AD),
-        darkContainer = Color(0xFF104D40),
+        headerStart = Color(0xFF006B50),
+        headerEnd = Color(0xFF064FC4),
+        darkHeaderStart = Color(0xFF061C19),
+        darkHeaderEnd = Color(0xFF102A50),
+        lightPrimary = Color(0xFF08785A),
+        lightContainer = Color(0xFFDDF8EC),
+        darkPrimary = Color(0xFF49E7B5),
+        darkContainer = Color(0xFF123D35),
         lightSecondary = HotBlue,
         lightSecondaryContainer = HotBlueSoft,
         lightOnSecondaryContainer = Color(0xFF0645A5),
-        darkSecondary = Color(0xFF58A6FF),
+        darkSecondary = Color(0xFF63A8FF),
         darkSecondaryContainer = Color(0xFF17345E),
         darkOnSecondaryContainer = Color(0xFFE5F0FF)
     )
@@ -166,10 +166,10 @@ fun resolveSandooqiShapes(appearanceStyle: String): Shapes = when (appearanceSty
         extraLarge = RoundedCornerShape(20.dp)
     )
     else -> Shapes(
-        small = RoundedCornerShape(11.dp),
-        medium = RoundedCornerShape(15.dp),
-        large = RoundedCornerShape(19.dp),
-        extraLarge = RoundedCornerShape(23.dp)
+        small = RoundedCornerShape(13.dp),
+        medium = RoundedCornerShape(19.dp),
+        large = RoundedCornerShape(25.dp),
+        extraLarge = RoundedCornerShape(31.dp)
     )
 }
 
@@ -198,9 +198,9 @@ fun SandooqiTheme(
             onTertiary = Color.White,
             tertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFF49320A) else spec.darkContainer,
             onTertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFFFFE8B0) else Color(0xFFF1F5F9),
-            background = DarkBg,
+            background = Color(0xFF080F16),
             onBackground = Color(0xFFF8FAFC),
-            surface = DarkSurface,
+            surface = Color(0xFF101D25),
             onSurface = Color(0xFFF8FAFC),
             surfaceVariant = DarkSurfaceVariant,
             onSurfaceVariant = Color(0xFF94A3B8),
@@ -224,7 +224,7 @@ fun SandooqiTheme(
             onTertiary = Color.White,
             tertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFFFFF1CC) else spec.lightContainer,
             onTertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFF7A4300) else spec.headerStart,
-            background = if (themeStyle == "mono-white") Color.White else AppLightBg,
+            background = if (themeStyle == "mono-white") Color.White else Color(0xFFF5F2FB),
             onBackground = Color(0xFF0F172A),
             surface = if (themeStyle == "mono-white") Color.White else PureWhiteCard,
             onSurface = Color(0xFF0F172A),
