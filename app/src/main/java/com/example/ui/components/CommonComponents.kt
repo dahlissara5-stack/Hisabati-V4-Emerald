@@ -48,7 +48,7 @@ fun SandooqiCard(
     val edge = if (dark) Color(0xFF29464A) else Color(0xFFE4DED2)
     Surface(
         shape = cardShape,
-        color = if (dark) Color(0xFF14242A) else Color(0xFFFFFEFC),
+        color = containerColor,
         tonalElevation = 0.dp,
         shadowElevation = if (dark) 15.dp else 11.dp,
         border = BorderStroke(1.dp, if (dark) Color(0xFF42665F) else borderColor.copy(alpha = 0.88f)),
@@ -60,9 +60,9 @@ fun SandooqiCard(
                 .background(
                     Brush.verticalGradient(
                         colors = if (dark) listOf(
-                            Color(0xFF20363A), Color(0xFF14272D), Color(0xFF101E25)
+                            Color.White.copy(alpha = 0.09f), containerColor.copy(alpha = 0.20f), Color.Black.copy(alpha = 0.12f)
                         ) else listOf(
-                            Color(0xFFFFFFFF), Color(0xFFFFFEFA), Color(0xFFF1EEE8)
+                            Color.White.copy(alpha = 0.74f), containerColor.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.035f)
                         )
                     )
                 )
