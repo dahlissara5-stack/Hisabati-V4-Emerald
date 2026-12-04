@@ -54,7 +54,7 @@ import com.example.domain.MoneyFormat
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
-import com.example.ui.components.ScreenTitleBanner
+import com.example.ui.components.PhotographicScreenBanner
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.IncomeGreen
@@ -228,10 +228,11 @@ fun ExpensesScreen(
         }
 
         Box(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp)) {
-            ScreenTitleBanner(
+            PhotographicScreenBanner(
                 title = "المصروفات والمشتريات",
                 subtitle = "سجّل نفقاتك وتابع قائمة السوق وميزانيتك",
-                icon = Icons.Rounded.ShoppingBasket
+                icon = Icons.Rounded.ShoppingBasket,
+                imageUrl = "https://images.unsplash.com/photo-1721219178064-7758ebc5580d?auto=format&fit=crop&w=1400&q=85"
             )
         }
         Spacer(Modifier.height(4.dp))
