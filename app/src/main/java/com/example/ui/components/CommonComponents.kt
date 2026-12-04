@@ -167,7 +167,7 @@ fun ScreenTitleBanner(
         color = Color.Transparent,
         tonalElevation = 0.dp,
         shadowElevation = 13.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C),
+        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
