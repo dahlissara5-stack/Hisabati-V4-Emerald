@@ -158,22 +158,42 @@ private fun SewingReferenceGuideCard() {
             icon = Icons.Rounded.Straighten
         )
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             listOf("الأقمشة", "الغُرز").forEach { type ->
                 FilterChip(
+                    modifier = Modifier.weight(1f),
                     selected = guideType == type,
-                    onClick = { guideType = type; selectedItem = if (type == "الأقمشة") fabricGuide.first().first else stitchGuide.first().first },
-                    label = { Text(type) }
+                    onClick = {
+                        guideType = type
+                        selectedItem = if (type == "الأقمشة") fabricGuide.first().first else stitchGuide.first().first
+                    },
+                    label = {
+                        Text(
+                            type,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
                 )
             }
         }
         Spacer(Modifier.height(6.dp))
-        items.forEach { (name, _) ->
-            FilterChip(
-                selected = selectedItem == name,
-                onClick = { selectedItem = name },
-                label = { Text(name) }
-            )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items.forEach { (name, _) ->
+                FilterChip(
+                    selected = selectedItem == name,
+                    onClick = { selectedItem = name },
+                    label = { Text(name, maxLines = 1) }
+                )
+            }
         }
         Surface(
             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
