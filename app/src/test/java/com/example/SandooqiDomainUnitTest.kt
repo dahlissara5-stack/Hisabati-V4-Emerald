@@ -127,6 +127,55 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
+    fun savingsWithdrawalAndMonthRollover_preserveRemainingGoalAndCashBalance() {
+        val settings = SandooqiSettings()
+        val november = MonthRecordEntity(
+            ym = "2026-11",
+            salary1Cents = 34_000_00L,
+            salary2Cents = 0L
+        )
+        val novemberTransactions = listOf(
+            TransactionEntity(
+                id = 1L, ym = "2026-11", dateISO = "2026-11-05",
+                accountId = "family", type = "out", category = "sav",
+                name = "إيداع في هدف الادخار: هاتف", amountCents = 5_000_00L
+            ),
+            TransactionEntity(
+                id = 2L, ym = "2026-11", dateISO = "2026-11-20",
+                accountId = "family", type = "in", category = "extra",
+                name = "سحب من هدف الادخار: هاتف", amountCents = 2_000_00L
+            )
+        )
+
+        val novemberReport = LedgerCalculator.computeMonthlyReport(
+            "2026-11", novemberTransactions, mapOf("2026-11" to november), settings
+        )
+        assertEquals(31_000_00L, novemberReport.family.balanceCents)
+
+        // Closing November carries the available 31,000 DZD into December.
+        // The 3,000 DZD left in the savings goal is stored independently of this cash carryover.
+        val closedNovember = november.copy(
+            isClosed = true,
+            carriedForwardCents = novemberReport.family.balanceCents
+        )
+        val december = MonthRecordEntity(
+            ym = "2026-12",
+            salary1Cents = 34_000_00L,
+            salary2Cents = 0L,
+            carryoverInCents = closedNovember.carriedForwardCents
+        )
+        val decemberReport = LedgerCalculator.computeMonthlyReport(
+            "2026-12",
+            novemberTransactions,
+            mapOf("2026-11" to closedNovember, "2026-12" to december),
+            settings
+        )
+
+        assertEquals(31_000_00L, decemberReport.family.openingCents)
+        assertEquals(65_000_00L, decemberReport.family.balanceCents)
+    }
+
+    @Test
     fun ledgerCalculator_avoidsDoubleCountingCreditPurchasesOnSettlement() {
         val settings = SandooqiSettings()
         val m1 = MonthRecordEntity(ym = "2026-11", salary1Cents = 100_000_00L)
