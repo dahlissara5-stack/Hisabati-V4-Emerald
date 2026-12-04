@@ -28,6 +28,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -1129,6 +1133,92 @@ private fun HomeAccountTile(
 }
 
 @Composable
+private fun HomeObjectIllustration(label: String, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val sx = size.width / 100f
+        val sy = size.height / 100f
+        drawContext.transform.scale(sx, sy, pivot = Offset.Zero)
+        // Original object artwork (not a generic app glyph): each section has its own silhouette.
+        when (label) {
+            "الخياطة" -> {
+                drawRoundRect(Color(0xFF071D2B), Offset(8f, 69f), Size(84f, 13f), CornerRadius(5f))
+                drawRoundRect(Brush.linearGradient(listOf(Color(0xFFE9F4F5), Color(0xFF6C9AA4), Color(0xFF254B59)), Offset(18f, 20f), Offset(75f, 72f)), Offset(22f, 23f), Size(53f, 49f), CornerRadius(8f))
+                val head = Path().apply { moveTo(28f, 25f); lineTo(28f, 13f); quadraticTo(28f, 7f, 36f, 7f); lineTo(63f, 7f); quadraticTo(72f, 7f, 72f, 17f); lineTo(72f, 31f); lineTo(59f, 31f); lineTo(59f, 22f); lineTo(43f, 22f); lineTo(43f, 40f); lineTo(28f, 40f); close() }
+                drawPath(head, Brush.linearGradient(listOf(Color(0xFFF9FFFF), Color(0xFF91B8C0), Color(0xFF365D69))))
+                drawRoundRect(Color(0xFF173A48), Offset(35f, 40f), Size(48f, 8f), CornerRadius(3f))
+                drawLine(Color(0xFFFFD66B), Offset(59f, 27f), Offset(59f, 47f), 2.2f)
+                drawLine(Color(0xFFE8F3F4), Offset(52f, 48f), Offset(68f, 48f), 2f)
+                drawCircle(Color(0xFFFFC85A), 10f, Offset(76f, 43f))
+                drawCircle(Color(0xFF9C681F), 5f, Offset(76f, 43f))
+                drawRoundRect(Color(0xFFB6DDE1), Offset(13f, 61f), Size(36f, 8f), CornerRadius(2f))
+                drawLine(Color(0xFFDAF5F5), Offset(18f, 65f), Offset(44f, 65f), 1.5f)
+            }
+            "الخزينة" -> {
+                drawRoundRect(Color(0xFF07131D), Offset(12f, 13f), Size(76f, 76f), CornerRadius(13f))
+                drawRoundRect(Brush.linearGradient(listOf(Color(0xFF9EB7C0), Color(0xFF45616D), Color(0xFF182D39)), Offset(12f, 12f), Offset(90f, 90f)), Offset(17f, 10f), Size(68f, 76f), CornerRadius(11f))
+                drawRoundRect(Color(0xFF213B47), Offset(23f, 17f), Size(56f, 62f), CornerRadius(7f))
+                drawCircle(Color(0xFFDDE8E7), 17f, Offset(51f, 48f))
+                drawCircle(Color(0xFF617D83), 12f, Offset(51f, 48f))
+                drawCircle(Color(0xFFE9C66E), 4f, Offset(51f, 48f))
+                drawLine(Color(0xFFE9C66E), Offset(51f, 31f), Offset(51f, 65f), 2.5f)
+                drawLine(Color(0xFFE9C66E), Offset(34f, 48f), Offset(68f, 48f), 2.5f)
+                drawLine(Color(0xFFE9C66E), Offset(39f, 36f), Offset(63f, 60f), 2f)
+                drawLine(Color(0xFFE9C66E), Offset(63f, 36f), Offset(39f, 60f), 2f)
+                drawRoundRect(Color(0xFFE4C77A), Offset(78f, 39f), Size(7f, 18f), CornerRadius(3f))
+            }
+            "المعاملات" -> {
+                drawCircle(Color(0xFF183F59), 38f, Offset(51f, 50f))
+                drawCircle(Color(0xFF2D6887), 30f, Offset(51f, 50f))
+                drawRoundRect(Color(0xFFE9F4F7), Offset(18f, 18f), Size(57f, 22f), CornerRadius(7f))
+                drawRoundRect(Color(0xFFB6D9E7), Offset(24f, 23f), Size(46f, 12f), CornerRadius(4f))
+                drawRoundRect(Color(0xFFFFD16C), Offset(26f, 59f), Size(57f, 22f), CornerRadius(7f))
+                drawRoundRect(Color(0xFFFFE5A4), Offset(31f, 63f), Size(46f, 12f), CornerRadius(4f))
+                drawLine(Color(0xFF0D344A), Offset(57f, 36f), Offset(57f, 65f), 5f)
+                drawLine(Color(0xFF0D344A), Offset(48f, 56f), Offset(57f, 66f), 5f)
+                drawLine(Color(0xFF0D344A), Offset(66f, 56f), Offset(57f, 66f), 5f)
+            }
+            "مصروف العائلة" -> {
+                drawPath(Path().apply { moveTo(12f, 25f); lineTo(89f, 25f); lineTo(79f, 66f); lineTo(29f, 66f); close() }, Brush.linearGradient(listOf(Color(0xFFFFE6A6), Color(0xFFD68B35), Color(0xFF87501F))))
+                drawLine(Color(0xFFFFF1C9), Offset(18f, 29f), Offset(30f, 70f), 5f)
+                drawLine(Color(0xFFFFF1C9), Offset(84f, 29f), Offset(77f, 70f), 5f)
+                drawLine(Color(0xFFFFF1C9), Offset(29f, 66f), Offset(77f, 66f), 4f)
+                drawLine(Color(0xFFFFF1C9), Offset(34f, 32f), Offset(40f, 61f), 2f)
+                drawLine(Color(0xFFFFF1C9), Offset(52f, 32f), Offset(53f, 61f), 2f)
+                drawLine(Color(0xFFFFF1C9), Offset(70f, 32f), Offset(66f, 61f), 2f)
+                drawLine(Color(0xFFFFF1C9), Offset(18f, 43f), Offset(85f, 43f), 2f)
+                drawCircle(Color(0xFF172F3C), 7f, Offset(39f, 78f))
+                drawCircle(Color(0xFF172F3C), 7f, Offset(72f, 78f))
+                drawCircle(Color(0xFFDDE9E8), 3f, Offset(39f, 78f))
+                drawCircle(Color(0xFFDDE9E8), 3f, Offset(72f, 78f))
+                drawRoundRect(Color(0xFF4B9B75), Offset(44f, 10f), Size(25f, 17f), CornerRadius(5f))
+                drawCircle(Color(0xFFFFE5A1), 5f, Offset(56f, 18f))
+            }
+            "التقارير" -> {
+                drawRoundRect(Color(0xFF17384B), Offset(15f, 10f), Size(70f, 80f), CornerRadius(8f))
+                drawRoundRect(Color(0xFFF1F4F0), Offset(20f, 14f), Size(60f, 70f), CornerRadius(5f))
+                drawLine(Color(0xFF8FA9A9), Offset(29f, 26f), Offset(69f, 26f), 2f)
+                drawLine(Color(0xFF8FA9A9), Offset(29f, 33f), Offset(60f, 33f), 2f)
+                drawRoundRect(Color(0xFF38A88C), Offset(29f, 57f), Size(8f, 17f), CornerRadius(2f))
+                drawRoundRect(Color(0xFF278CC0), Offset(43f, 47f), Size(8f, 27f), CornerRadius(2f))
+                drawRoundRect(Color(0xFFE7B84F), Offset(57f, 39f), Size(8f, 35f), CornerRadius(2f))
+            }
+            else -> {
+                // Budget planner: a leather-bound ledger with a savings coin, not an animal icon.
+                drawRoundRect(Color(0xFF142C3B), Offset(13f, 12f), Size(72f, 77f), CornerRadius(10f))
+                drawRoundRect(Brush.linearGradient(listOf(Color(0xFF56B99A), Color(0xFF126C5C), Color(0xFF073D3A))), Offset(18f, 8f), Size(64f, 77f), CornerRadius(9f))
+                drawRoundRect(Color(0xFFE9E7D8), Offset(26f, 17f), Size(48f, 57f), CornerRadius(4f))
+                drawLine(Color(0xFF6C9A8B), Offset(34f, 29f), Offset(66f, 29f), 2f)
+                drawLine(Color(0xFF6C9A8B), Offset(34f, 38f), Offset(61f, 38f), 2f)
+                drawLine(Color(0xFF6C9A8B), Offset(34f, 47f), Offset(64f, 47f), 2f)
+                drawCircle(Color(0xFFFFD16B), 12f, Offset(68f, 70f))
+                drawCircle(Color(0xFFD99A35), 8f, Offset(68f, 70f))
+                drawCircle(Color(0xFFFFE6A0), 5f, Offset(68f, 70f))
+            }
+        }
+    }
+}
+
+@Composable
 private fun HomeFeatureTile(
     label: String,
     icon: ImageVector,
@@ -1248,11 +1338,9 @@ private fun HomeFeatureTile(
                         .border(1.dp, Color.White.copy(alpha = 0.48f), RoundedCornerShape(24.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    DimensionalGlyph(
-                        icon = icon,
-                        contentDescription = label,
-                        tint = Color.White,
-                        modifier = Modifier.size(58.dp)
+                    HomeObjectIllustration(
+                        label = label,
+                        modifier = Modifier.size(84.dp)
                     )
                 }
             }
