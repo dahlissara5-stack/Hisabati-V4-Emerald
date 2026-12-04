@@ -76,7 +76,7 @@ fun LazyListScope.sewingCalendarItems(
     }
 
     items(days) { (iso, label) ->
-        val dayOrders = state.orders.filter { !it.isCancelled && (it.dueDateISO == iso || it.fittingDateISO == iso) }
+        val dayOrders = state.orders.filter { !it.isCancelled && !it.isDone && (it.dueDateISO == iso || it.fittingDateISO == iso) }
         SandooqiCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
