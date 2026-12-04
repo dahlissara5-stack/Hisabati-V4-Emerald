@@ -36,7 +36,10 @@ object CatalogDefaults {
         "food" to "مواد غذائية",
         "gasdrinks" to "مشروبات غازية",
         "stilldrinks" to "مشروبات غير غازية",
-        "cleaning" to "مواد النظافة"
+        "cleaning" to "مواد النظافة",
+        "menwear" to "ملابس رجالية",
+        "womenwear" to "ملابس نسائية",
+        "kidswear" to "ملابس أطفال"
     )
 
     val products: List<CatalogProduct> = listOf(
@@ -194,7 +197,22 @@ object CatalogDefaults {
         CatalogProduct("منظف الزجاج", "🪟", "cleaning", "مواد النظافة", "قارورة",
             "https://production-endpoint.azureedge.net/images/6GSJCD1NBSQJ0C3O6KO30/7a53eaef-d987-4d3e-8c33-5c1b91b3c8a5/49647_500x500_500x500.tif.jpg"),
         CatalogProduct("قفازات التنظيف", "🧤", "cleaning", "مواد النظافة", "زوج",
-            "https://sonee.com.mv/cdn/shop/files/549897.jpg?v=1739249272")
+            "https://sonee.com.mv/cdn/shop/files/549897.jpg?v=1739249272"),
+        // ملابس رجالية — صور فوتوغرافية حقيقية مستقلة
+        CatalogProduct("قميص وبنطال رجالي", "👔", "menwear", "ملابس رجالية", "طقم",
+            "https://marcnolan.com/cdn/shop/articles/57328235_1201954809972014_3192740579912280817_n_b053181c-a56d-4916-ba32-4d7a64f11399.jpg?v=1596540035&width=2048"),
+        CatalogProduct("قميص وبنطال وحذاء رجالي", "👞", "menwear", "ملابس رجالية", "طقم",
+            "https://karaku.co.kr/cdn/shop/files/KRK-GPD-GS1344-05.jpg?v=1761717533&width=1200"),
+        // ملابس نسائية — صور فوتوغرافية حقيقية مستقلة
+        CatalogProduct("قميص نسائي وتنورة جينز", "👚", "womenwear", "ملابس نسائية", "طقم",
+            "https://dandara.es/img/cms/blouses.jpg"),
+        CatalogProduct("بلوزة وتنورة نسائية", "👗", "womenwear", "ملابس نسائية", "طقم",
+            "https://www.limberry.de/cdn-cgi/image/width%3D3000%2Cquality%3D85%2Cformat%3Dauto/media/b3/e7/db/1650457024/Gottseidank-FS22-Bluse-Laisa-3303-Reinweiss-outfit-2.jpg"),
+        // ملابس الأطفال — صور فوتوغرافية حقيقية مستقلة
+        CatalogProduct("طقم بناتي جاكيت جينز ولباس أصفر", "👧", "kidswear", "ملابس أطفال", "طقم",
+            "https://cdn.shopify.com/s/files/1/0646/0211/2255/files/O1CN01GajjKW1bfqQaLQo2b__2217884603493-0-cib.jpg?v=1743068837"),
+        CatalogProduct("طقم أولادي جاكيت وبنطال جينز", "🧒", "kidswear", "ملابس أطفال", "طقم",
+            "https://juniorkids.ca/cdn/shop/products/WhatsAppImage2023-02-28at12.15.12.jpg?v=1753126853")
     )
 
     val units = listOf("حبة", "كغ", "غ", "لتر", "مل", "علبة", "حزمة")
