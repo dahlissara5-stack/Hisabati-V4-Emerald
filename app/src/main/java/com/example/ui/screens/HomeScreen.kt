@@ -1025,11 +1025,11 @@ private fun HomeAccountTile(
                                 .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(18.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
-                                Icons.Rounded.AccountBalanceWallet,
+                            DimensionalGlyph(
+                                icon = Icons.Rounded.AccountBalanceWallet,
                                 contentDescription = "محفظة الرصيد",
-                                tint = Color(0xFF8AF0C8),
-                                modifier = Modifier.size(30.dp)
+                                tint = Color(0xFFB8FFE4),
+                                modifier = Modifier.size(43.dp)
                             )
                         }
                     }
@@ -1093,10 +1093,21 @@ private fun HomeAccountTile(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (isFamilyAccount) 10.dp else 8.dp)
             ) {
-                Surface(shape = RoundedCornerShape(18.dp), color = tileTextColor.copy(alpha = 0.12f)) {
-                    Box(Modifier.size(if (isFamilyAccount) 60.dp else 48.dp), contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = label, tint = tileTextColor, modifier = Modifier.size(if (isFamilyAccount) 36.dp else 27.dp))
-                    }
+                Box(
+                    Modifier
+                        .size(if (isFamilyAccount) 68.dp else 56.dp)
+                        .shadow(8.dp, RoundedCornerShape(20.dp), clip = false)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Color.White.copy(alpha = 0.20f))
+                        .border(1.dp, Color.White.copy(alpha = 0.52f), RoundedCornerShape(20.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    DimensionalGlyph(
+                        icon = icon,
+                        contentDescription = label,
+                        tint = tileTextColor,
+                        modifier = Modifier.size(if (isFamilyAccount) 50.dp else 42.dp)
+                    )
                 }
                 Text(
                     text = label,
