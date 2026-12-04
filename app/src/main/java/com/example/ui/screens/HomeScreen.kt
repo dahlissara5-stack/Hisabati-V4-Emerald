@@ -343,10 +343,49 @@ fun HomeScreen(
         item {
             SandooqiCard {
                 SectionHeader(
-                    title = "المستشار والتنبيهات الذكية",
-                    subtitle = "تحليل فوري لوضعك المالي والورشة",
+                    title = "العقل المالي – Sandooqi AI",
+                    subtitle = "قراءة ذكية لمؤشراتك المالية والورشة",
                     icon = Icons.Rounded.Lightbulb
                 )
+                Spacer(Modifier.height(10.dp))
+                val leadingInsight = when {
+                    forecastAtRisk -> "الأولوية الآن: حماية السيولة؛ التوقعات تشير إلى احتمال دخول الرصيد العائلي في المنطقة السالبة."
+                    overdueCreditors > 0 -> "لديك التزامات متأخرة. راجع مواعيد السداد قبل اعتماد مصروفات إضافية."
+                    expenseGroups.isNotEmpty() -> "أعلى بند إنفاق هذا الشهر هو ${expenseGroups.first().first} بقيمة ${MoneyFormat.formatDzd(expenseGroups.first().second, privacy)}."
+                    else -> "ابدأ بتسجيل العمليات بانتظام حتى تصبح التوقعات والتوصيات أكثر دقة."
+                }
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = HotBlue.copy(alpha = 0.08f),
+                    border = BorderStroke(1.dp, HotBlue.copy(alpha = 0.28f))
+                ) {
+                    Column(
+                        modifier = Modifier.padding(13.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = HotBlue)
+                            Spacer(Modifier.width(7.dp))
+                            Text(
+                                text = "التوصية الأهم الآن",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = HotBlue,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
+                        Text(
+                            text = leadingInsight,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "توصية مبنية على البيانات المسجلة داخل التطبيق، وليست نصيحة مالية مضمونة.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
                 Spacer(Modifier.height(10.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
