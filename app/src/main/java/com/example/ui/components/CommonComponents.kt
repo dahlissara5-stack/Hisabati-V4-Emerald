@@ -154,56 +154,85 @@ fun ScreenTitleBanner(
     icon: ImageVector,
     modifier: Modifier = Modifier
 ) {
-    val primary = MaterialTheme.colorScheme.primary
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
+    val bannerBrush = Brush.linearGradient(
+        colors = if (dark) {
+            listOf(Color(0xFF071B19), Color(0xFF0B3440), Color(0xFF142344))
+        } else {
+            listOf(Color(0xFF07513D), Color(0xFF0756A8), Color(0xFF18244A))
+        }
+    )
     Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = if (dark) GlassSurfaceDark else GlassSurfaceLight,
+        shape = RoundedCornerShape(25.dp),
+        color = Color.Transparent,
         tonalElevation = 0.dp,
-        shadowElevation = 5.dp,
-        border = BorderStroke(1.dp, if (dark) GlassBorderDark else GlassBorderLight),
+        shadowElevation = 13.dp,
+        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C),
         modifier = modifier.fillMaxWidth()
     ) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 15.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(13.dp)
+                .background(bannerBrush)
         ) {
-            DimensionalGlyph(
-                icon = icon,
-                contentDescription = title,
-                tint = primary,
-                modifier = Modifier.size(48.dp)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 22.dp, y = (-28).dp)
+                    .size(120.dp)
+                    .clip(RoundedCornerShape(60.dp))
+                    .background(Color.White.copy(alpha = 0.055f))
             )
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 17.dp, vertical = 17.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = AlexandriaDisplayFontFamily,
-                        shadow = Shadow(
-                            color = primary.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.46f else 0.30f),
-                            offset = Offset(1.5f, 2f),
-                            blurRadius = 2.6f
+                Box(
+                    modifier = Modifier
+                        .size(57.dp)
+                        .clip(RoundedCornerShape(19.dp))
+                        .background(
+                            Brush.linearGradient(
+                                listOf(Color(0xFFFFD783).copy(alpha = 0.28f), Color.White.copy(alpha = 0.10f))
+                            )
                         )
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.ExtraBold
-                )
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                        .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(19.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(icon, contentDescription = title, tint = Color(0xFFFFD783), modifier = Modifier.size(30.dp))
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleLarge.copy(fontFamily = AlexandriaDisplayFontFamily),
+                        color = Color.White,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 2
+                    )
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFC6E5DA),
+                        maxLines = 2
+                    )
+                    Box(
+                        Modifier
+                            .width(38.dp)
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0xFFFFC857))
+                    )
+                }
             }
         }
     }
 }
-
 
 @Composable
 fun DimensionalGlyph(
