@@ -56,6 +56,7 @@ private fun WorkshopStockAndProjectsSection(
     var prjStatus by remember { mutableStateOf("work") }
     var paymentProjectId by remember { mutableStateOf<Long?>(null) }
     var paymentAmount by remember { mutableStateOf("") }
+    var paymentRequestId by remember { mutableStateOf("") }
 
     val mVal = MoneyFormat.normalizeDigits(prjMeters).replace(",", ".").toDoubleOrNull() ?: 0.0
     val rVal = MoneyFormat.parseToCents(prjFabRate) ?: 0L
@@ -224,7 +225,7 @@ private fun WorkshopStockAndProjectsSection(
                         }
                         Row {
                             if (p.paidCents < p.salePriceCents) {
-                                TextButton(onClick = { paymentProjectId = p.id; paymentAmount = "" }) {
+                                TextButton(onClick = { paymentProjectId = p.id; paymentAmount = ""; paymentRequestId = java.util.UUID.randomUUID().toString() }) {
                                     Text("تسجيل دفعة")
                                 }
                             }
@@ -243,7 +244,7 @@ private fun WorkshopStockAndProjectsSection(
         val selectedPaymentProject = state.sewProjects.firstOrNull { it.id == paymentProjectId }
         if (selectedPaymentProject != null) {
             AlertDialog(
-                onDismissRequest = { paymentProjectId = null; paymentAmount = "" },
+                onDismissRequest = { paymentProjectId = null; paymentAmount = ""; paymentRequestId = "" },
                 title = { Text("تسجيل دفعة: ${selectedPaymentProject.name}") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -260,13 +261,14 @@ private fun WorkshopStockAndProjectsSection(
                 confirmButton = {
                     TextButton(onClick = {
                         val amount = MoneyFormat.parseToCents(paymentAmount) ?: 0L
-                        viewModel.recordSewProjectPayment(selectedPaymentProject, amount)
+                        viewModel.recordSewProjectPayment(selectedPaymentProject, amount, paymentRequestId)
                         paymentProjectId = null
                         paymentAmount = ""
+                        paymentRequestId = ""
                     }) { Text("تأكيد التحصيل") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { paymentProjectId = null; paymentAmount = "" }) { Text("إلغاء") }
+                    TextButton(onClick = { paymentProjectId = null; paymentAmount = ""; paymentRequestId = "" }) { Text("إلغاء") }
                 }
             )
         }

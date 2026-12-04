@@ -2087,16 +2087,16 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم تسجيل المشروع الخاص ${name.trim()}")
     }
 
-    fun recordSewProjectPayment(project: SewProjectEntity, amountCents: Long) = viewModelScope.launch {
+    fun recordSewProjectPayment(project: SewProjectEntity, amountCents: Long, requestId: String) = viewModelScope.launch {
         val error = db.withTransaction {
             val current = sewProjectDao.getById(project.id)
             when {
                 current == null -> "المشروع غير موجود"
+                requestId.isBlank() -> "تعذر التحقق من طلب التحصيل"
                 amountCents <= 0L -> "أدخل مبلغاً صحيحاً"
                 amountCents > (current.salePriceCents - current.paidCents).coerceAtLeast(0L) -> "المبلغ أكبر من المتبقي للتحصيل"
                 else -> {
-                    sewProjectDao.update(current.copy(paidCents = current.paidCents + amountCents))
-                    txDao.insert(
+                    val transactionId = txDao.insertIfNew(
                         TransactionEntity(
                             ym = DateUtils.currentYM(),
                             dateISO = DateUtils.todayISO(),
@@ -2104,10 +2104,16 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                             type = "in",
                             category = "sew_in",
                             name = "دفعة مشروع خاص: ${current.name}",
-                            amountCents = amountCents, sewProjectId = current.id
+                            amountCents = amountCents, sewProjectId = current.id,
+                            idempotencyKey = "sew-project-payment:$requestId"
                         )
                     )
-                    null
+                    if (transactionId == -1L) {
+                        "تم تسجيل هذه الدفعة مسبقاً"
+                    } else {
+                        sewProjectDao.update(current.copy(paidCents = current.paidCents + amountCents))
+                        null
+                    }
                 }
             }
         }
