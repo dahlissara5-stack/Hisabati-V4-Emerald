@@ -263,7 +263,7 @@ private fun OrderListControls(
                 "done" -> !o.isCancelled && o.isDone
                 "cancelled" -> o.isCancelled
                 "late" -> !o.isCancelled && !o.isDone && o.dueDateISO.isNotBlank() && o.dueDateISO < today
-                else -> !o.isCancelled && !o.isDone
+                else -> true
             }
             matchQ && matchStatus
         }.let { list ->
