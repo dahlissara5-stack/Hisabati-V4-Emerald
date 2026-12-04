@@ -9,8 +9,10 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.fragment.app.FragmentActivity
+import androidx.core.view.WindowCompat
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.compose.BackHandler
@@ -34,9 +36,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.*
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
@@ -58,6 +58,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -169,6 +170,12 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         fontFamily = state.settings.fontFamily,
         appearanceStyle = state.settings.appearanceStyle
     ) {
+        SideEffect {
+            activity?.window?.let { window ->
+                window.statusBarColor = (if (state.settings.darkMode) Color(0xFF061B18) else Color(0xFF07543F)).toArgb()
+                WindowCompat.getInsetsController(window, clickSoundView).isAppearanceLightStatusBars = false
+            }
+        }
         CompositionLocalProvider(
             LocalLayoutDirection provides if (state.settings.language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
         ) {
@@ -232,29 +239,17 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     selectedTab = state.selectedTab,
                     onSelectTab = { viewModel.selectTab(it) },
                     familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
-                    iconStyle = state.settings.iconStyle,
+                    iconStyle = "modern",
                     language = state.settings.language,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                )
-            },
-            floatingActionButton = {
-                if (!state.settings.familyEntryOnlyMode) {
-                    FloatingActionButton(
-                        onClick = {
-                            if (state.selectedTab == MainNavTab.SEWING) {
-                                sewingFabAction?.invoke() ?: viewModel.setQuickAddSheet(true)
-                            } else {
-                                viewModel.setQuickAddSheet(true)
-                            }
-                        },
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = Color.White,
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.testTag("quick_add_fab")
-                    ) {
-                        Icon(Icons.Rounded.Add, contentDescription = "إضافة سريعة")
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    onQuickAdd = {
+                        if (state.selectedTab == MainNavTab.SEWING) {
+                            sewingFabAction?.invoke() ?: viewModel.setQuickAddSheet(true)
+                        } else {
+                            viewModel.setQuickAddSheet(true)
+                        }
                     }
-                }
+                )
             }
         ) { innerPadding ->
             Box(
