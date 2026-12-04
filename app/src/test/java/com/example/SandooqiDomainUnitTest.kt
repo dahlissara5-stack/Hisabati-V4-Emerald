@@ -446,7 +446,7 @@ class SandooqiDomainUnitTest {
     @Test
     fun backupManager_legacyBackupWithoutPatternListDefaultsToEmpty() {
         val json = BackupManager.encodeJson(emptyBackupBundle(version = 3))
-            .replace(Regex("""(?m)^\s*"sewingPatterns"\s*:\s*\[\],?\s*\n"""), "")
+            .replace(Regex(""",\s*"sewingPatterns"\s*:\s*\[\]"""), "")
 
         val decoded = BackupManager.decodeJson(json)
 
