@@ -16,6 +16,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import coil.compose.AsyncImage
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
@@ -91,6 +96,47 @@ fun SewingScreen(
                 subtitle = "إدارة الطلبيات والعملاء والماكينات والصيانة",
                 icon = Icons.Rounded.ContentCut
             )
+        }
+        item {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(158.dp)
+                    .clip(RoundedCornerShape(25.dp))
+            ) {
+                AsyncImage(
+                    model = "https://images.unsplash.com/photo-1727924306332-7e981ef2f7e9?auto=format&fit=crop&w=1200&q=85",
+                    contentDescription = "ماكينة خياطة وأقمشة في ورشة",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color.Transparent, Color(0xE607171B))
+                            )
+                        )
+                )
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(horizontal = 18.dp, vertical = 15.dp)
+                ) {
+                    Text(
+                        "ورشتك في مكان واحد",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color.White,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Text(
+                        "الطلبيات والماكينات والصيانة والعملاء",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFE2F5EF)
+                    )
+                }
+            }
         }
         item {
             SectionPdfExportButton(
