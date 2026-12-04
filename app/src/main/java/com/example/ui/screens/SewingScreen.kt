@@ -77,6 +77,7 @@ fun SewingScreen(
     var payOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
     var payOrderAmt by remember { mutableStateOf("") }
     var payOrderRequestId by remember { mutableStateOf("") }
+    var markDeliveredAfterPayment by remember { mutableStateOf(false) }
     var cancelOrderTarget by remember { mutableStateOf<TailoringOrderEntity?>(null) }
     var refundAmtText by remember { mutableStateOf("") }
 
@@ -385,6 +386,7 @@ fun SewingScreen(
                     payOrder = order
                     payOrderAmt = MoneyFormat.formatNumberOnly(LedgerCalculator.orderRemainingCents(order))
                     payOrderRequestId = java.util.UUID.randomUUID().toString()
+                    markDeliveredAfterPayment = false
                 },
                 onCancelOrder = { order ->
                     cancelOrderTarget = order
@@ -421,6 +423,7 @@ fun SewingScreen(
                     payOrder = order
                     payOrderAmt = MoneyFormat.formatNumberOnly(LedgerCalculator.orderRemainingCents(order))
                     payOrderRequestId = java.util.UUID.randomUUID().toString()
+                    markDeliveredAfterPayment = false
                 },
                 onPaySewDebt = { debt ->
                     paySewDebtTarget = debt
@@ -434,16 +437,35 @@ fun SewingScreen(
     if (payOrder != null) {
         val o = payOrder!!
         AlertDialog(
-            onDismissRequest = { payOrder = null; payOrderRequestId = "" },
+            onDismissRequest = { payOrder = null; payOrderRequestId = ""; markDeliveredAfterPayment = false },
             title = { Text("تسديد دفعة لطلبية ${o.client}") },
             text = {
-                OutlinedTextField(
-                    value = payOrderAmt,
-                    onValueChange = { payOrderAmt = it },
-                    label = { Text("المبلغ (دج)") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = payOrderAmt,
+                        onValueChange = { payOrderAmt = it },
+                        label = { Text("المبلغ (دج)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = markDeliveredAfterPayment,
+                            onCheckedChange = { markDeliveredAfterPayment = it }
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("تم التسليم ونقل الطلبية إلى الأرشيف", fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "فعّل هذا الخيار إذا استلم الزبون الطلبية فعلياً",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
             },
             confirmButton = {
                 val paymentCents = MoneyFormat.parseToCents(payOrderAmt) ?: 0L
@@ -451,13 +473,14 @@ fun SewingScreen(
                 Button(
                     enabled = paymentCents > 0L && paymentCents <= remainingCents,
                     onClick = {
-                        viewModel.recordOrderPayment(o, paymentCents, payOrderRequestId)
+                        viewModel.recordOrderPayment(o, paymentCents, payOrderRequestId, markDeliveredAfterPayment)
                         payOrder = null
                         payOrderRequestId = ""
+                        markDeliveredAfterPayment = false
                     }
                 ) { Text("تسجيل الدفعة") }
             },
-            dismissButton = { TextButton(onClick = { payOrder = null; payOrderRequestId = "" }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { payOrder = null; payOrderRequestId = ""; markDeliveredAfterPayment = false }) { Text("إلغاء") } }
         )
     }
 

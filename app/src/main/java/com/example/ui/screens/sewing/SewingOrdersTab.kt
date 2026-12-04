@@ -151,7 +151,7 @@ fun LazyListScope.sewingOrdersItems(
     }
 
     item {
-        FabricConsumptionAuditCard(orders = state.orders)
+        FabricConsumptionAuditCard(orders = state.orders, privacy = state.settings.privacyMode)
     }
 
     item {
@@ -656,7 +656,10 @@ private fun OrderListControls(
 }
 
 @Composable
-private fun FabricConsumptionAuditCard(orders: List<TailoringOrderEntity>) {
+private fun FabricConsumptionAuditCard(
+    orders: List<TailoringOrderEntity>,
+    privacy: Boolean
+) {
     val entries = remember(orders) {
         orders.filter { it.fabricsSummary.contains("إجمالي مخصوم") }
             .sortedByDescending { it.id }
@@ -696,12 +699,30 @@ private fun FabricConsumptionAuditCard(orders: List<TailoringOrderEntity>) {
                 entries.forEach { order ->
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Text(
                             "طلبية #${order.id} • ${order.client} • ${order.item}",
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        val status = when {
+                            order.isCancelled -> "ملغاة"
+                            order.isDone -> "تم التسليم • في الأرشيف"
+                            else -> order.stage
+                        }
+                        Text("الحالة: $status", style = MaterialTheme.typography.bodySmall, color = if (order.isDone) IncomeGreen else MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (order.phone.isNotBlank()) Text("الهاتف: ${order.phone}", style = MaterialTheme.typography.bodySmall)
+                        Text("تاريخ الطلب: ${order.dateISO}  •  موعد التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}", style = MaterialTheme.typography.bodySmall)
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                            Text("قيمة الطلب: ${MoneyFormat.formatDzd(order.totalCents, privacy)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                            Text("المدفوع: ${MoneyFormat.formatDzd(order.paidCents, privacy)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                        }
+                        Text("المتبقي: ${MoneyFormat.formatDzd(LedgerCalculator.orderRemainingCents(order), privacy)}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "تفاصيل استهلاك القماش:",
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
@@ -711,6 +732,9 @@ private fun FabricConsumptionAuditCard(orders: List<TailoringOrderEntity>) {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        if (order.note.isNotBlank()) {
+                            Text("ملاحظات الطلبية: ${order.note}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
@@ -722,7 +746,6 @@ private fun FabricConsumptionAuditCard(orders: List<TailoringOrderEntity>) {
         }
     }
 }
-
 @Composable
 private fun NewOrderBuilderCard(
     state: SandooqiUiState,

@@ -1620,7 +1620,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         else showToast("تم حذف الطلبية التي لا تحتوي على حركات مالية")
     }
 
-    fun recordOrderPayment(order: TailoringOrderEntity, amountCents: Long, requestId: String) = viewModelScope.launch {
+    fun recordOrderPayment(
+        order: TailoringOrderEntity,
+        amountCents: Long,
+        requestId: String,
+        markDelivered: Boolean = false
+    ) = viewModelScope.launch {
         val error = db.withTransaction {
             val current = orderDao.getById(order.id)
             when {
@@ -1640,13 +1645,26 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     if (transactionId == -1L) {
                         "هذه الدفعة سبق تسجيلها؛ لم يُضف أي مبلغ مرة ثانية"
                     } else {
-                        orderDao.update(current.copy(paidCents = current.paidCents + amountCents))
+                        val nextStage = if (markDelivered) "تم التسليم" else current.stage
+                        val history = if (markDelivered && !current.isDone) {
+                            val event = "${System.currentTimeMillis()}|تم التسليم"
+                            listOf(current.stageHistory.trim(), event)
+                                .filter { it.isNotBlank() }
+                                .joinToString("\n")
+                        } else current.stageHistory
+                        orderDao.update(current.copy(
+                            paidCents = current.paidCents + amountCents,
+                            stage = nextStage,
+                            isDone = current.isDone || markDelivered,
+                            stageHistory = history
+                        ))
                         null
                     }
                 }
             }
         }
         if (error != null) showToast(error)
+        else if (markDelivered) showToast("تم تسجيل الدفعة وتسليم الطلبية ونقلها إلى الأرشيف")
         else showToast("تم تسجيل دفعة ${MoneyFormat.formatDzd(amountCents)}")
     }
 
