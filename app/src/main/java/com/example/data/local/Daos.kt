@@ -28,6 +28,9 @@ interface TransactionDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIfNew(item: TransactionEntity): Long
 
+    @Query("SELECT COUNT(*) FROM transactions WHERE idempotencyKey IN (:keys)")
+    suspend fun countExistingIdempotencyKeys(keys: List<String>): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<TransactionEntity>)
 
