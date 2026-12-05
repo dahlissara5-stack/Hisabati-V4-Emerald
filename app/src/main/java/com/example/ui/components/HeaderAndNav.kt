@@ -306,13 +306,12 @@ fun SandooqiBottomNav(
     } else {
         listOf(MainNavTab.TREASURY, MainNavTab.SEWING, MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.TOOLS)
     }
-    val dark = MaterialTheme.colorScheme.background.red < 0.08f
     Surface(
-        color = if (dark) Color(0xF21E293B) else Color(0xF7FFFFFF),
+        color = Color(0xF21E293B),
         shape = RoundedCornerShape(27.dp),
         tonalElevation = 0.dp,
         shadowElevation = 16.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x3338BDF8) else Color(0xFFDDE8E5)),
+        border = BorderStroke(1.dp, Color(0x3338BDF8)),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
