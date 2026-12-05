@@ -55,7 +55,7 @@ fun resolveArabicFontFamily(key: String): FontFamily = when (key) {
 
 fun sandooqiTypography(fontKey: String = "cairo"): Typography {
     val selectedFontFamily = resolveArabicFontFamily(fontKey)
-    // Alexandria is the approved app-wide default; selected alternatives remain consistent across typography.
+    // Cairo is the default for the fintech redesign; selected alternatives remain consistent across typography.
     val headingFontFamily = when (fontKey) {
         "tajawal" -> CairoArabicFontFamily
         "andalus" -> AndalusArabicFontFamily
@@ -100,19 +100,19 @@ fun sandooqiTypography(fontKey: String = "cairo"): Typography {
     ),
     bodyLarge = TextStyle(
         fontFamily = selectedFontFamily,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = selectedFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 22.sp
     ),
     bodySmall = TextStyle(
         fontFamily = selectedFontFamily,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 18.sp
     ),
@@ -124,13 +124,13 @@ fun sandooqiTypography(fontKey: String = "cairo"): Typography {
     ),
     labelMedium = TextStyle(
         fontFamily = selectedFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp
     ),
     labelSmall = TextStyle(
         fontFamily = selectedFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp
     )

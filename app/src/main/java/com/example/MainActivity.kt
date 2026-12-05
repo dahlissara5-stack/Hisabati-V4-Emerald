@@ -75,6 +75,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.domain.DateUtils
+import com.example.domain.MoneyFormat
 import com.example.ui.components.GlobalSearchDialog
 import com.example.ui.components.MonthCloseDialog
 import com.example.ui.components.PinLockOverlay
@@ -238,14 +239,41 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                 }
             },
             bottomBar = {
-                SandooqiBottomNav(
-                    selectedTab = state.selectedTab,
-                    onSelectTab = { viewModel.selectTab(it) },
-                    familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
-                    iconStyle = "outlined",
-                    language = state.settings.language,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                )
+                Column {
+                    if (state.selectedTab == MainNavTab.SEWING && !state.settings.familyEntryOnlyMode) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                            tonalElevation = 0.dp,
+                            shadowElevation = 0.dp
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("ذمم الزبائن", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                    Text(MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, state.settings.privacyMode), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                                }
+                                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("المحصّل", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                    Text(MoneyFormat.formatDzd(state.workshopSummary.collectedNetCents, state.settings.privacyMode), color = IncomeGreen, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                                }
+                            }
+                        }
+                    }
+                    SandooqiBottomNav(
+                        selectedTab = state.selectedTab,
+                        onSelectTab = { viewModel.selectTab(it) },
+                        familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
+                        iconStyle = "outlined",
+                        language = state.settings.language,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
             }
         ) { innerPadding ->
             Box(

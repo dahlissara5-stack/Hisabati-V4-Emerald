@@ -355,6 +355,61 @@ private fun OrderListControls(
                     var restoreOrderDialogOpen by remember(order.id) { mutableStateOf(false) }
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1.15f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(order.client, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                            Text(order.item, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            Text("#${order.id}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = when {
+                                    order.isCancelled -> MaterialTheme.colorScheme.errorContainer
+                                    order.isDone -> IncomeGreen.copy(alpha = 0.12f)
+                                    isLate -> ExpenseRed.copy(alpha = 0.12f)
+                                    else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                }
+                            ) {
+                                Text(
+                                    text = if (order.isCancelled) "ملغاة" else if (order.isDone) "مكتملة" else if (isLate) "متأخرة" else order.stage,
+                                    color = when {
+                                        order.isCancelled -> MaterialTheme.colorScheme.onErrorContainer
+                                        order.isDone -> IncomeGreen
+                                        isLate -> ExpenseRed
+                                        else -> MaterialTheme.colorScheme.primary
+                                    },
+                                    fontWeight = FontWeight.SemiBold,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    maxLines = 1
+                                )
+                            }
+                            Text(
+                                order.dueDateISO.ifBlank { "دون موعد" },
+                                color = if (isLate) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(0.85f),
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(MoneyFormat.formatDzd(order.totalCents, privacy), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                            Icon(Icons.Rounded.ChevronLeft, contentDescription = "تفاصيل الطلبية", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                        }
+                    },
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
