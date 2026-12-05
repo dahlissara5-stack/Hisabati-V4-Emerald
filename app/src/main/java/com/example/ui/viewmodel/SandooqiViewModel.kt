@@ -2517,9 +2517,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
         return BackupManager.encodeJson(
             SandooqiBackupBundle(
-                version = 4,
+                version = 5,
                 exportedAt = DateUtils.todayISO(),
                 settings = s.settings,
+                sewingMachines = s.settings.sewingMachines,
                 transactions = s.transactions,
                 debts = s.debts,
                 obligations = s.obligations,
@@ -2546,6 +2547,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val bundle = BackupManager.decodeJson(raw) ?: return false
         if (bundle.version < 4) return true
         return runCatching {
+            if (bundle.version >= 5) {
+                val machines = bundle.sewingMachines ?: return@runCatching false
+                require(machines.all { it.name.isNotBlank() })
+                require(machines.map { it.id }.distinct().size == machines.size)
+            }
             var totalEncodedChars = 0L
             bundle.sewingPatterns.forEach { pattern ->
                 require(pattern.name.isNotBlank() && pattern.contentBase64.isNotBlank())
@@ -2560,7 +2566,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun importJsonBackup(raw: String, importSettings: Boolean = false) = viewModelScope.launch {
         val bundle = BackupManager.decodeJson(raw)
-        if (bundle == null) {
+        if (bundle == null || (bundle.version >= 5 && bundle.sewingMachines == null)) {
             showToast("ملف النسخة الاحتياطية غير صالح")
             return@launch
         }
@@ -2573,7 +2579,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         var installedPatternDir: File? = null
         var databaseImportCommitted = false
         try {
-            if (importSettings) {
+            if (importSettings || bundle.version >= 5) {
                 previousSettings = prefs.settingsFlow.first()
             }
 
@@ -2663,8 +2669,15 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     importedPatterns.forEach { sewingPatternDao.insert(it) }
                 }
 
-                // Keep settings opt-in, and include them in the guarded restore operation.
+                // App preferences remain opt-in. Machine records are operational data
+                // and are restored independently in version 5 backups.
                 if (importSettings) prefs.applySettings(bundle.settings)
+                if (bundle.version >= 5) {
+                    val machines = bundle.sewingMachines ?: error("بيانات الماكينات غير موجودة في النسخة")
+                    check(prefs.updateSewingMachines { machines }) {
+                        "تعذر استعادة بيانات ماكينات الخياطة"
+                    }
+                }
             }
             databaseImportCommitted = true
 
@@ -2687,7 +2700,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     }
                 }
                 previousSettings?.let { old ->
-                    withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
+                    withContext(NonCancellable) {
+                        runCatching {
+                            if (importSettings) prefs.applySettings(old)
+                            else prefs.updateSewingMachines { old.sewingMachines }
+                        }
+                    }
                 }
             }
             throw cancelled
@@ -2703,7 +2721,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     }
                 }
                 previousSettings?.let { old ->
-                    withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
+                    withContext(NonCancellable) {
+                        runCatching {
+                            if (importSettings) prefs.applySettings(old)
+                            else prefs.updateSewingMachines { old.sewingMachines }
+                        }
+                    }
                 }
             }
             showToast("تعذر استيراد النسخة الاحتياطية؛ لم يتم اعتماد التغييرات")
