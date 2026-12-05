@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -106,7 +107,7 @@ fun LazyListScope.toolsSimulatorTab(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "الرصيد المتاح حالياً: ${MoneyFormat.formatDzd(availableCents, privacy)}",
+                text = "الرصيد المتاح حالياً: ${MoneyFormat.formatDzd(availableCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
