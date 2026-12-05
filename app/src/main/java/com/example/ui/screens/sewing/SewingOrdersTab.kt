@@ -35,6 +35,7 @@ import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.ui.components.EmptyStateCard
+import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.*
@@ -94,19 +95,12 @@ fun LazyListScope.sewingOrdersItems(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        "إدارة الطلبات",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        "${state.workshopSummary.openOrdersCount} جارية من أصل ${state.workshopSummary.totalOrdersCount}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                FintechScreenHeader(
+                    title = "إدارة الطلبات",
+                    subtitle = "${state.workshopSummary.openOrdersCount} جارية من أصل ${state.workshopSummary.totalOrdersCount}",
+                    icon = Icons.Rounded.ReceiptLong,
+                    modifier = Modifier.weight(1f)
+                )
                 Button(
                     onClick = { onToggleOrderForm(!showOrderForm) },
                     modifier = Modifier.testTag("sew_new_order_toggle")
