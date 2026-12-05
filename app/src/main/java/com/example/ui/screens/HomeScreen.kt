@@ -1287,7 +1287,7 @@ private fun HomeFeatureTile(
                     DimensionalGlyph(
                         icon = icon,
                         contentDescription = label,
-                        tint = if (photoTextOnDark) Color.White else Color(0xFF334155),
+                        tint = if (photoTextOnDark) Color(0xFFA7F3D0) else Color(0xFF334155),
                         modifier = Modifier.size(62.dp)
                     )
                 }
