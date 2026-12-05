@@ -51,7 +51,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text("إجمالي الثروة", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        MoneyFormat.formatDzd(totalWealth),
+                        MoneyFormat.formatDzd(totalWealth, state.settings.privacyMode),
                         color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 36.sp,
                         lineHeight = 44.sp,
@@ -82,6 +82,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     amount = report.combinedRecordedExpenseCents,
                     icon = Icons.Outlined.TrendingDown,
                     accent = MaterialTheme.colorScheme.error,
+                    privacy = state.settings.privacyMode,
                     modifier = Modifier.weight(1f),
                     onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
                 )
@@ -90,6 +91,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
                     icon = Icons.Outlined.TrendingUp,
                     accent = com.example.ui.theme.FintechGreen,
+                    privacy = state.settings.privacyMode,
                     modifier = Modifier.weight(1f),
                     onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
                 )
@@ -149,6 +151,7 @@ private fun DashboardStat(
     amount: Long,
     icon: ImageVector,
     accent: androidx.compose.ui.graphics.Color,
+    privacy: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -166,7 +169,7 @@ private fun DashboardStat(
                 Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
                 Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
-            Text(MoneyFormat.formatDzd(amount), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            Text(MoneyFormat.formatDzd(amount, privacy), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, maxLines = 1)
         }
     }
 }
