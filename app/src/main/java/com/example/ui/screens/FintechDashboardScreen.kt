@@ -119,13 +119,13 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
                 )
                 DashboardStat(
-                    label = "الديون",
-                    amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
+                    label = "الإيرادات",
+                    amount = report.combinedIncomeCents,
                     icon = Icons.Outlined.TrendingUp,
                     accent = com.example.ui.theme.FintechGreen,
                     privacy = state.settings.privacyMode,
                     modifier = Modifier.weight(1f),
-                    onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
+                    onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
                 )
             }
         }
