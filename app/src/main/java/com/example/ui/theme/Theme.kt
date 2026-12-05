@@ -177,7 +177,7 @@ fun resolveSandooqiShapes(appearanceStyle: String): Shapes = when (appearanceSty
 fun SandooqiTheme(
     darkTheme: Boolean = false,
     themeStyle: String = "emerald",
-    fontFamily: String = "alexandria",
+    fontFamily: String = "cairo",
     appearanceStyle: String = "modern",
     content: @Composable () -> Unit
 ) {

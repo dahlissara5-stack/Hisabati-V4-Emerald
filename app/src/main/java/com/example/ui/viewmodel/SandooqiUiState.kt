@@ -29,7 +29,7 @@ data class SearchHit(
 )
 
 data class SandooqiUiState(
-    val selectedTab: MainNavTab = MainNavTab.TREASURY,
+    val selectedTab: MainNavTab = MainNavTab.HOME,
     val currentYM: String = DateUtils.currentYM(),
     val reportYM: String = DateUtils.currentYM(),
     val settings: SandooqiSettings = SandooqiSettings(),
