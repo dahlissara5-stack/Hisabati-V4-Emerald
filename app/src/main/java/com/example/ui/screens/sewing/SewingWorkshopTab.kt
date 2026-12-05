@@ -80,7 +80,8 @@ private fun WorkshopStockAndProjectsSection(
             SectionHeader(
                 title = "مخزون الخيوط واللوازم",
                 subtitle = "${state.sewMaterials.size} مادة • ${state.lowStockMaterialsCount} منخفضة • القيمة: ${MoneyFormat.formatDzd(totalStockValueCents, privacy)}",
-                icon = Icons.Rounded.Inventory2
+                icon = Icons.Rounded.Inventory2,
+                subtitleModifier = if (privacy) Modifier.blur(7.dp) else Modifier
             )
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(value = matName, onValueChange = { matName = it }, label = { Text("اسم المادة (خيط، سحاب، أزرار...)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
