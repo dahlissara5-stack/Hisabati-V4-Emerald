@@ -11,7 +11,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -22,13 +21,17 @@ import com.example.domain.MoneyFormat
 import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
-import com.example.ui.theme.FintechRed
 import com.example.ui.theme.FintechGreen
 import com.example.ui.theme.FintechBlue
 
 @Composable
 fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
     val report = state.currentReport
+    val isDarkDashboard = MaterialTheme.colorScheme.background == Color(0xFF0B0F19)
+    val dashboardBackground = if (isDarkDashboard) Color(0xFF121212) else MaterialTheme.colorScheme.background
+    val dashboardSurface = if (isDarkDashboard) Color(0xFF1E1E1E) else MaterialTheme.colorScheme.surface
+    val dashboardBorder = if (isDarkDashboard) Color(0xFF333333) else MaterialTheme.colorScheme.outline
+    val dashboardAccent = if (isDarkDashboard) Color(0xFF6366F1) else MaterialTheme.colorScheme.primary
     val totalWealth = report.family.balanceCents + report.personal.balanceCents + report.sewing.balanceCents
     val openOrders = state.orders.filter { !it.isCancelled }
     val activeOrders = openOrders.count { !it.isDone }
@@ -39,43 +42,32 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     val progress = if (openOrders.isEmpty()) 0f else completedOrders.toFloat() / openOrders.size.toFloat()
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        modifier = Modifier.fillMaxSize().background(dashboardBackground),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color.Transparent,
+                color = dashboardSurface,
                 shape = RoundedCornerShape(20.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
                 onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
             ) {
-                Box(
-                    modifier = Modifier
-                        .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    Color(0xFF123D36),
-                                    Color(0xFF142F49)
-                                )
-                            )
-                        )
-                ) {
-                    Column(Modifier.padding(horizontal = 20.dp, vertical = 19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("إجمالي الثروة", color = Color.White.copy(alpha = 0.92f), style = MaterialTheme.typography.titleSmall)
-                            Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null, tint = Color.White.copy(alpha = 0.92f), modifier = Modifier.size(21.dp))
+                            Text("إجمالي الثروة", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall)
+                            Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null, tint = dashboardAccent, modifier = Modifier.size(21.dp))
                         }
                         Text(
                             MoneyFormat.formatDzd(totalWealth, state.settings.privacyMode),
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 34.sp,
                             lineHeight = 42.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -85,23 +77,22 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(7.dp),
                             modifier = Modifier
-                                .background(Color(0x330B1728), RoundedCornerShape(50))
+                                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(50))
                                 .padding(horizontal = 11.dp, vertical = 6.dp)
                         ) {
-                            Text("بناءً على 3 حسابات", color = Color.White, style = MaterialTheme.typography.bodySmall)
-                            Icon(Icons.Outlined.ArrowBack, contentDescription = "تفاصيل الخزينة", tint = Color.White, modifier = Modifier.size(15.dp))
+                            Text("بناءً على 3 حسابات", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            Icon(Icons.Outlined.ArrowBack, contentDescription = "تفاصيل الخزينة", tint = dashboardAccent, modifier = Modifier.size(15.dp))
                         }
                     }
-                }
             }
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("إجراءات سريعة", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DashboardAction("إضافة مصروف", Icons.Outlined.Add, FintechRed, Modifier.weight(1f)) { viewModel.setQuickAddSheet(true) }
-                    DashboardAction("إضافة طلبية", Icons.Outlined.ContentCut, FintechGreen, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.SEWING) }
-                    DashboardAction("تصدير تقرير", Icons.Outlined.FileDownload, FintechBlue, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.REPORTS) }
+                    DashboardAction("إضافة مصروف", Icons.Outlined.Add, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.setQuickAddSheet(true) }
+                    DashboardAction("إضافة طلبية", Icons.Outlined.ContentCut, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
+                    DashboardAction("تصدير تقرير", Icons.Outlined.FileDownload, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.selectTab(MainNavTab.REPORTS) }
                 }
             }
         }
@@ -130,9 +121,9 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surface,
+                color = dashboardSurface,
                 shape = RoundedCornerShape(16.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp
             ) {
@@ -161,14 +152,14 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
 }
 
 @Composable
-private fun DashboardAction(label: String, icon: ImageVector, accent: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun DashboardAction(label: String, icon: ImageVector, modifier: Modifier = Modifier, surface: Color, border: Color, accent: Color, onClick: () -> Unit) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Surface(
             onClick = onClick,
             modifier = Modifier.size(56.dp),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surface,
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            color = surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, border),
             tonalElevation = 0.dp,
             shadowElevation = 0.dp
         ) {
