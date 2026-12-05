@@ -182,7 +182,10 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         SideEffect {
             activity?.window?.let { window ->
                 window.statusBarColor = Color.Transparent.toArgb()
-                WindowCompat.getInsetsController(window, clickSoundView).isAppearanceLightStatusBars = false
+                WindowCompat.getInsetsController(window, clickSoundView).apply {
+                    isAppearanceLightStatusBars = !state.settings.darkMode
+                    isAppearanceLightNavigationBars = !state.settings.darkMode
+                }
             }
         }
         CompositionLocalProvider(
