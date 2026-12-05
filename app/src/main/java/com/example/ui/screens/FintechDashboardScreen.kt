@@ -9,6 +9,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -18,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
+import com.example.domain.LedgerCalculator
+import com.example.data.local.ObligationEntity
 import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -26,6 +30,7 @@ import com.example.ui.theme.FintechGreen
 @Composable
 fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
     val report = state.currentReport
+    val pendingMonthlyObligation = remember { mutableStateOf<ObligationEntity?>(null) }
     val isDarkDashboard = MaterialTheme.colorScheme.background == Color(0xFF0B0F19)
     val dashboardBackground = if (isDarkDashboard) Color(0xFF121212) else MaterialTheme.colorScheme.background
     val dashboardSurface = if (isDarkDashboard) Color(0xFF1E1E1E) else Color(0xFF1E293B)
@@ -211,8 +216,39 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
+            if (state.monthlyObligationsDue.isNotEmpty()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = dashboardSurface,
+                    shape = RoundedCornerShape(16.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
+                    tonalElevation = 0.dp
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("تذكير المصروفات الشهرية", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text("هل تريد تسجيل الالتزامات المستحقة لهذا الشهر؟ لن يُسجّل أي مبلغ قبل تأكيدك.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        state.monthlyObligationsDue.forEach { obligation ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(obligation.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                                    Text(
+                                        "${MoneyFormat.formatDzd(obligation.amountCents, state.settings.privacyMode)} • ${obligation.creditor.ifBlank { "دون جهة محددة" }}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Button(onClick = { pendingMonthlyObligation.value = obligation }) {
+                                    Text("تسجيل المصروف")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        item {
             val overdueDebtGroups = state.creditorGroups.count { it.hasOverdue && it.remainingCents > 0L }
-            val alertsCount = overdueOrders + overdueDebtGroups + state.lowStockMaterialsCount + state.dueTodayOrdersCount
+            val alertsCount = overdueOrders + overdueDebtGroups + state.overdueCustomerCount + state.lowStockMaterialsCount + state.dueTodayOrdersCount
             Surface(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 0.dp) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -227,6 +263,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         if (overdueOrders > 0) DashboardAlertLine(Icons.Outlined.Schedule, "$overdueOrders طلبية متأخرة", MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.SEWING) }
                         if (state.dueTodayOrdersCount > 0) DashboardAlertLine(Icons.Outlined.Today, "${state.dueTodayOrdersCount} طلبية موعدها اليوم", dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
                         if (overdueDebtGroups > 0) DashboardAlertLine(Icons.Outlined.WarningAmber, "$overdueDebtGroups جهة لديها ديون متأخرة", MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.DEBTS) }
+                        if (state.overdueCustomerCount > 0) DashboardAlertLine(Icons.Outlined.PersonOff, "${state.overdueCustomerCount} زبائن لم يسددوا منذ شهر أو أكثر", MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.DEBTS) }
                         if (state.lowStockMaterialsCount > 0) DashboardAlertLine(Icons.Outlined.Inventory2, "${state.lowStockMaterialsCount} مواد وصلت إلى حد المخزون الأدنى", dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
                     }
                 }
@@ -315,6 +352,30 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                 }
             }
         }
+    }
+    pendingMonthlyObligation.value?.let { obligation ->
+        AlertDialog(
+            onDismissRequest = { pendingMonthlyObligation.value = null },
+            title = { Text("تأكيد تسجيل المصروف") },
+            text = {
+                Text(
+                    "هل تريد تسجيل مصروف ${obligation.name} بمبلغ ${MoneyFormat.formatDzd(obligation.amountCents, state.settings.privacyMode)} لشهر ${DateUtils.formatYM(state.currentYM)}؟"
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.payObligationMonth(
+                        obligation,
+                        state.currentYM,
+                        "home-monthly-${obligation.id}-${state.currentYM}"
+                    )
+                    pendingMonthlyObligation.value = null
+                }) { Text("نعم، سجّل المصروف") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingMonthlyObligation.value = null }) { Text("لاحقاً") }
+            }
+        )
     }
 }
 
