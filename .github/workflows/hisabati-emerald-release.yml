@@ -6,6 +6,8 @@ on:
       - feature/sewing-maintenance-and-budget
       - feature/purple-3d-redesign
       - feature/hisabati-v5-emerald-vision
+      - feature/privacy-blur-final-release
+      - main
   workflow_dispatch:
 
 permissions:
