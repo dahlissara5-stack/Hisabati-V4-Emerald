@@ -3,6 +3,7 @@ package com.example
 import com.example.data.backup.BackupManager
 import com.example.data.backup.SandooqiBackupBundle
 import com.example.data.backup.SewingPatternBackup
+import com.example.data.backup.SewingMachineImageBackup
 import com.example.data.local.CreditorDebtEntity
 import com.example.data.local.MonthRecordEntity
 import com.example.data.local.ObligationEntity
@@ -71,6 +72,7 @@ class SandooqiDomainUnitTest {
         assertEquals("\u20663 000.00\u2069 دج", MoneyFormat.formatDzd(3_000_00L))
         assertEquals("3000.00", MoneyFormat.formatNumberOnly(3_000_00L))
         assertEquals("〰〰〰〰〰 دج", MoneyFormat.formatDzd(150_000_00L, privacyMode = true))
+        assertEquals("░▒▓▒░ دج", MoneyFormat.formatDzd(9_999_999_99L, privacyMode = true))
         assertEquals("〰〰〰〰〰 دج", MoneyFormat.formatDzd(9_999_999_99L, privacyMode = true))
         assertTrue(!MoneyFormat.formatDzd(150_000_00L, privacyMode = true).any { it.isDigit() })
     }
@@ -565,14 +567,42 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
-    fun backupManager_acceptsVersionFourAndRejectsUnsupportedVersions() {
-        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 4))
+    fun backupManager_acceptsVersionSixAndLegacyVersionsAndRejectsUnsupportedVersions() {
+        val currentBackup = BackupManager.encodeJson(
+            emptyBackupBundle(version = 6).copy(sewingMachines = emptyList())
+        )
+        val previousBackup = BackupManager.encodeJson(
+            emptyBackupBundle(version = 5).copy(sewingMachines = emptyList())
+        )
+        val legacyBackup = BackupManager.encodeJson(emptyBackupBundle(version = 4))
         val unsupportedLegacyBackup = BackupManager.encodeJson(emptyBackupBundle(version = 1))
-        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 5))
+        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 7))
 
-        assertEquals(4, BackupManager.decodeJson(currentBackup)?.version)
+        assertEquals(6, BackupManager.decodeJson(currentBackup)?.version)
+        assertEquals(5, BackupManager.decodeJson(previousBackup)?.version)
+        assertEquals(4, BackupManager.decodeJson(legacyBackup)?.version)
         assertNull(BackupManager.decodeJson(unsupportedLegacyBackup))
         assertNull(BackupManager.decodeJson(futureBackup))
+    }
+
+    @Test
+    fun backupManager_roundTripsPortableSewingMachineImages() {
+        val image = SewingMachineImageBackup(
+            machineId = 42L,
+            accessoryId = 7L,
+            mimeType = "image/png",
+            contentBase64 = "iVBORw0KGgo="
+        )
+        val json = BackupManager.encodeJson(
+            emptyBackupBundle(version = 6).copy(
+                sewingMachines = emptyList(),
+                sewingMachineImages = listOf(image)
+            )
+        )
+
+        val decoded = BackupManager.decodeJson(json)
+
+        assertEquals(listOf(image), decoded?.sewingMachineImages)
     }
 
 }
