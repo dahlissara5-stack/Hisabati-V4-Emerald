@@ -36,6 +36,8 @@ import com.example.ui.viewmodel.MainNavTab
 
 @Composable
 fun SandooqiTopHeader(
+    privacyMode: Boolean,
+    onTogglePrivacy: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenProfile: () -> Unit,
     modifier: Modifier = Modifier
@@ -56,6 +58,16 @@ fun SandooqiTopHeader(
                 Text("ملخص اليوم", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = onTogglePrivacy,
+                    modifier = Modifier.testTag("header_privacy_toggle_button")
+                ) {
+                    Icon(
+                        imageVector = if (privacyMode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        contentDescription = if (privacyMode) "إظهار المبالغ" else "إخفاء المبالغ",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
                 IconButton(onClick = onOpenNotifications, modifier = Modifier.testTag("header_notifications_button")) {
                     Icon(Icons.Outlined.NotificationsNone, contentDescription = "الإشعارات", tint = MaterialTheme.colorScheme.onSurface)
                 }
