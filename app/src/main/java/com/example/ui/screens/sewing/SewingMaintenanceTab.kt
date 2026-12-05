@@ -351,7 +351,7 @@ private fun SewingMaintenanceSection(
                         )
                     }
                     Text("القطعة: ${accessory.name}")
-                    Text("سعر الشراء: ${MoneyFormat.formatDzd(accessory.purchasePriceCents)}")
+                    Text("سعر الشراء: ${MoneyFormat.formatDzd(accessory.purchasePriceCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier)
                     Text("الكمية: ${accessory.quantity}")
                     if (accessory.notes.isNotBlank()) Text(accessory.notes)
                     OutlinedButton(onClick = {
