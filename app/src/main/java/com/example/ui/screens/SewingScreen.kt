@@ -33,6 +33,7 @@ import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
+import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.PhotographicScreenBanner
 import com.example.ui.components.StatTile
 import com.example.ui.screens.sewing.sewingCalendarItems
@@ -83,6 +84,14 @@ fun SewingScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 136.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            FintechScreenHeader(
+                title = "الخياطة والورشة",
+                subtitle = "إدارة الطلبيات والزبائن والماكينات والمخزون",
+                icon = Icons.Rounded.ContentCut
+            )
+        }
+
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Button(onClick = { showOrderForm = true }, shape = RoundedCornerShape(12.dp)) {
