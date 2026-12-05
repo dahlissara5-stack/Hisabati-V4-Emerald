@@ -71,7 +71,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                             Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null, tint = Color(0xFFA5B4FC), modifier = Modifier.size(21.dp))
                         }
                         Text(
-                            MoneyFormat.formatDzd(totalWealth, state.settings.privacyMode),
+                            MoneyFormat.formatDzd(totalWealth, false),
+                            modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
                             color = Color.White,
                             fontSize = 34.sp,
                             lineHeight = 42.sp,
@@ -233,7 +234,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(obligation.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                                     Text(
-                                        "${MoneyFormat.formatDzd(obligation.amountCents, state.settings.privacyMode)} • ${obligation.creditor.ifBlank { "دون جهة محددة" }}",
+                                        "${MoneyFormat.formatDzd(obligation.amountCents, false)} • ${obligation.creditor.ifBlank { "دون جهة محددة" }}",
+                                        modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -284,7 +286,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                                             maxLines = 1
                                         )
                                         Text(
-                                            MoneyFormat.formatDzd(customer.outstandingCents, state.settings.privacyMode),
+                                            MoneyFormat.formatDzd(customer.outstandingCents, false),
+                                            modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.error
@@ -327,7 +330,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                                 Text(tx.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                                 Text(tx.dateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Text((if (tx.type == "in") "+" else if (tx.type == "out") "−" else "") + MoneyFormat.formatDzd(tx.amountCents, state.settings.privacyMode), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = txTint, maxLines = 1)
+                            Text((if (tx.type == "in") "+" else if (tx.type == "out") "−" else "") + MoneyFormat.formatDzd(tx.amountCents, false), modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = txTint, maxLines = 1)
                         }
                         if (index < latestTransactions.lastIndex) HorizontalDivider(color = dashboardBorder.copy(alpha = 0.7f))
                     }
@@ -395,7 +398,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             title = { Text("تأكيد تسجيل المصروف") },
             text = {
                 Text(
-                    "هل تريد تسجيل مصروف ${obligation.name} بمبلغ ${MoneyFormat.formatDzd(obligation.amountCents, state.settings.privacyMode)} لشهر ${DateUtils.formatYM(state.currentYM)}؟"
+                    "هل تريد تسجيل مصروف ${obligation.name} بمبلغ ${MoneyFormat.formatDzd(obligation.amountCents, false)} لشهر ${DateUtils.formatYM(state.currentYM)}؟",
+                    modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier
                 )
             },
             confirmButton = {
