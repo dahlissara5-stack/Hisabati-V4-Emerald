@@ -264,6 +264,41 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         if (state.dueTodayOrdersCount > 0) DashboardAlertLine(Icons.Outlined.Today, "${state.dueTodayOrdersCount} طلبية موعدها اليوم", dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
                         if (overdueDebtGroups > 0) DashboardAlertLine(Icons.Outlined.WarningAmber, "$overdueDebtGroups جهة لديها ديون متأخرة", MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.DEBTS) }
                         if (state.overdueCustomerCount > 0) DashboardAlertLine(Icons.Outlined.PersonOff, "${state.overdueCustomerCount} زبائن لم يسددوا منذ شهر أو أكثر", MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.DEBTS) }
+                        if (state.overdueCustomerDetails.isNotEmpty()) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(start = 28.dp, top = 2.dp),
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                state.overdueCustomerDetails.take(5).forEach { customer ->
+                                    Row(
+                                        Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            customer.customerName,
+                                            modifier = Modifier.weight(1f),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1
+                                        )
+                                        Text(
+                                            MoneyFormat.formatDzd(customer.outstandingCents, state.settings.privacyMode),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    }
+                                }
+                                if (state.overdueCustomerDetails.size > 5) {
+                                    Text(
+                                        "و${state.overdueCustomerDetails.size - 5} زبائن آخرين",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
                         if (state.lowStockMaterialsCount > 0) DashboardAlertLine(Icons.Outlined.Inventory2, "${state.lowStockMaterialsCount} مواد وصلت إلى حد المخزون الأدنى", dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
                     }
                 }
