@@ -14,6 +14,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -52,6 +57,55 @@ fun RedMagicColorDiagnosticScreen() {
                 Text("123456", color = DiagnosticRed, fontSize = 30.sp)
                 Text("123456", color = DiagnosticBlue, fontSize = 30.sp)
             }
+        }
+        DiagnosticColorCard("2) نص Compose الأساسي (BasicText)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                BasicText(
+                    "123456",
+                    style = TextStyle(color = DiagnosticGreen, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                )
+                BasicText(
+                    "123456",
+                    style = TextStyle(color = DiagnosticRed, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                )
+                BasicText(
+                    "123456",
+                    style = TextStyle(color = DiagnosticBlue, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                )
+            }
+            Text(
+                "اختبار Compose Foundation مباشرةً دون مكوّن Material3 Text.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        DiagnosticColorCard("3) نص مرسوم بمحرك نص Compose على Canvas") {
+            val textMeasurer = rememberTextMeasurer()
+            Canvas(Modifier.fillMaxWidth().height(52.dp)) {
+                drawText(
+                    textMeasurer = textMeasurer,
+                    text = "123456",
+                    topLeft = Offset(8f, 0f),
+                    style = TextStyle(color = DiagnosticGreen, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                )
+                drawText(
+                    textMeasurer = textMeasurer,
+                    text = "123456",
+                    topLeft = Offset(size.width / 3f + 8f, 0f),
+                    style = TextStyle(color = DiagnosticRed, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                )
+                drawText(
+                    textMeasurer = textMeasurer,
+                    text = "123456",
+                    topLeft = Offset(size.width * 2f / 3f + 8f, 0f),
+                    style = TextStyle(color = DiagnosticBlue, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                )
+            }
+            Text(
+                "هذا يستخدم محرك قياس ورسم النص المدمج في Compose، وليس Android Canvas.drawText.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
         }
         DiagnosticColorCard("2) نص Android الأصلي (TextView)") {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
