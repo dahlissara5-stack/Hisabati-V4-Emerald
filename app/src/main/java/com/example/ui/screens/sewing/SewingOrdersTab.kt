@@ -90,7 +90,7 @@ fun LazyListScope.sewingOrdersItems(
     item {
         SandooqiCard {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(14.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
