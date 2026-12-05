@@ -343,7 +343,7 @@ fun MoneyText(
     Text(
         text = MoneyFormat.formatDzd(cents, privacyMode = false),
         color = color,
-        style = style.copy(fontFeatureSettings = "tnum"),
+        style = style,
         fontWeight = FontWeight.ExtraBold,
         maxLines = 2,
         softWrap = true,
@@ -397,7 +397,7 @@ fun StatTile(
                 )
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.ExtraBold,
                     color = accentColor,
                     maxLines = 3,
