@@ -153,16 +153,29 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val lowMats = sew.mats.count { it.qty <= it.minQty }
         val dueToday = sew.orders.count { !it.isCancelled && !it.isDone && it.dueDateISO == today }
         val monthAgoISO = runCatching { java.time.LocalDate.parse(today).minusMonths(1).toString() }.getOrDefault(today)
-        val overdueCustomerNames = buildSet {
-            recGroups.filter { group ->
-                group.debts.any { it.amountCents > it.paidCents && it.dateISO.isNotBlank() && it.dateISO <= monthAgoISO }
-            }.forEach { add(it.creditor.trim()) }
-            sew.orders.filter {
-                !it.isCancelled && it.client.isNotBlank() &&
-                    LedgerCalculator.orderRemainingCents(it) > 0L &&
-                    it.dateISO.isNotBlank() && it.dateISO <= monthAgoISO
-            }.forEach { add(it.client.trim()) }
-        }.count { it.isNotBlank() }
+        val overdueCustomerAmounts = linkedMapOf<String, Long>()
+        recGroups.forEach { group ->
+            group.debts.filter {
+                it.amountCents > it.paidCents && it.dateISO.isNotBlank() && it.dateISO <= monthAgoISO
+            }.forEach { debt ->
+                val name = debt.creditor.trim().ifBlank { "زبون غير محدد" }
+                overdueCustomerAmounts[name] = (overdueCustomerAmounts[name] ?: 0L) +
+                    (debt.amountCents - debt.paidCents).coerceAtLeast(0L)
+            }
+        }
+        sew.orders.filter {
+            !it.isCancelled && it.client.isNotBlank() &&
+                LedgerCalculator.orderRemainingCents(it) > 0L &&
+                it.dateISO.isNotBlank() && it.dateISO <= monthAgoISO
+        }.forEach { order ->
+            val name = order.client.trim()
+            overdueCustomerAmounts[name] = (overdueCustomerAmounts[name] ?: 0L) +
+                LedgerCalculator.orderRemainingCents(order)
+        }
+        val overdueCustomerDetails = overdueCustomerAmounts
+            .filterValues { it > 0L }
+            .map { (name, amount) -> OverdueCustomerSummary(name, amount) }
+            .sortedByDescending { it.outstandingCents }
         val monthlyObligationsDue = core.obls.filter {
             it.isRecurringBill && curYm in LedgerCalculator.obligationUnpaidMonths(it, curYm)
         }
@@ -208,7 +221,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             billSpikes = spikes,
             lowStockMaterialsCount = lowMats,
             dueTodayOrdersCount = dueToday,
-            overdueCustomerCount = overdueCustomerNames,
+            overdueCustomerCount = overdueCustomerDetails.size,
+            overdueCustomerDetails = overdueCustomerDetails,
             monthlyObligationsDue = monthlyObligationsDue,
             toastMessage = ui.toast,
             showVoiceDialog = ui.showVoice,
