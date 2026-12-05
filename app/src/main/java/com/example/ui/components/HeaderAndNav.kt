@@ -297,7 +297,7 @@ private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): Imag
             MainNavTab.TREASURY -> Icons.Rounded.AccountBalance
             MainNavTab.SEWING -> Icons.Rounded.ContentCut
             MainNavTab.REPORTS -> Icons.Rounded.Insights
-            MainNavTab.EXPENSES -> Icons.Rounded.ShoppingCart
+            MainNavTab.EXPENSES -> Icons.Rounded.CreditCard
             MainNavTab.DEBTS -> Icons.Rounded.RequestQuote
             MainNavTab.BUDGET -> Icons.Rounded.Savings
             MainNavTab.TOOLS -> Icons.Rounded.Tune
@@ -311,7 +311,7 @@ private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): Imag
     return when (tab) {
         MainNavTab.HOME -> if (useRounded) Icons.Rounded.Home else Icons.Outlined.Home
         MainNavTab.TREASURY -> if (useRounded) Icons.Rounded.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet
-        MainNavTab.EXPENSES, MainNavTab.DEBTS -> if (useRounded) Icons.Rounded.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet
+        MainNavTab.EXPENSES, MainNavTab.DEBTS -> if (useRounded) Icons.Rounded.CreditCard else Icons.Outlined.CreditCard
         MainNavTab.BUDGET -> if (useRounded) Icons.Rounded.Savings else Icons.Outlined.Savings
         MainNavTab.SEWING -> if (useRounded) Icons.Rounded.ReceiptLong else Icons.Outlined.ReceiptLong
         MainNavTab.REPORTS -> if (useRounded) Icons.Rounded.BarChart else Icons.Outlined.BarChart
