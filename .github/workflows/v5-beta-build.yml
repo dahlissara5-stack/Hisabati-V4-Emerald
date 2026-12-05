@@ -2,6 +2,9 @@ name: Build Hisabati V5 Beta APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/v5-beta-isolated
 
 permissions:
   contents: read
