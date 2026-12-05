@@ -1301,7 +1301,7 @@ fun DebtsScreen(
                         if (directAmount > 0L) {
                             Text(
                                 "سيتم خصم ${MoneyFormat.formatDzd(directAmount, privacy)} من الحساب العائلي هذا الشهر",
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().then(if (privacy) Modifier.blur(7.dp) else Modifier),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -1643,7 +1643,7 @@ fun DebtsScreen(
             title = { Text(if (isRec) "تحصيل مستحق: ${group.creditor}" else "تسديد دين: ${group.creditor}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("المتبقي: ${MoneyFormat.formatDzd(group.remainingCents, privacy)}")
+                    Text("المتبقي: ${MoneyFormat.formatDzd(group.remainingCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier)
                     OutlinedTextField(
                         value = payAmountText,
                         onValueChange = { payAmountText = it },
