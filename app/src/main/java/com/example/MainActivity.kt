@@ -58,6 +58,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Brush
@@ -264,11 +265,11 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text("ذمم الزبائن", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-                                    Text(MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, state.settings.privacyMode), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                                    Text(MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, false), modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
                                 }
                                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text("المحصّل", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-                                    Text(MoneyFormat.formatDzd(state.workshopSummary.collectedNetCents, state.settings.privacyMode), color = IncomeGreen, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                                    Text(MoneyFormat.formatDzd(state.workshopSummary.collectedNetCents, false), modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier, color = IncomeGreen, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
                                 }
                             }
                         }
