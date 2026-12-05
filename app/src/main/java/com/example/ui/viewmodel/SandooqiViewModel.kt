@@ -259,6 +259,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     fun selectReportMonth(ym: String) { _reportYM.value = ym }
     fun clearToast() { _toast.value = null }
     fun showToast(msg: String) { _toast.value = msg }
+
+    private fun privacyMoney(cents: Long): String =
+        if (uiState.value.settings.privacyMode) "••••• دج" else MoneyFormat.formatDzd(cents)
     fun setVoiceDialog(show: Boolean) { _showVoice.value = show }
     fun setSearchDialog(show: Boolean) { _showSearch.value = show }
     fun setMonthCloseDialog(show: Boolean) { _showMonthClose.value = show }
@@ -417,7 +420,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast(error)
         } else {
             _showMonthClose.value = false
-            showToast("تم إغلاق ${DateUtils.formatYM(ym)} وترحيل ${MoneyFormat.formatDzd(carryForwardAmount)}")
+            showToast("تم إغلاق ${DateUtils.formatYM(ym)} وترحيل ${privacyMoney(carryForwardAmount)}")
         }
     }
 
@@ -480,7 +483,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 showToast(error)
                 onResult?.invoke(false)
             } else {
-                showToast("تم التحويل (${MoneyFormat.formatDzd(amountCents)}) بنجاح")
+                showToast("تم التحويل (${privacyMoney(amountCents)}) بنجاح")
                 onResult?.invoke(true)
             }
         } finally {
@@ -658,7 +661,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 )
             )
         }
-        showToast(if (isCredit) "سُجّل ${MoneyFormat.formatDzd(totalCents)} دين عند ${shopOrCreditor.trim()}" else "تم تسجيل مصروف ${MoneyFormat.formatDzd(totalCents)}")
+        showToast(if (isCredit) "سُجّل ${privacyMoney(totalCents)} دين عند ${shopOrCreditor.trim()}" else "تم تسجيل مصروف ${privacyMoney(totalCents)}")
         onSaved?.invoke()
     }
 
@@ -675,7 +678,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 expenseCategory = preset.category
             )
         )
-        showToast("تم خصم ${MoneyFormat.formatDzd(preset.amountCents)} (${preset.name})")
+        showToast("تم خصم ${privacyMoney(preset.amountCents)} (${preset.name})")
     }
 
     fun addMarketItem(name: String, qty: Double, unit: String, unitPriceCents: Long, imageUri: String = "", categoryKey: String = "") = viewModelScope.launch {
@@ -759,7 +762,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 val available = latestDebts
                     .filter { it.creditor.trim().ifEmpty { "تاجر / محل" } == creditor.trim() && it.kind in eligibleKinds }
                     .sumOf { max(0L, it.amountCents - it.paidCents) }
-                Pair(if (available == 0L) "لا توجد ديون مفتوحة لهذا الاسم" else "المبلغ يتجاوز إجمالي المتبقي: ${MoneyFormat.formatDzd(available)}", 0L)
+                Pair(if (available == 0L) "لا توجد ديون مفتوحة لهذا الاسم" else "المبلغ يتجاوز إجمالي المتبقي: ${privacyMoney(available)}", 0L)
             } else {
                 val invalid = allocations.any { allocation ->
                     val debt = latestDebts.firstOrNull { it.id == allocation.debtId }
@@ -817,8 +820,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
         val (error, applied) = result
         if (error != null) showToast(error)
-        else showToast(if (isReceivable) "تم تحصيل ${MoneyFormat.formatDzd(applied)} من $creditor"
-            else "تم تسديد ${MoneyFormat.formatDzd(applied)} لـ $creditor")
+        else showToast(if (isReceivable) "تم تحصيل ${privacyMoney(applied)} من $creditor"
+            else "تم تسديد ${privacyMoney(applied)} لـ $creditor")
     }
 
     fun paySingleDebt(debt: CreditorDebtEntity, requestId: String) = viewModelScope.launch {
@@ -857,7 +860,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             -1L -> showToast("نوع الدين غير مدعوم في هذه العملية")
             -2L -> showToast("تعذر التحقق من طلب الدفع")
             0L -> showToast("هذا الدين مسدد مسبقاً أو سبق تسجيل العملية")
-            else -> showToast("تم تسجيل التسديد/التحصيل: ${MoneyFormat.formatDzd(result)}")
+            else -> showToast("تم تسجيل التسديد/التحصيل: ${privacyMoney(result)}")
         }
     }
 
@@ -954,7 +957,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         else if (result == -1L) showToast("هذا السجل ليس من سجلات الكراء")
         else if (result == -2L) showToast("تعذر التحقق من طلب التسديد")
         else if (result == 0L) showToast("تم تسديد هذا السجل مسبقاً أو سبق تسجيل العملية")
-        else showToast("تم تسجيل حركة الكراء بقيمة ${MoneyFormat.formatDzd(result)}")
+        else showToast("تم تسجيل حركة الكراء بقيمة ${privacyMoney(result)}")
     }
 
     fun addBillOrObligation(name: String, amountCents: Long, creditor: String, dateISO: String, isPaid: Boolean, isRecurring: Boolean, unpaidMonths: Int, photoUri: String = "") = viewModelScope.launch {
@@ -1289,7 +1292,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
         }
         showToast(
-            if (allocated) "تم تخصيص ${MoneyFormat.formatDzd(amount)} لبند ${envelope.name} دون تسجيل مصروف"
+            if (allocated) "تم تخصيص ${privacyMoney(amount)} لبند ${envelope.name} دون تسجيل مصروف"
             else "المبلغ يتجاوز الرصيد المتاح غير المخصص في الخزينة"
         )
     }
@@ -1405,7 +1408,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 amountCents = amountCents
             )
         )
-        showToast("تم تسجيل دخل ${MoneyFormat.formatDzd(amountCents)} في ${accountTitle(accountId)}")
+        showToast("تم تسجيل دخل ${privacyMoney(amountCents)} في ${accountTitle(accountId)}")
     }
 
     fun addSavingsGoal(name: String, targetCents: Long) = viewModelScope.launch {
@@ -1460,7 +1463,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 null
             }
         }
-        if (error != null) showToast(error) else showToast("تم إيداع ${MoneyFormat.formatDzd(amountCents)} في ${goal.name}")
+        if (error != null) showToast(error) else showToast("تم إيداع ${privacyMoney(amountCents)} في ${goal.name}")
     }
 
     fun withdrawFromGoal(goal: SavingsGoalEntity, amountCents: Long, dest: String) = viewModelScope.launch {
@@ -1492,7 +1495,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
         }
         if (error != null) showToast(error)
-        else showToast("تم سحب ${MoneyFormat.formatDzd(amountCents)} من ${goal.name}")
+        else showToast("تم سحب ${privacyMoney(amountCents)} من ${goal.name}")
     }
 
     fun deleteGoal(goal: SavingsGoalEntity) = viewModelScope.launch {
@@ -1521,7 +1524,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             seasonDao.update(current.copy(savedCents = Math.addExact(current.savedCents, addCents)))
             true
         }
-        showToast(if (result) "تم تخصيص ${MoneyFormat.formatDzd(addCents)} لـ ${season.name}" else "ميزانية الموسم غير موجودة")
+        showToast(if (result) "تم تخصيص ${privacyMoney(addCents)} لـ ${season.name}" else "ميزانية الموسم غير موجودة")
     }
 
     fun deleteSeasonalBudget(id: Long) = viewModelScope.launch {
@@ -1726,7 +1729,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
         if (error != null) showToast(error)
         else if (markDelivered) showToast("تم تسجيل الدفعة وتسليم الطلبية ونقلها إلى الأرشيف")
-        else showToast("تم تسجيل دفعة ${MoneyFormat.formatDzd(amountCents)}")
+        else showToast("تم تسجيل دفعة ${privacyMoney(amountCents)}")
     }
 
     fun updateOrderStage(order: TailoringOrderEntity, newStage: String) = viewModelScope.launch {
@@ -2197,7 +2200,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
         }
         if (error != null) showToast(error)
-        else showToast("تم تسجيل دفعة ${MoneyFormat.formatDzd(amountCents)} لمشروع ${project.name}")
+        else showToast("تم تسجيل دفعة ${privacyMoney(amountCents)} لمشروع ${project.name}")
     }
 
     fun updateSewProjectStatus(project: SewProjectEntity, status: String) = viewModelScope.launch {
@@ -2255,7 +2258,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 amountCents = amt
             )
         )
-        showToast("تمت إضافة ${MoneyFormat.formatDzd(amt)} لصندوق الخياطة")
+        showToast("تمت إضافة ${privacyMoney(amt)} لصندوق الخياطة")
     }
 
     fun addSewingThreadExpense(qty: Int, priceCents: Long) = viewModelScope.launch {
@@ -2271,7 +2274,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 name = "استهلاك خيط ($qty بكرة)", amountCents = amt
             )
         )
-        showToast("تم خصم ${MoneyFormat.formatDzd(amt)} من صندوق الخياطة")
+        showToast("تم خصم ${privacyMoney(amt)} من صندوق الخياطة")
     }
 
     fun addSewDebt(isReceivable: Boolean, name: String, amountCents: Long, dueISO: String) = viewModelScope.launch {
@@ -2484,13 +2487,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val state = uiState.value
         val hits = mutableListOf<SearchHit>()
         state.transactions.filter { it.name.lowercase().contains(q) || it.creditor.lowercase().contains(q) }.take(15).forEach {
-            hits.add(SearchHit("عملية", it.name, "${it.dateISO} • ${MoneyFormat.formatDzd(it.amountCents)}", MainNavTab.REPORTS))
+            hits.add(SearchHit("عملية", it.name, "${it.dateISO} • ${privacyMoney(it.amountCents)}", MainNavTab.REPORTS))
         }
         state.creditorGroups.filter { it.creditor.lowercase().contains(q) }.take(10).forEach {
-            hits.add(SearchHit("دين محل", it.creditor, "المتبقي ${MoneyFormat.formatDzd(it.remainingCents)}", MainNavTab.DEBTS))
+            hits.add(SearchHit("دين محل", it.creditor, "المتبقي ${privacyMoney(it.remainingCents)}", MainNavTab.DEBTS))
         }
         state.orders.filter { it.client.lowercase().contains(q) || it.item.lowercase().contains(q) }.take(10).forEach {
-            hits.add(SearchHit("طلبية خياطة", "${it.client} — ${it.item}", "${it.stage} • ${MoneyFormat.formatDzd(it.totalCents)}", MainNavTab.SEWING))
+            hits.add(SearchHit("طلبية خياطة", "${it.client} — ${it.item}", "${it.stage} • ${privacyMoney(it.totalCents)}", MainNavTab.SEWING))
         }
         state.warranties.filter { it.deviceName.lowercase().contains(q) }.take(5).forEach {
             hits.add(SearchHit("ضمان", it.deviceName, "ينتهي ${it.expiryDateISO}", MainNavTab.TOOLS))
