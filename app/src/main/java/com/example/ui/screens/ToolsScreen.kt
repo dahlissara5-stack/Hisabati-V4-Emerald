@@ -307,6 +307,10 @@ fun ToolsScreen(
         ReportsScreen(state = state, viewModel = viewModel)
         return
     }
+    if (subTab == 5 && com.example.BuildConfig.DEBUG) {
+        RedMagicColorDiagnosticScreen()
+        return
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -399,6 +403,15 @@ fun ToolsScreen(
                     accent = MaterialTheme.colorScheme.primary,
                     onClick = { subTab = 4 }
                 )
+                if (com.example.BuildConfig.DEBUG) {
+                    ToolsSectionTab(
+                        title = "تشخيص ألوان REDMAGIC 🧪",
+                        selected = subTab == 5,
+                        modifier = Modifier.fillMaxWidth().testTag("tools_subtab_redmagic_diagnostic"),
+                        accent = MaterialTheme.colorScheme.tertiary,
+                        onClick = { subTab = 5 }
+                    )
+                }
             }
         }
 
