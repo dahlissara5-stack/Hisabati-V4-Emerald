@@ -22,6 +22,9 @@ import com.example.domain.MoneyFormat
 import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
+import com.example.ui.theme.FintechRed
+import com.example.ui.theme.FintechGreen
+import com.example.ui.theme.FintechBlue
 
 @Composable
 fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
