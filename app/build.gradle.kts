@@ -55,7 +55,6 @@ android {
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
     }
-  }
     create("beta") {
       initWith(getByName("debug"))
       applicationIdSuffix = ".beta"
