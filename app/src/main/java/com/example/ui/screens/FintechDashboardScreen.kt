@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -191,12 +192,12 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("الإيرادات", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(MoneyFormat.formatDzd(income, state.settings.privacyMode), style = MaterialTheme.typography.bodySmall, color = com.example.ui.theme.FintechGreen, fontWeight = FontWeight.Bold)
+                            Text(MoneyFormat.formatDzd(income, false), modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, color = com.example.ui.theme.FintechGreen, fontWeight = FontWeight.Bold)
                         }
                         LinearProgressIndicator(progress = income.toFloat() / total.toFloat(), modifier = Modifier.fillMaxWidth().height(8.dp), color = com.example.ui.theme.FintechGreen, trackColor = MaterialTheme.colorScheme.surfaceVariant)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("المصروفات المسجلة", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(MoneyFormat.formatDzd(expense, state.settings.privacyMode), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                            Text(MoneyFormat.formatDzd(expense, false), modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
                         }
                         LinearProgressIndicator(progress = expense.toFloat() / total.toFloat(), modifier = Modifier.fillMaxWidth().height(8.dp), color = MaterialTheme.colorScheme.error, trackColor = MaterialTheme.colorScheme.surfaceVariant)
                     }
@@ -204,12 +205,12 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column {
                             Text("الادخار المسجل", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(MoneyFormat.formatDzd(state.totalSavingsCents, state.settings.privacyMode), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text(MoneyFormat.formatDzd(state.totalSavingsCents, false), modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text("مستحقات لك", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             val receivables = state.receivableGroups.sumOf { it.remainingCents } + state.openRentReceivablesCents
-                            Text(MoneyFormat.formatDzd(receivables, state.settings.privacyMode), fontWeight = FontWeight.Bold, color = com.example.ui.theme.FintechGreen)
+                            Text(MoneyFormat.formatDzd(receivables, false), modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier, fontWeight = FontWeight.Bold, color = com.example.ui.theme.FintechGreen)
                         }
                     }
                 }
@@ -423,7 +424,7 @@ private fun AccountBalanceLine(title: String, amount: Long, icon: ImageVector, t
             }
         }
         Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-        Text(MoneyFormat.formatDzd(amount, privacy), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+        Text(MoneyFormat.formatDzd(amount, false), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
     }
 }
 
@@ -485,7 +486,7 @@ private fun DashboardStat(
                 Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
                 Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
-            Text(MoneyFormat.formatDzd(amount, privacy), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            Text(MoneyFormat.formatDzd(amount, false), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, maxLines = 1)
         }
     }
 }
@@ -503,7 +504,7 @@ private fun WorkshopMoneyLine(label: String, amount: Long, tint: Color, privacy:
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = if (emphasized) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
             fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Normal, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(MoneyFormat.formatDzd(amount, privacy), style = if (emphasized) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+        Text(MoneyFormat.formatDzd(amount, false), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = if (emphasized) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold, color = tint, maxLines = 1)
     }
 }
