@@ -18,6 +18,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -35,7 +37,8 @@ fun SectionPdfExportButton(
     title: String,
     fileName: String,
     details: List<String>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    iconOnly: Boolean = false
 ) {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(
@@ -51,10 +54,23 @@ fun SectionPdfExportButton(
         }
     }
 
-    Button(onClick = { launcher.launch(fileName) }, modifier = modifier) {
-        Icon(Icons.Rounded.PictureAsPdf, contentDescription = null)
-        Spacer(Modifier.width(8.dp))
-        Text("تصدير PDF")
+    if (iconOnly) {
+        IconButton(
+            onClick = { launcher.launch(fileName) },
+            modifier = modifier.size(40.dp)
+        ) {
+            Icon(
+                Icons.Rounded.PictureAsPdf,
+                contentDescription = "تصدير PDF",
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+    } else {
+        Button(onClick = { launcher.launch(fileName) }, modifier = modifier) {
+            Icon(Icons.Rounded.PictureAsPdf, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("تصدير PDF")
+        }
     }
 }
 
