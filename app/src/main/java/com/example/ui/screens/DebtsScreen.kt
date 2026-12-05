@@ -169,7 +169,7 @@ fun DebtsScreen(
             icon = Icons.Rounded.ReceiptLong,
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 8.dp)
         )
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.weight(1f)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
