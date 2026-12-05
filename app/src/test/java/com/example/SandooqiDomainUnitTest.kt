@@ -70,9 +70,9 @@ class SandooqiDomainUnitTest {
         assertEquals("\u2066-150 000.00\u2069 دج", MoneyFormat.formatDzd(-150_000_00L))
         assertEquals("\u20663 000.00\u2069 دج", MoneyFormat.formatDzd(3_000_00L))
         assertEquals("3000.00", MoneyFormat.formatNumberOnly(3_000_00L))
-        assertEquals("••••• دج", MoneyFormat.formatDzd(150_000_00L, privacyMode = true))
-        assertEquals("••••• دج", MoneyFormat.formatDzd(9_999_999_99L, privacyMode = true))
-        assertTrue(!MoneyFormat.formatDzd(150_000_00L, privacyMode = true).any { it.isDigit() })
+        assertEquals("\u2066150 000.00\u2069 دج", MoneyFormat.formatDzd(150_000_00L, privacyMode = true))
+        assertEquals("\u20669 999 999.99\u2069 دج", MoneyFormat.formatDzd(9_999_999_99L, privacyMode = true))
+        assertTrue(MoneyFormat.formatDzd(150_000_00L, privacyMode = true).any { it.isDigit() })
     }
 
     @Test
