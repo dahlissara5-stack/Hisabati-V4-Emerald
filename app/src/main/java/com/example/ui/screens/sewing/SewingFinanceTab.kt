@@ -475,7 +475,8 @@ private fun SewingFinanceDashboardAndCashbox(
             SectionHeader(
                 title = "حركات صندوق الخياطة",
                 subtitle = "رصيد صندوق الخياطة: ${MoneyFormat.formatDzd(state.currentReport.sewing.balanceCents, privacy)}",
-                icon = Icons.Rounded.PointOfSale
+                icon = Icons.Rounded.PointOfSale,
+                subtitleModifier = if (privacy) Modifier.blur(7.dp) else Modifier
             )
             Spacer(Modifier.height(10.dp))
 
