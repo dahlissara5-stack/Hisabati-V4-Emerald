@@ -54,39 +54,39 @@ object SandooqiPalettes {
     )
     val navy = SandooqiPaletteSpec(
         key = "navy",
-        label = "أزرق ملكي",
-        headerStart = NavyHeaderStart,
-        headerEnd = NavyHeaderEnd,
-        darkHeaderStart = Color(0xFF0A1228),
-        darkHeaderEnd = Color(0xFF1E3A8A),
-        lightPrimary = NavyPrimary,
-        lightContainer = NavyContainer,
-        darkPrimary = NavyBright,
-        darkContainer = Color(0xFF1E3A8A),
-        lightSecondary = TealPrimary,
-        lightSecondaryContainer = Color(0xFFCCFBF1),
-        lightOnSecondaryContainer = Color(0xFF0F766E),
-        darkSecondary = Color(0xFF2DD4BF),
-        darkSecondaryContainer = Color(0xFF134E4A),
-        darkOnSecondaryContainer = Color(0xFF99F6E4)
+        label = "ياقوتي ونحاسي",
+        headerStart = Color(0xFF7F1D3A),
+        headerEnd = Color(0xFFC56A3D),
+        darkHeaderStart = Color(0xFF2A1020),
+        darkHeaderEnd = Color(0xFF713B2B),
+        lightPrimary = Color(0xFF8B2348),
+        lightContainer = Color(0xFFF8E7E9),
+        darkPrimary = Color(0xFFFF9B70),
+        darkContainer = Color(0xFF54283A),
+        lightSecondary = Color(0xFFB86A3B),
+        lightSecondaryContainer = Color(0xFFFCEBDD),
+        lightOnSecondaryContainer = Color(0xFF7C3D20),
+        darkSecondary = Color(0xFFFFC08A),
+        darkSecondaryContainer = Color(0xFF633D2A),
+        darkOnSecondaryContainer = Color(0xFFFFE3C7)
     )
     val teal = SandooqiPaletteSpec(
         key = "teal",
-        label = "بترولي زمردي",
-        headerStart = TealHeaderStart,
-        headerEnd = TealHeaderEnd,
-        darkHeaderStart = Color(0xFF061E26),
-        darkHeaderEnd = Color(0xFF0F766E),
-        lightPrimary = TealPrimary,
-        lightContainer = TealContainer,
-        darkPrimary = TealBright,
-        darkContainer = Color(0xFF115E59),
-        lightSecondary = NavyPrimary,
-        lightSecondaryContainer = NavyContainer,
-        lightOnSecondaryContainer = NavyHeaderEnd,
-        darkSecondary = Color(0xFF38BDF8),
-        darkSecondaryContainer = Color(0xFF0C4A6E),
-        darkOnSecondaryContainer = Color(0xFFBAE6FD)
+        label = "ذهبي وفحمي",
+        headerStart = Color(0xFF8A5A00),
+        headerEnd = Color(0xFFE0A526),
+        darkHeaderStart = Color(0xFF211A0C),
+        darkHeaderEnd = Color(0xFF72501A),
+        lightPrimary = Color(0xFF8A5A00),
+        lightContainer = Color(0xFFFFF2CC),
+        darkPrimary = Color(0xFFFFC857),
+        darkContainer = Color(0xFF493512),
+        lightSecondary = Color(0xFF334155),
+        lightSecondaryContainer = Color(0xFFE2E8F0),
+        lightOnSecondaryContainer = Color(0xFF1E293B),
+        darkSecondary = Color(0xFFCBD5E1),
+        darkSecondaryContainer = Color(0xFF334155),
+        darkOnSecondaryContainer = Color(0xFFF1F5F9)
     )
     // Retain the legacy violet palette definition for compatibility with older saved settings.
     // New and migrated installations use emerald; violet is not selectable.
@@ -186,11 +186,11 @@ fun SandooqiTheme(
     val useDark = darkTheme
     val colorScheme = if (useDark) {
         darkColorScheme(
-            primary = FintechBlue,
+            primary = spec.darkPrimary,
             onPrimary = Color.White,
             primaryContainer = spec.darkContainer,
             onPrimaryContainer = Color(0xFFF1F5F9),
-            secondary = FintechBlue,
+            secondary = spec.darkSecondary,
             onSecondary = Color(0xFF042F2E),
             secondaryContainer = spec.darkSecondaryContainer,
             onSecondaryContainer = spec.darkOnSecondaryContainer,
@@ -224,33 +224,13 @@ fun SandooqiTheme(
             onTertiary = Color.White,
             tertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFFFFF1CC) else spec.lightContainer,
             onTertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFF7A4300) else spec.headerStart,
-            background = when (themeStyle) {
-                "mono-white" -> Color.White
-                "mono-black" -> Color.Black
-                else -> Color(0xFFF5F2FB)
-            },
-            onBackground = if (themeStyle == "mono-black") Color.White else Color(0xFF0F172A),
-            surface = when (themeStyle) {
-                "mono-white" -> Color.White
-                "mono-black" -> Color(0xFF0B0B0B)
-                else -> PureWhiteCard
-            },
-            onSurface = if (themeStyle == "mono-black") Color.White else Color(0xFF0F172A),
-            surfaceVariant = when (themeStyle) {
-                "mono-white" -> Color(0xFFF2F2F2)
-                "mono-black" -> Color(0xFF1A1A1A)
-                else -> SoftSlateSurface
-            },
-            onSurfaceVariant = when (themeStyle) {
-                "mono-white" -> Color(0xFF475569)
-                "mono-black" -> Color(0xFFE5E7EB)
-                else -> Color(0xFF64748B)
-            },
-            outline = when (themeStyle) {
-                "mono-white" -> Color(0xFF777777)
-                "mono-black" -> Color(0xFF666666)
-                else -> SlateBorder
-            },
+            background = AppLightBg,
+            onBackground = Color(0xFF0F172A),
+            surface = PureWhiteCard,
+            onSurface = Color(0xFF0F172A),
+            surfaceVariant = SoftSlateSurface,
+            onSurfaceVariant = Color(0xFF475569),
+            outline = SlateBorder,
             error = ExpenseRed,
             onError = Color.White,
             errorContainer = RedSoft,
