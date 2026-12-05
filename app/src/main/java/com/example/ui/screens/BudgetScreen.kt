@@ -229,7 +229,8 @@ fun BudgetScreen(
                         value: String,
                         icon: androidx.compose.ui.graphics.vector.ImageVector,
                         accent: androidx.compose.ui.graphics.Color,
-                        modifier: Modifier = Modifier
+                        modifier: Modifier = Modifier,
+                        privacyMode: Boolean = false
                     ) {
                         Surface(
                             modifier = modifier,
@@ -251,7 +252,7 @@ fun BudgetScreen(
                                     }
                                 }
                                 Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                                Text(value, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 3, softWrap = true)
+                                Text(value, modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 3, softWrap = true)
                             }
                         }
                     }
@@ -261,21 +262,21 @@ fun BudgetScreen(
                         icon = Icons.Rounded.AccountBalanceWallet,
                         accent = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f)
-                    )
+                    , privacyMode = privacy)
                     SummaryTile(
                         title = "المخصص",
                         value = MoneyFormat.formatDzd(allocatedSumCents, privacy),
                         icon = Icons.Rounded.PieChart,
                         accent = GoldAccent,
                         modifier = Modifier.weight(1f)
-                    )
+                    , privacyMode = privacy)
                     SummaryTile(
                         title = "المتبقي",
                         value = MoneyFormat.formatDzd(remainingBudgetCents, privacy),
                         icon = Icons.Rounded.Savings,
                         accent = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed,
                         modifier = Modifier.weight(1f)
-                    )
+                    , privacyMode = privacy)
                 }
 
                 Spacer(Modifier.height(12.dp))
