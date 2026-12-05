@@ -34,6 +34,7 @@ data class OverdueCustomerSummary(
 )
 
 data class SandooqiUiState(
+    val isInitialLoading: Boolean = true,
     val selectedTab: MainNavTab = MainNavTab.HOME,
     val currentYM: String = DateUtils.currentYM(),
     val reportYM: String = DateUtils.currentYM(),
