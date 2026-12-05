@@ -52,23 +52,11 @@ import kotlin.math.max
 fun SewingScreen(
     state: SandooqiUiState,
     viewModel: SandooqiViewModel,
-    onFabActionChange: ((() -> Unit)?) -> Unit = {}
 ) {
     val privacy = state.settings.privacyMode
     var subTab by remember { mutableIntStateOf(0) } // 0=الطلبيات, 1=المواعيد, 2=الزبائن, 3=الورشة, 4=المالية
     var weekOffset by remember { mutableIntStateOf(0) }
     var showOrderForm by remember { mutableStateOf(false) }
-
-    SideEffect {
-        onFabActionChange {
-            when (subTab) {
-                0 -> showOrderForm = true
-                6 -> viewModel.showToast("قسم أدوات التفصيل مفتوح؛ نموذج إضافة ملف المقاسات متاح في أعلى الأرشيف")
-                2 -> subTab = 6
-                else -> viewModel.showToast("اختر قسم الطلبيات أو أدوات التفصيل للإضافة السريعة")
-            }
-        }
-    }
 
     var prefillClient by remember { mutableStateOf("") }
     var prefillPhone by remember { mutableStateOf("") }
@@ -95,6 +83,15 @@ fun SewingScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 136.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Button(onClick = { showOrderForm = true }, shape = RoundedCornerShape(12.dp)) {
+                    Icon(Icons.Rounded.Add, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("طلبية جديدة")
+                }
+            }
+        }
         item {
             PhotographicScreenBanner(
                 title = "الخياطة والورشة",

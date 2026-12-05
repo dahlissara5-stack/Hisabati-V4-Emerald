@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -214,24 +215,16 @@ fun HomeScreen(
             }
         }
         // Premium monthly overview
-        // Quick Action Shortcuts + Customizable 1-Tap Quick Expenses
+        // Three compact dashboard actions replace the global bottom add button.
         item {
             SandooqiCard {
-                SectionHeader(title = "اختصارات سريعة", icon = Icons.Rounded.Bolt)
-                Spacer(Modifier.height(10.dp))
-                  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                          ShortcutChip("خياطة", Icons.Rounded.ContentCut, SewingAccent, Modifier.weight(1f), "shortcut_sewing") { viewModel.selectTab(MainNavTab.SEWING) }
-                          ShortcutChip("صوت", Icons.Rounded.Mic, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f), "shortcut_voice") { viewModel.setVoiceDialog(true) }
-                      }
-                      ShortcutChip(
-                          "تنظيم الميزانية",
-                          Icons.Rounded.Savings,
-                          HotBlue,
-                          Modifier.fillMaxWidth(),
-                          "shortcut_budget"
-                      ) { viewModel.selectTab(MainNavTab.BUDGET) }
-                  }
+                SectionHeader(title = "إجراءات سريعة", icon = Icons.Outlined.Bolt)
+                Spacer(Modifier.height(12.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    DashboardQuickAction("إضافة مصروف", Icons.Outlined.Add, Modifier.weight(1f)) { viewModel.setQuickAddSheet(true) }
+                    DashboardQuickAction("إضافة طلبية", Icons.Outlined.ContentCut, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.SEWING) }
+                    DashboardQuickAction("تصدير تقرير", Icons.Outlined.FileDownload, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.REPORTS) }
+                }
                 if (state.settings.quickExpenses.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
                     Text(
@@ -1744,5 +1737,22 @@ private fun ExpenseDonutCard(
         }
 
 
+    }
+}
+@Composable
+private fun DashboardQuickAction(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Surface(
+            onClick = onClick,
+            modifier = Modifier.size(54.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
+            }
+        }
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
     }
 }

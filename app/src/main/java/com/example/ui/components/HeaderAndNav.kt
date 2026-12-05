@@ -32,155 +32,31 @@ import com.example.ui.viewmodel.MainNavTab
 
 @Composable
 fun SandooqiTopHeader(
-    currentYM: String,
-    darkMode: Boolean,
-    privacyMode: Boolean,
-    themeStyle: String = "emerald",
-    language: String = "ar",
-    onToggleDarkMode: () -> Unit,
-    onTogglePrivacy: () -> Unit,
-    onOpenVoice: () -> Unit,
-    onOpenSearch: () -> Unit,
+    onOpenNotifications: () -> Unit,
+    onOpenProfile: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val headerBrush = if (darkMode) {
-        Brush.linearGradient(listOf(Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF172554)))
-    } else {
-        Brush.linearGradient(listOf(Color(0xFF07543F), Color(0xFF0759B8), Color(0xFF18234B)))
-    }
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(headerBrush)
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.background,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
-        // Soft luxury light streaks add depth without expensive blur effects.
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 8.dp, end = 26.dp)
-                .size(112.dp)
-                .clip(RoundedCornerShape(36.dp))
-                .background(Color.White.copy(alpha = 0.035f))
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, top = 11.dp, bottom = 13.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 18.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(11.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(RoundedCornerShape(17.dp))
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(Color(0xFF43E6B4).copy(alpha = 0.30f), Color.White.copy(alpha = 0.13f))
-                                )
-                            )
-                            .border(1.dp, Color.White.copy(alpha = 0.34f), RoundedCornerShape(17.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "ح",
-                            color = Color.White,
-                            fontFamily = AlexandriaDisplayFontFamily,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 29.sp
-                        )
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 6.dp)
-                                .width(20.dp)
-                                .height(2.dp)
-                                .clip(RoundedCornerShape(50))
-                                .background(Color(0xFFFFC857))
-                        )
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = "حساباتي",
-                            color = Color.White,
-                            fontFamily = AlexandriaDisplayFontFamily,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 21.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = "EMERALD  •  VISION",
-                            color = Color(0xFFB7E9D8),
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 9.sp,
-                            letterSpacing = 1.4.sp,
-                            maxLines = 1
-                        )
-                    }
-                }
-                HeaderActionButton(
-                    icon = if (darkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                    contentDescription = headerLabel(language, if (darkMode) "light_mode" else "dark_mode"),
-                    testTag = "header_dark_mode_button",
-                    isActive = darkMode,
-                    onClick = onToggleDarkMode
-                )
-                HeaderActionButton(
-                    icon = if (privacyMode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = headerLabel(language, "privacy"),
-                    testTag = "header_privacy_button",
-                    isActive = privacyMode,
-                    onClick = onTogglePrivacy
-                )
-                HeaderActionButton(
-                    icon = Icons.Outlined.Mic,
-                    contentDescription = headerLabel(language, "voice"),
-                    testTag = "header_voice_button",
-                    isActive = false,
-                    onClick = onOpenVoice
-                )
-                HeaderActionButton(
-                    icon = Icons.Outlined.Search,
-                    contentDescription = headerLabel(language, "search"),
-                    testTag = "header_search_button",
-                    isActive = false,
-                    onClick = onOpenSearch
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("مرحباً، إدارة الأعمال", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text("ملخص اليوم", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color.White.copy(alpha = 0.085f))
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(14.dp))
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = headerLabel(language, "subtitle"),
-                    color = Color.White.copy(alpha = 0.86f),
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = Color(0xFFFFD27A), modifier = Modifier.size(14.dp))
-                    Text(
-                        text = DateUtils.formatYM(currentYM),
-                        color = Color.White,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onOpenNotifications, modifier = Modifier.testTag("header_notifications_button")) {
+                    Icon(Icons.Outlined.NotificationsNone, contentDescription = "الإشعارات", tint = MaterialTheme.colorScheme.onSurface)
+                }
+                IconButton(onClick = onOpenProfile, modifier = Modifier.testTag("header_profile_button")) {
+                    Icon(Icons.Outlined.AccountCircle, contentDescription = "الملف الشخصي والإعدادات", tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }
