@@ -34,7 +34,7 @@ object MoneyFormat {
     fun formatDzd(cents: Long, privacyMode: Boolean = false): String {
         // A fixed wavy mask conceals the amount without the old dot placeholders.
         // Keep its width stable so private balances do not reveal the original digit count.
-        if (privacyMode) return "〰〰〰〰〰 دج"
+        if (privacyMode) return "░▒▓▒░ دج"
         val sign = if (cents < 0) "-" else ""
         val absCents = abs(cents)
         val numStr = decimalFormatter.format(absCents / 100.0)
