@@ -281,7 +281,7 @@ private fun WorkshopStockAndProjectsSection(
                 title = { Text("تسجيل دفعة: ${selectedPaymentProject.name}") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("المتبقي: ${MoneyFormat.formatDzd((selectedPaymentProject.salePriceCents - selectedPaymentProject.paidCents).coerceAtLeast(0L), privacy)}")
+                        Text("المتبقي: ${MoneyFormat.formatDzd((selectedPaymentProject.salePriceCents - selectedPaymentProject.paidCents).coerceAtLeast(0L), privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier)
                         OutlinedTextField(
                             value = paymentAmount,
                             onValueChange = { paymentAmount = it },
