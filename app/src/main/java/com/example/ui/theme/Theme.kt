@@ -166,10 +166,10 @@ fun resolveSandooqiShapes(appearanceStyle: String): Shapes = when (appearanceSty
         extraLarge = RoundedCornerShape(20.dp)
     )
     else -> Shapes(
-        small = RoundedCornerShape(13.dp),
-        medium = RoundedCornerShape(19.dp),
-        large = RoundedCornerShape(25.dp),
-        extraLarge = RoundedCornerShape(31.dp)
+        small = RoundedCornerShape(10.dp),
+        medium = RoundedCornerShape(14.dp),
+        large = RoundedCornerShape(18.dp),
+        extraLarge = RoundedCornerShape(22.dp)
     )
 }
 
@@ -186,11 +186,11 @@ fun SandooqiTheme(
     val useDark = darkTheme
     val colorScheme = if (useDark) {
         darkColorScheme(
-            primary = spec.darkPrimary,
+            primary = FintechBlue,
             onPrimary = Color.White,
             primaryContainer = spec.darkContainer,
             onPrimaryContainer = Color(0xFFF1F5F9),
-            secondary = spec.darkSecondary,
+            secondary = FintechBlue,
             onSecondary = Color(0xFF042F2E),
             secondaryContainer = spec.darkSecondaryContainer,
             onSecondaryContainer = spec.darkOnSecondaryContainer,
@@ -198,14 +198,14 @@ fun SandooqiTheme(
             onTertiary = Color.White,
             tertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFF49320A) else spec.darkContainer,
             onTertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFFFFE8B0) else Color(0xFFF1F5F9),
-            background = Color(0xFF0F172A),
+            background = DarkBg,
             onBackground = Color(0xFFF8FAFC),
-            surface = Color(0xFF1E293B),
+            surface = DarkSurface,
             onSurface = Color(0xFFF8FAFC),
-            surfaceVariant = Color(0xFF263449),
+            surfaceVariant = DarkSurfaceVariant,
             onSurfaceVariant = Color(0xFF94A3B8),
-            outline = Color(0xFF334155),
-            error = ExpenseRed,
+            outline = DarkBorder,
+            error = FintechRed,
             onError = Color.White,
             errorContainer = Color(0xFF3F1221),
             onErrorContainer = Color(0xFFFECDD3)

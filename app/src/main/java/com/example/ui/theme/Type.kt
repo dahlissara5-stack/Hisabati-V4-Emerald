@@ -53,7 +53,7 @@ fun resolveArabicFontFamily(key: String): FontFamily = when (key) {
     else -> IbmPlexArabicFontFamily
 }
 
-fun sandooqiTypography(fontKey: String = "alexandria"): Typography {
+fun sandooqiTypography(fontKey: String = "cairo"): Typography {
     val selectedFontFamily = resolveArabicFontFamily(fontKey)
     // Alexandria is the approved app-wide default; selected alternatives remain consistent across typography.
     val headingFontFamily = when (fontKey) {

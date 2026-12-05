@@ -22,7 +22,7 @@ import kotlinx.coroutines.CancellationException
 private val Context.sandooqiDataStore by preferencesDataStore(name = "sandooqi_prefs")
 
 data class SandooqiSettings(
-    val darkMode: Boolean = false,
+    val darkMode: Boolean = true,
     val language: String = "ar",
     val privacyMode: Boolean = false,
     val soundEnabled: Boolean = true,
@@ -45,7 +45,7 @@ data class SandooqiSettings(
     val customDebtActivities: List<String> = emptyList(),
     val customFamilyExpensePurposes: List<String> = emptyList(),
     val themeStyle: String = "emerald",
-    val fontFamily: String = "alexandria",
+    val fontFamily: String = "cairo",
     val iconStyle: String = "modern",
     val appearanceStyle: String = "modern"
 )
@@ -131,7 +131,7 @@ class SandooqiPreferences(private val context: Context) {
         } ?: emptyList()).map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
         SandooqiSettings(
-            darkMode = prefs[Keys.DARK_MODE] ?: false,
+            darkMode = prefs[Keys.DARK_MODE] ?: true,
             language = (prefs[Keys.LANGUAGE] ?: "ar").takeIf { it in setOf("ar", "fr", "en") } ?: "ar",
             privacyMode = prefs[Keys.PRIVACY_MODE] ?: false,
             soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
@@ -153,7 +153,7 @@ class SandooqiPreferences(private val context: Context) {
             customDebtActivities = customDebtActs,
             customFamilyExpensePurposes = customFamilyPurposes,
             sewingMachines = machinesList,
-            fontFamily = prefs[Keys.FONT_FAMILY] ?: "alexandria",
+            fontFamily = prefs[Keys.FONT_FAMILY] ?: "cairo",
             iconStyle = prefs[Keys.ICON_STYLE] ?: "modern",
             appearanceStyle = prefs[Keys.APPEARANCE_STYLE] ?: "modern",
             // Use the approved emerald + electric-blue identity. The previous default

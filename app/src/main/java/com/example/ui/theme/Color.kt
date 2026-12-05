@@ -65,7 +65,7 @@ val GoldSoft = Color(0xFFFEF3C7)
 val GoldInk = Color(0xFF92400E)
 
 val IncomeGreen = Color(0xFF10B981)
-val ExpenseRed = Color(0xFFF43F5E)
+val ExpenseRed = Color(0xFFEF4444)
 val RedSoft = Color(0xFFFFF1F2)
 val RedBorder = Color(0xFFFDA4AF)
 
@@ -81,12 +81,15 @@ val MutedSlate = Color(0xFF52645A)
 
 // Refined Jewel-Toned Midnight Dark Palette (eliminates muddy brown containers)
 val DarkEmeraldHeader = Color(0xFF063D33)
-val DarkBg = Color(0xFF0F172A)
-val DarkSurface = Color(0xFF1E293B)
-val DarkSurfaceVariant = Color(0xFF263449)
-val DarkBorder = Color(0xFF334155)
+val DarkBg = Color(0xFF0B0F19)
+val DarkSurface = Color(0xFF151C2C)
+val DarkSurfaceVariant = Color(0xFF151C2C)
+val DarkBorder = Color(0xFF2A344A)
 val DarkTextPrimary = Color(0xFFF8FAFC)
 val DarkTextMuted = Color(0xFF94A3B8)
+val FintechBlue = Color(0xFF3B82F6)
+val FintechGreen = Color(0xFF10B981)
+val FintechRed = Color(0xFFEF4444)
 
 // High-saturation accents for the refreshed 3D visual identity
 val VividViolet = Color(0xFF8B5CF6)
