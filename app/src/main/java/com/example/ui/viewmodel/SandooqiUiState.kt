@@ -76,6 +76,8 @@ data class SandooqiUiState(
     val billSpikes: List<BillSpikeAlert> = emptyList(),
     val lowStockMaterialsCount: Int = 0,
     val dueTodayOrdersCount: Int = 0,
+    val overdueCustomerCount: Int = 0,
+    val monthlyObligationsDue: List<ObligationEntity> = emptyList(),
 
     // UI transient dialogs & snackbars
     val toastMessage: String? = null,
