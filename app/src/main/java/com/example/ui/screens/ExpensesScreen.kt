@@ -233,14 +233,12 @@ fun ExpensesScreen(
             }
         }
 
-        Box(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp)) {
-            PhotographicScreenBanner(
-                title = "المصروفات والمشتريات",
-                subtitle = "سجّل نفقاتك وتابع قائمة السوق وميزانيتك",
-                icon = Icons.Rounded.ShoppingBasket,
-                imageUrl = "https://images.unsplash.com/photo-1721219178064-7758ebc5580d?auto=format&fit=crop&w=1400&q=85"
-            )
-        }
+        com.example.ui.components.FintechScreenHeader(
+            title = "المصروفات والمشتريات",
+            subtitle = "سجّل نفقاتك وتابع قائمة السوق وميزانيتك",
+            icon = Icons.Rounded.ShoppingBasket,
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp)
+        )
         Spacer(Modifier.height(4.dp))
 
         Row(
