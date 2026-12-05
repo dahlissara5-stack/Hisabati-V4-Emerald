@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.unit.dp
 import com.example.domain.SewingMachine
 import com.example.domain.SewingMachineAccessory
@@ -48,6 +49,7 @@ private fun SewingMaintenanceSection(
     state: SandooqiUiState,
     viewModel: SandooqiViewModel
 ) {
+    val privacy = state.settings.privacyMode
     val machines = state.settings.sewingMachines
     val maintenanceTodayISO = DateUtils.todayISO()
     val dueMaintenanceCount = machines.count { machine ->
@@ -389,7 +391,7 @@ private fun SewingMaintenanceSection(
                                     Text(record.dateISO, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                 }
                                 Text(
-                                    "التكلفة: ${MoneyFormat.formatDzd(record.costCents)}",
+                                    "التكلفة: ${MoneyFormat.formatDzd(record.costCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
