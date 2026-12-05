@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.data.local.TransactionEntity
+import com.example.data.local.MarketItemEntity
 import com.example.domain.CatalogDefaults
 import com.example.domain.CatalogProduct
 import com.example.domain.DateUtils
@@ -109,8 +111,8 @@ fun ExpensesScreen(
 
     var pinExitText by remember { mutableStateOf("") }
     var showExitFamilyDialog by remember { mutableStateOf(false) }
-    var pendingDeleteTransaction by remember { mutableStateOf(state.transactions.firstOrNull()) }
-    var pendingDeleteMarketItem by remember { mutableStateOf(state.marketItems.firstOrNull()) }
+    var pendingDeleteTransaction by remember { mutableStateOf<TransactionEntity?>(null) }
+    var pendingDeleteMarketItem by remember { mutableStateOf<MarketItemEntity?>(null) }
 
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
