@@ -399,10 +399,20 @@ fun ToolsScreen(
                     accent = MaterialTheme.colorScheme.primary,
                     onClick = { subTab = 4 }
                 )
+                if (com.example.BuildConfig.DEBUG) {
+                    ToolsSectionTab(
+                        title = "تشخيص ألوان REDMAGIC 🧪",
+                        selected = subTab == 5,
+                        modifier = Modifier.fillMaxWidth().testTag("tools_subtab_redmagic_diagnostic"),
+                        accent = MaterialTheme.colorScheme.tertiary,
+                        onClick = { subTab = 5 }
+                    )
+                }
             }
         }
 
         when (subTab) {
+            5 -> RedMagicColorDiagnosticScreen()
             4 -> Unit
 
             0 -> toolsAnalyticsTab(
