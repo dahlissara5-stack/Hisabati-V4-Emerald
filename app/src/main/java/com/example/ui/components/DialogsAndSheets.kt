@@ -261,8 +261,7 @@ fun GlobalSearchDialog(
                     Text(
                         text = "لا توجد نتائج مطابقة لـ \"$query\"",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
                     LazyColumn(
