@@ -411,8 +411,9 @@ fun ToolsScreen(
             }
         }
 
-        when (subTab) {
-            5 -> RedMagicColorDiagnosticScreen()
+        if (subTab == 5 && com.example.BuildConfig.DEBUG) {
+            RedMagicColorDiagnosticScreen()
+        } else when (subTab) {
             4 -> Unit
 
             0 -> toolsAnalyticsTab(
