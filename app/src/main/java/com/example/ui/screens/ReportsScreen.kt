@@ -705,7 +705,7 @@ fun ReportsScreen(
                             textAlign = androidx.compose.ui.text.style.TextAlign.End,
                             maxLines = 2,
                             softWrap = true,
-                            modifier = Modifier.widthIn(max = 132.dp)
+                            modifier = Modifier.widthIn(max = 132.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier)
                         )
                     }
                 }
