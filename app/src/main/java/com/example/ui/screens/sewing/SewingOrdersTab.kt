@@ -378,18 +378,6 @@ private fun OrderListControls(
                                 maxLines = 2,
                                 softWrap = true
                             )
-                            Text(order.item, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                            Text(
-                                text = "رقم الطلبية: ${order.id}  •  موعد التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            if (order.phone.isNotBlank()) {
-                                Text("رقم التواصل: ${order.phone}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            if (isLate) {
-                                Text("تجاوزت موعد التسليم", color = ExpenseRed, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                            }
                         }
                         Surface(
                             shape = RoundedCornerShape(10.dp),
@@ -413,12 +401,14 @@ private fun OrderListControls(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
+                        Text("التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}", color = if (isLate) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(MoneyFormat.formatDzd(order.totalCents, privacy), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                             Icon(Icons.Rounded.ChevronLeft, contentDescription = "تفاصيل الطلبية", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         }
                     }
                     if (expanded) {
+
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -737,8 +727,7 @@ private fun OrderListControls(
                                     text = { Text("ستعود الطلبية إلى قائمة الطلبيات الجارية مع الاحتفاظ بسجل المراحل والدفعات السابق.") },
                                     confirmButton = {
                                         TextButton(onClick = {
-                                            viewModel.updateOrderStage(order, CatalogDefaults.sewingStages.firstOrNu
-                    }ll() ?: "قيد التنفيذ")
+                                            viewModel.updateOrderStage(order, CatalogDefaults.sewingStages.firstOrNull() ?: "قيد التنفيذ")
                                             restoreOrderDialogOpen = false
                                         }) { Text("إعادة إلى الجاري") }
                                     },
@@ -752,7 +741,9 @@ private fun OrderListControls(
                             TextButton(onClick = { viewModel.deleteTailoringOrder(order) }) { Text("حذف من الدفتر") }
                         }
                     }
-                }
+                
+                    }
+}
             }
         }
     }
