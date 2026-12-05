@@ -144,13 +144,13 @@ private fun writeSectionPdf(
     val contentWidth = (pageWidth - margin * 2).toInt()
     val contentTop = 154f
     val contentBottom = 780f
-    val emerald = android.graphics.Color.rgb(0, 105, 82)
-    val purple = android.graphics.Color.rgb(91, 55, 153)
+    val emerald = android.graphics.Color.rgb(7, 48, 41)
+    val purple = android.graphics.Color.rgb(190, 145, 65)
     val blue = android.graphics.Color.rgb(0, 107, 255)
     val ink = android.graphics.Color.rgb(39, 43, 52)
     val muted = android.graphics.Color.rgb(112, 116, 126)
-    val pale = android.graphics.Color.rgb(246, 243, 252)
-    val line = android.graphics.Color.rgb(225, 222, 233)
+    val pale = android.graphics.Color.rgb(241, 247, 244)
+    val line = android.graphics.Color.rgb(218, 229, 223)
     val green = android.graphics.Color.rgb(20, 145, 99)
     val red = android.graphics.Color.rgb(205, 69, 82)
 
@@ -161,13 +161,13 @@ private fun writeSectionPdf(
     val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = line; strokeWidth = 1f }
     val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = android.graphics.Color.WHITE
-        textSize = 21f
+        textSize = 23f
         typeface = Typeface.create("sans-serif", Typeface.BOLD)
         textAlign = Paint.Align.RIGHT
     }
     val brandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = android.graphics.Color.rgb(220, 246, 239)
-        textSize = 10f
+        textSize = 10.5f
         typeface = Typeface.create("sans-serif", Typeface.BOLD)
         textAlign = Paint.Align.RIGHT
     }
@@ -178,7 +178,7 @@ private fun writeSectionPdf(
     }
     val sectionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = purple
-        textSize = 12f
+        textSize = 12.5f
         typeface = Typeface.create("sans-serif", Typeface.BOLD)
         textAlign = Paint.Align.RIGHT
     }
@@ -189,7 +189,7 @@ private fun writeSectionPdf(
     }
     val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ink
-        textSize = 9.2f
+        textSize = 9.8f
         typeface = Typeface.create("sans-serif", Typeface.NORMAL)
     }
     val metricLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -200,7 +200,7 @@ private fun writeSectionPdf(
     }
     val metricValuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = emerald
-        textSize = 11.5f
+        textSize = 12f
         textAlign = Paint.Align.RIGHT
         typeface = Typeface.create("sans-serif", Typeface.BOLD)
     }
@@ -245,14 +245,16 @@ private fun writeSectionPdf(
 
             // Branded report masthead.
             canvas.drawRoundRect(0f, 0f, pageWidth.toFloat(), 132f, 0f, 0f, headerPaint)
-            canvas.drawRoundRect(pageWidth - 12f, 0f, pageWidth.toFloat(), 132f, 0f, 0f, accentPaint)
-            canvas.drawText("حساباتي V4 Emerald", pageWidth - margin, 30f, brandPaint)
+            canvas.drawRect(0f, 0f, pageWidth.toFloat(), 5f, accentPaint)
+            val goldRule = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = purple }
+            canvas.drawRect(pageWidth - 8f, 5f, pageWidth.toFloat(), 132f, goldRule)
+            canvas.drawText("حساباتي V5  •  EMERALD VISION", pageWidth - margin, 30f, brandPaint)
             val titleLayout = makeLayout(title, TextPaint(titlePaint), contentWidth)
             canvas.save()
             canvas.translate(margin, 43f)
             titleLayout.draw(canvas)
             canvas.restore()
-            canvas.drawText("تقرير مالي وإداري", pageWidth - margin, 105f, brandPaint)
+            canvas.drawText("تقرير مالي وإداري  •  نسخة معتمدة من التطبيق", pageWidth - margin, 105f, brandPaint)
             canvas.drawText("تاريخ الإصدار: $dateText", margin, 105f, brandPaint.apply {
                 textAlign = Paint.Align.LEFT
             })
@@ -317,7 +319,7 @@ private fun writeSectionPdf(
 
             canvas.drawLine(margin, 802f, pageWidth - margin, 802f, dividerPaint)
             canvas.drawText(
-                "حساباتي V4 Emerald     •     صفحة ${pageIndex + 1} من ${pages.size}",
+                "حساباتي V5 Emerald Vision     •     صفحة ${pageIndex + 1} من ${pages.size}",
                 pageWidth / 2f,
                 820f,
                 footerPaint
