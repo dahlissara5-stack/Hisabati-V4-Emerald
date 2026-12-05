@@ -1037,9 +1037,9 @@ fun BudgetScreen(
                     Text(if (isWithdraw) "إلى أين تريد نقل المبلغ؟" else "من أين يأتي مبلغ الإيداع؟", style = MaterialTheme.typography.labelMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val accountChoices = if (isWithdraw) {
-                            listOf("family" to "الحساب العائلي", "sewing" to "حساب الخياطة", "external" to "نقد خارج الحسابات")
+                            listOf("family" to "العائلي", "sewing" to "الخياطة", "external" to "نقد خارجي")
                         } else {
-                            listOf("family" to "الحساب العائلي", "sewing" to "حساب الخياطة", "external" to "من خارج الحسابات")
+                            listOf("family" to "العائلي", "sewing" to "الخياطة", "external" to "نقد خارجي")
                         }
                         accountChoices.forEach { (id, lbl) ->
                             FilterChip(selected = goalAccount == id, onClick = { goalAccount = id }, label = { Text(lbl) })
