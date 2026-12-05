@@ -3,7 +3,7 @@ name: Android APK build and tests
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "diagnostic/redmagic-tnum-test" ]
 
 permissions:
   contents: read
