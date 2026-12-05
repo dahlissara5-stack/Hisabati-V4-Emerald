@@ -23,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -338,13 +339,13 @@ fun MoneyText(
     style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineSmall
 ) {
     Text(
-        text = MoneyFormat.formatDzd(cents, privacyMode),
+        text = MoneyFormat.formatDzd(cents, privacyMode = false),
         color = color,
         style = style.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.ExtraBold,
         maxLines = 2,
         softWrap = true,
-        modifier = modifier
+        modifier = modifier.then(if (privacyMode) Modifier.blur(7.dp) else Modifier)
     )
 }
 
