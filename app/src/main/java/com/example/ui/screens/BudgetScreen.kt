@@ -132,11 +132,10 @@ fun BudgetScreen(
             )
         }
         item {
-            PhotographicScreenBanner(
+            com.example.ui.components.FintechScreenHeader(
                 title = "تنظيم الميزانية والادخار",
                 subtitle = "توزيع الأموال ومتابعة المخصصات وأهداف الادخار",
-                icon = Icons.Rounded.Savings,
-                imageUrl = "https://images.unsplash.com/photo-1554224154-22dec7ec8818?auto=format&fit=crop&w=1400&q=85"
+                icon = Icons.Rounded.Savings
             )
         }
         item {
