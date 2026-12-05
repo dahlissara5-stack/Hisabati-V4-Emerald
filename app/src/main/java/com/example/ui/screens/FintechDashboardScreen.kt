@@ -58,10 +58,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         .background(
                             Brush.linearGradient(
                                 listOf(
-                                    Color(0xFF047857),
-                                    Color(0xFF00A884),
-                                    Color(0xFF087CCB),
-                                    Color(0xFF3156C8)
+                                    Color(0xFF123D36),
+                                    Color(0xFF142F49)
                                 )
                             )
                         )
