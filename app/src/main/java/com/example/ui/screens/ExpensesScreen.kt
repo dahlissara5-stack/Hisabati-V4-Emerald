@@ -1187,7 +1187,7 @@ fun ExpensesScreen(
                                     }
                                     Text(
                                         "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
-                                        modifier = Modifier.widthIn(max = 128.dp),
+                                        modifier = Modifier.widthIn(max = 128.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                                         style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                         fontWeight = FontWeight.Bold,
                                         color = ExpenseRed,
@@ -1327,7 +1327,7 @@ fun ExpensesScreen(
                         ) {
                             Text(
                                 MoneyFormat.formatDzd(totalMarketCost, privacy),
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                                 style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -1354,7 +1354,7 @@ fun ExpensesScreen(
                                 )
                                 Text(
                                     MoneyFormat.formatDzd(estimatedTotal, privacy),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -1375,7 +1375,7 @@ fun ExpensesScreen(
                                 )
                                 Text(
                                     MoneyFormat.formatDzd(completedMarketCost, privacy),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                                     fontWeight = FontWeight.Bold,
                                     color = IncomeGreen,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -1408,7 +1408,7 @@ fun ExpensesScreen(
                             )
                             Text(
                                 "التكلفة المقدرة للمتبقي: ${MoneyFormat.formatDzd(estimatedTotal, privacy)}",
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().then(if (privacy) Modifier.blur(7.dp) else Modifier),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 3,
@@ -1822,7 +1822,8 @@ fun ExpensesScreen(
             title = { Text("تأكيد حذف المصروف") },
             text = {
                 Text(
-                    "هل تريد حذف «${transaction.name}» بقيمة ${MoneyFormat.formatDzd(transaction.amountCents, privacy)}؟ لن يتم الحذف قبل تأكيدك."
+                    "هل تريد حذف «${transaction.name}» بقيمة ${MoneyFormat.formatDzd(transaction.amountCents, privacy)}؟ لن يتم الحذف قبل تأكيدك.",
+                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier
                 )
             },
             confirmButton = {
