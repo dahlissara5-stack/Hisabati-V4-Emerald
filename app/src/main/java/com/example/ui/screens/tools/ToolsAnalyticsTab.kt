@@ -77,7 +77,8 @@ fun LazyListScope.toolsAnalyticsTab(
                     value = MoneyFormat.formatDzd(state.totalSavingsCents, privacy),
                     accentColor = IncomeGreen,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    privacyMode = privacy
                 )
                 StatTile(
                     label = "مؤشر الادخار",
