@@ -182,6 +182,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val locked = core.settings.appLockEnabled && !ui.unlocked
 
         SandooqiUiState(
+            isInitialLoading = false,
             selectedTab = ui.tab,
             currentYM = curYm,
             reportYM = ui.reportYm,
