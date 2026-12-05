@@ -18,6 +18,7 @@ android {
     targetSdk = 36
     versionCode = 1
     versionName = "1.0"
+    manifestPlaceholders["appLabel"] = "حساباتي"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -61,7 +62,7 @@ android {
       versionNameSuffix = "-Beta"
       isDebuggable = true
       isMinifyEnabled = false
-      resValue("string", "app_name", "حساباتي V5 Beta")
+      manifestPlaceholders["appLabel"] = "حساباتي V5 Beta"
       signingConfig = signingConfigs.getByName("debugConfig")
     }
   }
