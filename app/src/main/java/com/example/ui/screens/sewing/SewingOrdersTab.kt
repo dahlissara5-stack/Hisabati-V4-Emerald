@@ -158,7 +158,8 @@ private fun OrderFinancialSummary(state: SandooqiUiState) {
                 label = "إجمالي الطلبات",
                 value = MoneyFormat.formatDzd(summary.activeSalesCents, privacy),
                 accent = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                privacy = privacy
             )
             OrderSummaryTile(
                 label = "المحصّل نقداً",
@@ -178,7 +179,8 @@ private fun OrderFinancialSummary(state: SandooqiUiState) {
                 label = "المتبقي عند الزبائن",
                 value = MoneyFormat.formatDzd(summary.clientReceivablesCents, privacy),
                 accent = if (summary.clientReceivablesCents > 0L) GoldAccent else IncomeGreen,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                privacy = privacy
             )
         }
     }
@@ -189,7 +191,8 @@ private fun OrderSummaryTile(
     label: String,
     value: String,
     accent: androidx.compose.ui.graphics.Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    privacy: Boolean = false
 ) {
     Surface(
         modifier = modifier,
@@ -204,6 +207,7 @@ private fun OrderSummaryTile(
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, softWrap = true)
             Text(
                 value,
+                modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontFamily = AlexandriaDisplayFontFamily,
                     fontFeatureSettings = "tnum",
@@ -473,7 +477,7 @@ private fun OrderListControls(
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                                    Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = accent, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
+                                    Text(value, modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = accent, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
                                 }
                             }
                         }
@@ -490,7 +494,7 @@ private fun OrderListControls(
                     val estimatedProfit = order.totalCents - estimatedMaterialCost
                     Text(
                         text = "المواد واللوازم المسجّلة: ${MoneyFormat.formatDzd(estimatedMaterialCost, privacy)} • الفارق بعد تكلفتها: ${MoneyFormat.formatDzd(estimatedProfit, privacy)}",
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         color = if (estimatedProfit >= 0L) IncomeGreen else ExpenseRed,
@@ -838,8 +842,8 @@ private fun FabricConsumptionAuditCard(
                         if (order.phone.isNotBlank()) Text("الهاتف: ${order.phone}", style = MaterialTheme.typography.bodySmall)
                         Text("تاريخ الطلب: ${order.dateISO}  •  موعد التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}", style = MaterialTheme.typography.bodySmall)
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                            Text("قيمة الطلب: ${MoneyFormat.formatDzd(order.totalCents, privacy)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                            Text("المدفوع: ${MoneyFormat.formatDzd(order.paidCents, privacy)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                            Text("قيمة الطلب: ${MoneyFormat.formatDzd(order.totalCents, privacy)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f).then(if (privacy) Modifier.blur(7.dp) else Modifier))
+                            Text("المدفوع: ${MoneyFormat.formatDzd(order.paidCents, privacy)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f).then(if (privacy) Modifier.blur(7.dp) else Modifier))
                         }
                         Text("المتبقي: ${MoneyFormat.formatDzd(LedgerCalculator.orderRemainingCents(order), privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                         Text(
