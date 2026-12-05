@@ -100,14 +100,7 @@ fun SectionHeader(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = AlexandriaDisplayFontFamily,
-                        shadow = Shadow(
-                            color = accent.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.08f) 0.42f else 0.28f),
-                            offset = Offset(1.2f, 1.8f),
-                            blurRadius = 2.2f
-                        )
-                    ),
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 2,
@@ -192,7 +185,7 @@ fun ScreenTitleBanner(
                 ) {
                     Text(
                         title,
-                        style = MaterialTheme.typography.titleLarge.copy(fontFamily = AlexandriaDisplayFontFamily),
+                        style = MaterialTheme.typography.titleLarge,
                         color = Color.White,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 2
@@ -229,7 +222,7 @@ fun PhotographicScreenBanner(
     Surface(
         shape = shape,
         color = if (dark) Color(0xFF102725) else Color(0xFF173B3A),
-        shadowElevation = 15.dp,
+        shadowElevation = 0.dp,
         border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -324,58 +317,12 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    // Jewel-style emblem: deep lower edge, luminous face and a raised two-layer symbol.
-    val shape = RoundedCornerShape(15.dp)
-    val dark = MaterialTheme.colorScheme.background.red < 0.08f
-    Box(
+    Icon(
+        imageVector = icon,
+        contentDescription = contentDescription,
+        tint = tint,
         modifier = modifier
-            .shadow(if (dark) 6.dp else 5.dp, shape, clip = false)
-            .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    colors = if (dark) listOf(
-                        tint.copy(alpha = 0.48f),
-                        tint.copy(alpha = 0.22f),
-                        MaterialTheme.colorScheme.surface
-                    ) else listOf(
-                        tint.copy(alpha = 0.34f),
-                        tint.copy(alpha = 0.14f),
-                        Color.White
-                    )
-                )
-            )
-            .border(
-                width = 1.2.dp,
-                color = if (dark) tint.copy(alpha = 0.62f) else tint.copy(alpha = 0.42f),
-                shape = shape
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth(0.66f)
-                .height(2.dp)
-                .clip(RoundedCornerShape(50))
-                .background(Color.White.copy(alpha = if (dark) 0.56f else 0.78f))
-        )
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = Color.Black.copy(alpha = if (dark) 0.34f else 0.20f),
-            modifier = Modifier
-                .offset(x = 1.dp, y = 2.dp)
-                .size(30.dp)
-        )
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = tint,
-            modifier = Modifier
-                .offset(x = (-0.5).dp, y = (-0.5).dp)
-                .size(29.dp)
-        )
-    }
+    )
 }
 
 @Composable
