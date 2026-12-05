@@ -277,14 +277,14 @@ private fun SewingFinanceDashboardAndCashbox(
                     icon = Icons.Rounded.ReceiptLong,
                     accent = EmeraldMain,
                     modifier = Modifier.weight(1f)
-                )
+                , privacyMode = privacy)
                 SewingSummaryMetric(
                     title = "المقبوض",
                     value = MoneyFormat.formatDzd(ws.collectedNetCents, privacy),
                     icon = Icons.Rounded.Payments,
                     accent = IncomeGreen,
                     modifier = Modifier.weight(1f)
-                )
+                , privacyMode = privacy)
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -294,14 +294,14 @@ private fun SewingFinanceDashboardAndCashbox(
                     icon = Icons.Rounded.AccountBalanceWallet,
                     accent = GoldAccent,
                     modifier = Modifier.weight(1f)
-                )
+                , privacyMode = privacy)
                 SewingSummaryMetric(
                     title = "التكاليف",
                     value = MoneyFormat.formatDzd(ws.activeCostsCents, privacy),
                     icon = Icons.Rounded.Payments,
                     accent = ExpenseRed,
                     modifier = Modifier.weight(1f)
-                )
+                , privacyMode = privacy)
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -311,14 +311,14 @@ private fun SewingFinanceDashboardAndCashbox(
                     icon = Icons.Rounded.TrendingUp,
                     accent = EmeraldMain,
                     modifier = Modifier.weight(1f)
-                )
+                , privacyMode = privacy)
                 SewingSummaryMetric(
                     title = "المحصّل بعد المواد",
                     value = MoneyFormat.formatDzd(ws.realizedProfitCents, privacy),
                     icon = Icons.Rounded.Insights,
                     accent = if (ws.realizedProfitCents >= 0L) IncomeGreen else ExpenseRed,
                     modifier = Modifier.weight(1f)
-                )
+                , privacyMode = privacy)
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -328,14 +328,14 @@ private fun SewingFinanceDashboardAndCashbox(
                     icon = Icons.Rounded.CallReceived,
                     accent = IncomeGreen,
                     modifier = Modifier.weight(1f)
-                )
+                , privacyMode = privacy)
                 SewingSummaryMetric(
                     title = "ديون مستحقة عليك",
                     value = MoneyFormat.formatDzd(sewingDebtPayableCents, privacy),
                     icon = Icons.Rounded.CallMade,
                     accent = ExpenseRed,
                     modifier = Modifier.weight(1f)
-                )
+                , privacyMode = privacy)
             }
             Spacer(Modifier.height(6.dp))
             Text(
@@ -657,7 +657,8 @@ private fun SewingSummaryMetric(
     value: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     accent: androidx.compose.ui.graphics.Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    privacyMode: Boolean = false
 ) {
     Surface(
         modifier = modifier,
@@ -697,6 +698,7 @@ private fun SewingSummaryMetric(
             }
             Text(
                 value,
+                modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier,
                 style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                 color = accent,
                 fontWeight = FontWeight.ExtraBold,
