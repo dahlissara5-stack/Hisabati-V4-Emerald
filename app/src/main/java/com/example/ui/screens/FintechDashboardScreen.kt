@@ -262,6 +262,30 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
+            val workshop = state.workshopSummary
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = dashboardSurface,
+                shape = RoundedCornerShape(16.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
+                tonalElevation = 0.dp
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("الملخص المالي للورشة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text("${workshop.totalOrdersCount} طلبية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    WorkshopMoneyLine("قيمة الطلبيات غير الملغاة", workshop.activeSalesCents, MaterialTheme.colorScheme.onSurface, state.settings.privacyMode)
+                    WorkshopMoneyLine("المبالغ المحصلة بعد الاسترداد", workshop.collectedNetCents, com.example.ui.theme.FintechGreen, state.settings.privacyMode)
+                    WorkshopMoneyLine("المتبقي على الزبائن", workshop.clientReceivablesCents, dashboardAccent, state.settings.privacyMode)
+                    WorkshopMoneyLine("تكلفة المواد المسجلة", workshop.activeCostsCents, MaterialTheme.colorScheme.error, state.settings.privacyMode)
+                    HorizontalDivider(color = dashboardBorder)
+                    WorkshopMoneyLine("الفرق بعد تكلفة المواد", workshop.projectedActiveProfitCents, if (workshop.projectedActiveProfitCents >= 0L) com.example.ui.theme.FintechGreen else MaterialTheme.colorScheme.error, state.settings.privacyMode, emphasized = true)
+                    Text("تقدير قبل احتساب أي مصاريف أخرى غير تكلفة المواد المسجلة.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
@@ -375,5 +399,15 @@ private fun WorkshopMetric(label: String, value: Int) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(value.toString(), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
         Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+@Composable
+private fun WorkshopMoneyLine(label: String, amount: Long, tint: Color, privacy: Boolean, emphasized: Boolean = false) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = if (emphasized) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+            fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Normal, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(MoneyFormat.formatDzd(amount, privacy), style = if (emphasized) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold, color = tint, maxLines = 1)
     }
 }
