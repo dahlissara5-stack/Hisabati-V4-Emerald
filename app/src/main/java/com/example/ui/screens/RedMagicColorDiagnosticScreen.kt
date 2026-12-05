@@ -76,7 +76,27 @@ fun RedMagicColorDiagnosticScreen() {
                 )
             }
         }
-        DiagnosticColorCard("3) رسم مباشر على Canvas") {
+        DiagnosticColorCard("3) نص مرسوم مباشرة على Canvas") {
+            Canvas(Modifier.fillMaxWidth().height(52.dp)) {
+                val nativeCanvas = drawContext.canvas.nativeCanvas
+                val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    textSize = 42f
+                    typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                }
+                paint.color = android.graphics.Color.rgb(16, 185, 129)
+                nativeCanvas.drawText("123456", 8f, 43f, paint)
+                paint.color = android.graphics.Color.rgb(239, 68, 68)
+                nativeCanvas.drawText("123456", size.width / 3f + 8f, 43f, paint)
+                paint.color = android.graphics.Color.rgb(0, 107, 255)
+                nativeCanvas.drawText("123456", size.width * 2f / 3f + 8f, 43f, paint)
+            }
+            Text(
+                "هذا يرسم الحروف مباشرة باستخدام Android Canvas، دون Text أو TextView.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        DiagnosticColorCard("4) مستطيلات Canvas") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Canvas(Modifier.weight(1f).height(34.dp)) {
                     drawRect(DiagnosticGreen, style = Fill)
@@ -89,7 +109,7 @@ fun RedMagicColorDiagnosticScreen() {
                 }
             }
         }
-        DiagnosticColorCard("4) نص عادي بلون النظام") {
+        DiagnosticColorCard("5) نص عادي بلون النظام") {
             Text(
                 "123456     123456     123456",
                 color = MaterialTheme.colorScheme.onSurface,
@@ -98,7 +118,7 @@ fun RedMagicColorDiagnosticScreen() {
         }
         Spacer(Modifier.size(2.dp))
         Text(
-            "عند الاختبار، لاحظ هل الأرقام في القسم الأول ملونة أم بيضاء، وهل نص Android الأصلي أخضر، وهل المستطيلات تحتفظ بألوانها.",
+            "قارن النصوص الثلاثة: Compose وTextView وCanvas النصي. إذا كان نص Canvas ملونًا بينما البقية بيضاء، فالمشكلة في مسار عرض عناصر النص؛ وإذا كان أبيض أيضًا فسنفحص طبقة رسم النص على مستوى النظام.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
