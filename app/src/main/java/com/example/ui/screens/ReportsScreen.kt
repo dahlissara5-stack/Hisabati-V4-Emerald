@@ -120,6 +120,11 @@ fun ReportsScreen(
     val sewingCollectedCents = monthlySewingOrders.filterNot { it.isCancelled }
         .sumOf { (it.paidCents - it.refundedCents).coerceAtLeast(0L) } +
         monthlySewingServices.sumOf { it.paidCents.coerceAtLeast(0L) }
+    // Refunds for cancelled orders are excluded from workshop sales/collections above,
+    // but remain real cash outflows in the general ledger. Show them separately by transaction month.
+    val monthlyOrderRefundsCents = state.transactions
+        .filter { it.ym == rep.ym && it.accountId == "sewing" && it.type == "out" && it.category == "order_refund" }
+        .sumOf { it.amountCents }
     val sewingReceivablesCents = (sewingSalesCents - sewingCollectedCents).coerceAtLeast(0L)
     val sewingRealizedNetCents = sewingCollectedCents - sewingCostsCents
     val sewingExpectedNetCents = sewingSalesCents - sewingCostsCents
@@ -154,7 +159,8 @@ fun ReportsScreen(
                     add("تقرير الخياطة")
                     add("عدد الطلبيات غير الملغاة: ${monthlySewingOrders.count { !it.isCancelled }}")
                     add("المبيعات: ${MoneyFormat.formatDzd(sewingSalesCents, false)}")
-                    add("المقبوضات بعد الاسترداد: ${MoneyFormat.formatDzd(sewingCollectedCents, false)}")
+                    add("المقبوضات من الطلبيات غير الملغاة والخدمات: ${MoneyFormat.formatDzd(sewingCollectedCents, false)}")
+                    add("استردادات الطلبيات الملغاة المسجلة هذا الشهر: ${MoneyFormat.formatDzd(monthlyOrderRefundsCents, false)}")
                     add("المواد واللوازم المسجلة: ${MoneyFormat.formatDzd(sewingCostsCents, false)}")
                     add("المتبقي عند الزبائن: ${MoneyFormat.formatDzd(sewingReceivablesCents, false)}")
                     add("المحصّل بعد التكاليف المسجلة: ${MoneyFormat.formatDzd(sewingRealizedNetCents, false)}")
@@ -300,12 +306,22 @@ fun ReportsScreen(
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatTile(
-                        "المبالغ المقبوضة",
+                        "المقبوض من غير الملغى والخدمات",
                         MoneyFormat.formatDzd(sewingCollectedCents, privacy),
                         IncomeGreen,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
                     )
+                    StatTile(
+                        "استردادات الملغى هذا الشهر",
+                        MoneyFormat.formatDzd(monthlyOrderRefundsCents, privacy),
+                        ExpenseRed,
+                        MaterialTheme.colorScheme.surface,
+                        Modifier.weight(1f)
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatTile(
                         "المواد واللوازم المسجلة",
                         MoneyFormat.formatDzd(sewingCostsCents, privacy),
@@ -352,7 +368,7 @@ fun ReportsScreen(
                     )
                 }
                 Text(
-                    "المحصّل بعد التكاليف المسجلة = المقبوضات بعد الاسترداد − المواد واللوازم المسجلة، والمبيعات بعد التكاليف المسجلة = المبيعات − المواد واللوازم. لا تُطرح أجرة الخياطة المسجلة في الطلبية لأنها سعر خدمة للزبون وليست تكلفة ورشة. هذه المؤشرات لا تمثل صافي الربح قبل تسجيل أجور العمل والكهرباء واستهلاك الماكينات والصيانة. تُستبعد الطلبيات الملغاة من ملخص الورشة؛ أما التقرير العام فيعرض القبض والاسترداد في الشهر الذي سُجلت فيه كل حركة، لذلك قد تختلف أرقام الشهرين عند إلغاء طلبية أو رد دفعة لاحقاً.",
+                    "المحصّلات المعروضة تخص الطلبيات غير الملغاة والخدمات. تُستبعد الطلبيات الملغاة من المبيعات والمقبوضات، لكن استرداداتها النقدية تُعرض منفصلة حسب شهر تسجيلها وتبقى ضمن مصروفات حساب الخياطة في التقرير العام. لذلك قد تختلف أرقام الورشة عن التقرير العام عند إلغاء طلبية أو رد دفعة لاحقاً. هذه المؤشرات لا تمثل صافي الربح قبل تسجيل أجور العمل والكهرباء واستهلاك الماكينات والصيانة.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
