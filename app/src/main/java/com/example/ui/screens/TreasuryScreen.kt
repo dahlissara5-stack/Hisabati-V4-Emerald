@@ -17,8 +17,6 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -26,7 +24,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.example.domain.AccountCashSummary
 import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
@@ -35,7 +32,6 @@ import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MoneyText
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
-import com.example.ui.components.PhotographicScreenBanner
 import com.example.ui.theme.*
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -98,14 +94,50 @@ fun TreasuryScreen(
             )
         }
         item {
-            com.example.ui.components.FintechScreenHeader(
-                title = "الخزينة والحسابات",
-                subtitle = "الأرصدة والتحويلات والحركات المالية",
-                icon = Icons.Rounded.AccountBalanceWallet
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SectionPdfExportButton(
+                    title = "الخزينة والحسابات",
+                    fileName = "Hisabati_Treasury_${state.currentYM}.pdf",
+                    details = buildList {
+                        add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
+                        listOf(report.family, report.personal, report.sewing).forEach { account ->
+                            add("")
+                            add(account.title)
+                            add("الرصيد الافتتاحي: ${MoneyFormat.formatDzd(account.openingCents, false)}")
+                            add("المداخيل الخارجية: ${MoneyFormat.formatDzd(account.externalIncomeCents, false)}")
+                            add("المصروف النقدي: ${MoneyFormat.formatDzd(account.cashOutCents, false)}")
+                            add("التحويلات الواردة: ${MoneyFormat.formatDzd(account.transferInCents, false)}")
+                            add("التحويلات الصادرة: ${MoneyFormat.formatDzd(account.transferOutCents, false)}")
+                            add("المصروف المسجل: ${MoneyFormat.formatDzd(account.recordedExpenseCents, false)}")
+                            add("الرصيد النهائي: ${MoneyFormat.formatDzd(account.balanceCents, false)}")
+                        }
+                        add("")
+                        add("ملخص الحسابات")
+                        add("الرصيد الإجمالي: ${MoneyFormat.formatDzd(report.combinedBalanceCents, false)}")
+                        add("إجمالي المداخيل: ${MoneyFormat.formatDzd(report.combinedIncomeCents, false)}")
+                        add("إجمالي المصروف النقدي: ${MoneyFormat.formatDzd(report.combinedOutCashCents, false)}")
+                        add("صافي التدفق: ${MoneyFormat.formatDzd(report.combinedNetFlowCents, false)}")
+                        add("")
+                        add("سجل الحركات")
+                        state.transactions.filter { it.ym == state.currentYM }.sortedBy { it.dateISO }.forEach { tx ->
+                            add("${tx.dateISO} | ${tx.name} | ${tx.accountId} | ${tx.category} | ${tx.type} | ${MoneyFormat.formatDzd(tx.amountCents, false)} | ${tx.note}")
+                        }
+                    },
+                    iconOnly = true
+                )
+                com.example.ui.components.FintechScreenHeader(
+                    title = "الخزينة والحسابات",
+                    subtitle = "الأرصدة والتحويلات والحركات المالية",
+                    icon = Icons.Rounded.AccountBalanceWallet,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
         item {
-            SectionPdfExportButton(
+            AccountBalanceCard(
                 title = "الخزينة والحسابات",
                 fileName = "Hisabati_Treasury_${state.currentYM}.pdf",
                 details = buildList {
@@ -676,29 +708,25 @@ private fun AccountBalanceCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            val accountPhoto = when {
-                summary.title.contains("الخياطة") -> "https://images.unsplash.com/photo-1727924306332-7e981ef2f7e9?auto=format&fit=crop&w=500&q=85"
-                summary.title.contains("الشخصي") -> "https://images.unsplash.com/photo-1764865988208-cc886b3d33c6?auto=format&fit=crop&w=500&q=85"
-                else -> "https://images.unsplash.com/photo-1633107939557-d4cb1703cb19?auto=format&fit=crop&w=500&q=85"
-            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    modifier = Modifier.size(68.dp),
-                    shape = RoundedCornerShape(18.dp),
-                    color = accentColor.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.42f)),
-                    shadowElevation = 5.dp
+                    modifier = Modifier.size(56.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    color = accentColor.copy(alpha = 0.10f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
                 ) {
-                    AsyncImage(
-                        model = accountPhoto,
-                        contentDescription = summary.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp))
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = accountIcon,
+                            contentDescription = summary.title,
+                            tint = accentColor,
+                            modifier = Modifier.size(25.dp)
+                        )
+                    }
                 }
                 Column(
                     modifier = Modifier.weight(1f),
@@ -745,8 +773,8 @@ private fun AccountBalanceCard(
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(13.dp),
-                    color = IncomeGreen.copy(alpha = 0.10f),
-                    border = BorderStroke(1.dp, IncomeGreen.copy(alpha = 0.22f))
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
@@ -767,8 +795,8 @@ private fun AccountBalanceCard(
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(13.dp),
-                    color = ExpenseRed.copy(alpha = 0.10f),
-                    border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.22f))
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
@@ -829,11 +857,8 @@ private fun BudgetReserveSummaryCard(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-                color = (if (availableCents >= 0L) IncomeGreen else ExpenseRed).copy(alpha = 0.09f),
-                border = BorderStroke(
-                    1.dp,
-                    (if (availableCents >= 0L) IncomeGreen else ExpenseRed).copy(alpha = 0.28f)
-                )
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -872,8 +897,8 @@ private fun BudgetReserveMetric(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
-        color = accent.copy(alpha = 0.09f),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.25f))
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
