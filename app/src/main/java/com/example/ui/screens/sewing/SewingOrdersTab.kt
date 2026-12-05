@@ -877,6 +877,7 @@ private fun NewOrderBuilderCard(
     prefillMeasSummary: String,
     onSaved: () -> Unit
 ) {
+    val privacy = state.settings.privacyMode
     var client by remember(prefillClient) { mutableStateOf(prefillClient) }
     var phone by remember(prefillPhone) { mutableStateOf(prefillPhone) }
     var item by remember { mutableStateOf("") }
