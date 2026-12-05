@@ -165,7 +165,8 @@ private fun OrderFinancialSummary(state: SandooqiUiState) {
                 label = "المحصّل نقداً",
                 value = MoneyFormat.formatDzd(summary.collectedNetCents, privacy),
                 accent = IncomeGreen,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                privacy = privacy
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -173,7 +174,8 @@ private fun OrderFinancialSummary(state: SandooqiUiState) {
                 label = "المحصّل بعد المواد",
                 value = MoneyFormat.formatDzd(summary.realizedProfitCents, privacy),
                 accent = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                privacy = privacy
             )
             OrderSummaryTile(
                 label = "المتبقي عند الزبائن",
