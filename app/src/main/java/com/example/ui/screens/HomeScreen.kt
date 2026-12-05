@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
@@ -519,7 +520,8 @@ fun HomeScreen(
                                         )
                                     }
                                     Text(
-                                        MoneyFormat.formatDzd(current, privacy),
+                                        MoneyFormat.formatDzd(current, false),
+                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = ExpenseRed
@@ -1716,7 +1718,8 @@ private fun ExpenseDonutCard(
                                     softWrap = true
                                 )
                                 Text(
-                                    MoneyFormat.formatDzd(entry.second, privacy),
+                                    MoneyFormat.formatDzd(entry.second, false),
+                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 2,
