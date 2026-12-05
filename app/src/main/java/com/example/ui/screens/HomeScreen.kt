@@ -1154,6 +1154,7 @@ private fun HomeFeatureTile(
         else -> Color(0xFFE2E8F0)
     }
     val deepAccent = Color(0xFF1E293B)
+    val photoTextOnDark = label == "الخياطة" || label == "مصروف العائلة"
     val subtitle = when (label) {
         "الخياطة" -> "إدارة الورشة والطلبات"
         "الخزينة" -> "الأرصدة والحسابات"
@@ -1196,7 +1197,11 @@ private fun HomeFeatureTile(
                 Modifier.fillMaxSize().background(
                     androidx.compose.ui.graphics.Brush.linearGradient(
                         // Keep the real photograph visible while retaining a readable text-safe gradient.
-                        colors = listOf(
+                        colors = if (photoTextOnDark) listOf(
+                            Color(0x800F172A),
+                            Color(0x800F172A),
+                            Color(0x800F172A)
+                        ) else listOf(
                             paperAccent.copy(alpha = 0.50f),
                             paperAccent.copy(alpha = 0.60f),
                             paperAccent.copy(alpha = 0.72f)
@@ -1238,7 +1243,7 @@ private fun HomeFeatureTile(
                 ) {
                     Text(
                         label,
-                        color = Color(0xFF1E293B),
+                        color = if (photoTextOnDark) Color.White else Color(0xFF1E293B),
                         fontFamily = AlexandriaDisplayFontFamily,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 15.sp,
@@ -1246,7 +1251,7 @@ private fun HomeFeatureTile(
                     )
                     Text(
                         subtitle,
-                        color = Color(0xFF334155),
+                        color = if (photoTextOnDark) Color(0xFFE2E8F0) else Color(0xFF334155),
                         style = MaterialTheme.typography.bodySmall,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Medium,
@@ -1257,7 +1262,7 @@ private fun HomeFeatureTile(
                             .width(32.dp)
                             .height(3.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(Color(0xFF475569).copy(alpha = 0.48f))
+                            .background(if (photoTextOnDark) Color.White.copy(alpha = 0.78f) else Color(0xFF475569).copy(alpha = 0.48f))
                     )
                 }
                 Box(
@@ -1282,7 +1287,7 @@ private fun HomeFeatureTile(
                     DimensionalGlyph(
                         icon = icon,
                         contentDescription = label,
-                        tint = Color(0xFF334155),
+                        tint = if (photoTextOnDark) Color.White else Color(0xFF334155),
                         modifier = Modifier.size(62.dp)
                     )
                 }
