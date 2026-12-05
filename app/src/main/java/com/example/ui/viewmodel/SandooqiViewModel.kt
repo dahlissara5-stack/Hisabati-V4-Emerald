@@ -2552,7 +2552,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 add(com.example.data.backup.SewingMachineImageBackup(
                     machineId = machineId,
                     accessoryId = accessoryId,
-                    mimeType = getApplication<Application>().contentResolver.getType(Uri.parse(imageUri))
+                    mimeType = runCatching {
+                        getApplication<Application>().contentResolver.getType(Uri.parse(imageUri))
+                    }.getOrNull() ?: MimeTypeMap.getSingleton()
+                        .getMimeTypeFromExtension(MimeTypeMap.getFileExtensionFromUrl(imageUri))
                         ?: "image/jpeg",
                     contentBase64 = Base64.encodeToString(image, Base64.NO_WRAP)
                 ))
@@ -2603,10 +2606,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 require(machines.map { it.id }.distinct().size == machines.size)
             }
             var totalImageEncodedChars = 0L
-            val machineIds = bundle.sewingMachines.orEmpty().map { it.id }.toSet()
+            val machinesForImages = bundle.sewingMachines.orEmpty()
             val imageKeys = mutableSetOf<Pair<Long, Long?>>()
             bundle.sewingMachineImages.forEach { image ->
-                require(image.machineId in machineIds)
+                val machine = machinesForImages.firstOrNull { it.id == image.machineId }
+                    ?: error("صورة مرتبطة بماكينة غير موجودة")
+                require(image.accessoryId == null || machine.accessories.any { it.id == image.accessoryId })
                 require(imageKeys.add(image.machineId to image.accessoryId))
                 require(image.contentBase64.isNotBlank())
                 require(image.contentBase64.length <= 11L * 1024 * 1024)
