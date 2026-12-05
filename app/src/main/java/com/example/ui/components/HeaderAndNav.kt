@@ -382,7 +382,7 @@ private fun NavPrimaryItem(
             Box(
                 modifier = Modifier
                     .size(if (isHome) 31.dp else 27.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(androidx.compose.foundation.shape.CircleShape)
                     .background(if (selected) accent.copy(alpha = 0.24f) else Color(0xFF94A3B8).copy(alpha = 0.08f)),
                 contentAlignment = Alignment.Center
             ) {
