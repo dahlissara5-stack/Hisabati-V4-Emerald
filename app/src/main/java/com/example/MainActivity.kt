@@ -320,7 +320,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                             viewModel = viewModel,
                             onFabActionChange = { action -> sewingFabAction = action }
                         )
-                        MainNavTab.REPORTS -> ToolsScreen(state = state, viewModel = viewModel)
+                        MainNavTab.REPORTS -> ReportsScreen(state = state, viewModel = viewModel)
                         MainNavTab.TOOLS -> ToolsScreen(state = state, viewModel = viewModel)
                     }
                 }
@@ -437,32 +437,29 @@ private fun TransactionsHub(
     state: com.example.ui.viewmodel.SandooqiUiState,
     viewModel: SandooqiViewModel
 ) {
-    var showDebts by remember { mutableStateOf(false) }
     androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
         androidx.compose.foundation.layout.Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
         ) {
-            FilterChip(
-                selected = !showDebts,
-                onClick = { showDebts = false },
-                label = { Text("المصاريف", fontWeight = FontWeight.Bold) },
-                leadingIcon = { Icon(Icons.Rounded.ShoppingBasket, contentDescription = null) },
-                shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, if (!showDebts) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
-                modifier = Modifier.weight(1f).heightIn(min = 46.dp).testTag("transactions_expenses_tab")
-            )
-            FilterChip(
-                selected = showDebts,
-                onClick = { showDebts = true },
-                label = { Text("الديون", fontWeight = FontWeight.Bold) },
-                leadingIcon = { Icon(Icons.Rounded.ReceiptLong, contentDescription = null) },
-                shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, if (showDebts) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
-                modifier = Modifier.weight(1f).heightIn(min = 46.dp).testTag("transactions_debts_tab")
-            )
+            listOf(
+                MainNavTab.TREASURY to "الخزينة",
+                MainNavTab.EXPENSES to "المصاريف",
+                MainNavTab.DEBTS to "الديون",
+                MainNavTab.BUDGET to "تنظيم الميزانية"
+            ).forEach { (tab, label) ->
+                FilterChip(
+                    selected = state.selectedTab == tab,
+                    onClick = { viewModel.selectTab(tab) },
+                    label = { Text(label, fontWeight = FontWeight.Medium, maxLines = 1) },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 42.dp)
+                )
+            }
         }
-        if (showDebts) DebtsScreen(state = state, viewModel = viewModel)
-        else ExpensesScreen(state = state, viewModel = viewModel)
+        when (state.selectedTab) {
+            MainNavTab.DEBTS -> DebtsScreen(state = state, viewModel = viewModel)
+            else -> ExpensesScreen(state = state, viewModel = viewModel)
+        }
     }
 }

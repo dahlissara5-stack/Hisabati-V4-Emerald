@@ -304,14 +304,14 @@ fun SandooqiBottomNav(
     val visibleTabs = if (familyEntryOnlyMode) {
         listOf(MainNavTab.EXPENSES)
     } else {
-        listOf(MainNavTab.TREASURY, MainNavTab.SEWING, MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.TOOLS)
+        listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
     Surface(
-        color = Color(0xF21E293B),
-        shape = RoundedCornerShape(27.dp),
+        color = DarkSurface,
+        shape = RoundedCornerShape(16.dp),
         tonalElevation = 0.dp,
-        shadowElevation = 16.dp,
-        border = BorderStroke(1.dp, Color(0x3338BDF8)),
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, DarkBorder),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -324,8 +324,7 @@ fun SandooqiBottomNav(
         ) {
             visibleTabs.forEach { tab ->
                 val isSelected = selectedTab == tab ||
-                    (tab == MainNavTab.TREASURY && selectedTab == MainNavTab.BUDGET) ||
-                    (tab == MainNavTab.TOOLS && selectedTab == MainNavTab.REPORTS)
+                    (tab == MainNavTab.EXPENSES && selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.DEBTS, MainNavTab.BUDGET))
                 NavPrimaryItem(
                     tab = tab,
                     selected = isSelected,
@@ -357,19 +356,17 @@ private fun NavPrimaryItem(
     Surface(
         onClick = onClick,
         modifier = modifier
-            .height(if (isHome) 66.dp else 59.dp)
+             .height(58.dp)
             .testTag("nav_tab_${tab.route}"),
         shape = shape,
         color = when {
-            selected -> accent.copy(alpha = 0.18f)
-            isHome -> accent.copy(alpha = 0.07f)
+            selected -> accent.copy(alpha = 0.12f)
             else -> Color.Transparent
         },
         tonalElevation = 0.dp,
-        shadowElevation = if (selected) 8.dp else 0.dp,
+        shadowElevation = 0.dp,
         border = when {
-            selected -> BorderStroke(1.dp, accent.copy(alpha = 0.42f))
-            isHome -> BorderStroke(1.dp, accent.copy(alpha = 0.18f))
+            selected -> BorderStroke(1.dp, accent.copy(alpha = 0.35f))
             else -> null
         }
     ) {
@@ -382,22 +379,22 @@ private fun NavPrimaryItem(
                 modifier = Modifier
                     .size(if (isHome) 31.dp else 27.dp)
                     .clip(androidx.compose.foundation.shape.CircleShape)
-                    .background(if (selected) accent.copy(alpha = 0.24f) else Color(0xFF94A3B8).copy(alpha = 0.08f)),
+                     .background(Color.Transparent),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = tabIcon(tab, false, "outlined"),
                     contentDescription = bottomNavLabel(tab, language),
                     tint = if (selected) Color(0xFF38BDF8) else Color(0xFF94A3B8),
-                    modifier = Modifier.size(if (isHome) 21.dp else 19.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
             Spacer(Modifier.height(3.dp))
             Text(
                 text = bottomNavLabel(tab, language),
                 color = if (selected) Color(0xFF38BDF8) else Color(0xFF94A3B8),
-                fontWeight = if (selected || isHome) FontWeight.Bold else FontWeight.Medium,
-                fontSize = if (isHome) 10.sp else 9.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                fontSize = 10.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
@@ -438,7 +435,7 @@ private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): Imag
     return when (tab) {
         MainNavTab.HOME -> if (useRounded) Icons.Rounded.Home else Icons.Outlined.Home
         MainNavTab.TREASURY -> if (useRounded) Icons.Rounded.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet
-        MainNavTab.EXPENSES, MainNavTab.DEBTS -> if (useRounded) Icons.Rounded.SwapHoriz else Icons.Outlined.SwapHoriz
+        MainNavTab.EXPENSES, MainNavTab.DEBTS -> if (useRounded) Icons.Rounded.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet
         MainNavTab.BUDGET -> if (useRounded) Icons.Rounded.Savings else Icons.Outlined.Savings
         MainNavTab.SEWING -> if (useRounded) Icons.Rounded.ContentCut else Icons.Outlined.ContentCut
         MainNavTab.REPORTS -> if (useRounded) Icons.Rounded.BarChart else Icons.Outlined.BarChart
@@ -450,16 +447,16 @@ private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): Imag
 
 
 private fun bottomNavLabel(tab: MainNavTab, language: String): String {
-    if (tab == MainNavTab.EXPENSES || tab == MainNavTab.DEBTS) {
+    if (tab == MainNavTab.EXPENSES) {
         return when (language) {
-            "en" -> "Transactions"
-            "fr" -> "Opérations"
-            else -> "المعاملات"
+            "en" -> "Finance"
+            "fr" -> "Finance"
+            else -> "المالية"
         }
     }
     return when (tab) {
         MainNavTab.HOME -> when (language) { "en" -> "Home"; "fr" -> "Accueil"; else -> "الرئيسية" }
-        MainNavTab.TREASURY -> when (language) { "en" -> "Treasury"; "fr" -> "Trésorerie"; else -> "الخزينة" }
+        MainNavTab.TREASURY -> when (language) { "en" -> "Finance"; "fr" -> "Finance"; else -> "المالية" }
         MainNavTab.SEWING -> when (language) { "en" -> "Sewing"; "fr" -> "Couture"; else -> "الخياطة" }
         MainNavTab.TOOLS -> when (language) { "en" -> "Settings"; "fr" -> "Paramètres"; else -> "الإعدادات" }
         MainNavTab.BUDGET -> when (language) { "en" -> "Budget"; "fr" -> "Budget"; else -> "الميزانية" }
