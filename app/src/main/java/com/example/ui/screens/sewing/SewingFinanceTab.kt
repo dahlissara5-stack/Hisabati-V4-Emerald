@@ -24,6 +24,7 @@ import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
+import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatTile
 import com.example.ui.theme.AlexandriaDisplayFontFamily
@@ -180,6 +181,12 @@ private fun SewingFinanceDashboardAndCashbox(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FintechScreenHeader(
+            title = "مالية الورشة والخزينة",
+            subtitle = "المقبوضات والمستحقات والأرباح وحركة صندوق الخياطة",
+            icon = Icons.Rounded.AccountBalanceWallet
+        )
+
         // Receivables Entry & Panel
         SandooqiCard {
             Row(
