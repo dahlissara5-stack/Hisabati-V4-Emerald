@@ -44,7 +44,7 @@ fun SandooqiTopHeader(
     modifier: Modifier = Modifier
 ) {
     val headerBrush = if (darkMode) {
-        Brush.linearGradient(listOf(Color(0xFF061B18), Color(0xFF0B2940), Color(0xFF101A32)))
+        Brush.linearGradient(listOf(Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF172554)))
     } else {
         Brush.linearGradient(listOf(Color(0xFF07543F), Color(0xFF0759B8), Color(0xFF18234B)))
     }
@@ -309,11 +309,11 @@ fun SandooqiBottomNav(
     }
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
     Surface(
-        color = if (dark) Color(0xF20D1C24) else Color(0xF7FFFFFF),
+        color = if (dark) Color(0xF21E293B) else Color(0xF7FFFFFF),
         shape = RoundedCornerShape(27.dp),
         tonalElevation = 0.dp,
         shadowElevation = 16.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0xFFDDE8E5)),
+        border = BorderStroke(1.dp, if (dark) Color(0x3338BDF8) else Color(0xFFDDE8E5)),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -337,13 +337,6 @@ fun SandooqiBottomNav(
                     language = language,
                     onClick = { onSelectTab(tab) }
                 )
-                if (tab == MainNavTab.HOME && !familyEntryOnlyMode) {
-                    QuickAddNavItem(
-                        language = language,
-                        modifier = Modifier.weight(0.92f),
-                        onClick = onQuickAdd
-                    )
-                }
             }
         }
     }
@@ -400,7 +393,7 @@ private fun NavPrimaryItem(
     onClick: () -> Unit
 ) {
     val isHome = tab == MainNavTab.HOME
-    val accent = navAccent(tab)
+    val accent = Color(0xFF38BDF8)
     val shape = RoundedCornerShape(if (isHome) 21.dp else 17.dp)
     Surface(
         onClick = onClick,
@@ -409,15 +402,15 @@ private fun NavPrimaryItem(
             .testTag("nav_tab_${tab.route}"),
         shape = shape,
         color = when {
-            selected -> accent
-            isHome -> accent.copy(alpha = 0.10f)
+            selected -> accent.copy(alpha = 0.18f)
+            isHome -> accent.copy(alpha = 0.07f)
             else -> Color.Transparent
         },
         tonalElevation = 0.dp,
         shadowElevation = if (selected) 8.dp else 0.dp,
         border = when {
-            selected -> BorderStroke(1.dp, Color.White.copy(alpha = 0.24f))
-            isHome -> BorderStroke(1.dp, accent.copy(alpha = 0.24f))
+            selected -> BorderStroke(1.dp, accent.copy(alpha = 0.42f))
+            isHome -> BorderStroke(1.dp, accent.copy(alpha = 0.18f))
             else -> null
         }
     ) {
@@ -430,20 +423,20 @@ private fun NavPrimaryItem(
                 modifier = Modifier
                     .size(if (isHome) 31.dp else 27.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(if (selected) Color.White.copy(alpha = 0.17f) else accent.copy(alpha = 0.10f)),
+                    .background(if (selected) accent.copy(alpha = 0.24f) else Color(0xFF94A3B8).copy(alpha = 0.08f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = tabIcon(tab, selected, iconStyle),
+                    imageVector = tabIcon(tab, false, "outlined"),
                     contentDescription = bottomNavLabel(tab, language),
-                    tint = if (selected) Color.White else accent,
+                    tint = if (selected) Color(0xFF38BDF8) else Color(0xFF94A3B8),
                     modifier = Modifier.size(if (isHome) 21.dp else 19.dp)
                 )
             }
             Spacer(Modifier.height(3.dp))
             Text(
                 text = bottomNavLabel(tab, language),
-                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (selected) Color(0xFF38BDF8) else Color(0xFF94A3B8),
                 fontWeight = if (selected || isHome) FontWeight.Bold else FontWeight.Medium,
                 fontSize = if (isHome) 10.sp else 9.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
