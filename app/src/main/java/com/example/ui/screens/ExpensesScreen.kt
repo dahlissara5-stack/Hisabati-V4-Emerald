@@ -1099,6 +1099,38 @@ fun ExpensesScreen(
                     items(dayList, key = { it.id }) { tx ->
                         val linkedPhoto = tx.homeDebtId?.let { debtsById[it]?.photoUri }.orEmpty()
                         val fallbackCatDrawable = expenseCategoryToDrawable(tx.expenseCategory, tx.name)
+                        val expenseSwipeState = rememberSwipeToDismissBoxState(
+                            confirmValueChange = { dismissValue ->
+                                if (dismissValue != SwipeToDismissBoxValue.Settled) {
+                                    pendingDeleteTransaction = tx
+                                    false
+                                } else {
+                                    true
+                                }
+                            }
+                        )
+                        SwipeToDismissBox(
+                            state = expenseSwipeState,
+                            enableDismissFromStartToEnd = true,
+                            enableDismissFromEndToStart = true,
+                            backgroundContent = {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(MaterialTheme.colorScheme.errorContainer)
+                                        .padding(horizontal = 24.dp),
+                                    contentAlignment = Alignment.CenterEnd
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.DeleteOutline,
+                                        contentDescription = "تأكيد حذف المصروف",
+                                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                }
+                            }
+                        ) {
                         SandooqiCard {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -1167,6 +1199,7 @@ fun ExpensesScreen(
                                     }
                                 }
                             }
+                        }
                         }
                     }
                 }
