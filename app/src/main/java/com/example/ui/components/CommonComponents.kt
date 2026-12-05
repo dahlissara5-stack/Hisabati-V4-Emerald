@@ -375,18 +375,6 @@ fun StatTile(
                     tint = accentColor,
                     modifier = Modifier.size(30.dp)
                 )
-            } else {
-                Box(
-                    Modifier
-                        .width(3.dp)
-                        .height(34.dp)
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(accentColor.copy(alpha = 0.72f), accentColor, accentColor.copy(alpha = 0.82f))
-                            )
-                        )
-                )
             }
             Column(
                 modifier = Modifier.weight(1f),
