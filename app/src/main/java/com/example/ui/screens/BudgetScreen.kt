@@ -1034,11 +1034,24 @@ fun BudgetScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     )
-                    Text(if (isWithdraw) "وجهة السحب:" else "مصدر الإيداع:", style = MaterialTheme.typography.labelMedium)
+                    Text(if (isWithdraw) "إلى أين تريد نقل المبلغ؟" else "من أين يأتي مبلغ الإيداع؟", style = MaterialTheme.typography.labelMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("family" to "العائلي", "sewing" to "الخياطة", "external" to "خارجي").forEach { (id, lbl) ->
+                        val accountChoices = if (isWithdraw) {
+                            listOf("family" to "الحساب العائلي", "sewing" to "حساب الخياطة", "external" to "نقد خارج الحسابات")
+                        } else {
+                            listOf("family" to "الحساب العائلي", "sewing" to "حساب الخياطة", "external" to "من خارج الحسابات")
+                        }
+                        accountChoices.forEach { (id, lbl) ->
                             FilterChip(selected = goalAccount == id, onClick = { goalAccount = id }, label = { Text(lbl) })
                         }
+                    }
+                    if (goalAccount == "external") {
+                        Text(
+                            if (isWithdraw) "سيُخصم المبلغ من الهدف ويُسجّل كنقد خارج الحسابات، دون إضافته إلى رصيد العائلة أو الخياطة."
+                            else "سيُضاف المبلغ إلى الهدف فقط، دون خصمه من رصيد العائلة أو الخياطة.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             },
