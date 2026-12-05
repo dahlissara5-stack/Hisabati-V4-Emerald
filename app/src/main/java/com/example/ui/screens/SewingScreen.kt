@@ -467,7 +467,7 @@ fun SewingScreen(
             title = { Text("إلغاء طلبية ${o.client}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("المدفوع الصافي: ${MoneyFormat.formatDzd(o.paidCents - o.refundedCents, privacy)}")
+                    Text("المدفوع الصافي: ${MoneyFormat.formatDzd(o.paidCents - o.refundedCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier)
                     OutlinedTextField(
                         value = refundAmtText,
                         onValueChange = { refundAmtText = it },
@@ -499,7 +499,7 @@ fun SewingScreen(
             title = { Text(if (d.kind == "sew_debt_in") "تحصيل دين من ${d.creditor}" else "تسديد دين إلى ${d.creditor}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("المتبقي: ${MoneyFormat.formatDzd(rem, privacy)}")
+                    Text("المتبقي: ${MoneyFormat.formatDzd(rem, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier)
                     OutlinedTextField(
                         value = paySewDebtAmt,
                         onValueChange = { paySewDebtAmt = it },
