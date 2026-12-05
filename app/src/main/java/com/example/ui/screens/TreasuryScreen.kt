@@ -283,7 +283,8 @@ fun TreasuryScreen(
                 SectionHeader(
                     title = "التوزيع الذكي للرواتب",
                     subtitle = if (totalSal > 0L) "إجمالي الرواتب: ${MoneyFormat.formatDzd(totalSal, privacy)}" else "أدخل الرواتب لتفعيل التوزيع السريع",
-                    icon = Icons.Rounded.PieChart
+                    icon = Icons.Rounded.PieChart,
+                    subtitleModifier = if (privacy) Modifier.blur(7.dp) else Modifier
                 )
                 Spacer(Modifier.height(10.dp))
                 if (totalSal > 0L) {
@@ -730,7 +731,7 @@ private fun AccountBalanceCard(
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().then(if (privacyMode) Modifier.blur(7.dp) else Modifier)
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.28f))
             Row(
@@ -751,6 +752,7 @@ private fun AccountBalanceCard(
                         Text("دخل", color = IncomeGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         Text(
                             MoneyFormat.formatDzd(summary.totalInDisplayCents, privacyMode),
+                            modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier,
                             color = IncomeGreen,
                             style = MaterialTheme.typography.titleSmall.copy(fontSize = 11.sp, lineHeight = 13.sp, fontFeatureSettings = "tnum"),
                             fontWeight = FontWeight.ExtraBold,
@@ -773,6 +775,7 @@ private fun AccountBalanceCard(
                         Text("خروج", color = ExpenseRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         Text(
                             MoneyFormat.formatDzd(summary.totalOutDisplayCents, privacyMode),
+                            modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier,
                             color = ExpenseRed,
                             style = MaterialTheme.typography.titleSmall.copy(fontSize = 11.sp, lineHeight = 13.sp, fontFeatureSettings = "tnum"),
                             fontWeight = FontWeight.ExtraBold,
