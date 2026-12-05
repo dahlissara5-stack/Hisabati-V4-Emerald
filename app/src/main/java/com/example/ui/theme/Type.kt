@@ -82,13 +82,13 @@ fun sandooqiTypography(fontKey: String = "cairo"): Typography {
     ),
     titleLarge = TextStyle(
         fontFamily = headingFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
         lineHeight = 24.sp
     ),
     titleMedium = TextStyle(
         fontFamily = headingFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 17.sp,
         lineHeight = 24.sp
     ),
@@ -131,8 +131,8 @@ fun sandooqiTypography(fontKey: String = "cairo"): Typography {
     labelSmall = TextStyle(
         fontFamily = selectedFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 16.sp
+        fontSize = 11.sp,
+        lineHeight = 15.sp
     )
     )
 }
