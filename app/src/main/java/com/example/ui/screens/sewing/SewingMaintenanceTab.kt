@@ -29,6 +29,7 @@ import com.example.domain.SewingMachine
 import com.example.domain.SewingMachineAccessory
 import com.example.domain.SewingMaintenanceRecord
 import com.example.ui.components.SandooqiCard
+import com.example.ui.components.FintechScreenHeader
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 
@@ -112,8 +113,11 @@ private fun SewingMaintenanceSection(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SandooqiCard {
-            Text("إدارة ماكينات الخياطة", style = MaterialTheme.typography.titleLarge)
-            Text("عدد الماكينات: ${machines.size}")
+            FintechScreenHeader(
+                title = "إدارة ماكينات الخياطة",
+                subtitle = "عدد الماكينات: ${machines.size} • متابعة التشغيل والصيانة",
+                icon = Icons.Rounded.Build
+            )
             Spacer(Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val healthyCount = (machines.size - dueMaintenanceCount - soonMaintenanceCount).coerceAtLeast(0)
