@@ -29,6 +29,7 @@ import com.example.data.local.CustomerMeasurementEntity
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.EmptyStateCard
+import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.EmeraldMain
@@ -53,7 +54,11 @@ fun LazyListScope.sewingCalendarItems(
 
     item {
         SandooqiCard {
-            SectionHeader(title = "مواعيد الخياطة الأسبوعية", subtitle = rangeLabel, icon = Icons.Rounded.CalendarMonth)
+            FintechScreenHeader(
+                title = "مواعيد الخياطة الأسبوعية",
+                subtitle = "متابعة التسليمات والبروفات • $rangeLabel",
+                icon = Icons.Rounded.CalendarMonth
+            )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(
@@ -277,6 +282,11 @@ private fun ClientsBookAndServiceSection(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FintechScreenHeader(
+            title = "الزبائن والمقاسات",
+            subtitle = "ملفات الزبونات والمقاسات والخدمات السابقة",
+            icon = Icons.Rounded.PeopleAlt
+        )
         // Measurements Form
         SandooqiCard {
             SectionHeader(
