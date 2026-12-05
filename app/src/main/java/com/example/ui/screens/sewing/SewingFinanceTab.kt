@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.geometry.Offset
@@ -207,7 +208,7 @@ private fun SewingFinanceDashboardAndCashbox(
                         ),
                         fontWeight = FontWeight.ExtraBold
                     )
-                    Text("إجمالي الذمم: ${MoneyFormat.formatDzd(ws.clientReceivablesCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = GoldAccent)
+                    Text("إجمالي الذمم: ${MoneyFormat.formatDzd(ws.clientReceivablesCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, color = GoldAccent)
                 }
                 Button(onClick = { showReceivables = !showReceivables }) {
                     Text(if (showReceivables) "إخفاء" else "عرض المستحقات")
@@ -252,7 +253,7 @@ private fun SewingFinanceDashboardAndCashbox(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("${o.client} — ${o.item}", style = MaterialTheme.typography.titleSmall)
-                                Text("المتبقي: ${MoneyFormat.formatDzd(rem, privacy)} (${o.stage})", style = MaterialTheme.typography.bodySmall, color = GoldAccent)
+                                Text("المتبقي: ${MoneyFormat.formatDzd(rem, privacy)} (${o.stage})", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, color = GoldAccent)
                             }
                             FilledTonalButton(onClick = { onPayOrder(o) }) { Text("تحصيل") }
                         }
@@ -358,7 +359,7 @@ private fun SewingFinanceDashboardAndCashbox(
                 vipClients.forEach { (cName, stats) ->
                     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("$cName (${stats.first} طلبيات)", style = MaterialTheme.typography.bodySmall)
-                        Text(MoneyFormat.formatDzd(stats.second, privacy), style = MaterialTheme.typography.labelMedium, color = EmeraldMain)
+                        Text(MoneyFormat.formatDzd(stats.second, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelMedium, color = EmeraldMain)
                     }
                 }
             }
@@ -369,12 +370,12 @@ private fun SewingFinanceDashboardAndCashbox(
             SectionHeader(title = "ملخص الخدمات والمشاريع", icon = Icons.Rounded.Assessment)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("هامش الخدمات المسجل", MoneyFormat.formatDzd(svcProfitTotal, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("هامش المشاريع المسجل", MoneyFormat.formatDzd(prjProfitTotal, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+                StatTile("هامش الخدمات المسجل", MoneyFormat.formatDzd(svcProfitTotal, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
+                StatTile("هامش المشاريع المسجل", MoneyFormat.formatDzd(prjProfitTotal, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("الخدمات + المحقق", MoneyFormat.formatDzd(svcProfitTotal + prjRealizedProfit, privacy), EmeraldMain, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), Modifier.weight(1f))
+                StatTile("الخدمات + المحقق", MoneyFormat.formatDzd(svcProfitTotal + prjRealizedProfit, privacy), EmeraldMain, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), Modifier.weight(1f), privacyMode = privacy)
                 StatTile("المشاريع الخاصة", "${state.sewProjects.size}", MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
             }
         }
@@ -395,8 +396,8 @@ private fun SewingFinanceDashboardAndCashbox(
             )
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("مبيعات الطلبيات", MoneyFormat.formatDzd(monthOrderSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("تكلفة الطلبيات", MoneyFormat.formatDzd(monthOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+                StatTile("مبيعات الطلبيات", MoneyFormat.formatDzd(monthOrderSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
+                StatTile("تكلفة الطلبيات", MoneyFormat.formatDzd(monthOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
             }
             Spacer(Modifier.height(6.dp))
             StatTile(
@@ -405,7 +406,7 @@ private fun SewingFinanceDashboardAndCashbox(
                 if (monthOrderProfit >= 0L) IncomeGreen else ExpenseRed,
                 MaterialTheme.colorScheme.surfaceVariant,
                 Modifier.fillMaxWidth()
-            )
+            , privacyMode = privacy)
             Spacer(Modifier.height(4.dp))
             Text(
                 "الفارق محسوب بعد تكلفة المواد المسجلة فقط، وليس ربحاً صافياً شاملاً لأجور العمل والتشغيل.",
@@ -414,7 +415,7 @@ private fun SewingFinanceDashboardAndCashbox(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "حركة الصندوق: المداخيل ${MoneyFormat.formatDzd(monthSewIn, privacy)} • المصاريف ${MoneyFormat.formatDzd(monthSewOut, privacy)} • الصافي ${MoneyFormat.formatDzd(monthSewIn - monthSewOut, privacy)}",
+                "حركة الصندوق: المداخيل ${MoneyFormat.formatDzd(monthSewIn, privacy)} • المصاريف ${MoneyFormat.formatDzd(monthSewOut, privacy)} • الصافي ${MoneyFormat.formatDzd(monthSewIn - monthSewOut, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                 style = MaterialTheme.typography.bodySmall
             )
             Spacer(Modifier.height(6.dp))
@@ -438,13 +439,13 @@ private fun SewingFinanceDashboardAndCashbox(
             )
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatTile("مبيعات الطلبيات", MoneyFormat.formatDzd(yearOrderSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("تكلفة مواد الطلبيات", MoneyFormat.formatDzd(yearOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+                StatTile("مبيعات الطلبيات", MoneyFormat.formatDzd(yearOrderSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
+                StatTile("تكلفة مواد الطلبيات", MoneyFormat.formatDzd(yearOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatTile("فرق الخدمات المسجل", MoneyFormat.formatDzd(yearServiceProfit, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("فرق المشاريع المسجل", MoneyFormat.formatDzd(yearProjectProfit, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+                StatTile("فرق الخدمات المسجل", MoneyFormat.formatDzd(yearServiceProfit, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
+                StatTile("فرق المشاريع المسجل", MoneyFormat.formatDzd(yearProjectProfit, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
             }
             Spacer(Modifier.height(6.dp))
             val yearCombinedProfit = yearOrderSales - yearOrderCosts + yearServiceProfit + yearProjectProfit
@@ -454,10 +455,10 @@ private fun SewingFinanceDashboardAndCashbox(
                 if (yearCombinedProfit >= 0L) IncomeGreen else ExpenseRed,
                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
                 Modifier.fillMaxWidth()
-            )
+            , privacyMode = privacy)
             Spacer(Modifier.height(6.dp))
             Text(
-                "حركة الصندوق خلال السنة: وارد ${MoneyFormat.formatDzd(yearCashIn, privacy)} • صادر ${MoneyFormat.formatDzd(yearCashOut, privacy)} • الصافي ${MoneyFormat.formatDzd(yearCashIn - yearCashOut, privacy)}",
+                "حركة الصندوق خلال السنة: وارد ${MoneyFormat.formatDzd(yearCashIn, privacy)} • صادر ${MoneyFormat.formatDzd(yearCashOut, privacy)} • الصافي ${MoneyFormat.formatDzd(yearCashIn - yearCashOut, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 4,
                 softWrap = true
@@ -633,7 +634,7 @@ private fun SewingFinanceDashboardAndCashbox(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("${d.creditor} (${if (isIn) "لكِ" else "عليكِ"})", style = MaterialTheme.typography.titleSmall)
-                            Text("المتبقي: ${MoneyFormat.formatDzd(rem, privacy)} من ${MoneyFormat.formatDzd(d.amountCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = if (rem == 0L) IncomeGreen else if (isIn) EmeraldMain else ExpenseRed)
+                            Text("المتبقي: ${MoneyFormat.formatDzd(rem, privacy)} من ${MoneyFormat.formatDzd(d.amountCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, color = if (rem == 0L) IncomeGreen else if (isIn) EmeraldMain else ExpenseRed)
                         }
                         Row {
                             if (rem > 0L) {
