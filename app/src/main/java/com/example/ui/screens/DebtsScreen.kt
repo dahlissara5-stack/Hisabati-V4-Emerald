@@ -183,12 +183,7 @@ fun DebtsScreen(
                 2 to "السلف",
                 3 to "العائلة"
             ).forEach { (idx, label) ->
-                val tabAccent = when (idx) {
-                    0 -> ExpenseRed
-                    1 -> GoldAccent
-                    2 -> MaterialTheme.colorScheme.primary
-                    else -> IncomeGreen
-                }
+                val tabAccent = MaterialTheme.colorScheme.primary
                 val tabIcon = when (idx) {
                     0 -> Icons.Rounded.HomeWork
                     1 -> Icons.Rounded.ReceiptLong
@@ -210,7 +205,7 @@ fun DebtsScreen(
                             imageVector = tabIcon,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
-                            tint = if (subTab == idx) MaterialTheme.colorScheme.onPrimary else tabAccent
+                            tint = if (subTab == idx) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
                     shape = RoundedCornerShape(50),
@@ -700,7 +695,7 @@ fun DebtsScreen(
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (debtIsReceivable) IncomeGreen else ExpenseRed
+                                containerColor = MaterialTheme.colorScheme.primary
                             ),
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("add_manual_debt_button")
                         ) {
