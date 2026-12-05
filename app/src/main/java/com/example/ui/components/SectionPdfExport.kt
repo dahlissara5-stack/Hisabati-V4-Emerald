@@ -39,7 +39,7 @@ fun SectionPdfExportButton(
     fileName: String,
     details: List<String>,
     modifier: Modifier = Modifier,
-    iconOnly: Boolean = false
+    iconOnly: Boolean = true
 ) {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(
