@@ -56,6 +56,17 @@ android {
       signingConfig = signingConfigs.getByName("debugConfig")
     }
   }
+    create("beta") {
+      initWith(getByName("debug"))
+      applicationIdSuffix = ".beta"
+      versionNameSuffix = "-Beta"
+      isDebuggable = true
+      isMinifyEnabled = false
+      resValue("string", "app_name", "حساباتي V5 Beta")
+      signingConfig = signingConfigs.getByName("debugConfig")
+    }
+  }
+
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11
