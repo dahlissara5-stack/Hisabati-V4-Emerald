@@ -163,14 +163,12 @@ fun DebtsScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 8.dp)) {
-            PhotographicScreenBanner(
-                title = "الديون والالتزامات",
-                subtitle = "إدارة المستحقات والمدفوعات بوضوح",
-                icon = Icons.Rounded.ReceiptLong,
-                imageUrl = "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&w=1400&q=85"
-            )
-        }
+        com.example.ui.components.FintechScreenHeader(
+            title = "الديون والالتزامات",
+            subtitle = "إدارة المستحقات والمدفوعات بوضوح",
+            icon = Icons.Rounded.ReceiptLong,
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 8.dp)
+        )
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
