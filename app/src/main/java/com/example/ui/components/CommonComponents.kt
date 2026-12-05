@@ -454,39 +454,50 @@ fun EmptyStateCard(
     icon: ImageVector,
     modifier: Modifier = Modifier
 ) {
+    val isDebtCleared = title.contains("ديون") || title.contains("مستحقات")
+    val accent = if (isDebtCleared) FintechGreen else MaterialTheme.colorScheme.primary
+    val iconContainer = if (isDebtCleared) {
+        FintechGreen.copy(alpha = 0.13f)
+    } else {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f)
+    }
+
     SandooqiCard(
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+        borderColor = accent.copy(alpha = 0.22f)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .padding(horizontal = 18.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(56.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .size(76.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(iconContainer),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = title,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp)
+                    tint = accent,
+                    modifier = Modifier.size(38.dp)
                 )
             }
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
             )
             Text(
                 text = description,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
