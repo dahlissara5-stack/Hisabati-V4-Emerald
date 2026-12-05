@@ -32,7 +32,7 @@ class GoogleDriveBackupService(
 
     suspend fun listBackups(accessToken: String): List<RemoteBackup> = withContext(Dispatchers.IO) {
         requireToken(accessToken)
-        val query = "'appDataFolder' in parents and trashed = false and name contains 'Hisabati_V4_Backup'"
+        val query = "'appDataFolder' in parents and trashed = false and name contains 'Hisabati_V5_Beta_Backup'"
         val encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8.name())
         val url = "$FILES_URL?q=$encodedQuery&spaces=appDataFolder&orderBy=modifiedTime%20desc&pageSize=100&fields=files(id,name,modifiedTime,size)"
         val request = Request.Builder()
@@ -72,10 +72,10 @@ class GoogleDriveBackupService(
 
             val stamp = System.currentTimeMillis()
             val metadata = JSONObject()
-                .put("name", "Hisabati_V4_Backup_$stamp.json")
+                .put("name", "Hisabati_V5_Beta_Backup_$stamp.json")
                 .put("mimeType", JSON_MIME)
                 .put("parents", JSONArray().put("appDataFolder"))
-                .put("description", "Hisabati V4 Emerald application backup")
+                .put("description", "Hisabati V5 Beta Emerald application backup")
 
             // RequestBody supplies each part's Content-Type. Do not also pass
             // Content-Type in part headers: OkHttp rejects duplicate part headers.
