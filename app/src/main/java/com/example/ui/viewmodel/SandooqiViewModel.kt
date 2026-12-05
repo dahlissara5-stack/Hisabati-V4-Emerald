@@ -2638,7 +2638,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun importJsonBackup(raw: String, importSettings: Boolean = false) = viewModelScope.launch {
         val bundle = BackupManager.decodeJson(raw)
-        if (bundle == null || (bundle.version >= 5 && bundle.sewingMachines == null)) {
+        if (bundle == null || (bundle.version >= 5 && bundle.sewingMachines == null) ||
+            !isValidJsonBackup(raw)
+        ) {
             showToast("ملف النسخة الاحتياطية غير صالح")
             return@launch
         }
