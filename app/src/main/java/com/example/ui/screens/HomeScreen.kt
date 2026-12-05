@@ -1108,11 +1108,11 @@ private fun HomeAccountTile(
                         .border(1.dp, Color.White.copy(alpha = 0.52f), RoundedCornerShape(20.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = icon,
+                    DimensionalGlyph(
+                        icon = icon,
                         contentDescription = label,
                         tint = tileTextColor,
-                        modifier = Modifier.size(if (isFamilyAccount) 34.dp else 30.dp)
+                        modifier = Modifier.size(if (isFamilyAccount) 62.dp else 50.dp)
                     )
                 }
                 Text(
@@ -1278,11 +1278,11 @@ private fun HomeFeatureTile(
                         .border(1.dp, Color(0xFF1E293B).copy(alpha = 0.12f), RoundedCornerShape(24.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = icon,
+                    DimensionalGlyph(
+                        icon = icon,
                         contentDescription = label,
                         tint = Color(0xFF334155),
-                        modifier = Modifier.size(34.dp)
+                        modifier = Modifier.size(62.dp)
                     )
                 }
             }
