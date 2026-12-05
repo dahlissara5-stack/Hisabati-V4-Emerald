@@ -184,7 +184,6 @@ fun SandooqiBottomNav(
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
     val lightNavigation = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val navigationAccent = MaterialTheme.colorScheme.primary
     Surface(
         color = if (lightNavigation) Color.White else DarkSurface,
         shape = RoundedCornerShape(16.dp),
