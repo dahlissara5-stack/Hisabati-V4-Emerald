@@ -801,10 +801,19 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                             )
                         }
                     }
-                    val insertedIds = paymentTransactions.map { txDao.insertIfNew(it) }
-                    if (insertedIds.any { it == -1L }) {
-                        Pair("تمت معالجة طلب الدفع هذا مسبقاً", 0L)
+                    // A creditor payment may create several ledger rows (one per debt kind).
+                    // Check every idempotency key before inserting any row so a retry can never
+                    // leave a partially inserted payment in the ledger.
+                    val requestKeys = paymentTransactions.mapNotNull { it.idempotencyKey }
+                    if (requestKeys.isEmpty() || txDao.countExistingIdempotencyKeys(requestKeys) > 0) {
+                        Pair("تمت معالجة طلب الدفع هذا مسبقاً؛ لم يتم تكرار أي مبلغ", 0L)
                     } else {
+                        val insertedIds = paymentTransactions.map { txDao.insertIfNew(it) }
+                        if (insertedIds.any { it == -1L }) {
+                            // Defensive fallback for a conflicting insert: throw to roll back
+                            // all rows from this batch and leave debt balances unchanged.
+                            throw IllegalStateException("تم اكتشاف طلب دفع مكرر أثناء التسجيل")
+                        }
                         allocations.forEach { allocation ->
                             val debt = latestDebts.first { it.id == allocation.debtId }
                             val newPaid = debt.paidCents + allocation.amountCents
