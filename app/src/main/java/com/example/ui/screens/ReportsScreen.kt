@@ -27,10 +27,6 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import coil.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.backup.BackupManager
@@ -41,7 +37,6 @@ import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MonthPickerRow
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
-import com.example.ui.components.PhotographicScreenBanner
 import com.example.ui.components.StatTile
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
@@ -184,48 +179,6 @@ fun ReportsScreen(
                 subtitle = "صورة واضحة لأدائك المالي والورشة",
                 icon = Icons.Rounded.InsertChart
             )
-        }
-
-        item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(154.dp)
-                    .clip(RoundedCornerShape(25.dp))
-            ) {
-                AsyncImage(
-                    model = "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=85",
-                    contentDescription = "تحليل البيانات المالية على شاشة حاسوب",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color.Transparent, Color(0xE607171B))
-                            )
-                        )
-                )
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(horizontal = 18.dp, vertical = 15.dp)
-                ) {
-                    Text(
-                        "رؤية أعمق لأموالك",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = Color.White,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                    Text(
-                        "حلّل النتائج وقارن أداء الأشهر",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFE2F5EF)
-                    )
-                }
-            }
         }
 
         item {
