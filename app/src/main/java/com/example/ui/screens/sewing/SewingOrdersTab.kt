@@ -347,7 +347,7 @@ private fun OrderListControls(
             filteredOrders.forEach { order ->
                 val rem = LedgerCalculator.orderRemainingCents(order)
                 val isLate = !order.isCancelled && !order.isDone && order.dueDateISO.isNotBlank() && order.dueDateISO < today
-                SandooqiCard {
+                Column(Modifier.fillMaxWidth()) {
                     var expanded by remember(order.id) { mutableStateOf(false) }
                     var workerDialogOpen by remember(order.id) { mutableStateOf(false) }
                     var workerDraft by remember(order.id) { mutableStateOf(order.assignedWorker) }

@@ -42,66 +42,23 @@ import com.example.ui.theme.*
 fun SandooqiCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface,
-    borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f),
+    borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardShape = RoundedCornerShape(25.dp)
-    val dark = MaterialTheme.colorScheme.background.red < 0.08f
-    val edge = if (dark) Color(0xFF29464A) else Color(0xFFE4DED2)
     Surface(
-        shape = cardShape,
+        shape = RoundedCornerShape(16.dp),
         color = containerColor,
         tonalElevation = 0.dp,
-        shadowElevation = if (dark) 15.dp else 11.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0xFF42665F) else borderColor.copy(alpha = 0.88f)),
-        modifier = modifier.fillMaxWidth().padding(bottom = 4.dp)
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, borderColor),
+        modifier = modifier.fillMaxWidth()
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        colors = if (dark) listOf(
-                            Color.White.copy(alpha = 0.09f), containerColor.copy(alpha = 0.20f), Color.Black.copy(alpha = 0.12f)
-                        ) else listOf(
-                            Color.White.copy(alpha = 0.74f), containerColor.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.035f)
-                        )
-                    )
-                )
-        ) {
-            // Fine bevels and restrained reflections create a tactile crafted finish.
-            Box(
-                Modifier.fillMaxWidth().height(1.dp)
-                    .background(if (dark) Color.White.copy(alpha = 0.22f) else Color.White)
-            )
-            Box(
-                Modifier.align(Alignment.TopStart).width(3.dp).fillMaxHeight()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                if (dark) Color(0xFF62DDB4).copy(alpha = 0.72f) else Color(0xFF159C76).copy(alpha = 0.52f),
-                                edge.copy(alpha = 0.08f)
-                            )
-                        )
-                    )
-            )
-            Box(
-                Modifier.align(Alignment.TopEnd).padding(top = 1.dp, end = 1.dp)
-                    .width(76.dp).height(34.dp)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(Color.White.copy(alpha = if (dark) 0.075f else 0.62f), Color.Transparent)
-                        ),
-                        RoundedCornerShape(topEnd = 24.dp, bottomStart = 28.dp)
-                    )
-            )
-            Column(
-                modifier = Modifier.fillMaxWidth().animateContentSize(
-                    animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
-                ),
-                content = content
-            )
-        }
+        Column(
+            modifier = Modifier.fillMaxWidth().animateContentSize(
+                animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)
+            ),
+            content = content
+        )
     }
 }
 @Composable

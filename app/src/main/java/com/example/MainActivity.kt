@@ -282,10 +282,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     .background(MaterialTheme.colorScheme.background)
                     .padding(innerPadding)
             ) {
-                SectionAtmosphereBackground(
-                    tab = state.selectedTab,
-                    darkMode = state.settings.darkMode
-                )
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
                 AnimatedContent(
                     targetState = state.selectedTab,
                     transitionSpec = {
