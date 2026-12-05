@@ -3,6 +3,7 @@ package com.example.data.backup
 import com.example.data.local.*
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
+import com.example.domain.SewingMachine
 import com.squareup.moshi.JsonClass
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
@@ -21,6 +22,8 @@ data class SandooqiBackupBundle(
     val version: Int = 2,
     val exportedAt: String,
     val settings: SandooqiSettings,
+    /** Operational machine data is restored independently from optional app preferences. */
+    val sewingMachines: List<SewingMachine>? = null,
     val transactions: List<TransactionEntity>,
     val debts: List<CreditorDebtEntity>,
     val obligations: List<ObligationEntity>,
@@ -53,7 +56,7 @@ object BackupManager {
     fun decodeJson(raw: String): SandooqiBackupBundle? {
         return try {
             val parsed = adapter.fromJson(raw) ?: return null
-            if (parsed.app != "Sandooqi" || parsed.version !in 2..4) return null
+            if (parsed.app != "Sandooqi" || parsed.version !in 2..5) return null
             parsed
         } catch (_: Exception) {
             null
