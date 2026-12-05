@@ -245,12 +245,17 @@ private fun OrderListControls(
 
     val filteredOrders = remember(state.orders, search, statusFilter, sortBy, today) {
         val q = search.trim().lowercase()
+        val numericQuery = q.filter(Char::isDigit)
         state.orders.filter { o ->
+            val phoneDigits = o.phone.filter(Char::isDigit)
             val matchQ = q.isEmpty() ||
                 o.client.lowercase().contains(q) ||
                 o.item.lowercase().contains(q) ||
                 o.phone.contains(q) ||
-                o.id.toString() == q
+                (numericQuery.isNotEmpty() && (
+                    phoneDigits.contains(numericQuery) ||
+                    o.id.toString().contains(numericQuery)
+                ))
             val matchStatus = when (statusFilter) {
                 "open" -> !o.isCancelled && !o.isDone
                 "today" -> !o.isCancelled && !o.isDone && o.dueDateISO == today
