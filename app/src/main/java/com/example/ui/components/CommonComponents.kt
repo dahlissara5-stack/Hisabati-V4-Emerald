@@ -71,6 +71,7 @@ fun SectionHeader(
     title: String,
     subtitle: String? = null,
     icon: ImageVector? = null,
+    subtitleModifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null
 ) {
     val accent = when {
@@ -114,6 +115,7 @@ fun SectionHeader(
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         text = subtitle,
+                        modifier = subtitleModifier,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
