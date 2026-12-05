@@ -403,61 +403,6 @@ private fun OrderListControls(
                             Text(MoneyFormat.formatDzd(order.totalCents, privacy), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                             Icon(Icons.Rounded.ChevronLeft, contentDescription = "تفاصيل الطلبية", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         }
-                    },
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (order.photoUri.isNotBlank()) {
-                            AsyncImage(
-                                model = order.photoUri,
-                                contentDescription = "صورة الموديل",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp))
-                            )
-                        }
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Text(
-                                text = order.client,
-                                style = MaterialTheme.typography.titleMedium,
-                                
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                softWrap = true
-                            )
-                            Text(order.item, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                        }
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = when {
-                                order.isCancelled -> MaterialTheme.colorScheme.errorContainer
-                                order.isDone -> IncomeGreen.copy(alpha = 0.14f)
-                                isLate -> ExpenseRed.copy(alpha = 0.12f)
-                                else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                            }
-                        ) {
-                            Text(
-                                text = if (order.isCancelled) "ملغاة" else if (order.isDone) "مسلّمة" else order.stage,
-                                color = when {
-                                    order.isCancelled -> MaterialTheme.colorScheme.onErrorContainer
-                                    order.isDone -> IncomeGreen
-                                    isLate -> ExpenseRed
-                                    else -> MaterialTheme.colorScheme.primary
-                                },
-                                fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
-                        Text("التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}", color = if (isLate) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(MoneyFormat.formatDzd(order.totalCents, privacy), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                            Icon(Icons.Rounded.ChevronLeft, contentDescription = "تفاصيل الطلبية", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                        }
-                    }
                     if (expanded) {
 
 
