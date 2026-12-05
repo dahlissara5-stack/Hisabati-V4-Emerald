@@ -294,9 +294,9 @@ fun PhotographicScreenBanner(
                     .background(
                         Brush.horizontalGradient(
                             colors = listOf(
-                                Color(0xC8081718),
-                                Color(0x990B292B),
-                                Color(0x30204455)
+                                Color(0x990F172A),
+                                Color(0x990F172A),
+                                Color(0x800F172A)
                             )
                         )
                     )
