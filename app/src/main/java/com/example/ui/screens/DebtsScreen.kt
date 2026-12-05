@@ -74,6 +74,13 @@ fun DebtsScreen(
     var payingRequestId by remember { mutableStateOf("") }
     var payAmountText by remember { mutableStateOf("") }
     var previewPhotoUri by remember { mutableStateOf<String?>(null) }
+    var pendingDeleteLabel by remember { mutableStateOf<String?>(null) }
+    var pendingDeleteAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    fun requestDelete(label: String, action: () -> Unit) {
+        pendingDeleteLabel = label
+        pendingDeleteAction = action
+    }
 
     // Manual Debt inputs (عليه / له)
     var debtIsReceivable by remember { mutableStateOf(false) }
@@ -506,7 +513,7 @@ fun DebtsScreen(
                                                             Text(if (isRec) "تحصيل" else "تسديد")
                                                         }
                                                     }
-                                                    IconButton(onClick = { viewModel.deleteDebt(r.id) }) {
+                                                    IconButton(onClick = { requestDelete("حركة الكراء") { viewModel.deleteDebt(r.id) } }) {
                                                         Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف حركة الكراء")
                                                     }
                                                 }
@@ -937,7 +944,7 @@ fun DebtsScreen(
                                                         Text(if (isRec) "تحصيل البند" else "تسديد البند", maxLines = 1)
                                                     }
                                                 }
-                                                IconButton(onClick = { viewModel.deleteDebt(d.id) }) {
+                                                IconButton(onClick = { requestDelete("الدين") { viewModel.deleteDebt(d.id) } }) {
                                                     Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف الدين")
                                                 }
                                             }
@@ -1087,7 +1094,7 @@ fun DebtsScreen(
                                 if (unpaid.isNotEmpty()) {
                                     Button(onClick = { viewModel.payObligationCurrentMonth(obl, java.util.UUID.randomUUID().toString()) }) { Text("دفع شهر") }
                                 }
-                                IconButton(onClick = { viewModel.deleteObligation(obl.id) }) {
+                                IconButton(onClick = { requestDelete("الالتزام") { viewModel.deleteObligation(obl.id) } }) {
                                     Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
                                 }
                             }
@@ -1265,7 +1272,7 @@ fun DebtsScreen(
                             currentYM = state.currentYM,
                             privacy = privacy,
                             onPay = { viewModel.payFacInstallment(plan) },
-                            onDelete = { viewModel.deleteFacPlan(plan.id) }
+                            onDelete = { requestDelete("خطة التسهيلات أو الخدمات") { viewModel.deleteFacPlan(plan.id) } }
                         )
                     }
                 }
@@ -1537,6 +1544,33 @@ fun DebtsScreen(
             }
         }
     }
+    }
+
+    if (pendingDeleteAction != null) {
+        AlertDialog(
+            onDismissRequest = {
+                pendingDeleteAction = null
+                pendingDeleteLabel = null
+            },
+            title = { Text("تأكيد الحذف") },
+            text = { Text("هل تريد حذف ${pendingDeleteLabel ?: "هذا العنصر"}؟ لن يتم الحذف إلا بعد التأكيد.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingDeleteAction?.invoke()
+                        pendingDeleteAction = null
+                        pendingDeleteLabel = null
+                    },
+                    modifier = Modifier.testTag("confirm_delete_debt_item_button")
+                ) { Text("حذف") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    pendingDeleteAction = null
+                    pendingDeleteLabel = null
+                }) { Text("إلغاء") }
+            }
+        )
     }
 
     if (showAddFamPurposeDialog) {
