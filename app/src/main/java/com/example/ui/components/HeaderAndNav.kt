@@ -12,12 +12,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Brush
@@ -235,10 +238,21 @@ private fun NavPrimaryItem(
     val accent = MaterialTheme.colorScheme.primary
     val inactiveTint = MaterialTheme.colorScheme.onSurfaceVariant
     val shape = RoundedCornerShape(if (isHome) 21.dp else 17.dp)
+    val glowElevation by animateDpAsState(
+        targetValue = if (selected) 5.dp else 0.dp,
+        animationSpec = tween(durationMillis = 220),
+        label = "nav_selected_glow"
+    )
     Surface(
         onClick = onClick,
         modifier = modifier
-             .height(58.dp)
+            .shadow(
+                elevation = glowElevation,
+                shape = shape,
+                ambientColor = accent.copy(alpha = 0.22f),
+                spotColor = accent.copy(alpha = 0.28f)
+            )
+            .height(58.dp)
             .testTag("nav_tab_${tab.route}"),
         shape = shape,
         color = when {
