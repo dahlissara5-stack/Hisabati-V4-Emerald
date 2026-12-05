@@ -152,6 +152,20 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val spikes = computeBillSpikes(core.txs)
         val lowMats = sew.mats.count { it.qty <= it.minQty }
         val dueToday = sew.orders.count { !it.isCancelled && !it.isDone && it.dueDateISO == today }
+        val monthAgoISO = runCatching { java.time.LocalDate.parse(today).minusMonths(1).toString() }.getOrDefault(today)
+        val overdueCustomerNames = buildSet {
+            recGroups.filter { group ->
+                group.debts.any { it.amountCents > it.paidCents && it.dateISO.isNotBlank() && it.dateISO <= monthAgoISO }
+            }.forEach { add(it.creditor.trim()) }
+            sew.orders.filter {
+                !it.isCancelled && it.client.isNotBlank() &&
+                    LedgerCalculator.orderRemainingCents(it) > 0L &&
+                    it.dateISO.isNotBlank() && it.dateISO <= monthAgoISO
+            }.forEach { add(it.client.trim()) }
+        }.count { it.isNotBlank() }
+        val monthlyObligationsDue = core.obls.filter {
+            it.isRecurringBill && curYm in LedgerCalculator.obligationUnpaidMonths(it, curYm)
+        }
         val locked = core.settings.appLockEnabled && !ui.unlocked
 
         SandooqiUiState(
@@ -194,6 +208,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             billSpikes = spikes,
             lowStockMaterialsCount = lowMats,
             dueTodayOrdersCount = dueToday,
+            overdueCustomerCount = overdueCustomerNames,
+            monthlyObligationsDue = monthlyObligationsDue,
             toastMessage = ui.toast,
             showVoiceDialog = ui.showVoice,
             showSearchDialog = ui.showSearch,
@@ -1012,6 +1028,36 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             null -> showToast("الالتزام غير موجود")
             "" -> showToast("لا توجد دفعة شهرية مستحقة غير مسجلة أو سبق تسجيل هذه العملية")
             else -> showToast("تم دفع ${obligation.name} لشهر ${DateUtils.formatYM(result)}")
+        }
+    }
+
+    fun payObligationMonth(obligation: ObligationEntity, targetYm: String, requestId: String) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = oblDao.getById(obligation.id) ?: return@withTransaction null
+            if (requestId.isBlank() || !current.isRecurringBill || targetYm != DateUtils.currentYM()) {
+                return@withTransaction ""
+            }
+            val unpaidMonths = LedgerCalculator.obligationUnpaidMonths(current, DateUtils.currentYM())
+            if (targetYm !in unpaidMonths) return@withTransaction ""
+            val paidSet = current.paidMonthsCsv.split(",").map { it.trim() }
+                .filter { it.isNotEmpty() }.toMutableSet()
+            paidSet.add(targetYm)
+            val transactionId = txDao.insertIfNew(TransactionEntity(
+                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
+                type = "out", category = "bill",
+                name = "التزام شهري: ${current.name} (${DateUtils.formatYM(targetYm)})",
+                amountCents = current.amountCents, creditor = current.creditor,
+                idempotencyKey = "obligation-payment:$requestId"
+            ))
+            if (transactionId == -1L) "" else {
+                oblDao.update(current.copy(paidMonthsCsv = paidSet.joinToString(",")))
+                targetYm
+            }
+        }
+        when (result) {
+            null -> showToast("الالتزام غير موجود")
+            "" -> showToast("هذا الالتزام مسجل لهذا الشهر أو سبق تسجيل العملية")
+            else -> showToast("تم تسجيل مصروف ${obligation.name} لشهر ${DateUtils.formatYM(result)}")
         }
     }
 
