@@ -186,9 +186,9 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     if (alertsCount == 0) Text("لا توجد أمور عاجلة حالياً. وضعك محدث.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     else {
                         if (overdueOrders > 0) DashboardAlertLine(Icons.Outlined.Schedule, "$overdueOrders طلبية متأخرة", MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.SEWING) }
-                        if (state.dueTodayOrdersCount > 0) DashboardAlertLine(Icons.Outlined.Today, "\${state.dueTodayOrdersCount} طلبية موعدها اليوم", dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
+                        if (state.dueTodayOrdersCount > 0) DashboardAlertLine(Icons.Outlined.Today, "${state.dueTodayOrdersCount} طلبية موعدها اليوم", dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
                         if (overdueDebtGroups > 0) DashboardAlertLine(Icons.Outlined.WarningAmber, "$overdueDebtGroups جهة لديها ديون متأخرة", MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.DEBTS) }
-                        if (state.lowStockMaterialsCount > 0) DashboardAlertLine(Icons.Outlined.Inventory2, "\${state.lowStockMaterialsCount} مواد وصلت إلى حد المخزون الأدنى", dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
+                        if (state.lowStockMaterialsCount > 0) DashboardAlertLine(Icons.Outlined.Inventory2, "${state.lowStockMaterialsCount} مواد وصلت إلى حد المخزون الأدنى", dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
                     }
                 }
             }
