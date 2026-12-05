@@ -1,7 +1,10 @@
 package com.example.ui.viewmodel
 
 import android.app.Application
+import android.net.Uri
 import android.util.Base64
+import android.webkit.MimeTypeMap
+import java.io.ByteArrayOutputStream
 import androidx.lifecycle.AndroidViewModel
 import androidx.room.withTransaction
 import androidx.lifecycle.viewModelScope
@@ -2509,6 +2512,29 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         return hits
     }
 
+    private fun readBackupImage(rawUri: String): ByteArray {
+        val uri = Uri.parse(rawUri)
+        val stream = when (uri.scheme?.lowercase()) {
+            "content" -> getApplication<Application>().contentResolver.openInputStream(uri)
+            "file" -> File(uri.path ?: error("مسار الصورة غير صالح")).inputStream()
+            null, "" -> File(rawUri).inputStream()
+            else -> error("نوع رابط الصورة غير مدعوم")
+        } ?: error("تعذر فتح الصورة")
+        stream.use { input ->
+            val output = ByteArrayOutputStream()
+            val buffer = ByteArray(8192)
+            var total = 0
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                total += count
+                require(total <= 8 * 1024 * 1024) { "صورة الماكينة تتجاوز 8 ميغابايت" }
+                output.write(buffer, 0, count)
+            }
+            return output.toByteArray()
+        }
+    }
+
     fun exportJsonBackup(): String {
         val s = uiState.value
         var totalPatternBytes = 0L
@@ -2526,11 +2552,45 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 contentBase64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
             )
         }
+        var totalMachineImageBytes = 0L
+        val machineImages = buildList {
+            fun addImage(machineId: Long, accessoryId: Long?, imageUri: String, label: String) {
+                if (imageUri.isBlank()) return
+                val image = runCatching { readBackupImage(imageUri) }.getOrElse {
+                    throw IllegalStateException("تعذر قراءة صورة $label؛ تحقق من صلاحية الصورة ثم أعد النسخ الاحتياطي")
+                }
+                require(image.isNotEmpty() && image.size <= 8 * 1024 * 1024) {
+                    "صورة $label فارغة أو يتجاوز حجمها 8 ميغابايت"
+                }
+                require(totalMachineImageBytes + image.size <= 30L * 1024 * 1024) {
+                    "إجمالي صور الماكينات والإكسسوارات يتجاوز 30 ميغابايت"
+                }
+                totalMachineImageBytes += image.size
+                add(com.example.data.backup.SewingMachineImageBackup(
+                    machineId = machineId,
+                    accessoryId = accessoryId,
+                    mimeType = runCatching {
+                        getApplication<Application>().contentResolver.getType(Uri.parse(imageUri))
+                    }.getOrNull() ?: MimeTypeMap.getSingleton()
+                        .getMimeTypeFromExtension(MimeTypeMap.getFileExtensionFromUrl(imageUri))
+                        ?: "image/jpeg",
+                    contentBase64 = Base64.encodeToString(image, Base64.NO_WRAP)
+                ))
+            }
+            s.settings.sewingMachines.forEach { machine ->
+                addImage(machine.id, null, machine.imageUri, machine.name)
+                machine.accessories.forEach { accessory ->
+                    addImage(machine.id, accessory.id, accessory.imageUri, accessory.name)
+                }
+            }
+        }
         return BackupManager.encodeJson(
             SandooqiBackupBundle(
-                version = 4,
+                version = 6,
                 exportedAt = DateUtils.todayISO(),
                 settings = s.settings,
+                sewingMachines = s.settings.sewingMachines,
+                sewingMachineImages = machineImages,
                 transactions = s.transactions,
                 debts = s.debts,
                 obligations = s.obligations,
@@ -2557,6 +2617,24 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val bundle = BackupManager.decodeJson(raw) ?: return false
         if (bundle.version < 4) return true
         return runCatching {
+            if (bundle.version >= 5) {
+                val machines = bundle.sewingMachines ?: return@runCatching false
+                require(machines.all { it.name.isNotBlank() })
+                require(machines.map { it.id }.distinct().size == machines.size)
+            }
+            var totalImageEncodedChars = 0L
+            val machinesForImages = bundle.sewingMachines.orEmpty()
+            val imageKeys = mutableSetOf<Pair<Long, Long?>>()
+            bundle.sewingMachineImages.forEach { image ->
+                val machine = machinesForImages.firstOrNull { it.id == image.machineId }
+                    ?: error("صورة مرتبطة بماكينة غير موجودة")
+                require(image.accessoryId == null || machine.accessories.any { it.id == image.accessoryId })
+                require(imageKeys.add(image.machineId to image.accessoryId))
+                require(image.contentBase64.isNotBlank())
+                require(image.contentBase64.length <= 11L * 1024 * 1024)
+                totalImageEncodedChars += image.contentBase64.length
+                require(totalImageEncodedChars <= 42L * 1024 * 1024)
+            }
             var totalEncodedChars = 0L
             bundle.sewingPatterns.forEach { pattern ->
                 require(pattern.name.isNotBlank() && pattern.contentBase64.isNotBlank())
@@ -2571,7 +2649,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun importJsonBackup(raw: String, importSettings: Boolean = false) = viewModelScope.launch {
         val bundle = BackupManager.decodeJson(raw)
-        if (bundle == null) {
+        if (bundle == null || (bundle.version >= 5 && bundle.sewingMachines == null) ||
+            !isValidJsonBackup(raw)
+        ) {
             showToast("ملف النسخة الاحتياطية غير صالح")
             return@launch
         }
@@ -2582,9 +2662,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         var stagedPatternDir: File? = null
         var previousPatternDir: File? = null
         var installedPatternDir: File? = null
+        val liveMachineImageDir = File(appFiles, "sewing_machine_images")
+        var stagedMachineImageDir: File? = null
+        var previousMachineImageDir: File? = null
+        var installedMachineImageDir: File? = null
         var databaseImportCommitted = false
         try {
-            if (importSettings) {
+            if (importSettings || bundle.version >= 5) {
                 previousSettings = prefs.settingsFlow.first()
             }
 
@@ -2625,6 +2709,36 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 }
             } else emptyList()
 
+            val importedMachines = if (bundle.version >= 6) withContext(Dispatchers.IO) {
+                val stage = File(appFiles, "sewing_machine_images_import_${System.currentTimeMillis()}")
+                check(stage.mkdirs()) { "تعذر تجهيز صور ماكينات الخياطة" }
+                stagedMachineImageDir = stage
+                val imagePaths = mutableMapOf<Pair<Long, Long?>, String>()
+                var totalBytes = 0L
+                bundle.sewingMachineImages.forEachIndexed { index, image ->
+                    val bytes = Base64.decode(image.contentBase64, Base64.DEFAULT)
+                    require(bytes.isNotEmpty() && bytes.size <= 8 * 1024 * 1024)
+                    totalBytes += bytes.size
+                    require(totalBytes <= 30L * 1024 * 1024)
+                    val extension = MimeTypeMap.getSingleton()
+                        .getExtensionFromMimeType(image.mimeType)?.takeIf { it.matches(Regex("[A-Za-z0-9]{1,8}")) }
+                        ?: "img"
+                    val target = File(stage, "machine_image_${index + 1}.$extension")
+                    target.writeBytes(bytes)
+                    check(target.length() == bytes.size.toLong())
+                    imagePaths[image.machineId to image.accessoryId] = File(liveMachineImageDir, target.name).absolutePath
+                }
+                val original = bundle.sewingMachines ?: error("بيانات الماكينات غير موجودة في النسخة")
+                original.map { machine ->
+                    machine.copy(
+                        imageUri = imagePaths[machine.id to null].orEmpty(),
+                        accessories = machine.accessories.map { accessory ->
+                            accessory.copy(imageUri = imagePaths[machine.id to accessory.id].orEmpty())
+                        }
+                    )
+                }
+            } else bundle.sewingMachines
+
             if (replacePatterns) withContext(Dispatchers.IO) {
                 if (livePatternDir.exists()) {
                     val oldDir = File(appFiles, "sewing_patterns_previous_${System.currentTimeMillis()}")
@@ -2639,6 +2753,22 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 }
                 stagedPatternDir = null
                 installedPatternDir = livePatternDir
+            }
+
+            if (bundle.version >= 6) withContext(Dispatchers.IO) {
+                if (liveMachineImageDir.exists()) {
+                    val oldDir = File(appFiles, "sewing_machine_images_previous_${System.currentTimeMillis()}")
+                    check(liveMachineImageDir.renameTo(oldDir)) { "تعذر حفظ صور الماكينات الحالية" }
+                    previousMachineImageDir = oldDir
+                }
+                val stage = stagedMachineImageDir ?: error("مجلد صور الماكينات المؤقت غير موجود")
+                if (!stage.renameTo(liveMachineImageDir)) {
+                    previousMachineImageDir?.renameTo(liveMachineImageDir)
+                    previousMachineImageDir = null
+                    error("تعذر تثبيت صور الماكينات المستوردة")
+                }
+                stagedMachineImageDir = null
+                installedMachineImageDir = liveMachineImageDir
             }
 
             safetyDir.listFiles()
@@ -2674,31 +2804,54 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     importedPatterns.forEach { sewingPatternDao.insert(it) }
                 }
 
-                // Keep settings opt-in, and include them in the guarded restore operation.
+                // App preferences remain opt-in. Machine records are operational data
+                // and are restored independently in version 5 backups.
                 if (importSettings) prefs.applySettings(bundle.settings)
+                if (bundle.version >= 5) {
+                    val machines = importedMachines ?: error("بيانات الماكينات غير موجودة في النسخة")
+                    check(prefs.updateSewingMachines { machines }) {
+                        "تعذر استعادة بيانات ماكينات الخياطة"
+                    }
+                }
             }
             databaseImportCommitted = true
 
             withContext(NonCancellable + Dispatchers.IO) {
                 previousPatternDir?.deleteRecursively()
                 stagedPatternDir?.deleteRecursively()
+                previousMachineImageDir?.deleteRecursively()
+                stagedMachineImageDir?.deleteRecursively()
             }
             previousPatternDir = null
             installedPatternDir = null
             stagedPatternDir = null
+            previousMachineImageDir = null
+            installedMachineImageDir = null
+            stagedMachineImageDir = null
             showToast("تمت الاستعادة بنجاح، وحُفظت نسخة حماية من البيانات السابقة داخل التطبيق")
         } catch (cancelled: CancellationException) {
             if (!databaseImportCommitted) {
                 withContext(NonCancellable + Dispatchers.IO) {
                     stagedPatternDir?.deleteRecursively()
                     if (installedPatternDir != null) livePatternDir.deleteRecursively()
+                    stagedMachineImageDir?.deleteRecursively()
+                    if (installedMachineImageDir != null) liveMachineImageDir.deleteRecursively()
+                    previousMachineImageDir?.let { previous ->
+                        if (liveMachineImageDir.exists()) liveMachineImageDir.deleteRecursively()
+                        previous.renameTo(liveMachineImageDir)
+                    }
                     previousPatternDir?.let { previous ->
                         if (livePatternDir.exists()) livePatternDir.deleteRecursively()
                         previous.renameTo(livePatternDir)
                     }
                 }
                 previousSettings?.let { old ->
-                    withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
+                    withContext(NonCancellable) {
+                        runCatching {
+                            if (importSettings) prefs.applySettings(old)
+                            else prefs.updateSewingMachines { old.sewingMachines }
+                        }
+                    }
                 }
             }
             throw cancelled
@@ -2712,9 +2865,20 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                         if (livePatternDir.exists()) livePatternDir.deleteRecursively()
                         previous.renameTo(livePatternDir)
                     }
+                    stagedMachineImageDir?.deleteRecursively()
+                    if (installedMachineImageDir != null) liveMachineImageDir.deleteRecursively()
+                    previousMachineImageDir?.let { previous ->
+                        if (liveMachineImageDir.exists()) liveMachineImageDir.deleteRecursively()
+                        previous.renameTo(liveMachineImageDir)
+                    }
                 }
                 previousSettings?.let { old ->
-                    withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
+                    withContext(NonCancellable) {
+                        runCatching {
+                            if (importSettings) prefs.applySettings(old)
+                            else prefs.updateSewingMachines { old.sewingMachines }
+                        }
+                    }
                 }
             }
             showToast("تعذر استيراد النسخة الاحتياطية؛ لم يتم اعتماد التغييرات")
