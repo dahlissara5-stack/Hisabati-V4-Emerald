@@ -110,15 +110,6 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 DashboardStat(
-                    label = "المصاريف",
-                    amount = report.combinedRecordedExpenseCents,
-                    icon = Icons.Outlined.TrendingDown,
-                    accent = MaterialTheme.colorScheme.error,
-                    privacy = state.settings.privacyMode,
-                    modifier = Modifier.weight(1f),
-                    onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
-                )
-                DashboardStat(
                     label = "الإيرادات",
                     amount = report.combinedIncomeCents,
                     icon = Icons.Outlined.TrendingUp,
@@ -126,6 +117,15 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     privacy = state.settings.privacyMode,
                     modifier = Modifier.weight(1f),
                     onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
+                )
+                DashboardStat(
+                    label = "المصاريف",
+                    amount = report.combinedRecordedExpenseCents,
+                    icon = Icons.Outlined.TrendingDown,
+                    accent = MaterialTheme.colorScheme.error,
+                    privacy = state.settings.privacyMode,
+                    modifier = Modifier.weight(1f),
+                    onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
                 )
             }
         }
