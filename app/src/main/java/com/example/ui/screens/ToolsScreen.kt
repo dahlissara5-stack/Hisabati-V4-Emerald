@@ -314,11 +314,10 @@ fun ToolsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            PhotographicScreenBanner(
+            com.example.ui.components.FintechScreenHeader(
                 title = "الأدوات والإعدادات",
                 subtitle = "التحليلات والمحاكي والاختصارات والحماية",
-                icon = Icons.Rounded.Build,
-                imageUrl = "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1400&q=85"
+                icon = Icons.Rounded.Build
             )
         }
         item {
