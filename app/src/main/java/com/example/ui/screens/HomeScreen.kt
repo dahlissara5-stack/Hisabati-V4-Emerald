@@ -1046,9 +1046,10 @@ private fun HomeAccountTile(
                             fontFamily = AlexandriaDisplayFontFamily,
                             fontSize = heroAmountFontSize,
                             lineHeight = heroAmountFontSize * 1.22f,
-                            fontWeight = FontWeight.ExtraBold
+                            fontWeight = FontWeight.ExtraBold,
+                            shadow = Shadow(Color(0xFFA7F3D0).copy(alpha = 0.42f), Offset(0f, 0f), 12f)
                         ),
-                        color = Color(0xFFFFD783)
+                        color = Color(0xFFF8FAFC)
                     )
                     Row(
                         modifier = Modifier
