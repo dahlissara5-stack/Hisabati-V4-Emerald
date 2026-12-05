@@ -233,6 +233,8 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
             topBar = {
                 if (state.selectedTab == MainNavTab.HOME) {
                     SandooqiTopHeader(
+                        privacyMode = state.settings.privacyMode,
+                        onTogglePrivacy = { viewModel.togglePrivacyMode() },
                         onOpenNotifications = {
                             val count = state.dueTodayOrdersCount + state.lowStockMaterialsCount + state.billSpikes.size
                             viewModel.showToast(if (count == 0) "لا توجد تنبيهات جديدة" else "لديك $count تنبيهات: تسليمات اليوم والمخزون والفواتير")
