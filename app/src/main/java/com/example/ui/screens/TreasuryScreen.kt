@@ -18,6 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -196,7 +197,7 @@ fun TreasuryScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "الرصيد المرحّل للشهر الحالي: ${MoneyFormat.formatDzd(report.family.openingCents, privacy)}",
+                    text = "الرصيد المرحّل للشهر الحالي: ${MoneyFormat.formatDzd(report.family.openingCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -838,7 +839,7 @@ private fun BudgetReserveSummaryCard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        MoneyFormat.formatDzd(availableCents, privacy),
+                        MoneyFormat.formatDzd(availableCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.ExtraBold,
                             fontFeatureSettings = "tnum"
@@ -879,7 +880,7 @@ private fun BudgetReserveMetric(
                 fontWeight = FontWeight.Bold
             )
             Text(
-                MoneyFormat.formatDzd(amount, privacy),
+                MoneyFormat.formatDzd(amount, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                 style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                 color = accent,
                 fontWeight = FontWeight.ExtraBold,
@@ -914,7 +915,7 @@ private fun FamilyBalanceAuditCard(
             ) {
                 Text("الرصيد العائلي الحالي", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Text(
-                    MoneyFormat.formatDzd(summary.balanceCents, privacy),
+                    MoneyFormat.formatDzd(summary.balanceCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -938,7 +939,7 @@ private fun FamilyBalanceAuditCard(
             ) {
                 Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
-                    MoneyFormat.formatDzd(kotlin.math.abs(amount), privacy).let { if (amount < 0L) "−$it" else it },
+                    MoneyFormat.formatDzd(kotlin.math.abs(amount), privacy).let { if (amount < 0L) "−$it" else it }, modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                     fontWeight = FontWeight.Bold,
                     color = if (amount < 0L) ExpenseRed else IncomeGreen
@@ -956,7 +957,7 @@ private fun FamilyBalanceAuditCard(
                 ) {
                     Text(DateUtils.formatYM(month), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        MoneyFormat.formatDzd(balance, privacy),
+                        MoneyFormat.formatDzd(balance, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                         style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                         fontWeight = FontWeight.Bold
                     )
