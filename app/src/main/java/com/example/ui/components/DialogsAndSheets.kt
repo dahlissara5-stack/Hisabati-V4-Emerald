@@ -25,6 +25,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -260,7 +261,8 @@ fun GlobalSearchDialog(
                     Text(
                         text = "لا توجد نتائج مطابقة لـ \"$query\"",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier
                     )
                 } else {
                     LazyColumn(
@@ -332,7 +334,8 @@ fun MonthCloseDialog(
                 Text(
                     text = "رصيد الحساب العائلي الحالي: ${MoneyFormat.formatDzd(surplusCents, privacyMode)}",
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (surplusCents >= 0L) IncomeGreen else ExpenseRed
+                    color = if (surplusCents >= 0L) IncomeGreen else ExpenseRed,
+                    modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier
                 )
                 if (positiveSurplus > 0L && goals.isNotEmpty()) {
                     Text(
@@ -541,6 +544,7 @@ fun QuickAddBottomSheet(
                                         )
                                         Text(
                                             text = MoneyFormat.formatDzd(preset.amountCents, privacyMode),
+                                            modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier,
                                             style = MaterialTheme.typography.labelSmall,
                                             color = IncomeGreen,
                                             fontWeight = FontWeight.Bold,
