@@ -651,7 +651,8 @@ fun BudgetScreen(
                 SectionHeader(
                     title = "أهداف الادخار والحصّالة",
                     subtitle = "إجمالي المدخرات: ${MoneyFormat.formatDzd(state.totalSavingsCents, privacy)}",
-                    icon = Icons.Rounded.Savings
+                    icon = Icons.Rounded.Savings,
+                    subtitleModifier = if (privacy) Modifier.blur(7.dp) else Modifier
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
