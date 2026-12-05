@@ -810,16 +810,18 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     } else {
                         val insertedIds = paymentTransactions.map { txDao.insertIfNew(it) }
                         if (insertedIds.any { it == -1L }) {
-                            // Defensive fallback for a conflicting insert: throw to roll back
-                            // all rows from this batch and leave debt balances unchanged.
-                            throw IllegalStateException("تم اكتشاف طلب دفع مكرر أثناء التسجيل")
-                        }
-                        allocations.forEach { allocation ->
+                            // Remove any rows inserted earlier in this same batch, preventing
+                            // a partial ledger entry if a uniqueness conflict is encountered.
+                            insertedIds.filter { it != -1L }.forEach { txDao.deleteById(it) }
+                            Pair("تمت معالجة طلب الدفع هذا مسبقاً؛ لم يتم تكرار أي مبلغ", 0L)
+                        } else {
+                            allocations.forEach { allocation ->
                             val debt = latestDebts.first { it.id == allocation.debtId }
                             val newPaid = debt.paidCents + allocation.amountCents
-                            debtDao.update(debt.copy(paidCents = newPaid, settled = newPaid >= debt.amountCents))
+                                debtDao.update(debt.copy(paidCents = newPaid, settled = newPaid >= debt.amountCents))
+                            }
+                            Pair(null, applied)
                         }
-                        Pair(null, applied)
                     }
                 }
             }
