@@ -21,6 +21,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -639,7 +640,7 @@ private fun ClientsBookAndServiceSection(
                                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                             Text(o.item, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                             Text("التاريخ: ${o.dateISO}  •  المرحلة: ${o.stage}", style = MaterialTheme.typography.bodySmall)
-                                            Text("القيمة: ${MoneyFormat.formatDzd(o.totalCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = EmeraldMain)
+                                            Text("القيمة: ${MoneyFormat.formatDzd(o.totalCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, color = EmeraldMain)
                                         }
                                     }
                                 }
@@ -653,7 +654,7 @@ private fun ClientsBookAndServiceSection(
                                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                             Text(svc.item, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                             Text("التاريخ: ${svc.dateISO}", style = MaterialTheme.typography.bodySmall)
-                                            Text("القيمة: ${MoneyFormat.formatDzd(svc.priceCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = EmeraldMain)
+                                            Text("القيمة: ${MoneyFormat.formatDzd(svc.priceCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, color = EmeraldMain)
                                         }
                                     }
                                 }
@@ -693,7 +694,7 @@ private fun ClientsBookAndServiceSection(
             OutlinedTextField(value = svcPaid, onValueChange = { svcPaid = it }, label = { Text("المقبوض (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(6.dp))
             Text(
-                "ثمن الخياطة: ${MoneyFormat.formatDzd(svcPriceCents, privacy)} • الربح المتوقع: ${MoneyFormat.formatDzd(svcExpectedProfit, privacy)}",
+                "ثمن الخياطة: ${MoneyFormat.formatDzd(svcPriceCents, privacy)} • الربح المتوقع: ${MoneyFormat.formatDzd(svcExpectedProfit, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                 style = MaterialTheme.typography.labelMedium,
                 color = if (svcExpectedProfit >= 0L) IncomeGreen else ExpenseRed
             )
@@ -722,7 +723,7 @@ private fun ClientsBookAndServiceSection(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("${svc.client} — ${svc.item} (${svc.meters}م)", style = MaterialTheme.typography.titleSmall)
-                            Text("الثمن: ${MoneyFormat.formatDzd(svc.priceCents, privacy)} • الربح: ${MoneyFormat.formatDzd(profit, privacy)}", style = MaterialTheme.typography.bodySmall, color = IncomeGreen)
+                            Text("الثمن: ${MoneyFormat.formatDzd(svc.priceCents, privacy)} • الربح: ${MoneyFormat.formatDzd(profit, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, color = IncomeGreen)
                         }
                         IconButton(onClick = { viewModel.deleteSewService(svc.id) }) {
                             Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
