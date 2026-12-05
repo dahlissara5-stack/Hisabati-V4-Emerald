@@ -1601,6 +1601,38 @@ fun ExpensesScreen(
                             normalizedImage !in blockedMarketImages
                     }.orEmpty()
                 val itemEstimate = Math.round(item.quantity * item.unitPriceCents)
+                val marketSwipeState = rememberSwipeToDismissBoxState(
+                    confirmValueChange = { dismissValue ->
+                        if (dismissValue != SwipeToDismissBoxValue.Settled) {
+                            pendingDeleteMarketItem = item
+                            false
+                        } else {
+                            true
+                        }
+                    }
+                )
+                SwipeToDismissBox(
+                    state = marketSwipeState,
+                    enableDismissFromStartToEnd = true,
+                    enableDismissFromEndToStart = true,
+                    backgroundContent = {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(MaterialTheme.colorScheme.errorContainer)
+                                .padding(horizontal = 24.dp),
+                            contentAlignment = Alignment.CenterEnd
+                        ) {
+                            Icon(
+                                Icons.Rounded.DeleteOutline,
+                                contentDescription = "تأكيد حذف عنصر السوق",
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+                    }
+                ) {
                 SandooqiCard {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -1742,6 +1774,7 @@ fun ExpensesScreen(
                             }
                         }
                     }
+                }
                 }
             }
         }
