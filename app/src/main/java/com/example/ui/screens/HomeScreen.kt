@@ -316,7 +316,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Surface(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                         shape = RoundedCornerShape(16.dp),
                         color = ExpenseRed.copy(alpha = 0.075f),
                         border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.18f))
@@ -374,7 +374,7 @@ fun HomeScreen(
                     text = "السقف الشهري: ${MoneyFormat.formatDzd(budget, privacy)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.align(Alignment.End)
+                    modifier = Modifier.align(Alignment.End).then(if (privacy) Modifier.blur(7.dp) else Modifier)
                 )
             }
         }
@@ -417,7 +417,8 @@ fun HomeScreen(
                         Text(
                             text = leadingInsight,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier
                         )
                         Text(
                             text = "توصية مبنية على البيانات المسجلة داخل التطبيق، وليست نصيحة مالية مضمونة.",
@@ -546,12 +547,14 @@ fun HomeScreen(
                     AdvisorAlertRow(
                         text = "الرصيد المتوقع بعد 7 أيام: ${MoneyFormat.formatDzd(state.familyForecast7Days.projectedBalanceCents, privacy)}",
                         color = if (state.familyForecast7Days.projectedBalanceCents >= 0L) IncomeGreen else ExpenseRed,
-                        onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
+                        onClick = { viewModel.selectTab(MainNavTab.DEBTS) },
+                        privacy = privacy
                     )
                     AdvisorAlertRow(
                         text = "الرصيد المتوقع بعد 30 يوماً: ${MoneyFormat.formatDzd(state.familyForecast30Days.projectedBalanceCents, privacy)}",
                         color = if (state.familyForecast30Days.projectedBalanceCents >= 0L) IncomeGreen else ExpenseRed,
-                        onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
+                        onClick = { viewModel.selectTab(MainNavTab.DEBTS) },
+                        privacy = privacy
                     )
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
@@ -759,7 +762,7 @@ fun HomeScreen(
                                     Text(
                                         text = (if (isIncome) "+" else if (isTransfer) "" else "−") +
                                             MoneyFormat.formatDzd(transaction.amountCents, privacy),
-                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                                         color = accent,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.ExtraBold,
@@ -1466,7 +1469,7 @@ private fun HeroMiniPill(
 }
 
 @Composable
-private fun AdvisorAlertRow(text: String, color: Color, onClick: () -> Unit) {
+private fun AdvisorAlertRow(text: String, color: Color, onClick: () -> Unit, privacy: Boolean = false) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = color.copy(alpha = 0.075f),
