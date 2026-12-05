@@ -179,11 +179,10 @@ fun ReportsScreen(
         }
 
         item {
-            PhotographicScreenBanner(
+            com.example.ui.components.FintechScreenHeader(
                 title = "التقارير والتحليلات",
                 subtitle = "صورة واضحة لأدائك المالي والورشة",
-                icon = Icons.Rounded.InsertChart,
-                imageUrl = "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=85"
+                icon = Icons.Rounded.InsertChart
             )
         }
 
