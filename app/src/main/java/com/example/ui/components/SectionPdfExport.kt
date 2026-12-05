@@ -96,7 +96,6 @@ private fun makeBlocks(details: List<String>): List<PdfBlock> {
     }
     val remaining = clean.filterNot { it in metrics }
     val blocks = mutableListOf<PdfBlock>()
-    var previousWasSection = false
     remaining.forEach { line ->
         val isSection = line in setOf(
             "توزيع المصاريف حسب الفئة",
@@ -106,7 +105,6 @@ private fun makeBlocks(details: List<String>): List<PdfBlock> {
         )
         if (isSection) {
             blocks += PdfBlock(line, BlockType.SECTION)
-            previousWasSection = true
         } else {
             val parts = line.split(" | ")
             val display = when {
@@ -114,7 +112,6 @@ private fun makeBlocks(details: List<String>): List<PdfBlock> {
                 else -> line
             }
             blocks += PdfBlock(display, BlockType.ROW)
-            previousWasSection = false
         }
     }
     return buildList {
@@ -130,6 +127,30 @@ private fun makeLayout(value: String, paint: TextPaint, width: Int): StaticLayou
         .setIncludePad(false)
         .setLineSpacing(2f, 1.05f)
         .build()
+
+/** Keep unusually long transaction notes readable without letting a single card overflow a page. */
+private fun splitOversizedRows(
+    blocks: List<PdfBlock>,
+    paint: TextPaint,
+    width: Int
+): List<PdfBlock> = blocks.flatMap { block ->
+    if (block.type != BlockType.ROW) return@flatMap listOf(block)
+    val layout = makeLayout(block.text, paint, width)
+    val maxLinesPerCard = max(1, ((380f - 16f) / (paint.textSize * 1.2f)).toInt())
+    if (layout.lineCount <= maxLinesPerCard) return@flatMap listOf(block)
+
+    buildList {
+        var firstLine = 0
+        while (firstLine < layout.lineCount) {
+            val lastLine = minOf(firstLine + maxLinesPerCard, layout.lineCount)
+            val start = layout.getLineStart(firstLine)
+            val end = layout.getLineEnd(lastLine - 1)
+            val chunk = block.text.substring(start, end).trim()
+            if (chunk.isNotBlank()) add(PdfBlock(chunk, BlockType.ROW))
+            firstLine = lastLine
+        }
+    }
+}
 
 private fun writeSectionPdf(
     context: android.content.Context,
@@ -208,7 +229,11 @@ private fun writeSectionPdf(
     val dateText = SimpleDateFormat("yyyy-MM-dd  HH:mm", Locale.ROOT).format(Date())
     val blocks = makeBlocks(details)
     val metrics = blocks.filter { it.type == BlockType.METRIC }
-    val bodyBlocks = blocks.filter { it.type != BlockType.METRIC }
+    val bodyBlocks = splitOversizedRows(
+        blocks.filter { it.type != BlockType.METRIC },
+        bodyPaint,
+        contentWidth - 24
+    )
     val metricRows = metrics.chunked(2)
     val metricHeight = 48f
     val metricGap = 8f
@@ -291,6 +316,7 @@ private fun writeSectionPdf(
                 cursor += 4f
             }
 
+            var rowIndex = 0
             pageBlocks.forEach { block ->
                 when (block.type) {
                     BlockType.SECTION -> {
@@ -302,11 +328,18 @@ private fun writeSectionPdf(
                     BlockType.ROW -> {
                         val layout = makeLayout(block.text, bodyPaint, contentWidth - 24)
                         val rowHeight = max(30f, layout.height + 16f)
-                        canvas.drawRoundRect(margin, cursor, pageWidth - margin, cursor + rowHeight - 3f, 6f, 6f, whitePaint)
-                        canvas.drawRoundRect(margin, cursor, pageWidth - margin, cursor + rowHeight - 3f, 6f, 6f, cardPaint.apply {
-                            alpha = 105
-                        })
-                        cardPaint.alpha = 255
+                        val rowBackground = if (rowIndex % 2 == 0) pale else android.graphics.Color.WHITE
+                        val rowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = rowBackground }
+                        canvas.drawRoundRect(
+                            margin, cursor, pageWidth - margin, cursor + rowHeight - 3f,
+                            6f, 6f, rowPaint
+                        )
+                        canvas.drawLine(
+                            margin + 8f, cursor + rowHeight - 3f,
+                            pageWidth - margin - 8f, cursor + rowHeight - 3f,
+                            dividerPaint
+                        )
+                        rowIndex++
                         canvas.save()
                         canvas.translate(margin + 12f, cursor + 8f)
                         layout.draw(canvas)
