@@ -92,60 +92,8 @@ fun SewingScreen(
                 }
             }
         }
-        item {
-            PhotographicScreenBanner(
-                title = "الخياطة والورشة",
-                subtitle = "إدارة الطلبيات والعملاء والماكينات والصيانة",
-                icon = Icons.Rounded.ContentCut,
-                imageUrl = "https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=1400&q=85"
-            )
-        }
-        item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(158.dp)
-                    .clip(RoundedCornerShape(25.dp))
-            ) {
-                AsyncImage(
-                    model = "https://images.unsplash.com/photo-1727924306332-7e981ef2f7e9?auto=format&fit=crop&w=1200&q=85",
-                    contentDescription = "ماكينة خياطة وأقمشة في ورشة",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color(0x800F172A))
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color.Transparent, Color(0xE607171B))
-                            )
-                        )
-                )
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(horizontal = 18.dp, vertical = 15.dp)
-                ) {
-                    Text(
-                        "ورشتك في مكان واحد",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = Color.White,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                    Text(
-                        "الطلبيات والماكينات والصيانة والعملاء",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFE2F5EF)
-                    )
-                }
-            }
-        }
+
+
         item {
             SectionPdfExportButton(
                 title = "الخياطة والورشة",
