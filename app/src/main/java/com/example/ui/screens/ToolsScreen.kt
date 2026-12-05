@@ -307,6 +307,10 @@ fun ToolsScreen(
         ReportsScreen(state = state, viewModel = viewModel)
         return
     }
+    if (subTab == 5 && com.example.BuildConfig.DEBUG) {
+        RedMagicColorDiagnosticScreen()
+        return
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -411,9 +415,7 @@ fun ToolsScreen(
             }
         }
 
-        if (subTab == 5 && com.example.BuildConfig.DEBUG) {
-            RedMagicColorDiagnosticScreen()
-        } else when (subTab) {
+        when (subTab) {
             4 -> Unit
 
             0 -> toolsAnalyticsTab(
