@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SectionPdfExportButton
+
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,6 +18,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -31,10 +34,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -47,8 +52,8 @@ import com.example.domain.MoneyFormat
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.components.PhotographicScreenBanner
 import com.example.ui.components.StatTile
-import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.IncomeGreen
@@ -66,8 +71,16 @@ fun DebtsScreen(
     val today = remember { DateUtils.todayISO() }
     var subTab by remember { mutableIntStateOf(0) } // 0=Shops/Rent, 1=Bills/Obligations, 2=Fac/Deductions, 3=Family
     var payingCreditor by remember { mutableStateOf<Pair<CreditorGroupSummary, Boolean>?>(null) }
+    var payingRequestId by remember { mutableStateOf("") }
     var payAmountText by remember { mutableStateOf("") }
     var previewPhotoUri by remember { mutableStateOf<String?>(null) }
+    var pendingDeleteLabel by remember { mutableStateOf<String?>(null) }
+    var pendingDeleteAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    fun requestDelete(label: String, action: () -> Unit) {
+        pendingDeleteLabel = label
+        pendingDeleteAction = action
+    }
 
     // Manual Debt inputs (عليه / له)
     var debtIsReceivable by remember { mutableStateOf(false) }
@@ -114,7 +127,9 @@ fun DebtsScreen(
     var rentImmediate by remember { mutableStateOf(false) }
 
     // Bills inputs
-    var billName by remember { mutableStateOf(CatalogDefaults.standardBills.first()) }
+    var billName by remember { mutableStateOf("فاتورة كهرباء وغاز") }
+    var billNameMenuExpanded by remember { mutableStateOf(false) }
+    val billNameOptions = listOf("فاتورة كهرباء وغاز", "فاتورة إنترنت")
     var billAmount by remember { mutableStateOf("") }
     var billCreditor by remember { mutableStateOf("") }
     var billPaid by remember { mutableStateOf(true) }
@@ -135,7 +150,13 @@ fun DebtsScreen(
     var famPerson by remember(state.settings.familyMembers) {
         mutableStateOf(state.settings.familyMembers.firstOrNull() ?: "إسلام")
     }
-    var famItem by remember { mutableStateOf("") }
+    var famItem by remember { mutableStateOf(CatalogDefaults.expenseCategories.first()) }
+    var famItemMenuExpanded by remember { mutableStateOf(false) }
+    var showAddFamPurposeDialog by remember { mutableStateOf(false) }
+    var newFamPurpose by remember { mutableStateOf("") }
+    val familyExpensePurposes = remember(state.settings.customFamilyExpensePurposes) {
+        (CatalogDefaults.expenseCategories + state.settings.customFamilyExpensePurposes).distinct()
+    }
     var famAmt by remember { mutableStateOf("") }
 
     val allRentRecords = remember(state.debts) {
@@ -150,23 +171,66 @@ fun DebtsScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
+        com.example.ui.components.FintechScreenHeader(
+            title = "الديون والالتزامات",
+            subtitle = "إدارة المستحقات والمدفوعات بوضوح",
+            icon = Icons.Rounded.ReceiptLong,
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 8.dp)
+        )
+    Column(modifier = Modifier.weight(1f)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
                 .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
                 .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)
         ) {
             listOf(
                 0 to "المحلات والكراء",
                 1 to "الفواتير",
-                2 to "الأقساط",
+                2 to "السلف",
                 3 to "العائلة"
             ).forEach { (idx, label) ->
+                val tabAccent = MaterialTheme.colorScheme.primary
+                val tabIcon = when (idx) {
+                    0 -> Icons.Rounded.HomeWork
+                    1 -> Icons.Rounded.ReceiptLong
+                    2 -> Icons.Rounded.CreditScore
+                    else -> Icons.Rounded.FamilyRestroom
+                }
                 FilterChip(
                     selected = subTab == idx,
                     onClick = { subTab = idx },
-                    label = { Text(label, maxLines = 1) },
-                    modifier = Modifier.weight(1f).testTag("debts_subtab_$idx")
+                    label = {
+                        Text(
+                            label,
+                            maxLines = 1,
+                            fontWeight = FontWeight.Bold
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = tabIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = if (subTab == idx) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    shape = RoundedCornerShape(50),
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        iconColor = tabAccent,
+                        selectedContainerColor = tabAccent,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    border = androidx.compose.foundation.BorderStroke(
+                        if (subTab == idx) 1.25.dp else 0.7.dp,
+                        if (subTab == idx) tabAccent.copy(alpha = 0.9f)
+                        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
+                    ),
+                    modifier = Modifier.testTag("debts_subtab_$idx")
                 )
             }
         }
@@ -186,31 +250,63 @@ fun DebtsScreen(
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+        item {
+            SectionPdfExportButton(
+                title = "الديون والفواتير والالتزامات",
+                fileName = "Hisabati_Debts_${state.currentYM}.pdf",
+                details = buildList {
+                        add("تاريخ التقرير: ${DateUtils.todayISO()}")
+                        add("إجمالي أصل الديون المسجلة: ${MoneyFormat.formatDzd(state.debts.sumOf { it.amountCents }, false)}")
+                        add("إجمالي المدفوع من الديون: ${MoneyFormat.formatDzd(state.debts.sumOf { it.paidCents }, false)}")
+                        add("إجمالي المتبقي: ${MoneyFormat.formatDzd(state.debts.sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }, false)}")
+                        add("الالتزامات الشهرية غير المسددة: ${MoneyFormat.formatDzd(state.unpaidObligationsCents, false)}")
+                        add("")
+                        add("سجل الديون والمستحقات")
+                        state.debts.sortedBy { it.dateISO }.forEach { debt ->
+                            add("${debt.dateISO} | ${debt.creditor} | ${debt.item} | ${debt.kind} | الأصل: ${MoneyFormat.formatDzd(debt.amountCents, false)} | المدفوع: ${MoneyFormat.formatDzd(debt.paidCents, false)} | المتبقي: ${MoneyFormat.formatDzd((debt.amountCents - debt.paidCents).coerceAtLeast(0L), false)} | الاستحقاق: ${debt.dueDateISO} | ${debt.note}")
+                        }
+                        add("")
+                        add("الفواتير والالتزامات")
+                        state.obligations.forEach { obligation ->
+                            add("${obligation.name} | الجهة: ${obligation.creditor} | المبلغ: ${MoneyFormat.formatDzd(obligation.amountCents, false)} | البداية: ${obligation.startYM} | متكرر: ${obligation.isRecurringBill} | الأشهر المسددة: ${obligation.paidMonthsCsv}")
+                        }
+                        add("")
+                        add("التسهيلات والخدمات")
+                        state.facPlans.forEach { plan ->
+                            add("${plan.name} | ${if (plan.planType == "srv") "خدمات" else "تسهيلات"} | القسط: ${MoneyFormat.formatDzd(plan.installmentCents, false)} | الأقساط: ${plan.paidMonths}/${plan.totalMonths} | آخر تسديد: ${plan.lastPaidYM}")
+                        }
+                    },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
                 when (targetSubTab) {
             0 -> {
                 // Top 3 Summary Tiles
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        StatTile(
-                            label = "ديون مفتوحة (عليه)",
-                            value = MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents, privacy),
-                            accentColor = ExpenseRed,
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.weight(1f)
-                        )
-                        StatTile(
-                            label = "مستحقات وكراء (له)",
-                            value = MoneyFormat.formatDzd(state.openRentReceivablesCents, privacy),
-                            accentColor = IncomeGreen,
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.weight(1f)
-                        )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            StatTile(
+                                label = "ديون مفتوحة (عليه)",
+                                value = MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents, privacy),
+                                accentColor = ExpenseRed,
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                modifier = Modifier.weight(1f)
+                            )
+                            StatTile(
+                                label = "مستحقات وكراء (له)",
+                                value = MoneyFormat.formatDzd(state.openRentReceivablesCents, privacy),
+                                accentColor = IncomeGreen,
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                         StatTile(
                             label = "كراء للدفع (عليه)",
                             value = MoneyFormat.formatDzd(openRentPayablesCents, privacy),
                             accentColor = GoldAccent,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
@@ -253,7 +349,7 @@ fun DebtsScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Icon(Icons.Rounded.HomeWork, contentDescription = null, tint = EmeraldMain)
+                                Icon(Icons.Rounded.HomeWork, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 Column {
                                     Text(
                                         text = "قسم الكراء (سكن / محل) — له وعليه (${allRentRecords.size})",
@@ -286,13 +382,13 @@ fun DebtsScreen(
                                     FilterChip(
                                         selected = rentIsReceivable,
                                         onClick = { rentIsReceivable = true },
-                                        label = { Text("كراء له (إيجار لي)", maxLines = 1) },
+                                        label = { Text("محل أملكه: إيجار مستحق لي", maxLines = 1) },
                                         modifier = Modifier.weight(1f)
                                     )
                                     FilterChip(
                                         selected = !rentIsReceivable,
                                         onClick = { rentIsReceivable = false },
-                                        label = { Text("كراء عليه (التزام)", maxLines = 1) },
+                                        label = { Text("محل أستأجره: إيجار مستحق عليّ", maxLines = 1) },
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
@@ -314,7 +410,7 @@ fun DebtsScreen(
                                     OutlinedTextField(
                                         value = rentParty,
                                         onValueChange = { rentParty = it },
-                                        label = { Text("المستأجر / المؤجر") },
+                                        label = { Text(if (rentIsReceivable) "اسم المستأجر" else "اسم مالك المحل / المؤجر") },
                                         singleLine = true,
                                         modifier = Modifier.weight(1f)
                                     )
@@ -341,7 +437,11 @@ fun DebtsScreen(
                                     modifier = Modifier.clickable { rentImmediate = !rentImmediate }
                                 ) {
                                     Checkbox(checked = rentImmediate, onCheckedChange = { rentImmediate = it })
-                                    Text("تحصيل / دفع فوري في الخزينة العائلية", style = MaterialTheme.typography.bodySmall)
+                                    Text(
+                                        if (rentIsReceivable) "تم قبض الإيجار الآن وإضافته إلى الإيرادات والرصيد"
+                                        else "تم دفع الإيجار الآن وخصمه من المصروفات والرصيد",
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
                                 }
                                 Button(
                                     onClick = {
@@ -407,13 +507,13 @@ fun DebtsScreen(
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                                     if (!r.settled) {
                                                         OutlinedButton(
-                                                            onClick = { viewModel.collectRentReceivable(r) },
+                                                            onClick = { viewModel.collectRentReceivable(r, java.util.UUID.randomUUID().toString()) },
                                                             modifier = Modifier.testTag("settle_rent_${r.id}")
                                                         ) {
                                                             Text(if (isRec) "تحصيل" else "تسديد")
                                                         }
                                                     }
-                                                    IconButton(onClick = { viewModel.deleteDebt(r.id) }) {
+                                                    IconButton(onClick = { requestDelete("حركة الكراء") { viewModel.deleteDebt(r.id) } }) {
                                                         Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف حركة الكراء")
                                                     }
                                                 }
@@ -478,12 +578,40 @@ fun DebtsScreen(
                                 onValueChange = {},
                                 readOnly = true,
                                 label = { Text("تصنيف الدين") },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Rounded.Category,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = debtActivityMenuExpanded) },
+                                shape = RoundedCornerShape(16.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.045f),
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f)
+                                ),
                                 modifier = Modifier.menuAnchor().fillMaxWidth().testTag("debt_activity_dropdown")
                             )
                             ExposedDropdownMenu(expanded = debtActivityMenuExpanded, onDismissRequest = { debtActivityMenuExpanded = false }) {
                                 allDebtActivities.forEach { cat ->
-                                    DropdownMenuItem(text = { Text(cat) }, onClick = { debtActivity = cat; debtActivityMenuExpanded = false })
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                cat,
+                                                fontWeight = if (debtActivity == cat) FontWeight.Bold else FontWeight.Medium
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                if (debtActivity == cat) Icons.Rounded.CheckCircle else Icons.Rounded.Circle,
+                                                contentDescription = null,
+                                                tint = if (debtActivity == cat) MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.outline
+                                            )
+                                        },
+                                        onClick = { debtActivity = cat; debtActivityMenuExpanded = false }
+                                    )
                                 }
                                 DropdownMenuItem(
                                     text = { Text("إضافة تسمية جديدة") },
@@ -575,7 +703,7 @@ fun DebtsScreen(
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (debtIsReceivable) IncomeGreen else ExpenseRed
+                                containerColor = MaterialTheme.colorScheme.primary
                             ),
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("add_manual_debt_button")
                         ) {
@@ -596,8 +724,21 @@ fun DebtsScreen(
                             value = debtSearch,
                             onValueChange = { debtSearch = it },
                             label = { Text("بحث باسم الجهة أو الغرض...") },
-                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                            leadingIcon = {
+                                Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            },
+                            trailingIcon = {
+                                if (debtSearch.isNotEmpty()) {
+                                    IconButton(onClick = { debtSearch = "" }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = "مسح البحث")
+                                    }
+                                }
+                            },
                             singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
+                                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.78f)
+                            ),
                             modifier = Modifier.fillMaxWidth().testTag("debt_search_input")
                         )
                         Spacer(Modifier.height(8.dp))
@@ -610,8 +751,17 @@ fun DebtsScreen(
                                 FilterChip(
                                     selected = debtDirFilter == key,
                                     onClick = { debtDirFilter = key },
-                                    label = { Text(label, maxLines = 1) },
-                                    modifier = Modifier.weight(1f).testTag("debt_filter_$key")
+                                    label = { Text(label, maxLines = 1, fontWeight = FontWeight.Bold) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        containerColor = Color.Transparent,
+                                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        selectedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.78f),
+                                        selectedLabelColor = MaterialTheme.colorScheme.primary
+                                    ),
+                                    border = if (debtDirFilter == key) {
+                                        androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.42f))
+                                    } else null,
+                                    modifier = Modifier.weight(1f).heightIn(min = 42.dp).testTag("debt_filter_$key")
                                 )
                             }
                         }
@@ -656,12 +806,16 @@ fun DebtsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
                                     Row(
+                                        modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        horizontalArrangement = Arrangement.Center
                                     ) {
-                                        Text(group.creditor, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                        Text(group.creditor, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                                         Surface(
                                             color = accentColor.copy(alpha = 0.14f),
                                             shape = RoundedCornerShape(8.dp)
@@ -691,11 +845,25 @@ fun DebtsScreen(
                                         )
                                     }
                                     Spacer(Modifier.height(4.dp))
-                                    Text(
-                                        text = "الأصلي: ${MoneyFormat.formatDzd(group.totalAmountCents, privacy)} • المدفوع: ${MoneyFormat.formatDzd(group.paidCents, privacy)} • المتبقي ${MoneyFormat.formatDzd(group.remainingCents, privacy)}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = if (group.remainingCents > 0L) accentColor else IncomeGreen
-                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text("المتبقي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(MoneyFormat.formatDzd(group.remainingCents, privacy), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (group.remainingCents > 0L) accentColor else IncomeGreen, maxLines = 1)
+                                        }
+                                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text("المدفوع", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(MoneyFormat.formatDzd(group.paidCents, privacy), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = IncomeGreen, maxLines = 1)
+                                        }
+                                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text("الأصلي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(MoneyFormat.formatDzd(group.totalAmountCents, privacy), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                                        }
+                                    }
                                 }
                             }
                             if (group.remainingCents > 0L) {
@@ -703,6 +871,7 @@ fun DebtsScreen(
                                 Button(
                                     onClick = {
                                         payingCreditor = group to isRec
+                                        payingRequestId = java.util.UUID.randomUUID().toString()
                                         payAmountText = MoneyFormat.formatNumberOnly(group.remainingCents)
                                     },
                                     colors = ButtonDefaults.buttonColors(
@@ -736,27 +905,20 @@ fun DebtsScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = "${d.item} • ${d.activity} • ${d.dateISO}",
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    fontWeight = FontWeight.SemiBold
-                                                )
                                                 Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                                    verticalAlignment = Alignment.Top
                                                 ) {
-                                                    Text(
-                                                        text = "${MoneyFormat.formatDzd(d.amountCents, privacy)} (مدفوع ${MoneyFormat.formatDzd(d.paidCents, privacy)}) • متبقي ${MoneyFormat.formatDzd(remItem, privacy)}",
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = if (remItem > 0L) accentColor else IncomeGreen
-                                                    )
-                                                    if (overdueDays > 0) {
-                                                        Text(
-                                                            text = "(متأخر ${overdueDays}ي)",
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = GoldAccent,
-                                                            fontWeight = FontWeight.Bold
-                                                        )
+                                                    Column(modifier = Modifier.weight(1f)) {
+                                                        Text(d.item, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                                        Text(d.activity, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                    }
+                                                    Column(horizontalAlignment = Alignment.End) {
+                                                        Text(d.dateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f))
+                                                        if (overdueDays > 0) {
+                                                            Text("متأخر ${overdueDays} يوم", style = MaterialTheme.typography.labelSmall, color = GoldAccent, fontWeight = FontWeight.Bold)
+                                                        }
                                                     }
                                                 }
                                                 if (d.photoUri.isNotBlank()) {
@@ -775,14 +937,14 @@ fun DebtsScreen(
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 if (remItem > 0L) {
                                                     OutlinedButton(
-                                                        onClick = { viewModel.paySingleDebt(d) },
+                                                        onClick = { viewModel.paySingleDebt(d, java.util.UUID.randomUUID().toString()) },
                                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                                         modifier = Modifier.heightIn(min = 40.dp).testTag("pay_single_debt_${d.id}")
                                                     ) {
                                                         Text(if (isRec) "تحصيل البند" else "تسديد البند", maxLines = 1)
                                                     }
                                                 }
-                                                IconButton(onClick = { viewModel.deleteDebt(d.id) }) {
+                                                IconButton(onClick = { requestDelete("الدين") { viewModel.deleteDebt(d.id) } }) {
                                                     Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف الدين")
                                                 }
                                             }
@@ -816,15 +978,43 @@ fun DebtsScreen(
                     SandooqiCard {
                         SectionHeader(title = "الفواتير والالتزامات الشهرية", icon = Icons.Rounded.ReceiptLong)
                         Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            CatalogDefaults.standardBills.take(2).forEach { std ->
-                                FilterChip(selected = billName == std, onClick = { billName = std }, label = { Text(std.removePrefix("فاتورة "), maxLines = 1) }, modifier = Modifier.weight(1f))
+                        ExposedDropdownMenuBox(
+                            expanded = billNameMenuExpanded,
+                            onExpandedChange = { billNameMenuExpanded = it },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            OutlinedTextField(
+                                value = billName,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("نوع الفاتورة") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = billNameMenuExpanded) },
+                                singleLine = true,
+                                modifier = Modifier.menuAnchor().fillMaxWidth()
+                            )
+                            ExposedDropdownMenu(
+                                expanded = billNameMenuExpanded,
+                                onDismissRequest = { billNameMenuExpanded = false }
+                            ) {
+                                billNameOptions.forEach { option ->
+                                    DropdownMenuItem(
+                                        text = { Text(option, fontWeight = if (billName == option) FontWeight.Bold else FontWeight.Normal) },
+                                        onClick = {
+                                            billName = option
+                                            billNameMenuExpanded = false
+                                            if (billCreditor.isBlank() && option != "فاتورة ماء") {
+                                                billCreditor = if (option == "فاتورة كهرباء وغاز") "سونلغاز" else "اتصالات"
+                                            }
+                                        },
+                                        trailingIcon = {
+                                            if (billName == option) Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                        }
+                                    )
+                                }
                             }
                         }
                         Spacer(Modifier.height(6.dp))
-                        OutlinedTextField(value = billName, onValueChange = { billName = it }, label = { Text("اسم الفاتورة / الالتزام") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        Spacer(Modifier.height(6.dp))
-                        OutlinedTextField(value = billCreditor, onValueChange = { billCreditor = it }, label = { Text("الجهة / المستفيد (مثل: سونلغاز، اتصالات)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = billCreditor, onValueChange = { billCreditor = it }, label = { Text("الجهة / المستفيد (مثل: سونلغاز، اتصالات)") }, singleLine = true, textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center), modifier = Modifier.fillMaxWidth())
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
@@ -832,6 +1022,7 @@ fun DebtsScreen(
                                 onValueChange = { billAmount = it },
                                 label = { Text("المبلغ (دج)") },
                                 singleLine = true,
+                                textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f)
                             )
@@ -840,6 +1031,7 @@ fun DebtsScreen(
                                 onValueChange = { billMonths = it },
                                 label = { Text("عدد الأشهر") },
                                 singleLine = true,
+                                textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(0.7f)
                             )
@@ -858,7 +1050,17 @@ fun DebtsScreen(
                                 if (c > 0L) billAmount = ""
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        ) { Text("تسجيل الفاتورة / الالتزام") }
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Rounded.Add, contentDescription = null)
+                                Spacer(Modifier.width(6.dp))
+                                Text("تسجيل فاتورة جديدة")
+                            }
+                        }
                     }
                 }
                 items(state.obligations, key = { it.id }) { obl ->
@@ -869,20 +1071,30 @@ fun DebtsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(obl.name, style = MaterialTheme.typography.titleSmall)
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    obl.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
+                                )
                                 Text(
                                     if (unpaid.isEmpty()) "مسددة حتى ${DateUtils.formatYM(state.currentYM)}"
                                     else "أشهر غير مدفوعة: ${unpaid.size} (${MoneyFormat.formatDzd(obl.amountCents * unpaid.size, privacy)})",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (unpaid.isEmpty()) IncomeGreen else GoldAccent
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (unpaid.isEmpty()) IncomeGreen else GoldAccent,
+                                    textAlign = TextAlign.Center
                                 )
                             }
                             Row {
                                 if (unpaid.isNotEmpty()) {
-                                    Button(onClick = { viewModel.payObligationCurrentMonth(obl) }) { Text("دفع شهر") }
+                                    Button(onClick = { viewModel.payObligationCurrentMonth(obl, java.util.UUID.randomUUID().toString()) }) { Text("دفع شهر") }
                                 }
-                                IconButton(onClick = { viewModel.deleteObligation(obl.id) }) {
+                                IconButton(onClick = { requestDelete("الالتزام") { viewModel.deleteObligation(obl.id) } }) {
                                     Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
                                 }
                             }
@@ -910,7 +1122,7 @@ fun DebtsScreen(
                         StatTile(
                             label = "أقساط فاسيليتي/شهر",
                             value = MoneyFormat.formatDzd(facMonthlyDue, privacy),
-                            accentColor = EmeraldMain,
+                            accentColor = MaterialTheme.colorScheme.primary,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.weight(1f)
                         )
@@ -926,8 +1138,8 @@ fun DebtsScreen(
                 item {
                     SandooqiCard {
                         SectionHeader(
-                            title = "خطط الأقساط الشهرية (فاسيليتي وخدمات)",
-                            subtitle = "متابعة أقساط الفاسيليتي والخدمات الاجتماعية شهرياً",
+                            title = "برمجة سلفة أو قسط",
+                            subtitle = "تسجيل الخصم الشهري ومتابعة المبالغ المتبقية",
                             icon = Icons.Rounded.CreditScore
                         )
                         Spacer(Modifier.height(8.dp))
@@ -965,6 +1177,7 @@ fun DebtsScreen(
                                 onValueChange = { facInst = it },
                                 label = { Text("القسط الشهري (دج)") },
                                 singleLine = true,
+                                textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f).testTag("plan_installment_input")
                             )
@@ -973,9 +1186,40 @@ fun DebtsScreen(
                                 onValueChange = { facMonths = it },
                                 label = { Text("عدد الأشهر") },
                                 singleLine = true,
+                                textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(0.8f).testTag("plan_months_input")
                             )
+                        }
+                        val previewAmount = MoneyFormat.parseToCents(facInst) ?: 0L
+                        val previewMonths = facMonths.toIntOrNull() ?: 0
+                        if (previewAmount > 0L && previewMonths > 0) {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(11.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Text("بيان الخصم الشهري", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                    Text(
+                                        "سيُخصم ${MoneyFormat.formatDzd(previewAmount, privacy)} شهرياً لمدة $previewMonths أشهر",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.Center,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                    Text(
+                                        "إجمالي المبلغ المبرمج: ${MoneyFormat.formatDzd(previewAmount * previewMonths, privacy)}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        textAlign = TextAlign.Center,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
                         }
                         Spacer(Modifier.height(8.dp))
                         Button(
@@ -1028,13 +1272,13 @@ fun DebtsScreen(
                             currentYM = state.currentYM,
                             privacy = privacy,
                             onPay = { viewModel.payFacInstallment(plan) },
-                            onDelete = { viewModel.deleteFacPlan(plan.id) }
+                            onDelete = { requestDelete("خطة التسهيلات أو الخدمات") { viewModel.deleteFacPlan(plan.id) } }
                         )
                     }
                 }
                 item {
                     SandooqiCard {
-                        SectionHeader(title = "اقتطاع مباشر (خدمات / فاسيليتي)", icon = Icons.Rounded.Payments)
+                        SectionHeader(title = "خصم مباشر من الحساب العائلي", icon = Icons.Rounded.Payments)
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(selected = !dedIsSrv, onClick = { dedIsSrv = false }, label = { Text("فاسيليتي") }, modifier = Modifier.weight(1f))
@@ -1052,6 +1296,17 @@ fun DebtsScreen(
                                 modifier = Modifier.weight(1f)
                             )
                         }
+                        val directAmount = MoneyFormat.parseToCents(dedAmt) ?: 0L
+                        if (directAmount > 0L) {
+                            Text(
+                                "سيتم خصم ${MoneyFormat.formatDzd(directAmount, privacy)} من الحساب العائلي هذا الشهر",
+                                modifier = Modifier.fillMaxWidth(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                         Spacer(Modifier.height(8.dp))
                         FilledTonalButton(
                             onClick = {
@@ -1061,6 +1316,143 @@ fun DebtsScreen(
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) { Text("خصم من الحساب العائلي") }
+                    }
+                }
+
+                item {
+                    val facilityTransactions = state.transactions
+                        .filter { it.type == "out" && (it.category == "fac" || it.category == "srv") }
+                        .sortedByDescending { it.createdAt }
+                    SandooqiCard {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            SectionHeader(
+                                title = "سجل خصومات السلف والفاسيليتي",
+                                subtitle = "كل الأقساط والاقتطاعات المسجلة من الحسابات",
+                                icon = Icons.Rounded.ReceiptLong
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                                ) {
+                                    Text(
+                                        "عدد العمليات: ${facilityTransactions.size}",
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
+                            if (facilityTransactions.isEmpty()) {
+                                EmptyStateCard(
+                                    title = "لا توجد خصومات مسجلة بعد",
+                                    description = "ستظهر هنا تفاصيل كل قسط أو خصم فاسيليتي وخدمات فور تسجيله.",
+                                    icon = Icons.Rounded.ReceiptLong
+                                )
+                            } else {
+                                facilityTransactions.take(40).forEachIndexed { index, tx ->
+                                    if (index > 0) {
+                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                                    }
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(9.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Surface(
+                                                    shape = RoundedCornerShape(50),
+                                                    color = (if (tx.category == "srv") GoldAccent else ExpenseRed).copy(alpha = 0.13f)
+                                                ) {
+                                                    Icon(
+                                                        if (tx.category == "srv") Icons.Rounded.Handshake else Icons.Rounded.CreditScore,
+                                                        contentDescription = null,
+                                                        tint = if (tx.category == "srv") GoldAccent else ExpenseRed,
+                                                        modifier = Modifier.padding(9.dp).size(20.dp)
+                                                    )
+                                                }
+                                                Column(
+                                                    modifier = Modifier.weight(1f),
+                                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                                ) {
+                                                    Text(
+                                                        tx.name,
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        maxLines = 2,
+                                                        softWrap = true
+                                                    )
+                                                    Text(
+                                                        "${tx.dateISO} • ${when (tx.accountId) {
+                                                            "family" -> "الحساب العائلي"
+                                                            "personal" -> "الحساب الشخصي"
+                                                            "sewing" -> "حساب الورشة"
+                                                            else -> tx.accountId
+                                                        }}",
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        maxLines = 2,
+                                                        softWrap = true
+                                                    )
+                                                }
+                                            }
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.End,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Surface(
+                                                    shape = RoundedCornerShape(50),
+                                                    color = ExpenseRed.copy(alpha = 0.13f),
+                                                    border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.22f))
+                                                ) {
+                                                    Icon(
+                                                        Icons.Rounded.ArrowUpward,
+                                                        contentDescription = "خصم",
+                                                        tint = ExpenseRed,
+                                                        modifier = Modifier.padding(6.dp).size(15.dp)
+                                                    )
+                                                }
+                                                Spacer(Modifier.width(7.dp))
+                                                Text(
+                                                    "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = ExpenseRed,
+                                                    textAlign = TextAlign.End,
+                                                    maxLines = 1,
+                                                    softWrap = false
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                if (facilityTransactions.size > 40) {
+                                    Text(
+                                        "يُعرض أحدث 40 خصماً من أصل ${facilityTransactions.size} عملية.",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1077,15 +1469,56 @@ fun DebtsScreen(
                             }
                         }
                         Spacer(Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = famItem, onValueChange = { famItem = it }, label = { Text("الغرض") }, singleLine = true, modifier = Modifier.weight(1.2f))
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(modifier = Modifier.weight(1f)) {
+                                    OutlinedTextField(
+                                        value = famItem,
+                                        onValueChange = {},
+                                        readOnly = true,
+                                        label = { Text("الغرض") },
+                                        singleLine = true,
+                                        trailingIcon = {
+                                            IconButton(onClick = { famItemMenuExpanded = true }) {
+                                                Icon(Icons.Rounded.ArrowDropDown, contentDescription = "اختيار الغرض")
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth().clickable { famItemMenuExpanded = true }.testTag("family_expense_purpose_selector")
+                                    )
+                                    DropdownMenu(
+                                        expanded = famItemMenuExpanded,
+                                        onDismissRequest = { famItemMenuExpanded = false },
+                                        modifier = Modifier.heightIn(max = 320.dp)
+                                    ) {
+                                        familyExpensePurposes.forEach { option ->
+                                            DropdownMenuItem(
+                                                text = { Text(option) },
+                                                onClick = {
+                                                    famItem = option
+                                                    famItemMenuExpanded = false
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                                IconButton(
+                                    onClick = { newFamPurpose = ""; showAddFamPurposeDialog = true },
+                                    modifier = Modifier.testTag("add_family_expense_purpose_button")
+                                ) {
+                                    Icon(Icons.Rounded.AddCircle, contentDescription = "إضافة غرض جديد", tint = MaterialTheme.colorScheme.primary)
+                                }
+                            }
                             OutlinedTextField(
                                 value = famAmt,
                                 onValueChange = { famAmt = it },
                                 label = { Text("المبلغ (دج)") },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
                         Spacer(Modifier.height(8.dp))
@@ -1093,7 +1526,7 @@ fun DebtsScreen(
                             onClick = {
                                 val c = MoneyFormat.parseToCents(famAmt) ?: 0L
                                 viewModel.addFamilyExpense(famPerson, famItem, c)
-                                if (famItem.isNotBlank() && c > 0L) { famItem = ""; famAmt = "" }
+                                if (c > 0L) { famItem = familyExpensePurposes.first(); famAmt = "" }
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) { Text("تسجيل مصروف لـ $famPerson") }
@@ -1112,6 +1545,61 @@ fun DebtsScreen(
         }
     }
     }
+
+    if (pendingDeleteAction != null) {
+        AlertDialog(
+            onDismissRequest = {
+                pendingDeleteAction = null
+                pendingDeleteLabel = null
+            },
+            title = { Text("تأكيد الحذف") },
+            text = { Text("هل تريد حذف ${pendingDeleteLabel ?: "هذا العنصر"}؟ لن يتم الحذف إلا بعد التأكيد.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingDeleteAction?.invoke()
+                        pendingDeleteAction = null
+                        pendingDeleteLabel = null
+                    },
+                    modifier = Modifier.testTag("confirm_delete_debt_item_button")
+                ) { Text("حذف") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    pendingDeleteAction = null
+                    pendingDeleteLabel = null
+                }) { Text("إلغاء") }
+            }
+        )
+    }
+
+    if (showAddFamPurposeDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddFamPurposeDialog = false },
+            title = { Text("إضافة غرض مصروف جديد") },
+            text = {
+                OutlinedTextField(
+                    value = newFamPurpose,
+                    onValueChange = { newFamPurpose = it },
+                    label = { Text("اسم الغرض") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("new_family_expense_purpose_input")
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val cleaned = newFamPurpose.trim()
+                    if (cleaned.isNotEmpty()) {
+                        viewModel.addCustomFamilyExpensePurpose(cleaned)
+                        famItem = cleaned
+                        showAddFamPurposeDialog = false
+                    }
+                }, modifier = Modifier.testTag("confirm_add_family_expense_purpose_button")) { Text("إضافة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddFamPurposeDialog = false }) { Text("إلغاء") }
+            }
+        )
     }
 
     if (showAddActivityDialog) {
@@ -1150,7 +1638,7 @@ fun DebtsScreen(
     if (payingCreditor != null) {
         val (group, isRec) = payingCreditor!!
         AlertDialog(
-            onDismissRequest = { payingCreditor = null },
+            onDismissRequest = { payingCreditor = null; payingRequestId = "" },
             title = { Text(if (isRec) "تحصيل مستحق: ${group.creditor}" else "تسديد دين: ${group.creditor}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1167,11 +1655,12 @@ fun DebtsScreen(
             confirmButton = {
                 Button(onClick = {
                     val cents = MoneyFormat.parseToCents(payAmountText) ?: 0L
-                    viewModel.payCreditorAmount(group.creditor, cents, isRec)
+                    viewModel.payCreditorAmount(group.creditor, cents, isRec, payingRequestId)
                     payingCreditor = null
+                    payingRequestId = ""
                 }) { Text(if (isRec) "إضافة للخزينة" else "تسديد من الخزينة") }
             },
-            dismissButton = { TextButton(onClick = { payingCreditor = null }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { payingCreditor = null; payingRequestId = "" }) { Text("إلغاء") } }
         )
     }
 
@@ -1196,6 +1685,8 @@ fun DebtsScreen(
         )
     }
 }
+}
+}
 
 @Composable
 private fun InstallmentPlanCard(
@@ -1206,7 +1697,7 @@ private fun InstallmentPlanCard(
     onDelete: () -> Unit
 ) {
     val isService = plan.planType == "srv"
-    val badgeColor = if (isService) GoldAccent else EmeraldMain
+    val badgeColor = if (isService) GoldAccent else MaterialTheme.colorScheme.primary
     val badgeLabel = if (isService) "خدمات" else "فاسيليتي"
     val totalMonthsSafe = plan.totalMonths.coerceAtLeast(1)
     val remainingMonths = (plan.totalMonths - plan.paidMonths).coerceAtLeast(0)
@@ -1287,11 +1778,31 @@ private fun InstallmentPlanCard(
                     }
                 }
             }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "نسبة الإنجاز",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    "${(progress * 100).toInt()}%",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (isCompleted) IncomeGreen else badgeColor,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
             LinearProgressIndicator(
                 progress = { animatedProgress },
                 color = if (isCompleted) IncomeGreen else badgeColor,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.fillMaxWidth().height(6.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(9.dp)
+                    .clip(RoundedCornerShape(8.dp))
             )
         }
     }

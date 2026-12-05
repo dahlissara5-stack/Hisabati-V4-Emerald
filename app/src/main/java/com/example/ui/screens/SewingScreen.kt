@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SectionPdfExportButton
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -12,8 +16,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import coil.compose.AsyncImage
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CreditorDebtEntity
 import com.example.data.local.TailoringOrderEntity
@@ -21,14 +33,18 @@ import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
+import com.example.ui.components.FintechScreenHeader
+import com.example.ui.components.PhotographicScreenBanner
+import com.example.ui.components.StatTile
 import com.example.ui.screens.sewing.sewingCalendarItems
 import com.example.ui.screens.sewing.sewingClientsItems
 import com.example.ui.screens.sewing.sewingFinanceItems
 import com.example.ui.screens.sewing.sewingOrdersItems
 import com.example.ui.screens.sewing.sewingWorkshopItems
 import com.example.ui.screens.sewing.sewingMaintenanceItems
+import com.example.ui.screens.sewing.sewingToolsItems
 import com.example.ui.theme.ExpenseRed
-import com.example.ui.theme.SewingVioletSoft
+import com.example.ui.theme.SewingAccentSoft
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
@@ -36,7 +52,7 @@ import kotlin.math.max
 @Composable
 fun SewingScreen(
     state: SandooqiUiState,
-    viewModel: SandooqiViewModel
+    viewModel: SandooqiViewModel,
 ) {
     val privacy = state.settings.privacyMode
     var subTab by remember { mutableIntStateOf(0) } // 0=الطلبيات, 1=المواعيد, 2=الزبائن, 3=الورشة, 4=المالية
@@ -49,11 +65,14 @@ fun SewingScreen(
 
     var payOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
     var payOrderAmt by remember { mutableStateOf("") }
+    var payOrderRequestId by remember { mutableStateOf("") }
+    var markDeliveredAfterPayment by remember { mutableStateOf(false) }
     var cancelOrderTarget by remember { mutableStateOf<TailoringOrderEntity?>(null) }
     var refundAmtText by remember { mutableStateOf("") }
 
     var paySewDebtTarget by remember { mutableStateOf<CreditorDebtEntity?>(null) }
     var paySewDebtAmt by remember { mutableStateOf("") }
+    var paySewDebtRequestId by remember { mutableStateOf("") }
 
     val today = DateUtils.todayISO()
     val lateCount = remember(state.orders, today) {
@@ -62,60 +81,266 @@ fun SewingScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 136.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            FintechScreenHeader(
+                title = "الخياطة والورشة",
+                subtitle = "إدارة الطلبيات والزبائن والماكينات والمخزون",
+                icon = Icons.Rounded.ContentCut
+            )
+        }
+
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Button(onClick = { showOrderForm = true }, shape = RoundedCornerShape(12.dp)) {
+                    Icon(Icons.Rounded.Add, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("طلبية جديدة")
+                }
+            }
+        }
+
+
+        item {
+            SectionPdfExportButton(
+                title = "الخياطة والورشة",
+                fileName = "Hisabati_Sewing_${state.currentYM}.pdf",
+                details = buildList {
+                    add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
+                    val activeOrders = state.orders.filterNot { it.isCancelled }
+                    add("إجمالي الطلبيات: ${state.orders.size} | النشطة: ${activeOrders.size} | الملغاة: ${state.orders.count { it.isCancelled }}")
+                    add("قيمة الطلبيات النشطة: ${MoneyFormat.formatDzd(activeOrders.sumOf { it.totalCents }, false)}")
+                    add("المقبوض الصافي: ${MoneyFormat.formatDzd(activeOrders.sumOf { (it.paidCents - it.refundedCents).coerceAtLeast(0L) }, false)}")
+                    add("تكاليف الطلبيات: ${MoneyFormat.formatDzd(activeOrders.sumOf { it.materialCostCents }, false)}")
+                    add("")
+                    add("تفاصيل الطلبيات")
+                    state.orders.sortedBy { it.dateISO }.forEach { order ->
+                        add("#${order.id} | ${order.client} | ${order.item} | الحالة: ${if (order.isCancelled) "ملغاة" else order.stage} | الإجمالي: ${MoneyFormat.formatDzd(order.totalCents, false)} | المقبوض: ${MoneyFormat.formatDzd(order.paidCents, false)} | المسترد: ${MoneyFormat.formatDzd(order.refundedCents, false)} | تكلفة المواد: ${MoneyFormat.formatDzd(order.materialCostCents, false)} | أجرة الخدمة: ${MoneyFormat.formatDzd(order.laborCents, false)} | تاريخ الطلب: ${order.dateISO} | التسليم: ${order.dueDateISO} | ${order.note}")
+                    }
+                    add("")
+                    add("خدمات الخياطة")
+                    state.sewServices.forEach { service ->
+                        add("${service.dateISO} | ${service.client} | ${service.item} | السعر: ${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض: ${MoneyFormat.formatDzd(service.paidCents, false)} | تكلفة الخيط واللوازم: ${MoneyFormat.formatDzd(service.threadCostCents + service.suppliesCostCents, false)}")
+                    }
+                    add("")
+                    add("مشاريع الورشة")
+                    state.sewProjects.forEach { project ->
+                        add("${project.name} | الحالة: ${project.status} | القماش: ${MoneyFormat.formatDzd(project.fabricCostCents, false)} | اللوازم: ${MoneyFormat.formatDzd(project.suppliesCostCents, false)} | تكاليف أخرى: ${MoneyFormat.formatDzd(project.otherCostCents, false)} | سعر البيع: ${MoneyFormat.formatDzd(project.salePriceCents, false)} | المقبوض: ${MoneyFormat.formatDzd(project.paidCents, false)}")
+                    }
+                    add("")
+                    add("مخزون مواد الخياطة")
+                    state.sewMaterials.forEach { material ->
+                        add("${material.name} | الكمية: ${material.qty} ${material.unit} | حد التنبيه: ${material.minQty} | تكلفة الوحدة: ${MoneyFormat.formatDzd(material.costPerUnitCents, false)}")
+                    }
+                    add("")
+                    add("ماكينات الخياطة والصيانة")
+                    state.settings.sewingMachines.forEach { machine ->
+                        add("${machine.name} | الشركة: ${machine.brand} | الموديل: ${machine.model} | ساعات التشغيل: ${machine.operatingHours} | موعد الصيانة بالساعات: ${machine.nextMaintenanceHours} | موعد الصيانة بالتاريخ: ${machine.nextMaintenanceDateISO} | آخر صيانة: ${machine.lastMaintenanceDateISO}")
+                        machine.maintenanceRecords.forEach { record ->
+                            add("صيانة ${machine.name} | ${record.dateISO} | ${record.title} | التكلفة: ${MoneyFormat.formatDzd(record.costCents, false)} | ساعات التشغيل: ${record.operatingHoursAtService} | ${record.details}")
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
         // Sandooqi Workshop Hero Summary Strip
         item {
-            SandooqiCard(containerColor = SewingVioletSoft.copy(alpha = 0.5f)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("حساباتي V4 Emerald • الخياطة", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            "اليوم: ${state.dueTodayOrdersCount} تسليم • متأخرة: $lateCount • ذمم: ${MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                            Text("طلبات جارية: ${state.workshopSummary.openOrdersCount} • صافي المقبوضات بعد تكاليف الطلبيات: ${MoneyFormat.formatDzd(state.workshopSummary.realizedProfitCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("الربح المتوقع للطلبيات النشطة: ${MoneyFormat.formatDzd(state.workshopSummary.projectedActiveProfitCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("مواد منخفضة المخزون: ${state.lowStockMaterialsCount}", style = MaterialTheme.typography.bodySmall, color = if (state.lowStockMaterialsCount > 0) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.tertiaryContainer
+            SandooqiCard(containerColor = SewingAccentSoft.copy(alpha = 0.5f)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = MoneyFormat.formatDzd(state.currentReport.sewing.balanceCents, privacy),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                                "حساباتي V5 Emerald Vision • الخياطة",
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontFamily = com.example.ui.theme.AlexandriaDisplayFontFamily,
+                                    shadow = Shadow(
+                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                                        offset = Offset(1f, 1.5f),
+                                        blurRadius = 2f
+                                    )
+                                ),
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold
+                            )
+                            Text(
+                                "ملخص الورشة ومتابعة العمل",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            shadowElevation = 0.dp
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text("رصيد الورشة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onTertiaryContainer)
+                                Text(
+                                    MoneyFormat.formatDzd(state.currentReport.sewing.balanceCents, privacy),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                )
+                            }
+                        }
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.22f))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        StatTile(
+                            "طلبات جارية",
+                            state.workshopSummary.openOrdersCount.toString(),
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.surface,
+                            Modifier.weight(1f)
                         )
+                        StatTile(
+                            "تسليم اليوم",
+                            state.dueTodayOrdersCount.toString(),
+                            MaterialTheme.colorScheme.tertiary,
+                            MaterialTheme.colorScheme.surface,
+                            Modifier.weight(1f)
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        StatTile(
+                            "طلبات متأخرة",
+                            lateCount.toString(),
+                            if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.surface,
+                            Modifier.weight(1f)
+                        )
+                        StatTile(
+                            "ذمم الزبائن",
+                            MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy),
+                            MaterialTheme.colorScheme.secondary,
+                            MaterialTheme.colorScheme.surface,
+                            Modifier.weight(1f)
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                androidx.compose.material3.Icon(
+                                    imageVector = Icons.Rounded.TrendingUp,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    "الربح المتوقع: ${MoneyFormat.formatDzd(state.workshopSummary.projectedActiveProfitCents, privacy)}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                                )
+                            }
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (state.lowStockMaterialsCount > 0) ExpenseRed.copy(alpha = 0.12f) else MaterialTheme.colorScheme.secondaryContainer
+                        ) {
+                            Text(
+                                "مخزون منخفض: ${state.lowStockMaterialsCount}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (state.lowStockMaterialsCount > 0) ExpenseRed else MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
+                            )
+                        }
                     }
                 }
             }
         }
 
-        // 5 Sewing Tabs matching Sandooqi_V12_Ready
+        // Two adjacent tabs per row for easier tapping and clearer labels.
         item {
-            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 listOf(
                     0 to "الطلبيات",
                     1 to "المواعيد",
                     2 to "الزبائن",
                     3 to "الورشة",
                     4 to "المالية",
-                    5 to "الصيانة"
-                ).forEach { (idx, label) ->
-                    FilterChip(
-                        selected = subTab == idx,
-                        onClick = { subTab = idx },
-                        label = { Text(label, maxLines = 1) },
-                        modifier = Modifier.testTag("sewing_subtab_$idx")
-                    )
+                    5 to "الصيانة",
+                    6 to "أدوات التفصيل"
+                ).chunked(2).forEach { pair ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        pair.forEach { (idx, label) ->
+                            val tabIcon = when (idx) {
+                                0 -> Icons.Rounded.ReceiptLong
+                                1 -> Icons.Rounded.CalendarMonth
+                                2 -> Icons.Rounded.PeopleAlt
+                                3 -> Icons.Rounded.Inventory2
+                                4 -> Icons.Rounded.Payments
+                                5 -> Icons.Rounded.Build
+                                else -> Icons.Rounded.Straighten
+                            }
+                            FilterChip(
+                                selected = subTab == idx,
+                                onClick = { subTab = idx },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = tabIcon,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        label,
+                                        maxLines = 1,
+                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                                    labelColor = MaterialTheme.colorScheme.onSurface,
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                ),
+                                border = if (subTab == idx) BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+                                ) else null,
+                                shape = RoundedCornerShape(50),
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                    .testTag("sewing_subtab_$idx")
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -135,6 +360,8 @@ fun SewingScreen(
                 onPayOrder = { order ->
                     payOrder = order
                     payOrderAmt = MoneyFormat.formatNumberOnly(LedgerCalculator.orderRemainingCents(order))
+                    payOrderRequestId = java.util.UUID.randomUUID().toString()
+                    markDeliveredAfterPayment = false
                 },
                 onCancelOrder = { order ->
                     cancelOrderTarget = order
@@ -163,16 +390,20 @@ fun SewingScreen(
             3 -> sewingWorkshopItems(state = state, viewModel = viewModel)
 
             5 -> sewingMaintenanceItems(state = state, viewModel = viewModel)
+            6 -> sewingToolsItems(state = state, viewModel = viewModel)
             4 -> sewingFinanceItems(
                 state = state,
                 viewModel = viewModel,
                 onPayOrder = { order ->
                     payOrder = order
                     payOrderAmt = MoneyFormat.formatNumberOnly(LedgerCalculator.orderRemainingCents(order))
+                    payOrderRequestId = java.util.UUID.randomUUID().toString()
+                    markDeliveredAfterPayment = false
                 },
                 onPaySewDebt = { debt ->
                     paySewDebtTarget = debt
                     paySewDebtAmt = MoneyFormat.formatNumberOnly(max(0L, debt.amountCents - debt.paidCents))
+                    paySewDebtRequestId = java.util.UUID.randomUUID().toString()
                 }
             )
         }
@@ -181,16 +412,35 @@ fun SewingScreen(
     if (payOrder != null) {
         val o = payOrder!!
         AlertDialog(
-            onDismissRequest = { payOrder = null },
+            onDismissRequest = { payOrder = null; payOrderRequestId = ""; markDeliveredAfterPayment = false },
             title = { Text("تسديد دفعة لطلبية ${o.client}") },
             text = {
-                OutlinedTextField(
-                    value = payOrderAmt,
-                    onValueChange = { payOrderAmt = it },
-                    label = { Text("المبلغ (دج)") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = payOrderAmt,
+                        onValueChange = { payOrderAmt = it },
+                        label = { Text("المبلغ (دج)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = markDeliveredAfterPayment,
+                            onCheckedChange = { markDeliveredAfterPayment = it }
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("تم التسليم ونقل الطلبية إلى الأرشيف", fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "فعّل هذا الخيار إذا استلم الزبون الطلبية فعلياً",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
             },
             confirmButton = {
                 val paymentCents = MoneyFormat.parseToCents(payOrderAmt) ?: 0L
@@ -198,12 +448,14 @@ fun SewingScreen(
                 Button(
                     enabled = paymentCents > 0L && paymentCents <= remainingCents,
                     onClick = {
-                        viewModel.recordOrderPayment(o, paymentCents)
+                        viewModel.recordOrderPayment(o, paymentCents, payOrderRequestId, markDeliveredAfterPayment)
                         payOrder = null
+                        payOrderRequestId = ""
+                        markDeliveredAfterPayment = false
                     }
                 ) { Text("تسجيل الدفعة") }
             },
-            dismissButton = { TextButton(onClick = { payOrder = null }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { payOrder = null; payOrderRequestId = ""; markDeliveredAfterPayment = false }) { Text("إلغاء") } }
         )
     }
 
@@ -242,7 +494,7 @@ fun SewingScreen(
         val d = paySewDebtTarget!!
         val rem = max(0L, d.amountCents - d.paidCents)
         AlertDialog(
-            onDismissRequest = { paySewDebtTarget = null },
+            onDismissRequest = { paySewDebtTarget = null; paySewDebtRequestId = "" },
             title = { Text(if (d.kind == "sew_debt_in") "تحصيل دين من ${d.creditor}" else "تسديد دين إلى ${d.creditor}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -261,12 +513,13 @@ fun SewingScreen(
                 Button(
                     enabled = debtPaymentCents > 0L && debtPaymentCents <= rem,
                     onClick = {
-                        viewModel.paySewDebt(d, debtPaymentCents)
+                        viewModel.paySewDebt(d, debtPaymentCents, paySewDebtRequestId)
                         paySewDebtTarget = null
+                        paySewDebtRequestId = ""
                     }
                 ) { Text("تأكيد الدفعة") }
             },
-            dismissButton = { TextButton(onClick = { paySewDebtTarget = null }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { paySewDebtTarget = null; paySewDebtRequestId = "" }) { Text("إلغاء") } }
         )
     }
 }

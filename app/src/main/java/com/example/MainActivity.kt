@@ -1,7 +1,20 @@
 package com.example
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.view.SoundEffectConstants
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
+import androidx.fragment.app.FragmentActivity
+import androidx.core.view.WindowCompat
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -12,41 +25,74 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.domain.DateUtils
+import com.example.domain.MoneyFormat
 import com.example.ui.components.GlobalSearchDialog
+import com.example.ui.components.AppContentSkeleton
 import com.example.ui.components.MonthCloseDialog
 import com.example.ui.components.PinLockOverlay
 import com.example.ui.components.QuickAddBottomSheet
 import com.example.ui.components.SandooqiBottomNav
 import com.example.ui.components.SandooqiTopHeader
 import com.example.ui.components.VoiceEntryDialog
+import com.example.ui.components.WelcomeScreen
 import com.example.ui.theme.IncomeGreen
 import com.example.ui.screens.BudgetScreen
 import com.example.ui.screens.DebtsScreen
 import com.example.ui.screens.ExpensesScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.FintechDashboardScreen
 import com.example.ui.screens.ReportsScreen
 import com.example.ui.screens.SewingScreen
 import com.example.ui.screens.ToolsScreen
@@ -55,7 +101,7 @@ import com.example.ui.theme.SandooqiTheme
 import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiViewModel
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -68,6 +114,55 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val welcomePreferences = remember(context) {
+        context.getSharedPreferences("hisabati_ui", 0)
+    }
+    var showWelcome by remember(welcomePreferences) {
+        mutableStateOf(!welcomePreferences.getBoolean("welcome_seen", false))
+    }
+    val clickSoundView = LocalView.current
+    val activity = context as? FragmentActivity
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val biometricAvailable = remember(context, activity) {
+        activity != null && runCatching {
+            BiometricManager.from(context).canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_WEAK
+            ) == BiometricManager.BIOMETRIC_SUCCESS
+        }.getOrDefault(false)
+    }
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) viewModel.lockApp()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val onBiometricUnlock: (() -> Unit)? = if (biometricAvailable && activity != null) {
+        {
+            val prompt = BiometricPrompt(
+                activity,
+                activity.mainExecutor,
+                object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                        viewModel.unlockAppWithBiometrics()
+                    }
+
+                    override fun onAuthenticationFailed() {
+                        viewModel.showToast("لم يتم التعرف على البصمة، حاول مرة أخرى")
+                    }
+                }
+            )
+            val promptInfo = BiometricPrompt.PromptInfo.Builder()
+                .setTitle("فتح حساباتي")
+                .setSubtitle("تحقق من هويتك باستخدام بصمة أو وسيلة حيوية مسجلة")
+                .setDescription("يمكنك أيضاً استخدام الرمز السري للتطبيق")
+                .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+                .setNegativeButtonText("استخدام الرمز السري")
+                .build()
+            prompt.authenticate(promptInfo)
+        }
+    } else null
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state.toastMessage) {
@@ -80,11 +175,36 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
 
     SandooqiTheme(
         darkTheme = state.settings.darkMode,
-        themeStyle = state.settings.themeStyle
+        themeStyle = state.settings.themeStyle,
+        fontFamily = state.settings.fontFamily,
+        appearanceStyle = state.settings.appearanceStyle
     ) {
+        SideEffect {
+            activity?.window?.let { window ->
+                window.statusBarColor = Color.Transparent.toArgb()
+                WindowCompat.getInsetsController(window, clickSoundView).apply {
+                    isAppearanceLightStatusBars = !state.settings.darkMode
+                    isAppearanceLightNavigationBars = !state.settings.darkMode
+                }
+            }
+        }
+        CompositionLocalProvider(
+            LocalLayoutDirection provides if (state.settings.language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
+        ) {
+        if (showWelcome) {
+            WelcomeScreen(onEnter = {
+                welcomePreferences.edit().putBoolean("welcome_seen", true).apply()
+                showWelcome = false
+            })
+            return@CompositionLocalProvider
+        }
+
         if (state.isAppLocked) {
-            PinLockOverlay(onUnlock = { viewModel.unlockApp(it) })
-            return@SandooqiTheme
+            PinLockOverlay(
+                onUnlock = { viewModel.unlockApp(it) },
+                onBiometricUnlock = onBiometricUnlock
+            )
+            return@CompositionLocalProvider
         }
 
         BackHandler(enabled = state.selectedTab != MainNavTab.TREASURY && !state.settings.familyEntryOnlyMode) {
@@ -92,46 +212,85 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         }
 
         Scaffold(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                // Observe completed taps without consuming events from child controls.
+                .pointerInput(state.settings.soundEnabled) {
+                    if (state.settings.soundEnabled) {
+                        awaitEachGesture {
+                            awaitFirstDown(
+                                requireUnconsumed = false,
+                                pass = PointerEventPass.Initial
+                            )
+                            val released = waitForUpOrCancellation(
+                                pass = PointerEventPass.Initial
+                            )
+                            if (released != null) {
+                                clickSoundView.playSoundEffect(SoundEffectConstants.CLICK)
+                            }
+                        }
+                    }
+                },
+            containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             topBar = {
-                SandooqiTopHeader(
-                    currentYM = state.currentYM,
-                    darkMode = state.settings.darkMode,
-                    privacyMode = state.settings.privacyMode,
-                    themeStyle = state.settings.themeStyle,
-                    onToggleDarkMode = { viewModel.toggleDarkMode() },
-                    onTogglePrivacy = { viewModel.togglePrivacyMode() },
-                    onOpenVoice = { viewModel.setVoiceDialog(true) },
-                    onOpenSearch = { viewModel.setSearchDialog(true) }
-                )
+                if (state.selectedTab == MainNavTab.HOME) {
+                    SandooqiTopHeader(
+                        privacyMode = state.settings.privacyMode,
+                        onTogglePrivacy = { viewModel.togglePrivacyMode() },
+                        onOpenNotifications = {
+                            val count = state.dueTodayOrdersCount + state.lowStockMaterialsCount + state.billSpikes.size
+                            viewModel.showToast(if (count == 0) "لا توجد تنبيهات جديدة" else "لديك $count تنبيهات: تسليمات اليوم والمخزون والفواتير")
+                        },
+                        onOpenProfile = { viewModel.selectTab(MainNavTab.TOOLS) }
+                    )
+                }
             },
             bottomBar = {
-                SandooqiBottomNav(
-                    selectedTab = state.selectedTab,
-                    onSelectTab = { viewModel.selectTab(it) },
-                    familyEntryOnlyMode = state.settings.familyEntryOnlyMode
-                )
-            },
-            floatingActionButton = {
-                if (!state.settings.familyEntryOnlyMode) {
-                    FloatingActionButton(
-                        onClick = { viewModel.setQuickAddSheet(true) },
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = Color.White,
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.testTag("quick_add_fab")
-                    ) {
-                        Icon(Icons.Rounded.Add, contentDescription = "إضافة سريعة")
+                Column {
+                    if (state.selectedTab == MainNavTab.SEWING && !state.settings.familyEntryOnlyMode) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                            tonalElevation = 0.dp,
+                            shadowElevation = 0.dp
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("ذمم الزبائن", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                    Text(MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, state.settings.privacyMode), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                                }
+                                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("المحصّل", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                    Text(MoneyFormat.formatDzd(state.workshopSummary.collectedNetCents, state.settings.privacyMode), color = IncomeGreen, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                                }
+                            }
+                        }
                     }
+                    SandooqiBottomNav(
+                        selectedTab = state.selectedTab,
+                        onSelectTab = { viewModel.selectTab(it) },
+                        familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
+                        iconStyle = state.settings.iconStyle,
+                        language = state.settings.language,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
                 }
             }
         ) { innerPadding ->
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
                     .padding(innerPadding)
             ) {
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
                 AnimatedContent(
                     targetState = state.selectedTab,
                     transitionSpec = {
@@ -143,15 +302,19 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     },
                     label = "main_tab_transition"
                 ) { targetTab ->
-                    when (targetTab) {
-                        MainNavTab.HOME -> HomeScreen(state = state, viewModel = viewModel)
+                    if (state.isInitialLoading && !state.isAppLocked) {
+                        AppContentSkeleton()
+                    } else {
+                        when (targetTab) {
+                        MainNavTab.HOME -> FintechDashboardScreen(state = state, viewModel = viewModel)
                         MainNavTab.TREASURY -> TreasuryScreen(state = state, viewModel = viewModel)
-                        MainNavTab.EXPENSES -> ExpensesScreen(state = state, viewModel = viewModel)
+                        MainNavTab.EXPENSES -> TransactionsHub(state = state, viewModel = viewModel)
                         MainNavTab.DEBTS -> DebtsScreen(state = state, viewModel = viewModel)
                         MainNavTab.BUDGET -> BudgetScreen(state = state, viewModel = viewModel)
                         MainNavTab.SEWING -> SewingScreen(state = state, viewModel = viewModel)
                         MainNavTab.REPORTS -> ReportsScreen(state = state, viewModel = viewModel)
-                        MainNavTab.TOOLS -> ToolsScreen(state = state, viewModel = viewModel)
+                            MainNavTab.TOOLS -> ToolsScreen(state = state, viewModel = viewModel)
+                        }
                     }
                 }
             }
@@ -218,9 +381,78 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     },
                     onAddIncome = { accountId, name, amtCents ->
                         viewModel.quickAddIncome(accountId, name, amtCents)
+                    },
+                    initialTab = when (state.selectedTab) {
+                        MainNavTab.DEBTS -> 1
+                        MainNavTab.TREASURY -> 2
+                        else -> 0
                     }
                 )
             }
+        }
+        }
+    }
+}
+
+
+@Composable
+private fun SectionAtmosphereBackground(
+    tab: MainNavTab,
+    darkMode: Boolean
+) {
+    val accent = when (tab) {
+        MainNavTab.HOME -> Color(0xFF087B59)
+        MainNavTab.TREASURY -> Color(0xFF006BFF)
+        MainNavTab.EXPENSES -> Color(0xFF006BFF)
+        MainNavTab.DEBTS -> Color(0xFF006BFF)
+        MainNavTab.BUDGET -> Color(0xFF12BFA0)
+        MainNavTab.SEWING -> Color(0xFF8B5CF6)
+        MainNavTab.REPORTS -> Color(0xFFFFB000)
+        MainNavTab.TOOLS -> Color(0xFF64748B)
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.background,
+                        MaterialTheme.colorScheme.surface,
+                        accent.copy(alpha = if (darkMode) 0.055f else 0.035f)
+                    )
+                )
+            )
+    )
+}
+
+@Composable
+private fun TransactionsHub(
+    state: com.example.ui.viewmodel.SandooqiUiState,
+    viewModel: SandooqiViewModel
+) {
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+        ) {
+            listOf(
+                MainNavTab.TREASURY to "الخزينة",
+                MainNavTab.EXPENSES to "المصاريف",
+                MainNavTab.DEBTS to "الديون",
+                MainNavTab.BUDGET to "تنظيم الميزانية"
+            ).forEach { (tab, label) ->
+                FilterChip(
+                    selected = state.selectedTab == tab,
+                    onClick = { viewModel.selectTab(tab) },
+                    label = { Text(label, fontWeight = FontWeight.Medium, maxLines = 1) },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 42.dp)
+                )
+            }
+        }
+        when (state.selectedTab) {
+            MainNavTab.DEBTS -> DebtsScreen(state = state, viewModel = viewModel)
+            else -> ExpensesScreen(state = state, viewModel = viewModel)
         }
     }
 }

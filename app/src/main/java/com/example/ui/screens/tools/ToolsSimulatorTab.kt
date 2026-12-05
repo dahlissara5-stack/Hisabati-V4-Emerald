@@ -68,7 +68,8 @@ fun LazyListScope.toolsSimulatorTab(
                 onValueChange = onSimItemChange,
                 label = { Text("الشيء الذي تفكر في شرائه...") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth().testTag("simulator_item_input")
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("simulator_item_input")
             )
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(
@@ -77,7 +78,8 @@ fun LazyListScope.toolsSimulatorTab(
                 label = { Text("السعر المتوقع (دج)") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth().testTag("simulator_price_input")
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("simulator_price_input")
             )
             Spacer(Modifier.height(8.dp))
             Text("الصندوق المستهدف:", style = MaterialTheme.typography.labelMedium)
@@ -95,8 +97,10 @@ fun LazyListScope.toolsSimulatorTab(
                     FilterChip(
                         selected = simAccount == key,
                         onClick = { onSimAccountChange(key) },
-                        label = { Text(label, maxLines = 1) },
-                        modifier = Modifier.testTag("sim_account_$key")
+                        label = { Text(label, maxLines = 1, fontWeight = if (simAccount == key) FontWeight.Bold else FontWeight.Medium) },
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary),
+                        border = FilterChipDefaults.filterChipBorder(enabled = true, selected = simAccount == key, borderColor = MaterialTheme.colorScheme.outlineVariant, selectedBorderColor = MaterialTheme.colorScheme.primary, borderWidth = 1.dp, selectedBorderWidth = 1.5.dp),
+                        modifier = Modifier.heightIn(min = 44.dp).testTag("sim_account_$key")
                     )
                 }
             }
@@ -109,8 +113,9 @@ fun LazyListScope.toolsSimulatorTab(
             if (simCents > 0L) {
                 Spacer(Modifier.height(8.dp))
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(18.dp),
                     color = (if (canAfford) IncomeGreen else ExpenseRed).copy(alpha = 0.14f),
+                    tonalElevation = 2.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
@@ -156,14 +161,16 @@ fun LazyListScope.toolsSimulatorTab(
                     onValueChange = { if (it.length <= 4) onQuickIconChange(it) },
                     label = { Text("الأيقونة") },
                     singleLine = true,
-                    modifier = Modifier.weight(0.55f)
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(0.55f).heightIn(min = 56.dp)
                 )
                 OutlinedTextField(
                     value = quickName,
                     onValueChange = onQuickNameChange,
                     label = { Text("اسم المصروف السريع") },
                     singleLine = true,
-                    modifier = Modifier.weight(1.4f).testTag("quick_preset_name_input")
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1.4f).heightIn(min = 56.dp).testTag("quick_preset_name_input")
                 )
                 OutlinedTextField(
                     value = quickAmount,
@@ -171,7 +178,8 @@ fun LazyListScope.toolsSimulatorTab(
                     label = { Text("المبلغ (دج)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(0.95f).testTag("quick_preset_amount_input")
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(0.95f).heightIn(min = 56.dp).testTag("quick_preset_amount_input")
                 )
             }
             Spacer(Modifier.height(8.dp))
@@ -211,7 +219,8 @@ fun LazyListScope.toolsSimulatorTab(
                                     Text(
                                         text = "${preset.icon} ${preset.name} (${MoneyFormat.formatNumberOnly(preset.amountCents)} دج)",
                                         style = MaterialTheme.typography.labelMedium,
-                                        maxLines = 1,
+                                        maxLines = 2,
+                                        softWrap = true,
                                         modifier = Modifier.weight(1f)
                                     )
                                     Icon(

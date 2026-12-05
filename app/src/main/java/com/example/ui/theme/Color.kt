@@ -3,15 +3,22 @@ package com.example.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Executive Cobalt & Sapphire Primary Palette
-val NavyHeaderStart = Color(0xFF0A1228)
-val NavyHeaderEnd = Color(0xFF1E3A8A)
+val NavyHeaderStart = Color(0xFF2563EB)
+val NavyHeaderEnd = Color(0xFF60A5FA)
 val NavyPrimary = Color(0xFF2563EB)
 val NavyBright = Color(0xFF3B82F6)
 val NavyContainer = Color(0xFFDBEAFE)
 
+// Hot electric blue accent paired with emerald and crisp white
+val ElectricBlue = Color(0xFF006BFF)
+val ElectricBlueBright = Color(0xFF2F8CFF)
+val ElectricBlueContainer = Color(0xFFE5F0FF)
+val DarkElectricBlue = Color(0xFF58A6FF)
+val DarkElectricBlueContainer = Color(0xFF123B78)
+
 // Crisp Ocean Teal Palette
-val TealHeaderStart = Color(0xFF08232E)
-val TealHeaderEnd = Color(0xFF0F766E)
+val TealHeaderStart = Color(0xFF0D9488)
+val TealHeaderEnd = Color(0xFF2DD4BF)
 val TealPrimary = Color(0xFF0D9488)
 val TealBright = Color(0xFF14B8A6)
 val TealContainer = Color(0xFFCCFBF1)
@@ -24,25 +31,30 @@ val VioletBright = Color(0xFF8B5CF6)
 val VioletContainer = Color(0xFFEDE9FE)
 
 // Executive Graphite & Cyan Palette
-val CharcoalHeaderStart = Color(0xFF111827)
-val CharcoalHeaderEnd = Color(0xFF1E293B)
-val CharcoalPrimary = Color(0xFF0F172A)
+val CharcoalHeaderStart = Color(0xFF475569)
+val CharcoalHeaderEnd = Color(0xFF0EA5E9)
+val CharcoalPrimary = Color(0xFF2563EB)
 val CharcoalBright = Color(0xFF0284C7)
 val CharcoalContainer = Color(0xFFE0F2FE)
 
 // Crisp Neutral Backgrounds & Surfaces (Light)
-val AppLightBg = Color(0xFFF4F8F6)
+val AppLightBg = Color(0xFFF5F2FB) // Very light lilac background approved for the light theme
 val PureWhiteCard = Color(0xFFFFFFFF)
-val SoftSlateSurface = Color(0xFFEAF1ED)
-val SlateBorder = Color(0xFFD8E4DD)
+val CleanWhite = Color(0xFFFFFFFF)
+val HotBlue = Color(0xFF006BFF)
+val HotBlueBright = Color(0xFF2F8CFF)
+val HotBlueSoft = Color(0xFFE5F0FF)
+val HotBlueBorder = Color(0xFFB8D4FF)
+val SoftSlateSurface = Color(0xFFFFFFFF)
+val SlateBorder = Color(0xFFE5E7EB)
 
 // Semantic aliases: the application's default identity is emerald green.
-val EmeraldHeader = Color(0xFF123D32)
-val EmeraldMain = Color(0xFF16805D)
-val EmeraldBright = Color(0xFF20A875)
-val EmeraldMintBg = Color(0xFFD1FAE5)
-val EmeraldSoft = Color(0xFFECFDF5)
-val EmeraldBorder = Color(0xFF86CFAE)
+val EmeraldHeader = Color(0xFF00C896)
+val EmeraldMain = Color(0xFF087F63)
+val EmeraldBright = Color(0xFF37E0AE)
+val EmeraldMintBg = Color(0xFFD9F3E8)
+val EmeraldSoft = Color(0xFFEEF7F0)
+val EmeraldBorder = Color(0xFFB9DCC5)
 val WarmCreamBg = AppLightBg
 val SoftCreamSurface = SoftSlateSurface
 val WarmSandBorder = SlateBorder
@@ -53,25 +65,43 @@ val GoldSoft = Color(0xFFFEF3C7)
 val GoldInk = Color(0xFF92400E)
 
 val IncomeGreen = Color(0xFF10B981)
-val ExpenseRed = Color(0xFFF43F5E)
+val ExpenseRed = Color(0xFFEF4444)
 val RedSoft = Color(0xFFFFF1F2)
 val RedBorder = Color(0xFFFDA4AF)
 
-val SewingViolet = EmeraldMain
-val SewingVioletDark = EmeraldHeader
-val SewingVioletSoft = EmeraldSoft
+val SewingAccent = Color(0xFF0E9F8A)
+val SewingAccentDark = Color(0xFF075E54)
+val SewingAccentSoft = Color(0xFFDDF5EE)
 
 val SkyBlue = Color(0xFF0EA5E9)
 val SkyBlueSoft = Color(0xFFE0F2FE)
 
-val SlateInk = Color(0xFF0F172A)
-val MutedSlate = Color(0xFF64748B)
+val SlateInk = Color(0xFF080B12)
+val MutedSlate = Color(0xFF52645A)
 
 // Refined Jewel-Toned Midnight Dark Palette (eliminates muddy brown containers)
-val DarkEmeraldHeader = Color(0xFF075B43)
-val DarkBg = Color(0xFF080F20)
-val DarkSurface = Color(0xFF111D35)
-val DarkSurfaceVariant = Color(0xFF1A2945)
-val DarkBorder = Color(0xFF2B3B5A)
+val DarkEmeraldHeader = Color(0xFF063D33)
+val DarkBg = Color(0xFF0B0F19)
+val DarkSurface = Color(0xFF151C2C)
+val DarkSurfaceVariant = Color(0xFF151C2C)
+val DarkBorder = Color(0xFF2A344A)
 val DarkTextPrimary = Color(0xFFF8FAFC)
-val DarkTextMuted = Color(0xFFAAB6C8)
+val DarkTextMuted = Color(0xFF94A3B8)
+val FintechBlue = Color(0xFF3B82F6)
+val FintechGreen = Color(0xFF10B981)
+val FintechRed = Color(0xFFEF4444)
+
+// High-saturation accents for the refreshed 3D visual identity
+val VividViolet = Color(0xFF8B5CF6)
+val VividBlue = HotBlue
+val VividPink = Color(0xFFEC4899)
+val VividTeal = Color(0xFF12BFA0)
+val VividGold = Color(0xFFFFB000)
+val VividCoral = Color(0xFFFF4D6D)
+val VividGreen = Color(0xFF08B982)
+// Lightweight glass surfaces shared by cards and navigation (no runtime blur).
+val GlassSurfaceLight = Color(0xF7FFFFFF)
+val GlassSurfaceDark = Color(0xF20D1C24)
+val GlassBorderLight = Color(0xB3FFFFFF)
+val GlassBorderDark = Color(0x6657D7B1)
+val GlassHighlight = Color(0x66FFFFFF)

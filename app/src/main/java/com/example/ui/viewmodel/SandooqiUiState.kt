@@ -5,7 +5,7 @@ import com.example.domain.*
 
 enum class MainNavTab(val route: String, val label: String) {
     HOME("home", "الرئيسية"),
-    TREASURY("treasury", "الخزينة"),
+    TREASURY("treasury", "الخزينة والميزانية"),
     EXPENSES("expenses", "المصاريف"),
     DEBTS("debts", "الديون"),
     BUDGET("budget", "الميزانية"),
@@ -28,11 +28,19 @@ data class SearchHit(
     val targetTab: MainNavTab
 )
 
+data class OverdueCustomerSummary(
+    val customerName: String,
+    val outstandingCents: Long
+)
+
 data class SandooqiUiState(
-    val selectedTab: MainNavTab = MainNavTab.TREASURY,
+    val isInitialLoading: Boolean = true,
+    val selectedTab: MainNavTab = MainNavTab.HOME,
     val currentYM: String = DateUtils.currentYM(),
     val reportYM: String = DateUtils.currentYM(),
     val settings: SandooqiSettings = SandooqiSettings(),
+    val budgetEnvelopeBalances: Map<Long, Long> = emptyMap(),
+    val budgetEnvelopeMovements: List<BudgetEnvelopeMovementEntity> = emptyList(),
     val isAppLocked: Boolean = false,
 
     // Raw DB lists
@@ -48,6 +56,7 @@ data class SandooqiUiState(
     val sewDebts: List<CreditorDebtEntity> = emptyList(),
     val sewMaterials: List<SewMaterialEntity> = emptyList(),
     val measurements: List<CustomerMeasurementEntity> = emptyList(),
+    val sewingPatterns: List<SewingPatternEntity> = emptyList(),
     val marketItems: List<MarketItemEntity> = emptyList(),
     val priceChecks: List<PriceCheckEntity> = emptyList(),
     val warranties: List<WarrantyEntity> = emptyList(),
@@ -66,11 +75,16 @@ data class SandooqiUiState(
     val unpaidObligationsCents: Long = 0L,
     val openRentReceivablesCents: Long = 0L,
     val expectedFamilyNetCents: Long = 0L,
+    val familyForecast7Days: FamilyCashForecast = FamilyCashForecast(7, 0L, 0L, 0L),
+    val familyForecast30Days: FamilyCashForecast = FamilyCashForecast(30, 0L, 0L, 0L),
     val totalSavingsCents: Long = 0L,
     val workshopSummary: WorkshopSummary = LedgerCalculator.computeWorkshopSummary(emptyList()),
     val billSpikes: List<BillSpikeAlert> = emptyList(),
     val lowStockMaterialsCount: Int = 0,
     val dueTodayOrdersCount: Int = 0,
+    val overdueCustomerCount: Int = 0,
+    val overdueCustomerDetails: List<OverdueCustomerSummary> = emptyList(),
+    val monthlyObligationsDue: List<ObligationEntity> = emptyList(),
 
     // UI transient dialogs & snackbars
     val toastMessage: String? = null,

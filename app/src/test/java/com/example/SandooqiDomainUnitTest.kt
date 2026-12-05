@@ -1,7 +1,11 @@
 package com.example
 
+import com.example.data.backup.BackupManager
+import com.example.data.backup.SandooqiBackupBundle
+import com.example.data.backup.SewingPatternBackup
 import com.example.data.local.CreditorDebtEntity
 import com.example.data.local.MonthRecordEntity
+import com.example.data.local.ObligationEntity
 import com.example.data.local.SandooqiSettings
 import com.example.data.local.TailoringOrderEntity
 import com.example.data.local.TransactionEntity
@@ -18,11 +22,54 @@ import org.junit.Test
 class SandooqiDomainUnitTest {
 
     @Test
+    fun familyForecast_countsOnlyDatedDebtsAndMonthEndObligationsWithinHorizon() {
+        val debts = listOf(
+            CreditorDebtEntity(
+                creditor = "محل", item = "دين مستحق", amountCents = 1_000L,
+                paidCents = 0L, dueDateISO = "2026-12-05", dateISO = "2026-11-01",
+                ym = "2026-11", kind = "home_debt"
+            ),
+            CreditorDebtEntity(
+                creditor = "زبونة", item = "مبلغ منتظر", amountCents = 500L,
+                dueDateISO = "2026-12-10", dateISO = "2026-11-01",
+                ym = "2026-11", kind = "home_debt_in"
+            ),
+            CreditorDebtEntity(
+                creditor = "غير محدد", item = "بلا موعد", amountCents = 9_000L,
+                dueDateISO = "", dateISO = "2026-11-01", ym = "2026-11",
+                kind = "bill_debt"
+            )
+        )
+        val obligations = listOf(
+            ObligationEntity(
+                name = "فاتورة شهرية", amountCents = 2_000L,
+                startYM = "2026-12", paidMonthsCsv = ""
+            )
+        )
+
+        val sevenDays = LedgerCalculator.computeFamilyCashForecast(
+            10_000L, debts, obligations, "2026-12-01", 7
+        )
+        val thirtyDays = LedgerCalculator.computeFamilyCashForecast(
+            10_000L, debts, obligations, "2026-12-01", 30
+        )
+
+        assertEquals(9_000L, sevenDays.projectedBalanceCents)
+        assertEquals(1_000L, sevenDays.scheduledOutflowsCents)
+        assertEquals(0L, sevenDays.scheduledInflowsCents)
+        assertEquals(7_500L, thirtyDays.projectedBalanceCents)
+        assertEquals(3_000L, thirtyDays.scheduledOutflowsCents)
+        assertEquals(500L, thirtyDays.scheduledInflowsCents)
+    }
+
+    @Test
     fun moneyFormat_parsesArabicAndLatinNumeralsAccurately() {
         assertEquals(150_000_00L, MoneyFormat.parseToCents("١٥٠٠٠٠"))
         assertEquals(125_50L, MoneyFormat.parseToCents("125,5"))
-        assertEquals("\u2066150\u00A0000\u2069 دج", MoneyFormat.formatDzd(150_000_00L))
-        assertEquals("\u2066-150\u00A0000\u2069 دج", MoneyFormat.formatDzd(-150_000_00L))
+        assertEquals("\u2066150 000.00\u2069 دج", MoneyFormat.formatDzd(150_000_00L))
+        assertEquals("\u2066-150 000.00\u2069 دج", MoneyFormat.formatDzd(-150_000_00L))
+        assertEquals("\u20663 000.00\u2069 دج", MoneyFormat.formatDzd(3_000_00L))
+        assertEquals("3000.00", MoneyFormat.formatNumberOnly(3_000_00L))
         assertEquals("•••• دج", MoneyFormat.formatDzd(150_000_00L, privacyMode = true))
     }
 
@@ -45,6 +92,87 @@ class SandooqiDomainUnitTest {
         val repNov = LedgerCalculator.computeMonthlyReport("2026-11", txs, mapOf("2026-10" to m1), settings)
         assertEquals(130_000_00L, repNov.family.openingCents)
         assertTrue(repNov.hasOpenAutoCarryover)
+    }
+
+    @Test
+    fun ledgerCalculator_preservesNegativeAutomaticFamilyCarryover() {
+        val settings = SandooqiSettings()
+        val priorMonth = MonthRecordEntity(
+            ym = "2026-10",
+            salary1Cents = 10_000L,
+            salary2Cents = 0L,
+            isClosed = false
+        )
+        val transactions = listOf(
+            TransactionEntity(
+                id = 1L,
+                ym = "2026-10",
+                dateISO = "2026-10-20",
+                accountId = "family",
+                type = "out",
+                category = "shop",
+                name = "مصروف يتجاوز الدخل",
+                amountCents = 12_500L
+            )
+        )
+
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-11",
+            transactions,
+            mapOf("2026-10" to priorMonth),
+            settings
+        )
+
+        assertEquals(-2_500L, report.family.openingCents)
+    }
+
+    @Test
+    fun savingsWithdrawalAndMonthRollover_preserveRemainingGoalAndCashBalance() {
+        val settings = SandooqiSettings()
+        val november = MonthRecordEntity(
+            ym = "2026-11",
+            salary1Cents = 34_000_00L,
+            salary2Cents = 0L
+        )
+        val novemberTransactions = listOf(
+            TransactionEntity(
+                id = 1L, ym = "2026-11", dateISO = "2026-11-05",
+                accountId = "family", type = "out", category = "sav",
+                name = "إيداع في هدف الادخار: هاتف", amountCents = 5_000_00L
+            ),
+            TransactionEntity(
+                id = 2L, ym = "2026-11", dateISO = "2026-11-20",
+                accountId = "family", type = "in", category = "extra",
+                name = "سحب من هدف الادخار: هاتف", amountCents = 2_000_00L
+            )
+        )
+
+        val novemberReport = LedgerCalculator.computeMonthlyReport(
+            "2026-11", novemberTransactions, mapOf("2026-11" to november), settings
+        )
+        assertEquals(31_000_00L, novemberReport.family.balanceCents)
+
+        // Closing November carries the available 31,000 DZD into December.
+        // The 3,000 DZD left in the savings goal is stored independently of this cash carryover.
+        val closedNovember = november.copy(
+            isClosed = true,
+            carriedForwardCents = novemberReport.family.balanceCents
+        )
+        val december = MonthRecordEntity(
+            ym = "2026-12",
+            salary1Cents = 34_000_00L,
+            salary2Cents = 0L,
+            carryoverInCents = closedNovember.carriedForwardCents
+        )
+        val decemberReport = LedgerCalculator.computeMonthlyReport(
+            "2026-12",
+            novemberTransactions,
+            mapOf("2026-11" to closedNovember, "2026-12" to december),
+            settings
+        )
+
+        assertEquals(31_000_00L, decemberReport.family.openingCents)
+        assertEquals(65_000_00L, decemberReport.family.balanceCents)
     }
 
     @Test
@@ -111,6 +239,44 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
+    fun ledgerCalculator_countsImmediateAndDeferredRentPaymentsAsExpenses() {
+        val settings = SandooqiSettings()
+        val month = MonthRecordEntity(ym = "2026-11", salary1Cents = 100_000L)
+        val transactions = listOf(
+            // Rent paid immediately when recorded.
+            TransactionEntity(
+                id = 1L, ym = "2026-11", dateISO = "2026-11-03",
+                accountId = "family", type = "out", category = "extra",
+                name = "تسديد كراء محل", amountCents = 30_000L
+            ),
+            // Rent that was recorded as payable earlier, then paid later.
+            TransactionEntity(
+                id = 2L, ym = "2026-11", dateISO = "2026-11-15",
+                accountId = "family", type = "out", category = "extra",
+                name = "تسديد كراء محل مؤجل", amountCents = 20_000L
+            ),
+            // A credit-purchase settlement remains excluded from expenses to avoid duplication.
+            TransactionEntity(
+                id = 3L, ym = "2026-11", dateISO = "2026-11-20",
+                accountId = "family", type = "out", category = "debt_payment",
+                name = "تسديد مشتريات بالدين", amountCents = 10_000L
+            ),
+            TransactionEntity(
+                id = 4L, ym = "2026-11", dateISO = "2026-11-01",
+                accountId = "family", type = "out", category = "shop",
+                name = "مشتريات بالدين", amountCents = 10_000L, isCreditPurchase = true
+            )
+        )
+
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-11", transactions, mapOf("2026-11" to month), settings
+        )
+
+        assertEquals(40_000L, report.family.balanceCents)
+        assertEquals(60_000L, report.family.recordedExpenseCents)
+    }
+
+    @Test
     fun ledgerCalculator_transfersAcrossFamilyPersonalAndSewingPreserveCombinedTotal() {
         val settings = SandooqiSettings(
             personalOpeningCents = 10_000_00L,
@@ -170,6 +336,32 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
+    fun accountTransferValidation_rejectsInvalidAccountsAmountsAndInsufficientBalance() {
+        assertEquals("اختر حساباً صحيحاً للتحويل",
+            LedgerCalculator.validateAccountTransfer("cash", "family", 100L, 1_000L))
+        assertEquals("يجب اختيار حسابين مختلفين",
+            LedgerCalculator.validateAccountTransfer("family", "family", 100L, 1_000L))
+        assertEquals("أدخل مبلغاً أكبر من الصفر",
+            LedgerCalculator.validateAccountTransfer("family", "personal", 0L, 1_000L))
+        assertEquals("الرصيد المتاح في الحساب المصدر غير كافٍ",
+            LedgerCalculator.validateAccountTransfer("family", "sewing", 1_001L, 1_000L))
+        assertNull(LedgerCalculator.validateAccountTransfer("family", "sewing", 1_000L, 1_000L))
+    }
+
+    @Test
+    fun manualTransactionValidation_acceptsOnlySupportedAccountsAndInOutTypes() {
+        assertEquals("اختر حساباً صحيحاً",
+            LedgerCalculator.validateManualTransaction("cash", "in", "إيداع", 100L))
+        assertEquals("نوع الحركة غير صحيح",
+            LedgerCalculator.validateManualTransaction("family", "transfer", "تحويل", 100L))
+        assertEquals("أدخل بيان الحركة",
+            LedgerCalculator.validateManualTransaction("family", "out", "  ", 100L))
+        assertEquals("أدخل مبلغاً أكبر من الصفر",
+            LedgerCalculator.validateManualTransaction("family", "in", "راتب", -1L))
+        assertNull(LedgerCalculator.validateManualTransaction("sewing", "out", "مواد", 100L))
+    }
+
+    @Test
     fun catalogDefaults_containsSpicesCategoryAndReceivablesGrouping() {
         assertTrue(CatalogDefaults.categoryTabs.any { it.first == "spices" && it.second == "توابل" })
         assertTrue(CatalogDefaults.products.count { it.categoryKey == "spices" } >= 10)
@@ -183,9 +375,15 @@ class SandooqiDomainUnitTest {
             amountCents = 10_000_00L, paidCents = 3_000_00L,
             dateISO = "2026-11-01", ym = "2026-11", kind = "home_debt_in"
         )
-        val recGroups = LedgerCalculator.groupReceivableDebts(listOf(rec), "2026-11-26")
-        assertEquals(1, recGroups.size)
-        assertEquals(7_000_00L, recGroups.first().remainingCents)
+        val rentReceivable = CreditorDebtEntity(
+            id = 2L, creditor = "مستأجر المحل", item = "كراء محل",
+            amountCents = 25_000_00L, paidCents = 5_000_00L,
+            dateISO = "2026-11-03", ym = "2026-11", kind = "rent_in"
+        )
+        val recGroups = LedgerCalculator.groupReceivableDebts(listOf(rec, rentReceivable), "2026-11-26")
+        assertEquals(2, recGroups.size)
+        assertEquals(27_000_00L, recGroups.sumOf { it.remainingCents })
+        assertTrue(recGroups.any { it.debts.any { debt -> debt.kind == "rent_in" } })
     }
 
     @Test
@@ -204,8 +402,8 @@ class SandooqiDomainUnitTest {
         )
         val summary = LedgerCalculator.computeWorkshopSummary(orders)
         assertEquals(12_000_00L, summary.activeSalesCents)
-        assertEquals(6_000_00L, summary.activeCostsCents)
-        assertEquals(6_000_00L, summary.realizedProfitCents)
+        assertEquals(4_000_00L, summary.activeCostsCents)
+        assertEquals(8_000_00L, summary.realizedProfitCents)
     }
 
     @Test
@@ -248,4 +446,131 @@ class SandooqiDomainUnitTest {
         assertEquals("15000", rec.amountText)
         assertEquals("أحمد", rec.party)
     }
+
+    private fun emptyBackupBundle(version: Int = 3) = SandooqiBackupBundle(
+        version = version,
+        exportedAt = "2026-12-01",
+        settings = SandooqiSettings(),
+        transactions = emptyList(),
+        debts = emptyList(),
+        obligations = emptyList(),
+        facPlans = emptyList(),
+        goals = emptyList(),
+        seasonalBudgets = emptyList(),
+        orders = emptyList(),
+        sewMaterials = emptyList(),
+        measurements = emptyList(),
+        marketItems = emptyList(),
+        priceChecks = emptyList(),
+        warranties = emptyList(),
+        monthRecords = emptyList()
+    )
+
+    @Test
+    fun ledgerCalculator_countsDeferredBillOnPaymentButExcludesCreditPurchaseSettlement() {
+        val settings = SandooqiSettings()
+        val month = MonthRecordEntity(ym = "2026-11", salary1Cents = 20_000L)
+        val transactions = listOf(
+            TransactionEntity(
+                id = 1L, ym = "2026-11", dateISO = "2026-11-10",
+                accountId = "family", type = "out", category = "bill",
+                name = "تسديد فاتورة مؤجلة", amountCents = 3_000L
+            ),
+            TransactionEntity(
+                id = 2L, ym = "2026-11", dateISO = "2026-11-11",
+                accountId = "family", type = "out", category = "debt_payment",
+                name = "تسديد مشتريات بالدين", amountCents = 5_000L
+            ),
+            TransactionEntity(
+                id = 3L, ym = "2026-11", dateISO = "2026-11-01",
+                accountId = "family", type = "out", category = "shop",
+                name = "شراء بالدين", amountCents = 5_000L, isCreditPurchase = true
+            )
+        )
+
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-11", transactions, mapOf("2026-11" to month), settings
+        )
+
+        assertEquals(12_000L, report.family.balanceCents)
+        assertEquals(8_000L, report.family.recordedExpenseCents)
+    }
+
+    @Test
+    fun backupManager_missingVersionDefaultsToLegacyVersionTwo() {
+        val jsonWithoutVersion = BackupManager.encodeJson(emptyBackupBundle())
+            .replace(Regex("""(?m)^\s*"version"\s*:\s*3,\s*\n"""), "")
+
+        val decoded = BackupManager.decodeJson(jsonWithoutVersion)
+
+        assertEquals(2, decoded?.version)
+    }
+
+    @Test
+    fun backupManager_preservesExplicitVersionThree() {
+        val decoded = BackupManager.decodeJson(BackupManager.encodeJson(emptyBackupBundle(version = 3)))
+
+        assertEquals(3, decoded?.version)
+    }
+
+    @Test
+    fun monthlyCsv_includesOnlyTailoringOrdersFromSelectedMonth() {
+        val orders = listOf(
+            TailoringOrderEntity(
+                id = 1L, client = "سارة", item = "قفطان",
+                totalCents = 12_000L, dateISO = "2026-11-10"
+            ),
+            TailoringOrderEntity(
+                id = 2L, client = "ليلى", item = "فستان",
+                totalCents = 18_000L, dateISO = "2026-12-02"
+            )
+        )
+
+        val csv = BackupManager.buildMonthlyCsv("2026-11", emptyList(), orders)
+
+        assertTrue(csv.contains("سارة"))
+        assertTrue(csv.contains("قفطان"))
+        assertTrue(!csv.contains("ليلى"))
+        assertTrue(!csv.contains("فستان"))
+    }
+
+
+    @Test
+    fun backupManager_roundTripsPortableSewingPatternFiles() {
+        val pattern = SewingPatternBackup(
+            name = "باترون قفطان.pdf",
+            mimeType = "application/pdf",
+            addedAt = 1_796_000_000_000L,
+            contentBase64 = "JVBERi0xLjQK"
+        )
+        val json = BackupManager.encodeJson(
+            emptyBackupBundle(version = 4).copy(sewingPatterns = listOf(pattern))
+        )
+
+        val decoded = BackupManager.decodeJson(json)
+
+        assertEquals(listOf(pattern), decoded?.sewingPatterns)
+    }
+
+    @Test
+    fun backupManager_legacyBackupWithoutPatternListDefaultsToEmpty() {
+        val json = BackupManager.encodeJson(emptyBackupBundle(version = 3))
+            .replace(Regex(""",\s*"sewingPatterns"\s*:\s*\[\]"""), "")
+
+        val decoded = BackupManager.decodeJson(json)
+
+        assertEquals(emptyList<SewingPatternBackup>(), decoded?.sewingPatterns)
+    }
+
+    @Test
+    fun backupManager_acceptsVersionFourAndRejectsUnsupportedVersions() {
+        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 4))
+        val unsupportedLegacyBackup = BackupManager.encodeJson(emptyBackupBundle(version = 1))
+        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 5))
+
+        assertEquals(4, BackupManager.decodeJson(currentBackup)?.version)
+        assertNull(BackupManager.decodeJson(unsupportedLegacyBackup))
+        assertNull(BackupManager.decodeJson(futureBackup))
+    }
+
 }

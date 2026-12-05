@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.components.FintechScreenHeader
 import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
@@ -44,6 +45,7 @@ private fun WorkshopStockAndProjectsSection(
     var matMin by remember { mutableStateOf("2") }
     var matUnitCost by remember { mutableStateOf("") }
     var deductTreasury by remember { mutableStateOf(true) }
+    val materialQuantityDrafts = remember { mutableStateMapOf<Long, String>() }
 
     // Own Project form (مشاريعي الخاصة)
     var prjName by remember { mutableStateOf("") }
@@ -56,6 +58,7 @@ private fun WorkshopStockAndProjectsSection(
     var prjStatus by remember { mutableStateOf("work") }
     var paymentProjectId by remember { mutableStateOf<Long?>(null) }
     var paymentAmount by remember { mutableStateOf("") }
+    var paymentRequestId by remember { mutableStateOf("") }
 
     val mVal = MoneyFormat.normalizeDigits(prjMeters).replace(",", ".").toDoubleOrNull() ?: 0.0
     val rVal = MoneyFormat.parseToCents(prjFabRate) ?: 0L
@@ -65,6 +68,12 @@ private fun WorkshopStockAndProjectsSection(
     val expectedPrjProfit = saleCents - totalPrjCost
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FintechScreenHeader(
+            title = "المخزون ومشاريعي",
+            subtitle = "متابعة الخيوط واللوازم وتكاليف المشاريع وأرباحها",
+            icon = Icons.Rounded.Inventory2
+        )
+
         // Materials Stock
         SandooqiCard {
             SectionHeader(
@@ -81,11 +90,12 @@ private fun WorkshopStockAndProjectsSection(
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = matQty, onValueChange = { matQty = it }, label = { Text("الكمية") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
                 OutlinedTextField(value = matUnitCost, onValueChange = { matUnitCost = it }, label = { Text("تكلفة الوحدة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = matMin, onValueChange = { matMin = it }, label = { Text("حد التنبيه") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
             }
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = matMin, onValueChange = { matMin = it }, label = { Text("حد التنبيه للمخزون") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = deductTreasury, onCheckedChange = { deductTreasury = it })
                 Text("خصم التكلفة من خزينة الخياطة", style = MaterialTheme.typography.bodySmall)
@@ -105,24 +115,54 @@ private fun WorkshopStockAndProjectsSection(
                 Spacer(Modifier.height(8.dp))
                 state.sewMaterials.forEach { mat ->
                     val low = mat.qty <= mat.minQty
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(mat.name, style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                "${mat.qty} ${mat.unit}" + if (low) " • مخزون منخفض!" else "",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (low) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
+                        Text(mat.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, softWrap = true)
+                        Text(
+                            "${mat.qty} ${mat.unit}" + if (low) " • مخزون منخفض!" else "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (low) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            "تكلفة الوحدة: ${MoneyFormat.formatDzd(mat.costPerUnitCents, privacy)} • قيمة المخزون: ${MoneyFormat.formatDzd(Math.round(mat.qty * mat.costPerUnitCents.toDouble()).coerceAtLeast(0L), privacy)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 3,
+                            softWrap = true
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OutlinedTextField(
+                                value = materialQuantityDrafts[mat.id] ?: "1",
+                                onValueChange = { raw ->
+                                    materialQuantityDrafts[mat.id] = raw.filter { it.isDigit() || it == '.' || it == ',' }
+                                },
+                                label = { Text("الكمية") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.weight(0.75f)
                             )
-                            Text("تكلفة الوحدة: ${MoneyFormat.formatDzd(mat.costPerUnitCents, privacy)} • قيمة المخزون: ${MoneyFormat.formatDzd(Math.round(mat.qty * mat.costPerUnitCents.toDouble()).coerceAtLeast(0L), privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedButton(onClick = { viewModel.consumeSewMaterial(mat, 1.0) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("-1") }
-                            Spacer(Modifier.width(4.dp))
-                            OutlinedButton(onClick = { viewModel.restockSewMaterial(mat, 1.0) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("+1") }
+                            OutlinedButton(
+                                onClick = {
+                                    val amount = MoneyFormat.normalizeDigits(materialQuantityDrafts[mat.id] ?: "1").replace(",", ".").toDoubleOrNull() ?: 0.0
+                                    viewModel.consumeSewMaterial(mat, amount)
+                                },
+                                contentPadding = PaddingValues(horizontal = 9.dp),
+                                modifier = Modifier.weight(1f)
+                            ) { Text("استهلاك") }
+                            OutlinedButton(
+                                onClick = {
+                                    val amount = MoneyFormat.normalizeDigits(materialQuantityDrafts[mat.id] ?: "1").replace(",", ".").toDoubleOrNull() ?: 0.0
+                                    viewModel.restockSewMaterial(mat, amount)
+                                },
+                                contentPadding = PaddingValues(horizontal = 9.dp),
+                                modifier = Modifier.weight(1f)
+                            ) { Text("إضافة") }
                             IconButton(onClick = { viewModel.deleteSewMaterial(mat.id) }) {
                                 Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
                             }
@@ -199,12 +239,24 @@ private fun WorkshopStockAndProjectsSection(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("${p.name} ($statusLbl)", style = MaterialTheme.typography.titleSmall)
-                            Text("تكلفة: ${MoneyFormat.formatDzd(cost, privacy)} • بيع: ${MoneyFormat.formatDzd(p.salePriceCents, privacy)} • ربح متوقع: ${MoneyFormat.formatDzd(profit, privacy)}", style = MaterialTheme.typography.bodySmall, color = EmeraldMain)
-                            Text("المحصّل: ${MoneyFormat.formatDzd(p.paidCents, privacy)} • المتبقي: ${MoneyFormat.formatDzd((p.salePriceCents - p.paidCents).coerceAtLeast(0L), privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                "تكلفة: ${MoneyFormat.formatDzd(cost, privacy)} • بيع: ${MoneyFormat.formatDzd(p.salePriceCents, privacy)} • ربح متوقع: ${MoneyFormat.formatDzd(profit, privacy)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = EmeraldMain,
+                                maxLines = 3,
+                                softWrap = true
+                            )
+                            Text(
+                                "المحصّل: ${MoneyFormat.formatDzd(p.paidCents, privacy)} • المتبقي: ${MoneyFormat.formatDzd((p.salePriceCents - p.paidCents).coerceAtLeast(0L), privacy)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 3,
+                                softWrap = true
+                            )
                         }
                         Row {
                             if (p.paidCents < p.salePriceCents) {
-                                TextButton(onClick = { paymentProjectId = p.id; paymentAmount = "" }) {
+                                TextButton(onClick = { paymentProjectId = p.id; paymentAmount = ""; paymentRequestId = java.util.UUID.randomUUID().toString() }) {
                                     Text("تسجيل دفعة")
                                 }
                             }
@@ -223,7 +275,7 @@ private fun WorkshopStockAndProjectsSection(
         val selectedPaymentProject = state.sewProjects.firstOrNull { it.id == paymentProjectId }
         if (selectedPaymentProject != null) {
             AlertDialog(
-                onDismissRequest = { paymentProjectId = null; paymentAmount = "" },
+                onDismissRequest = { paymentProjectId = null; paymentAmount = ""; paymentRequestId = "" },
                 title = { Text("تسجيل دفعة: ${selectedPaymentProject.name}") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -240,13 +292,14 @@ private fun WorkshopStockAndProjectsSection(
                 confirmButton = {
                     TextButton(onClick = {
                         val amount = MoneyFormat.parseToCents(paymentAmount) ?: 0L
-                        viewModel.recordSewProjectPayment(selectedPaymentProject, amount)
+                        viewModel.recordSewProjectPayment(selectedPaymentProject, amount, paymentRequestId)
                         paymentProjectId = null
                         paymentAmount = ""
+                        paymentRequestId = ""
                     }) { Text("تأكيد التحصيل") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { paymentProjectId = null; paymentAmount = "" }) { Text("إلغاء") }
+                    TextButton(onClick = { paymentProjectId = null; paymentAmount = ""; paymentRequestId = "" }) { Text("إلغاء") }
                 }
             )
         }

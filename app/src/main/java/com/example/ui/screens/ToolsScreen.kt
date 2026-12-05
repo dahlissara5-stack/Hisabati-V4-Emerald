@@ -1,18 +1,34 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SectionPdfExportButton
+
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
+import com.example.data.backup.GoogleDriveBackupService
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
+import androidx.biometric.BiometricManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.domain.DateUtils
+import com.example.ui.components.PhotographicScreenBanner
 import com.example.domain.MoneyFormat
 import com.example.domain.CatalogProduct
 import com.example.ui.screens.tools.toolsAccountsWarrantiesTab
@@ -30,7 +46,23 @@ fun ToolsScreen(
 ) {
     val context = LocalContext.current
     val privacy = state.settings.privacyMode
-    var subTab by remember { mutableIntStateOf(1) } // 0=التحليلات, 1=المحاكى والسريع, 2=الإعدادات والأمان, 3=الحسابات والضمانات
+    val biometricAvailable = remember(context) {
+        runCatching {
+            BiometricManager.from(context).canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_WEAK
+            ) == BiometricManager.BIOMETRIC_SUCCESS
+        }.getOrDefault(false)
+    }
+    var subTab by remember(state.selectedTab) {
+        mutableIntStateOf(if (state.selectedTab == com.example.ui.viewmodel.MainNavTab.REPORTS) 4 else 1)
+    } // 0=التحليلات, 1=المحاكى والسريع, 2=الإعدادات والأمان, 3=الحسابات والضمانات, 4=التقارير
+
+    val toolsTabAccent = when (subTab) {
+        0 -> MaterialTheme.colorScheme.tertiary
+        1 -> MaterialTheme.colorScheme.primary
+        2 -> com.example.ui.theme.IncomeGreen
+        else -> ExpenseRed
+    }
 
     // Simulator & Quick buttons state
     var simItem by remember { mutableStateOf("") }
@@ -89,6 +121,129 @@ fun ToolsScreen(
     var showImportConfirm by remember { mutableStateOf(false) }
     var pendingBackupRaw by remember { mutableStateOf<String?>(null) }
     var importBackupSettings by remember { mutableStateOf(false) }
+    val backupScope = rememberCoroutineScope()
+    val googleDriveService = remember { GoogleDriveBackupService() }
+    var googleDriveConnected by remember { mutableStateOf(false) }
+    var googleDriveBusy by remember { mutableStateOf(false) }
+    var googleDriveBackups by remember { mutableStateOf<List<GoogleDriveBackupService.RemoteBackup>>(emptyList()) }
+    var pendingDriveAction by remember { mutableStateOf<((String) -> Unit)?>(null) }
+
+    val googleDriveAuthorizationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { activityResult ->
+        try {
+            val authorizationResult = Identity.getAuthorizationClient(context)
+                .getAuthorizationResultFromIntent(activityResult.data)
+            val token = authorizationResult.accessToken
+            if (token.isNullOrBlank()) {
+                googleDriveBusy = false
+                viewModel.showToast("لم يمنح Google إذن الوصول إلى Drive")
+            } else {
+                googleDriveConnected = true
+                pendingDriveAction?.invoke(token)
+            }
+        } catch (error: Exception) {
+            googleDriveBusy = false
+            viewModel.showToast("تعذر إكمال تفويض Google Drive: ${error.localizedMessage ?: "خطأ غير معروف"}")
+        } finally {
+            pendingDriveAction = null
+        }
+    }
+
+    val requestGoogleDriveAccess: ((String) -> Unit) -> Unit = { action ->
+        pendingDriveAction = action
+        googleDriveBusy = true
+        val request = AuthorizationRequest.builder()
+            .setRequestedScopes(
+                listOf(Scope("https://www.googleapis.com/auth/drive.appdata"))
+            )
+            .build()
+        Identity.getAuthorizationClient(context)
+            .authorize(request)
+            .addOnSuccessListener { authorizationResult ->
+                if (authorizationResult.hasResolution()) {
+                    val pendingIntent = authorizationResult.pendingIntent
+                    if (pendingIntent == null) {
+                        googleDriveBusy = false
+                        pendingDriveAction = null
+                        viewModel.showToast("تعذر فتح نافذة إذن Google Drive")
+                    } else {
+                        googleDriveAuthorizationLauncher.launch(
+                            IntentSenderRequest.Builder(pendingIntent.intentSender).build()
+                        )
+                    }
+                } else {
+                    val token = authorizationResult.accessToken
+                    if (token.isNullOrBlank()) {
+                        googleDriveBusy = false
+                        pendingDriveAction = null
+                        viewModel.showToast("لم يتم الحصول على إذن Google Drive")
+                    } else {
+                        googleDriveConnected = true
+                        pendingDriveAction = null
+                        action(token)
+                    }
+                }
+            }
+            .addOnFailureListener { error ->
+                googleDriveBusy = false
+                pendingDriveAction = null
+                viewModel.showToast("فشل طلب إذن Google Drive: ${error.localizedMessage ?: "حاول مجدداً"}")
+            }
+    }
+
+    val uploadBackupToGoogleDrive: () -> Unit = {
+        requestGoogleDriveAccess { token ->
+            backupScope.launch {
+                try {
+                    val json = withContext(Dispatchers.IO) { viewModel.exportJsonBackup() }
+                    val uploaded = googleDriveService.uploadBackup(token, json)
+                    viewModel.showToast("تم رفع النسخة إلى Google Drive بنجاح")
+                    googleDriveBackups = googleDriveService.listBackups(token)
+                } catch (error: Exception) {
+                    viewModel.showToast("تعذر رفع النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                } finally {
+                    googleDriveBusy = false
+                }
+            }
+        }
+    }
+
+    val refreshGoogleDriveBackups: () -> Unit = {
+        requestGoogleDriveAccess { token ->
+            backupScope.launch {
+                try {
+                    googleDriveBackups = googleDriveService.listBackups(token)
+                    viewModel.showToast("تم تحديث قائمة النسخ على Google Drive")
+                } catch (error: Exception) {
+                    viewModel.showToast("تعذر جلب النسخ: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                } finally {
+                    googleDriveBusy = false
+                }
+            }
+        }
+    }
+
+    val restoreGoogleDriveBackup: (String) -> Unit = { fileId ->
+        requestGoogleDriveAccess { token ->
+            backupScope.launch {
+                try {
+                    val raw = googleDriveService.downloadBackup(token, fileId)
+                    if (viewModel.isValidJsonBackup(raw)) {
+                        pendingBackupRaw = raw
+                        importBackupSettings = false
+                        showImportConfirm = true
+                    } else {
+                        viewModel.showToast("النسخة الموجودة على Google Drive غير صالحة")
+                    }
+                } catch (error: Exception) {
+                    viewModel.showToast("تعذر تنزيل النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                } finally {
+                    googleDriveBusy = false
+                }
+            }
+        }
+    }
 
     val dbSizeBytes = remember(state.transactions.size, state.debts.size, state.orders.size) {
         runCatching { context.getDatabasePath("sandooqi_local.db").length() }.getOrDefault(0L)
@@ -113,12 +268,17 @@ fun ToolsScreen(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
         if (uri != null) {
-            try {
-                val json = viewModel.exportJsonBackup()
-                context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
-                viewModel.showToast("تم حفظ النسخة الاحتياطية بنجاح")
-            } catch (_: Exception) {
-                viewModel.showToast("تعذر حفظ ملف النسخة الاحتياطية")
+            backupScope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        val json = viewModel.exportJsonBackup()
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                            ?: throw IllegalStateException("تعذر فتح ملف الحفظ")
+                    }
+                    viewModel.showToast("تم حفظ النسخة الاحتياطية بنجاح")
+                } catch (_: Exception) {
+                    viewModel.showToast("تعذر حفظ النسخة الاحتياطية أو أحد ملفات الباترونات")
+                }
             }
         }
     }
@@ -142,45 +302,109 @@ fun ToolsScreen(
         }
     }
 
+    // ReportsScreen owns its scrolling list; keep it out of the tools LazyColumn.
+    if (subTab == 4) {
+        ReportsScreen(state = state, viewModel = viewModel)
+        return
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = subTab == 0,
-                        onClick = { subTab = 0 },
-                        label = { Text("التحليلات", maxLines = 1) },
-                        modifier = Modifier.weight(1f).testTag("tools_subtab_0")
+            com.example.ui.components.FintechScreenHeader(
+                title = "الأدوات والإعدادات",
+                subtitle = "التحليلات والمحاكي والاختصارات والحماية",
+                icon = Icons.Rounded.Build
+            )
+        }
+        item {
+            SectionPdfExportButton(
+                title = "الأدوات والتحليلات والضمانات",
+                fileName = "Hisabati_Tools_${state.currentYM}.pdf",
+                details = buildList {
+                    add("تاريخ التقرير: ${DateUtils.todayISO()}")
+                    add("عدد أفراد العائلة: ${state.settings.familyMembers.size}")
+                    add("عدد المنتجات المخصصة: ${state.settings.customProducts.size}")
+                    add("عدد القوالب السريعة: ${state.settings.quickExpenses.size}")
+                    add("")
+                    add("مقارنات الأسعار")
+                    state.priceChecks.sortedBy { it.dateISO }.forEach { price ->
+                        add("${price.dateISO} | ${price.product} | المتجر: ${price.store} | السعر: ${MoneyFormat.formatDzd(price.unitPriceCents, false)}")
+                    }
+                    add("")
+                    add("الضمانات")
+                    state.warranties.sortedBy { it.expiryDateISO }.forEach { warranty ->
+                        add("${warranty.deviceName} | الفئة: ${warranty.category} | المتجر: ${warranty.store} | الشراء: ${warranty.purchaseDateISO} | نهاية الضمان: ${warranty.expiryDateISO} | السعر: ${MoneyFormat.formatDzd(warranty.priceCents, false)} | ${warranty.note}")
+                    }
+                    add("")
+                    add("قياسات الزبائن")
+                    state.measurements.forEach { measurement ->
+                        add("${measurement.name} | الهاتف: ${measurement.phone} | نوع اللباس: ${measurement.garmentType} | الطول: ${measurement.len} | الكتف: ${measurement.shoulder} | الصدر: ${measurement.chest} | الخصر: ${measurement.waist} | الورك: ${measurement.hip} | الكم: ${measurement.sleeve} | ${measurement.note}")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        MaterialTheme.colorScheme.surface,
+                        RoundedCornerShape(15.dp)
                     )
-                    FilterChip(
+                    .padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    ToolsSectionTab(
+                        title = "المحاكي والسريع 🤔",
                         selected = subTab == 1,
-                        onClick = { subTab = 1 },
-                        label = { Text("المحاكى والسريع", maxLines = 1) },
-                        modifier = Modifier.weight(1f).testTag("tools_subtab_1")
+                        modifier = Modifier.weight(1f).testTag("tools_subtab_1"),
+                        accent = MaterialTheme.colorScheme.primary,
+                        onClick = { subTab = 1 }
+                    )
+                    ToolsSectionTab(
+                        title = "التحليلات 📊",
+                        selected = subTab == 0,
+                        modifier = Modifier.weight(1f).testTag("tools_subtab_0"),
+                        accent = MaterialTheme.colorScheme.tertiary,
+                        onClick = { subTab = 0 }
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    ToolsSectionTab(
+                        title = "الإعدادات والأمان ⚙️",
                         selected = subTab == 2,
-                        onClick = { subTab = 2 },
-                        label = { Text("الإعدادات والأمان", maxLines = 1) },
-                        modifier = Modifier.weight(1f).testTag("tools_subtab_2")
+                        modifier = Modifier.weight(1f).testTag("tools_subtab_2"),
+                        accent = MaterialTheme.colorScheme.tertiary,
+                        onClick = { subTab = 2 }
                     )
-                    FilterChip(
+                    ToolsSectionTab(
+                        title = "الحسابات والضمانات 👥",
                         selected = subTab == 3,
-                        onClick = { subTab = 3 },
-                        label = { Text("الحسابات والضمانات", maxLines = 1) },
-                        modifier = Modifier.weight(1f).testTag("tools_subtab_3")
+                        modifier = Modifier.weight(1f).testTag("tools_subtab_3"),
+                        accent = MaterialTheme.colorScheme.secondary,
+                        onClick = { subTab = 3 }
                     )
                 }
+                ToolsSectionTab(
+                    title = "التقارير والإحصائيات 📊",
+                    selected = subTab == 4,
+                    modifier = Modifier.fillMaxWidth().testTag("tools_subtab_reports"),
+                    accent = MaterialTheme.colorScheme.primary,
+                    onClick = { subTab = 4 }
+                )
             }
         }
 
         when (subTab) {
+            4 -> Unit
+
             0 -> toolsAnalyticsTab(
                 state = state,
                 viewModel = viewModel,
@@ -215,6 +439,7 @@ fun ToolsScreen(
                 state = state,
                 viewModel = viewModel,
                 storageSummaryText = storageSummaryText,
+                biometricAvailable = biometricAvailable,
                 newMember = newMember,
                 onNewMemberChange = { newMember = it },
                 selectedFamilyModeMember = selectedFamilyModeMember,
@@ -252,6 +477,13 @@ fun ToolsScreen(
                 onResetSewDebtsChange = { resetSewDebts = it },
                 onExportBackup = { exportJsonLauncher.launch("Sandooqi_Backup_${DateUtils.todayISO()}.json") },
                 onImportBackup = { importJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                googleDriveConnected = googleDriveConnected,
+                googleDriveBusy = googleDriveBusy,
+                googleDriveBackups = googleDriveBackups,
+                onConnectGoogleDrive = refreshGoogleDriveBackups,
+                onUploadGoogleDriveBackup = uploadBackupToGoogleDrive,
+                onRefreshGoogleDriveBackups = refreshGoogleDriveBackups,
+                onRestoreGoogleDriveBackup = restoreGoogleDriveBackup,
                 onRequestSelectiveReset = { showSelectiveResetConfirm = true },
                 onRequestFullReset = { showResetConfirm = true }
             )
@@ -286,21 +518,43 @@ fun ToolsScreen(
             onDismissRequest = { showImportConfirm = false; pendingBackupRaw = null; importBackupSettings = false },
             title = { Text("تأكيد استعادة النسخة؟") },
             text = {
-                Column {
-                    Text("سيتم استبدال بيانات التطبيق الحالية ببيانات النسخة الاحتياطية. لا يمكن التراجع عن ذلك.")
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = importBackupSettings, onCheckedChange = { importBackupSettings = it })
-                        Text("استيراد إعدادات النسخة أيضاً")
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "سيتم استبدال بيانات التطبيق الحالية ببيانات النسخة الاحتياطية. سينشئ التطبيق نسخة حماية من بياناتك الحالية قبل الاستبدال، وستبقى إعداداتك كما هي ما لم تختر استيراد إعدادات النسخة أيضاً.",
+                        color = ExpenseRed,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        Column(Modifier.padding(10.dp)) {
+                            Text(
+                                if (importBackupSettings) {
+                                    "سيتم استيراد البيانات والإعدادات معاً."
+                                } else {
+                                    "سيتم استيراد البيانات فقط، مع الحفاظ على إعداداتك الحالية."
+                                },
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = importBackupSettings, onCheckedChange = { importBackupSettings = it })
+                                Text("استيراد إعدادات النسخة أيضاً")
+                            }
+                        }
                     }
                 }
             },
             confirmButton = {
-                Button(onClick = {
-                    pendingBackupRaw?.let { viewModel.importJsonBackup(it, importBackupSettings) }
-                    pendingBackupRaw = null
-                    importBackupSettings = false
-                    showImportConfirm = false
-                }) { Text("تأكيد الاستعادة") }
+                Button(
+                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
+                    onClick = {
+                        pendingBackupRaw?.let { viewModel.importJsonBackup(it, importBackupSettings) }
+                        pendingBackupRaw = null
+                        importBackupSettings = false
+                        showImportConfirm = false
+                    }
+                ) { Text("استبدال البيانات والاستعادة") }
             },
             dismissButton = {
                 TextButton(onClick = { showImportConfirm = false; pendingBackupRaw = null; importBackupSettings = false }) { Text("إلغاء") }
@@ -353,5 +607,57 @@ fun ToolsScreen(
             },
             dismissButton = { TextButton(onClick = { showResetConfirm = false }) { Text("إلغاء") } }
         )
+    }
+}
+
+@Composable
+private fun ToolsSectionTab(
+    title: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    accent: androidx.compose.ui.graphics.Color,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(50)
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 64.dp),
+        shape = shape,
+        color = if (selected) accent.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (selected) accent.copy(alpha = 0.88f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.72f)
+        ),
+        tonalElevation = if (selected) 3.dp else 0.dp,
+        shadowElevation = if (selected) 5.dp else 1.dp
+    ) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .then(
+                    if (selected) Modifier.background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                accent,
+                                accent.copy(alpha = 0.78f),
+                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.88f)
+                            )
+                        ),
+                        shape
+                    ) else Modifier
+                )
+                .padding(horizontal = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = title,
+                color = if (selected) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.ExtraBold else androidx.compose.ui.text.font.FontWeight.SemiBold,
+                maxLines = 2,
+                softWrap = true,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
     }
 }

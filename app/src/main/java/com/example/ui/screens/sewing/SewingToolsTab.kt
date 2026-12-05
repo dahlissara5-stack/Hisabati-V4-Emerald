@@ -1,0 +1,487 @@
+package com.example.ui.screens.sewing
+
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.core.content.FileProvider
+import androidx.activity.result.IntentSenderRequest
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.RESULT_FORMAT_PDF
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.SCANNER_MODE_FULL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.rounded.Straighten
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.example.data.local.CustomerMeasurementEntity
+import com.example.ui.components.SandooqiCard
+import com.example.ui.components.SectionHeader
+import com.example.ui.viewmodel.SandooqiUiState
+import com.example.ui.viewmodel.SandooqiViewModel
+import java.util.Locale
+
+fun LazyListScope.sewingToolsItems(state: SandooqiUiState, viewModel: SandooqiViewModel) {
+    item { SewingUnitConverterCard() }
+    item { SewingScannedPatternArchive(state = state, viewModel = viewModel) }
+}
+
+@Composable
+private fun SewingUnitConverterCard() {
+    var unitMode by remember { mutableStateOf("سم ↔ بوصة") }
+    var sourceValue by remember { mutableStateOf("") }
+    var selectedDirection by remember { mutableStateOf(true) }
+    val parsedValue = sourceValue.trim().replace(',', '.').toDoubleOrNull()
+    val convertedValue = when (unitMode) {
+        "سم ↔ بوصة" -> parsedValue?.times(if (selectedDirection) 1.0 / 2.54 else 2.54)
+        "متر ↔ ياردة" -> parsedValue?.times(if (selectedDirection) 1.0936133 else 1.0 / 1.0936133)
+        else -> parsedValue?.times(if (selectedDirection) 100.0 else 0.01)
+    }
+
+    SandooqiCard {
+        SectionHeader(
+            title = "محول وحدات التفصيل",
+            subtitle = "تحويل سريع بين وحدات القياس المستخدمة في الخياطة",
+            icon = Icons.Rounded.SwapHoriz
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            listOf("سم ↔ بوصة", "متر ↔ ياردة", "متر ↔ سم").forEach { mode ->
+                FilterChip(
+                    selected = unitMode == mode,
+                    onClick = { unitMode = mode; sourceValue = ""; selectedDirection = true },
+                    label = { Text(mode) }
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            Text(
+                if (selectedDirection) unitMode.substringBefore(" ↔ ") else unitMode.substringAfter(" ↔ "),
+                style = MaterialTheme.typography.titleSmall
+            )
+            IconButton(onClick = { selectedDirection = !selectedDirection }) {
+                Icon(Icons.Rounded.SwapHoriz, contentDescription = "عكس اتجاه التحويل")
+            }
+            Text(
+                if (selectedDirection) unitMode.substringAfter(" ↔ ") else unitMode.substringBefore(" ↔ "),
+                style = MaterialTheme.typography.titleSmall
+            )
+        }
+        OutlinedTextField(
+            value = sourceValue,
+            onValueChange = { sourceValue = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' } },
+            label = { Text("القيمة المراد تحويلها") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(12.dp)) {
+                Text("النتيجة", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(
+                    convertedValue?.let { String.format(Locale.US, "%.3f", it) } ?: "—",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        Text(
+            "التحويلات تقريبية إلى 3 منازل عشرية.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+
+    SewingReferenceGuideCard()
+    SewingPatternLibraryCard()
+}
+
+@Composable
+private fun SewingReferenceGuideCard() {
+    var guideType by remember { mutableStateOf("الأقمشة") }
+    var selectedItem by remember { mutableStateOf("قطن") }
+    val fabricGuide = listOf(
+        "قطن" to "مريح ويمتص الرطوبة، مناسب للقمصان والملابس اليومية. قد ينكمش؛ يُفضّل غسل العينة قبل القص.",
+        "كتان" to "قماش طبيعي جيد التهوية، مناسب للصيف. يتجعد بسهولة ويحتاج تثبيتاً دقيقاً أثناء القص.",
+        "صوف" to "دافئ وله أنواع وأوزان متعددة. استخدم إبرة مناسبة واختبر الغرزة على قصاصة أولاً.",
+        "حرير" to "ناعم وانسيابي وحساس للشد والثقب. استخدم إبرة رفيعة ودبابيس دقيقة.",
+        "جينز" to "متين وثقيل نسبياً. يحتاج إبرة قوية وغرزة مناسبة للسماكة، خصوصاً عند تقاطع الطبقات.",
+        "بوليستر" to "متين وقليل التجعد وسريع الجفاف. اضبط حرارة الكي بحذر لتجنب تلف الألياف."
+    )
+    val stitchGuide = listOf(
+        "غرزة مستقيمة" to "الغرزة الأساسية لخياطة الوصلات العادية. اضبط طولها حسب سماكة القماش واختبر الشد.",
+        "غرزة متعرجة" to "تساعد على إنهاء الحواف والحد من تنسل الأقمشة، وتفيد أيضاً في الأقمشة المرنة.",
+        "غرزة مخفية" to "تستخدم لثنيات الحاشية عندما تريد أن تكون الغرز قليلة الظهور على الوجه.",
+        "غرزة أوفرلوك" to "تغلف حافة القماش وتجمع الطبقات، وتناسب إنهاء الحواف بكفاءة.",
+        "غرزة تثبيت" to "تُنفذ في بداية الخياطة ونهايتها لمنع تفكك الخيط.",
+        "غرزة كشكشة" to "تُستخدم لتجميع القماش؛ تُترك أطراف الخيط ثم تُسحب بالتساوي للوصول إلى التجميع المطلوب."
+    )
+    val items = if (guideType == "الأقمشة") fabricGuide else stitchGuide
+    val selectedDescription = items.firstOrNull { it.first == selectedItem }?.second ?: items.first().second
+
+    SandooqiCard {
+        SectionHeader(
+            title = "دليل الأقمشة والغُرز",
+            subtitle = "معلومات سريعة تساعدك على اختيار القماش وطريقة الخياطة",
+            icon = Icons.Rounded.Straighten
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            listOf("الأقمشة", "الغُرز").forEach { type ->
+                FilterChip(
+                    modifier = Modifier.weight(1f),
+                    selected = guideType == type,
+                    onClick = {
+                        guideType = type
+                        selectedItem = if (type == "الأقمشة") fabricGuide.first().first else stitchGuide.first().first
+                    },
+                    label = {
+                        Text(
+                            type,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items.forEach { (name, _) ->
+                FilterChip(
+                    selected = selectedItem == name,
+                    onClick = { selectedItem = name },
+                    label = { Text(name, maxLines = 1) }
+                )
+            }
+        }
+        Surface(
+            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(selectedItem, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text(selectedDescription, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        Text(
+            "ملاحظة: خصائص القماش تختلف حسب تركيبته ووزنه وتشطيبه؛ جرّب الغرزة والإبرة على قصاصة قبل تنفيذ القطعة.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun SewingPatternLibraryCard() {
+    val context = LocalContext.current
+    val sources = listOf(
+        Triple("FreeSewing", "باترونات تُنشأ حسب القياسات ويمكن تصديرها بصيغة PDF.", "https://freesewing.eu/"),
+        Triple("Mood Fabrics", "مكتبة كبيرة من باترونات PDF المجانية مصنفة حسب نوع القطعة.", "https://blog.moodfabrics.com/free-sewing-patterns/"),
+        Triple("Peppermint", "صفحة الباترونات المجانية المتاحة حالياً؛ بعض التصاميم الأخرى مدفوعة.", "https://peppermintmag.com/sewing-pattern-category/free/")
+    )
+    SandooqiCard {
+        SectionHeader(
+            title = "مكتبة الباترونات القابلة للتحميل",
+            subtitle = "مصادر موثوقة لفتح الباترونات وتنزيل ملفاتها من مواقعها الأصلية",
+            icon = Icons.Rounded.AttachFile
+        )
+        Spacer(Modifier.height(8.dp))
+        sources.forEach { (name, description, url) ->
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(
+                    onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("فتح الباترونات") }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+        Text(
+            "تختلف شروط الاستخدام من باترون لآخر؛ راجع الترخيص قبل الطباعة أو الاستخدام التجاري.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+
+@Composable
+private fun SewingScannedPatternArchive(
+    state: SandooqiUiState,
+    viewModel: SandooqiViewModel
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var patternName by remember { mutableStateOf("") }
+    var pendingDeletePattern by remember { mutableStateOf<Triple<Long, String, String>?>(null) }
+
+    val saveDocument: (Uri, String, String) -> Unit = { sourceUri, name, mimeType ->
+        scope.launch {
+            val savedPath = withContext(Dispatchers.IO) {
+                copyPatternIntoAppStorage(context, sourceUri, name, mimeType)
+            }
+            if (savedPath != null) {
+                viewModel.addSewingPattern(name, savedPath, mimeType)
+                patternName = ""
+            } else {
+                viewModel.showToast("تعذر نسخ الملف إلى أرشيف التطبيق")
+            }
+        }
+    }
+
+    val documentPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val displayName = context.contentResolver.query(
+                uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }.orEmpty()
+            val savedName = patternName.trim().ifBlank {
+                displayName.substringBeforeLast('.').ifBlank { "باترون ورقي" }
+            }
+            val mimeType = context.contentResolver.getType(uri)
+                ?: if (displayName.endsWith(".pdf", ignoreCase = true)) "application/pdf" else "image/jpeg"
+            saveDocument(uri, savedName, mimeType)
+        }
+    }
+
+    val scannerOptions = remember {
+        GmsDocumentScannerOptions.Builder()
+            .setGalleryImportAllowed(true)
+            .setPageLimit(20)
+            .setResultFormats(RESULT_FORMAT_PDF)
+            .setScannerMode(SCANNER_MODE_FULL)
+            .build()
+    }
+    val scanner = remember { GmsDocumentScanning.getClient(scannerOptions) }
+    val scannerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val scanResult = GmsDocumentScanningResult.fromActivityResultIntent(result.data)
+            val pdfUri = scanResult?.getPdf()?.getUri()
+            if (pdfUri != null) {
+                saveDocument(pdfUri, patternName.trim().ifBlank { "باترون ممسوح" }, "application/pdf")
+            } else {
+                viewModel.showToast("لم يُنتج الماسح ملف PDF صالحاً")
+            }
+        }
+    }
+
+    SandooqiCard {
+        SectionHeader(
+            title = "أرشيف الباترونات الورقية",
+            subtitle = "${state.sewingPatterns.size} ملف محفوظ داخل التطبيق",
+            icon = Icons.Rounded.DocumentScanner
+        )
+        Text(
+            "امسح الباترون مباشرة بالكاميرا، صحّح الحواف والقصّ داخل الماسح، ثم احفظه PDF في أرشيف التطبيق. ويمكنك أيضاً استيراد صورة أو PDF موجود.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = patternName,
+            onValueChange = { patternName = it },
+            label = { Text("اسم الباترون (اختياري)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Button(
+            onClick = {
+                val activity = context.findActivity()
+                if (activity == null) {
+                    viewModel.showToast("تعذر فتح الماسح من هذه الشاشة")
+                } else {
+                    scanner.getStartScanIntent(activity)
+                        .addOnSuccessListener { sender ->
+                            scannerLauncher.launch(IntentSenderRequest.Builder(sender).build())
+                        }
+                        .addOnFailureListener {
+                            viewModel.showToast("تعذر تشغيل الماسح؛ تحقق من خدمات Google Play أو استورد ملفاً جاهزاً")
+                        }
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Rounded.DocumentScanner, contentDescription = null)
+            Spacer(Modifier.width(7.dp))
+            Text("مسح باترون بالكاميرا")
+        }
+        OutlinedButton(
+            onClick = { documentPicker.launch(arrayOf("application/pdf", "image/*")) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Rounded.AttachFile, contentDescription = null)
+            Spacer(Modifier.width(7.dp))
+            Text("استيراد صورة أو PDF موجود")
+        }
+        if (state.sewingPatterns.isEmpty()) {
+            Text(
+                "لا توجد باترونات محفوظة بعد.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            state.sewingPatterns.forEach { pattern ->
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(pattern.name, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            if (pattern.mimeType == "application/pdf") "ملف PDF محفوظ محلياً" else "صورة محفوظة محلياً",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    TextButton(onClick = {
+                        try {
+                            val file = File(pattern.uri)
+                            if (!file.exists()) {
+                                viewModel.showToast("ملف الباترون غير موجود في أرشيف التطبيق")
+                            } else {
+                                val contentUri = FileProvider.getUriForFile(
+                                    context,
+                                    "${context.packageName}.fileprovider",
+                                    file
+                                )
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW)
+                                        .setDataAndType(contentUri, pattern.mimeType)
+                                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                )
+                            }
+                        } catch (_: Exception) {
+                            viewModel.showToast("لا يوجد تطبيق مناسب لفتح هذا الملف")
+                        }
+                    }) { Text("فتح") }
+                    IconButton(onClick = {
+                        pendingDeletePattern = Triple(pattern.id, pattern.uri, pattern.name)
+                    }) {
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف سجل الباترون")
+                    }
+                }
+            }
+        }
+        Text(
+            "تُنسخ الملفات إلى مساحة التطبيق الخاصة؛ لذلك تبقى محفوظة حتى لو حُذف الملف الأصلي من مجلد التنزيلات.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+
+    pendingDeletePattern?.let { pending ->
+        AlertDialog(
+            onDismissRequest = { pendingDeletePattern = null },
+            title = { Text("حذف الباترون؟") },
+            text = { Text("سيُحذف الملف «${pending.third}» من أرشيف التطبيق نهائياً.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        val fileDeleted = withContext(Dispatchers.IO) {
+                            val file = File(pending.second)
+                            !file.exists() || file.delete()
+                        }
+                        if (fileDeleted) viewModel.deleteSewingPattern(pending.first)
+                        else viewModel.showToast("تعذر حذف الملف؛ لم يُحذف سجل الباترون")
+                        pendingDeletePattern = null
+                    }
+                }) { Text("حذف نهائياً") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeletePattern = null }) { Text("إلغاء") }
+            }
+        )
+    }
+}
+
+private fun copyPatternIntoAppStorage(
+    context: Context,
+    sourceUri: Uri,
+    suggestedName: String,
+    mimeType: String
+): String? {
+    var target: File? = null
+    return try {
+        val directory = File(context.filesDir, "sewing_patterns")
+        if (!directory.exists() && !directory.mkdirs()) return null
+        val safeName = suggestedName.trim()
+            .replace(Regex("[^\\p{L}\\p{N}_-]+"), "_")
+            .take(48)
+            .ifBlank { "pattern" }
+        val extension = when {
+            mimeType == "application/pdf" -> "pdf"
+            mimeType.contains("png", ignoreCase = true) -> "png"
+            mimeType.contains("webp", ignoreCase = true) -> "webp"
+            else -> "jpg"
+        }
+        target = File(directory, "${safeName}_${System.currentTimeMillis()}.$extension")
+        val input = context.contentResolver.openInputStream(sourceUri) ?: return null
+        input.use { source ->
+            target.outputStream().use { output -> source.copyTo(output) }
+        }
+        if (target.length() <= 0L) {
+            target.delete()
+            null
+        } else {
+            target.absolutePath
+        }
+    } catch (_: Exception) {
+        target?.delete()
+        null
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}

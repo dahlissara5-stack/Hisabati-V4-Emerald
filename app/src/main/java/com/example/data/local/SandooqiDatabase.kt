@@ -27,9 +27,12 @@ import kotlinx.coroutines.launch
         MarketItemEntity::class,
         PriceCheckEntity::class,
         WarrantyEntity::class,
-        MonthRecordEntity::class
+        MonthRecordEntity::class,
+        BudgetEnvelopeBalanceEntity::class,
+        BudgetEnvelopeMovementEntity::class,
+        SewingPatternEntity::class
     ],
-    version = 4,
+    version = 13,
     exportSchema = false
 )
 abstract class SandooqiDatabase : RoomDatabase() {
@@ -48,6 +51,8 @@ abstract class SandooqiDatabase : RoomDatabase() {
     abstract fun priceCheckDao(): PriceCheckDao
     abstract fun warrantyDao(): WarrantyDao
     abstract fun monthRecordDao(): MonthRecordDao
+    abstract fun budgetEnvelopeDao(): BudgetEnvelopeDao
+    abstract fun sewingPatternDao(): SewingPatternDao
 
     companion object {
         @Volatile
@@ -66,6 +71,74 @@ abstract class SandooqiDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE market_items ADD COLUMN imageUri TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE market_items ADD COLUMN categoryKey TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Link sewing ledger movements to their source records without rewriting history.
+                db.execSQL("ALTER TABLE transactions ADD COLUMN sewServiceId INTEGER")
+                db.execSQL("ALTER TABLE transactions ADD COLUMN sewProjectId INTEGER")
+            }
+        }
+
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS budget_envelope_balances (envelopeId INTEGER NOT NULL PRIMARY KEY, balanceCents INTEGER NOT NULL DEFAULT 0)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS budget_envelope_movements (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, envelopeId INTEGER NOT NULL, relatedEnvelopeId INTEGER, kind TEXT NOT NULL, amountCents INTEGER NOT NULL, dateISO TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', transactionId INTEGER)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_budget_envelope_movements_envelopeId ON budget_envelope_movements(envelopeId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_budget_envelope_movements_relatedEnvelopeId ON budget_envelope_movements(relatedEnvelopeId)")
+            }
+        }
+
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Add kitchen width without affecting existing customer measurements.
+                db.execSQL("ALTER TABLE customer_measurements ADD COLUMN width TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Store one or more model-photo URIs for each measurement set.
+                db.execSQL("ALTER TABLE customer_measurements ADD COLUMN modelImageUris TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Preserve all existing orders; history starts when the next stage transition is recorded.
+                db.execSQL("ALTER TABLE tailoring_orders ADD COLUMN stageHistory TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Optional worker assignment; existing orders remain unassigned.
+                db.execSQL("ALTER TABLE tailoring_orders ADD COLUMN assignedWorker TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        private val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS sewing_patterns (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, uri TEXT NOT NULL, mimeType TEXT NOT NULL, addedAt INTEGER NOT NULL)"
+                )
+            }
+        }
+
+        private val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Legacy transactions retain NULL keys; new keyed requests are protected from duplicates.
+                db.execSQL("ALTER TABLE transactions ADD COLUMN idempotencyKey TEXT")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_transactions_idempotencyKey ON transactions(idempotencyKey)")
+            }
+        }
+
         fun getInstance(context: Context): SandooqiDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -77,7 +150,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
                 appContext,
                 SandooqiDatabase::class.java,
                 "sandooqi_local.db"
-            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4).addCallback(object : Callback() {
+            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13).addCallback(object : Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
                     CoroutineScope(Dispatchers.IO).launch {

@@ -1,9 +1,12 @@
 name: Kotlin Compile Check
+# Re-run validation for the latest purple 3D home-screen updates
 
 on:
   push:
     branches:
       - feature/sewing-maintenance-and-budget
+      - feature/purple-3d-redesign
+      - feature/hisabati-v5-emerald-vision
   workflow_dispatch:
 
 permissions:
@@ -32,3 +35,7 @@ jobs:
 
       - name: Compile Kotlin
         run: gradle :app:compileDebugKotlin --stacktrace
+# Run Kotlin compile check after report consistency fix
+# Verify individual market product image mapping
+
+# Ensure latest sewing UI layout is compiled

@@ -1,8 +1,13 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SectionPdfExportButton
+import com.example.ui.components.FinanceAreaSwitcher
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -24,11 +30,11 @@ import androidx.compose.ui.unit.dp
 import com.example.data.local.SavingsGoalEntity
 import com.example.data.local.SeasonalBudgetEntity
 import com.example.domain.CatalogDefaults
+import com.example.domain.BudgetEnvelopeItem
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
-import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.IncomeGreen
@@ -77,6 +83,15 @@ fun BudgetScreen(
     var newEnvName by remember { mutableStateOf("") }
     var newEnvAmt by remember { mutableStateOf("") }
     var newEnvCategory by remember { mutableStateOf("") }
+    var envelopeNameMenuExpanded by remember { mutableStateOf(false) }
+    var showNewEnvelopeLabelDialog by remember { mutableStateOf(false) }
+    var newEnvelopeLabelText by remember { mutableStateOf("") }
+    var activeEnvelope by remember { mutableStateOf<BudgetEnvelopeItem?>(null) }
+    var envelopeAction by remember { mutableStateOf("") }
+    var envelopeActionAmount by remember { mutableStateOf("") }
+    var envelopeActionDescription by remember { mutableStateOf("") }
+    var envelopeTargetId by remember { mutableStateOf<Long?>(null) }
+    var envelopeTargetMenuExpanded by remember { mutableStateOf(false) }
 
     val autoIncomeTotalCents = state.currentReport.family.externalIncomeCents
     val effectiveBudgetTotalCents = if (state.settings.monthlyFamilyBudgetCents > 0L) {
@@ -101,18 +116,93 @@ fun BudgetScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 136.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item {
+            FinanceAreaSwitcher(
+                selectedBudget = true,
+                onSelectTreasury = { viewModel.selectTab(com.example.ui.viewmodel.MainNavTab.TREASURY) },
+                onSelectBudget = { viewModel.selectTab(com.example.ui.viewmodel.MainNavTab.BUDGET) },
+                language = state.settings.language
+            )
+        }
+        item {
+            com.example.ui.components.FintechScreenHeader(
+                title = "تنظيم الميزانية والادخار",
+                subtitle = "توزيع الأموال ومتابعة المخصصات وأهداف الادخار",
+                icon = Icons.Rounded.Savings
+            )
+        }
+        item {
+            SandooqiCard(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Savings,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(12.dp).size(26.dp)
+                        )
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            "خطّط أموالك بثقة",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "نظّم المخصصات، تابع الادخار، وراقب أهدافك",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+        item {
+            SectionPdfExportButton(
+                title = "تنظيم الميزانية والادخار",
+                fileName = "Hisabati_Budget_${state.currentYM}.pdf",
+                details = buildList {
+                    add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
+                    add("الميزانية الشهرية: ${MoneyFormat.formatDzd(state.settings.monthlyFamilyBudgetCents, false)}")
+                    add("الميزانية الأسبوعية: ${MoneyFormat.formatDzd(state.settings.weeklyFamilyBudgetCents, false)}")
+                    add("ميزانية السوق: ${MoneyFormat.formatDzd(state.settings.marketBudgetCents, false)}")
+                    add("إجمالي المخصصات: ${MoneyFormat.formatDzd(state.settings.budgetEnvelopes.sumOf { it.amountCents }, false)}")
+                    add("")
+                    add("تنظيم الميزانية")
+                    state.settings.budgetEnvelopes.forEach { envelope ->
+                        add("${envelope.name} | الفئة: ${envelope.expenseCategory} | المبلغ المخصص: ${MoneyFormat.formatDzd(envelope.amountCents, false)}")
+                    }
+                    add("")
+                    add("أهداف الادخار")
+                    add("إجمالي المدخرات: ${MoneyFormat.formatDzd(state.totalSavingsCents, false)}")
+                    state.goals.forEach { goal ->
+                        add("${goal.name} | الهدف: ${MoneyFormat.formatDzd(goal.targetCents, false)} | المدخر: ${MoneyFormat.formatDzd(goal.savedCents, false)} | المتبقي: ${MoneyFormat.formatDzd((goal.targetCents - goal.savedCents).coerceAtLeast(0L), false)} | الموعد: ${goal.deadlineYM}")
+                    }
+                    add("")
+                    add("الميزانيات الموسمية")
+                    state.seasonalBudgets.forEach { season ->
+                        add("${season.name} | المستهدف: ${MoneyFormat.formatDzd(season.targetCents, false)} | المدخر: ${MoneyFormat.formatDzd(season.savedCents, false)} | الشهر المستهدف: ${season.targetYM}")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
         // Monthly Budget Organizer (matching V12 design)
         item {
             SandooqiCard {
-                SectionHeader(
-                    title = "تنظيم الميزانية الشهرية",
-                    subtitle = "وزّع ميزانيتك على الكراء والمصروف وأي بنود إضافية، ويتم الخصم من المتبقي تلقائياً.",
-                    icon = Icons.Rounded.Calculate
-                )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(2.dp))
                 OutlinedButton(
                     onClick = {
                         budgetDialogText = if (state.settings.monthlyFamilyBudgetCents > 0L) {
@@ -127,67 +217,64 @@ fun BudgetScreen(
                 }
                 Spacer(Modifier.height(12.dp))
 
-                // 3 Summary Boxes
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth()
+                // Compact, color-coded budget overview
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Text(
-                            text = if (state.settings.monthlyFamilyBudgetCents > 0L) "إجمالي الميزانية (محدد يدوياً)" else "إجمالي الميزانية (تلقائي من دخل الشهر)",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = MoneyFormat.formatDzd(effectiveBudgetTotalCents, privacy),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold
-                        )
+                    @Composable
+                    fun SummaryTile(
+                        title: String,
+                        value: String,
+                        icon: androidx.compose.ui.graphics.vector.ImageVector,
+                        accent: androidx.compose.ui.graphics.Color,
+                        modifier: Modifier = Modifier
+                    ) {
+                        Surface(
+                            modifier = modifier,
+                            shape = RoundedCornerShape(15.dp),
+                            color = accent.copy(alpha = 0.09f),
+                            border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(11.dp),
+                                    color = accent.copy(alpha = 0.15f),
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
+                                    }
+                                }
+                                Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                                Text(value, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 3, softWrap = true)
+                            }
+                        }
                     }
-                }
-                Spacer(Modifier.height(8.dp))
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Text(
-                            text = "إجمالي المبالغ المخصصة",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = "- ${MoneyFormat.formatDzd(allocatedSumCents, privacy)}",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = GoldAccent
-                        )
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (remainingBudgetCents >= 0L) IncomeGreen.copy(alpha = 0.12f) else ExpenseRed.copy(alpha = 0.12f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Text(
-                            text = "المتبقي من الميزانية",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = MoneyFormat.formatDzd(remainingBudgetCents, privacy),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed
-                        )
-                    }
+                    SummaryTile(
+                        title = "الميزانية",
+                        value = MoneyFormat.formatDzd(effectiveBudgetTotalCents, privacy),
+                        icon = Icons.Rounded.AccountBalanceWallet,
+                        accent = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    SummaryTile(
+                        title = "المخصص",
+                        value = MoneyFormat.formatDzd(allocatedSumCents, privacy),
+                        icon = Icons.Rounded.PieChart,
+                        accent = GoldAccent,
+                        modifier = Modifier.weight(1f)
+                    )
+                    SummaryTile(
+                        title = "المتبقي",
+                        value = MoneyFormat.formatDzd(remainingBudgetCents, privacy),
+                        icon = Icons.Rounded.Savings,
+                        accent = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -202,8 +289,9 @@ fun BudgetScreen(
                     )
                     Text(
                         text = "$allocatedPct%",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed
                     )
                 }
                 Spacer(Modifier.height(6.dp))
@@ -211,7 +299,7 @@ fun BudgetScreen(
                     progress = { animatedAllocatedFraction },
                     color = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(6.dp))
+                    modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50))
                 )
 
                 Spacer(Modifier.height(14.dp))
@@ -220,6 +308,7 @@ fun BudgetScreen(
                 SectionHeader(title = "تنظيم الميزانية")
                 Spacer(Modifier.height(8.dp))
                 state.settings.budgetEnvelopes.forEach { env ->
+                    val envBalanceCents = state.budgetEnvelopeBalances[env.id] ?: 0L
                     val envSpentCents = if (env.expenseCategory.isNotBlank()) state.transactions.filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.category != "debt_payment" && it.expenseCategory == env.expenseCategory }.sumOf { it.amountCents } else 0L
                     val envRemainingCents = env.amountCents - envSpentCents
                     val envSpendPct = if (env.amountCents > 0L) (envSpentCents * 100.0 / env.amountCents).toInt() else 0
@@ -246,13 +335,17 @@ fun BudgetScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Row(
+                                    modifier = Modifier.weight(1f),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Text(
                                         text = env.name,
                                         style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 2,
+                                        softWrap = true,
+                                        modifier = Modifier.weight(1f)
                                     )
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
@@ -276,9 +369,27 @@ fun BudgetScreen(
 
                             if (env.expenseCategory.isNotBlank()) {
                                 Text("الفئة: ${env.expenseCategory}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text("المصروف: ${MoneyFormat.formatDzd(envSpentCents)}", style = MaterialTheme.typography.bodySmall)
-                                    Text("المتبقي: ${MoneyFormat.formatDzd(envRemainingCents)}", style = MaterialTheme.typography.bodySmall, color = if (envRemainingCents < 0L) ExpenseRed else IncomeGreen)
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(MoneyFormat.formatDzd(envSpentCents), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = ExpenseRed, maxLines = 2, softWrap = true)
+                                        }
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("الميزانية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(MoneyFormat.formatDzd(env.amountCents), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 2, softWrap = true)
+                                        }
+                                    }
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("المتبقي من سقف البند", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(MoneyFormat.formatDzd(envRemainingCents), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = if (envRemainingCents < 0L) ExpenseRed else IncomeGreen, maxLines = 2, softWrap = true)
+                                        }
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("الرصيد المخصص", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(MoneyFormat.formatDzd(envBalanceCents), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 2, softWrap = true)
+                                        }
+                                    }
                                 }
                                 LinearProgressIndicator(progress = { if (env.amountCents > 0L) (envSpentCents.toFloat() / env.amountCents.toFloat()).coerceIn(0f, 1f) else 0f }, modifier = Modifier.fillMaxWidth(), color = if (envSpendPct >= 100) ExpenseRed else if (envSpendPct >= 80) GoldAccent else IncomeGreen)
                                 if (env.amountCents > 0L) {
@@ -288,9 +399,9 @@ fun BudgetScreen(
                                 Text("اربط فئة المصروف لعرض الاستهلاك", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
 
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 OutlinedTextField(
                                     value = envAmtText,
@@ -304,36 +415,107 @@ fun BudgetScreen(
                                     suffix = { Text("دج") },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                    modifier = Modifier.weight(1f).testTag("envelope_amount_${env.id}")
+                                    modifier = Modifier.fillMaxWidth().testTag("envelope_amount_${env.id}")
                                 )
                                 OutlinedButton(
                                     onClick = {
-                                        val parsed = MoneyFormat.parseToCents(envAmtText) ?: env.amountCents
+                                        val parsed = (MoneyFormat.parseToCents(envAmtText) ?: env.amountCents).coerceAtLeast(0L)
                                         if (parsed != env.amountCents) {
                                             viewModel.updateBudgetEnvelopeAmount(env.id, parsed)
                                         }
-                                        viewModel.deductBudgetEnvelopeFromTreasury(env.copy(amountCents = parsed))
+                                        // Allocate only the shortfall between the target and the
+                                        // amount already reserved; repeated taps cannot duplicate it.
+                                        val amountToAllocate = (parsed - envBalanceCents).coerceAtLeast(0L)
+                                        if (amountToAllocate > 0L) {
+                                            viewModel.deductBudgetEnvelopeFromTreasury(env.copy(amountCents = amountToAllocate))
+                                        } else {
+                                            viewModel.showToast("المبلغ المحدد مخصص بالكامل لهذا البند بالفعل")
+                                        }
                                     },
                                     shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier.heightIn(min = 48.dp).testTag("deduct_envelope_${env.id}")
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("deduct_envelope_${env.id}")
                                 ) {
                                     Icon(Icons.Rounded.CheckCircleOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("خصم من الخزينة", maxLines = 1)
+                                    Text("تخصيص من الخزينة", maxLines = 1)
                                 }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                TextButton(onClick = {
+                                    activeEnvelope = env; envelopeAction = "income"; envelopeActionAmount = ""; envelopeActionDescription = ""
+                                }) { Text("إضافة دخل") }
+                                TextButton(onClick = {
+                                    activeEnvelope = env; envelopeAction = "purchase"; envelopeActionAmount = ""; envelopeActionDescription = ""
+                                }) { Text("شراء") }
+                                TextButton(onClick = {
+                                    activeEnvelope = env; envelopeAction = "withdraw"; envelopeActionAmount = ""; envelopeActionDescription = ""
+                                }) { Text("سحب") }
+                                TextButton(onClick = {
+                                    activeEnvelope = env; envelopeAction = "transfer"; envelopeActionAmount = ""; envelopeActionDescription = ""; envelopeTargetId = null
+                                }) { Text("تحويل") }
                             }
                         }
                     }
                 }
 
                 Spacer(Modifier.height(10.dp))
-                OutlinedTextField(
-                    value = newEnvName,
-                    onValueChange = { newEnvName = it },
-                    label = { Text("إضافة أي تسمية (فواتير، دراسة، نقل، صحة...)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("new_envelope_name_input")
+                val standardEnvelopeNames = listOf(
+                    "الكراء", "المصروف", "خضر", "لحوم", "مواد غذائية",
+                    "إنترنت", "إكسسوارات آلة خياطة", "كهرباء", "غاز", "ديون", "توفير"
                 )
+                val availableEnvelopeNames = standardEnvelopeNames.filter { candidate ->
+                    state.settings.budgetEnvelopes.none { it.name.equals(candidate, ignoreCase = true) }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ExposedDropdownMenuBox(
+                        expanded = envelopeNameMenuExpanded,
+                        onExpandedChange = { envelopeNameMenuExpanded = !envelopeNameMenuExpanded },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        OutlinedTextField(
+                            value = newEnvName,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("اختر بند الميزانية") },
+                            placeholder = { Text("اختر تسمية من القائمة") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = envelopeNameMenuExpanded) },
+                            modifier = Modifier.menuAnchor().fillMaxWidth().testTag("new_envelope_name_input")
+                        )
+                        ExposedDropdownMenu(
+                            expanded = envelopeNameMenuExpanded,
+                            onDismissRequest = { envelopeNameMenuExpanded = false }
+                        ) {
+                            availableEnvelopeNames.forEach { name ->
+                                DropdownMenuItem(
+                                    text = { Text(name) },
+                                    onClick = {
+                                        newEnvName = name
+                                        envelopeNameMenuExpanded = false
+                                    }
+                                )
+                            }
+                            if (availableEnvelopeNames.isEmpty()) {
+                                DropdownMenuItem(text = { Text("كل البنود الافتراضية مضافة") }, onClick = { envelopeNameMenuExpanded = false }, enabled = false)
+                            }
+                        }
+                    }
+                    FilledTonalIconButton(
+                        onClick = {
+                            newEnvelopeLabelText = ""
+                            showNewEnvelopeLabelDialog = true
+                        },
+                        modifier = Modifier.size(54.dp).testTag("add_custom_envelope_label_button")
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = "إضافة تسمية جديدة")
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = newEnvAmt,
@@ -428,14 +610,17 @@ fun BudgetScreen(
                     icon = Icons.Rounded.Tune
                 )
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     OutlinedTextField(
                         value = monthlyText,
                         onValueChange = { monthlyText = it },
                         label = { Text("السقف الشهري (دج)") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f).testTag("monthly_budget_input")
+                        modifier = Modifier.fillMaxWidth().testTag("monthly_budget_input")
                     )
                     OutlinedTextField(
                         value = weeklyText,
@@ -443,7 +628,7 @@ fun BudgetScreen(
                         label = { Text("السقف الأسبوعي (اختياري)") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
                 Spacer(Modifier.height(10.dp))
@@ -501,48 +686,122 @@ fun BudgetScreen(
             SandooqiCard {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(goal.name, style = MaterialTheme.typography.titleMedium)
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.09f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)),
+                        modifier = Modifier.size(88.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(
+                                progress = { animatedGoalPct },
+                                modifier = Modifier.size(70.dp),
+                                strokeWidth = 7.dp,
+                                color = MaterialTheme.colorScheme.tertiary,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f)
+                            )
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(
+                                    Icons.Rounded.Savings,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    "${(pct * 100).toInt()}%",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(goal.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
                         Text(
-                            "${MoneyFormat.formatDzd(goal.savedCents, privacy)} / ${MoneyFormat.formatDzd(goal.targetCents, privacy)}",
+                            MoneyFormat.formatDzd(goal.savedCents, privacy),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            "من أصل ${MoneyFormat.formatDzd(goal.targetCents, privacy)}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = EmeraldMain,
-                            fontWeight = FontWeight.Bold
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Text("${(pct * 100).toInt()}%", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    if (state.goals.size > 1 && goal.savedCents == 0L) {
+                        IconButton(onClick = { viewModel.deleteGoal(goal) }) {
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف", tint = MaterialTheme.colorScheme.error)
+                        }
+                    }
                 }
-                Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { animatedGoalPct },
-                    color = IncomeGreen,
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(6.dp))
-                )
-                if (remaining > 0L) {
-                    Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(12.dp))
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("المتبقي للهدف", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            MoneyFormat.formatDzd(remaining, privacy),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (remaining == 0L) IncomeGreen else MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
-                        "المتبقي للهدف: ${MoneyFormat.formatDzd(remaining, privacy)} • مساهمة العائلي ${MoneyFormat.formatDzd(goal.fromHomeCents, privacy)}",
+                        "إجمالي إيداعات العائلة: ${MoneyFormat.formatDzd(goal.fromHomeCents, privacy)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Text(
+                        "إجمالي إيداعات الخياطة: ${MoneyFormat.formatDzd(goal.fromSewingCents, privacy)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        "إجمالي الإيداعات الخارجية: ${MoneyFormat.formatDzd(goal.fromExternalCents, privacy)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        "هذه مبالغ تراكمية للإيداعات وليست الأرصدة الحالية لكل مصدر.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+                    )
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = { actionGoal = goal; isWithdraw = false; goalAmtText = "" },
-                        modifier = Modifier.weight(1f)
-                    ) { Text("إيداع") }
+                        modifier = Modifier.weight(1f).heightIn(min = 46.dp)
+                    ) {
+                        Icon(Icons.Rounded.AddCircleOutline, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("إيداع")
+                    }
                     OutlinedButton(
                         onClick = { actionGoal = goal; isWithdraw = true; goalAmtText = "" },
-                        modifier = Modifier.weight(1f)
-                    ) { Text("سحب") }
-                    if (state.goals.size > 1 && goal.savedCents == 0L) {
-                        IconButton(onClick = { viewModel.deleteGoal(goal) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
-                        }
+                        modifier = Modifier.weight(1f).heightIn(min = 46.dp)
+                    ) {
+                        Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("سحب")
                     }
                 }
             }
@@ -565,7 +824,23 @@ fun BudgetScreen(
                         FilterChip(
                             selected = seasonName == name,
                             onClick = { seasonName = name; seasonEmoji = emoji },
-                            label = { Text("$emoji $name") }
+                            label = {
+                                Text(
+                                    "$emoji $name",
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            border = if (seasonName == name) {
+                                BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.78f)
+                                )
+                            } else null
                         )
                     }
                 }
@@ -627,10 +902,121 @@ fun BudgetScreen(
                 LinearProgressIndicator(
                     progress = { animatedSeasonPct },
                     color = GoldAccent,
-                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp))
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(6.dp))
                 )
             }
         }
+    }
+
+    if (showNewEnvelopeLabelDialog) {
+        AlertDialog(
+            onDismissRequest = { showNewEnvelopeLabelDialog = false },
+            title = { Text("إضافة تسمية جديدة") },
+            text = {
+                OutlinedTextField(
+                    value = newEnvelopeLabelText,
+                    onValueChange = { newEnvelopeLabelText = it },
+                    label = { Text("اسم البند") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("custom_envelope_label_input")
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val label = newEnvelopeLabelText.trim()
+                        if (label.isNotEmpty() && state.settings.budgetEnvelopes.none { it.name.equals(label, ignoreCase = true) }) {
+                            newEnvName = label
+                            showNewEnvelopeLabelDialog = false
+                        } else if (label.isNotEmpty()) {
+                            viewModel.showToast("هذا البند موجود بالفعل")
+                        }
+                    }
+                ) { Text("إضافة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showNewEnvelopeLabelDialog = false }) { Text("إلغاء") }
+            }
+        )
+    }
+
+    if (activeEnvelope != null && envelopeAction.isNotBlank()) {
+        val envelope = activeEnvelope!!
+        val actionTitle = when (envelopeAction) {
+            "income" -> "إضافة دخل إلى ${envelope.name}"
+            "purchase" -> "شراء من بند ${envelope.name}"
+            "withdraw" -> "سحب غير مصروف من ${envelope.name}"
+            else -> "تحويل من ${envelope.name}"
+        }
+        AlertDialog(
+            onDismissRequest = { activeEnvelope = null; envelopeAction = "" },
+            title = { Text(actionTitle) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = envelopeActionAmount,
+                        onValueChange = { envelopeActionAmount = it },
+                        label = { Text("المبلغ (دج)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                    )
+                    if (envelopeAction == "income" || envelopeAction == "purchase" || envelopeAction == "withdraw") {
+                        OutlinedTextField(
+                            value = envelopeActionDescription,
+                            onValueChange = { envelopeActionDescription = it },
+                            label = { Text(if (envelopeAction == "income") "مصدر الدخل / البيان" else "البيان") },
+                            singleLine = true
+                        )
+                    }
+                    if (envelopeAction == "transfer") {
+                        val targets = state.settings.budgetEnvelopes.filter { it.id != envelope.id }
+                        ExposedDropdownMenuBox(
+                            expanded = envelopeTargetMenuExpanded,
+                            onExpandedChange = { envelopeTargetMenuExpanded = !envelopeTargetMenuExpanded }
+                        ) {
+                            OutlinedTextField(
+                                value = targets.firstOrNull { it.id == envelopeTargetId }?.name ?: "اختر البند المستلم",
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("التحويل إلى") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = envelopeTargetMenuExpanded) },
+                                modifier = Modifier.menuAnchor().fillMaxWidth()
+                            )
+                            ExposedDropdownMenu(
+                                expanded = envelopeTargetMenuExpanded,
+                                onDismissRequest = { envelopeTargetMenuExpanded = false }
+                            ) {
+                                targets.forEach { target ->
+                                    DropdownMenuItem(
+                                        text = { Text(target.name) },
+                                        onClick = { envelopeTargetId = target.id; envelopeTargetMenuExpanded = false }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val amount = MoneyFormat.parseToCents(envelopeActionAmount) ?: 0L
+                    when (envelopeAction) {
+                        "income" -> viewModel.addIncomeToBudgetEnvelope(envelope, amount, envelopeActionDescription)
+                        "purchase" -> viewModel.spendBudgetEnvelope(envelope, amount, envelopeActionDescription)
+                        "withdraw" -> viewModel.withdrawBudgetEnvelopeCash(envelope, amount, envelopeActionDescription)
+                        "transfer" -> state.settings.budgetEnvelopes.firstOrNull { it.id == envelopeTargetId }?.let { target ->
+                            viewModel.transferBetweenBudgetEnvelopes(envelope, target, amount)
+                        } ?: viewModel.showToast("اختر البند المستلم أولاً")
+                    }
+                    activeEnvelope = null
+                    envelopeAction = ""
+                }) { Text("تأكيد") }
+            },
+            dismissButton = {
+                TextButton(onClick = { activeEnvelope = null; envelopeAction = "" }) { Text("إلغاء") }
+            }
+        )
     }
 
     if (actionGoal != null) {
@@ -647,11 +1033,24 @@ fun BudgetScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     )
-                    Text(if (isWithdraw) "وجهة السحب:" else "مصدر الإيداع:", style = MaterialTheme.typography.labelMedium)
+                    Text(if (isWithdraw) "إلى أين تريد نقل المبلغ؟" else "من أين يأتي مبلغ الإيداع؟", style = MaterialTheme.typography.labelMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("family" to "العائلي", "sewing" to "الخياطة", "external" to "خارجي").forEach { (id, lbl) ->
+                        val accountChoices = if (isWithdraw) {
+                            listOf("family" to "العائلي", "sewing" to "الخياطة", "external" to "نقد خارجي")
+                        } else {
+                            listOf("family" to "العائلي", "sewing" to "الخياطة", "external" to "نقد خارجي")
+                        }
+                        accountChoices.forEach { (id, lbl) ->
                             FilterChip(selected = goalAccount == id, onClick = { goalAccount = id }, label = { Text(lbl) })
                         }
+                    }
+                    if (goalAccount == "external") {
+                        Text(
+                            if (isWithdraw) "سيُخصم المبلغ من الهدف ويُسجّل كنقد خارج الحسابات، دون إضافته إلى رصيد العائلة أو الخياطة."
+                            else "سيُضاف المبلغ إلى الهدف فقط، دون خصمه من رصيد العائلة أو الخياطة.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             },

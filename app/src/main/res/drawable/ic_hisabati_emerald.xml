@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Emerald ledger -->
+    <path
+        android:fillColor="#087A5B"
+        android:strokeColor="#72F2C6"
+        android:strokeWidth="2.8"
+        android:strokeLineJoin="round"
+        android:pathData="M20,19 Q20,13 27,13 L57,13 Q64,13 64,20 L64,70 Q64,77 57,77 L27,77 Q20,77 20,70 Z" />
+    <path android:fillColor="#064C3C" android:pathData="M27,21 L58,21 L58,69 L27,69 Z" />
+    <path android:fillColor="#B7FFE8" android:pathData="M31,21 L34,21 L34,69 L31,69 Z" />
+    <path android:fillColor="#FFD166" android:pathData="M39,58 L45,58 L45,67 L39,67 Z M48,48 L54,48 L54,67 L48,67 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#39B6FF"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M38,47 L46,40 L52,42 L62,29" />
+    <path android:fillColor="#39B6FF" android:pathData="M55,29 L64,26 L62,36 Z" />
+
+    <!-- Blue calculator -->
+    <path
+        android:fillColor="#0756B8"
+        android:strokeColor="#72CFFF"
+        android:strokeWidth="2.5"
+        android:strokeLineJoin="round"
+        android:pathData="M55,55 Q55,50 61,50 L88,50 Q94,50 94,56 L94,87 Q94,93 88,93 L61,93 Q55,93 55,87 Z" />
+    <path android:fillColor="#062F70" android:pathData="M61,57 L88,57 L88,65 L61,65 Z" />
+    <path android:fillColor="#EAF7FF" android:pathData="M63,70 L69,70 L69,76 L63,76 Z M74,70 L80,70 L80,76 L74,76 Z M63,80 L69,80 L69,86 L63,86 Z" />
+    <path android:fillColor="#FFD166" android:pathData="M82,79 L88,79 L88,87 L82,87 Z" />
+
+    <!-- Gold coin stack -->
+    <path android:fillColor="#B87508" android:strokeColor="#FFE08A" android:strokeWidth="1.5"
+        android:pathData="M13,78 Q13,73 25,73 Q37,73 37,78 L37,87 Q37,92 25,92 Q13,92 13,87 Z" />
+    <path android:fillColor="#F6B923" android:strokeColor="#FFF0A8" android:strokeWidth="1.5"
+        android:pathData="M13,78 Q13,73 25,73 Q37,73 37,78 Q37,83 25,83 Q13,83 13,78 Z" />
+    <path android:fillColor="#D98A0B" android:strokeColor="#FFE08A" android:strokeWidth="1.4"
+        android:pathData="M13,68 Q13,63 25,63 Q37,63 37,68 L37,77 Q37,82 25,82 Q13,82 13,77 Z" />
+    <path android:fillColor="#FFD45A" android:strokeColor="#FFF0A8" android:strokeWidth="1.4"
+        android:pathData="M13,68 Q13,63 25,63 Q37,63 37,68 Q37,73 25,73 Q13,73 13,68 Z" />
+
+    <!-- Growth ribbon -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#00D9A6"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,49 Q25,39 34,43" />
+    <path android:fillColor="#00D9A6" android:pathData="M30,37 L39,42 L31,48 Z" />
+</vector>

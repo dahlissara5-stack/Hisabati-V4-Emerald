@@ -62,7 +62,8 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     label = { Text("افتتاحي الشخصي (دج)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f)
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 )
                 OutlinedTextField(
                     value = sewingOpening,
@@ -70,7 +71,8 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     label = { Text("افتتاحي الخياطة (دج)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f)
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 )
             }
             Spacer(Modifier.height(8.dp))
@@ -95,14 +97,16 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     onValueChange = onWDeviceChange,
                     label = { Text("اسم الجهاز") },
                     singleLine = true,
-                    modifier = Modifier.weight(1.2f)
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1.2f).heightIn(min = 56.dp)
                 )
                 OutlinedTextField(
                     value = wStore,
                     onValueChange = onWStoreChange,
                     label = { Text("المحل") },
                     singleLine = true,
-                    modifier = Modifier.weight(1f)
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 )
             }
             Spacer(Modifier.height(6.dp))
@@ -112,7 +116,8 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     onValueChange = onWExpiryChange,
                     label = { Text("انتهاء الضمان (YYYY-MM-DD)") },
                     singleLine = true,
-                    modifier = Modifier.weight(1.2f)
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1.2f).heightIn(min = 56.dp)
                 )
                 OutlinedTextField(
                     value = wPrice,
@@ -120,14 +125,16 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     label = { Text("السعر (دج)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f)
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 )
             }
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onPickWarrantyPhoto,
-                    modifier = Modifier.weight(1f)
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 ) { Text(if (wPhotoUri.isBlank()) "صورة شهادة الضمان" else "تغيير الصورة") }
                 if (wPhotoUri.isNotBlank()) {
                     AsyncImage(

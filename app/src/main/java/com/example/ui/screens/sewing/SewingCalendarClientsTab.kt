@@ -1,6 +1,16 @@
 package com.example.ui.screens.sewing
 
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,10 +24,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.data.local.CustomerMeasurementEntity
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.EmptyStateCard
+import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.EmeraldMain
@@ -42,24 +54,63 @@ fun LazyListScope.sewingCalendarItems(
 
     item {
         SandooqiCard {
-            SectionHeader(title = "مواعيد الخياطة الأسبوعية", subtitle = rangeLabel, icon = Icons.Rounded.CalendarMonth)
+            FintechScreenHeader(
+                title = "مواعيد الخياطة الأسبوعية",
+                subtitle = "متابعة التسليمات والبروفات • $rangeLabel",
+                icon = Icons.Rounded.CalendarMonth
+            )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = { onChangeWeekOffset(weekOffset - 1) }, modifier = Modifier.weight(1f)) { Text("السابق") }
-                FilledTonalButton(onClick = { onChangeWeekOffset(0) }, modifier = Modifier.weight(1f)) { Text("هذا الأسبوع") }
-                OutlinedButton(onClick = { onChangeWeekOffset(weekOffset + 1) }, modifier = Modifier.weight(1f)) { Text("التالي") }
+                OutlinedButton(
+                    onClick = { onChangeWeekOffset(weekOffset - 1) },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("السابق", fontWeight = FontWeight.SemiBold) }
+                Button(
+                    onClick = { onChangeWeekOffset(0) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("هذا الأسبوع", fontWeight = FontWeight.Bold) }
+                OutlinedButton(
+                    onClick = { onChangeWeekOffset(weekOffset + 1) },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("التالي", fontWeight = FontWeight.SemiBold) }
             }
         }
     }
 
     items(days) { (iso, label) ->
-        val dayOrders = state.orders.filter { !it.isCancelled && (it.dueDateISO == iso || it.fittingDateISO == iso) }
+        val dayOrders = state.orders.filter { !it.isCancelled && !it.isDone && (it.dueDateISO == iso || it.fittingDateISO == iso) }
         SandooqiCard {
-            Text(
-                text = if (iso == today) "$label (اليوم)" else label,
-                style = MaterialTheme.typography.titleSmall,
-                color = if (iso == today) EmeraldMain else MaterialTheme.colorScheme.primary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Surface(
+                    modifier = Modifier.size(44.dp),
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            iso.substringAfterLast("-").toIntOrNull()?.toString() ?: "--",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    text = if (iso == today) "$label (اليوم)" else label,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+            }
             Spacer(Modifier.height(4.dp))
             if (dayOrders.isEmpty()) {
                 Text("لا توجد مواعيد تسليم أو قياس", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -67,7 +118,26 @@ fun LazyListScope.sewingCalendarItems(
                 dayOrders.forEach { o ->
                     val kind = if (o.dueDateISO == iso && o.fittingDateISO == iso) "قياس + تسليم"
                     else if (o.fittingDateISO == iso) "موعد تجربة" else "تسليم"
-                    Text("• [$kind] ${o.client}: ${o.item} (${o.stage})", style = MaterialTheme.typography.bodySmall)
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            "[$kind] ${o.client}: ${o.item} (${o.stage})",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                        if (o.phone.isNotBlank()) {
+                            Text(
+                                "هاتف الزبون: ${o.phone}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -93,7 +163,8 @@ fun LazyListScope.sewingCalendarItems(
                         Text("${o.client} — ${o.item}", style = MaterialTheme.typography.bodySmall)
                         Text(
                             text = if (isLate) "متأخر (${o.dueDateISO})" else o.dueDateISO,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
                             color = if (isLate) ExpenseRed else GoldAccent
                         )
                     }
@@ -124,18 +195,35 @@ private fun ClientsBookAndServiceSection(
     onStartOrderForClient: (name: String, phone: String, measSummary: String) -> Unit
 ) {
     val privacy = state.settings.privacyMode
+    val context = LocalContext.current
     var mName by remember { mutableStateOf("") }
     var mPhone by remember { mutableStateOf("") }
-    var mGarmentType by remember { mutableStateOf("عام") }
+    var mGarmentType by remember { mutableStateOf("لباس") }
     var mLen by remember { mutableStateOf("") }
+    var mWidth by remember { mutableStateOf("") }
     var mSh by remember { mutableStateOf("") }
     var mChest by remember { mutableStateOf("") }
     var mWaist by remember { mutableStateOf("") }
     var mHip by remember { mutableStateOf("") }
     var mSleeve by remember { mutableStateOf("") }
     var mNote by remember { mutableStateOf("") }
+    var mModelImages by remember { mutableStateOf<List<String>>(emptyList()) }
+    val modelImagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia(8)
+    ) { selectedUris ->
+        selectedUris.forEach { uri ->
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
+        }
+        mModelImages = (mModelImages + selectedUris.map { it.toString() }).distinct().take(8)
+    }
     var measSearch by remember { mutableStateOf("") }
     var editingMeasurementId by remember { mutableStateOf<Long?>(null) }
+    var clientSuggestionsDismissed by remember { mutableStateOf(false) }
     var expandedProfiles by remember { mutableStateOf(setOf<String>()) }
 
     var svcClient by remember { mutableStateOf("") }
@@ -152,6 +240,23 @@ private fun ClientsBookAndServiceSection(
     val svcCostsCents = (MoneyFormat.parseToCents(svcThread) ?: 0L) + (MoneyFormat.parseToCents(svcSupplies) ?: 0L)
     val svcExpectedProfit = svcPriceCents - svcCostsCents
 
+    val knownClients = remember(state.orders, state.measurements) {
+        (state.measurements.map { it.name.trim() to it.phone.trim() } +
+            state.orders.map { it.client.trim() to it.phone.trim() })
+            .filter { (name, _) -> name.isNotBlank() }
+            .distinctBy { (name, phone) -> normalizeSewingClientName(name) to phone }
+            .sortedBy { it.first.lowercase() }
+    }
+    val matchingClients = remember(knownClients, mName, mPhone, editingMeasurementId) {
+        val nameQuery = normalizeSewingClientName(mName)
+        val phoneQuery = mPhone.filter(Char::isDigit)
+        if (editingMeasurementId != null || clientSuggestionsDismissed || (nameQuery.isBlank() && phoneQuery.isBlank())) emptyList()
+        else knownClients.filter { (name, phone) ->
+            (nameQuery.isNotBlank() && normalizeSewingClientName(name).contains(nameQuery)) ||
+                (phoneQuery.isNotBlank() && phone.filter(Char::isDigit).contains(phoneQuery))
+        }.take(6)
+    }
+
     val filteredMeas = remember(state.measurements, measSearch) {
         val q = measSearch.trim().lowercase()
         state.measurements.filter { q.isEmpty() || it.name.lowercase().contains(q) || it.phone.contains(q) }
@@ -160,18 +265,28 @@ private fun ClientsBookAndServiceSection(
     val unifiedProfiles = remember(state.orders, state.measurements, state.sewServices) {
         val names = (state.orders.map { it.client.trim() } +
             state.measurements.map { it.name.trim() } +
-            state.sewServices.map { it.client.trim() }).filter { it.isNotEmpty() }.distinct()
+            state.sewServices.map { it.client.trim() })
+            .filter { it.isNotBlank() }
+            .distinctBy { normalizeSewingClientName(it) }
         names.map { name ->
-            val ordCount = state.orders.count { !it.isCancelled && it.client.trim() == name }
-            val svcCount = state.sewServices.count { it.client.trim() == name }
-            val hasMeas = state.measurements.any { it.name.trim() == name }
-            val totalSpent = state.orders.filter { !it.isCancelled && it.client.trim() == name }.sumOf { it.totalCents } +
-                state.sewServices.filter { it.client.trim() == name }.sumOf { it.priceCents }
-            Triple(name, "$ordCount طلبيات • $svcCount خدمات" + if (hasMeas) " • مقاسات محفوظة" else "", totalSpent)
+            val key = normalizeSewingClientName(name)
+            val matchingOrders = state.orders.filter { normalizeSewingClientName(it.client) == key }
+            val matchingServices = state.sewServices.filter { normalizeSewingClientName(it.client) == key }
+            val matchingMeasurements = state.measurements.filter { normalizeSewingClientName(it.name) == key }
+            val ordCount = matchingOrders.count { !it.isCancelled }
+            val svcCount = matchingServices.size
+            val totalSpent = matchingOrders.filter { !it.isCancelled }.sumOf { it.totalCents } +
+                matchingServices.sumOf { it.priceCents }
+            Triple(name, "$ordCount طلبيات • $svcCount خدمات" + if (matchingMeasurements.isNotEmpty()) " • مقاسات محفوظة" else "", totalSpent)
         }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FintechScreenHeader(
+            title = "الزبائن والمقاسات",
+            subtitle = "ملفات الزبونات والمقاسات والخدمات السابقة",
+            icon = Icons.Rounded.PeopleAlt
+        )
         // Measurements Form
         SandooqiCard {
             SectionHeader(
@@ -180,52 +295,162 @@ private fun ClientsBookAndServiceSection(
                 icon = Icons.Rounded.Straighten
             )
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = mName, onValueChange = { mName = it }, label = { Text("اسم الزبونة") }, singleLine = true, modifier = Modifier.weight(1.2f))
-                OutlinedTextField(value = mPhone, onValueChange = { mPhone = it }, label = { Text("الهاتف") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.weight(1f))
+            Box(modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = mName,
+                    onValueChange = { mName = it; clientSuggestionsDismissed = false },
+                    label = { Text("اسم الزبونة") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                DropdownMenu(
+                    expanded = matchingClients.isNotEmpty(),
+                    onDismissRequest = { clientSuggestionsDismissed = true },
+                    modifier = Modifier.fillMaxWidth(0.9f)
+                ) {
+                    matchingClients.forEach { (clientName, clientPhone) ->
+                        DropdownMenuItem(
+                            text = {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(clientName, fontWeight = FontWeight.SemiBold)
+                                    if (clientPhone.isNotBlank()) {
+                                        Text(clientPhone, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            },
+                            onClick = {
+                                mName = clientName
+                                if (clientPhone.isNotBlank()) mPhone = clientPhone
+                                clientSuggestionsDismissed = true
+                            }
+                        )
+                    }
+                }
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(2.dp))
             OutlinedTextField(
-                value = mGarmentType, onValueChange = { mGarmentType = it },
-                label = { Text("نوع اللباس / مجموعة المقاسات (مثلاً: فستان، قندورة، سروال)") },
-                singleLine = true, modifier = Modifier.fillMaxWidth()
+                value = mPhone,
+                onValueChange = { mPhone = it; clientSuggestionsDismissed = false },
+                label = { Text("رقم الهاتف") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = mLen, onValueChange = { mLen = it }, label = { Text("الطول") }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = mSh, onValueChange = { mSh = it }, label = { Text("الكتف") }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = mChest, onValueChange = { mChest = it }, label = { Text("الصدر") }, singleLine = true, modifier = Modifier.weight(1f))
+            var garmentTypeMenuExpanded by remember { mutableStateOf(false) }
+            Box(modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = mGarmentType,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("نوع اللباس") },
+                    trailingIcon = {
+                        IconButton(onClick = { garmentTypeMenuExpanded = true }) {
+                            Icon(Icons.Rounded.ArrowDropDown, contentDescription = "اختيار نوع اللباس")
+                        }
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().clickable { garmentTypeMenuExpanded = true }
+                )
+                DropdownMenu(
+                    expanded = garmentTypeMenuExpanded,
+                    onDismissRequest = { garmentTypeMenuExpanded = false },
+                    modifier = Modifier.fillMaxWidth(0.88f)
+                ) {
+                    listOf("لباس", "كوزينة", "دراوات", "تروسات حمام", "سراويل").forEach { garment ->
+                        DropdownMenuItem(
+                            text = { Text(garment) },
+                            onClick = {
+                                mGarmentType = garment
+                                garmentTypeMenuExpanded = false
+                            }
+                        )
+                    }
+                }
             }
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = mWaist, onValueChange = { mWaist = it }, label = { Text("الخصر") }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = mHip, onValueChange = { mHip = it }, label = { Text("الأرداف") }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(value = mSleeve, onValueChange = { mSleeve = it }, label = { Text("الكم") }, singleLine = true, modifier = Modifier.weight(1f))
+            if (mGarmentType == "كوزينة") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = mLen, onValueChange = { mLen = it }, label = { Text("الطول") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = mWidth, onValueChange = { mWidth = it }, label = { Text("العرض") }, singleLine = true, modifier = Modifier.weight(1f))
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = mLen, onValueChange = { mLen = it }, label = { Text("الطول") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = mSh, onValueChange = { mSh = it }, label = { Text("الكتف") }, singleLine = true, modifier = Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = mChest, onValueChange = { mChest = it }, label = { Text("الصدر") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = mWaist, onValueChange = { mWaist = it }, label = { Text("الخصر") }, singleLine = true, modifier = Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = mHip, onValueChange = { mHip = it }, label = { Text("الأرداف") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = mSleeve, onValueChange = { mSleeve = it }, label = { Text("الكم") }, singleLine = true, modifier = Modifier.weight(1f))
+                }
             }
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(value = mNote, onValueChange = { mNote = it }, label = { Text("ملاحظات (رقبة، قماش...)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = {
+                    modelImagePicker.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("إضافة صور للموديل (${mModelImages.size}/8)")
+            }
+            if (mModelImages.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    mModelImages.forEachIndexed { index, imageUri ->
+                        Box(modifier = Modifier.size(92.dp)) {
+                            AsyncImage(
+                                model = imageUri,
+                                contentDescription = "صورة موديل ${index + 1}",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp))
+                            )
+                            IconButton(
+                                onClick = { mModelImages = mModelImages.filterIndexed { i, _ -> i != index } },
+                                modifier = Modifier.align(Alignment.TopEnd).size(30.dp)
+                            ) {
+                                Icon(Icons.Rounded.Close, contentDescription = "حذف الصورة")
+                            }
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick = {
                     val measurement = CustomerMeasurementEntity(
                         id = editingMeasurementId ?: 0L,
                         name = mName.trim(), phone = mPhone, garmentType = mGarmentType.ifBlank { "عام" },
-                        len = mLen, shoulder = mSh, chest = mChest, waist = mWaist,
-                        hip = mHip, sleeve = mSleeve, note = mNote
+                        len = mLen, width = mWidth, shoulder = mSh, chest = mChest, waist = mWaist,
+                        hip = mHip, sleeve = mSleeve, note = mNote,
+                        modelImageUris = mModelImages.joinToString("\\n")
                     )
                     if (editingMeasurementId == null) viewModel.addMeasurement(measurement)
                     else viewModel.updateMeasurement(measurement)
                     if (mName.isNotBlank()) {
                         editingMeasurementId = null
-                        mName = ""; mPhone = ""; mGarmentType = "عام"; mLen = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""
+                        mName = ""; mPhone = ""; mGarmentType = "لباس"; mLen = ""; mWidth = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""; mModelImages = emptyList()
                     }
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) { Text(if (editingMeasurementId == null) "حفظ مجموعة المقاسات" else "تحديث مجموعة المقاسات") }
             if (editingMeasurementId != null) {
                 TextButton(onClick = {
-                    editingMeasurementId = null; mName = ""; mPhone = ""; mGarmentType = "عام"
-                    mLen = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""
+                    editingMeasurementId = null; mName = ""; mPhone = ""; mGarmentType = "لباس"
+                    mLen = ""; mWidth = ""; mSh = ""; mChest = ""; mWaist = ""; mHip = ""; mSleeve = ""; mNote = ""; mModelImages = emptyList()
                 }) { Text("إلغاء التعديل") }
             }
 
@@ -241,31 +466,92 @@ private fun ClientsBookAndServiceSection(
             if (filteredMeas.isEmpty()) {
                 Text("لا توجد مقاسات مسجلة", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
+                Text(
+                    "المقاسات المحفوظة (${filteredMeas.size})",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
                 filteredMeas.forEach { m ->
-                    val summary = "اللباس:${m.garmentType} • طول:${m.len} كتف:${m.shoulder} صدر:${m.chest} خصر:${m.waist} أرداف:${m.hip} كم:${m.sleeve}"
+                    val summary = "اللباس:${m.garmentType} • طول:${m.len}" + (if (m.garmentType == "كوزينة") " • عرض:${m.width}" else " كتف:${m.shoulder} صدر:${m.chest} خصر:${m.waist} أرداف:${m.hip} كم:${m.sleeve}")
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)
                     ) {
-                        Column(modifier = Modifier.padding(10.dp)) {
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("${m.name} — ${m.garmentType} ${if (m.phone.isNotBlank()) "(${m.phone})" else ""}", style = MaterialTheme.typography.titleSmall)
-                                Row {
-                                    TextButton(onClick = { onStartOrderForClient(m.name, m.phone, summary) }) { Text("استخدام في طلبية") }
-                                    IconButton(onClick = {
-                                        editingMeasurementId = m.id; mName = m.name; mPhone = m.phone
-                                        mGarmentType = m.garmentType; mLen = m.len; mSh = m.shoulder
-                                        mChest = m.chest; mWaist = m.waist; mHip = m.hip
-                                        mSleeve = m.sleeve; mNote = m.note
-                                    }) { Icon(Icons.Rounded.Edit, contentDescription = "تعديل المقاسات") }
-                                    IconButton(onClick = { viewModel.deleteMeasurement(m.id) }) {
-                                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    m.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    "نوع اللباس: ${m.garmentType}" + if (m.phone.isNotBlank()) "  •  الهاتف: ${m.phone}" else "",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    MeasurementValueCell("الطول", m.len, Modifier.weight(1f))
+                                    MeasurementValueCell(if (m.garmentType == "كوزينة") "العرض" else "الكتف", if (m.garmentType == "كوزينة") m.width else m.shoulder, Modifier.weight(1f))
+                                }
+                                if (m.garmentType != "كوزينة") {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        MeasurementValueCell("الصدر", m.chest, Modifier.weight(1f))
+                                        MeasurementValueCell("الخصر", m.waist, Modifier.weight(1f))
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        MeasurementValueCell("الأرداف", m.hip, Modifier.weight(1f))
+                                        MeasurementValueCell("الكم", m.sleeve, Modifier.weight(1f))
                                     }
                                 }
                             }
-                            Text(summary, style = MaterialTheme.typography.bodySmall)
-                            if (m.note.isNotBlank()) Text("ملاحظة: ${m.note}", style = MaterialTheme.typography.labelSmall)
+                            if (m.note.isNotBlank()) {
+                                Text(
+                                    "ملاحظة: ${m.note}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                            }
+                            val savedModelImages = m.modelImageUris.split("\\n").filter { it.isNotBlank() }
+                            if (savedModelImages.isNotEmpty()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    savedModelImages.forEachIndexed { index, imageUri ->
+                                        AsyncImage(
+                                            model = imageUri,
+                                            contentDescription = "صورة موديل ${index + 1}",
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.size(96.dp).clip(RoundedCornerShape(12.dp))
+                                        )
+                                    }
+                                }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TextButton(onClick = { onStartOrderForClient(m.name, m.phone, summary) }) { Text("استخدام في طلبية") }
+                                IconButton(onClick = {
+                                    editingMeasurementId = m.id; mName = m.name; mPhone = m.phone
+                                    mGarmentType = m.garmentType; mLen = m.len; mWidth = m.width; mSh = m.shoulder
+                                    mChest = m.chest; mWaist = m.waist; mHip = m.hip
+                                    mSleeve = m.sleeve; mNote = m.note
+                                    mModelImages = m.modelImageUris.split("\\n").filter { it.isNotBlank() }
+                                }) { Icon(Icons.Rounded.Edit, contentDescription = "تعديل المقاسات") }
+                                IconButton(onClick = { viewModel.deleteMeasurement(m.id) }) {
+                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
+                                }
+                            }
                         }
                     }
                 }
@@ -275,13 +561,14 @@ private fun ClientsBookAndServiceSection(
         // Unified Customer Profiles
         if (unifiedProfiles.isNotEmpty()) {
             SandooqiCard {
-                SectionHeader(title = "سجل الزبونات الموحد", subtitle = "المقاسات والطلبيات والخدمات", icon = Icons.Rounded.Groups)
+                SectionHeader(title = "سجل الزبونات الموحد", subtitle = "تجميع حسب الاسم للعرض فقط؛ تحقق من الهاتف قبل اعتماد الهوية", icon = Icons.Rounded.Groups)
                 Spacer(Modifier.height(6.dp))
                 unifiedProfiles.take(50).forEach { (name, info, total) ->
-                    val expanded = name in expandedProfiles
-                    val clientOrders = state.orders.filter { !it.isCancelled && it.client.trim() == name }.sortedByDescending { it.dateISO }
-                    val clientServices = state.sewServices.filter { it.client.trim() == name }.sortedByDescending { it.dateISO }
-                    val clientMeasurements = state.measurements.filter { it.name.trim() == name }
+                    val profileKey = normalizeSewingClientName(name)
+                    val expanded = profileKey in expandedProfiles
+                    val clientOrders = state.orders.filter { !it.isCancelled && normalizeSewingClientName(it.client) == profileKey }.sortedByDescending { it.dateISO }
+                    val clientServices = state.sewServices.filter { normalizeSewingClientName(it.client) == profileKey }.sortedByDescending { it.dateISO }
+                    val clientMeasurements = state.measurements.filter { normalizeSewingClientName(it.name) == profileKey }
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -291,29 +578,84 @@ private fun ClientsBookAndServiceSection(
                             Text(name, style = MaterialTheme.typography.titleSmall)
                             Text(info, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(MoneyFormat.formatDzd(total, privacy), style = MaterialTheme.typography.labelMedium, color = EmeraldMain)
-                        IconButton(onClick = { expandedProfiles = if (expanded) expandedProfiles - name else expandedProfiles + name }) {
+                        Text(
+                            MoneyFormat.formatDzd(total, privacy),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = EmeraldMain,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                            maxLines = 2,
+                            softWrap = true,
+                            modifier = Modifier.weight(0.9f)
+                        )
+                        IconButton(onClick = { expandedProfiles = if (expanded) expandedProfiles - profileKey else expandedProfiles + profileKey }) {
                             Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = "تفاصيل سجل الزبونة")
                         }
                     }
                     if (expanded) {
+                        val registeredPhones = (clientOrders.map { it.phone } + clientMeasurements.map { it.phone })
+                            .map { it.trim() }
+                            .filter { it.isNotBlank() }
+                            .distinct()
                         Surface(
                             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
                         ) {
-                            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("سجل المقاسات (${clientMeasurements.size})", style = MaterialTheme.typography.labelLarge)
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                when (registeredPhones.size) {
+                                    0 -> Text("لا يوجد رقم هاتف مسجل لهذا الاسم", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    1 -> Text("رقم الهاتف المسجل: ${registeredPhones.first()}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                                    else -> {
+                                        Text("تنبيه: توجد أرقام متعددة لهذا الاسم؛ تحقق من هوية الزبون قبل اعتماد السجل", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                                        registeredPhones.forEach { phone ->
+                                            Text("• $phone", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                }
+                                Text("سجل المقاسات (${clientMeasurements.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 clientMeasurements.forEach { m ->
-                                    Text("• ${m.garmentType}: طول ${m.len}، صدر ${m.chest}، خصر ${m.waist}، أرداف ${m.hip}", style = MaterialTheme.typography.bodySmall)
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surface
+                                    ) {
+                                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text(m.garmentType, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                            Text("الطول: ${m.len.ifBlank { "—" }}  •  ${if (m.garmentType == "كوزينة") "العرض: ${m.width.ifBlank { "—" }}" else "الكتف: ${m.shoulder.ifBlank { "—" }}"}", style = MaterialTheme.typography.bodySmall)
+                                            if (m.garmentType != "كوزينة") {
+                                                Text("الصدر: ${m.chest.ifBlank { "—" }}  •  الخصر: ${m.waist.ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
+                                                Text("الأرداف: ${m.hip.ifBlank { "—" }}  •  الكم: ${m.sleeve.ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
+                                            }
+                                        }
+                                    }
                                 }
-                                Text("سجل الطلبيات (${clientOrders.size})", style = MaterialTheme.typography.labelLarge)
+                                Text("سجل الطلبيات (${clientOrders.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 clientOrders.forEach { o ->
-                                    Text("• ${o.dateISO} — ${o.item} — ${MoneyFormat.formatDzd(o.totalCents, privacy)} — ${o.stage}", style = MaterialTheme.typography.bodySmall)
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surface
+                                    ) {
+                                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text(o.item, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                            Text("التاريخ: ${o.dateISO}  •  المرحلة: ${o.stage}", style = MaterialTheme.typography.bodySmall)
+                                            Text("القيمة: ${MoneyFormat.formatDzd(o.totalCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = EmeraldMain)
+                                        }
+                                    }
                                 }
-                                Text("سجل الخدمات (${clientServices.size})", style = MaterialTheme.typography.labelLarge)
+                                Text("سجل الخدمات (${clientServices.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 clientServices.forEach { svc ->
-                                    Text("• ${svc.dateISO} — ${svc.item} — ${MoneyFormat.formatDzd(svc.priceCents, privacy)}", style = MaterialTheme.typography.bodySmall)
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surface
+                                    ) {
+                                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text(svc.item, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                            Text("التاريخ: ${svc.dateISO}", style = MaterialTheme.typography.bodySmall)
+                                            Text("القيمة: ${MoneyFormat.formatDzd(svc.priceCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = EmeraldMain)
+                                        }
+                                    }
                                 }
                                 if (clientOrders.isEmpty() && clientServices.isEmpty() && clientMeasurements.isEmpty()) {
                                     Text("لا توجد تفاصيل محفوظة بعد", style = MaterialTheme.typography.bodySmall)
@@ -343,11 +685,12 @@ private fun ClientsBookAndServiceSection(
                 OutlinedTextField(value = svcRate, onValueChange = { svcRate = it }, label = { Text("سعر المتر (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
             }
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = svcThread, onValueChange = { svcThread = it }, label = { Text("تكلفة الخيط") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
                 OutlinedTextField(value = svcSupplies, onValueChange = { svcSupplies = it }, label = { Text("لوازم أخرى") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = svcPaid, onValueChange = { svcPaid = it }, label = { Text("المقبوض (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
             }
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = svcPaid, onValueChange = { svcPaid = it }, label = { Text("المقبوض (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(6.dp))
             Text(
                 "ثمن الخياطة: ${MoneyFormat.formatDzd(svcPriceCents, privacy)} • الربح المتوقع: ${MoneyFormat.formatDzd(svcExpectedProfit, privacy)}",
@@ -390,3 +733,41 @@ private fun ClientsBookAndServiceSection(
         }
     }
 }
+
+
+@Composable
+private fun MeasurementValueCell(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                value.ifBlank { "—" },
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+private fun normalizeSewingClientName(value: String): String =
+    value.trim().replace(Regex("\\s+"), " ").lowercase()

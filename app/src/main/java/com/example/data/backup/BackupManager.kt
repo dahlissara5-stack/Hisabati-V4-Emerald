@@ -8,6 +8,14 @@ import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 
 @JsonClass(generateAdapter = false)
+data class SewingPatternBackup(
+    val name: String,
+    val mimeType: String,
+    val addedAt: Long,
+    val contentBase64: String
+)
+
+@JsonClass(generateAdapter = false)
 data class SandooqiBackupBundle(
     val app: String = "Sandooqi",
     val version: Int = 2,
@@ -27,7 +35,10 @@ data class SandooqiBackupBundle(
     val marketItems: List<MarketItemEntity>,
     val priceChecks: List<PriceCheckEntity>,
     val warranties: List<WarrantyEntity>,
-    val monthRecords: List<MonthRecordEntity>
+    val monthRecords: List<MonthRecordEntity>,
+    val budgetEnvelopeBalances: List<BudgetEnvelopeBalanceEntity> = emptyList(),
+    val budgetEnvelopeMovements: List<BudgetEnvelopeMovementEntity> = emptyList(),
+    val sewingPatterns: List<SewingPatternBackup> = emptyList()
 )
 
 object BackupManager {
@@ -42,7 +53,7 @@ object BackupManager {
     fun decodeJson(raw: String): SandooqiBackupBundle? {
         return try {
             val parsed = adapter.fromJson(raw) ?: return null
-            if (parsed.app != "Sandooqi") return null
+            if (parsed.app != "Sandooqi" || parsed.version !in 2..4) return null
             parsed
         } catch (_: Exception) {
             null
@@ -80,10 +91,11 @@ object BackupManager {
                 ).joinToString(";") { csvEscape(it) }
             )
         }
-        if (orders.isNotEmpty()) {
+        val monthlyOrders = orders.filter { it.dateISO.startsWith(ym) }
+        if (monthlyOrders.isNotEmpty()) {
             sb.appendLine()
             sb.appendLine("طلبية خياطة;التاريخ;الزبونة;الموديل;الحالة;الإجمالي (دج);المدفوع (دج)")
-            for (o in orders) {
+            for (o in monthlyOrders) {
                 sb.appendLine(
                     listOf(
                         "طلبية",

@@ -1,6 +1,7 @@
 package com.example.ui.screens.tools
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -49,13 +50,15 @@ fun LazyListScope.toolsAnalyticsTab(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile(
                     label = "إجمالي السيولة",
+                    icon = Icons.Rounded.AccountBalanceWallet,
                     value = MoneyFormat.formatDzd(combinedCash, privacy),
-                    accentColor = EmeraldMain,
+                    accentColor = MaterialTheme.colorScheme.primary,
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
                     modifier = Modifier.weight(1f)
                 )
                 StatTile(
                     label = "التزامات مفتوحة",
+                    icon = Icons.Rounded.ReceiptLong,
                     value = MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy),
                     accentColor = ExpenseRed,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -66,6 +69,7 @@ fun LazyListScope.toolsAnalyticsTab(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile(
                     label = "إجمالي المدخرات",
+                    icon = Icons.Rounded.Savings,
                     value = MoneyFormat.formatDzd(state.totalSavingsCents, privacy),
                     accentColor = IncomeGreen,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -73,8 +77,9 @@ fun LazyListScope.toolsAnalyticsTab(
                 )
                 StatTile(
                     label = "مؤشر الادخار",
+                    icon = Icons.Rounded.TrendingUp,
                     value = "$savingRatePct%",
-                    accentColor = SkyBlue,
+                    accentColor = MaterialTheme.colorScheme.tertiary,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
@@ -96,14 +101,16 @@ fun LazyListScope.toolsAnalyticsTab(
                     onValueChange = onPcProductChange,
                     label = { Text("السلعة") },
                     singleLine = true,
-                    modifier = Modifier.weight(1f).testTag("price_check_product_input")
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("price_check_product_input")
                 )
                 OutlinedTextField(
                     value = pcStore,
                     onValueChange = onPcStoreChange,
                     label = { Text("المحل") },
                     singleLine = true,
-                    modifier = Modifier.weight(1f).testTag("price_check_store_input")
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("price_check_store_input")
                 )
                 OutlinedTextField(
                     value = pcPrice,
@@ -111,7 +118,8 @@ fun LazyListScope.toolsAnalyticsTab(
                     label = { Text("السعر") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(0.8f).testTag("price_check_price_input")
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(0.8f).heightIn(min = 56.dp).testTag("price_check_price_input")
                 )
             }
             Spacer(Modifier.height(8.dp))
@@ -130,18 +138,32 @@ fun LazyListScope.toolsAnalyticsTab(
             if (state.priceChecks.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
                 state.priceChecks.take(10).forEach { p ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("${p.product} (${p.store})", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                            Text(p.dateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Text(MoneyFormat.formatDzd(p.unitPriceCents, privacy), style = MaterialTheme.typography.labelLarge, color = EmeraldMain)
-                        IconButton(onClick = { viewModel.deletePriceCheck(p.id) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف السعر")
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("${p.product} (${p.store})", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                                Text(p.dateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                                Text(
+                                    MoneyFormat.formatDzd(p.unitPriceCents, privacy),
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            IconButton(onClick = { viewModel.deletePriceCheck(p.id) }) {
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف السعر", tint = MaterialTheme.colorScheme.error)
+                            }
                         }
                     }
                 }

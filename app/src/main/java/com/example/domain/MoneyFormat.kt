@@ -8,11 +8,10 @@ import kotlin.math.roundToLong
 
 object MoneyFormat {
     private val symbols = DecimalFormatSymbols(Locale.FRENCH).apply {
-        groupingSeparator = '\u00A0'
+        groupingSeparator = ' '
         decimalSeparator = '.'
     }
-    private val wholeFormatter = DecimalFormat("#,##0", symbols)
-    private val decimalFormatter = DecimalFormat("#,##0.##", symbols)
+    private val decimalFormatter = DecimalFormat("#,##0.00", symbols)
 
     fun toCents(amount: Double): Long = (amount * 100.0).roundToLong()
 
@@ -36,21 +35,14 @@ object MoneyFormat {
         if (privacyMode) return "•••• دج"
         val sign = if (cents < 0) "-" else ""
         val absCents = abs(cents)
-        val whole = absCents / 100L
-        val rem = absCents % 100L
-        val numStr = if (rem == 0L) {
-            wholeFormatter.format(whole)
-        } else {
-            decimalFormatter.format(absCents / 100.0)
-        }
+        val numStr = decimalFormatter.format(absCents / 100.0)
         return "\u2066$sign$numStr\u2069 دج"
     }
 
     fun formatNumberOnly(cents: Long): String {
         val absCents = abs(cents)
-        val rem = absCents % 100L
         val sign = if (cents < 0) "-" else ""
-        return sign + if (rem == 0L) (absCents / 100L).toString() else decimalFormatter.format(absCents / 100.0).replace(" ", "")
+        return sign + decimalFormatter.format(absCents / 100.0).replace(" ", "")
     }
 
     fun normalizeDigits(input: String): String {

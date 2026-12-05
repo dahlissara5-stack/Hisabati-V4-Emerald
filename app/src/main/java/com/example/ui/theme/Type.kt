@@ -8,7 +8,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.R
 
-val TajawalBodyFontFamily = FontFamily(
+val IbmPlexArabicFontFamily = FontFamily(
     Font(R.font.ibm_plex_sans_arabic, FontWeight.Normal),
     Font(R.font.ibm_plex_sans_arabic, FontWeight.Medium),
     Font(R.font.ibm_plex_sans_arabic, FontWeight.SemiBold),
@@ -16,86 +16,123 @@ val TajawalBodyFontFamily = FontFamily(
 )
 
 val AlexandriaDisplayFontFamily = FontFamily(
+    Font(R.font.alexandria, FontWeight.Normal),
+    Font(R.font.alexandria, FontWeight.Medium),
     Font(R.font.alexandria, FontWeight.SemiBold),
     Font(R.font.alexandria, FontWeight.Bold),
     Font(R.font.alexandria, FontWeight.ExtraBold)
 )
 
-// Backwards-compatible aliases used by existing components
-val IbmPlexArabicFontFamily = TajawalBodyFontFamily
-val CairoDisplayFontFamily = AlexandriaDisplayFontFamily
+val CairoArabicFontFamily = FontFamily(
+    Font(R.font.cairo, FontWeight.Normal),
+    Font(R.font.cairo, FontWeight.Medium),
+    Font(R.font.cairo, FontWeight.SemiBold),
+    Font(R.font.cairo, FontWeight.Bold)
+)
 
-val SandooqiTypography = Typography(
+val TajawalArabicFontFamily = FontFamily(
+    Font(R.font.tajawal, FontWeight.Normal),
+    Font(R.font.tajawal, FontWeight.Medium),
+    Font(R.font.tajawal, FontWeight.SemiBold),
+    Font(R.font.tajawal, FontWeight.Bold)
+)
+
+// Andalusian-inspired Arabic serif: uses the platform Arabic serif fallback,
+// with strong weights for a traditional calligraphic display character.
+val AndalusArabicFontFamily = FontFamily.Serif
+
+// Keep legacy family names as aliases for existing composables.
+val TajawalBodyFontFamily = TajawalArabicFontFamily
+val CairoDisplayFontFamily = CairoArabicFontFamily
+
+fun resolveArabicFontFamily(key: String): FontFamily = when (key) {
+    "cairo" -> CairoArabicFontFamily
+    "tajawal" -> TajawalArabicFontFamily
+    "alexandria" -> AlexandriaDisplayFontFamily
+    "andalus" -> AndalusArabicFontFamily
+    else -> IbmPlexArabicFontFamily
+}
+
+fun sandooqiTypography(fontKey: String = "cairo"): Typography {
+    val selectedFontFamily = resolveArabicFontFamily(fontKey)
+    // Cairo is the default for the fintech redesign; selected alternatives remain consistent across typography.
+    val headingFontFamily = when (fontKey) {
+        "tajawal" -> CairoArabicFontFamily
+        "andalus" -> AndalusArabicFontFamily
+        else -> selectedFontFamily
+    }
+    return Typography(
     displaySmall = TextStyle(
-        fontFamily = AlexandriaDisplayFontFamily,
+        fontFamily = headingFontFamily,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 30.sp,
-        lineHeight = 38.sp
+        fontSize = 31.sp,
+        lineHeight = 40.sp
     ),
     headlineMedium = TextStyle(
-        fontFamily = AlexandriaDisplayFontFamily,
+        fontFamily = headingFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
-        lineHeight = 32.sp
+        fontSize = 25.sp,
+        lineHeight = 34.sp
     ),
     headlineSmall = TextStyle(
-        fontFamily = AlexandriaDisplayFontFamily,
+        fontFamily = headingFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        lineHeight = 28.sp
+        fontSize = 21.sp,
+        lineHeight = 29.sp
     ),
     titleLarge = TextStyle(
-        fontFamily = AlexandriaDisplayFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontFamily = headingFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
         lineHeight = 24.sp
     ),
     titleMedium = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 16.sp,
-        lineHeight = 22.sp
+        fontFamily = headingFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 17.sp,
+        lineHeight = 24.sp
     ),
     titleSmall = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = selectedFontFamily,
+        fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 20.sp
     ),
     bodyLarge = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 22.sp
+        fontSize = 16.sp,
+        lineHeight = 24.sp
     ),
     bodyMedium = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 20.sp
+        fontSize = 14.sp,
+        lineHeight = 22.sp
     ),
     bodySmall = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
+        fontFamily = selectedFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 16.sp
+        fontSize = 13.sp,
+        lineHeight = 18.sp
     ),
     labelLarge = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontFamily = selectedFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp
     ),
     labelMedium = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = selectedFontFamily,
+        fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp
     ),
     labelSmall = TextStyle(
-        fontFamily = TajawalBodyFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = selectedFontFamily,
+        fontWeight = FontWeight.Normal,
         fontSize = 11.sp,
-        lineHeight = 14.sp
+        lineHeight = 15.sp
     )
-)
+    )
+}

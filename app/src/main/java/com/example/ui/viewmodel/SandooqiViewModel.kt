@@ -1,6 +1,7 @@
 package com.example.ui.viewmodel
 
 import android.app.Application
+import android.util.Base64
 import androidx.lifecycle.AndroidViewModel
 import androidx.room.withTransaction
 import androidx.lifecycle.viewModelScope
@@ -8,14 +9,21 @@ import com.example.data.backup.BackupManager
 import com.example.data.backup.SandooqiBackupBundle
 import com.example.data.local.*
 import com.example.domain.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 class SandooqiViewModel(application: Application) : AndroidViewModel(application) {
     private val db = SandooqiDatabase.getInstance(application)
+    private val financialMutationMutex = Mutex()
     private val prefs = SandooqiPreferences(application)
 
     private val txDao = db.transactionDao()
@@ -29,10 +37,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     private val sewProjectDao = db.sewProjectDao()
     private val materialDao = db.sewMaterialDao()
     private val measDao = db.customerMeasurementDao()
+    private val sewingPatternDao = db.sewingPatternDao()
     private val marketDao = db.marketItemDao()
     private val priceDao = db.priceCheckDao()
     private val warrantyDao = db.warrantyDao()
     private val monthDao = db.monthRecordDao()
+    private val budgetEnvelopeDao = db.budgetEnvelopeDao()
 
     private val _selectedTab = MutableStateFlow(MainNavTab.TREASURY)
     private val _reportYM = MutableStateFlow(DateUtils.currentYM())
@@ -42,6 +52,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     private val _showSearch = MutableStateFlow(false)
     private val _showMonthClose = MutableStateFlow(false)
     private val _showQuickAddSheet = MutableStateFlow(false)
+
+    private val budgetBalancesFlow = budgetEnvelopeDao.observeBalances()
+    private val budgetMovementsFlow = budgetEnvelopeDao.observeAllMovements()
 
     private val coreBundleFlow = combine(
         prefs.settingsFlow,
@@ -61,6 +74,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         measDao.observeAll()
     ) { goals, seasons, orders, mats, meas ->
         SavingsSewPart(goals, seasons, orders, mats, meas)
+    }
+
+    private val sewingBundleFlow = combine(
+        savingsAndSewFlow,
+        sewingPatternDao.observeAll()
+    ) { sewingData, patterns ->
+        sewingData.copy(patterns = patterns)
     }
 
     private val sewWorkFlow = combine(
@@ -97,12 +117,20 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         UiControlsPart(tab, repYm, unlocked, toast, dialogs.voice, dialogs.search, dialogs.monthClose, dialogs.quickAdd)
     }
 
+    private val budgetStateFlow = combine(
+        budgetBalancesFlow,
+        budgetMovementsFlow
+    ) { balances, movements -> balances to movements }
+
     val uiState: StateFlow<SandooqiUiState> = combine(
         coreBundleFlow,
-        savingsAndSewFlow,
+        sewingBundleFlow,
         extrasFlow,
-        uiControlsFlow
-    ) { core, sew, extras, ui ->
+        uiControlsFlow,
+        budgetStateFlow
+    ) { core, sew, extras, ui, budgetState ->
+        val budgetBalances = budgetState.first
+        val budgetMovements = budgetState.second
         val curYm = DateUtils.currentYM()
         val today = DateUtils.todayISO()
         val curRep = LedgerCalculator.computeMonthlyReport(curYm, core.txs, extras.months, core.settings)
@@ -117,18 +145,50 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             .filter { (it.kind == "rent_in" || it.kind == "home_debt_in") && !it.settled }
             .sumOf { max(0L, it.amountCents - it.paidCents) }
         val expectedNet = curRep.family.balanceCents - openDebtsCents - unpaidOblCents + rentAndPersonReceivables
+        val forecast7 = LedgerCalculator.computeFamilyCashForecast(curRep.family.balanceCents, core.debts, core.obls, today, 7)
+        val forecast30 = LedgerCalculator.computeFamilyCashForecast(curRep.family.balanceCents, core.debts, core.obls, today, 30)
         val totalSav = sew.goals.sumOf { max(0L, it.savedCents) }
         val workshop = LedgerCalculator.computeWorkshopSummary(sew.orders)
         val spikes = computeBillSpikes(core.txs)
         val lowMats = sew.mats.count { it.qty <= it.minQty }
         val dueToday = sew.orders.count { !it.isCancelled && !it.isDone && it.dueDateISO == today }
+        val monthAgoISO = runCatching { java.time.LocalDate.parse(today).minusMonths(1).toString() }.getOrDefault(today)
+        val overdueCustomerAmounts = linkedMapOf<String, Long>()
+        recGroups.forEach { group ->
+            group.debts.filter {
+                it.amountCents > it.paidCents && it.dateISO.isNotBlank() && it.dateISO <= monthAgoISO
+            }.forEach { debt ->
+                val name = debt.creditor.trim().ifBlank { "زبون غير محدد" }
+                overdueCustomerAmounts[name] = (overdueCustomerAmounts[name] ?: 0L) +
+                    (debt.amountCents - debt.paidCents).coerceAtLeast(0L)
+            }
+        }
+        sew.orders.filter {
+            !it.isCancelled && it.client.isNotBlank() &&
+                LedgerCalculator.orderRemainingCents(it) > 0L &&
+                it.dateISO.isNotBlank() && it.dateISO <= monthAgoISO
+        }.forEach { order ->
+            val name = order.client.trim()
+            overdueCustomerAmounts[name] = (overdueCustomerAmounts[name] ?: 0L) +
+                LedgerCalculator.orderRemainingCents(order)
+        }
+        val overdueCustomerDetails = overdueCustomerAmounts
+            .filterValues { it > 0L }
+            .map { (name, amount) -> OverdueCustomerSummary(name, amount) }
+            .sortedByDescending { it.outstandingCents }
+        val monthlyObligationsDue = core.obls.filter {
+            it.isRecurringBill && curYm in LedgerCalculator.obligationUnpaidMonths(it, curYm)
+        }
         val locked = core.settings.appLockEnabled && !ui.unlocked
 
         SandooqiUiState(
+            isInitialLoading = false,
             selectedTab = ui.tab,
             currentYM = curYm,
             reportYM = ui.reportYm,
             settings = core.settings,
+            budgetEnvelopeBalances = budgetBalances.associate { it.envelopeId to it.balanceCents },
+            budgetEnvelopeMovements = budgetMovements,
             isAppLocked = locked,
             transactions = core.txs,
             debts = core.debts,
@@ -142,6 +202,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             sewDebts = core.debts.filter { it.kind == "sew_debt_in" || it.kind == "sew_debt_out" },
             sewMaterials = sew.mats,
             measurements = sew.meas,
+            sewingPatterns = sew.patterns,
             marketItems = extras.market,
             priceChecks = extras.prices,
             warranties = extras.warranties,
@@ -154,11 +215,16 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             unpaidObligationsCents = unpaidOblCents,
             openRentReceivablesCents = rentAndPersonReceivables,
             expectedFamilyNetCents = expectedNet,
+            familyForecast7Days = forecast7,
+            familyForecast30Days = forecast30,
             totalSavingsCents = totalSav,
             workshopSummary = workshop,
             billSpikes = spikes,
             lowStockMaterialsCount = lowMats,
             dueTodayOrdersCount = dueToday,
+            overdueCustomerCount = overdueCustomerDetails.size,
+            overdueCustomerDetails = overdueCustomerDetails,
+            monthlyObligationsDue = monthlyObligationsDue,
             toastMessage = ui.toast,
             showVoiceDialog = ui.showVoice,
             showSearchDialog = ui.showSearch,
@@ -203,6 +269,23 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         prefs.setThemeStyle(style)
         showToast("تم تحديث ثيم التطبيق")
     }
+    fun setFontFamily(font: String) = viewModelScope.launch {
+        prefs.setFontFamily(font)
+        showToast("تم تحديث نوع الخط")
+    }
+
+    fun setLanguage(language: String) = viewModelScope.launch {
+        prefs.setLanguage(language)
+        showToast("تم حفظ اختيار اللغة واتجاه الواجهة")
+    }
+    fun setIconStyle(style: String) = viewModelScope.launch {
+        prefs.setIconStyle(style)
+        showToast("تم تحديث نمط الأيقونات")
+    }
+    fun setAppearanceStyle(style: String) = viewModelScope.launch {
+        prefs.setAppearanceStyle(style)
+        showToast("تم تحديث الشكل العام للواجهة")
+    }
     fun togglePrivacyMode() = viewModelScope.launch { prefs.togglePrivacyMode() }
     fun toggleSound() = viewModelScope.launch { prefs.toggleSound() }
 
@@ -216,15 +299,32 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun unlockAppWithBiometrics() {
+        _isUnlocked.value = true
+    }
+
+    fun lockApp() {
+        if (uiState.value.settings.appLockEnabled) {
+            _isUnlocked.value = false
+        }
+    }
+
     fun configureAppLock(pin: String, enabled: Boolean) = viewModelScope.launch {
-        if (enabled && pin.length < 4) {
-            showToast("الرمز يجب أن يكون 4 أرقام على الأقل")
+        if (enabled && (pin.length !in 4..8 || pin.any { !it.isDigit() })) {
+            showToast("أدخل رمزاً جديداً يتكون من 4 إلى 8 أرقام")
             return@launch
         }
-        val finalPin = if (pin.isNotBlank()) pin else uiState.value.settings.appPin
-        prefs.setPin(finalPin, enabled)
-        if (!enabled) _isUnlocked.value = true
-        showToast(if (enabled) "تم تفعيل قفل التطبيق" else "تم إيقاف قفل التطبيق")
+        if (enabled && pin == "1234") {
+            showToast("اختر رمزاً خاصاً بك ولا تستخدم الرمز الافتراضي 1234")
+            return@launch
+        }
+        if (enabled) {
+            prefs.setPin(pin, true)
+        } else {
+            prefs.setPin(uiState.value.settings.appPin, false)
+            _isUnlocked.value = true
+        }
+        showToast(if (enabled) "تم حفظ الرمز وتفعيل قفل التطبيق" else "تم إيقاف قفل التطبيق")
     }
 
     fun enableFamilyEntryMode(member: String) = viewModelScope.launch {
@@ -247,6 +347,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     // --- Treasury & Salaries ---
     fun saveSalaries(ym: String, s1Cents: Long, s2Cents: Long) = viewModelScope.launch {
         val existing = monthDao.getByYm(ym)
+        if (existing?.isClosed == true) {
+            showToast("لا يمكن تعديل رواتب شهر مغلق؛ افتح الشهر أولاً لتجنب اختلاف الترحيل")
+            return@launch
+        }
         monthDao.upsert(
             (existing ?: MonthRecordEntity(ym = ym)).copy(
                 salary1Cents = max(0L, s1Cents),
@@ -258,113 +362,226 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun closeMonth(targetGoalId: Long?, savePercent: Int) = viewModelScope.launch {
         val ym = DateUtils.currentYM()
-        val existing = monthDao.getByYm(ym) ?: MonthRecordEntity(ym = ym)
-        if (existing.isClosed) {
-            _showMonthClose.value = false
-            showToast("تم إغلاق ${DateUtils.formatYM(ym)} مسبقاً")
-            return@launch
-        }
-        val report = uiState.value.currentReport
-        val surplus = max(0L, report.family.balanceCents)
         val pct = savePercent.coerceIn(0, 100)
-        val saveCents = (surplus * pct) / 100L
-        val carryForward = max(0L, surplus - saveCents)
+        var savedAmount = 0L
+        var carryForwardAmount = 0L
 
-        if (saveCents > 0L && targetGoalId != null) {
-            val goal = uiState.value.goals.find { it.id == targetGoalId }
-            if (goal != null) {
-                goalDao.update(
-                    goal.copy(
-                        savedCents = goal.savedCents + saveCents,
-                        fromHomeCents = goal.fromHomeCents + saveCents
-                    )
-                )
-                txDao.insert(
-                    TransactionEntity(
-                        ym = ym,
-                        dateISO = DateUtils.todayISO(),
-                        accountId = "family",
-                        type = "out",
-                        category = "sav",
-                        name = "ادخار من فائض إغلاق الشهر: ${goal.name}",
-                        amountCents = saveCents
-                    )
-                )
-            }
-        }
-        monthDao.upsert(
-            existing.copy(
-                isClosed = true,
-                closedAt = DateUtils.todayISO(),
-                savedToGoalCents = saveCents,
-                carriedForwardCents = carryForward
-            )
-        )
-        val nextYm = DateUtils.shiftYM(ym, 1)
-        val nextRec = monthDao.getByYm(nextYm) ?: MonthRecordEntity(ym = nextYm)
-        monthDao.upsert(nextRec.copy(carryoverInCents = carryForward))
-        _showMonthClose.value = false
-        showToast("تم إغلاق ${DateUtils.formatYM(ym)} وترحيل ${MoneyFormat.formatDzd(carryForward)}")
-    }
+        val error = db.withTransaction {
+            val existing = monthDao.getByYm(ym) ?: MonthRecordEntity(ym = ym)
+            if (existing.isClosed) {
+                "تم إغلاق ${DateUtils.formatYM(ym)} مسبقاً"
+            } else {
+                // Recalculate from a fresh database snapshot inside the same transaction.
+                // This avoids closing the month using a stale UI balance.
+                val transactions = txDao.getAll()
+                val monthRecords = monthDao.getAll().associateBy { it.ym }
+                val settings = prefs.settingsFlow.first()
+                val report = LedgerCalculator.computeMonthlyReport(ym, transactions, monthRecords, settings)
+                val surplus = max(0L, report.family.balanceCents)
+                val requestedSave = (surplus / 100L) * pct + ((surplus % 100L) * pct) / 100L
 
-    fun transferBetweenAccounts(fromAccount: String, toAccount: String, amountCents: Long, note: String) = viewModelScope.launch {
-        if (fromAccount == toAccount || amountCents <= 0L) {
-            showToast("اختر حسابين مختلفين ومبلغاً صحيحاً")
-            return@launch
-        }
-        val tid = System.currentTimeMillis()
-        val label = note.ifBlank { "تحويل من ${accountTitle(fromAccount)} إلى ${accountTitle(toAccount)}" }
-        val ym = DateUtils.currentYM()
-        val date = DateUtils.todayISO()
-        txDao.insert(
-            TransactionEntity(
-                ym = ym, dateISO = date, accountId = fromAccount, type = "transfer",
-                category = "account_transfer", name = label, amountCents = amountCents,
-                transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
-            )
-        )
-        txDao.insert(
-            TransactionEntity(
-                ym = ym, dateISO = date, accountId = toAccount, type = "transfer",
-                category = "account_transfer", name = label, amountCents = amountCents,
-                transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
-            )
-        )
-        showToast("تم التحويل (${MoneyFormat.formatDzd(amountCents)}) بنجاح")
-    }
-
-    fun addManualTransaction(accountId: String, type: String, name: String, amountCents: Long, category: String = "extra") = viewModelScope.launch {
-        if (name.isBlank() || amountCents <= 0L) {
-            showToast("أدخل البيان والمبلغ الصحيح")
-            return@launch
-        }
-        txDao.insert(
-            TransactionEntity(
-                ym = DateUtils.currentYM(),
-                dateISO = DateUtils.todayISO(),
-                accountId = accountId,
-                type = type,
-                category = category,
-                name = name.trim(),
-                amountCents = amountCents
-            )
-        )
-        showToast("تم تسجيل الحركة")
-    }
-
-    fun deleteTransaction(tx: TransactionEntity) = viewModelScope.launch {
-        if (tx.transferId != null) {
-            txDao.deleteByTransferId(tx.transferId)
-        } else {
-            txDao.deleteById(tx.id)
-            if (tx.isCreditPurchase && tx.homeDebtId != null) {
-                val linkedDebt = uiState.value.debts.find { it.id == tx.homeDebtId }
-                if (linkedDebt != null && linkedDebt.paidCents == 0L) {
-                    debtDao.deleteById(linkedDebt.id)
+                if (requestedSave > 0L && targetGoalId == null) {
+                    "اختر هدف الادخار أولاً أو اجعل نسبة الادخار صفراً"
+                } else {
+                    val goal = if (requestedSave > 0L) goalDao.getById(targetGoalId!!) else null
+                    if (requestedSave > 0L && goal == null) {
+                        "هدف الادخار المحدد غير موجود؛ لم يتم إغلاق الشهر أو خصم أي مبلغ"
+                    } else {
+                        savedAmount = if (goal != null) requestedSave else 0L
+                        carryForwardAmount = max(0L, surplus - savedAmount)
+                        if (goal != null) {
+                            goalDao.update(goal.copy(
+                                savedCents = goal.savedCents + savedAmount,
+                                fromHomeCents = goal.fromHomeCents + savedAmount
+                            ))
+                            txDao.insert(TransactionEntity(
+                                ym = ym, dateISO = DateUtils.todayISO(), accountId = "family",
+                                type = "out", category = "sav",
+                                name = "ادخار من فائض إغلاق الشهر: ${goal.name}",
+                                amountCents = savedAmount
+                            ))
+                        }
+                        monthDao.upsert(existing.copy(
+                            isClosed = true, closedAt = DateUtils.todayISO(),
+                            savedToGoalCents = savedAmount, carriedForwardCents = carryForwardAmount
+                        ))
+                        val nextYm = DateUtils.shiftYM(ym, 1)
+                        val nextRec = monthDao.getByYm(nextYm) ?: MonthRecordEntity(ym = nextYm)
+                        monthDao.upsert(nextRec.copy(carryoverInCents = carryForwardAmount))
+                        null
+                    }
                 }
             }
         }
-        showToast("تم حذف العملية")
+        if (error != null) {
+            showToast(error)
+        } else {
+            _showMonthClose.value = false
+            showToast("تم إغلاق ${DateUtils.formatYM(ym)} وترحيل ${MoneyFormat.formatDzd(carryForwardAmount)}")
+        }
+    }
+
+    fun transferBetweenAccounts(
+        fromAccount: String,
+        toAccount: String,
+        amountCents: Long,
+        note: String,
+        onResult: ((Boolean) -> Unit)? = null
+    ) = viewModelScope.launch {
+        if (!financialMutationMutex.tryLock()) {
+            showToast("هناك عملية مالية قيد التنفيذ، انتظر لحظة")
+            onResult?.invoke(false)
+            return@launch
+        }
+        try {
+            val ym = DateUtils.currentYM()
+            val date = DateUtils.todayISO()
+            val error = db.withTransaction {
+                val transactions = txDao.getAll()
+                val monthRecords = monthDao.getAll().associateBy { it.ym }
+                val settings = prefs.settingsFlow.first()
+                val report = LedgerCalculator.computeMonthlyReport(ym, transactions, monthRecords, settings)
+                val available = when (fromAccount) {
+                    "family" -> report.family.balanceCents
+                    "personal" -> report.personal.balanceCents
+                    "sewing" -> report.sewing.balanceCents
+                    else -> Long.MIN_VALUE
+                }
+                val validation = LedgerCalculator.validateAccountTransfer(
+                    fromAccount, toAccount, amountCents, available
+                )
+                if (validation != null) {
+                    validation
+                } else {
+                    val previousTransferId = transactions.mapNotNull { it.transferId }.maxOrNull() ?: 0L
+                    val nextTransferId = if (previousTransferId == Long.MAX_VALUE) 1L else previousTransferId + 1L
+                    val tid = maxOf(System.currentTimeMillis(), nextTransferId)
+                    val label = note.ifBlank {
+                        "تحويل من ${accountTitle(fromAccount)} إلى ${accountTitle(toAccount)}"
+                    }
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = ym, dateISO = date, accountId = fromAccount, type = "transfer",
+                            category = "account_transfer", name = label, amountCents = amountCents,
+                            transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
+                        )
+                    )
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = ym, dateISO = date, accountId = toAccount, type = "transfer",
+                            category = "account_transfer", name = label, amountCents = amountCents,
+                            transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
+                        )
+                    )
+                    null
+                }
+            }
+            if (error != null) {
+                showToast(error)
+                onResult?.invoke(false)
+            } else {
+                showToast("تم التحويل (${MoneyFormat.formatDzd(amountCents)}) بنجاح")
+                onResult?.invoke(true)
+            }
+        } finally {
+            financialMutationMutex.unlock()
+        }
+    }
+
+    fun addManualTransaction(
+        accountId: String,
+        type: String,
+        name: String,
+        amountCents: Long,
+        category: String = "extra",
+        onResult: ((Boolean) -> Unit)? = null
+    ) = viewModelScope.launch {
+        if (!financialMutationMutex.tryLock()) {
+            showToast("هناك عملية مالية قيد التنفيذ، انتظر لحظة")
+            onResult?.invoke(false)
+            return@launch
+        }
+        try {
+            val validation = LedgerCalculator.validateManualTransaction(accountId, type, name, amountCents)
+            if (validation != null) {
+                showToast(validation)
+                onResult?.invoke(false)
+                return@launch
+            }
+            db.withTransaction {
+                txDao.insert(
+                    TransactionEntity(
+                        ym = DateUtils.currentYM(),
+                        dateISO = DateUtils.todayISO(),
+                        accountId = accountId,
+                        type = type,
+                        category = category,
+                        name = name.trim(),
+                        amountCents = amountCents
+                    )
+                )
+            }
+            showToast("تم تسجيل الحركة")
+            onResult?.invoke(true)
+        } finally {
+            financialMutationMutex.unlock()
+        }
+    }
+
+    fun deleteTransaction(tx: TransactionEntity) = viewModelScope.launch {
+        val error = db.withTransaction {
+            val current = txDao.getById(tx.id)
+            when {
+                current == null -> "العملية غير موجودة أو حُذفت مسبقاً"
+                current.transferId != null -> {
+                    if (txDao.countByTransferId(current.transferId) != 2) {
+                        "تعذر حذف التحويل بأمان: طرفا التحويل غير مكتملين"
+                    } else {
+                        txDao.deleteByTransferId(current.transferId)
+                        null
+                    }
+                }
+                current.orderId != null ->
+                    "لا يمكن حذف دفعة أو استرداد مرتبط بطلبية من السجل العام؛ استخدم إدارة الطلبية حتى تبقى الدفعات متطابقة"
+                current.sewServiceId != null ->
+                    "لا يمكن حذف حركة مرتبطة بخدمة خياطة من السجل العام؛ احتفظ بتطابق سجل الخدمة والحركات"
+                current.sewProjectId != null ->
+                    "لا يمكن حذف حركة مرتبطة بمشروع خياطة من السجل العام؛ احتفظ بتطابق سجل المشروع والحركات"
+                (current.category == "sav" || current.category == "sav_sew") &&
+                    current.name.startsWith("إيداع في هدف الادخار:") ->
+                    "لا يمكن حذف إيداع مرتبط بهدف ادخار من السجل العام؛ استخدم إدارة هدف الادخار"
+                current.name.startsWith("سحب من هدف الادخار:") ->
+                    "لا يمكن حذف سحب مرتبط بهدف ادخار من السجل العام؛ استخدم إدارة هدف الادخار"
+                current.name.startsWith("التزام شهري:") ||
+                    current.name.startsWith("قسط خدمات:") ||
+                    current.name.startsWith("قسط فاسيليتي:") ->
+                    "لا يمكن حذف دفعة مرتبطة بالتزام أو خطة أقساط من السجل العام؛ استخدم إدارة الالتزامات"
+                current.name.startsWith("تسديد دين مشتريات للمحل:") ||
+                    current.name.startsWith("تسديد فاتورة للمحل:") ||
+                    current.name.startsWith("تسديد كراء للمحل:") ||
+                    current.name.startsWith("تحصيل مستحق من:") ||
+                    current.name.startsWith("تسديد بند (") ||
+                    current.name.startsWith("تحصيل بند (") ||
+                    current.name.startsWith("تسديد كراء (") ||
+                    current.name.startsWith("تحصيل كراء له (") ||
+                    current.name.startsWith("تحصيل دفعة دين من ") ||
+                    current.name.startsWith("تسديد دفعة دين إلى ") ->
+                    "لا يمكن حذف حركة تسديد أو تحصيل مرتبطة بسجل دين من السجل العام؛ احتفظ بتطابق الدين والدفعات"
+                budgetEnvelopeDao.countMovementsForTransaction(current.id) > 0 ->
+                    "لا يمكن حذف حركة مرتبطة بتنظيم الميزانية؛ احفظ تطابق رصيد البند وسجل حركاته"
+                else -> {
+                    val linkedDebt = current.homeDebtId?.let { debtDao.getById(it) }
+                    if (linkedDebt != null && linkedDebt.paidCents > 0L) {
+                        "لا يمكن حذف شراء بالدين بعد تسجيل تسديدات عليه؛ احذف أو صحح التسديدات أولاً"
+                    } else {
+                        txDao.deleteById(current.id)
+                        if (linkedDebt != null) debtDao.deleteById(linkedDebt.id)
+                        null
+                    }
+                }
+            }
+        }
+        showToast(error ?: "تم حذف العملية")
     }
 
     // --- Expenses & Market ---
@@ -377,55 +594,72 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         dateISO: String,
         isCredit: Boolean,
         shopOrCreditor: String,
-        photoUri: String = ""
+        photoUri: String = "",
+        onSaved: (() -> Unit)? = null
     ) = viewModelScope.launch {
-        val totalCents = max(1L, Math.round(qty * unitPriceCents))
+        if (name.isBlank() || !qty.isFinite() || qty <= 0.0 || unitPriceCents <= 0L) {
+            showToast("أدخل اسم المنتج والكمية والسعر بشكل صحيح")
+            return@launch
+        }
+        if (isCredit && shopOrCreditor.isBlank()) {
+            showToast("أدخل اسم الدائن أو اختره من القائمة")
+            return@launch
+        }
+        val calculatedTotal = qty * unitPriceCents.toDouble()
+        if (!calculatedTotal.isFinite() || calculatedTotal > Long.MAX_VALUE.toDouble()) {
+            showToast("قيمة المشتريات أكبر من الحد المسموح")
+            return@launch
+        }
+        val totalCents = Math.round(calculatedTotal).coerceAtLeast(1L)
         val ym = if (dateISO.length >= 7) dateISO.substring(0, 7) else DateUtils.currentYM()
         val desc = if (qty == 1.0 && unit == "حبة") name else "$name ($qty $unit)"
-        var debtId: Long? = null
-        if (isCredit) {
-            val cred = shopOrCreditor.trim().ifBlank { "محل مواد غذائية" }
-            debtId = debtDao.insert(
-                CreditorDebtEntity(
-                    creditor = cred,
-                    item = name,
-                    activity = "مشتريات",
-                    amountCents = totalCents,
-                    paidCents = 0L,
-                    dateISO = dateISO,
+        db.withTransaction {
+            var debtId: Long? = null
+            if (isCredit) {
+                val cred = shopOrCreditor.trim().ifBlank { "محل مواد غذائية" }
+                debtId = debtDao.insert(
+                    CreditorDebtEntity(
+                        creditor = cred,
+                        item = name,
+                        activity = "مشتريات",
+                        amountCents = totalCents,
+                        paidCents = 0L,
+                        dateISO = dateISO,
+                        ym = ym,
+                        expenseCategory = category,
+                        photoUri = photoUri,
+                        kind = "home_debt"
+                    )
+                )
+            }
+            if (shopOrCreditor.isNotBlank() && unitPriceCents > 0L) {
+                priceDao.insert(
+                    PriceCheckEntity(
+                        product = name,
+                        store = shopOrCreditor.trim(),
+                        unitPriceCents = unitPriceCents,
+                        dateISO = dateISO
+                    )
+                )
+            }
+            txDao.insert(
+                TransactionEntity(
                     ym = ym,
+                    dateISO = dateISO,
+                    accountId = "family",
+                    type = "out",
+                    category = "shop",
+                    name = if (isCredit) "شراء بالدين: $desc (${shopOrCreditor.trim()})" else "مصروف: $desc",
+                    amountCents = totalCents,
                     expenseCategory = category,
-                    photoUri = photoUri,
-                    kind = "home_debt"
+                    creditor = shopOrCreditor.trim(),
+                    homeDebtId = debtId,
+                    isCreditPurchase = isCredit
                 )
             )
         }
-        if (shopOrCreditor.isNotBlank() && unitPriceCents > 0L) {
-            priceDao.insert(
-                PriceCheckEntity(
-                    product = name,
-                    store = shopOrCreditor.trim(),
-                    unitPriceCents = unitPriceCents,
-                    dateISO = dateISO
-                )
-            )
-        }
-        txDao.insert(
-            TransactionEntity(
-                ym = ym,
-                dateISO = dateISO,
-                accountId = "family",
-                type = "out",
-                category = "shop",
-                name = if (isCredit) "شراء بالدين: $desc (${shopOrCreditor.trim()})" else "مصروف: $desc",
-                amountCents = totalCents,
-                expenseCategory = category,
-                creditor = shopOrCreditor.trim(),
-                homeDebtId = debtId,
-                isCreditPurchase = isCredit
-            )
-        )
         showToast(if (isCredit) "سُجّل ${MoneyFormat.formatDzd(totalCents)} دين عند ${shopOrCreditor.trim()}" else "تم تسجيل مصروف ${MoneyFormat.formatDzd(totalCents)}")
+        onSaved?.invoke()
     }
 
     fun runQuickExpense(preset: QuickExpensePreset) = viewModelScope.launch {
@@ -444,14 +678,16 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم خصم ${MoneyFormat.formatDzd(preset.amountCents)} (${preset.name})")
     }
 
-    fun addMarketItem(name: String, qty: Double, unit: String, unitPriceCents: Long) = viewModelScope.launch {
+    fun addMarketItem(name: String, qty: Double, unit: String, unitPriceCents: Long, imageUri: String = "", categoryKey: String = "") = viewModelScope.launch {
         if (name.isBlank()) return@launch
         marketDao.insert(
             MarketItemEntity(
                 name = name.trim(),
                 quantity = max(0.1, qty),
                 unit = unit,
-                unitPriceCents = max(0L, unitPriceCents)
+                unitPriceCents = max(0L, unitPriceCents),
+                imageUri = imageUri,
+                categoryKey = categoryKey
             )
         )
         showToast("أُضيف $name لقائمة السوق")
@@ -505,209 +741,352 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تمت إضافة تسمية $cleaned")
     }
 
-    fun payCreditorAmount(creditor: String, paymentCents: Long, isReceivable: Boolean = false) = viewModelScope.launch {
-        if (paymentCents <= 0L || creditor.isBlank()) {
+    fun payCreditorAmount(creditor: String, paymentCents: Long, isReceivable: Boolean = false, requestId: String) = viewModelScope.launch {
+        if (paymentCents <= 0L || creditor.isBlank() || requestId.isBlank()) {
             showToast("أدخل اسم الدائن ومبلغاً أكبر من الصفر")
             return@launch
         }
-        val allocations = LedgerCalculator.planCreditorPayment(
-            debts = uiState.value.debts,
-            creditor = creditor,
-            paymentCents = paymentCents,
-            isReceivable = isReceivable
-        )
-        if (allocations == null) {
-            val eligibleKinds = if (isReceivable) setOf("home_debt_in", "rent_in") else setOf("home_debt", "bill_debt", "rent_out")
-            val available = uiState.value.debts
-                .filter { it.creditor.trim().ifEmpty { "تاجر / محل" } == creditor.trim() && it.kind in eligibleKinds }
-                .sumOf { max(0L, it.amountCents - it.paidCents) }
-            showToast(if (available == 0L) "لا توجد ديون مفتوحة لهذا الاسم" else "المبلغ يتجاوز إجمالي المتبقي: ${MoneyFormat.formatDzd(available)}")
-            return@launch
-        }
-        val applied = allocations.sumOf { it.amountCents }
-        db.withTransaction {
-            for (allocation in allocations) {
-                val debt = uiState.value.debts.firstOrNull { it.id == allocation.debtId } ?: continue
-                val newPaid = debt.paidCents + allocation.amountCents
-                debtDao.update(debt.copy(paidCents = newPaid, settled = newPaid >= debt.amountCents))
+        val result = db.withTransaction {
+            val latestDebts = debtDao.getAll()
+            val allocations = LedgerCalculator.planCreditorPayment(
+                debts = latestDebts,
+                creditor = creditor,
+                paymentCents = paymentCents,
+                isReceivable = isReceivable
+            )
+            if (allocations == null) {
+                val eligibleKinds = if (isReceivable) setOf("home_debt_in", "rent_in") else setOf("home_debt", "bill_debt", "rent_out")
+                val available = latestDebts
+                    .filter { it.creditor.trim().ifEmpty { "تاجر / محل" } == creditor.trim() && it.kind in eligibleKinds }
+                    .sumOf { max(0L, it.amountCents - it.paidCents) }
+                Pair(if (available == 0L) "لا توجد ديون مفتوحة لهذا الاسم" else "المبلغ يتجاوز إجمالي المتبقي: ${MoneyFormat.formatDzd(available)}", 0L)
+            } else {
+                val invalid = allocations.any { allocation ->
+                    val debt = latestDebts.firstOrNull { it.id == allocation.debtId }
+                    debt == null || allocation.amountCents <= 0L ||
+                        allocation.amountCents > max(0L, debt.amountCents - debt.paidCents)
+                }
+                if (invalid) {
+                    Pair("تغيرت بيانات الدين؛ أعد المحاولة", 0L)
+                } else {
+                    val applied = allocations.sumOf { it.amountCents }
+                    val paymentTransactions = if (isReceivable) {
+                        listOf(TransactionEntity(
+                            ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                            accountId = "family", type = "in", category = "extra",
+                            name = "تحصيل مستحق من: $creditor",
+                            amountCents = applied, creditor = creditor,
+                            idempotencyKey = "creditor-payment:$requestId:receivable"
+                        ))
+                    } else {
+                        allocations.groupBy { allocation ->
+                            latestDebts.first { it.id == allocation.debtId }.kind
+                        }.map { (kind, parts) ->
+                            val category = when (kind) {
+                                "rent_out" -> "extra"
+                                "bill_debt" -> "bill"
+                                else -> "debt_payment"
+                            }
+                            val label = when (kind) {
+                                "rent_out" -> "تسديد كراء للمحل: $creditor"
+                                "bill_debt" -> "تسديد فاتورة للمحل: $creditor"
+                                else -> "تسديد دين مشتريات للمحل: $creditor"
+                            }
+                            TransactionEntity(
+                                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                                accountId = "family", type = "out", category = category,
+                                name = label, amountCents = parts.sumOf { it.amountCents },
+                                creditor = creditor,
+                                idempotencyKey = "creditor-payment:$requestId:$kind"
+                            )
+                        }
+                    }
+                    val insertedIds = paymentTransactions.map { txDao.insertIfNew(it) }
+                    if (insertedIds.any { it == -1L }) {
+                        Pair("تمت معالجة طلب الدفع هذا مسبقاً", 0L)
+                    } else {
+                        allocations.forEach { allocation ->
+                            val debt = latestDebts.first { it.id == allocation.debtId }
+                            val newPaid = debt.paidCents + allocation.amountCents
+                            debtDao.update(debt.copy(paidCents = newPaid, settled = newPaid >= debt.amountCents))
+                        }
+                        Pair(null, applied)
+                    }
+                }
             }
-            txDao.insert(
-                TransactionEntity(
-                    ym = DateUtils.currentYM(),
-                    dateISO = DateUtils.todayISO(),
-                    accountId = "family",
-                    type = if (isReceivable) "in" else "out",
-                    category = if (isReceivable) "extra" else "debt_payment",
-                    name = if (isReceivable) "تحصيل مستحق من: $creditor" else "تسديد دين للمحل: $creditor",
-                    amountCents = applied,
-                    creditor = creditor
-                )
-            )
         }
-        showToast(
-            if (isReceivable) "تم تحصيل ${MoneyFormat.formatDzd(applied)} من $creditor"
-            else "تم تسديد ${MoneyFormat.formatDzd(applied)} لـ $creditor"
-        )
+        val (error, applied) = result
+        if (error != null) showToast(error)
+        else showToast(if (isReceivable) "تم تحصيل ${MoneyFormat.formatDzd(applied)} من $creditor"
+            else "تم تسديد ${MoneyFormat.formatDzd(applied)} لـ $creditor")
     }
 
-    fun paySingleDebt(debt: CreditorDebtEntity) = viewModelScope.launch {
-        val rem = max(0L, debt.amountCents - debt.paidCents)
-        if (rem <= 0L) return@launch
-        val isReceivable = debt.kind == "home_debt_in" || debt.kind == "rent_in"
-        debtDao.update(debt.copy(paidCents = debt.amountCents, settled = true))
-        txDao.insert(
-            TransactionEntity(
-                ym = DateUtils.currentYM(),
-                dateISO = DateUtils.todayISO(),
-                accountId = "family",
-                type = if (isReceivable) "in" else "out",
-                category = if (isReceivable) "extra" else "debt_payment",
-                name = if (isReceivable) "تحصيل بند (${debt.item}) من: ${debt.creditor}" else "تسديد بند (${debt.item}) لـ: ${debt.creditor}",
-                amountCents = rem,
-                creditor = debt.creditor
-            )
-        )
-        showToast(if (isReceivable) "تم تحصيل ${MoneyFormat.formatDzd(rem)}" else "تم تسديد ${MoneyFormat.formatDzd(rem)}")
+    fun paySingleDebt(debt: CreditorDebtEntity, requestId: String) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = debtDao.getById(debt.id)
+            when {
+                current == null -> null
+                current.kind !in setOf("home_debt", "bill_debt", "rent_out", "home_debt_in", "rent_in") -> -1L
+                requestId.isBlank() -> -2L
+                else -> {
+                    val rem = max(0L, current.amountCents - current.paidCents)
+                    if (rem <= 0L) 0L else {
+                        val isReceivable = current.kind == "home_debt_in" || current.kind == "rent_in"
+                        val transactionId = txDao.insertIfNew(TransactionEntity(
+                            ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                            accountId = "family", type = if (isReceivable) "in" else "out",
+                            category = when {
+                                isReceivable || current.kind == "rent_out" -> "extra"
+                                current.kind == "bill_debt" -> "bill"
+                                else -> "debt_payment"
+                            },
+                            name = if (isReceivable) "تحصيل بند (${current.item}) من: ${current.creditor}" else if (current.kind == "rent_out") "تسديد كراء (${current.item}) لـ: ${current.creditor}" else if (current.kind == "bill_debt") "تسديد فاتورة (${current.item}) لـ: ${current.creditor}" else "تسديد دين مشتريات (${current.item}) لـ: ${current.creditor}",
+                            amountCents = rem, creditor = current.creditor,
+                            idempotencyKey = "single-debt-payment:$requestId"
+                        ))
+                        if (transactionId == -1L) 0L else {
+                            debtDao.update(current.copy(paidCents = current.amountCents, settled = true))
+                            rem
+                        }
+                    }
+                }
+            }
+        }
+        when (result) {
+            null -> showToast("الدين غير موجود")
+            -1L -> showToast("نوع الدين غير مدعوم في هذه العملية")
+            -2L -> showToast("تعذر التحقق من طلب الدفع")
+            0L -> showToast("هذا الدين مسدد مسبقاً أو سبق تسجيل العملية")
+            else -> showToast("تم تسجيل التسديد/التحصيل: ${MoneyFormat.formatDzd(result)}")
+        }
     }
 
-    fun deleteDebt(id: Long) = viewModelScope.launch { debtDao.deleteById(id) }
+    fun deleteDebt(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = debtDao.getById(id)
+            when {
+                current == null -> "سجل الدين غير موجود"
+                current.paidCents > 0L -> "لا يمكن حذف دين سُدّد منه مبلغ؛ احتفظ بسجله حتى لا تضيع متابعة المدفوعات"
+                else -> {
+                    debtDao.deleteById(id)
+                    null
+                }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف سجل الدين")
+    }
 
     fun addRentRecord(unit: String, party: String, amountCents: Long, isReceivable: Boolean, immediateTreasury: Boolean, dueISO: String) = viewModelScope.launch {
         if (party.isBlank() || amountCents <= 0L) return@launch
         val ym = DateUtils.currentYM()
         val today = DateUtils.todayISO()
-        if (isReceivable) {
-            if (immediateTreasury) {
-                txDao.insert(
-                    TransactionEntity(
-                        ym = ym, dateISO = today, accountId = "family", type = "in",
-                        category = "extra", name = "كراء له ($unit) من: $party",
-                        amountCents = amountCents, creditor = party
+        db.withTransaction {
+            if (isReceivable) {
+                if (immediateTreasury) {
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = ym, dateISO = today, accountId = "family", type = "in",
+                            category = "extra", name = "كراء له ($unit) من: $party",
+                            amountCents = amountCents, creditor = party
+                        )
+                    )
+                }
+                debtDao.insert(
+                    CreditorDebtEntity(
+                        creditor = party.trim(), item = unit, activity = "كراء له",
+                        amountCents = amountCents, paidCents = if (immediateTreasury) amountCents else 0L,
+                        dueDateISO = dueISO, dateISO = today, ym = ym,
+                        kind = "rent_in", rentUnit = unit, settled = immediateTreasury
+                    )
+                )
+            } else {
+                if (immediateTreasury) {
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = ym, dateISO = today, accountId = "family", type = "out",
+                            category = "extra", name = "تسديد كراء ($unit) إلى: $party",
+                            amountCents = amountCents, creditor = party
+                        )
+                    )
+                }
+                debtDao.insert(
+                    CreditorDebtEntity(
+                        creditor = party.trim(), item = unit, activity = "التزامات وكراء",
+                        amountCents = amountCents, paidCents = if (immediateTreasury) amountCents else 0L,
+                        dueDateISO = dueISO, dateISO = today, ym = ym,
+                        kind = "rent_out", rentUnit = unit, settled = immediateTreasury
                     )
                 )
             }
-            debtDao.insert(
-                CreditorDebtEntity(
-                    creditor = party.trim(), item = unit, activity = "كراء له",
-                    amountCents = amountCents, paidCents = if (immediateTreasury) amountCents else 0L,
-                    dueDateISO = dueISO, dateISO = today, ym = ym,
-                    kind = "rent_in", rentUnit = unit, settled = immediateTreasury
-                )
-            )
-        } else {
-            if (immediateTreasury) {
-                txDao.insert(
-                    TransactionEntity(
-                        ym = ym, dateISO = today, accountId = "family", type = "out",
-                        category = "debt_payment", name = "تسديد كراء ($unit) إلى: $party",
-                        amountCents = amountCents, creditor = party
-                    )
-                )
-            }
-            debtDao.insert(
-                CreditorDebtEntity(
-                    creditor = party.trim(), item = unit, activity = "التزامات وكراء",
-                    amountCents = amountCents, paidCents = if (immediateTreasury) amountCents else 0L,
-                    dueDateISO = dueISO, dateISO = today, ym = ym,
-                    kind = "rent_out", rentUnit = unit, settled = immediateTreasury
-                )
-            )
         }
         showToast("تم تسجيل حركة الكراء ($unit)")
     }
 
-    fun collectRentReceivable(debt: CreditorDebtEntity) = viewModelScope.launch {
-        val rem = max(0L, debt.amountCents - debt.paidCents)
-        if (rem <= 0L) return@launch
-        val isReceivable = debt.kind == "rent_in"
-        txDao.insert(
-            TransactionEntity(
-                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
-                type = if (isReceivable) "in" else "out",
-                category = if (isReceivable) "extra" else "debt_payment",
-                name = if (isReceivable) {
-                    "تحصيل كراء له (${debt.rentUnit.ifBlank { debt.item }}) من: ${debt.creditor}"
-                } else {
-                    "تسديد كراء (${debt.rentUnit.ifBlank { debt.item }}) إلى: ${debt.creditor}"
-                },
-                amountCents = rem, creditor = debt.creditor
-            )
-        )
-        debtDao.update(debt.copy(paidCents = debt.amountCents, settled = true))
-        showToast(
-            if (isReceivable) "تم تحصيل ${MoneyFormat.formatDzd(rem)} وإضافتها للخزينة"
-            else "تم تسديد ${MoneyFormat.formatDzd(rem)} من الخزينة"
-        )
+    fun collectRentReceivable(debt: CreditorDebtEntity, requestId: String) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = debtDao.getById(debt.id)
+            when {
+                current == null -> null
+                current.kind != "rent_in" && current.kind != "rent_out" -> -1L
+                requestId.isBlank() -> -2L
+                else -> {
+                    val rem = max(0L, current.amountCents - current.paidCents)
+                    if (rem <= 0L) 0L else {
+                        val isReceivable = current.kind == "rent_in"
+                        val transactionId = txDao.insertIfNew(TransactionEntity(
+                            ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
+                            type = if (isReceivable) "in" else "out",
+                            category = "extra",
+                            name = if (isReceivable) "تحصيل كراء له (${current.rentUnit.ifBlank { current.item }}) من: ${current.creditor}"
+                                else "تسديد كراء (${current.rentUnit.ifBlank { current.item }}) إلى: ${current.creditor}",
+                            amountCents = rem, creditor = current.creditor,
+                            idempotencyKey = "rent-settlement:$requestId"
+                        ))
+                        if (transactionId == -1L) 0L else {
+                            debtDao.update(current.copy(paidCents = current.amountCents, settled = true))
+                            rem
+                        }
+                    }
+                }
+            }
+        }
+        if (result == null) showToast("سجل الكراء غير موجود")
+        else if (result == -1L) showToast("هذا السجل ليس من سجلات الكراء")
+        else if (result == -2L) showToast("تعذر التحقق من طلب التسديد")
+        else if (result == 0L) showToast("تم تسديد هذا السجل مسبقاً أو سبق تسجيل العملية")
+        else showToast("تم تسجيل حركة الكراء بقيمة ${MoneyFormat.formatDzd(result)}")
     }
 
     fun addBillOrObligation(name: String, amountCents: Long, creditor: String, dateISO: String, isPaid: Boolean, isRecurring: Boolean, unpaidMonths: Int, photoUri: String = "") = viewModelScope.launch {
-        if (name.isBlank() || amountCents <= 0L) return@launch
-        val baseYm = if (dateISO.length >= 7) dateISO.substring(0, 7) else DateUtils.currentYM()
-        if (isRecurring) {
-            val startYm = DateUtils.shiftYM(baseYm, -(max(1, unpaidMonths) - 1))
-            oblDao.insert(
-                ObligationEntity(
-                    name = name.trim(),
-                    amountCents = amountCents,
-                    creditor = creditor.trim(),
-                    startYM = startYm,
-                    paidMonthsCsv = if (isPaid) baseYm else "",
-                    isRecurringBill = true,
-                    photoUri = photoUri
-                )
-            )
-            if (isPaid) {
-                txDao.insert(
-                    TransactionEntity(
-                        ym = baseYm, dateISO = dateISO, accountId = "family", type = "out",
-                        category = "bill", name = "التزام شهري: ${name.trim()} (${DateUtils.formatYM(baseYm)})",
-                        amountCents = amountCents, creditor = creditor.trim()
-                    )
-                )
-            }
-        } else if (isPaid) {
-            txDao.insert(
-                TransactionEntity(
-                    ym = baseYm, dateISO = dateISO, accountId = "family", type = "out",
-                    category = "bill", name = "فاتورة: ${name.trim()}",
-                    amountCents = amountCents, creditor = creditor.trim()
-                )
-            )
-        } else {
-            val cred = creditor.trim().ifBlank { name.trim() }
-            for (i in (max(1, unpaidMonths) - 1) downTo 0) {
-                val ym = DateUtils.shiftYM(baseYm, -i)
-                val label = if (unpaidMonths > 1) "${name.trim()} (${DateUtils.formatYM(ym)})" else name.trim()
-                debtDao.insert(
-                    CreditorDebtEntity(
-                        creditor = cred, item = label, activity = "فواتير",
-                        amountCents = amountCents, dueDateISO = dateISO, dateISO = dateISO,
-                        ym = ym, photoUri = photoUri, kind = "bill_debt"
-                    )
-                )
-            }
+        if (name.isBlank() || amountCents <= 0L) {
+            showToast("أدخل بيان الفاتورة ومبلغاً أكبر من الصفر")
+            return@launch
         }
-        showToast(if (isRecurring) "تم تسجيل الالتزام الشهري" else if (isPaid) "سُجّلت الفاتورة كمدفوعة" else "سُجّلت الفاتورة ضمن الديون")
+        val baseYm = if (dateISO.length >= 7) dateISO.substring(0, 7) else DateUtils.currentYM()
+        try {
+            db.withTransaction {
+                if (isRecurring) {
+                    val startYm = DateUtils.shiftYM(baseYm, -(max(1, unpaidMonths) - 1))
+                    oblDao.insert(
+                        ObligationEntity(
+                            name = name.trim(),
+                            amountCents = amountCents,
+                            creditor = creditor.trim(),
+                            startYM = startYm,
+                            paidMonthsCsv = if (isPaid) baseYm else "",
+                            isRecurringBill = true,
+                            photoUri = photoUri
+                        )
+                    )
+                    if (isPaid) {
+                        txDao.insert(
+                            TransactionEntity(
+                                ym = baseYm, dateISO = dateISO, accountId = "family", type = "out",
+                                category = "bill", name = "التزام شهري: ${name.trim()} (${DateUtils.formatYM(baseYm)})",
+                                amountCents = amountCents, creditor = creditor.trim()
+                            )
+                        )
+                    }
+                } else if (isPaid) {
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = baseYm, dateISO = dateISO, accountId = "family", type = "out",
+                            category = "bill", name = "فاتورة: ${name.trim()}",
+                            amountCents = amountCents, creditor = creditor.trim()
+                        )
+                    )
+                } else {
+                    val cred = creditor.trim().ifBlank { name.trim() }
+                    for (i in (max(1, unpaidMonths) - 1) downTo 0) {
+                        val ym = DateUtils.shiftYM(baseYm, -i)
+                        val label = if (unpaidMonths > 1) "${name.trim()} (${DateUtils.formatYM(ym)})" else name.trim()
+                        debtDao.insert(
+                            CreditorDebtEntity(
+                                creditor = cred, item = label, activity = "فواتير",
+                                amountCents = amountCents, dueDateISO = dateISO, dateISO = dateISO,
+                                ym = ym, photoUri = photoUri, kind = "bill_debt"
+                            )
+                        )
+                    }
+                }
+            }
+            showToast(if (isRecurring) "تم تسجيل الالتزام الشهري" else if (isPaid) "سُجّلت الفاتورة كمدفوعة" else "سُجّلت الفاتورة ضمن الديون")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            showToast("تعذر تسجيل الفاتورة؛ لم تُعتمد العملية")
+        }
     }
 
-    fun payObligationCurrentMonth(obligation: ObligationEntity) = viewModelScope.launch {
-        val unpaid = LedgerCalculator.obligationUnpaidMonths(obligation, DateUtils.currentYM())
-        val targetYm = unpaid.firstOrNull() ?: return@launch
-        val paidSet = obligation.paidMonthsCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableSet()
-        paidSet.add(targetYm)
-        oblDao.update(obligation.copy(paidMonthsCsv = paidSet.joinToString(",")))
-        txDao.insert(
-            TransactionEntity(
+    fun payObligationCurrentMonth(obligation: ObligationEntity, requestId: String) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = oblDao.getById(obligation.id) ?: return@withTransaction null
+            if (requestId.isBlank()) return@withTransaction ""
+            val targetYm = LedgerCalculator.obligationUnpaidMonths(current, DateUtils.currentYM()).firstOrNull()
+                ?: return@withTransaction ""
+            val paidSet = current.paidMonthsCsv.split(",").map { it.trim() }
+                .filter { it.isNotEmpty() }.toMutableSet()
+            paidSet.add(targetYm)
+            val transactionId = txDao.insertIfNew(TransactionEntity(
                 ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
                 type = "out", category = "bill",
-                name = "التزام شهري: ${obligation.name} (${DateUtils.formatYM(targetYm)})",
-                amountCents = obligation.amountCents, creditor = obligation.creditor
-            )
-        )
-        showToast("تم دفع ${obligation.name} لشهر ${DateUtils.formatYM(targetYm)}")
+                name = "التزام شهري: ${current.name} (${DateUtils.formatYM(targetYm)})",
+                amountCents = current.amountCents, creditor = current.creditor,
+                idempotencyKey = "obligation-payment:$requestId"
+            ))
+            if (transactionId == -1L) "" else {
+                oblDao.update(current.copy(paidMonthsCsv = paidSet.joinToString(",")))
+                targetYm
+            }
+        }
+        when (result) {
+            null -> showToast("الالتزام غير موجود")
+            "" -> showToast("لا توجد دفعة شهرية مستحقة غير مسجلة أو سبق تسجيل هذه العملية")
+            else -> showToast("تم دفع ${obligation.name} لشهر ${DateUtils.formatYM(result)}")
+        }
     }
 
-    fun deleteObligation(id: Long) = viewModelScope.launch { oblDao.deleteById(id) }
+    fun payObligationMonth(obligation: ObligationEntity, targetYm: String, requestId: String) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = oblDao.getById(obligation.id) ?: return@withTransaction null
+            if (requestId.isBlank() || !current.isRecurringBill || targetYm != DateUtils.currentYM()) {
+                return@withTransaction ""
+            }
+            val unpaidMonths = LedgerCalculator.obligationUnpaidMonths(current, DateUtils.currentYM())
+            if (targetYm !in unpaidMonths) return@withTransaction ""
+            val paidSet = current.paidMonthsCsv.split(",").map { it.trim() }
+                .filter { it.isNotEmpty() }.toMutableSet()
+            paidSet.add(targetYm)
+            val transactionId = txDao.insertIfNew(TransactionEntity(
+                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
+                type = "out", category = "bill",
+                name = "التزام شهري: ${current.name} (${DateUtils.formatYM(targetYm)})",
+                amountCents = current.amountCents, creditor = current.creditor,
+                idempotencyKey = "obligation-payment:$requestId"
+            ))
+            if (transactionId == -1L) "" else {
+                oblDao.update(current.copy(paidMonthsCsv = paidSet.joinToString(",")))
+                targetYm
+            }
+        }
+        when (result) {
+            null -> showToast("الالتزام غير موجود")
+            "" -> showToast("هذا الالتزام مسجل لهذا الشهر أو سبق تسجيل العملية")
+            else -> showToast("تم تسجيل مصروف ${obligation.name} لشهر ${DateUtils.formatYM(result)}")
+        }
+    }
+
+    fun deleteObligation(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = oblDao.getById(id)
+            when {
+                current == null -> "الالتزام غير موجود"
+                current.paidMonthsCsv.isNotBlank() -> "لا يمكن حذف التزام سُجلت له دفعات؛ احتفظ بسجله للمراجعة"
+                else -> { oblDao.deleteById(id); null }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف الالتزام غير المدفوع")
+    }
 
     fun addFacPlan(
         name: String,
@@ -715,60 +1094,110 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         totalMonths: Int,
         planType: String = "fac"
     ) = viewModelScope.launch {
-        if (name.isBlank() || installmentCents <= 0L || totalMonths <= 0) return@launch
+        if (name.isBlank() || installmentCents <= 0L || totalMonths <= 0) {
+            showToast("أدخل اسم السلفة ومبلغاً وعدد أشهر صحيحاً")
+            return@launch
+        }
         val normalizedType = if (planType == "srv") "srv" else "fac"
-        facDao.insert(
-            FacPlanEntity(
-                name = name.trim(),
-                installmentCents = installmentCents,
-                totalMonths = totalMonths,
-                planType = normalizedType
+        try {
+            facDao.insert(
+                FacPlanEntity(
+                    name = name.trim(),
+                    installmentCents = installmentCents,
+                    totalMonths = totalMonths,
+                    planType = normalizedType
+                )
             )
-        )
-        showToast(if (normalizedType == "srv") "تمت إضافة خطة الخدمات الشهرية" else "تمت إضافة خطة الفاسيليتي")
+            showToast(if (normalizedType == "srv") "تمت إضافة خطة الخدمات الشهرية" else "تمت إضافة خطة الفاسيليتي")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            showToast("تعذر حفظ الخطة؛ تحقق من البيانات وحاول مجدداً")
+        }
     }
 
     fun payFacInstallment(plan: FacPlanEntity) = viewModelScope.launch {
         val ym = DateUtils.currentYM()
-        if (plan.paidMonths >= plan.totalMonths || plan.lastPaidYM == ym) {
-            showToast("قسط هذا الشهر مسجل بالفعل")
-            return@launch
+        try {
+            val result = db.withTransaction {
+                val current = facDao.getById(plan.id) ?: return@withTransaction null
+                if (current.paidMonths >= current.totalMonths || current.lastPaidYM == ym) {
+                    return@withTransaction 0
+                }
+                val nextPaid = current.paidMonths + 1
+                facDao.update(current.copy(paidMonths = nextPaid, lastPaidYM = ym))
+                val isService = current.planType == "srv"
+                txDao.insert(TransactionEntity(
+                    ym = ym, dateISO = DateUtils.todayISO(), accountId = "family",
+                    type = "out", category = if (isService) "srv" else "fac",
+                    name = "${if (isService) "قسط خدمات" else "قسط فاسيليتي"}: ${current.name} ($nextPaid/${current.totalMonths})",
+                    amountCents = current.installmentCents
+                ))
+                nextPaid
+            }
+            when (result) {
+                null -> showToast("الخطة غير موجودة")
+                0 -> showToast("قسط هذا الشهر مسجل بالفعل أو اكتملت الخطة")
+                else -> showToast("تم تسجيل القسط رقم $result")
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            showToast("فشل تسجيل الخصم؛ لم يتم اعتماد القسط")
         }
-        val nextPaid = plan.paidMonths + 1
-        val isService = plan.planType == "srv"
-        val category = if (isService) "srv" else "fac"
-        val labelPrefix = if (isService) "قسط خدمات" else "قسط فاسيليتي"
-        facDao.update(plan.copy(paidMonths = nextPaid, lastPaidYM = ym))
-        txDao.insert(
-            TransactionEntity(
-                ym = ym, dateISO = DateUtils.todayISO(), accountId = "family",
-                type = "out", category = category,
-                name = "$labelPrefix: ${plan.name} ($nextPaid/${plan.totalMonths})",
-                amountCents = plan.installmentCents
-            )
-        )
-        showToast("تم خصم ${if (isService) "قسط الخدمات" else "قسط الفاسيليتي"} $nextPaid/${plan.totalMonths}")
     }
 
-    fun deleteFacPlan(id: Long) = viewModelScope.launch { facDao.deleteById(id) }
+    fun deleteFacPlan(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = facDao.getById(id)
+            when {
+                current == null -> "الخطة غير موجودة"
+                current.paidMonths > 0 -> "لا يمكن حذف خطة سُجلت لها أقساط؛ احتفظ بسجلها"
+                else -> { facDao.deleteById(id); null }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف الخطة غير المدفوعة")
+    }
 
     fun addDeduction(isService: Boolean, name: String, amountCents: Long, targetYM: String) = viewModelScope.launch {
-        if (amountCents <= 0L) return@launch
+        if (amountCents <= 0L) {
+            showToast("أدخل مبلغ خصم أكبر من الصفر")
+            return@launch
+        }
         val cat = if (isService) "srv" else "fac"
         val label = if (isService) "اقتطاع خدمات: ${name.ifBlank { "خدمات" }} (${DateUtils.formatYM(targetYM)})"
         else "اقتطاع فاسيليتي: ${name.ifBlank { "فاسيليتي" }}"
-        txDao.insert(
-            TransactionEntity(
-                ym = targetYM.ifBlank { DateUtils.currentYM() },
-                dateISO = DateUtils.todayISO(),
-                accountId = "family",
-                type = "out",
-                category = cat,
-                name = label,
-                amountCents = amountCents
+        try {
+            txDao.insert(
+                TransactionEntity(
+                    ym = targetYM.ifBlank { DateUtils.currentYM() },
+                    dateISO = DateUtils.todayISO(),
+                    accountId = "family",
+                    type = "out",
+                    category = cat,
+                    name = label,
+                    amountCents = amountCents
+                )
             )
-        )
-        showToast("تم تسجيل الاقتطاع")
+            showToast("تم تسجيل الاقتطاع")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            showToast("تعذر تسجيل الخصم؛ لم تُعتمد العملية")
+        }
+    }
+
+    fun addCustomFamilyExpensePurpose(label: String) = viewModelScope.launch {
+        val cleaned = label.trim()
+        if (cleaned.isEmpty()) return@launch
+        val defaults = CatalogDefaults.expenseCategories
+        val current = uiState.value.settings.customFamilyExpensePurposes
+        if ((defaults + current).any { it.equals(cleaned, ignoreCase = true) }) {
+            showToast("الغرض موجود مسبقاً")
+            return@launch
+        }
+        prefs.updateCustomFamilyExpensePurposes(current + cleaned)
+        showToast("تمت إضافة الغرض $cleaned وحفظه")
     }
 
     fun addFamilyExpense(person: String, item: String, amountCents: Long) = viewModelScope.launch {
@@ -816,28 +1245,147 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun deleteBudgetEnvelope(id: Long) = viewModelScope.launch {
+        val balance = budgetEnvelopeDao.getBalance(id)?.balanceCents ?: 0L
+        val hasHistory = uiState.value.budgetEnvelopeMovements.any {
+            it.envelopeId == id || it.relatedEnvelopeId == id
+        }
+        if (balance != 0L || hasHistory) {
+            showToast("لا يمكن حذف بند له رصيد أو سجل حركات؛ احتفظ به للمراجعة")
+            return@launch
+        }
+        budgetEnvelopeDao.deleteBalance(id)
         val updated = uiState.value.settings.budgetEnvelopes.filterNot { it.id == id }
         prefs.updateBudgetEnvelopes(updated)
     }
 
+    // Distribute cash already recorded in the family treasury: earmarking does not create an expense.
     fun deductBudgetEnvelopeFromTreasury(envelope: BudgetEnvelopeItem) = viewModelScope.launch {
-        if (envelope.amountCents <= 0L) {
-            showToast("أدخل مبلغاً أكبر من الصفر للخصم")
+        val amount = envelope.amountCents
+        if (amount <= 0L) {
+            showToast("أدخل مبلغاً أكبر من الصفر للتخصيص")
             return@launch
         }
-        txDao.insert(
-            TransactionEntity(
-                ym = DateUtils.currentYM(),
-                dateISO = DateUtils.todayISO(),
-                accountId = "family",
-                type = "out",
-                category = "shop",
-                name = "مخصص ميزانية: ${envelope.name}",
-                amountCents = envelope.amountCents,
-                expenseCategory = envelope.expenseCategory.ifBlank { envelope.name }
-            )
+        val allocated = db.withTransaction {
+            // Recalculate from fresh database values inside the same transaction so
+            // repeated/overlapping allocations cannot reserve the same treasury cash.
+            val ym = DateUtils.currentYM()
+            val transactions = txDao.getAll()
+            val monthRecords = monthDao.getAll().associateBy { it.ym }
+            val settings = prefs.settingsFlow.first()
+            val available = LedgerCalculator.computeMonthlyReport(ym, transactions, monthRecords, settings)
+                .family.balanceCents
+            val alreadyReserved = budgetEnvelopeDao.getAllBalances().sumOf { it.balanceCents.coerceAtLeast(0L) }
+            val unreservedCash = (available - alreadyReserved).coerceAtLeast(0L)
+            if (amount > unreservedCash) {
+                false
+            } else {
+                val current = budgetEnvelopeDao.getBalance(envelope.id)?.balanceCents ?: 0L
+                budgetEnvelopeDao.putBalance(BudgetEnvelopeBalanceEntity(envelope.id, Math.addExact(current, amount)))
+                budgetEnvelopeDao.insertMovement(BudgetEnvelopeMovementEntity(
+                    envelopeId = envelope.id, kind = "allocation", amountCents = amount,
+                    dateISO = DateUtils.todayISO(), note = "تخصيص من الرصيد الموجود في الخزينة"
+                ))
+                true
+            }
+        }
+        showToast(
+            if (allocated) "تم تخصيص ${MoneyFormat.formatDzd(amount)} لبند ${envelope.name} دون تسجيل مصروف"
+            else "المبلغ يتجاوز الرصيد المتاح غير المخصص في الخزينة"
         )
-        showToast("تم خصم ${MoneyFormat.formatDzd(envelope.amountCents)} (${envelope.name}) من الخزينة")
+    }
+
+    // New external income is recorded once in the family ledger and credited to the selected envelope.
+    fun addIncomeToBudgetEnvelope(envelope: BudgetEnvelopeItem, amountCents: Long, description: String) = viewModelScope.launch {
+        if (amountCents <= 0L || description.isBlank()) {
+            showToast("أدخل البيان والمبلغ")
+            return@launch
+        }
+        db.withTransaction {
+            val txId = txDao.insert(TransactionEntity(
+                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
+                type = "in", category = "extra", name = description.trim(), amountCents = amountCents,
+                expenseCategory = envelope.name
+            ))
+            val current = budgetEnvelopeDao.getBalance(envelope.id)?.balanceCents ?: 0L
+            budgetEnvelopeDao.putBalance(BudgetEnvelopeBalanceEntity(envelope.id, Math.addExact(current, amountCents)))
+            budgetEnvelopeDao.insertMovement(BudgetEnvelopeMovementEntity(
+                envelopeId = envelope.id, kind = "income", amountCents = amountCents,
+                dateISO = DateUtils.todayISO(), note = description.trim(), transactionId = txId
+            ))
+        }
+        showToast("تم تسجيل الدخل وإضافته إلى بند ${envelope.name}")
+    }
+
+    // Purchase spending drains both the envelope and treasury, and is recorded as one expense.
+    fun spendBudgetEnvelope(envelope: BudgetEnvelopeItem, amountCents: Long, description: String) = viewModelScope.launch {
+        if (amountCents <= 0L || description.isBlank()) {
+            showToast("أدخل البيان والمبلغ")
+            return@launch
+        }
+        val success = db.withTransaction {
+            val current = budgetEnvelopeDao.getBalance(envelope.id)?.balanceCents ?: 0L
+            if (amountCents > current) return@withTransaction false
+            // Debit the envelope before inserting the ledger transaction. If the guarded
+            // debit fails, no expense row can be committed accidentally.
+            if (budgetEnvelopeDao.changeBalance(envelope.id, -amountCents) != 1) return@withTransaction false
+            val txId = txDao.insert(TransactionEntity(
+                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
+                type = "out", category = "shop", name = description.trim(), amountCents = amountCents,
+                expenseCategory = envelope.expenseCategory.ifBlank { envelope.name }
+            ))
+            budgetEnvelopeDao.insertMovement(BudgetEnvelopeMovementEntity(
+                envelopeId = envelope.id, kind = "purchase", amountCents = amountCents,
+                dateISO = DateUtils.todayISO(), note = description.trim(), transactionId = txId
+            ))
+            true
+        }
+        showToast(if (success) "تم تسجيل المصروف مرة واحدة وخصمه من البند والخزينة" else "رصيد البند غير كافٍ")
+    }
+
+    // Cash withdrawn for a non-expense purpose leaves the treasury without appearing in expense reports.
+    fun withdrawBudgetEnvelopeCash(envelope: BudgetEnvelopeItem, amountCents: Long, description: String) = viewModelScope.launch {
+        if (amountCents <= 0L) {
+            showToast("أدخل مبلغاً أكبر من الصفر")
+            return@launch
+        }
+        val success = db.withTransaction {
+            val current = budgetEnvelopeDao.getBalance(envelope.id)?.balanceCents ?: 0L
+            if (amountCents > current) return@withTransaction false
+            // Guard the envelope debit before recording the treasury transfer.
+            if (budgetEnvelopeDao.changeBalance(envelope.id, -amountCents) != 1) return@withTransaction false
+            val txId = txDao.insert(TransactionEntity(
+                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "family",
+                type = "transfer", category = "budget_cash_withdraw", name = description.ifBlank { "سحب من بند ${envelope.name}" },
+                amountCents = amountCents, transferFromAccountId = "family", transferToAccountId = "cash"
+            ))
+            budgetEnvelopeDao.insertMovement(BudgetEnvelopeMovementEntity(
+                envelopeId = envelope.id, kind = "withdrawal", amountCents = amountCents,
+                dateISO = DateUtils.todayISO(), note = description, transactionId = txId
+            ))
+            true
+        }
+        showToast(if (success) "تم السحب دون تسجيله كمصروف" else "رصيد البند غير كافٍ")
+    }
+
+    fun transferBetweenBudgetEnvelopes(from: BudgetEnvelopeItem, to: BudgetEnvelopeItem, amountCents: Long) = viewModelScope.launch {
+        if (from.id == to.id || amountCents <= 0L) return@launch
+        val success = db.withTransaction {
+            val source = budgetEnvelopeDao.getBalance(from.id)?.balanceCents ?: 0L
+            if (amountCents > source) return@withTransaction false
+            val target = budgetEnvelopeDao.getBalance(to.id)?.balanceCents ?: 0L
+            if (budgetEnvelopeDao.changeBalance(from.id, -amountCents) != 1) return@withTransaction false
+            budgetEnvelopeDao.putBalance(BudgetEnvelopeBalanceEntity(to.id, Math.addExact(target, amountCents)))
+            budgetEnvelopeDao.insertMovement(BudgetEnvelopeMovementEntity(
+                envelopeId = from.id, relatedEnvelopeId = to.id, kind = "transfer_out",
+                amountCents = amountCents, dateISO = DateUtils.todayISO(), note = "تحويل إلى ${to.name}"
+            ))
+            budgetEnvelopeDao.insertMovement(BudgetEnvelopeMovementEntity(
+                envelopeId = to.id, relatedEnvelopeId = from.id, kind = "transfer_in",
+                amountCents = amountCents, dateISO = DateUtils.todayISO(), note = "تحويل من ${from.name}"
+            ))
+            true
+        }
+        showToast(if (success) "تم التحويل بين البندين دون تغيير الخزينة" else "رصيد البند المصدر غير كافٍ")
     }
 
     fun quickAddIncome(accountId: String, name: String, amountCents: Long) = viewModelScope.launch {
@@ -868,60 +1416,96 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun depositToGoal(goal: SavingsGoalEntity, amountCents: Long, source: String) = viewModelScope.launch {
         if (amountCents <= 0L) return@launch
-        val report = uiState.value.currentReport
-        if (source == "family" && amountCents > report.family.balanceCents) {
-            showToast("الرصيد المتاح في الحساب العائلي غير كافٍ")
-            return@launch
+        val error = db.withTransaction {
+            val current = goalDao.getById(goal.id)
+            if (current == null) {
+                "هدف الادخار غير موجود"
+            } else {
+                if (source == "family" || source == "sewing") {
+                    val ym = DateUtils.currentYM()
+                    val transactions = txDao.getAll()
+                    val monthRecords = monthDao.getAll().associateBy { it.ym }
+                    val settings = prefs.settingsFlow.first()
+                    val report = LedgerCalculator.computeMonthlyReport(ym, transactions, monthRecords, settings)
+                    val available = if (source == "family") report.family.balanceCents else report.sewing.balanceCents
+                    if (amountCents > available) {
+                        return@withTransaction if (source == "family") "الرصيد المتاح في الحساب العائلي غير كافٍ" else "الرصيد المتاح في حساب الخياطة غير كافٍ"
+                    }
+                }
+                val updated = when (source) {
+                    "family" -> current.copy(
+                        savedCents = Math.addExact(current.savedCents, amountCents),
+                        fromHomeCents = Math.addExact(current.fromHomeCents, amountCents)
+                    )
+                    "sewing" -> current.copy(
+                        savedCents = Math.addExact(current.savedCents, amountCents),
+                        fromSewingCents = Math.addExact(current.fromSewingCents, amountCents)
+                    )
+                    else -> current.copy(
+                        savedCents = Math.addExact(current.savedCents, amountCents),
+                        fromExternalCents = Math.addExact(current.fromExternalCents, amountCents)
+                    )
+                }
+                goalDao.update(updated)
+                if (source == "family" || source == "sewing") {
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                            accountId = source, type = "out",
+                            category = if (source == "family") "sav" else "sav_sew",
+                            name = "إيداع في هدف الادخار: ${current.name}", amountCents = amountCents
+                        )
+                    )
+                }
+                null
+            }
         }
-        if (source == "sewing" && amountCents > report.sewing.balanceCents) {
-            showToast("الرصيد المتاح في حساب الخياطة غير كافٍ")
-            return@launch
-        }
-        val updated = when (source) {
-            "family" -> goal.copy(savedCents = goal.savedCents + amountCents, fromHomeCents = goal.fromHomeCents + amountCents)
-            "sewing" -> goal.copy(savedCents = goal.savedCents + amountCents, fromSewingCents = goal.fromSewingCents + amountCents)
-            else -> goal.copy(savedCents = goal.savedCents + amountCents, fromExternalCents = goal.fromExternalCents + amountCents)
-        }
-        goalDao.update(updated)
-        if (source == "family" || source == "sewing") {
-            txDao.insert(
-                TransactionEntity(
-                    ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                    accountId = source, type = "out",
-                    category = if (source == "family") "sav" else "sav_sew",
-                    name = "إيداع في هدف الادخار: ${goal.name}", amountCents = amountCents
-                )
-            )
-        }
-        showToast("تم إيداع ${MoneyFormat.formatDzd(amountCents)} في ${goal.name}")
+        if (error != null) showToast(error) else showToast("تم إيداع ${MoneyFormat.formatDzd(amountCents)} في ${goal.name}")
     }
 
     fun withdrawFromGoal(goal: SavingsGoalEntity, amountCents: Long, dest: String) = viewModelScope.launch {
-        if (amountCents <= 0L || amountCents > goal.savedCents) {
-            showToast("المبلغ أكبر من الرصيد المدخر")
+        if (amountCents <= 0L) {
+            showToast("أدخل مبلغاً صحيحاً للسحب")
             return@launch
         }
-        val updated = goal.copy(savedCents = max(0L, goal.savedCents - amountCents))
-        goalDao.update(updated)
-        if (dest == "family" || dest == "sewing") {
-            txDao.insert(
-                TransactionEntity(
-                    ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                    accountId = dest, type = "in",
-                    category = if (dest == "family") "extra" else "sew_in",
-                    name = "سحب من هدف الادخار: ${goal.name}", amountCents = amountCents
-                )
-            )
+        // Validate against the latest database balance inside the transaction.
+        // The goal passed by Compose may be a stale snapshot after a recent deposit.
+        val error = db.withTransaction {
+            val current = goalDao.getById(goal.id)
+            when {
+                current == null -> "هدف الادخار غير موجود"
+                amountCents > current.savedCents -> "المبلغ أكبر من الرصيد المدخر الحالي"
+                else -> {
+                    goalDao.update(current.copy(savedCents = current.savedCents - amountCents))
+                    if (dest == "family" || dest == "sewing") {
+                        txDao.insert(
+                            TransactionEntity(
+                                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                                accountId = dest, type = "in",
+                                category = if (dest == "family") "extra" else "sew_in",
+                                name = "سحب من هدف الادخار: ${current.name}", amountCents = amountCents
+                            )
+                        )
+                    }
+                    null
+                }
+            }
         }
-        showToast("تم سحب ${MoneyFormat.formatDzd(amountCents)} من ${goal.name}")
+        if (error != null) showToast(error)
+        else showToast("تم سحب ${MoneyFormat.formatDzd(amountCents)} من ${goal.name}")
     }
 
     fun deleteGoal(goal: SavingsGoalEntity) = viewModelScope.launch {
-        if (uiState.value.goals.size <= 1 || goal.savedCents > 0L) {
-            showToast("اسحب الرصيد أولاً وتأكد من بقاء هدف واحد على الأقل")
-            return@launch
+        val result = db.withTransaction {
+            val current = goalDao.getById(goal.id)
+            when {
+                current == null -> "هدف الادخار غير موجود"
+                current.savedCents > 0L -> "اسحب الرصيد أولاً قبل حذف الهدف"
+                uiState.value.goals.size <= 1 -> "يجب الإبقاء على هدف ادخار واحد على الأقل"
+                else -> { goalDao.deleteById(current.id); null }
+            }
         }
-        goalDao.deleteById(goal.id)
+        if (result != null) showToast(result) else showToast("تم حذف هدف الادخار الفارغ")
     }
 
     fun addSeasonalBudget(name: String, emoji: String, targetCents: Long, targetYM: String) = viewModelScope.launch {
@@ -932,11 +1516,26 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun fundSeasonalBudget(season: SeasonalBudgetEntity, addCents: Long) = viewModelScope.launch {
         if (addCents <= 0L) return@launch
-        seasonDao.update(season.copy(savedCents = season.savedCents + addCents))
-        showToast("تم تخصيص ${MoneyFormat.formatDzd(addCents)} لـ ${season.name}")
+        val result = db.withTransaction {
+            val current = seasonDao.getById(season.id) ?: return@withTransaction false
+            seasonDao.update(current.copy(savedCents = Math.addExact(current.savedCents, addCents)))
+            true
+        }
+        showToast(if (result) "تم تخصيص ${MoneyFormat.formatDzd(addCents)} لـ ${season.name}" else "ميزانية الموسم غير موجودة")
     }
 
-    fun deleteSeasonalBudget(id: Long) = viewModelScope.launch { seasonDao.deleteById(id) }
+    fun deleteSeasonalBudget(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = seasonDao.getById(id)
+            when {
+                current == null -> "ميزانية الموسم غير موجودة"
+                current.savedCents > 0L -> "لا يمكن حذف ميزانية لها مبلغ مخصص؛ احتفظ بسجلها"
+                else -> { seasonDao.deleteById(id); null }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف ميزانية الموسم الفارغة")
+    }
+
 
     // --- Tailoring Workshop ---
     fun addTailoringOrder(
@@ -955,7 +1554,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         adjustmentCents: Long = 0L,
         suppliesSummary: String = "",
         workshopFabricBuyCents: Long = 0L,
-        stockDeductions: List<Pair<Long, Double>> = emptyList()
+        stockDeductions: List<Pair<Long, Double>> = emptyList(),
+        onSaved: (() -> Unit)? = null
     ) = viewModelScope.launch {
         if (client.isBlank() || item.isBlank() || totalCents <= 0L) {
             showToast("أدخل اسم الزبونة والموديل والسعر الإجمالي")
@@ -975,17 +1575,24 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             .filter { it.second > 0.0 }
             .groupBy { it.first }
             .mapValues { (_, entries) -> entries.sumOf { it.second } }
-        for ((materialId, usedQty) in normalizedDeductions) {
-            val material = uiState.value.sewMaterials.find { it.id == materialId }
-            if (material == null || !usedQty.isFinite() || usedQty <= 0.0 || usedQty > material.qty + 1e-6) {
-                showToast("الكمية المطلوبة من المخزون غير متوفرة. راجع القماش واللوازم")
-                return@launch
-            }
+        if (normalizedDeductions.values.any { !it.isFinite() || it <= 0.0 }) {
+            showToast("كمية الاستهلاك غير صالحة")
+            return@launch
         }
         val safeDeposit = depositCents
         val today = DateUtils.todayISO()
         val ym = DateUtils.currentYM()
-        db.withTransaction {
+        val stockAndOrderSaved = db.withTransaction {
+            // Read the latest persisted quantities inside the same transaction as the order.
+            val currentMaterials = normalizedDeductions.keys.associateWith { materialId ->
+                materialDao.getById(materialId)
+            }
+            val stockIsAvailable = normalizedDeductions.all { (materialId, usedQty) ->
+                val current = currentMaterials[materialId]
+                current != null && usedQty <= current.qty + 1e-6
+            }
+            if (!stockIsAvailable) return@withTransaction false
+
             val orderId = orderDao.insert(
                 TailoringOrderEntity(
                     client = client.trim(),
@@ -1002,7 +1609,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     photoUri = photoUri,
                     fabricsSummary = fabricsSummary,
                     suppliesSummary = suppliesSummary,
-                    measurementsSummary = measurementsSummary
+                    measurementsSummary = measurementsSummary,
+                    stageHistory = "${System.currentTimeMillis()}|جديدة"
                 )
             )
             if (safeDeposit > 0L) {
@@ -1024,118 +1632,281 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 )
             }
             for ((matId, usedQty) in normalizedDeductions) {
-                val mat = uiState.value.sewMaterials.firstOrNull { it.id == matId } ?: continue
+                val mat = currentMaterials[matId] ?: continue
                 materialDao.update(mat.copy(qty = (mat.qty - usedQty).coerceAtLeast(0.0)))
             }
+            true
+        }
+        if (!stockAndOrderSaved) {
+            showToast("الكمية المطلوبة من المخزون لم تعد متوفرة. حدّث المخزون ثم أعد تسجيل الطلبية")
+            return@launch
         }
         showToast("تم تسجيل طلبية ${client.trim()}")
+        onSaved?.invoke()
     }
 
     fun updateTailoringOrder(order: TailoringOrderEntity) = viewModelScope.launch {
-        orderDao.update(order)
-        showToast("تم تحديث بيانات الطلبية")
+        val result = db.withTransaction {
+            val current = orderDao.getById(order.id) ?: return@withTransaction false
+            val netCollected = (current.paidCents - current.refundedCents).coerceAtLeast(0L)
+            if (order.totalCents < netCollected) return@withTransaction false
+            orderDao.update(order.copy(
+                paidCents = current.paidCents,
+                refundedCents = current.refundedCents,
+                stage = current.stage,
+                isDone = current.isDone,
+                isCancelled = current.isCancelled,
+                checklistMask = current.checklistMask,
+                stageHistory = current.stageHistory,
+                assignedWorker = current.assignedWorker
+            ))
+            true
+        }
+        showToast(if (result) "تم تحديث بيانات الطلبية مع الحفاظ على الدفعات وحالة التنفيذ" else "تعذر التحديث: الطلبية غير موجودة أو السعر أقل من صافي المبلغ المحصل")
     }
 
     fun deleteTailoringOrder(order: TailoringOrderEntity) = viewModelScope.launch {
-        orderDao.deleteById(order.id)
-        showToast("تم حذف الطلبية من الدفتر")
+        val result = db.withTransaction {
+            val current = orderDao.getById(order.id)
+            if (current == null) {
+                "الطلبية غير موجودة"
+            } else if (current.paidCents > 0L || current.refundedCents > 0L || txDao.countLinkedTransactions(current.id) > 0) {
+                "لا يمكن حذف طلبية لها دفعات أو استردادات؛ ألغِ الطلبية واحتفظ بسجلها المالي"
+            } else {
+                orderDao.deleteById(current.id)
+                null
+            }
+        }
+        if (result != null) showToast(result)
+        else showToast("تم حذف الطلبية التي لا تحتوي على حركات مالية")
     }
 
-    fun recordOrderPayment(order: TailoringOrderEntity, amountCents: Long) = viewModelScope.launch {
-        val rem = LedgerCalculator.orderRemainingCents(order)
-        if (amountCents <= 0L || amountCents > rem) {
-            showToast("المبلغ غير صالح أو يتجاوز المتبقي")
-            return@launch
+    fun recordOrderPayment(
+        order: TailoringOrderEntity,
+        amountCents: Long,
+        requestId: String,
+        markDelivered: Boolean = false
+    ) = viewModelScope.launch {
+        val error = db.withTransaction {
+            val current = orderDao.getById(order.id)
+            when {
+                current == null -> "الطلبية غير موجودة"
+                current.isCancelled -> "لا يمكن تحصيل دفعة لطلبية ملغاة"
+                amountCents <= 0L -> "أدخل مبلغاً أكبر من الصفر"
+                requestId.isBlank() -> "تعذر التحقق من معرّف الدفعة؛ أعد فتح نافذة الدفع"
+                amountCents > LedgerCalculator.orderRemainingCents(current) -> "المبلغ يتجاوز المتبقي للطلبية"
+                else -> {
+                    val transactionId = txDao.insertIfNew(TransactionEntity(
+                        ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
+                        type = "in", category = "sew_in",
+                        name = "دفعة طلبية (${current.client}): ${current.item}",
+                        amountCents = amountCents, orderId = current.id,
+                        idempotencyKey = requestId.trim()
+                    ))
+                    if (transactionId == -1L) {
+                        "هذه الدفعة سبق تسجيلها؛ لم يُضف أي مبلغ مرة ثانية"
+                    } else {
+                        val nextStage = if (markDelivered) "تم التسليم" else current.stage
+                        val history = if (markDelivered && !current.isDone) {
+                            val event = "${System.currentTimeMillis()}|تم التسليم"
+                            listOf(current.stageHistory.trim(), event)
+                                .filter { it.isNotBlank() }
+                                .joinToString("\n")
+                        } else current.stageHistory
+                        orderDao.update(current.copy(
+                            paidCents = current.paidCents + amountCents,
+                            stage = nextStage,
+                            isDone = current.isDone || markDelivered,
+                            stageHistory = history
+                        ))
+                        null
+                    }
+                }
+            }
         }
-        orderDao.update(order.copy(paidCents = order.paidCents + amountCents))
-        txDao.insert(
-            TransactionEntity(
-                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
-                type = "in", category = "sew_in",
-                name = "دفعة طلبية (${order.client}): ${order.item}",
-                amountCents = amountCents, orderId = order.id
-            )
-        )
-        showToast("تم تسجيل دفعة ${MoneyFormat.formatDzd(amountCents)}")
+        if (error != null) showToast(error)
+        else if (markDelivered) showToast("تم تسجيل الدفعة وتسليم الطلبية ونقلها إلى الأرشيف")
+        else showToast("تم تسجيل دفعة ${MoneyFormat.formatDzd(amountCents)}")
     }
 
     fun updateOrderStage(order: TailoringOrderEntity, newStage: String) = viewModelScope.launch {
         val done = newStage == "تم التسليم"
-        orderDao.update(order.copy(stage = newStage, isDone = done))
+        db.withTransaction {
+            val current = orderDao.getById(order.id) ?: return@withTransaction
+            if (current.stage != newStage) {
+                val event = "${System.currentTimeMillis()}|${newStage.replace("\n", " ").replace("|", " ")}"
+                val history = listOf(current.stageHistory.trim(), event)
+                    .filter { it.isNotBlank() }
+                    .joinToString("\n")
+                orderDao.update(current.copy(stage = newStage, isDone = done, stageHistory = history))
+            }
+        }
+        if (done) showToast("تم تسليم الطلبية ونقلها إلى الأرشيف")
+    }
+
+    fun assignOrderWorker(order: TailoringOrderEntity, workerName: String) = viewModelScope.launch {
+        val normalizedName = workerName.trim().replace(Regex("\\s+"), " ")
+        db.withTransaction {
+            val current = orderDao.getById(order.id) ?: return@withTransaction
+            orderDao.update(current.copy(assignedWorker = normalizedName))
+        }
+        showToast(if (normalizedName.isBlank()) "تم إلغاء تعيين الخياط" else "تم تعيين الطلبية إلى $normalizedName")
     }
 
     fun toggleOrderChecklist(order: TailoringOrderEntity, bitIndex: Int) = viewModelScope.launch {
-        val nextMask = order.checklistMask xor (1 shl bitIndex)
-        orderDao.update(order.copy(checklistMask = nextMask))
+        if (bitIndex !in 0..3) return@launch
+        db.withTransaction {
+            val current = orderDao.getById(order.id) ?: return@withTransaction
+            val nextMask = current.checklistMask xor (1 shl bitIndex)
+            orderDao.update(current.copy(checklistMask = nextMask))
+        }
     }
 
     fun cancelOrder(order: TailoringOrderEntity, refundCents: Long) = viewModelScope.launch {
-        val netPaid = max(0L, order.paidCents - order.refundedCents)
-        val safeRefund = min(netPaid, max(0L, refundCents))
-        orderDao.update(
-            order.copy(
-                isCancelled = true,
-                stage = "ملغاة",
-                refundedCents = order.refundedCents + safeRefund
+        val error = db.withTransaction {
+            val current = orderDao.getById(order.id)
+            when {
+                current == null -> "الطلبية غير موجودة"
+                current.isCancelled -> "الطلبية ملغاة مسبقاً"
+                refundCents < 0L -> "قيمة الاسترداد غير صحيحة"
+                refundCents > max(0L, current.paidCents - current.refundedCents) -> "قيمة الاسترداد تتجاوز صافي المبلغ المحصل"
+                else -> {
+                    orderDao.update(current.copy(
+                        isCancelled = true, stage = "ملغاة",
+                        stageHistory = listOf(current.stageHistory.trim(), "${System.currentTimeMillis()}|ملغاة").filter { it.isNotBlank() }.joinToString("\n"),
+                        refundedCents = current.refundedCents + refundCents
+                    ))
+                    if (refundCents > 0L) txDao.insert(TransactionEntity(
+                        ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
+                        type = "out", category = "order_refund",
+                        name = "ردّ دفعة طلبية (${current.client}): ${current.item}",
+                        amountCents = refundCents, orderId = current.id
+                    ))
+                    null
+                }
+            }
+        }
+        if (error != null) showToast(error) else showToast("تم إلغاء الطلبية وتسجيل الاسترداد")
+    }
+
+    fun addSewingPattern(name: String, uri: String, mimeType: String) = viewModelScope.launch {
+        if (name.isBlank() || uri.isBlank()) {
+            showToast("تعذر حفظ الملف؛ تحقق من الاسم ومصدر الملف")
+            return@launch
+        }
+        sewingPatternDao.insert(
+            SewingPatternEntity(
+                name = name.trim(),
+                uri = uri,
+                mimeType = mimeType.ifBlank { "application/octet-stream" }
             )
         )
-        if (safeRefund > 0L) {
-            txDao.insert(
-                TransactionEntity(
-                    ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
-                    type = "out", category = "order_refund",
-                    name = "ردّ دفعة طلبية (${order.client}): ${order.item}",
-                    amountCents = safeRefund, orderId = order.id
-                )
-            )
-        }
-        showToast("تم إلغاء الطلبية")
+        showToast("تم حفظ الباترون في مكتبة الورشة")
+    }
+
+    fun deleteSewingPattern(id: Long) = viewModelScope.launch {
+        sewingPatternDao.deleteById(id)
+        showToast("تم حذف سجل الباترون من المكتبة")
     }
 
     fun addSewMaterial(name: String, unit: String, qty: Double, minQty: Double, costPerUnitCents: Long, deductFromTreasury: Boolean) = viewModelScope.launch {
-        if (name.isBlank() || qty <= 0) return@launch
-        materialDao.insert(SewMaterialEntity(name = name.trim(), unit = unit, qty = qty, minQty = minQty, costPerUnitCents = costPerUnitCents))
-        if (deductFromTreasury && costPerUnitCents > 0L) {
-            val total = Math.round(qty * costPerUnitCents)
-            txDao.insert(
-                TransactionEntity(
+        if (name.isBlank() || !qty.isFinite() || qty <= 0.0 || !minQty.isFinite() || minQty < 0.0 || costPerUnitCents < 0L) {
+            showToast("تحقق من اسم المادة والكمية والحد الأدنى والتكلفة")
+            return@launch
+        }
+        val totalValue = qty * costPerUnitCents.toDouble()
+        if (!totalValue.isFinite() || totalValue > Long.MAX_VALUE.toDouble()) {
+            showToast("قيمة المخزون تتجاوز الحد المسموح")
+            return@launch
+        }
+        val total = Math.round(totalValue)
+        db.withTransaction {
+            materialDao.insert(SewMaterialEntity(
+                name = name.trim(), unit = unit, qty = qty, minQty = minQty,
+                costPerUnitCents = costPerUnitCents
+            ))
+            if (deductFromTreasury && total > 0L) {
+                txDao.insert(TransactionEntity(
                     ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
                     type = "out", category = "sew_out", name = "شراء مخزون خياطة: ${name.trim()}",
                     amountCents = total
-                )
-            )
+                ))
+            }
         }
         showToast("تمت إضافة ${name.trim()} للمخزون")
     }
 
     fun consumeSewMaterial(mat: SewMaterialEntity, usedQty: Double) = viewModelScope.launch {
-        if (usedQty <= 0 || usedQty > mat.qty) {
-            showToast("الكمية غير متوفرة")
+        if (!usedQty.isFinite() || usedQty <= 0.0) {
+            showToast("أدخل كمية استهلاك صحيحة")
             return@launch
         }
-        materialDao.update(mat.copy(qty = mat.qty - usedQty))
+        val changed = materialDao.changeQuantity(mat.id, -usedQty) == 1
+        showToast(if (changed) "تم تحديث كمية المخزون" else "الكمية المطلوبة غير متوفرة أو تغير رصيد المخزون")
     }
 
     fun restockSewMaterial(mat: SewMaterialEntity, addQty: Double) = viewModelScope.launch {
-        if (addQty <= 0) return@launch
-        materialDao.update(mat.copy(qty = mat.qty + addQty))
+        if (!addQty.isFinite() || addQty <= 0.0) {
+            showToast("أدخل كمية إضافة صحيحة")
+            return@launch
+        }
+        val changed = materialDao.changeQuantity(mat.id, addQty) == 1
+        showToast(if (changed) "تمت إضافة الكمية إلى المخزون" else "تعذر تحديث سجل المادة")
     }
 
-    fun deleteSewMaterial(id: Long) = viewModelScope.launch { materialDao.deleteById(id) }
+    fun deleteSewMaterial(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = materialDao.getById(id)
+            when {
+                current == null -> "المادة غير موجودة"
+                current.qty > 0.0 -> "لا يمكن حذف مادة ما زالت لها كمية في المخزون؛ استهلكها أو صحح كميتها أولاً"
+                else -> { materialDao.deleteById(id); null }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف سجل المادة الفارغ")
+    }
+
 
     fun addSewingMachine(machine: SewingMachine) = viewModelScope.launch {
-        if (machine.name.isBlank()) return@launch
+        if (machine.name.isBlank()) {
+            showToast("أدخل اسم الماكينة")
+            return@launch
+        }
+        if (!machine.operatingHours.isFinite() || machine.operatingHours < 0.0 ||
+            !machine.maintenanceIntervalHours.isFinite() || machine.maintenanceIntervalHours <= 0.0 ||
+            !machine.nextMaintenanceHours.isFinite() || machine.nextMaintenanceHours < 0.0
+        ) {
+            showToast("تحقق من ساعات التشغيل وفاصل الصيانة")
+            return@launch
+        }
         val saved = prefs.updateSewingMachines { current ->
             val nextId = (current.maxOfOrNull { it.id } ?: 0L) + 1L
-            current + machine.copy(id = nextId, name = machine.name.trim(), operatingHours = max(0.0, machine.operatingHours), maintenanceIntervalHours = max(0.0, machine.maintenanceIntervalHours))
+            current + machine.copy(id = nextId, name = machine.name.trim())
         }
         showToast(if (saved) "تمت إضافة الماكينة ${machine.name.trim()}" else "تعذر حفظ الماكينة، بيانات التخزين لم تتغير")
     }
     fun updateSewingMachine(machine: SewingMachine) = viewModelScope.launch {
-        val saved = prefs.updateSewingMachines { current ->
-            current.map { if (it.id == machine.id) machine.copy(name = machine.name.trim(), operatingHours = max(0.0, machine.operatingHours), maintenanceIntervalHours = max(0.0, machine.maintenanceIntervalHours)) else it }
+        if (machine.name.isBlank()) {
+            showToast("أدخل اسم الماكينة")
+            return@launch
         }
-        showToast(if (saved) "تم تحديث بيانات الماكينة" else "تعذر حفظ بيانات الماكينة")
+        if (!machine.operatingHours.isFinite() || machine.operatingHours < 0.0 ||
+            !machine.maintenanceIntervalHours.isFinite() || machine.maintenanceIntervalHours <= 0.0 ||
+            !machine.nextMaintenanceHours.isFinite() || machine.nextMaintenanceHours < 0.0
+        ) {
+            showToast("تحقق من ساعات التشغيل وفاصل الصيانة")
+            return@launch
+        }
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map {
+                if (it.id == machine.id) {
+                    found = true
+                    machine.copy(name = machine.name.trim())
+                } else it
+            }
+        }
+        showToast(if (!saved) "تعذر حفظ بيانات الماكينة" else if (found) "تم تحديث بيانات الماكينة" else "الماكينة غير موجودة")
     }
 
     fun deleteSewingMachine(id: Long) = viewModelScope.launch {
@@ -1144,8 +1915,26 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun updateSewingMachineHours(id: Long, hours: Double) = viewModelScope.launch {
-        if (!hours.isFinite() || hours < 0.0) return@launch
-        prefs.updateSewingMachines { current -> current.map { if (it.id == id) it.copy(operatingHours = hours) else it } }
+        if (!hours.isFinite() || hours < 0.0) {
+            showToast("أدخل قيمة صحيحة غير سالبة لساعات التشغيل")
+            return@launch
+        }
+        var found = false
+        val saved = prefs.updateSewingMachines { current ->
+            current.map {
+                if (it.id == id) {
+                    found = true
+                    it.copy(operatingHours = hours)
+                } else it
+            }
+        }
+        showToast(
+            when {
+                !saved -> "تعذر حفظ ساعات التشغيل"
+                !found -> "الماكينة غير موجودة"
+                else -> "تم تحديث ساعات التشغيل"
+            }
+        )
     }
 
     fun addSewingMaintenanceRecord(machineId: Long, record: SewingMaintenanceRecord) = viewModelScope.launch {
@@ -1274,43 +2063,67 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val today = DateUtils.todayISO()
         val ym = DateUtils.currentYM()
         val safePaid = min(priceCents, max(0L, paidCents))
-        sewServiceDao.insert(
-            SewServiceEntity(
-                client = client.trim(),
-                item = item.trim(),
-                meters = meters,
-                ratePerMeterCents = ratePerMeterCents,
-                priceCents = priceCents,
-                threadCostCents = max(0L, threadCostCents),
-                suppliesCostCents = max(0L, suppliesCostCents),
-                paidCents = safePaid,
-                dateISO = today,
-                ym = ym
-            )
-        )
-        if (safePaid > 0L) {
-            txDao.insert(
-                TransactionEntity(
-                    ym = ym, dateISO = today, accountId = "sewing", type = "in",
-                    category = "sew_in", name = "خدمة خياطة (${client.trim()}): ${item.trim()}",
-                    amountCents = safePaid
-                )
-            )
-        }
         val costs = max(0L, threadCostCents) + max(0L, suppliesCostCents)
-        if (costs > 0L) {
-            txDao.insert(
-                TransactionEntity(
-                    ym = ym, dateISO = today, accountId = "sewing", type = "out",
-                    category = "sew_out", name = "لوازم خدمة خياطة (${client.trim()})",
-                    amountCents = costs
+        db.withTransaction {
+            val serviceId = sewServiceDao.insert(
+                SewServiceEntity(
+                    client = client.trim(),
+                    item = item.trim(),
+                    meters = meters,
+                    ratePerMeterCents = ratePerMeterCents,
+                    priceCents = priceCents,
+                    threadCostCents = max(0L, threadCostCents),
+                    suppliesCostCents = max(0L, suppliesCostCents),
+                    paidCents = safePaid,
+                    dateISO = today,
+                    ym = ym
                 )
             )
+            if (safePaid > 0L) {
+                txDao.insert(
+                    TransactionEntity(
+                        ym = ym, dateISO = today, accountId = "sewing", type = "in",
+                        category = "sew_in", name = "خدمة خياطة (${client.trim()}): ${item.trim()}",
+                        amountCents = safePaid, sewServiceId = serviceId
+                    )
+                )
+            }
+            if (costs > 0L) {
+                txDao.insert(
+                    TransactionEntity(
+                        ym = ym, dateISO = today, accountId = "sewing", type = "out",
+                        category = "sew_out", name = "لوازم خدمة خياطة (${client.trim()})",
+                        amountCents = costs, sewServiceId = serviceId
+                    )
+                )
+            }
         }
         showToast("تم تسجيل خدمة خياطة ${client.trim()}")
     }
 
-    fun deleteSewService(id: Long) = viewModelScope.launch { sewServiceDao.deleteById(id) }
+    fun deleteSewService(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = sewServiceDao.getById(id)
+            if (current == null) {
+                "الخدمة غير موجودة"
+            } else {
+                val legacyCount = sewServiceDao.countLegacyLinkedTransactions(
+                    current.dateISO, current.ym,
+                    "خدمة خياطة (${current.client}): ${current.item}",
+                    "لوازم خدمة خياطة (${current.client})"
+                )
+                if (legacyCount > 0) {
+                    "لا يمكن حذف الخدمة بأمان: توجد حركات مالية قديمة غير مرتبطة بمعرّفها، احتفظ بالسجل حتى لا تضيع المطابقة"
+                } else if (current.paidCents > 0L || sewServiceDao.countLinkedTransactions(id) > 0) {
+                    "لا يمكن حذف خدمة لها حركات مالية مرتبطة؛ احتفظ بسجل الدخل والمصاريف"
+                } else {
+                    sewServiceDao.deleteById(id)
+                    null
+                }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف سجل الخدمة الذي لا يحتوي على حركات مالية مرتبطة")
+    }
 
     fun addSewProject(
         name: String,
@@ -1322,60 +2135,47 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         paidCents: Long,
         status: String
     ) = viewModelScope.launch {
-        if (name.isBlank()) {
-            showToast("أدخل اسم المشروع")
+        if (name.isBlank() || !meters.isFinite() || meters < 0.0 ||
+            fabricRateCents < 0L || suppliesCostCents < 0L || otherCostCents < 0L ||
+            salePriceCents < 0L || paidCents < 0L || paidCents > salePriceCents) {
+            showToast("تحقق من بيانات المشروع: الدفعة لا يمكن أن تتجاوز سعر البيع")
             return@launch
         }
-        val fabricCostCents = Math.round(max(0.0, meters) * max(0L, fabricRateCents))
-        val totalCost = fabricCostCents + max(0L, suppliesCostCents) + max(0L, otherCostCents)
+        val fabricCostCents = Math.round(meters * fabricRateCents.toDouble())
+        val totalCost = fabricCostCents + suppliesCostCents + otherCostCents
         val today = DateUtils.todayISO()
         val ym = DateUtils.currentYM()
-        sewProjectDao.insert(
-            SewProjectEntity(
-                name = name.trim(),
-                meters = max(0.0, meters),
-                fabricRateCents = max(0L, fabricRateCents),
-                fabricCostCents = fabricCostCents,
-                suppliesCostCents = max(0L, suppliesCostCents),
-                otherCostCents = max(0L, otherCostCents),
-                salePriceCents = max(0L, salePriceCents),
-                paidCents = max(0L, paidCents),
-                status = status,
-                dateISO = today,
-                ym = ym
-            )
-        )
-        if (totalCost > 0L) {
-            txDao.insert(
-                TransactionEntity(
-                    ym = ym, dateISO = today, accountId = "sewing", type = "out",
-                    category = "sew_out", name = "تكلفة مشروع خاص: ${name.trim()}",
-                    amountCents = totalCost
-                )
-            )
-        }
-        if (paidCents > 0L) {
-            txDao.insert(
-                TransactionEntity(
-                    ym = ym, dateISO = today, accountId = "sewing", type = "in",
-                    category = "sew_in", name = "مبيعات مشروع خاص: ${name.trim()}",
-                    amountCents = paidCents
-                )
-            )
+        db.withTransaction {
+            val projectId = sewProjectDao.insert(SewProjectEntity(
+                name = name.trim(), meters = meters, fabricRateCents = fabricRateCents,
+                fabricCostCents = fabricCostCents, suppliesCostCents = suppliesCostCents,
+                otherCostCents = otherCostCents, salePriceCents = salePriceCents,
+                paidCents = paidCents, status = status, dateISO = today, ym = ym
+            ))
+            if (totalCost > 0L) txDao.insert(TransactionEntity(
+                ym = ym, dateISO = today, accountId = "sewing", type = "out",
+                category = "sew_out", name = "تكلفة مشروع خاص: ${name.trim()}",
+                amountCents = totalCost, sewProjectId = projectId
+            ))
+            if (paidCents > 0L) txDao.insert(TransactionEntity(
+                ym = ym, dateISO = today, accountId = "sewing", type = "in",
+                category = "sew_in", name = "مبيعات مشروع خاص: ${name.trim()}",
+                amountCents = paidCents, sewProjectId = projectId
+            ))
         }
         showToast("تم تسجيل المشروع الخاص ${name.trim()}")
     }
 
-    fun recordSewProjectPayment(project: SewProjectEntity, amountCents: Long) = viewModelScope.launch {
+    fun recordSewProjectPayment(project: SewProjectEntity, amountCents: Long, requestId: String) = viewModelScope.launch {
         val error = db.withTransaction {
             val current = sewProjectDao.getById(project.id)
             when {
                 current == null -> "المشروع غير موجود"
+                requestId.isBlank() -> "تعذر التحقق من طلب التحصيل"
                 amountCents <= 0L -> "أدخل مبلغاً صحيحاً"
                 amountCents > (current.salePriceCents - current.paidCents).coerceAtLeast(0L) -> "المبلغ أكبر من المتبقي للتحصيل"
                 else -> {
-                    sewProjectDao.update(current.copy(paidCents = current.paidCents + amountCents))
-                    txDao.insert(
+                    val transactionId = txDao.insertIfNew(
                         TransactionEntity(
                             ym = DateUtils.currentYM(),
                             dateISO = DateUtils.todayISO(),
@@ -1383,10 +2183,16 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                             type = "in",
                             category = "sew_in",
                             name = "دفعة مشروع خاص: ${current.name}",
-                            amountCents = amountCents
+                            amountCents = amountCents, sewProjectId = current.id,
+                            idempotencyKey = "sew-project-payment:$requestId"
                         )
                     )
-                    null
+                    if (transactionId == -1L) {
+                        "تم تسجيل هذه الدفعة مسبقاً"
+                    } else {
+                        sewProjectDao.update(current.copy(paidCents = current.paidCents + amountCents))
+                        null
+                    }
                 }
             }
         }
@@ -1395,15 +2201,50 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun updateSewProjectStatus(project: SewProjectEntity, status: String) = viewModelScope.launch {
-        sewProjectDao.update(project.copy(status = status))
+        db.withTransaction {
+            val current = sewProjectDao.getById(project.id) ?: return@withTransaction
+            sewProjectDao.update(current.copy(status = status))
+        }
     }
 
-    fun deleteSewProject(id: Long) = viewModelScope.launch { sewProjectDao.deleteById(id) }
+    fun deleteSewProject(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = sewProjectDao.getById(id)
+            if (current == null) {
+                "المشروع غير موجود"
+            } else {
+                val legacyCount = sewProjectDao.countLegacyLinkedTransactions(
+                    current.dateISO, current.ym,
+                    "تكلفة مشروع خاص: ${current.name}",
+                    "مبيعات مشروع خاص: ${current.name}",
+                    "دفعة مشروع خاص: ${current.name}"
+                )
+                if (legacyCount > 0) {
+                    "لا يمكن حذف المشروع بأمان: توجد حركات مالية قديمة غير مرتبطة بمعرّفه، احتفظ بالسجل حتى لا تضيع المطابقة"
+                } else if (current.paidCents > 0L || current.fabricCostCents > 0L || current.suppliesCostCents > 0L || current.otherCostCents > 0L || sewProjectDao.countLinkedTransactions(id) > 0) {
+                    "لا يمكن حذف مشروع له حركات مالية مرتبطة؛ احتفظ بسجل المبيعات والتكاليف"
+                } else {
+                    sewProjectDao.deleteById(id)
+                    null
+                }
+            }
+        }
+        if (result != null) showToast(result) else showToast("تم حذف سجل المشروع الذي لا يحتوي على حركات مالية مرتبطة")
+    }
 
     fun addSewingMeterIncome(meters: Double, rateCents: Long, note: String) = viewModelScope.launch {
-        val amt = Math.round(meters * rateCents)
-        if (meters <= 0 || amt <= 0L) {
-            showToast("أدخل عدد الأمتار والسعر")
+        if (!meters.isFinite() || meters <= 0.0 || rateCents <= 0L) {
+            showToast("أدخل عدد الأمتار والسعر بشكل صحيح")
+            return@launch
+        }
+        val calculatedAmount = meters * rateCents.toDouble()
+        if (!calculatedAmount.isFinite() || calculatedAmount >= Long.MAX_VALUE.toDouble()) {
+            showToast("قيمة مدخول الخياطة تتجاوز الحد المسموح")
+            return@launch
+        }
+        val amt = Math.round(calculatedAmount)
+        if (amt <= 0L) {
+            showToast("قيمة المدخول صغيرة جداً أو غير صالحة")
             return@launch
         }
         txDao.insert(
@@ -1418,8 +2259,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun addSewingThreadExpense(qty: Int, priceCents: Long) = viewModelScope.launch {
-        val amt = qty * priceCents
-        if (qty <= 0 || amt <= 0L) return@launch
+        if (qty <= 0 || priceCents <= 0L || priceCents > Long.MAX_VALUE / qty.toLong()) {
+            showToast("تحقق من عدد بكرات الخيط وسعر الواحدة")
+            return@launch
+        }
+        val amt = qty.toLong() * priceCents
         txDao.insert(
             TransactionEntity(
                 ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
@@ -1450,27 +2294,33 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم تسجيل دين الخياطة")
     }
 
-    fun paySewDebt(debt: CreditorDebtEntity, amountCents: Long) = viewModelScope.launch {
-        val rem = max(0L, debt.amountCents - debt.paidCents)
-        if (amountCents <= 0L || amountCents > rem) {
-            showToast("المبلغ غير صالح أو يتجاوز المتبقي")
-            return@launch
+    fun paySewDebt(debt: CreditorDebtEntity, amountCents: Long, requestId: String) = viewModelScope.launch {
+        val error = db.withTransaction {
+            val current = debtDao.getById(debt.id)
+            when {
+                current == null -> "الدين غير موجود"
+                amountCents <= 0L || amountCents > max(0L, current.amountCents - current.paidCents) -> "المبلغ غير صالح أو يتجاوز المتبقي"
+                requestId.isBlank() -> "تعذر التحقق من معرّف الدفعة؛ أعد فتح نافذة الدفع"
+                current.kind != "sew_debt_in" && current.kind != "sew_debt_out" -> "نوع الدين غير صحيح"
+                else -> {
+                    val isIn = current.kind == "sew_debt_in"
+                    val transactionId = txDao.insertIfNew(TransactionEntity(
+                        ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
+                        type = if (isIn) "in" else "out", category = if (isIn) "sew_in" else "sew_out",
+                        name = (if (isIn) "تحصيل دفعة دين من " else "تسديد دفعة دين إلى ") + current.creditor,
+                        amountCents = amountCents, creditor = current.creditor,
+                        idempotencyKey = requestId.trim()
+                    ))
+                    if (transactionId == -1L) {
+                        "هذه الدفعة سبق تسجيلها؛ لم يُضف أي مبلغ مرة ثانية"
+                    } else {
+                        debtDao.update(current.copy(paidCents = current.paidCents + amountCents, settled = current.paidCents + amountCents >= current.amountCents))
+                        null
+                    }
+                }
+            }
         }
-        val newPaid = debt.paidCents + amountCents
-        debtDao.update(debt.copy(paidCents = newPaid, settled = newPaid >= debt.amountCents))
-        val isIn = debt.kind == "sew_debt_in"
-        txDao.insert(
-            TransactionEntity(
-                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                accountId = "sewing",
-                type = if (isIn) "in" else "out",
-                category = if (isIn) "sew_in" else "sew_out",
-                name = (if (isIn) "تحصيل دفعة دين من " else "تسديد دفعة دين إلى ") + debt.creditor,
-                amountCents = amountCents,
-                creditor = debt.creditor
-            )
-        )
-        showToast("تم تسجيل الدفعة")
+        if (error != null) showToast(error) else showToast("تم تسجيل الدفعة")
     }
 
     // --- Tools & Settings ---
@@ -1587,6 +2437,18 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم تعديل المنتج")
     }
 
+    fun setCatalogProductImage(name: String, categoryKey: String, imageUri: String) = viewModelScope.launch {
+        val current = uiState.value.settings.customProducts
+        val existing = current.firstOrNull { it.name == name && it.categoryKey == categoryKey }
+        val base = existing ?: CatalogDefaults.products.firstOrNull {
+            it.name == name && it.categoryKey == categoryKey
+        } ?: return@launch
+        val updated = current.filterNot { it.name == name && it.categoryKey == categoryKey } +
+            base.copy(imageUri = imageUri)
+        prefs.updateCustomProducts(updated)
+        showToast("تم حفظ صورة $name")
+    }
+
     fun deleteCustomProduct(name: String, categoryKey: String) = viewModelScope.launch {
         val updated = uiState.value.settings.customProducts.filterNot { it.name == name && it.categoryKey == categoryKey }
         prefs.updateCustomProducts(updated)
@@ -1638,8 +2500,24 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun exportJsonBackup(): String {
         val s = uiState.value
+        var totalPatternBytes = 0L
+        val patternBackups = s.sewingPatterns.map { pattern ->
+            val source = File(pattern.uri)
+            require(source.isFile && source.canRead()) { "تعذر قراءة ملف الباترون: ${pattern.name}" }
+            val bytes = source.readBytes()
+            require(bytes.isNotEmpty() && bytes.size <= 20 * 1024 * 1024) { "حجم ملف الباترون غير صالح: ${pattern.name}" }
+            totalPatternBytes += bytes.size
+            require(totalPatternBytes <= 80L * 1024 * 1024) { "إجمالي ملفات الباترونات يتجاوز الحد المسموح للنسخة الاحتياطية" }
+            com.example.data.backup.SewingPatternBackup(
+                name = pattern.name,
+                mimeType = pattern.mimeType,
+                addedAt = pattern.addedAt,
+                contentBase64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+            )
+        }
         return BackupManager.encodeJson(
             SandooqiBackupBundle(
+                version = 4,
                 exportedAt = DateUtils.todayISO(),
                 settings = s.settings,
                 transactions = s.transactions,
@@ -1656,12 +2534,29 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 marketItems = s.marketItems,
                 priceChecks = s.priceChecks,
                 warranties = s.warranties,
-                monthRecords = s.monthRecords.values.toList()
+                monthRecords = s.monthRecords.values.toList(),
+                budgetEnvelopeBalances = s.budgetEnvelopeBalances.map { (id, balance) -> BudgetEnvelopeBalanceEntity(id, balance) },
+                budgetEnvelopeMovements = s.budgetEnvelopeMovements,
+                sewingPatterns = patternBackups
             )
         )
     }
 
-    fun isValidJsonBackup(raw: String): Boolean = BackupManager.decodeJson(raw) != null
+    fun isValidJsonBackup(raw: String): Boolean {
+        val bundle = BackupManager.decodeJson(raw) ?: return false
+        if (bundle.version < 4) return true
+        return runCatching {
+            var totalEncodedChars = 0L
+            bundle.sewingPatterns.forEach { pattern ->
+                require(pattern.name.isNotBlank() && pattern.contentBase64.isNotBlank())
+                val encodedSize = pattern.contentBase64.length.toLong()
+                require(encodedSize <= 28L * 1024 * 1024)
+                totalEncodedChars += encodedSize
+                require(totalEncodedChars <= 112L * 1024 * 1024)
+            }
+            true
+        }.getOrDefault(false)
+    }
 
     fun importJsonBackup(raw: String, importSettings: Boolean = false) = viewModelScope.launch {
         val bundle = BackupManager.decodeJson(raw)
@@ -1669,28 +2564,150 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("ملف النسخة الاحتياطية غير صالح")
             return@launch
         }
-        db.withTransaction {
-        txDao.clearAll(); txDao.insertAll(bundle.transactions)
-        debtDao.clearAll(); debtDao.insertAll(bundle.debts)
-        oblDao.clearAll(); oblDao.insertAll(bundle.obligations)
-        facDao.clearAll(); facDao.insertAll(bundle.facPlans)
-        goalDao.clearAll(); goalDao.insertAll(bundle.goals)
-        seasonDao.clearAll(); seasonDao.insertAll(bundle.seasonalBudgets)
-        orderDao.clearAll(); orderDao.insertAll(bundle.orders)
-        sewServiceDao.clearAll(); sewServiceDao.insertAll(bundle.sewServices)
-        sewProjectDao.clearAll(); sewProjectDao.insertAll(bundle.sewProjects)
-        materialDao.clearAll(); materialDao.insertAll(bundle.sewMaterials)
-        measDao.clearAll(); measDao.insertAll(bundle.measurements)
-        marketDao.clearAll(); marketDao.insertAll(bundle.marketItems)
-        priceDao.clearAll(); priceDao.insertAll(bundle.priceChecks)
-        warrantyDao.clearAll(); warrantyDao.insertAll(bundle.warranties)
-        monthDao.clearAll(); monthDao.insertAll(bundle.monthRecords)
-        }
-        if (importSettings) {
-            try { prefs.applySettings(bundle.settings) } catch (_: Exception) { showToast("تمت استعادة البيانات، لكن تعذر استيراد الإعدادات"); return@launch
+
+        var previousSettings: SandooqiSettings? = null
+        val appFiles = getApplication<Application>().filesDir
+        val livePatternDir = File(appFiles, "sewing_patterns")
+        var stagedPatternDir: File? = null
+        var previousPatternDir: File? = null
+        var installedPatternDir: File? = null
+        var databaseImportCommitted = false
+        try {
+            if (importSettings) {
+                previousSettings = prefs.settingsFlow.first()
             }
+
+            // Keep a recoverable copy of the current data before replacing anything.
+            // If the safety copy cannot be written, abort the import before touching the database.
+            val safetyDir = File(getApplication<Application>().filesDir, "safety_backups")
+            if (!safetyDir.exists() && !safetyDir.mkdirs()) {
+                throw IllegalStateException("تعذر إنشاء مجلد نسخة الحماية")
+            }
+            val safetyFile = File(safetyDir, "pre_import_${System.currentTimeMillis()}.json")
+            withContext(Dispatchers.IO) {
+                safetyFile.writeText(exportJsonBackup(), Charsets.UTF_8)
+            }
+
+            // Older backups did not contain portable pattern files; keep the current archive.
+            val replacePatterns = bundle.version >= 4
+            val importedPatterns = if (replacePatterns) withContext(Dispatchers.IO) {
+                val stage = File(appFiles, "sewing_patterns_import_${System.currentTimeMillis()}")
+                check(stage.mkdirs()) { "تعذر تجهيز ملفات الباترونات" }
+                stagedPatternDir = stage
+                var totalBytes = 0L
+                bundle.sewingPatterns.mapIndexed { index, pattern ->
+                    require(pattern.name.isNotBlank())
+                    val bytes = Base64.decode(pattern.contentBase64, Base64.DEFAULT)
+                    require(bytes.isNotEmpty() && bytes.size <= 20 * 1024 * 1024)
+                    totalBytes += bytes.size
+                    require(totalBytes <= 80L * 1024 * 1024)
+                    val fileName = "pattern_${index + 1}_${System.currentTimeMillis()}.pdf"
+                    val target = File(stage, fileName)
+                    target.writeBytes(bytes)
+                    check(target.length() == bytes.size.toLong())
+                    SewingPatternEntity(
+                        name = pattern.name,
+                        uri = File(livePatternDir, fileName).absolutePath,
+                        mimeType = pattern.mimeType.ifBlank { "application/pdf" },
+                        addedAt = pattern.addedAt
+                    )
+                }
+            } else emptyList()
+
+            if (replacePatterns) withContext(Dispatchers.IO) {
+                if (livePatternDir.exists()) {
+                    val oldDir = File(appFiles, "sewing_patterns_previous_${System.currentTimeMillis()}")
+                    check(livePatternDir.renameTo(oldDir)) { "تعذر حفظ ملفات الباترونات الحالية" }
+                    previousPatternDir = oldDir
+                }
+                val stage = stagedPatternDir ?: error("مجلد الباترونات المؤقت غير موجود")
+                if (!stage.renameTo(livePatternDir)) {
+                    previousPatternDir?.renameTo(livePatternDir)
+                    previousPatternDir = null
+                    error("تعذر تثبيت ملفات الباترونات المستوردة")
+                }
+                stagedPatternDir = null
+                installedPatternDir = livePatternDir
+            }
+
+            safetyDir.listFiles()
+                ?.filter { it.isFile && it.name.startsWith("pre_import_") }
+                ?.sortedByDescending { it.lastModified() }
+                ?.drop(5)
+                ?.forEach { it.delete() }
+
+            db.withTransaction {
+                txDao.clearAll(); txDao.insertAll(bundle.transactions)
+                debtDao.clearAll(); debtDao.insertAll(bundle.debts)
+                oblDao.clearAll(); oblDao.insertAll(bundle.obligations)
+                facDao.clearAll(); facDao.insertAll(bundle.facPlans)
+                goalDao.clearAll(); goalDao.insertAll(bundle.goals)
+                seasonDao.clearAll(); seasonDao.insertAll(bundle.seasonalBudgets)
+                orderDao.clearAll(); orderDao.insertAll(bundle.orders)
+                sewServiceDao.clearAll(); sewServiceDao.insertAll(bundle.sewServices)
+                sewProjectDao.clearAll(); sewProjectDao.insertAll(bundle.sewProjects)
+                materialDao.clearAll(); materialDao.insertAll(bundle.sewMaterials)
+                measDao.clearAll(); measDao.insertAll(bundle.measurements)
+                marketDao.clearAll(); marketDao.insertAll(bundle.marketItems)
+                priceDao.clearAll(); priceDao.insertAll(bundle.priceChecks)
+                warrantyDao.clearAll(); warrantyDao.insertAll(bundle.warranties)
+                monthDao.clearAll(); monthDao.insertAll(bundle.monthRecords)
+                // Version 2 backups predate budget-envelope persistence. Preserve current
+                // envelope balances/history when importing those older files.
+                if (bundle.version >= 3) {
+                    budgetEnvelopeDao.clearAllBalances(); budgetEnvelopeDao.insertAllBalances(bundle.budgetEnvelopeBalances)
+                    budgetEnvelopeDao.clearAllMovements(); budgetEnvelopeDao.insertAllMovements(bundle.budgetEnvelopeMovements)
+                }
+                if (replacePatterns) {
+                    sewingPatternDao.clearAll()
+                    importedPatterns.forEach { sewingPatternDao.insert(it) }
+                }
+
+                // Keep settings opt-in, and include them in the guarded restore operation.
+                if (importSettings) prefs.applySettings(bundle.settings)
+            }
+            databaseImportCommitted = true
+
+            withContext(NonCancellable + Dispatchers.IO) {
+                previousPatternDir?.deleteRecursively()
+                stagedPatternDir?.deleteRecursively()
+            }
+            previousPatternDir = null
+            installedPatternDir = null
+            stagedPatternDir = null
+            showToast("تمت الاستعادة بنجاح، وحُفظت نسخة حماية من البيانات السابقة داخل التطبيق")
+        } catch (cancelled: CancellationException) {
+            if (!databaseImportCommitted) {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    stagedPatternDir?.deleteRecursively()
+                    if (installedPatternDir != null) livePatternDir.deleteRecursively()
+                    previousPatternDir?.let { previous ->
+                        if (livePatternDir.exists()) livePatternDir.deleteRecursively()
+                        previous.renameTo(livePatternDir)
+                    }
+                }
+                previousSettings?.let { old ->
+                    withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
+                }
+            }
+            throw cancelled
+        } catch (_: Exception) {
+            // If the database transaction failed, restore only files moved by this import.
+            if (!databaseImportCommitted) {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    stagedPatternDir?.deleteRecursively()
+                    if (installedPatternDir != null) livePatternDir.deleteRecursively()
+                    previousPatternDir?.let { previous ->
+                        if (livePatternDir.exists()) livePatternDir.deleteRecursively()
+                        previous.renameTo(livePatternDir)
+                    }
+                }
+                previousSettings?.let { old ->
+                    withContext(NonCancellable) { runCatching { prefs.applySettings(old) } }
+                }
+            }
+            showToast("تعذر استيراد النسخة الاحتياطية؛ لم يتم اعتماد التغييرات")
         }
-        showToast("تمت استعادة النسخة الاحتياطية بنجاح")
     }
 
     fun selectiveReset(
@@ -1701,44 +2718,80 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         resetSewDebts: Boolean
     ) = viewModelScope.launch {
         val ym = DateUtils.currentYM()
-        if (resetSalary) {
-            val existing = monthDao.getByYm(ym) ?: MonthRecordEntity(ym = ym)
-            monthDao.upsert(existing.copy(salary1Cents = 0L, salary2Cents = 0L))
+        val error = db.withTransaction {
+            val transactions = txDao.getAll()
+            if (resetFamilyMonth) {
+                val familyMonth = transactions.filter { it.accountId == "family" && it.ym == ym }
+                val hasLinkedFinancialState = familyMonth.any {
+                    it.homeDebtId != null || it.isCreditPurchase ||
+                        it.category == "debt_payment" || it.category == "bill" ||
+                        it.name.startsWith("التزام شهري:") ||
+                        it.name.startsWith("تسديد كراء") || it.name.startsWith("تحصيل كراء")
+                }
+                if (hasLinkedFinancialState) {
+                    return@withTransaction "تعذر تصفير حركات العائلة لهذا الشهر: توجد دفعات مرتبطة بديون أو التزامات أو كراء؛ احتفظ بتطابق السجلات"
+                }
+            }
+            if (resetSewingAccount) {
+                val sewingTransactions = transactions.filter {
+                    it.accountId == "sewing" || it.transferFromAccountId == "sewing" || it.transferToAccountId == "sewing"
+                }
+                val hasLinkedFinancialState = sewingTransactions.any {
+                    it.orderId != null || it.sewServiceId != null || it.sewProjectId != null ||
+                        it.name.startsWith("تحصيل دفعة دين") || it.name.startsWith("تسديد دفعة دين")
+                }
+                if (hasLinkedFinancialState) {
+                    return@withTransaction "تعذر تصفير حساب الخياطة: توجد دفعات مرتبطة بطلبيات أو خدمات أو مشاريع أو ديون؛ احتفظ بتطابق السجلات"
+                }
+            }
+            if (resetSalary) {
+                val existing = monthDao.getByYm(ym) ?: MonthRecordEntity(ym = ym)
+                monthDao.upsert(existing.copy(salary1Cents = 0L, salary2Cents = 0L))
+            }
+            if (resetFamilyMonth) txDao.clearFamilyMonth(ym)
+            if (resetSewingAccount) txDao.clearSewingAccount()
+            if (resetHomeDebts) debtDao.clearHomeAndBillDebts()
+            if (resetSewDebts) debtDao.clearSewingDebts()
+            null
         }
-        if (resetFamilyMonth) {
-            txDao.clearFamilyMonth(ym)
-        }
-        if (resetSewingAccount) {
-            txDao.clearSewingAccount()
-        }
-        if (resetHomeDebts) {
-            debtDao.clearHomeAndBillDebts()
-        }
-        if (resetSewDebts) {
-            debtDao.clearSewingDebts()
-        }
-        showToast("تم تصفير الأقسام المحددة بنجاح")
+        if (error != null) showToast(error) else showToast("تم تصفير الأقسام المحددة بنجاح")
     }
 
     fun resetAllData() = viewModelScope.launch {
-        txDao.clearAll()
-        debtDao.clearAll()
-        oblDao.clearAll()
-        facDao.clearAll()
-        goalDao.clearAll()
-        seasonDao.clearAll()
-        orderDao.clearAll()
-        sewServiceDao.clearAll()
-        sewProjectDao.clearAll()
-        materialDao.clearAll()
-        measDao.clearAll()
-        marketDao.clearAll()
-        priceDao.clearAll()
-        warrantyDao.clearAll()
-        monthDao.clearAll()
-        monthDao.upsert(MonthRecordEntity(ym = DateUtils.currentYM(), salary1Cents = 0L, salary2Cents = 0L))
-        goalDao.insert(SavingsGoalEntity(name = "حصّالة الطوارئ والعيد", targetCents = 50_000_00L))
-        showToast("تم تصفير جميع البيانات")
+        db.withTransaction {
+            txDao.clearAll()
+            debtDao.clearAll()
+            oblDao.clearAll()
+            facDao.clearAll()
+            goalDao.clearAll()
+            seasonDao.clearAll()
+            orderDao.clearAll()
+            sewServiceDao.clearAll()
+            sewProjectDao.clearAll()
+            materialDao.clearAll()
+            measDao.clearAll()
+            sewingPatternDao.clearAll()
+            marketDao.clearAll()
+            priceDao.clearAll()
+            warrantyDao.clearAll()
+            monthDao.clearAll()
+            budgetEnvelopeDao.clearAllBalances()
+            budgetEnvelopeDao.clearAllMovements()
+            monthDao.upsert(MonthRecordEntity(ym = DateUtils.currentYM(), salary1Cents = 0L, salary2Cents = 0L))
+            goalDao.insert(SavingsGoalEntity(name = "حصّالة الطوارئ والعيد", targetCents = 50_000_00L))
+        }
+
+        // Pattern files live outside Room, so remove their private archive after
+        // the database transaction has safely cleared the corresponding records.
+        val patternsDeleted = withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val patternsDir = File(getApplication<Application>().filesDir, "sewing_patterns")
+            !patternsDir.exists() || patternsDir.deleteRecursively()
+        }
+        if (patternsDeleted) {
+            showToast("تم تصفير جميع البيانات")
+        } else {
+            showToast("تم تصفير البيانات، لكن تعذر حذف بعض ملفات الباترونات")
+        }
     }
 
     private fun accountTitle(id: String) = when (id) {
@@ -1760,7 +2813,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val seasons: List<SeasonalBudgetEntity>,
         val orders: List<TailoringOrderEntity>,
         val mats: List<SewMaterialEntity>,
-        val meas: List<CustomerMeasurementEntity>
+        val meas: List<CustomerMeasurementEntity>,
+        val patterns: List<SewingPatternEntity> = emptyList()
     )
 
     private data class ExtrasPart(

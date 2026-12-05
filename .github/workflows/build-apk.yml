@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - feature/sewing-maintenance-and-budget
+      - feature/purple-3d-redesign
+      - feature/hisabati-v5-emerald-vision
   workflow_dispatch:
 
 permissions:
@@ -44,6 +46,11 @@ jobs:
           test -n "$KEYSTORE_BASE64" || { echo "Missing KEYSTORE_BASE64"; exit 1; }
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/my-upload-key.jks"
           echo "KEYSTORE_PATH=$RUNNER_TEMP/my-upload-key.jks" >> "$GITHUB_ENV"
+      - name: Print Android release certificate SHA-1 (public fingerprint only)
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          keytool -list -v -keystore "$KEYSTORE_PATH" -alias upload -storepass "$STORE_PASSWORD" | grep -E 'SHA1:|SHA-1:'
       - name: Build Release APK
         env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}

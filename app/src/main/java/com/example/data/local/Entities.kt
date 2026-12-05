@@ -1,9 +1,10 @@
 package com.example.data.local
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "transactions")
+@Entity(tableName = "transactions", indices = [Index(value = ["idempotencyKey"], unique = true)])
 data class TransactionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val ym: String,
@@ -23,7 +24,10 @@ data class TransactionEntity(
     val isCreditPurchase: Boolean = false,
     val personName: String = "",
     val note: String = "",
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val sewServiceId: Long? = null,
+    val sewProjectId: Long? = null,
+    val idempotencyKey: String? = null
 )
 
 @Entity(tableName = "creditor_debts")
@@ -114,7 +118,10 @@ data class TailoringOrderEntity(
     val checklistMask: Int = 0, // bitmask for 4 prep steps: قص, سرفلة, خياطة, كيّ وتغليف
     val isDone: Boolean = false,
     val isCancelled: Boolean = false,
-    val note: String = ""
+    val note: String = "",
+    // Append-only timestamped production-stage events: epochMillis|stage, one per line.
+    val stageHistory: String = "",
+    val assignedWorker: String = ""
 )
 
 @Entity(tableName = "sew_services")
@@ -158,6 +165,15 @@ data class SewMaterialEntity(
     val costPerUnitCents: Long = 0L
 )
 
+@Entity(tableName = "sewing_patterns")
+data class SewingPatternEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val uri: String,
+    val mimeType: String = "application/pdf",
+    val addedAt: Long = System.currentTimeMillis()
+)
+
 @Entity(tableName = "customer_measurements")
 data class CustomerMeasurementEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -165,12 +181,14 @@ data class CustomerMeasurementEntity(
     val phone: String = "",
     val garmentType: String = "عام",
     val len: String = "",
+    val width: String = "",
     val shoulder: String = "",
     val chest: String = "",
     val waist: String = "",
     val hip: String = "",
     val sleeve: String = "",
-    val note: String = ""
+    val note: String = "",
+    val modelImageUris: String = ""
 )
 
 @Entity(tableName = "market_items")
@@ -181,7 +199,9 @@ data class MarketItemEntity(
     val unit: String = "حبة",
     val unitPriceCents: Long = 0L,
     val isDone: Boolean = false,
-    val category: String = "مواد غذائية"
+    val category: String = "مواد غذائية",
+    val imageUri: String = "",
+    val categoryKey: String = ""
 )
 
 @Entity(tableName = "price_checks")
@@ -216,4 +236,23 @@ data class MonthRecordEntity(
     val closedAt: String = "",
     val savedToGoalCents: Long = 0L,
     val carriedForwardCents: Long = 0L
+)
+
+
+@Entity(tableName = "budget_envelope_balances")
+data class BudgetEnvelopeBalanceEntity(
+    @PrimaryKey val envelopeId: Long,
+    val balanceCents: Long = 0L
+)
+
+@Entity(tableName = "budget_envelope_movements", indices = [Index("envelopeId"), Index("relatedEnvelopeId")])
+data class BudgetEnvelopeMovementEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val envelopeId: Long,
+    val relatedEnvelopeId: Long? = null,
+    val kind: String,
+    val amountCents: Long,
+    val dateISO: String,
+    val note: String = "",
+    val transactionId: Long? = null
 )

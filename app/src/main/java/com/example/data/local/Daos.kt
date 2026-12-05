@@ -10,17 +10,35 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TransactionDao {
+    @Query("SELECT * FROM transactions WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): TransactionEntity?
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE transferId = :transferId")
+    suspend fun countByTransferId(transferId: Long): Int
+
     @Query("SELECT * FROM transactions ORDER BY dateISO DESC, id DESC")
     fun observeAll(): Flow<List<TransactionEntity>>
 
+    @Query("SELECT * FROM transactions")
+    suspend fun getAll(): List<TransactionEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: TransactionEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfNew(item: TransactionEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<TransactionEntity>)
 
     @Query("DELETE FROM transactions WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE orderId = :orderId")
+    suspend fun countLinkedTransactions(orderId: Long): Int
+
+    @Query("DELETE FROM transactions WHERE orderId = :orderId")
+    suspend fun deleteByOrderId(orderId: Long): Int
 
     @Query("DELETE FROM transactions WHERE transferId = :transferId")
     suspend fun deleteByTransferId(transferId: Long)
@@ -39,6 +57,12 @@ interface TransactionDao {
 interface CreditorDebtDao {
     @Query("SELECT * FROM creditor_debts ORDER BY settled ASC, dateISO DESC, id DESC")
     fun observeAll(): Flow<List<CreditorDebtEntity>>
+
+    @Query("SELECT * FROM creditor_debts")
+    suspend fun getAll(): List<CreditorDebtEntity>
+
+    @Query("SELECT * FROM creditor_debts WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): CreditorDebtEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: CreditorDebtEntity): Long
@@ -70,6 +94,9 @@ interface ObligationDao {
     @Query("SELECT * FROM obligations ORDER BY id DESC")
     fun observeAll(): Flow<List<ObligationEntity>>
 
+    @Query("SELECT * FROM obligations WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): ObligationEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: ObligationEntity): Long
 
@@ -90,6 +117,9 @@ interface ObligationDao {
 interface FacPlanDao {
     @Query("SELECT * FROM fac_plans ORDER BY id DESC")
     fun observeAll(): Flow<List<FacPlanEntity>>
+
+    @Query("SELECT * FROM fac_plans WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): FacPlanEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: FacPlanEntity): Long
@@ -112,6 +142,9 @@ interface SavingsGoalDao {
     @Query("SELECT * FROM savings_goals ORDER BY id ASC")
     fun observeAll(): Flow<List<SavingsGoalEntity>>
 
+    @Query("SELECT * FROM savings_goals WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SavingsGoalEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: SavingsGoalEntity): Long
 
@@ -132,6 +165,9 @@ interface SavingsGoalDao {
 interface SeasonalBudgetDao {
     @Query("SELECT * FROM seasonal_budgets ORDER BY targetYM ASC, id DESC")
     fun observeAll(): Flow<List<SeasonalBudgetEntity>>
+
+    @Query("SELECT * FROM seasonal_budgets WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SeasonalBudgetEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: SeasonalBudgetEntity): Long
@@ -154,6 +190,9 @@ interface TailoringOrderDao {
     @Query("SELECT * FROM tailoring_orders ORDER BY isCancelled ASC, isDone ASC, id DESC")
     fun observeAll(): Flow<List<TailoringOrderEntity>>
 
+    @Query("SELECT * FROM tailoring_orders WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): TailoringOrderEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: TailoringOrderEntity): Long
 
@@ -174,6 +213,18 @@ interface TailoringOrderDao {
 interface SewServiceDao {
     @Query("SELECT * FROM sew_services ORDER BY dateISO DESC, id DESC")
     fun observeAll(): Flow<List<SewServiceEntity>>
+
+    @Query("SELECT * FROM sew_services WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SewServiceEntity?
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE sewServiceId IS NULL AND dateISO = :dateISO AND ym = :ym AND (name = :incomeName OR name = :expenseName)")
+    suspend fun countLegacyLinkedTransactions(dateISO: String, ym: String, incomeName: String, expenseName: String): Int
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE sewServiceId = :serviceId")
+    suspend fun countLinkedTransactions(serviceId: Long): Int
+
+    @Query("DELETE FROM transactions WHERE sewServiceId = :serviceId")
+    suspend fun deleteLinkedTransactions(serviceId: Long): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: SewServiceEntity): Long
@@ -207,6 +258,15 @@ interface SewProjectDao {
     @Update
     suspend fun update(item: SewProjectEntity)
 
+    @Query("SELECT COUNT(*) FROM transactions WHERE sewProjectId IS NULL AND ((dateISO = :dateISO AND ym = :ym AND (name = :costName OR name = :saleName)) OR name = :paymentName)")
+    suspend fun countLegacyLinkedTransactions(dateISO: String, ym: String, costName: String, saleName: String, paymentName: String): Int
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE sewProjectId = :projectId")
+    suspend fun countLinkedTransactions(projectId: Long): Int
+
+    @Query("DELETE FROM transactions WHERE sewProjectId = :projectId")
+    suspend fun deleteLinkedTransactions(projectId: Long): Int
+
     @Query("DELETE FROM sew_projects WHERE id = :id")
     suspend fun deleteById(id: Long)
 
@@ -218,6 +278,12 @@ interface SewProjectDao {
 interface SewMaterialDao {
     @Query("SELECT * FROM sew_materials ORDER BY id DESC")
     fun observeAll(): Flow<List<SewMaterialEntity>>
+
+    @Query("SELECT * FROM sew_materials WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SewMaterialEntity?
+
+    @Query("UPDATE sew_materials SET qty = qty + :delta WHERE id = :id AND qty + :delta >= 0")
+    suspend fun changeQuantity(id: Long, delta: Double): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: SewMaterialEntity): Long
@@ -232,6 +298,21 @@ interface SewMaterialDao {
     suspend fun deleteById(id: Long)
 
     @Query("DELETE FROM sew_materials")
+    suspend fun clearAll()
+}
+
+@Dao
+interface SewingPatternDao {
+    @Query("SELECT * FROM sewing_patterns ORDER BY addedAt DESC, id DESC")
+    fun observeAll(): Flow<List<SewingPatternEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(item: SewingPatternEntity): Long
+
+    @Query("DELETE FROM sewing_patterns WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM sewing_patterns")
     suspend fun clearAll()
 }
 
@@ -321,6 +402,9 @@ interface MonthRecordDao {
     @Query("SELECT * FROM month_records ORDER BY ym DESC")
     fun observeAll(): Flow<List<MonthRecordEntity>>
 
+    @Query("SELECT * FROM month_records")
+    suspend fun getAll(): List<MonthRecordEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(item: MonthRecordEntity)
 
@@ -332,4 +416,50 @@ interface MonthRecordDao {
 
     @Query("DELETE FROM month_records")
     suspend fun clearAll()
+}
+
+
+@Dao
+interface BudgetEnvelopeDao {
+    @Query("SELECT COUNT(*) FROM budget_envelope_movements WHERE transactionId = :transactionId")
+    suspend fun countMovementsForTransaction(transactionId: Long): Int
+
+    @Query("SELECT * FROM budget_envelope_balances")
+    fun observeBalances(): Flow<List<BudgetEnvelopeBalanceEntity>>
+
+    @Query("SELECT * FROM budget_envelope_balances")
+    suspend fun getAllBalances(): List<BudgetEnvelopeBalanceEntity>
+
+    @Query("SELECT * FROM budget_envelope_balances WHERE envelopeId = :envelopeId LIMIT 1")
+    suspend fun getBalance(envelopeId: Long): BudgetEnvelopeBalanceEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putBalance(item: BudgetEnvelopeBalanceEntity)
+
+    @Query("DELETE FROM budget_envelope_balances WHERE envelopeId = :envelopeId")
+    suspend fun deleteBalance(envelopeId: Long)
+
+    @Query("UPDATE budget_envelope_balances SET balanceCents = balanceCents + :delta WHERE envelopeId = :envelopeId AND balanceCents + :delta >= 0")
+    suspend fun changeBalance(envelopeId: Long, delta: Long): Int
+
+    @Query("SELECT * FROM budget_envelope_movements WHERE envelopeId = :envelopeId OR relatedEnvelopeId = :envelopeId ORDER BY id DESC")
+    fun observeMovements(envelopeId: Long): Flow<List<BudgetEnvelopeMovementEntity>>
+
+    @Insert
+    suspend fun insertMovement(item: BudgetEnvelopeMovementEntity): Long
+
+    @Query("SELECT * FROM budget_envelope_movements ORDER BY id ASC")
+    fun observeAllMovements(): Flow<List<BudgetEnvelopeMovementEntity>>
+
+    @Query("DELETE FROM budget_envelope_balances")
+    suspend fun clearAllBalances()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllBalances(items: List<BudgetEnvelopeBalanceEntity>)
+
+    @Query("DELETE FROM budget_envelope_movements")
+    suspend fun clearAllMovements()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllMovements(items: List<BudgetEnvelopeMovementEntity>)
 }

@@ -1,8 +1,14 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SectionPdfExportButton
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,6 +23,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -30,10 +40,9 @@ import com.example.ui.components.MonthPickerRow
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatTile
-import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
-import com.example.ui.theme.SewingViolet
+import com.example.ui.theme.SewingAccent
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
@@ -48,6 +57,7 @@ fun ReportsScreen(
     val privacy = state.settings.privacyMode
     val rep = state.selectedReport
     var txQuery by remember { mutableStateOf("") }
+    var txTypeFilter by remember { mutableStateOf("all") }
 
     val csvLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/csv")
@@ -79,6 +89,12 @@ fun ReportsScreen(
         }
     }
 
+    val visibleMonthTx = remember(monthTx, txTypeFilter) {
+        monthTx.filter { tx ->
+            txTypeFilter == "all" || tx.type == txTypeFilter
+        }
+    }
+
     val categoryTotals = remember(state.transactions, rep.ym) {
         state.transactions.filter {
             it.ym == rep.ym && it.type == "out" && !LedgerCalculator.isInternalTransfer(it)
@@ -96,8 +112,10 @@ fun ReportsScreen(
     }
     val sewingSalesCents = monthlySewingOrders.filterNot { it.isCancelled }.sumOf { it.totalCents } +
         monthlySewingServices.sumOf { it.priceCents }
+    // laborCents is the tailoring fee charged to the customer, not a workshop expense.
+    // Only recorded material and service-supply costs are deducted here.
     val sewingCostsCents = monthlySewingOrders.filterNot { it.isCancelled }
-        .sumOf { it.materialCostCents + it.laborCents } +
+        .sumOf { it.materialCostCents } +
         monthlySewingServices.sumOf { it.threadCostCents + it.suppliesCostCents }
     val sewingCollectedCents = monthlySewingOrders.filterNot { it.isCancelled }
         .sumOf { (it.paidCents - it.refundedCents).coerceAtLeast(0L) } +
@@ -111,6 +129,60 @@ fun ReportsScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            SectionPdfExportButton(
+                title = "التقارير والتحليلات",
+                fileName = "Hisabati_Report_${state.currentYM}.pdf",
+                details = buildList {
+                    add("الفترة: ${DateUtils.formatYM(rep.ym)}")
+                    add("إجمالي الرصيد: ${MoneyFormat.formatDzd(rep.combinedBalanceCents, false)}")
+                    add("المداخيل: ${MoneyFormat.formatDzd(rep.combinedIncomeCents, false)}")
+                    add("المصروف النقدي: ${MoneyFormat.formatDzd(rep.combinedOutCashCents, false)}")
+                    add("المصروف المسجل: ${MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, false)}")
+                    add("صافي التدفق: ${MoneyFormat.formatDzd(rep.combinedNetFlowCents, false)}")
+                    add("")
+                    add("توزيع المصاريف حسب الفئة")
+                    categoryTotals.forEach { (category, amount) ->
+                        add("$category: ${MoneyFormat.formatDzd(amount, false)}")
+                    }
+                    add("")
+                    add("تفاصيل الحركات الشهرية")
+                    monthTx.sortedBy { it.dateISO }.forEach { tx ->
+                        add("${tx.dateISO} | ${tx.name} | ${tx.expenseCategory.ifBlank { tx.category }} | ${tx.accountId} | ${tx.type} | ${MoneyFormat.formatDzd(tx.amountCents, false)} | ${tx.creditor} | ${tx.note}")
+                    }
+                    add("")
+                    add("تقرير الخياطة")
+                    add("عدد الطلبيات غير الملغاة: ${monthlySewingOrders.count { !it.isCancelled }}")
+                    add("المبيعات: ${MoneyFormat.formatDzd(sewingSalesCents, false)}")
+                    add("المقبوضات بعد الاسترداد: ${MoneyFormat.formatDzd(sewingCollectedCents, false)}")
+                    add("المواد واللوازم المسجلة: ${MoneyFormat.formatDzd(sewingCostsCents, false)}")
+                    add("المتبقي عند الزبائن: ${MoneyFormat.formatDzd(sewingReceivablesCents, false)}")
+                    add("المحصّل بعد التكاليف المسجلة: ${MoneyFormat.formatDzd(sewingRealizedNetCents, false)}")
+                    add("المبيعات بعد التكاليف المسجلة: ${MoneyFormat.formatDzd(sewingExpectedNetCents, false)}")
+                    monthlySewingOrders.forEach { order ->
+                        add("طلبية #${order.id} | ${order.client} | ${order.item} | ${if (order.isCancelled) "ملغاة" else order.stage} | الإجمالي: ${MoneyFormat.formatDzd(order.totalCents, false)} | المقبوض: ${MoneyFormat.formatDzd(order.paidCents, false)} | المسترد: ${MoneyFormat.formatDzd(order.refundedCents, false)}")
+                    }
+                    monthlySewingServices.forEach { service ->
+                        add("خدمة | ${service.dateISO} | ${service.client} | ${service.item} | السعر: ${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض: ${MoneyFormat.formatDzd(service.paidCents, false)}")
+                    }
+                    add("")
+                    add("مقارنة آخر ستة أشهر")
+                    last6Months.forEach { month ->
+                        add("${DateUtils.formatYM(month.ym)} | المداخيل: ${MoneyFormat.formatDzd(month.combinedIncomeCents, false)} | المصروف النقدي: ${MoneyFormat.formatDzd(month.combinedOutCashCents, false)} | صافي التدفق: ${MoneyFormat.formatDzd(month.combinedNetFlowCents, false)}")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        item {
+            com.example.ui.components.FintechScreenHeader(
+                title = "التقارير والتحليلات",
+                subtitle = "صورة واضحة لأدائك المالي والورشة",
+                icon = Icons.Rounded.InsertChart
+            )
+        }
+
         item {
             MonthPickerRow(
                 ym = rep.ym,
@@ -126,6 +198,42 @@ fun ReportsScreen(
                 containerColor = if (net >= 0L) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
                 else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
             ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                Icons.Rounded.AutoGraph,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                "ملخص الأداء",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                    Text(
+                        DateUtils.formatYM(rep.ym),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
                 SectionHeader(
                     title = if (net >= 0L) "فائض تدفق الشهر" else "عجز تدفق الشهر",
                     subtitle = "المداخيل مقابل الصرف النقدي الفعلي",
@@ -134,9 +242,18 @@ fun ReportsScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = MoneyFormat.formatDzd(net, privacy),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = if (net >= 0L) EmeraldMain else ExpenseRed,
-                    fontWeight = FontWeight.ExtraBold
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontFeatureSettings = "tnum",
+                        shadow = Shadow(
+                            color = (if (net >= 0L) IncomeGreen else ExpenseRed).copy(alpha = 0.20f),
+                            offset = Offset(1.2f, 2f),
+                            blurRadius = 2f
+                        )
+                    ),
+                    color = if (net >= 0L) IncomeGreen else ExpenseRed,
+                    maxLines = 2,
+                    softWrap = true
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -159,15 +276,15 @@ fun ReportsScreen(
         item {
             SandooqiCard {
                 SectionHeader(
-                    title = "تقرير الخياطة والمخاسير والفائدة",
+                    title = "تقرير الخياطة: المبيعات والتكاليف والأرباح",
                     subtitle = "طلبيات الورشة وخدمات خياطة الزبائن لشهر ${DateUtils.formatYM(rep.ym)}",
                     icon = Icons.Rounded.ContentCut
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatTile(
-                        "عدد الطلبيات",
-                        monthlySewingOrders.size.toString(),
+                        "عدد الطلبيات غير الملغاة",
+                        monthlySewingOrders.count { !it.isCancelled }.toString(),
                         MaterialTheme.colorScheme.primary,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
@@ -190,7 +307,7 @@ fun ReportsScreen(
                         Modifier.weight(1f)
                     )
                     StatTile(
-                        "تكاليف الطلبيات والخدمات",
+                        "المواد واللوازم المسجلة",
                         MoneyFormat.formatDzd(sewingCostsCents, privacy),
                         ExpenseRed,
                         MaterialTheme.colorScheme.surface,
@@ -200,14 +317,14 @@ fun ReportsScreen(
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatTile(
-                        "صافي المقبوضات بعد التكاليف",
+                        "المحصّل بعد التكاليف المسجلة",
                         MoneyFormat.formatDzd(sewingRealizedNetCents, privacy),
                         if (sewingRealizedNetCents >= 0L) IncomeGreen else ExpenseRed,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
                     )
                     StatTile(
-                        "الصافي المتوقع للطلبيات والخدمات",
+                        "المبيعات بعد التكاليف المسجلة",
                         MoneyFormat.formatDzd(sewingExpectedNetCents, privacy),
                         if (sewingExpectedNetCents >= 0L) IncomeGreen else ExpenseRed,
                         MaterialTheme.colorScheme.surface,
@@ -235,7 +352,7 @@ fun ReportsScreen(
                     )
                 }
                 Text(
-                    "صافي المقبوضات بعد التكاليف = المقبوضات الصافية − التكاليف المسجلة. والصافي المتوقع للطلبيات والخدمات = إجمالي المبيعات − التكاليف.",
+                    "المحصّل بعد التكاليف المسجلة = المقبوضات بعد الاسترداد − المواد واللوازم المسجلة، والمبيعات بعد التكاليف المسجلة = المبيعات − المواد واللوازم. لا تُطرح أجرة الخياطة المسجلة في الطلبية لأنها سعر خدمة للزبون وليست تكلفة ورشة. هذه المؤشرات لا تمثل صافي الربح قبل تسجيل أجور العمل والكهرباء واستهلاك الماكينات والصيانة. تُستبعد الطلبيات الملغاة من ملخص الورشة؛ أما التقرير العام فيعرض القبض والاسترداد في الشهر الذي سُجلت فيه كل حركة، لذلك قد تختلف أرقام الشهرين عند إلغاء طلبية أو رد دفعة لاحقاً.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -247,43 +364,133 @@ fun ReportsScreen(
             SandooqiCard {
                 SectionHeader(
                     title = "مقارنة آخر 6 أشهر",
-                    subtitle = "الأخضر: المداخيل • الأحمر: المصاريف",
+                    subtitle = "تطور الحركة المالية شهراً بعد شهر",
                     icon = Icons.Rounded.ShowChart
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(9.dp),
+                            shape = RoundedCornerShape(50),
+                            color = IncomeGreen
+                        ) {}
+                        Text(
+                            "المداخيل",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(9.dp),
+                            shape = RoundedCornerShape(50),
+                            color = ExpenseRed
+                        ) {}
+                        Text(
+                            "المصاريف",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        "6 أشهر",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 Spacer(Modifier.height(12.dp))
                 val maxVal = max(
                     1L,
                     last6Months.maxOf { max(it.combinedIncomeCents, it.combinedOutCashCents) }
                 ).toFloat()
+                val chartGridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f)
                 Canvas(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(140.dp)
+                        .height(156.dp)
                 ) {
-                    val slotW = size.width / last6Months.size
-                    val barW = (slotW * 0.28f).coerceAtLeast(8f)
-                    last6Months.forEachIndexed { index, m ->
-                        val centerX = slotW * index + slotW / 2f
-                        val inH = (m.combinedIncomeCents.toFloat() / maxVal) * (size.height - 16f)
-                        val outH = (m.combinedOutCashCents.toFloat() / maxVal) * (size.height - 16f)
-                        drawRoundRect(
+                    // Subtle guide lines make month-to-month comparisons easier to scan.
+                    for (line in 1..3) {
+                        val y = size.height * line / 4f
+                        drawLine(
+                            color = chartGridColor,
+                            start = Offset(0f, y),
+                            end = Offset(size.width, y),
+                            strokeWidth = 1f
+                        )
+                    }
+                    if (last6Months.isNotEmpty()) {
+                        val denominator = (last6Months.size - 1).coerceAtLeast(1).toFloat()
+                        val incomePoints = last6Months.mapIndexed { index, month ->
+                            Offset(
+                                x = size.width * index / denominator,
+                                y = size.height - (month.combinedIncomeCents.toFloat() / maxVal) * (size.height - 18f) - 9f
+                            )
+                        }
+                        val expensePoints = last6Months.mapIndexed { index, month ->
+                            Offset(
+                                x = size.width * index / denominator,
+                                y = size.height - (month.combinedOutCashCents.toFloat() / maxVal) * (size.height - 18f) - 9f
+                            )
+                        }
+
+                        fun smoothCurve(points: List<Offset>): Path {
+                            return Path().apply {
+                                if (points.isNotEmpty()) {
+                                    moveTo(points.first().x, points.first().y)
+                                    for (index in 0 until points.lastIndex) {
+                                        val start = points[index]
+                                        val end = points[index + 1]
+                                        val middleX = (start.x + end.x) / 2f
+                                        cubicTo(middleX, start.y, middleX, end.y, end.x, end.y)
+                                    }
+                                }
+                            }
+                        }
+
+                        drawPath(
+                            path = smoothCurve(incomePoints),
                             color = IncomeGreen,
-                            topLeft = Offset(centerX - barW - 3f, size.height - inH),
-                            size = Size(barW, max(4f, inH)),
-                            cornerRadius = CornerRadius(6f, 6f)
+                            style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
                         )
-                        drawRoundRect(
+                        drawPath(
+                            path = smoothCurve(expensePoints),
                             color = ExpenseRed,
-                            topLeft = Offset(centerX + 3f, size.height - outH),
-                            size = Size(barW, max(4f, outH)),
-                            cornerRadius = CornerRadius(6f, 6f)
+                            style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
                         )
+                        incomePoints.forEach { point ->
+                            drawCircle(IncomeGreen, radius = 4.dp.toPx(), center = point)
+                        }
+                        expensePoints.forEach { point ->
+                            drawCircle(ExpenseRed, radius = 4.dp.toPx(), center = point)
+                        }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
                     last6Months.forEach { m ->
-                        Text(DateUtils.formatShortMonth(m.ym), style = MaterialTheme.typography.labelSmall)
+                        val isSelectedMonth = m.ym == rep.ym
+                        Text(
+                            DateUtils.formatShortMonth(m.ym),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isSelectedMonth) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = if (isSelectedMonth) FontWeight.ExtraBold else FontWeight.Normal
+                        )
                     }
                 }
             }
@@ -295,8 +502,46 @@ fun ReportsScreen(
             item {
                 SandooqiCard {
                     SectionHeader(title = "توزيع المصاريف حسب الفئة", icon = Icons.Rounded.DonutLarge)
+                    Spacer(Modifier.height(12.dp))
+                    val categoryColors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, IncomeGreen, ExpenseRed, MaterialTheme.colorScheme.secondary, SewingAccent)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(148.dp)) {
+                            Canvas(modifier = Modifier.size(132.dp)) {
+                                var startAngle = -90f
+                                val strokeWidth = 20.dp.toPx()
+                                categoryTotals.forEachIndexed { index, entry ->
+                                    val sweep = entry.value.toFloat() / totalOut.toFloat() * 360f
+                                    drawArc(
+                                        color = categoryColors[index % categoryColors.size],
+                                        startAngle = startAngle,
+                                        sweepAngle = (sweep - 2.5f).coerceAtLeast(0f),
+                                        useCenter = false,
+                                        style = Stroke(width = strokeWidth)
+                                    )
+                                    startAngle += sweep
+                                }
+                            }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    "إجمالي المصاريف",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    MoneyFormat.formatDzd(totalOut, privacy),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(8.dp))
-                    categoryTotals.take(6).forEach { (cat, cents) ->
+                    categoryTotals.forEachIndexed { index, (cat, cents) ->
                         val ratio = min(1f, cents.toFloat() / totalOut.toFloat())
                         val animatedRatio by androidx.compose.animation.core.animateFloatAsState(
                             targetValue = ratio,
@@ -308,15 +553,32 @@ fun ReportsScreen(
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(cat, style = MaterialTheme.typography.bodySmall)
-                            Text("${MoneyFormat.formatDzd(cents, privacy)} (${(ratio * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium)
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Surface(
+                                    modifier = Modifier.size(9.dp),
+                                    shape = RoundedCornerShape(50),
+                                    color = categoryColors[index % categoryColors.size]
+                                ) {}
+                                Text(cat, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                            }
+                            Text(
+                                "${MoneyFormat.formatDzd(cents, privacy)} (${(ratio * 100).toInt()}%)",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
                         LinearProgressIndicator(
                             progress = { animatedRatio },
-                            color = SewingViolet,
-                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp))
+                            color = categoryColors[index % categoryColors.size],
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(5.dp))
                         )
                     }
                 }
@@ -329,36 +591,120 @@ fun ReportsScreen(
                 value = txQuery,
                 onValueChange = { txQuery = it },
                 label = { Text("تصفية حركات ${DateUtils.formatYM(rep.ym)}...") },
+                leadingIcon = {
+                    Icon(
+                        Icons.Rounded.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                },
+                trailingIcon = {
+                    if (txQuery.isNotEmpty()) {
+                        IconButton(
+                            onClick = { txQuery = "" },
+                            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                        ) {
+                            Icon(
+                                Icons.Rounded.Close,
+                                contentDescription = "مسح البحث",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
             )
         }
 
-        if (monthTx.isEmpty()) {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                listOf("all" to "الكل", "in" to "المداخيل", "out" to "المصاريف").forEach { (key, label) ->
+                    FilterChip(
+                        selected = txTypeFilter == key,
+                        onClick = { txTypeFilter = key },
+                        label = {
+                            Text(label, fontWeight = if (txTypeFilter == key) FontWeight.Bold else FontWeight.Medium)
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                            labelColor = MaterialTheme.colorScheme.onSurface,
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = if (txTypeFilter == key) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.72f)) else null,
+                        shape = RoundedCornerShape(50)
+                    )
+                }
+            }
+        }
+
+        if (visibleMonthTx.isEmpty()) {
             item {
                 EmptyStateCard(
                     title = "لا توجد حركات مطابقة في هذا الشهر",
-                    description = "جرّب الانتقال إلى شهر آخر أو إزالة نص البحث.",
+                    description = "جرّب تغيير نوع الحركة أو إزالة نص البحث.",
                     icon = Icons.Rounded.SearchOff
                 )
             }
         } else {
-            items(monthTx, key = { it.id }) { tx ->
+            items(visibleMonthTx, key = { it.id }) { tx ->
+                val isTransfer = LedgerCalculator.isInternalTransfer(tx)
+                val isCredit = tx.isCreditPurchase
+                val isIn = tx.type == "in" || (isTransfer && LedgerCalculator.transferDirectionFor(tx, tx.accountId) == "in")
+                val movementColor = when {
+                    isTransfer -> MaterialTheme.colorScheme.primary
+                    isCredit -> com.example.ui.theme.GoldAccent
+                    isIn -> IncomeGreen
+                    else -> ExpenseRed
+                }
+                val amountPrefix = if (isIn) "+" else "-"
                 SandooqiCard {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = movementColor.copy(alpha = 0.13f),
+                            border = BorderStroke(1.dp, movementColor.copy(alpha = 0.22f))
+                        ) {
+                            Box(modifier = Modifier.size(38.dp), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = when {
+                                        isTransfer -> Icons.Rounded.SwapHoriz
+                                        isCredit -> Icons.Rounded.CreditCard
+                                        isIn -> Icons.Rounded.ArrowDownward
+                                        else -> Icons.Rounded.ArrowUpward
+                                    },
+                                    contentDescription = null,
+                                    tint = movementColor
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(tx.name, style = MaterialTheme.typography.titleSmall)
-                            Text("${tx.dateISO} • ${tx.expenseCategory.ifBlank { tx.category }}", style = MaterialTheme.typography.bodySmall)
+                            Text(tx.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(
+                                "${tx.dateISO} • ${tx.expenseCategory.ifBlank { tx.category }}" + if (isCredit) " • دين" else "",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                         Text(
-                            text = MoneyFormat.formatDzd(tx.amountCents, privacy),
-                            color = if (tx.type == "in") IncomeGreen else ExpenseRed,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                            text = "$amountPrefix${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
+                            color = movementColor,
+                            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                            fontWeight = FontWeight.Bold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                            maxLines = 2,
+                            softWrap = true,
+                            modifier = Modifier.widthIn(max = 132.dp)
                         )
                     }
                 }

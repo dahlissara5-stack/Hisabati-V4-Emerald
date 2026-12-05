@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">صندوقي</string>
+    <string name="app_name">حساباتي</string>
     <string name="app_subtitle">إدارة مالية ذكية</string>
-    <string name="cd_app_logo">شعار صندوقي</string>
+    <string name="cd_app_logo">شعار حساباتي</string>
     <string name="cd_toggle_theme">تبديل الوضع الليلي</string>
     <string name="cd_toggle_privacy">إخفاء أو إظهار الأرصدة</string>
     <string name="cd_voice_entry">تسجيل سريع بالصوت</string>

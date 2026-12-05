@@ -1,6 +1,7 @@
 package com.example.ui.screens.sewing
 
 import android.content.Intent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,6 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CreditorDebtEntity
@@ -21,8 +24,10 @@ import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
+import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatTile
+import com.example.ui.theme.AlexandriaDisplayFontFamily
 import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
@@ -125,7 +130,7 @@ private fun SewingFinanceDashboardAndCashbox(
         state.orders.filter { !it.isCancelled && it.dateISO.startsWith(reportYm) }
     }
     val monthOrderSales = remember(monthOrders) { monthOrders.sumOf { it.totalCents } }
-    val monthOrderCosts = remember(monthOrders) { monthOrders.sumOf { it.materialCostCents + it.laborCents } }
+    val monthOrderCosts = remember(monthOrders) { monthOrders.sumOf { it.materialCostCents } }
     val monthOrderProfit = monthOrderSales - monthOrderCosts
     val monthUniqueClients = remember(monthOrders) { monthOrders.map { it.client.trim() }.filter { it.isNotBlank() }.distinct().size }
     val monthSewTxs = remember(state.transactions, reportYm) {
@@ -140,7 +145,7 @@ private fun SewingFinanceDashboardAndCashbox(
         state.orders.filter { !it.isCancelled && it.dateISO.startsWith(reportYear) }
     }
     val yearOrderSales = yearOrders.sumOf { it.totalCents }
-    val yearOrderCosts = yearOrders.sumOf { it.materialCostCents + it.laborCents }
+    val yearOrderCosts = yearOrders.sumOf { it.materialCostCents }
     val yearServiceProfit = state.sewServices.filter { it.dateISO.startsWith(reportYear) }
         .sumOf { it.priceCents - it.threadCostCents - it.suppliesCostCents }
     val yearProjectProfit = state.sewProjects.filter { it.dateISO.startsWith(reportYear) }
@@ -148,6 +153,16 @@ private fun SewingFinanceDashboardAndCashbox(
     val yearTransactions = state.transactions.filter { it.ym.startsWith(reportYear) && it.accountId == "sewing" }
     val yearCashIn = yearTransactions.filter { it.type == "in" }.sumOf { it.amountCents }
     val yearCashOut = yearTransactions.filter { it.type == "out" }.sumOf { it.amountCents }
+
+    // Outstanding balances from standalone sewing debts, kept separate from order receivables.
+    val sewingDebtReceivableCents = remember(state.sewDebts) {
+        state.sewDebts.filter { it.kind == "sew_debt_in" }
+            .sumOf { max(0L, it.amountCents - it.paidCents) }
+    }
+    val sewingDebtPayableCents = remember(state.sewDebts) {
+        state.sewDebts.filter { it.kind == "sew_debt_out" }
+            .sumOf { max(0L, it.amountCents - it.paidCents) }
+    }
 
     val filteredSewDebts = remember(state.sewDebts, dSearch, dFilter, today) {
         val q = dSearch.trim().lowercase()
@@ -166,6 +181,12 @@ private fun SewingFinanceDashboardAndCashbox(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FintechScreenHeader(
+            title = "مالية الورشة والخزينة",
+            subtitle = "المقبوضات والمستحقات والأرباح وحركة صندوق الخياطة",
+            icon = Icons.Rounded.AccountBalanceWallet
+        )
+
         // Receivables Entry & Panel
         SandooqiCard {
             Row(
@@ -174,7 +195,18 @@ private fun SewingFinanceDashboardAndCashbox(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("مستحقات الزبائن", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "مستحقات الزبائن",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontFamily = AlexandriaDisplayFontFamily,
+                            shadow = Shadow(
+                                color = GoldAccent.copy(alpha = 0.28f),
+                                offset = Offset(1.0f, 1.5f),
+                                blurRadius = 2.0f
+                            )
+                        ),
+                        fontWeight = FontWeight.ExtraBold
+                    )
                     Text("إجمالي الذمم: ${MoneyFormat.formatDzd(ws.clientReceivablesCents, privacy)}", style = MaterialTheme.typography.bodySmall, color = GoldAccent)
                 }
                 Button(onClick = { showReceivables = !showReceivables }) {
@@ -187,7 +219,24 @@ private fun SewingFinanceDashboardAndCashbox(
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("all" to "الكل", "delivered" to "المسلّمة", "open" to "الجارية").forEach { (k, lbl) ->
-                        FilterChip(selected = recFilter == k, onClick = { recFilter = k }, label = { Text(lbl) }, modifier = Modifier.weight(1f))
+                        FilterChip(
+                            selected = recFilter == k,
+                            onClick = { recFilter = k },
+                            label = { Text(lbl, fontWeight = if (recFilter == k) FontWeight.Bold else FontWeight.Medium) },
+                            shape = RoundedCornerShape(50),
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                                labelColor = MaterialTheme.colorScheme.onSurface,
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            border = BorderStroke(
+                                1.dp,
+                                if (recFilter == k) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.outline.copy(alpha = 0.68f)
+                            ),
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -212,25 +261,93 @@ private fun SewingFinanceDashboardAndCashbox(
             }
         }
 
-        // 6-KPI Profit Dashboard
+        // Visual sewing summary dashboard
         SandooqiCard {
             SectionHeader(
-                title = "أرباح الخياطة (ملخص كل الطلبيات)",
-                subtitle = "عدد الطلبيات الكلي: ${ws.totalOrdersCount} • الجارية: ${ws.openOrdersCount}",
+                title = "ملخص الخياطة",
+                subtitle = "${ws.totalOrdersCount} طلب إجمالاً • ${ws.openOrdersCount} قيد الإنجاز",
                 icon = Icons.Rounded.Analytics
             )
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SewingSummaryMetric(
+                    title = "قيمة الطلبيات",
+                    value = MoneyFormat.formatDzd(ws.activeSalesCents, privacy),
+                    icon = Icons.Rounded.ReceiptLong,
+                    accent = EmeraldMain,
+                    modifier = Modifier.weight(1f)
+                )
+                SewingSummaryMetric(
+                    title = "المقبوض",
+                    value = MoneyFormat.formatDzd(ws.collectedNetCents, privacy),
+                    icon = Icons.Rounded.Payments,
+                    accent = IncomeGreen,
+                    modifier = Modifier.weight(1f)
+                )
+            }
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatTile("قيمة الطلبيات", MoneyFormat.formatDzd(ws.activeSalesCents, privacy), EmeraldMain, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), Modifier.weight(1f))
-                StatTile("صافي المقبوض", MoneyFormat.formatDzd(ws.collectedNetCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("المتبقي", MoneyFormat.formatDzd(ws.clientReceivablesCents, privacy), GoldAccent, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SewingSummaryMetric(
+                    title = "المتبقي",
+                    value = MoneyFormat.formatDzd(ws.clientReceivablesCents, privacy),
+                    icon = Icons.Rounded.AccountBalanceWallet,
+                    accent = GoldAccent,
+                    modifier = Modifier.weight(1f)
+                )
+                SewingSummaryMetric(
+                    title = "التكاليف",
+                    value = MoneyFormat.formatDzd(ws.activeCostsCents, privacy),
+                    icon = Icons.Rounded.Payments,
+                    accent = ExpenseRed,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SewingSummaryMetric(
+                    title = "المبيعات بعد المواد",
+                    value = MoneyFormat.formatDzd(ws.projectedActiveProfitCents, privacy),
+                    icon = Icons.Rounded.TrendingUp,
+                    accent = EmeraldMain,
+                    modifier = Modifier.weight(1f)
+                )
+                SewingSummaryMetric(
+                    title = "المحصّل بعد المواد",
+                    value = MoneyFormat.formatDzd(ws.realizedProfitCents, privacy),
+                    icon = Icons.Rounded.Insights,
+                    accent = if (ws.realizedProfitCents >= 0L) IncomeGreen else ExpenseRed,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SewingSummaryMetric(
+                    title = "ديون مستحقة لك",
+                    value = MoneyFormat.formatDzd(sewingDebtReceivableCents, privacy),
+                    icon = Icons.Rounded.CallReceived,
+                    accent = IncomeGreen,
+                    modifier = Modifier.weight(1f)
+                )
+                SewingSummaryMetric(
+                    title = "ديون مستحقة عليك",
+                    value = MoneyFormat.formatDzd(sewingDebtPayableCents, privacy),
+                    icon = Icons.Rounded.CallMade,
+                    accent = ExpenseRed,
+                    modifier = Modifier.weight(1f)
+                )
             }
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatTile("التكلفة", MoneyFormat.formatDzd(ws.activeCostsCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("الربح المتوقع", MoneyFormat.formatDzd(ws.projectedActiveProfitCents, privacy), EmeraldMain, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), Modifier.weight(1f))
-                StatTile("صافي المقبوضات بعد التكاليف", MoneyFormat.formatDzd(ws.realizedProfitCents, privacy), if (ws.realizedProfitCents >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f), Modifier.weight(1f))
-            }
+            Text(
+                "ديون الخياطة المستقلة تُعرض منفصلة عن المتبقي من الطلبيات، وتُحسب بالأرصدة غير المسددة فقط.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "هذه مؤشرات بعد خصم تكلفة المواد المسجلة فقط؛ لا تشمل أجور العمل أو الكهرباء أو استهلاك الماكينات والصيانة والمصاريف التشغيلية غير المسجلة ضمن تكلفة الطلبية.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         // VIP Clients
@@ -252,8 +369,8 @@ private fun SewingFinanceDashboardAndCashbox(
             SectionHeader(title = "ملخص الخدمات والمشاريع", icon = Icons.Rounded.Assessment)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("ربح خدمات الزبائن", MoneyFormat.formatDzd(svcProfitTotal, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("ربح مشاريعي المتوقع", MoneyFormat.formatDzd(prjProfitTotal, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+                StatTile("هامش الخدمات المسجل", MoneyFormat.formatDzd(svcProfitTotal, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+                StatTile("هامش المشاريع المسجل", MoneyFormat.formatDzd(prjProfitTotal, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -277,11 +394,24 @@ private fun SewingFinanceDashboardAndCashbox(
                 style = MaterialTheme.typography.bodySmall
             )
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile("مبيعات الطلبيات", MoneyFormat.formatDzd(monthOrderSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
                 StatTile("تكلفة الطلبيات", MoneyFormat.formatDzd(monthOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("ربح تقديري", MoneyFormat.formatDzd(monthOrderProfit, privacy), if (monthOrderProfit >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
             }
+            Spacer(Modifier.height(6.dp))
+            StatTile(
+                "الفارق بعد المواد",
+                MoneyFormat.formatDzd(monthOrderProfit, privacy),
+                if (monthOrderProfit >= 0L) IncomeGreen else ExpenseRed,
+                MaterialTheme.colorScheme.surfaceVariant,
+                Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "الفارق محسوب بعد تكلفة المواد المسجلة فقط، وليس ربحاً صافياً شاملاً لأجور العمل والتشغيل.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(Modifier.height(6.dp))
             Text(
                 "حركة الصندوق: المداخيل ${MoneyFormat.formatDzd(monthSewIn, privacy)} • المصاريف ${MoneyFormat.formatDzd(monthSewOut, privacy)} • الصافي ${MoneyFormat.formatDzd(monthSewIn - monthSewOut, privacy)}",
@@ -290,7 +420,7 @@ private fun SewingFinanceDashboardAndCashbox(
             Spacer(Modifier.height(6.dp))
             OutlinedButton(
                 onClick = {
-                    val text = "تقرير الخياطة — ${DateUtils.formatYM(reportYm)}\nالطلبيات: ${monthOrders.size}\nعدد الزبونات: $monthUniqueClients\nمبيعات الطلبيات: ${MoneyFormat.formatDzd(monthOrderSales)}\nتكلفة الطلبيات (مواد + أجرة): ${MoneyFormat.formatDzd(monthOrderCosts)}\nالربح التقديري للطلبيات: ${MoneyFormat.formatDzd(monthOrderProfit)}\nمداخيل الصندوق: ${MoneyFormat.formatDzd(monthSewIn)}\nمصاريف الصندوق: ${MoneyFormat.formatDzd(monthSewOut)}\nصافي حركة الصندوق: ${MoneyFormat.formatDzd(monthSewIn - monthSewOut)}"
+                    val text = "تقرير الخياطة — ${DateUtils.formatYM(reportYm)}\nالطلبيات: ${monthOrders.size}\nعدد الزبونات: $monthUniqueClients\nمبيعات الطلبيات: ${MoneyFormat.formatDzd(monthOrderSales)}\nتكلفة مواد الطلبيات: ${MoneyFormat.formatDzd(monthOrderCosts)}\nالفارق بعد تكلفة المواد: ${MoneyFormat.formatDzd(monthOrderProfit)}\nمداخيل الصندوق: ${MoneyFormat.formatDzd(monthSewIn)}\nمصاريف الصندوق: ${MoneyFormat.formatDzd(monthSewOut)}\nصافي حركة الصندوق: ${MoneyFormat.formatDzd(monthSewIn - monthSewOut)}"
                     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text)
                     }, "مشاركة تقرير الخياطة"))
@@ -309,12 +439,17 @@ private fun SewingFinanceDashboardAndCashbox(
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 StatTile("مبيعات الطلبيات", MoneyFormat.formatDzd(yearOrderSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
-                StatTile("تكاليف الطلبيات", MoneyFormat.formatDzd(yearOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+                StatTile("تكلفة مواد الطلبيات", MoneyFormat.formatDzd(yearOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                StatTile("فرق الخدمات المسجل", MoneyFormat.formatDzd(yearServiceProfit, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+                StatTile("فرق المشاريع المسجل", MoneyFormat.formatDzd(yearProjectProfit, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
             }
             Spacer(Modifier.height(6.dp))
             val yearCombinedProfit = yearOrderSales - yearOrderCosts + yearServiceProfit + yearProjectProfit
             StatTile(
-                "الربح التقديري للطلبيات والخدمات والمشاريع",
+                "الفارق بعد التكاليف المسجلة",
                 MoneyFormat.formatDzd(yearCombinedProfit, privacy),
                 if (yearCombinedProfit >= 0L) IncomeGreen else ExpenseRed,
                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
@@ -323,10 +458,12 @@ private fun SewingFinanceDashboardAndCashbox(
             Spacer(Modifier.height(6.dp))
             Text(
                 "حركة الصندوق خلال السنة: وارد ${MoneyFormat.formatDzd(yearCashIn, privacy)} • صادر ${MoneyFormat.formatDzd(yearCashOut, privacy)} • الصافي ${MoneyFormat.formatDzd(yearCashIn - yearCashOut, privacy)}",
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 4,
+                softWrap = true
             )
             Text(
-                "ملاحظة: الربح تقديري حسب التكاليف المسجلة، أما حركة الصندوق فهي المقبوضات والمصروفات المسجلة فعلياً.",
+                "تنبيه: الفارق محسوب من التكاليف المسجلة فقط، ولا يمثل صافي الربح قبل تسجيل أجور العمل والكهرباء واستهلاك الماكينات والصيانة؛ وحركة الصندوق تعرض المقبوضات والمصروفات الفعلية.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -343,11 +480,12 @@ private fun SewingFinanceDashboardAndCashbox(
 
             // 1) Meter Income
             Text("1. تسجيل مدخول بالمتر", style = MaterialTheme.typography.labelLarge, color = EmeraldMain)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = meterCount, onValueChange = { meterCount = it }, label = { Text("الأمتار") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.8f))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = meterCount, onValueChange = { meterCount = it }, label = { Text("الأمتار") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
                 OutlinedTextField(value = meterRate, onValueChange = { meterRate = it }, label = { Text("سعر المتر") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                OutlinedTextField(value = meterNote, onValueChange = { meterNote = it }, label = { Text("الوصف") }, singleLine = true, modifier = Modifier.weight(1.2f))
             }
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = meterNote, onValueChange = { meterNote = it }, label = { Text("الوصف") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(4.dp))
             Button(
                 onClick = {
@@ -365,15 +503,16 @@ private fun SewingFinanceDashboardAndCashbox(
 
             // 2) Thread Consumption
             Text("2. تسجيل استهلاك الخيط", style = MaterialTheme.typography.labelLarge, color = ExpenseRed)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(value = threadQty, onValueChange = { threadQty = it }, label = { Text("العدد") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(0.8f))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = threadQty, onValueChange = { threadQty = it }, label = { Text("العدد") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
                 OutlinedTextField(value = threadPrice, onValueChange = { threadPrice = it }, label = { Text("السعر/بكرة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                FilledTonalButton(onClick = {
-                    val q = MoneyFormat.normalizeDigits(threadQty).toIntOrNull() ?: 1
-                    val p = MoneyFormat.parseToCents(threadPrice) ?: 0L
-                    viewModel.addSewingThreadExpense(q, p)
-                }) { Text("خصم الخيط") }
             }
+            Spacer(Modifier.height(6.dp))
+            FilledTonalButton(onClick = {
+                val q = MoneyFormat.normalizeDigits(threadQty).toIntOrNull() ?: 1
+                val p = MoneyFormat.parseToCents(threadPrice) ?: 0L
+                viewModel.addSewingThreadExpense(q, p)
+            }, modifier = Modifier.fillMaxWidth()) { Text("خصم الخيط") }
 
             Spacer(Modifier.height(10.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
@@ -381,15 +520,16 @@ private fun SewingFinanceDashboardAndCashbox(
 
             // 3) Manual Sewing Expense
             Text("3. تسجيل مصروف يدوي للورشة", style = MaterialTheme.typography.labelLarge, color = ExpenseRed)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = manualName, onValueChange = { manualName = it }, label = { Text("اسم الاستهلاك") }, singleLine = true, modifier = Modifier.weight(1.2f))
                 OutlinedTextField(value = manualAmt, onValueChange = { manualAmt = it }, label = { Text("المبلغ") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.9f))
-                FilledTonalButton(onClick = {
-                    val c = MoneyFormat.parseToCents(manualAmt) ?: 0L
-                    viewModel.addManualTransaction("sewing", "out", "استهلاك خياطة: $manualName", c, "sew_out")
-                    if (manualName.isNotBlank() && c > 0L) { manualName = ""; manualAmt = "" }
-                }) { Text("خصم") }
             }
+            Spacer(Modifier.height(6.dp))
+            FilledTonalButton(onClick = {
+                val c = MoneyFormat.parseToCents(manualAmt) ?: 0L
+                viewModel.addManualTransaction("sewing", "out", "استهلاك خياطة: $manualName", c, "sew_out")
+                if (manualName.isNotBlank() && c > 0L) { manualName = ""; manualAmt = "" }
+            }, modifier = Modifier.fillMaxWidth()) { Text("خصم المصروف") }
 
             Spacer(Modifier.height(10.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
@@ -412,14 +552,39 @@ private fun SewingFinanceDashboardAndCashbox(
             SectionHeader(title = "ديون الخياطة", subtitle = "مستحقات لكِ عند زبائن أو ديون لوازم عليكِ", icon = Icons.Rounded.ReceiptLong)
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = dIsReceivable, onClick = { dIsReceivable = true }, label = { Text("دين لكِ عند زبون (+)") }, modifier = Modifier.weight(1f))
-                FilterChip(selected = !dIsReceivable, onClick = { dIsReceivable = false }, label = { Text("دين عليكِ لمحل (-)") }, modifier = Modifier.weight(1f))
+                FilterChip(
+                    selected = dIsReceivable,
+                    onClick = { dIsReceivable = true },
+                    label = { Text("دين لكِ عند زبون (+)", maxLines = 1) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                        labelColor = MaterialTheme.colorScheme.onSurface,
+                        selectedContainerColor = IncomeGreen,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    border = BorderStroke(1.dp, if (dIsReceivable) IncomeGreen else MaterialTheme.colorScheme.outline.copy(alpha = 0.68f)),
+                    modifier = Modifier.weight(1f)
+                )
+                FilterChip(
+                    selected = !dIsReceivable,
+                    onClick = { dIsReceivable = false },
+                    label = { Text("دين عليكِ لمحل (-)", maxLines = 1) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                        labelColor = MaterialTheme.colorScheme.onSurface,
+                        selectedContainerColor = ExpenseRed,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    border = BorderStroke(1.dp, if (!dIsReceivable) ExpenseRed else MaterialTheme.colorScheme.outline.copy(alpha = 0.68f)),
+                    modifier = Modifier.weight(1f)
+                )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = dName, onValueChange = { dName = it }, label = { Text("الاسم") }, singleLine = true, modifier = Modifier.weight(1.1f))
-                OutlinedTextField(value = dAmt, onValueChange = { dAmt = it }, label = { Text("المبلغ") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.9f))
-                OutlinedTextField(value = dDue, onValueChange = { dDue = it }, label = { Text("الاستحقاق") }, singleLine = true, modifier = Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = dName, onValueChange = { dName = it }, label = { Text("الاسم") }, singleLine = true, modifier = Modifier.weight(1.2f))
+                OutlinedTextField(value = dAmt, onValueChange = { dAmt = it }, label = { Text("المبلغ") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(0.8f))
             }
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = dDue, onValueChange = { dDue = it }, label = { Text("الاستحقاق") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(6.dp))
             Button(
                 onClick = {
@@ -434,7 +599,23 @@ private fun SewingFinanceDashboardAndCashbox(
             OutlinedTextField(value = dSearch, onValueChange = { dSearch = it }, label = { Text("بحث في ديون الخياطة...") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf("all" to "الكل", "open" to "غير مسددة", "paid" to "مسددة", "late" to "متأخرة").forEach { (k, lbl) ->
-                    FilterChip(selected = dFilter == k, onClick = { dFilter = k }, label = { Text(lbl, maxLines = 1) }, modifier = Modifier.weight(1f))
+                    FilterChip(
+                        selected = dFilter == k,
+                        onClick = { dFilter = k },
+                        label = { Text(lbl, maxLines = 1, fontWeight = if (dFilter == k) FontWeight.Bold else FontWeight.Medium) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                            labelColor = MaterialTheme.colorScheme.onSurface,
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        border = BorderStroke(
+                            1.dp,
+                            if (dFilter == k) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outline.copy(alpha = 0.68f)
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
             filteredSewDebts.forEach { d ->
@@ -465,6 +646,62 @@ private fun SewingFinanceDashboardAndCashbox(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SewingSummaryMetric(
+    title: String,
+    value: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    accent: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = accent.copy(alpha = 0.075f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, accent.copy(alpha = 0.22f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = accent.copy(alpha = 0.15f)
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.padding(7.dp).size(19.dp)
+                    )
+                }
+                Text(
+                    title,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    softWrap = true
+                )
+            }
+            Text(
+                value,
+                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                color = accent,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 3,
+                softWrap = true
+            )
         }
     }
 }

@@ -37,7 +37,6 @@ import com.example.domain.ParsedVoiceEntry
 import com.example.domain.QuickExpensePreset
 import com.example.domain.VoiceEntryMode
 import com.example.domain.VoiceParser
-import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
 import com.example.ui.viewmodel.MainNavTab
@@ -324,7 +323,7 @@ fun MonthCloseDialog(
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = EmeraldMain)
+                Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text("إغلاق ${DateUtils.formatYM(currentYM)}")
             }
         },
@@ -404,9 +403,10 @@ fun QuickAddBottomSheet(
     onQuickPreset: (QuickExpensePreset) -> Unit,
     onAddExpense: (person: String?, item: String, amountCents: Long) -> Unit,
     onAddDebt: (creditor: String, item: String, amountCents: Long) -> Unit,
-    onAddIncome: (accountId: String, name: String, amountCents: Long) -> Unit
+    onAddIncome: (accountId: String, name: String, amountCents: Long) -> Unit,
+    initialTab: Int = 0
 ) {
-    var activeTab by remember { mutableIntStateOf(0) } // 0=مصروف, 1=دين محل, 2=دخل/خياطة
+    var activeTab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 2)) } // 0=مصروف, 1=دين محل, 2=دخل/خياطة
     var expItem by remember { mutableStateOf("") }
     var expAmount by remember { mutableStateOf("") }
     var expPerson by remember(familyMembers) { mutableStateOf(familyMembers.firstOrNull() ?: "عام") }
@@ -543,7 +543,9 @@ fun QuickAddBottomSheet(
                                             text = MoneyFormat.formatDzd(preset.amountCents, privacyMode),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = IncomeGreen,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 2,
+                                            softWrap = true
                                         )
                                     }
                                 }
