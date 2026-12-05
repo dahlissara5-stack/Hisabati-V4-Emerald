@@ -586,7 +586,7 @@ private fun ClientsBookAndServiceSection(
                             textAlign = androidx.compose.ui.text.style.TextAlign.End,
                             maxLines = 2,
                             softWrap = true,
-                            modifier = Modifier.weight(0.9f)
+                            modifier = Modifier.weight(0.9f).then(if (privacy) Modifier.blur(7.dp) else Modifier)
                         )
                         IconButton(onClick = { expandedProfiles = if (expanded) expandedProfiles - profileKey else expandedProfiles + profileKey }) {
                             Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = "تفاصيل سجل الزبونة")
