@@ -803,7 +803,8 @@ fun HomeScreen(
                                     value = MoneyFormat.formatDzd(total, privacy),
                                     accentColor = memberAccent,
                                     containerColor = memberAccent.copy(alpha = 0.12f),
-                                    modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.DEBTS) }
+                                    modifier = Modifier.weight(1f).clickable { viewModel.selectTab(MainNavTab.DEBTS) },
+                                    privacyMode = privacy
                                 )
                             }
                             if (pair.size == 1) Spacer(Modifier.weight(1f))
