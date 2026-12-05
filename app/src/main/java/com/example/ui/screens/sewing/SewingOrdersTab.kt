@@ -96,16 +96,10 @@ fun LazyListScope.sewingOrdersItems(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "طلبيات الخياطة",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontFamily = AlexandriaDisplayFontFamily,
-                            shadow = Shadow(
-                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
-                                offset = Offset(1.4f, 2.0f),
-                                blurRadius = 2.8f
-                            )
-                        ),
-                        fontWeight = FontWeight.ExtraBold
+                        "إدارة الطلبات",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         "${state.workshopSummary.openOrdersCount} جارية من أصل ${state.workshopSummary.totalOrdersCount}",
@@ -354,7 +348,7 @@ private fun OrderListControls(
                     var markDeliveredDialogOpen by remember(order.id) { mutableStateOf(false) }
                     var restoreOrderDialogOpen by remember(order.id) { mutableStateOf(false) }
                     Row(
-                        modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
+                        modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -800,7 +794,8 @@ private fun OrderListControls(
                     }
                 
                     }
-}
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.72f))
+                }
             }
         }
     }
