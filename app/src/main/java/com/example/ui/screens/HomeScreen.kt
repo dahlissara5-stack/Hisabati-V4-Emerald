@@ -970,8 +970,8 @@ private fun HomeAccountTile(
                 .clip(RoundedCornerShape(30.dp))
                 .clickable(onClick = onClick),
             shape = RoundedCornerShape(30.dp),
-            color = Color(0xFF071B1B),
-            border = BorderStroke(1.dp, Color(0xFF4BDDB0).copy(alpha = 0.62f)),
+            color = Color(0xFF0F172A),
+            border = BorderStroke(1.dp, Color(0xFFF8FAFC).copy(alpha = 0.12f)),
             shadowElevation = 0.dp,
             tonalElevation = 0.dp
         ) {
@@ -979,7 +979,7 @@ private fun HomeAccountTile(
                 Box(
                     Modifier.fillMaxSize().background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
-                            colors = listOf(Color(0xFF061A18), Color(0xFF064B3C), Color(0xFF0A2B55)),
+                            colors = listOf(Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF172554)),
                             start = Offset(0f, 0f),
                             end = Offset(1000f, 900f)
                         )
@@ -1074,11 +1074,11 @@ private fun HomeAccountTile(
 
     val isFamilyAccount = label == "العائلي"
     val tileGradient = when {
-        label == "المصروفات" -> listOf(Color(0xFFFFB2C1), Color(0xFFFF879E))
-        isFamilyAccount -> listOf(Color(0xFF168BCE), Color(0xFF0757A6))
-        else -> listOf(Color(0xFFFFDE91), Color(0xFFFFB76B))
+        label == "المصروفات" -> listOf(Color(0xFFFBCFE8), Color(0xFFF9A8D4))
+        isFamilyAccount -> listOf(Color(0xFFA7F3D0), Color(0xFF6EE7B7))
+        else -> listOf(Color(0xFFFED7AA), Color(0xFFFDBA74))
     }
-    val tileTextColor = if (isFamilyAccount) Color.White else Color(0xFF17324D)
+    val tileTextColor = Color(0xFF1E293B)
     val deepAccent = tileGradient.last()
     Surface(
         modifier = modifier
@@ -1088,7 +1088,7 @@ private fun HomeAccountTile(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(if (isFamilyAccount) 28.dp else 24.dp),
         color = deepAccent,
-        border = BorderStroke(if (isFamilyAccount) 2.dp else 1.dp, if (isFamilyAccount) Color(0xFF8BD8FF) else Color(0xFF17324D).copy(alpha = 0.16f)),
+        border = BorderStroke(1.dp, Color(0xFF1E293B).copy(alpha = 0.12f)),
         shadowElevation = 0.dp,
         tonalElevation = 0.dp
     ) {
@@ -1143,11 +1143,16 @@ private fun HomeFeatureTile(
     onClick: () -> Unit
 ) {
     val tileShape = RoundedCornerShape(25.dp)
-    val deepAccent = Color(
-        red = accent.red * 0.42f,
-        green = accent.green * 0.42f,
-        blue = accent.blue * 0.42f
-    )
+    val paperAccent = when (label) {
+        "الخياطة" -> Color(0xFFDDD6FE)
+        "الخزينة" -> Color(0xFFA7F3D0)
+        "المعاملات" -> Color(0xFFBAE6FD)
+        "مصروف العائلة" -> Color(0xFFFBCFE8)
+        "التقارير" -> Color(0xFFFDE68A)
+        "تنظيم الميزانية" -> Color(0xFFC4B5FD)
+        else -> Color(0xFFE2E8F0)
+    }
+    val deepAccent = Color(0xFF1E293B)
     val subtitle = when (label) {
         "الخياطة" -> "إدارة الورشة والطلبات"
         "الخزينة" -> "الأرصدة والحسابات"
@@ -1173,8 +1178,8 @@ private fun HomeFeatureTile(
             .clip(tileShape)
             .clickable(onClick = onClick),
         shape = tileShape,
-        color = deepAccent,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.48f)),
+        color = paperAccent,
+        border = BorderStroke(1.dp, Color(0xFF1E293B).copy(alpha = 0.12f)),
         shadowElevation = 0.dp
     ) {
         Box {
@@ -1191,9 +1196,9 @@ private fun HomeFeatureTile(
                     androidx.compose.ui.graphics.Brush.linearGradient(
                         // Keep the real photograph visible while retaining a readable text-safe gradient.
                         colors = listOf(
-                            accent.copy(alpha = 0.34f),
-                            deepAccent.copy(alpha = 0.54f),
-                            Color(0xFF06131C).copy(alpha = 0.72f)
+                            paperAccent.copy(alpha = 0.66f),
+                            paperAccent.copy(alpha = 0.78f),
+                            paperAccent.copy(alpha = 0.88f)
                         ),
                         start = Offset(0f, 0f),
                         end = Offset(800f, 700f)
@@ -1232,7 +1237,7 @@ private fun HomeFeatureTile(
                 ) {
                     Text(
                         label,
-                        color = Color.White,
+                        color = Color(0xFF1E293B),
                         fontFamily = AlexandriaDisplayFontFamily,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 15.sp,
@@ -1240,10 +1245,8 @@ private fun HomeFeatureTile(
                     )
                     Text(
                         subtitle,
-                        color = Color.White.copy(alpha = 0.98f),
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            shadow = Shadow(Color.Black.copy(alpha = 0.78f), Offset(0f, 1.5f), 3f)
-                        ),
+                        color = Color(0xFF334155),
+                        style = MaterialTheme.typography.bodySmall,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 2
@@ -1253,7 +1256,7 @@ private fun HomeFeatureTile(
                             .width(32.dp)
                             .height(3.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(Color.White.copy(alpha = 0.72f))
+                            .background(Color(0xFF475569).copy(alpha = 0.48f))
                     )
                 }
                 Box(
@@ -1264,21 +1267,21 @@ private fun HomeFeatureTile(
                         .background(
                             androidx.compose.ui.graphics.Brush.linearGradient(
                                 listOf(
-                                    Color.White.copy(alpha = 0.27f),
-                                    Color.White.copy(alpha = 0.08f),
-                                    deepAccent.copy(alpha = 0.42f)
+                                    Color.White.copy(alpha = 0.72f),
+                                    paperAccent.copy(alpha = 0.78f),
+                                    paperAccent.copy(alpha = 0.92f)
                                 ),
                                 start = Offset(0f, 0f),
                                 end = Offset(180f, 190f)
                             )
                         )
-                        .border(1.dp, Color.White.copy(alpha = 0.48f), RoundedCornerShape(24.dp)),
+                        .border(1.dp, Color(0xFF1E293B).copy(alpha = 0.12f), RoundedCornerShape(24.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = label,
-                        tint = Color.White,
+                        tint = Color(0xFF334155),
                         modifier = Modifier.size(34.dp)
                     )
                 }
@@ -1288,7 +1291,7 @@ private fun HomeFeatureTile(
                     .fillMaxWidth()
                     .height(1.dp)
                     .align(Alignment.TopCenter)
-                    .background(Color.White.copy(alpha = 0.54f))
+                    .background(Color(0xFF1E293B).copy(alpha = 0.10f))
             )
         }
     }
