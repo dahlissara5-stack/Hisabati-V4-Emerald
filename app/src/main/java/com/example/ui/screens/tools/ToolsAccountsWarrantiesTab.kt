@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.KeyboardType
@@ -199,7 +200,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                             color = if (daysLeft != null && daysLeft < 30) ExpenseRed else GoldAccent
                         )
                         if (w.priceCents > 0L) {
-                            Text(MoneyFormat.formatDzd(w.priceCents, privacy), style = MaterialTheme.typography.labelSmall)
+                            Text(MoneyFormat.formatDzd(w.priceCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     IconButton(onClick = { viewModel.deleteWarranty(w.id) }) {
