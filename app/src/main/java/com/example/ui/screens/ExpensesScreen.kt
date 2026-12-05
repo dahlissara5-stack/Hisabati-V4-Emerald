@@ -109,6 +109,8 @@ fun ExpensesScreen(
 
     var pinExitText by remember { mutableStateOf("") }
     var showExitFamilyDialog by remember { mutableStateOf(false) }
+    var pendingDeleteTransaction by remember { mutableStateOf(state.transactions.firstOrNull()) }
+    var pendingDeleteMarketItem by remember { mutableStateOf(state.marketItems.firstOrNull()) }
 
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -1158,7 +1160,7 @@ fun ExpensesScreen(
                                         maxLines = 2,
                                         softWrap = true
                                     )
-                                    IconButton(onClick = { viewModel.deleteTransaction(tx) }) {
+                                    IconButton(onClick = { pendingDeleteTransaction = tx }) {
                                         Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
                                     }
                                 }
@@ -1729,7 +1731,7 @@ fun ExpensesScreen(
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             }
-                            IconButton(onClick = { viewModel.deleteMarketItem(item.id) }) {
+                            IconButton(onClick = { pendingDeleteMarketItem = item }) {
                                 Icon(
                                     Icons.Rounded.DeleteOutline,
                                     contentDescription = "حذف",
@@ -1743,6 +1745,54 @@ fun ExpensesScreen(
         }
         }
         }
+    }
+
+    pendingDeleteTransaction?.let { transaction ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteTransaction = null },
+            title = { Text("تأكيد حذف المصروف") },
+            text = {
+                Text(
+                    "هل تريد حذف «${transaction.name}» بقيمة ${MoneyFormat.formatDzd(transaction.amountCents, privacy)}؟ لن يتم الحذف قبل تأكيدك."
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.deleteTransaction(transaction)
+                        pendingDeleteTransaction = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.testTag("confirm_delete_expense_button")
+                ) { Text("حذف المصروف") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteTransaction = null }) { Text("إلغاء") }
+            }
+        )
+    }
+
+    pendingDeleteMarketItem?.let { marketItem ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteMarketItem = null },
+            title = { Text("تأكيد حذف عنصر السوق") },
+            text = {
+                Text("هل تريد حذف «${marketItem.name}» من قائمة السوق؟")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.deleteMarketItem(marketItem.id)
+                        pendingDeleteMarketItem = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.testTag("confirm_delete_market_item_button")
+                ) { Text("حذف العنصر") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteMarketItem = null }) { Text("إلغاء") }
+            }
+        )
     }
 
     if (showExitFamilyDialog) {
