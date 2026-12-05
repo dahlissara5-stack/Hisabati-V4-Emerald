@@ -21,6 +21,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -373,21 +374,21 @@ fun BudgetScreen(
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(envSpentCents), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = ExpenseRed, maxLines = 2, softWrap = true)
+                                            Text(MoneyFormat.formatDzd(envSpentCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = ExpenseRed, maxLines = 2, softWrap = true)
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("الميزانية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(env.amountCents), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 2, softWrap = true)
+                                            Text(MoneyFormat.formatDzd(env.amountCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 2, softWrap = true)
                                         }
                                     }
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("المتبقي من سقف البند", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(envRemainingCents), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = if (envRemainingCents < 0L) ExpenseRed else IncomeGreen, maxLines = 2, softWrap = true)
+                                            Text(MoneyFormat.formatDzd(envRemainingCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = if (envRemainingCents < 0L) ExpenseRed else IncomeGreen, maxLines = 2, softWrap = true)
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("الرصيد المخصص", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(envBalanceCents), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 2, softWrap = true)
+                                            Text(MoneyFormat.formatDzd(envBalanceCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 2, softWrap = true)
                                         }
                                     }
                                 }
@@ -725,13 +726,13 @@ fun BudgetScreen(
                     ) {
                         Text(goal.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
                         Text(
-                            MoneyFormat.formatDzd(goal.savedCents, privacy),
+                            MoneyFormat.formatDzd(goal.savedCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
-                            "من أصل ${MoneyFormat.formatDzd(goal.targetCents, privacy)}",
+                            "من أصل ${MoneyFormat.formatDzd(goal.targetCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -755,7 +756,7 @@ fun BudgetScreen(
                     ) {
                         Text("المتبقي للهدف", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
-                            MoneyFormat.formatDzd(remaining, privacy),
+                            MoneyFormat.formatDzd(remaining, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                             style = MaterialTheme.typography.labelLarge,
                             color = if (remaining == 0L) IncomeGreen else MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.ExtraBold
@@ -765,17 +766,17 @@ fun BudgetScreen(
                 Spacer(Modifier.height(6.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
-                        "إجمالي إيداعات العائلة: ${MoneyFormat.formatDzd(goal.fromHomeCents, privacy)}",
+                        "إجمالي إيداعات العائلة: ${MoneyFormat.formatDzd(goal.fromHomeCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "إجمالي إيداعات الخياطة: ${MoneyFormat.formatDzd(goal.fromSewingCents, privacy)}",
+                        "إجمالي إيداعات الخياطة: ${MoneyFormat.formatDzd(goal.fromSewingCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "إجمالي الإيداعات الخارجية: ${MoneyFormat.formatDzd(goal.fromExternalCents, privacy)}",
+                        "إجمالي الإيداعات الخارجية: ${MoneyFormat.formatDzd(goal.fromExternalCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -889,7 +890,7 @@ fun BudgetScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("${s.emoji} ${s.name} (${DateUtils.formatYM(s.targetYM)})", style = MaterialTheme.typography.titleSmall)
-                        Text("${MoneyFormat.formatDzd(s.savedCents, privacy)} / ${MoneyFormat.formatDzd(s.targetCents, privacy)}", style = MaterialTheme.typography.bodySmall)
+                        Text("${MoneyFormat.formatDzd(s.savedCents, privacy)} / ${MoneyFormat.formatDzd(s.targetCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall)
                     }
                     Row {
                         FilledTonalButton(onClick = { fundingSeason = s; seasonFundAmt = "" }) { Text("تخصيص") }
@@ -1098,7 +1099,7 @@ fun BudgetScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "اتركه صفراً أو فارغاً للاحتساب التلقائي من دخل الشهر (${MoneyFormat.formatDzd(autoIncomeTotalCents, privacy)}).",
+                        text = "اتركه صفراً أو فارغاً للاحتساب التلقائي من دخل الشهر (${MoneyFormat.formatDzd(autoIncomeTotalCents, privacy)}).", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
