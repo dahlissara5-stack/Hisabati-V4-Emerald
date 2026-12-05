@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.domain.MoneyFormat
@@ -126,7 +127,7 @@ private fun WorkshopStockAndProjectsSection(
                             color = if (low) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            "تكلفة الوحدة: ${MoneyFormat.formatDzd(mat.costPerUnitCents, privacy)} • قيمة المخزون: ${MoneyFormat.formatDzd(Math.round(mat.qty * mat.costPerUnitCents.toDouble()).coerceAtLeast(0L), privacy)}",
+                            "تكلفة الوحدة: ${MoneyFormat.formatDzd(mat.costPerUnitCents, privacy)} • قيمة المخزون: ${MoneyFormat.formatDzd(Math.round(mat.qty * mat.costPerUnitCents.toDouble()).coerceAtLeast(0L), privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 3,
@@ -204,7 +205,7 @@ private fun WorkshopStockAndProjectsSection(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "التكلفة: ${MoneyFormat.formatDzd(totalPrjCost, privacy)} • الربح المتوقع: ${MoneyFormat.formatDzd(expectedPrjProfit, privacy)}",
+                "التكلفة: ${MoneyFormat.formatDzd(totalPrjCost, privacy)} • الربح المتوقع: ${MoneyFormat.formatDzd(expectedPrjProfit, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                 style = MaterialTheme.typography.labelMedium,
                 color = if (expectedPrjProfit >= 0L) IncomeGreen else ExpenseRed
             )
@@ -240,14 +241,14 @@ private fun WorkshopStockAndProjectsSection(
                         Column(modifier = Modifier.weight(1f)) {
                             Text("${p.name} ($statusLbl)", style = MaterialTheme.typography.titleSmall)
                             Text(
-                                "تكلفة: ${MoneyFormat.formatDzd(cost, privacy)} • بيع: ${MoneyFormat.formatDzd(p.salePriceCents, privacy)} • ربح متوقع: ${MoneyFormat.formatDzd(profit, privacy)}",
+                                "تكلفة: ${MoneyFormat.formatDzd(cost, privacy)} • بيع: ${MoneyFormat.formatDzd(p.salePriceCents, privacy)} • ربح متوقع: ${MoneyFormat.formatDzd(profit, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = EmeraldMain,
                                 maxLines = 3,
                                 softWrap = true
                             )
                             Text(
-                                "المحصّل: ${MoneyFormat.formatDzd(p.paidCents, privacy)} • المتبقي: ${MoneyFormat.formatDzd((p.salePriceCents - p.paidCents).coerceAtLeast(0L), privacy)}",
+                                "المحصّل: ${MoneyFormat.formatDzd(p.paidCents, privacy)} • المتبقي: ${MoneyFormat.formatDzd((p.salePriceCents - p.paidCents).coerceAtLeast(0L), privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 3,
