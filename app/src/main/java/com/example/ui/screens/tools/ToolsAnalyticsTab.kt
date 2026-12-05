@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -54,7 +55,8 @@ fun LazyListScope.toolsAnalyticsTab(
                     value = MoneyFormat.formatDzd(combinedCash, privacy),
                     accentColor = MaterialTheme.colorScheme.primary,
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    privacyMode = privacy
                 )
                 StatTile(
                     label = "التزامات مفتوحة",
@@ -155,7 +157,7 @@ fun LazyListScope.toolsAnalyticsTab(
                             Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                                 Text(
                                     MoneyFormat.formatDzd(p.unitPriceCents, privacy),
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     fontWeight = FontWeight.Bold
