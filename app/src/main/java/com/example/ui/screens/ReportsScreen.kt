@@ -24,6 +24,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -431,24 +433,51 @@ fun ReportsScreen(
                             strokeWidth = 1f
                         )
                     }
-                    val slotW = size.width / last6Months.size
-                    val barW = (slotW * 0.28f).coerceAtLeast(8f)
-                    last6Months.forEachIndexed { index, m ->
-                        val centerX = slotW * index + slotW / 2f
-                        val inH = (m.combinedIncomeCents.toFloat() / maxVal) * (size.height - 16f)
-                        val outH = (m.combinedOutCashCents.toFloat() / maxVal) * (size.height - 16f)
-                        drawRoundRect(
+                    if (last6Months.isNotEmpty()) {
+                        val denominator = (last6Months.size - 1).coerceAtLeast(1).toFloat()
+                        val incomePoints = last6Months.mapIndexed { index, month ->
+                            Offset(
+                                x = size.width * index / denominator,
+                                y = size.height - (month.combinedIncomeCents.toFloat() / maxVal) * (size.height - 18f) - 9f
+                            )
+                        }
+                        val expensePoints = last6Months.mapIndexed { index, month ->
+                            Offset(
+                                x = size.width * index / denominator,
+                                y = size.height - (month.combinedOutCashCents.toFloat() / maxVal) * (size.height - 18f) - 9f
+                            )
+                        }
+
+                        fun smoothCurve(points: List<Offset>): Path {
+                            return Path().apply {
+                                if (points.isNotEmpty()) {
+                                    moveTo(points.first().x, points.first().y)
+                                    for (index in 0 until points.lastIndex) {
+                                        val start = points[index]
+                                        val end = points[index + 1]
+                                        val middleX = (start.x + end.x) / 2f
+                                        cubicTo(middleX, start.y, middleX, end.y, end.x, end.y)
+                                    }
+                                }
+                            }
+                        }
+
+                        drawPath(
+                            path = smoothCurve(incomePoints),
                             color = IncomeGreen,
-                            topLeft = Offset(centerX - barW - 3f, size.height - inH),
-                            size = Size(barW, max(4f, inH)),
-                            cornerRadius = CornerRadius(6f, 6f)
+                            style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
                         )
-                        drawRoundRect(
+                        drawPath(
+                            path = smoothCurve(expensePoints),
                             color = ExpenseRed,
-                            topLeft = Offset(centerX + 3f, size.height - outH),
-                            size = Size(barW, max(4f, outH)),
-                            cornerRadius = CornerRadius(6f, 6f)
+                            style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
                         )
+                        incomePoints.forEach { point ->
+                            drawCircle(IncomeGreen, radius = 4.dp.toPx(), center = point)
+                        }
+                        expensePoints.forEach { point ->
+                            drawCircle(ExpenseRed, radius = 4.dp.toPx(), center = point)
+                        }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
