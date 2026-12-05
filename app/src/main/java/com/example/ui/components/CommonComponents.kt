@@ -356,7 +356,8 @@ fun StatTile(
     accentColor: Color,
     containerColor: Color,
     modifier: Modifier = Modifier,
-    icon: ImageVector? = null
+    icon: ImageVector? = null,
+    privacyMode: Boolean = false
 ) {
     Surface(
         shape = RoundedCornerShape(15.dp),
@@ -398,7 +399,8 @@ fun StatTile(
                     fontWeight = FontWeight.ExtraBold,
                     color = accentColor,
                     maxLines = 3,
-                    softWrap = true
+                    softWrap = true,
+                    modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier
                 )
             }
         }
