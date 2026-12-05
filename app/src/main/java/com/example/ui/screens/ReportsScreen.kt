@@ -274,7 +274,7 @@ fun ReportsScreen(
         item {
             SandooqiCard {
                 SectionHeader(
-                    title = "تقرير الخياطة والمخاسير والفائدة",
+                    title = "تقرير الخياطة: المبيعات والتكاليف والأرباح",
                     subtitle = "طلبيات الورشة وخدمات خياطة الزبائن لشهر ${DateUtils.formatYM(rep.ym)}",
                     icon = Icons.Rounded.ContentCut
                 )
