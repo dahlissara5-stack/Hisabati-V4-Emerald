@@ -348,12 +348,13 @@ private fun OrderListControls(
                 val rem = LedgerCalculator.orderRemainingCents(order)
                 val isLate = !order.isCancelled && !order.isDone && order.dueDateISO.isNotBlank() && order.dueDateISO < today
                 SandooqiCard {
+                    var expanded by remember(order.id) { mutableStateOf(false) }
                     var workerDialogOpen by remember(order.id) { mutableStateOf(false) }
                     var workerDraft by remember(order.id) { mutableStateOf(order.assignedWorker) }
                     var markDeliveredDialogOpen by remember(order.id) { mutableStateOf(false) }
                     var restoreOrderDialogOpen by remember(order.id) { mutableStateOf(false) }
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -370,13 +371,14 @@ private fun OrderListControls(
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Text(
-                                text = "${order.client}  •  ${order.item}",
+                                text = order.client,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 2,
                                 softWrap = true
                             )
+                            Text(order.item, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                             Text(
                                 text = "رقم الطلبية: ${order.id}  •  موعد التسليم: ${order.dueDateISO.ifBlank { "غير محدد" }}",
                                 style = MaterialTheme.typography.bodySmall,
@@ -395,7 +397,7 @@ private fun OrderListControls(
                                 order.isCancelled -> MaterialTheme.colorScheme.errorContainer
                                 order.isDone -> IncomeGreen.copy(alpha = 0.14f)
                                 isLate -> ExpenseRed.copy(alpha = 0.12f)
-                                else -> GoldAccent.copy(alpha = 0.18f)
+                                else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                             }
                         ) {
                             Text(
@@ -404,14 +406,19 @@ private fun OrderListControls(
                                     order.isCancelled -> MaterialTheme.colorScheme.onErrorContainer
                                     order.isDone -> IncomeGreen
                                     isLate -> ExpenseRed
-                                    else -> GoldAccent
+                                    else -> MaterialTheme.colorScheme.primary
                                 },
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.labelSmall,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(MoneyFormat.formatDzd(order.totalCents, privacy), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                            Icon(Icons.Rounded.ChevronLeft, contentDescription = "تفاصيل الطلبية", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                        }
                     }
+                    if (expanded) {
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -730,7 +737,8 @@ private fun OrderListControls(
                                     text = { Text("ستعود الطلبية إلى قائمة الطلبيات الجارية مع الاحتفاظ بسجل المراحل والدفعات السابق.") },
                                     confirmButton = {
                                         TextButton(onClick = {
-                                            viewModel.updateOrderStage(order, CatalogDefaults.sewingStages.firstOrNull() ?: "قيد التنفيذ")
+                                            viewModel.updateOrderStage(order, CatalogDefaults.sewingStages.firstOrNu
+                    }ll() ?: "قيد التنفيذ")
                                             restoreOrderDialogOpen = false
                                         }) { Text("إعادة إلى الجاري") }
                                     },
