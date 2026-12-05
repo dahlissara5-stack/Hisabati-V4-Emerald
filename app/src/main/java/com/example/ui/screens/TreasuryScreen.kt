@@ -98,11 +98,10 @@ fun TreasuryScreen(
             )
         }
         item {
-            PhotographicScreenBanner(
+            com.example.ui.components.FintechScreenHeader(
                 title = "الخزينة والحسابات",
                 subtitle = "الأرصدة والتحويلات والحركات المالية",
-                icon = Icons.Rounded.AccountBalanceWallet,
-                imageUrl = "https://images.unsplash.com/photo-1633107939557-d4cb1703cb19?auto=format&fit=crop&w=1400&q=85"
+                icon = Icons.Rounded.AccountBalanceWallet
             )
         }
         item {
