@@ -224,13 +224,33 @@ fun SandooqiTheme(
             onTertiary = Color.White,
             tertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFFFFF1CC) else spec.lightContainer,
             onTertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFF7A4300) else spec.headerStart,
-            background = if (themeStyle == "mono-white") Color.White else Color(0xFFF5F2FB),
-            onBackground = Color(0xFF0F172A),
-            surface = if (themeStyle == "mono-white") Color.White else PureWhiteCard,
-            onSurface = Color(0xFF0F172A),
-            surfaceVariant = if (themeStyle == "mono-white") Color(0xFFF2F2F2) else SoftSlateSurface,
-            onSurfaceVariant = if (themeStyle == "mono-white") Color(0xFF475569) else Color(0xFF64748B),
-            outline = if (themeStyle == "mono-white") Color(0xFF777777) else SlateBorder,
+            background = when (themeStyle) {
+                "mono-white" -> Color.White
+                "mono-black" -> Color.Black
+                else -> Color(0xFFF5F2FB)
+            },
+            onBackground = if (themeStyle == "mono-black") Color.White else Color(0xFF0F172A),
+            surface = when (themeStyle) {
+                "mono-white" -> Color.White
+                "mono-black" -> Color(0xFF0B0B0B)
+                else -> PureWhiteCard
+            },
+            onSurface = if (themeStyle == "mono-black") Color.White else Color(0xFF0F172A),
+            surfaceVariant = when (themeStyle) {
+                "mono-white" -> Color(0xFFF2F2F2)
+                "mono-black" -> Color(0xFF1A1A1A)
+                else -> SoftSlateSurface
+            },
+            onSurfaceVariant = when (themeStyle) {
+                "mono-white" -> Color(0xFF475569)
+                "mono-black" -> Color(0xFFE5E7EB)
+                else -> Color(0xFF64748B)
+            },
+            outline = when (themeStyle) {
+                "mono-white" -> Color(0xFF777777)
+                "mono-black" -> Color(0xFF666666)
+                else -> SlateBorder
+            },
             error = ExpenseRed,
             onError = Color.White,
             errorContainer = RedSoft,
