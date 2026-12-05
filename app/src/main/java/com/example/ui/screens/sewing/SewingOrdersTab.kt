@@ -280,7 +280,7 @@ private fun OrderListControls(
             OutlinedTextField(
                 value = search,
                 onValueChange = { search = it },
-                label = { Text("البحث: الاسم، الهاتف، الموديل أو رقم الطلبية") },
+                placeholder = { Text("ابحث باسم الزبون، رقم الطلب، أو الهاتف...") },
                 singleLine = true,
                 shape = RoundedCornerShape(18.dp),
                 trailingIcon = {
@@ -373,11 +373,13 @@ private fun OrderListControls(
                             Text(
                                 text = order.client,
                                 style = MaterialTheme.typography.titleMedium,
+                                
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 2,
+                                maxLines = 1,
                                 softWrap = true
                             )
+                            Text(order.item, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                         }
                         Surface(
                             shape = RoundedCornerShape(10.dp),
