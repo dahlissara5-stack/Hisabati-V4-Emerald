@@ -2852,6 +2852,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                         if (livePatternDir.exists()) livePatternDir.deleteRecursively()
                         previous.renameTo(livePatternDir)
                     }
+                    stagedMachineImageDir?.deleteRecursively()
+                    if (installedMachineImageDir != null) liveMachineImageDir.deleteRecursively()
+                    previousMachineImageDir?.let { previous ->
+                        if (liveMachineImageDir.exists()) liveMachineImageDir.deleteRecursively()
+                        previous.renameTo(liveMachineImageDir)
+                    }
                 }
                 previousSettings?.let { old ->
                     withContext(NonCancellable) {
