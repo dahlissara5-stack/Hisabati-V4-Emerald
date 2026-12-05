@@ -119,6 +119,11 @@ fun SewingScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .background(Color(0x800F172A))
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
                                 listOf(Color.Transparent, Color(0xE607171B))
