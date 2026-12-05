@@ -129,28 +129,28 @@ fun SandooqiTopHeader(
                     }
                 }
                 HeaderActionButton(
-                    icon = if (darkMode) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                    icon = if (darkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
                     contentDescription = headerLabel(language, if (darkMode) "light_mode" else "dark_mode"),
                     testTag = "header_dark_mode_button",
                     isActive = darkMode,
                     onClick = onToggleDarkMode
                 )
                 HeaderActionButton(
-                    icon = if (privacyMode) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                    icon = if (privacyMode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                     contentDescription = headerLabel(language, "privacy"),
                     testTag = "header_privacy_button",
                     isActive = privacyMode,
                     onClick = onTogglePrivacy
                 )
                 HeaderActionButton(
-                    icon = Icons.Rounded.Mic,
+                    icon = Icons.Outlined.Mic,
                     contentDescription = headerLabel(language, "voice"),
                     testTag = "header_voice_button",
                     isActive = false,
                     onClick = onOpenVoice
                 )
                 HeaderActionButton(
-                    icon = Icons.Rounded.Search,
+                    icon = Icons.Outlined.Search,
                     contentDescription = headerLabel(language, "search"),
                     testTag = "header_search_button",
                     isActive = false,
@@ -174,7 +174,7 @@ fun SandooqiTopHeader(
                     fontWeight = FontWeight.Medium
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Color(0xFFFFD27A), modifier = Modifier.size(14.dp))
+                    Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = Color(0xFFFFD27A), modifier = Modifier.size(14.dp))
                     Text(
                         text = DateUtils.formatYM(currentYM),
                         color = Color.White,
@@ -300,7 +300,6 @@ fun SandooqiBottomNav(
     iconStyle: String = "dynamic",
     language: String = "ar",
     modifier: Modifier = Modifier,
-    onQuickAdd: () -> Unit = {}
 ) {
     val visibleTabs = if (familyEntryOnlyMode) {
         listOf(MainNavTab.EXPENSES)
@@ -342,45 +341,6 @@ fun SandooqiBottomNav(
     }
 }
 
-
-@Composable
-private fun QuickAddNavItem(
-    language: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Column(
-        modifier = modifier.height(66.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Surface(
-            onClick = onClick,
-            modifier = Modifier.size(43.dp).testTag("quick_add_fab"),
-            shape = RoundedCornerShape(15.dp),
-            color = HotBlue,
-            shadowElevation = 9.dp,
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.48f))
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    Icons.Rounded.Add,
-                    contentDescription = if (language == "en") "Quick add" else if (language == "fr") "Ajouter" else "إضافة سريعة",
-                    tint = Color.White,
-                    modifier = Modifier.size(25.dp)
-                )
-            }
-        }
-        Spacer(Modifier.height(3.dp))
-        Text(
-            text = when (language) { "en" -> "Add"; "fr" -> "Ajouter"; else -> "إضافة" },
-            color = HotBlue,
-            fontWeight = FontWeight.Bold,
-            fontSize = 8.sp,
-            maxLines = 1
-        )
-    }
-}
 
 @Composable
 private fun NavPrimaryItem(
