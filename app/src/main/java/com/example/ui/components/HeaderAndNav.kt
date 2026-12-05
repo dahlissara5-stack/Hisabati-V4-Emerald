@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -182,12 +183,17 @@ fun SandooqiBottomNav(
     } else {
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
+    val lightNavigation = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val navigationAccent = MaterialTheme.colorScheme.primary
     Surface(
-        color = DarkSurface,
+        color = if (lightNavigation) Color.White else DarkSurface,
         shape = RoundedCornerShape(16.dp),
         tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, DarkBorder),
+        shadowElevation = if (lightNavigation) 5.dp else 0.dp,
+        border = BorderStroke(
+            1.dp,
+            if (lightNavigation) Color(0xFFE5E7EB) else DarkBorder
+        ),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -227,7 +233,8 @@ private fun NavPrimaryItem(
     onClick: () -> Unit
 ) {
     val isHome = tab == MainNavTab.HOME
-    val accent = Color(0xFF38BDF8)
+    val accent = MaterialTheme.colorScheme.primary
+    val inactiveTint = MaterialTheme.colorScheme.onSurfaceVariant
     val shape = RoundedCornerShape(if (isHome) 21.dp else 17.dp)
     Surface(
         onClick = onClick,
@@ -261,14 +268,14 @@ private fun NavPrimaryItem(
                 Icon(
                     imageVector = tabIcon(tab, false, "outlined"),
                     contentDescription = bottomNavLabel(tab, language),
-                    tint = if (selected) Color(0xFF38BDF8) else Color(0xFF94A3B8),
+                    tint = if (selected) accent else inactiveTint,
                     modifier = Modifier.size(20.dp)
                 )
             }
             Spacer(Modifier.height(3.dp))
             Text(
                 text = bottomNavLabel(tab, language),
-                color = if (selected) Color(0xFF38BDF8) else Color(0xFF94A3B8),
+                color = if (selected) accent else inactiveTint,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                 fontSize = 10.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
