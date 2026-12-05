@@ -625,7 +625,7 @@ fun TreasuryScreen(
                             Text(
                                 text = "$prefix${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
                                 color = amtColor,
-                                modifier = Modifier.widthIn(max = 116.dp),
+                                modifier = Modifier.widthIn(max = 116.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp, fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.Bold,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
