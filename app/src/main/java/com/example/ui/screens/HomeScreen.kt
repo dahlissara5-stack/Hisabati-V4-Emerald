@@ -948,7 +948,7 @@ private fun HomeAccountTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val formattedAmountLength = MoneyFormat.formatDzd(amount, privacy).length
+    val formattedAmountLength = if (privacy) "••••• دج".length else MoneyFormat.formatDzd(amount, false).length
     val heroAmountFontSize = when {
         formattedAmountLength > 16 -> 22.sp
         formattedAmountLength > 13 -> 25.sp
@@ -1312,7 +1312,7 @@ private fun HomeMetricCard(
     modifier: Modifier = Modifier
 ) {
     // Keep long balances readable on compact phones without clipping the currency.
-    val formattedAmountLength = MoneyFormat.formatDzd(amount, privacy).length
+    val formattedAmountLength = if (privacy) "••••• دج".length else MoneyFormat.formatDzd(amount, false).length
     val amountFontSize = when {
         formattedAmountLength > 17 -> 14.sp
         formattedAmountLength > 14 -> 16.sp
