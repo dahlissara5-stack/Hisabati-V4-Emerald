@@ -86,6 +86,45 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = dashboardSurface,
+                shape = RoundedCornerShape(16.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
+                tonalElevation = 0.dp
+            ) {
+                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("تفصيل الأرصدة", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                        Text("الحسابات الثلاثة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    AccountBalanceLine(
+                        title = report.family.title,
+                        amount = report.family.balanceCents,
+                        icon = Icons.Outlined.Home,
+                        tint = dashboardAccent,
+                        privacy = state.settings.privacyMode
+                    )
+                    HorizontalDivider(color = dashboardBorder.copy(alpha = 0.75f))
+                    AccountBalanceLine(
+                        title = report.personal.title,
+                        amount = report.personal.balanceCents,
+                        icon = Icons.Outlined.PersonOutline,
+                        tint = Color(0xFF0EA5E9),
+                        privacy = state.settings.privacyMode
+                    )
+                    HorizontalDivider(color = dashboardBorder.copy(alpha = 0.75f))
+                    AccountBalanceLine(
+                        title = report.sewing.title,
+                        amount = report.sewing.balanceCents,
+                        icon = Icons.Outlined.ContentCut,
+                        tint = com.example.ui.theme.FintechGreen,
+                        privacy = state.settings.privacyMode
+                    )
+                }
+            }
+        }
+        item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("إجراءات سريعة", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -252,6 +291,19 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AccountBalanceLine(title: String, amount: Long, icon: ImageVector, tint: Color, privacy: Boolean) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Surface(shape = RoundedCornerShape(10.dp), color = tint.copy(alpha = 0.12f), modifier = Modifier.size(38.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(19.dp))
+            }
+        }
+        Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(MoneyFormat.formatDzd(amount, privacy), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
     }
 }
 
