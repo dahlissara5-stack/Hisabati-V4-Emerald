@@ -280,8 +280,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     WorkshopMoneyLine("المتبقي على الزبائن", workshop.clientReceivablesCents, dashboardAccent, state.settings.privacyMode)
                     WorkshopMoneyLine("تكلفة المواد المسجلة", workshop.activeCostsCents, MaterialTheme.colorScheme.error, state.settings.privacyMode)
                     HorizontalDivider(color = dashboardBorder)
-                    WorkshopMoneyLine("الفرق بعد تكلفة المواد", workshop.projectedActiveProfitCents, if (workshop.projectedActiveProfitCents >= 0L) com.example.ui.theme.FintechGreen else MaterialTheme.colorScheme.error, state.settings.privacyMode, emphasized = true)
-                    Text("تقدير قبل احتساب أي مصاريف أخرى غير تكلفة المواد المسجلة.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    WorkshopMoneyLine("الفارق التقديري بعد المواد", workshop.projectedActiveProfitCents, if (workshop.projectedActiveProfitCents >= 0L) com.example.ui.theme.FintechGreen else MaterialTheme.colorScheme.error, state.settings.privacyMode, emphasized = true)
+                    Text("مؤشر تقديري وليس ربحاً صافياً؛ يخصم تكلفة المواد المسجلة فقط ولا يشمل أجور العمل أو التشغيل أو الصيانة.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
