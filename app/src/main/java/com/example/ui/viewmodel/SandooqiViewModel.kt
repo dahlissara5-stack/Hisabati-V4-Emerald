@@ -2543,11 +2543,17 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
         var totalMachineImageBytes = 0L
         val machineImages = buildList {
-            fun addImage(machineId: Long, accessoryId: Long?, imageUri: String) {
+            fun addImage(machineId: Long, accessoryId: Long?, imageUri: String, label: String) {
                 if (imageUri.isBlank()) return
-                val image = runCatching { readBackupImage(imageUri) }.getOrNull() ?: return
-                if (image.isEmpty() || image.size > 8 * 1024 * 1024) return
-                if (totalMachineImageBytes + image.size > 30L * 1024 * 1024) return
+                val image = runCatching { readBackupImage(imageUri) }.getOrElse {
+                    throw IllegalStateException("تعذر قراءة صورة $label؛ تحقق من صلاحية الصورة ثم أعد النسخ الاحتياطي")
+                }
+                require(image.isNotEmpty() && image.size <= 8 * 1024 * 1024) {
+                    "صورة $label فارغة أو يتجاوز حجمها 8 ميغابايت"
+                }
+                require(totalMachineImageBytes + image.size <= 30L * 1024 * 1024) {
+                    "إجمالي صور الماكينات والإكسسوارات يتجاوز 30 ميغابايت"
+                }
                 totalMachineImageBytes += image.size
                 add(com.example.data.backup.SewingMachineImageBackup(
                     machineId = machineId,
@@ -2561,9 +2567,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 ))
             }
             s.settings.sewingMachines.forEach { machine ->
-                addImage(machine.id, null, machine.imageUri)
+                addImage(machine.id, null, machine.imageUri, machine.name)
                 machine.accessories.forEach { accessory ->
-                    addImage(machine.id, accessory.id, accessory.imageUri)
+                    addImage(machine.id, accessory.id, accessory.imageUri, accessory.name)
                 }
             }
         }
