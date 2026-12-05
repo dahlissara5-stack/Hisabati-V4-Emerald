@@ -226,7 +226,7 @@ fun SandooqiBottomNav(
                     selected = isSelected,
                     modifier = Modifier.weight(1f),
                     compact = tab == MainNavTab.HOME,
-                    iconStyle = "modern",
+                    iconStyle = iconStyle,
                     language = language,
                     onClick = { onSelectTab(tab) }
                 )
