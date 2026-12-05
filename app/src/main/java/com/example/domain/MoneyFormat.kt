@@ -31,10 +31,9 @@ object MoneyFormat {
 
     fun fromCents(cents: Long): Double = cents / 100.0
 
-    fun formatDzd(cents: Long, privacyMode: Boolean = false): String {
-        // Fixed fallback mask for string-only displays; MoneyText applies a real blur.
-        // Keep its width stable so private balances do not reveal the original digit count.
-        if (privacyMode) return "••••• دج"
+    fun formatDzd(cents: Long, @Suppress("UNUSED_PARAMETER") privacyMode: Boolean = false): String {
+        // Always format the real amount. Privacy is a visual concern handled by
+        // Compose blur modifiers on every money display, never by changing the value.
         val sign = if (cents < 0) "-" else ""
         val absCents = abs(cents)
         val numStr = decimalFormatter.format(absCents / 100.0)
