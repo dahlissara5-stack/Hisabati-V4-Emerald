@@ -22,14 +22,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.example.data.local.SavingsGoalEntity
 import com.example.data.local.SeasonalBudgetEntity
 import com.example.domain.CatalogDefaults
@@ -37,7 +34,6 @@ import com.example.domain.BudgetEnvelopeItem
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
-import com.example.ui.components.PhotographicScreenBanner
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
@@ -140,46 +136,33 @@ fun BudgetScreen(
         }
         item {
             SandooqiCard(modifier = Modifier.fillMaxWidth()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(154.dp)
-                        .clip(RoundedCornerShape(20.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AsyncImage(
-                        model = "https://images.unsplash.com/photo-1762831063004-bbd3ea38ba3a?auto=format&fit=crop&w=1200&q=85",
-                        contentDescription = "مكتب تخطيط الميزانية والادخار",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color.Transparent,
-                                        Color(0xD9001714)
-                                    )
-                                )
-                            )
-                    )
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                     ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Savings,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(12.dp).size(26.dp)
+                        )
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             "خطّط أموالك بثقة",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = Color.White,
-                            fontWeight = FontWeight.ExtraBold
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Bold
                         )
                         Text(
                             "نظّم المخصصات، تابع الادخار، وراقب أهدافك",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.92f)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
