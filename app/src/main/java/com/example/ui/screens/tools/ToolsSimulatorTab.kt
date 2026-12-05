@@ -128,7 +128,7 @@ fun LazyListScope.toolsSimulatorTab(
                         color = if (canAfford) EmeraldMain else ExpenseRed,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(12.dp)
+                        modifier = Modifier.padding(12.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier)
                     )
                 }
             }
