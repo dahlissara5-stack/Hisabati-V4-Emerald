@@ -136,39 +136,6 @@ fun TreasuryScreen(
                 )
             }
         }
-        item {
-            AccountBalanceCard(
-                title = "الخزينة والحسابات",
-                fileName = "Hisabati_Treasury_${state.currentYM}.pdf",
-                details = buildList {
-                    add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
-                    listOf(report.family, report.personal, report.sewing).forEach { account ->
-                        add("")
-                        add(account.title)
-                        add("الرصيد الافتتاحي: ${MoneyFormat.formatDzd(account.openingCents, false)}")
-                        add("المداخيل الخارجية: ${MoneyFormat.formatDzd(account.externalIncomeCents, false)}")
-                        add("المصروف النقدي: ${MoneyFormat.formatDzd(account.cashOutCents, false)}")
-                        add("التحويلات الواردة: ${MoneyFormat.formatDzd(account.transferInCents, false)}")
-                        add("التحويلات الصادرة: ${MoneyFormat.formatDzd(account.transferOutCents, false)}")
-                        add("المصروف المسجل: ${MoneyFormat.formatDzd(account.recordedExpenseCents, false)}")
-                        add("الرصيد النهائي: ${MoneyFormat.formatDzd(account.balanceCents, false)}")
-                    }
-                    add("")
-                    add("ملخص الحسابات")
-                    add("الرصيد الإجمالي: ${MoneyFormat.formatDzd(report.combinedBalanceCents, false)}")
-                    add("إجمالي المداخيل: ${MoneyFormat.formatDzd(report.combinedIncomeCents, false)}")
-                    add("إجمالي المصروف النقدي: ${MoneyFormat.formatDzd(report.combinedOutCashCents, false)}")
-                    add("صافي التدفق: ${MoneyFormat.formatDzd(report.combinedNetFlowCents, false)}")
-                    add("")
-                    add("سجل الحركات")
-                    state.transactions.filter { it.ym == state.currentYM }.sortedBy { it.dateISO }.forEach { tx ->
-                        add("${tx.dateISO} | ${tx.name} | ${tx.accountId} | ${tx.category} | ${tx.type} | ${MoneyFormat.formatDzd(tx.amountCents, false)} | ${tx.note}")
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-
         // 3 Account Cards matching screenshot
         item {
             AccountBalanceCard(
