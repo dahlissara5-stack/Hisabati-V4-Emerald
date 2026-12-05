@@ -22,7 +22,6 @@ import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import com.example.ui.theme.FintechGreen
-import com.example.ui.theme.FintechBlue
 
 @Composable
 fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
@@ -103,6 +102,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     amount = report.combinedIncomeCents,
                     icon = Icons.Outlined.TrendingUp,
                     accent = com.example.ui.theme.FintechGreen,
+                    surface = dashboardSurface,
+                    border = dashboardBorder,
                     privacy = state.settings.privacyMode,
                     modifier = Modifier.weight(1f),
                     onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
@@ -112,6 +113,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     amount = report.combinedRecordedExpenseCents,
                     icon = Icons.Outlined.TrendingDown,
                     accent = MaterialTheme.colorScheme.error,
+                    surface = dashboardSurface,
+                    border = dashboardBorder,
                     privacy = state.settings.privacyMode,
                     modifier = Modifier.weight(1f),
                     onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
@@ -132,7 +135,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     LinearProgressIndicator(
                         progress = progress,
                         modifier = Modifier.fillMaxWidth().height(7.dp),
-                        color = MaterialTheme.colorScheme.primary,
+                        color = dashboardAccent,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                     Text(
@@ -164,7 +167,7 @@ private fun DashboardAction(label: String, icon: ImageVector, modifier: Modifier
             shadowElevation = 0.dp
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
+                Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(23.dp))
             }
         }
         Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall, maxLines = 1)
@@ -177,6 +180,8 @@ private fun DashboardStat(
     amount: Long,
     icon: ImageVector,
     accent: androidx.compose.ui.graphics.Color,
+    surface: Color,
+    border: Color,
     privacy: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
@@ -184,9 +189,9 @@ private fun DashboardStat(
     Surface(
         onClick = onClick,
         modifier = modifier,
-        color = MaterialTheme.colorScheme.surface,
+        color = surface,
         shape = RoundedCornerShape(16.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = androidx.compose.foundation.BorderStroke(1.dp, border),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
