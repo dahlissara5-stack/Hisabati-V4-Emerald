@@ -1196,9 +1196,9 @@ private fun HomeFeatureTile(
                     androidx.compose.ui.graphics.Brush.linearGradient(
                         // Keep the real photograph visible while retaining a readable text-safe gradient.
                         colors = listOf(
-                            paperAccent.copy(alpha = 0.66f),
-                            paperAccent.copy(alpha = 0.78f),
-                            paperAccent.copy(alpha = 0.88f)
+                            paperAccent.copy(alpha = 0.50f),
+                            paperAccent.copy(alpha = 0.60f),
+                            paperAccent.copy(alpha = 0.72f)
                         ),
                         start = Offset(0f, 0f),
                         end = Offset(800f, 700f)
