@@ -18,6 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -405,7 +406,7 @@ private fun OrderListControls(
                             horizontalAlignment = Alignment.End,
                             verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
-                            Text(MoneyFormat.formatDzd(order.totalCents, privacy), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                            Text(MoneyFormat.formatDzd(order.totalCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                             Icon(Icons.Rounded.ChevronLeft, contentDescription = "تفاصيل الطلبية", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         }
                     }
@@ -480,7 +481,7 @@ private fun OrderListControls(
                     if (order.adjustmentCents != 0L) {
                         Text(
                             text = if (order.adjustmentCents < 0L) "قيمة الخصم: ${MoneyFormat.formatDzd(-order.adjustmentCents, privacy)}"
-                            else "قيمة الزيادة: ${MoneyFormat.formatDzd(order.adjustmentCents, privacy)}",
+                            else "قيمة الزيادة: ${MoneyFormat.formatDzd(order.adjustmentCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                             style = MaterialTheme.typography.bodySmall,
                             color = if (order.adjustmentCents < 0L) IncomeGreen else GoldAccent
                         )
@@ -840,7 +841,7 @@ private fun FabricConsumptionAuditCard(
                             Text("قيمة الطلب: ${MoneyFormat.formatDzd(order.totalCents, privacy)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                             Text("المدفوع: ${MoneyFormat.formatDzd(order.paidCents, privacy)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                         }
-                        Text("المتبقي: ${MoneyFormat.formatDzd(LedgerCalculator.orderRemainingCents(order), privacy)}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                        Text("المتبقي: ${MoneyFormat.formatDzd(LedgerCalculator.orderRemainingCents(order), privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                         Text(
                             "تفاصيل استهلاك القماش:",
                             style = MaterialTheme.typography.labelMedium,
@@ -1269,7 +1270,7 @@ private fun NewOrderBuilderCard(
             }
             supplyLines.forEachIndexed { idx, s ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("${s.name} — ${MoneyFormat.formatDzd(s.costCents)}", style = MaterialTheme.typography.bodySmall)
+                    Text("${s.name} — ${MoneyFormat.formatDzd(s.costCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall)
                     IconButton(onClick = { supplyLines.removeAt(idx) }) { Icon(Icons.Rounded.Close, contentDescription = "إزالة") }
                 }
             }
@@ -1359,16 +1360,16 @@ private fun NewOrderBuilderCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("القماش: ${MoneyFormat.formatDzd(estWorkshopFabricCost)}", style = MaterialTheme.typography.bodySmall)
-                    if (fabSource == "workshop") Text("الهدر المضاف: ${MoneyFormat.formatDzd(estWastageCost)}", style = MaterialTheme.typography.bodySmall)
-                    Text("اللوازم والبطانة والفازلين: ${MoneyFormat.formatDzd(suppliesCostCents)}", style = MaterialTheme.typography.bodySmall)
-                    Text("أجرة وقت العمل: ${MoneyFormat.formatDzd(estLaborCost)}", style = MaterialTheme.typography.bodySmall)
-                    Text("الكهرباء والصيانة واستهلاك الماكينات: ${MoneyFormat.formatDzd(estUtilities + estMachineWear)}", style = MaterialTheme.typography.bodySmall)
-                    Text("المصاريف الإضافية: ${MoneyFormat.formatDzd(estExtra)}", style = MaterialTheme.typography.bodySmall)
-                    Text("إجمالي تكلفة الخياط: ${MoneyFormat.formatDzd(estBaseCost)}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                    Text("سعر البيع المقترح بهامش ${estProfitPct.toInt()}%: ${MoneyFormat.formatDzd(estSuggestedCents)}", style = MaterialTheme.typography.titleSmall, color = EmeraldMain, fontWeight = FontWeight.Bold)
+                    Text("القماش: ${MoneyFormat.formatDzd(estWorkshopFabricCost)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall)
+                    if (fabSource == "workshop") Text("الهدر المضاف: ${MoneyFormat.formatDzd(estWastageCost)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall)
+                    Text("اللوازم والبطانة والفازلين: ${MoneyFormat.formatDzd(suppliesCostCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall)
+                    Text("أجرة وقت العمل: ${MoneyFormat.formatDzd(estLaborCost)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall)
+                    Text("الكهرباء والصيانة واستهلاك الماكينات: ${MoneyFormat.formatDzd(estUtilities + estMachineWear)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall)
+                    Text("المصاريف الإضافية: ${MoneyFormat.formatDzd(estExtra)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall)
+                    Text("إجمالي تكلفة الخياط: ${MoneyFormat.formatDzd(estBaseCost)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    Text("سعر البيع المقترح بهامش ${estProfitPct.toInt()}%: ${MoneyFormat.formatDzd(estSuggestedCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleSmall, color = EmeraldMain, fontWeight = FontWeight.Bold)
                     Text(
-                        "الربح الصافي التقديري: ${MoneyFormat.formatDzd(estSuggestedCents - estBaseCost)}",
+                        "الربح الصافي التقديري: ${MoneyFormat.formatDzd(estSuggestedCents - estBaseCost)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                         style = MaterialTheme.typography.bodySmall,
                         color = IncomeGreen
                     )
@@ -1408,18 +1409,18 @@ private fun NewOrderBuilderCard(
         ) {
             Column(modifier = Modifier.padding(10.dp)) {
                 Text("الخصم يُكتب بالسالب، والزيادة بالموجب", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("المجموع قبل الخصم: ${MoneyFormat.formatDzd(preAdjustmentCents)}", style = MaterialTheme.typography.bodySmall)
+                Text("المجموع قبل الخصم: ${MoneyFormat.formatDzd(preAdjustmentCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall)
                 if (adjustmentCents != 0L) {
                     Text(
                         if (adjustmentCents < 0L) "الخصم: ${MoneyFormat.formatDzd(-adjustmentCents)}"
-                        else "زيادة السعر: ${MoneyFormat.formatDzd(adjustmentCents)}",
+                        else "زيادة السعر: ${MoneyFormat.formatDzd(adjustmentCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                         style = MaterialTheme.typography.bodySmall,
                         color = if (adjustmentCents < 0L) IncomeGreen else GoldAccent
                     )
                 }
-                Text("المجموع النهائي للطلبية: ${MoneyFormat.formatDzd(grandTotalCents)}", style = MaterialTheme.typography.titleMedium, color = EmeraldMain)
+                Text("المجموع النهائي للطلبية: ${MoneyFormat.formatDzd(grandTotalCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleMedium, color = EmeraldMain)
                 Text(
-                    "أجرة الخياطة: ${MoneyFormat.formatDzd(fabricLaborCents + flatLaborCents + alkafCents)} (منها الكف ${MoneyFormat.formatDzd(alkafCents)}) • قماش الورشة: ${MoneyFormat.formatDzd(workshopFabricsPriceCents)} • لوازم: ${MoneyFormat.formatDzd(suppliesCostCents)}",
+                    "أجرة الخياطة: ${MoneyFormat.formatDzd(fabricLaborCents + flatLaborCents + alkafCents)} (منها الكف ${MoneyFormat.formatDzd(alkafCents)}) • قماش الورشة: ${MoneyFormat.formatDzd(workshopFabricsPriceCents)} • لوازم: ${MoneyFormat.formatDzd(suppliesCostCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.bodySmall
                 )
                 if (!adjustmentValid) Text("الخصم أكبر من المجموع أو توجد قيمة سالبة غير صالحة", color = ExpenseRed, style = MaterialTheme.typography.bodySmall)
