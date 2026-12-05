@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.components.FintechScreenHeader
 import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
@@ -67,6 +68,12 @@ private fun WorkshopStockAndProjectsSection(
     val expectedPrjProfit = saleCents - totalPrjCost
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FintechScreenHeader(
+            title = "المخزون ومشاريعي",
+            subtitle = "متابعة الخيوط واللوازم وتكاليف المشاريع وأرباحها",
+            icon = Icons.Rounded.Inventory2
+        )
+
         // Materials Stock
         SandooqiCard {
             SectionHeader(
