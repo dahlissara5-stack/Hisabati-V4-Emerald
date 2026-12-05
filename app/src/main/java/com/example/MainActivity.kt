@@ -79,6 +79,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.GlobalSearchDialog
+import com.example.ui.components.AppContentSkeleton
 import com.example.ui.components.MonthCloseDialog
 import com.example.ui.components.PinLockOverlay
 import com.example.ui.components.QuickAddBottomSheet
@@ -296,7 +297,10 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     },
                     label = "main_tab_transition"
                 ) { targetTab ->
-                    when (targetTab) {
+                    if (state.isInitialLoading && !state.isAppLocked) {
+                        AppContentSkeleton()
+                    } else {
+                        when (targetTab) {
                         MainNavTab.HOME -> FintechDashboardScreen(state = state, viewModel = viewModel)
                         MainNavTab.TREASURY -> TreasuryScreen(state = state, viewModel = viewModel)
                         MainNavTab.EXPENSES -> TransactionsHub(state = state, viewModel = viewModel)
@@ -304,7 +308,8 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                         MainNavTab.BUDGET -> BudgetScreen(state = state, viewModel = viewModel)
                         MainNavTab.SEWING -> SewingScreen(state = state, viewModel = viewModel)
                         MainNavTab.REPORTS -> ReportsScreen(state = state, viewModel = viewModel)
-                        MainNavTab.TOOLS -> ToolsScreen(state = state, viewModel = viewModel)
+                            MainNavTab.TOOLS -> ToolsScreen(state = state, viewModel = viewModel)
+                        }
                     }
                 }
             }
