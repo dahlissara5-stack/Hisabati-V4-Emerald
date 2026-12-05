@@ -31,6 +31,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -392,11 +393,11 @@ fun ExpensesScreen(
                                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
                                         Column {
                                             Text("المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(monthSpent, privacy), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = ExpenseRed)
+                                            Text(MoneyFormat.formatDzd(monthSpent, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = ExpenseRed)
                                         }
                                         Column(horizontalAlignment = Alignment.End) {
                                             Text("الميزانية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(monthBudget, privacy), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                            Text(MoneyFormat.formatDzd(monthBudget, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                     Box(
@@ -419,7 +420,7 @@ fun ExpensesScreen(
                                             progress >= 1f -> "تم بلوغ الميزانية الشهرية"
                                             progress >= 0.9f -> "تنبيه: اقتربت من الحد الشهري"
                                             else -> "المتبقي: ${MoneyFormat.formatDzd((monthBudget - monthSpent).coerceAtLeast(0L), privacy)}"
-                                        },
+                                        }, modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1004,7 +1005,7 @@ fun ExpensesScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = MoneyFormat.formatDzd(previewTotalCents, privacy),
+                                    text = MoneyFormat.formatDzd(previewTotalCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (isCredit) GoldAccent else IncomeGreen
@@ -1525,7 +1526,7 @@ fun ExpensesScreen(
                             Text(
                                 if (previewQuantity > 0.0 && previewUnitPrice > 0L)
                                     "${marketQty} × ${MoneyFormat.formatDzd(previewUnitPrice, false)} = ${MoneyFormat.formatDzd(previewTotal, false)}"
-                                else "—",
+                                else "—", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.primary
@@ -1777,7 +1778,7 @@ fun ExpensesScreen(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    "سعر الوحدة: ${MoneyFormat.formatDzd(item.unitPriceCents, privacy)}",
+                                    "سعر الوحدة: ${MoneyFormat.formatDzd(item.unitPriceCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1792,7 +1793,7 @@ fun ExpensesScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    MoneyFormat.formatDzd(itemEstimate, privacy),
+                                    MoneyFormat.formatDzd(itemEstimate, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
                                     fontWeight = FontWeight.ExtraBold,
                                     color = MaterialTheme.colorScheme.primary
