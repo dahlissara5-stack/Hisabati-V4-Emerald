@@ -33,6 +33,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -292,14 +293,14 @@ fun DebtsScreen(
                                 accentColor = ExpenseRed,
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.weight(1f)
-                            )
+                            , privacyMode = privacy)
                             StatTile(
                                 label = "مستحقات وكراء (له)",
                                 value = MoneyFormat.formatDzd(state.openRentReceivablesCents, privacy),
                                 accentColor = IncomeGreen,
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.weight(1f)
-                            )
+                            , privacyMode = privacy)
                         }
                         StatTile(
                             label = "كراء للدفع (عليه)",
@@ -307,7 +308,7 @@ fun DebtsScreen(
                             accentColor = GoldAccent,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth()
-                        )
+                        , privacyMode = privacy)
                     }
                 }
 
@@ -323,7 +324,7 @@ fun DebtsScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("تنبيه: ديون تجاوزت موعدها", color = ExpenseRed, fontWeight = FontWeight.Bold)
-                                    Text("${overdueGroups.size} جهة • ${MoneyFormat.formatDzd(overdueGroups.sumOf { it.remainingCents }, privacy)} متبقية",
+                                    Text("${overdueGroups.size} جهة • ${MoneyFormat.formatDzd(overdueGroups.sumOf { it.remainingCents }, privacy)} متبقية", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -498,7 +499,7 @@ fun DebtsScreen(
                                                             else "مسدد • ${MoneyFormat.formatDzd(r.amountCents, privacy)}"
                                                         } else {
                                                             "قيد الانتظار • ${MoneyFormat.formatDzd(remRent, privacy)}"
-                                                        },
+                                                        }, modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                                         style = MaterialTheme.typography.bodySmall,
                                                         color = if (r.settled) MaterialTheme.colorScheme.onSurfaceVariant else if (isRec) IncomeGreen else ExpenseRed,
                                                         fontWeight = FontWeight.Bold
@@ -853,15 +854,15 @@ fun DebtsScreen(
                                     ) {
                                         Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                             Text("المتبقي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(group.remainingCents, privacy), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (group.remainingCents > 0L) accentColor else IncomeGreen, maxLines = 1)
+                                            Text(MoneyFormat.formatDzd(group.remainingCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (group.remainingCents > 0L) accentColor else IncomeGreen, maxLines = 1)
                                         }
                                         Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                             Text("المدفوع", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(group.paidCents, privacy), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = IncomeGreen, maxLines = 1)
+                                            Text(MoneyFormat.formatDzd(group.paidCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = IncomeGreen, maxLines = 1)
                                         }
                                         Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                             Text("الأصلي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(group.totalAmountCents, privacy), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                                            Text(MoneyFormat.formatDzd(group.totalAmountCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                                         }
                                     }
                                 }
@@ -966,7 +967,7 @@ fun DebtsScreen(
                             Spacer(Modifier.height(6.dp))
                             state.billSpikes.forEach { spike ->
                                 Text(
-                                    "• ${spike.name}: ${MoneyFormat.formatDzd(spike.latestCents, privacy)} (+${spike.increasePct}% عن المتوسط)",
+                                    "• ${spike.name}: ${MoneyFormat.formatDzd(spike.latestCents, privacy)} (+${spike.increasePct}% عن المتوسط)", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = ExpenseRed
                                 )
@@ -1083,7 +1084,7 @@ fun DebtsScreen(
                                 )
                                 Text(
                                     if (unpaid.isEmpty()) "مسددة حتى ${DateUtils.formatYM(state.currentYM)}"
-                                    else "أشهر غير مدفوعة: ${unpaid.size} (${MoneyFormat.formatDzd(obl.amountCents * unpaid.size, privacy)})",
+                                    else "أشهر غير مدفوعة: ${unpaid.size} (${MoneyFormat.formatDzd(obl.amountCents * unpaid.size, privacy)})", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
                                     color = if (unpaid.isEmpty()) IncomeGreen else GoldAccent,
@@ -1125,14 +1126,14 @@ fun DebtsScreen(
                             accentColor = MaterialTheme.colorScheme.primary,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.weight(1f)
-                        )
+                        , privacyMode = privacy)
                         StatTile(
                             label = "أقساط خدمات/شهر",
                             value = MoneyFormat.formatDzd(srvMonthlyDue, privacy),
                             accentColor = GoldAccent,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.weight(1f)
-                        )
+                        , privacyMode = privacy)
                     }
                 }
                 item {
@@ -1206,14 +1207,14 @@ fun DebtsScreen(
                                 ) {
                                     Text("بيان الخصم الشهري", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                     Text(
-                                        "سيُخصم ${MoneyFormat.formatDzd(previewAmount, privacy)} شهرياً لمدة $previewMonths أشهر",
+                                        "سيُخصم ${MoneyFormat.formatDzd(previewAmount, privacy)} شهرياً لمدة $previewMonths أشهر", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Bold,
                                         textAlign = TextAlign.Center,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                     Text(
-                                        "إجمالي المبلغ المبرمج: ${MoneyFormat.formatDzd(previewAmount * previewMonths, privacy)}",
+                                        "إجمالي المبلغ المبرمج: ${MoneyFormat.formatDzd(previewAmount * previewMonths, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                         style = MaterialTheme.typography.bodyMedium,
                                         textAlign = TextAlign.Center,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -1432,7 +1433,7 @@ fun DebtsScreen(
                                                 }
                                                 Spacer(Modifier.width(7.dp))
                                                 Text(
-                                                    "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
+                                                    "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                                     style = MaterialTheme.typography.titleSmall,
                                                     fontWeight = FontWeight.ExtraBold,
                                                     color = ExpenseRed,
@@ -1739,13 +1740,13 @@ private fun InstallmentPlanCard(
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        "${plan.paidMonths}/${plan.totalMonths} شهر • ${MoneyFormat.formatDzd(plan.installmentCents, privacy)} شهرياً",
+                        "${plan.paidMonths}/${plan.totalMonths} شهر • ${MoneyFormat.formatDzd(plan.installmentCents, privacy)} شهرياً", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         if (isCompleted) "خطة مكتملة بالكامل"
-                        else "المتبقي: $remainingMonths أشهر (${MoneyFormat.formatDzd(remainingTotalCents, privacy)})",
+                        else "المتبقي: $remainingMonths أشهر (${MoneyFormat.formatDzd(remainingTotalCents, privacy)})", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isCompleted) IncomeGreen else badgeColor
                     )
