@@ -1,9 +1,6 @@
 name: Build Hisabati V5 Beta APK
 
 on:
-  push:
-    branches:
-      - feature/v5-beta-isolated
   workflow_dispatch:
 
 permissions:
@@ -35,11 +32,23 @@ jobs:
             yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           fi
 
-      - name: Generate isolated beta signing key
+      - name: Restore persistent Beta signing key
+        env:
+          BETA_KEYSTORE_BASE64: ${{ secrets.BETA_KEYSTORE_BASE64 }}
+          BETA_KEYSTORE_PASSWORD: ${{ secrets.BETA_KEYSTORE_PASSWORD }}
+          BETA_KEY_PASSWORD: ${{ secrets.BETA_KEY_PASSWORD }}
         run: |
-          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Hisabati Beta,O=Hisabati,C=DZ"
+          set -euo pipefail
+          test -n "$BETA_KEYSTORE_BASE64" || { echo "Missing BETA_KEYSTORE_BASE64"; exit 1; }
+          test -n "$BETA_KEYSTORE_PASSWORD" || { echo "Missing BETA_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$BETA_KEY_PASSWORD" || { echo "Missing BETA_KEY_PASSWORD"; exit 1; }
+          printf '%s' "$BETA_KEYSTORE_BASE64" | base64 --decode > debug.keystore
+          keytool -list -keystore debug.keystore -storepass "$BETA_KEYSTORE_PASSWORD" -alias androiddebugkey >/dev/null
 
       - name: Build isolated Beta APK
+        env:
+          BETA_KEYSTORE_PASSWORD: ${{ secrets.BETA_KEYSTORE_PASSWORD }}
+          BETA_KEY_PASSWORD: ${{ secrets.BETA_KEY_PASSWORD }}
         run: gradle :app:assembleBeta
 
       - name: Upload Beta APK
