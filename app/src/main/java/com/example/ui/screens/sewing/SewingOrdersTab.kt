@@ -331,9 +331,14 @@ private fun OrderListControls(
         }
 
         if (filteredOrders.isEmpty()) {
+            val hasNoOrdersAtAll = state.orders.isEmpty()
             EmptyStateCard(
-                title = "لا توجد طلبيات مطابقة",
-                description = "اضغط على (+ طلبية جديدة) لتسجيل أول طلبية بكل تفاصيل القماش والمقاسات.",
+                title = if (hasNoOrdersAtAll) "ورشة هادئة اليوم!" else "لا توجد طلبيات مطابقة",
+                description = if (hasNoOrdersAtAll) {
+                    "لا توجد طلبات حالياً. ابدأ يومك بإضافة أول طلبية وسجّل تفاصيل القماش والمقاسات."
+                } else {
+                    "لم نعثر على طلبية بهذه المواصفات. جرّب تغيير البحث أو حالة الطلب."
+                },
                 icon = Icons.Rounded.ContentCut
             )
         } else {
