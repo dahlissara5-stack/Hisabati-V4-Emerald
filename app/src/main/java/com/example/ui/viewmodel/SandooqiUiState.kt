@@ -28,6 +28,11 @@ data class SearchHit(
     val targetTab: MainNavTab
 )
 
+data class OverdueCustomerSummary(
+    val customerName: String,
+    val outstandingCents: Long
+)
+
 data class SandooqiUiState(
     val selectedTab: MainNavTab = MainNavTab.HOME,
     val currentYM: String = DateUtils.currentYM(),
@@ -77,6 +82,7 @@ data class SandooqiUiState(
     val lowStockMaterialsCount: Int = 0,
     val dueTodayOrdersCount: Int = 0,
     val overdueCustomerCount: Int = 0,
+    val overdueCustomerDetails: List<OverdueCustomerSummary> = emptyList(),
     val monthlyObligationsDue: List<ObligationEntity> = emptyList(),
 
     // UI transient dialogs & snackbars
