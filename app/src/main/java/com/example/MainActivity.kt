@@ -28,6 +28,9 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -38,6 +41,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -235,21 +240,52 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                 )
             },
             bottomBar = {
-                SandooqiBottomNav(
-                    selectedTab = state.selectedTab,
-                    onSelectTab = { viewModel.selectTab(it) },
-                    familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
-                    iconStyle = "modern",
-                    language = state.settings.language,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    onQuickAdd = {
-                        if (state.selectedTab == MainNavTab.SEWING) {
-                            sewingFabAction?.invoke() ?: viewModel.setQuickAddSheet(true)
-                        } else {
-                            viewModel.setQuickAddSheet(true)
-                        }
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Button(
+                        onClick = {
+                            if (state.selectedTab == MainNavTab.SEWING) {
+                                sewingFabAction?.invoke() ?: viewModel.setQuickAddSheet(true)
+                            } else {
+                                viewModel.setQuickAddSheet(true)
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .heightIn(min = 48.dp)
+                            .testTag("quick_add_bottom_button"),
+                        shape = RoundedCornerShape(15.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF38BDF8),
+                            contentColor = Color(0xFF0F172A)
+                        )
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = null)
+                        Spacer(Modifier.size(7.dp))
+                        Text(
+                            text = when {
+                                state.settings.language == "en" && state.selectedTab == MainNavTab.SEWING -> "Add new order"
+                                state.settings.language == "fr" && state.selectedTab == MainNavTab.SEWING -> "Ajouter une commande"
+                                state.selectedTab == MainNavTab.SEWING -> "إضافة طلبية جديدة"
+                                state.settings.language == "en" -> "Add new transaction"
+                                state.settings.language == "fr" -> "Ajouter une opération"
+                                else -> "+ إضافة معاملة جديدة"
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
                     }
-                )
+                    SandooqiBottomNav(
+                        selectedTab = state.selectedTab,
+                        onSelectTab = { viewModel.selectTab(it) },
+                        familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
+                        iconStyle = "outlined",
+                        language = state.settings.language,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
             }
         ) { innerPadding ->
             Box(
