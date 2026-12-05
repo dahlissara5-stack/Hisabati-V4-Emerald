@@ -19,6 +19,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -241,7 +242,7 @@ fun ReportsScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = MoneyFormat.formatDzd(net, privacy),
+                    text = MoneyFormat.formatDzd(net, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontWeight = FontWeight.ExtraBold,
                         fontFeatureSettings = "tnum",
@@ -257,8 +258,8 @@ fun ReportsScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatTile("المداخيل", MoneyFormat.formatDzd(rep.combinedIncomeCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surface, Modifier.weight(1f))
-                    StatTile("المصروف المسجل", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f))
+                    StatTile("المداخيل", MoneyFormat.formatDzd(rep.combinedIncomeCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("المصروف المسجل", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                 }
                 Spacer(Modifier.height(10.dp))
                 OutlinedButton(
@@ -295,7 +296,7 @@ fun ReportsScreen(
                         IncomeGreen,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
-                    )
+                    , privacyMode = privacy)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -305,14 +306,14 @@ fun ReportsScreen(
                         IncomeGreen,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
-                    )
+                    , privacyMode = privacy)
                     StatTile(
                         "المواد واللوازم المسجلة",
                         MoneyFormat.formatDzd(sewingCostsCents, privacy),
                         ExpenseRed,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
-                    )
+                    , privacyMode = privacy)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -322,14 +323,14 @@ fun ReportsScreen(
                         if (sewingRealizedNetCents >= 0L) IncomeGreen else ExpenseRed,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
-                    )
+                    , privacyMode = privacy)
                     StatTile(
                         "المبيعات بعد التكاليف المسجلة",
                         MoneyFormat.formatDzd(sewingExpectedNetCents, privacy),
                         if (sewingExpectedNetCents >= 0L) IncomeGreen else ExpenseRed,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
-                    )
+                    , privacyMode = privacy)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(
@@ -338,7 +339,7 @@ fun ReportsScreen(
                 ) {
                     Text("المبالغ المتبقية عند الزبائن", style = MaterialTheme.typography.bodySmall)
                     Text(
-                        MoneyFormat.formatDzd(sewingReceivablesCents, privacy),
+                        MoneyFormat.formatDzd(sewingReceivablesCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -532,7 +533,7 @@ fun ReportsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    MoneyFormat.formatDzd(totalOut, privacy),
+                                    MoneyFormat.formatDzd(totalOut, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.ExtraBold
@@ -569,7 +570,7 @@ fun ReportsScreen(
                                 Text(cat, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
                             }
                             Text(
-                                "${MoneyFormat.formatDzd(cents, privacy)} (${(ratio * 100).toInt()}%)",
+                                "${MoneyFormat.formatDzd(cents, privacy)} (${(ratio * 100).toInt()}%)", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
