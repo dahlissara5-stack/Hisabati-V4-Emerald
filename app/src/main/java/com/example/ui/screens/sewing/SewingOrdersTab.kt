@@ -236,6 +236,7 @@ private fun OrderListControls(
     var search by remember { mutableStateOf("") }
     var statusFilter by remember { mutableStateOf("all") } // all, open, today, done, cancelled, late
     var sortBy by remember { mutableStateOf("due") } // due, new, old
+    var pendingDeleteOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
 
     val filteredOrders = remember(state.orders, search, statusFilter, sortBy, today) {
         val q = search.trim().lowercase()
@@ -669,7 +670,7 @@ private fun OrderListControls(
                             IconButton(onClick = { onCancelOrder(order) }) {
                                 Icon(Icons.Rounded.Cancel, contentDescription = "إلغاء الطلبية", tint = ExpenseRed)
                             }
-                            IconButton(onClick = { viewModel.deleteTailoringOrder(order) }) {
+                            IconButton(onClick = { pendingDeleteOrder = order }) {
                                 Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف الطلبية")
                             }
                         }
@@ -739,7 +740,7 @@ private fun OrderListControls(
                             }
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = { viewModel.deleteTailoringOrder(order) }) { Text("حذف من الدفتر") }
+                            TextButton(onClick = { pendingDeleteOrder = order }) { Text("حذف من الدفتر") }
                         }
                     }
                 
@@ -747,6 +748,30 @@ private fun OrderListControls(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.72f))
                 }
             }
+        }
+        pendingDeleteOrder?.let { orderToDelete ->
+            AlertDialog(
+                onDismissRequest = { pendingDeleteOrder = null },
+                title = { Text("تأكيد حذف الطلبية") },
+                text = {
+                    Text(
+                        "هل تريد حذف طلبية «${orderToDelete.item}» للزبون «${orderToDelete.client}»؟ سيتم حذف سجل الطلبية نهائياً."
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            viewModel.deleteTailoringOrder(orderToDelete)
+                            pendingDeleteOrder = null
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier.testTag("confirm_delete_sewing_order_button")
+                    ) { Text("حذف الطلبية") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingDeleteOrder = null }) { Text("إلغاء") }
+                }
+            )
         }
     }
 }
