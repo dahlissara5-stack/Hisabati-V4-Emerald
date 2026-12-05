@@ -16,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -187,7 +188,7 @@ fun SewingScreen(
                             ) {
                                 Text("رصيد الورشة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onTertiaryContainer)
                                 Text(
-                                    MoneyFormat.formatDzd(state.currentReport.sewing.balanceCents, privacy),
+                                    MoneyFormat.formatDzd(state.currentReport.sewing.balanceCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
                                     color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -232,7 +233,7 @@ fun SewingScreen(
                             MaterialTheme.colorScheme.secondary,
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
-                        )
+                        , privacyMode = privacy)
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -256,7 +257,7 @@ fun SewingScreen(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    "الربح المتوقع: ${MoneyFormat.formatDzd(state.workshopSummary.projectedActiveProfitCents, privacy)}",
+                                    "الربح المتوقع: ${MoneyFormat.formatDzd(state.workshopSummary.projectedActiveProfitCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
