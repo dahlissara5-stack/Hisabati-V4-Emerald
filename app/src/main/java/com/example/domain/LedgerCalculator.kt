@@ -474,7 +474,7 @@ object LedgerCalculator {
 
     fun orderRemainingCents(order: TailoringOrderEntity): Long {
         if (order.isCancelled) return 0L
-        val netPaid = order.paidCents - order.refundedCents
+        val netPaid = orderRefundableCents(order)
         return max(0L, order.totalCents - netPaid)
     }
 }
