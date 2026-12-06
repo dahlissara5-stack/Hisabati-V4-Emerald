@@ -51,6 +51,7 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // Shared, restrained depth keeps cards tactile without overwhelming financial data.
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val cardShape = MaterialTheme.shapes.large
     Surface(
