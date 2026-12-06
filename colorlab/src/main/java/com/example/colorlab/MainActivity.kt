@@ -289,7 +289,7 @@ private class RuntimeBitmapPixelProbeView(context: android.content.Context) : an
         }
         canvas.drawRect(20f, 20f, 90f, 90f, blockPaint)
 
-        val text = "GLYPH GREEN 123456"
+        val labelText = "GLYPH GREEN 123456"
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = green
             textSize = 58f
@@ -299,8 +299,8 @@ private class RuntimeBitmapPixelProbeView(context: android.content.Context) : an
         val baselineX = 115f
         val baselineY = 125f
         val bounds = android.graphics.Rect()
-        textPaint.getTextBounds(text, 0, text.length, bounds)
-        canvas.drawText(text, baselineX, baselineY, textPaint)
+        textPaint.getTextBounds(labelText, 0, labelText.length, bounds)
+        canvas.drawText(labelText, baselineX, baselineY, textPaint)
 
         val blockSample = bitmap.getPixel(55, 55)
         val left = (baselineX.toInt() + bounds.left - 2).coerceAtLeast(0)
