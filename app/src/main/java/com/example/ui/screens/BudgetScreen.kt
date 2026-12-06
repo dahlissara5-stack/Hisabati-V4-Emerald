@@ -102,7 +102,15 @@ fun BudgetScreen(
         autoIncomeTotalCents
     }
     val allocatedSumCents = state.settings.budgetEnvelopes.sumOf { it.amountCents }
-    val remainingBudgetCents = effectiveBudgetTotalCents - allocatedSumCents
+    // Planned allocations and actual available cash are different:
+    // actual cash already reflects purchases, while positive envelope balances
+    // are still reserved and must not be counted as freely spendable.
+    val plannedRemainingBudgetCents = effectiveBudgetTotalCents - allocatedSumCents
+    val reservedEnvelopeCashCents = state.budgetEnvelopeBalances.values
+        .sumOf { it.coerceAtLeast(0L) }
+    val remainingBudgetCents = (
+        state.currentReport.family.balanceCents - reservedEnvelopeCashCents
+    ).coerceAtLeast(0L)
     val allocatedFraction = if (effectiveBudgetTotalCents > 0L) {
         (allocatedSumCents.toFloat() / effectiveBudgetTotalCents.toFloat()).coerceIn(0f, 1f)
     } else 0f
@@ -276,7 +284,7 @@ fun BudgetScreen(
                         modifier = Modifier.weight(1f)
                     , privacyMode = privacy)
                     SummaryTile(
-                        title = "المتبقي",
+                        title = "المتاح فعلياً",
                         value = MoneyFormat.formatDzd(remainingBudgetCents, privacy),
                         icon = Icons.Rounded.Savings,
                         accent = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed,
@@ -304,7 +312,7 @@ fun BudgetScreen(
                 Spacer(Modifier.height(6.dp))
                 LinearProgressIndicator(
                     progress = { animatedAllocatedFraction },
-                    color = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed,
+                    color = if (plannedRemainingBudgetCents >= 0L) IncomeGreen else ExpenseRed,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50))
                 )
