@@ -42,6 +42,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     val totalWealthCents = BalanceSummaryCalculator.totalWealthCents(
         mainAccountBalanceCents, report.sewing.balanceCents, state.totalSavingsCents
     )
+    val accountBalancesCents = mainAccountBalanceCents + report.sewing.balanceCents
     val pendingMonthlyObligation = remember { mutableStateOf<ObligationEntity?>(null) }
     val isDarkDashboard = MaterialTheme.colorScheme.background == Color(0xFF0B0F19)
     val dashboardBackground = MaterialTheme.colorScheme.background
