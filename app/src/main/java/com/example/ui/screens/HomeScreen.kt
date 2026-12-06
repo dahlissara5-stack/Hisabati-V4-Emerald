@@ -1615,3 +1615,61 @@ private fun ExpenseDonutCard(
                         ) {
                             Box(
                                 Modifier
+                                    .size(10.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(colors[i % colors.size])
+                            )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    entry.first,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 2,
+                                    softWrap = true
+                                )
+                                Text(
+                                    MoneyFormat.formatDzd(entry.second, false),
+                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    softWrap = true
+                                )
+                            }
+                            Text(
+                                "$percentage%",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors[i % colors.size],
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+
+    }
+}
+@Composable
+private fun DashboardQuickAction(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Surface(
+            onClick = onClick,
+            modifier = Modifier.size(54.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
+            }
+        }
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+    }
+}
