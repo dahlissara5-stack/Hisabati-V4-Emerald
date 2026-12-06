@@ -136,6 +136,29 @@ private fun ColorLabScreen() {
                     AndroidView(factory = { context -> StaticPngProbeView(context) }, modifier = Modifier.fillMaxWidth().height(150.dp))
                     Text("هذه صورة PNG ثابتة تحتوي النصوص والمربعات نفسها. لم يرسم التطبيق الحروف عند التشغيل.", color = ink, fontSize = 13.sp)
                 }
+                Section("10) مقارنة طبقة رسم النص: Hardware مقابل Software", panel, ink) {
+                    Text("TextView — HARDWARE", color = ink, fontSize = 12.sp)
+                    AndroidView(factory = { context ->
+                        TextView(context).apply {
+                            text = "HARDWARE GREEN 123456"
+                            textSize = 22f
+                            setTypeface(typeface, android.graphics.Typeface.BOLD)
+                            setTextColor(android.graphics.Color.rgb(0, 200, 83))
+                            setLayerType(View.LAYER_TYPE_HARDWARE, null)
+                        }
+                    }, modifier = Modifier.fillMaxWidth())
+                    Text("TextView — SOFTWARE", color = ink, fontSize = 12.sp)
+                    AndroidView(factory = { context ->
+                        TextView(context).apply {
+                            text = "SOFTWARE GREEN 123456"
+                            textSize = 22f
+                            setTypeface(typeface, android.graphics.Typeface.BOLD)
+                            setTextColor(android.graphics.Color.rgb(0, 200, 83))
+                            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+                        }
+                    }, modifier = Modifier.fillMaxWidth())
+                    Text("قارن السطرين: إذا اختلف لونهما فالمشكلة مرتبطة بمسار التسريع الرسومي. إذا بقيا أبيضين فسنفحص مرحلة رسم النص نفسها.", color = ink, fontSize = 13.sp)
+                }
                 Text("أرسل لنا نتيجة كل قسم: هل النص ملون أم أبيض؟", color = ink, fontWeight = FontWeight.Bold)
             }
         }
