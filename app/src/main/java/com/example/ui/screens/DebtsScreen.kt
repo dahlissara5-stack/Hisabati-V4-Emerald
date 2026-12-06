@@ -136,6 +136,7 @@ fun DebtsScreen(
     var billPaid by remember { mutableStateOf(true) }
     var billRecurring by remember { mutableStateOf(true) }
     var billMonths by remember { mutableStateOf("1") }
+    var billDueDay by remember { mutableStateOf("1") }
 
     // Fac & Services monthly plan inputs
     var facPlanType by remember { mutableStateOf("fac") } // "fac" or "srv"
@@ -1043,6 +1044,16 @@ fun DebtsScreen(
                             )
                         }
                         Spacer(Modifier.height(6.dp))
+                        OutlinedTextField(
+                            value = billDueDay,
+                            onValueChange = { billDueDay = it.filter(Char::isDigit).take(2) },
+                            label = { Text("يوم الاستحقاق الشهري (1 إلى 31)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(selected = billRecurring, onClick = { billRecurring = !billRecurring }, label = { Text("التزام شهري متكرر") }, modifier = Modifier.weight(1f))
                             FilterChip(selected = billPaid, onClick = { billPaid = !billPaid }, label = { Text("مدفوعة الآن") }, modifier = Modifier.weight(1f))
@@ -1052,8 +1063,11 @@ fun DebtsScreen(
                             onClick = {
                                 val c = MoneyFormat.parseToCents(billAmount) ?: 0L
                                 val m = billMonths.toIntOrNull() ?: 1
-                                viewModel.addBillOrObligation(billName, c, billCreditor, DateUtils.todayISO(), billPaid, billRecurring, m)
-                                if (c > 0L) billAmount = ""
+                                val day = billDueDay.toIntOrNull()
+                                if (day != null && day in 1..31 && c > 0L) {
+                                    viewModel.addBillOrObligation(billName, c, billCreditor, DateUtils.todayISO(), billPaid, billRecurring, m, dueDayOfMonth = day)
+                                    billAmount = ""
+                                }
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) {
@@ -1071,6 +1085,8 @@ fun DebtsScreen(
                 }
                 items(state.obligations, key = { it.id }) { obl ->
                     val unpaid = LedgerCalculator.obligationUnpaidMonths(obl, state.currentYM)
+                    val dueDay = obl.dueDayOfMonth.coerceIn(1, DateUtils.daysInMonth(state.currentYM))
+                    val overdue = state.currentYM == DateUtils.currentYM() && DateUtils.dayOfMonth() > dueDay && state.currentYM !in obl.paidMonthsCsv.split(",").map { it.trim() }
                     SandooqiCard {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -1088,11 +1104,17 @@ fun DebtsScreen(
                                     textAlign = TextAlign.Center
                                 )
                                 Text(
+                                    "موعد الاستحقاق: يوم $dueDay من كل شهر",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center
+                                )
+                                Text(
                                     if (unpaid.isEmpty()) "مسددة حتى ${DateUtils.formatYM(state.currentYM)}"
                                     else "أشهر غير مدفوعة: ${unpaid.size} (${MoneyFormat.formatDzd(obl.amountCents * unpaid.size, privacy)})", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
-                                    color = if (unpaid.isEmpty()) IncomeGreen else GoldAccent,
+                                    color = if (unpaid.isEmpty()) IncomeGreen else if (overdue) ExpenseRed else GoldAccent,
                                     textAlign = TextAlign.Center
                                 )
                             }

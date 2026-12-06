@@ -89,7 +89,6 @@ import com.example.ui.components.SandooqiTopHeader
 import com.example.ui.components.VoiceEntryDialog
 import com.example.ui.components.WelcomeScreen
 import com.example.ui.theme.IncomeGreen
-import com.example.ui.screens.BillsScreen
 import com.example.ui.screens.BudgetScreen
 import com.example.ui.screens.DebtsScreen
 import com.example.ui.screens.ExpensesScreen
@@ -312,7 +311,6 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                         MainNavTab.TREASURY -> TreasuryScreen(state = state, viewModel = viewModel)
                         MainNavTab.EXPENSES -> TransactionsHub(state = state, viewModel = viewModel)
                         MainNavTab.DEBTS -> DebtsScreen(state = state, viewModel = viewModel)
-                        MainNavTab.BILLS -> BillsScreen(state = state, viewModel = viewModel)
                         MainNavTab.BUDGET -> BudgetScreen(state = state, viewModel = viewModel)
                         MainNavTab.SEWING -> SewingScreen(state = state, viewModel = viewModel)
                         MainNavTab.REPORTS -> ReportsScreen(state = state, viewModel = viewModel)
@@ -408,7 +406,6 @@ private fun SectionAtmosphereBackground(
         MainNavTab.TREASURY -> Color(0xFF006BFF)
         MainNavTab.EXPENSES -> Color(0xFF006BFF)
         MainNavTab.DEBTS -> Color(0xFF006BFF)
-        MainNavTab.BILLS -> Color(0xFF00A6C8)
         MainNavTab.BUDGET -> Color(0xFF12BFA0)
         MainNavTab.SEWING -> Color(0xFF8B5CF6)
         MainNavTab.REPORTS -> Color(0xFFFFB000)
