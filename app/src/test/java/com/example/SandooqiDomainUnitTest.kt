@@ -410,13 +410,13 @@ class SandooqiDomainUnitTest {
         val repNov = LedgerCalculator.computeMonthlyReport(
             "2026-11", txs, mapOf("2026-10" to mOct, "2026-11" to mNov), settings
         )
-        // Family: Oct(80k + 15k = 95k opening) + Nov(80k - 5k transfer = 170k)
-        assertEquals(170_000_00L, repNov.family.balanceCents)
-        // Personal: 10k opening + 5k transfer - 2k out = 13k
+        // Main account combines legacy family (170k) and personal (13k) balances.
+        assertEquals(183_000_00L, repNov.family.balanceCents)
+        // The legacy personal subtotal remains available internally for reconciliation only.
         assertEquals(13_000_00L, repNov.personal.balanceCents)
-        // Sewing: (25k - 15k = 10k opening) + 12k in = 22k
+        // Sewing remains independent: (25k - 15k = 10k opening) + 12k in = 22k.
         assertEquals(22_000_00L, repNov.sewing.balanceCents)
-        // Combined: 170k + 13k + 22k = 205k
+        // Combined total is unchanged by merging: 183k main + 22k sewing = 205k.
         assertEquals(205_000_00L, repNov.combinedBalanceCents)
     }
 
