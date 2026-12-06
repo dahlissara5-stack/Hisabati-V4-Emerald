@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.domain.BalanceSummaryCalculator
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.domain.LedgerCalculator
@@ -34,11 +35,13 @@ import com.example.ui.theme.FintechGreen
 fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
     val report = state.currentReport
     val mainAccountBalanceCents = report.family.balanceCents + report.personal.balanceCents
-    val reservedBudgetCents = state.budgetEnvelopeBalances.values.sumOf { it.coerceAtLeast(0L) }
-    val availableMainBalanceCents = (mainAccountBalanceCents - reservedBudgetCents).coerceAtLeast(0L)
-    val accountBalancesCents = mainAccountBalanceCents + report.sewing.balanceCents
-    // Savings are added as a separate asset; deposits from the main account have already reduced its balance.
-    val totalWealthCents = accountBalancesCents + state.totalSavingsCents
+    val availableMainBalanceCents = BalanceSummaryCalculator.availableMainBalanceCents(
+        mainAccountBalanceCents, state.budgetEnvelopeBalances.values
+    )
+    // Goal deposits have already reduced account cash; add the savings asset exactly once.
+    val totalWealthCents = BalanceSummaryCalculator.totalWealthCents(
+        mainAccountBalanceCents, report.sewing.balanceCents, state.totalSavingsCents
+    )
     val pendingMonthlyObligation = remember { mutableStateOf<ObligationEntity?>(null) }
     val isDarkDashboard = MaterialTheme.colorScheme.background == Color(0xFF0B0F19)
     val dashboardBackground = MaterialTheme.colorScheme.background
