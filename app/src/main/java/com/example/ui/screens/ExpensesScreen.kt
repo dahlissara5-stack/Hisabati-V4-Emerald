@@ -93,6 +93,9 @@ fun ExpensesScreen(
     var shopName by remember { mutableStateOf("") }
     var creditorMenuExpanded by remember { mutableStateOf(false) }
     var receiptUri by remember { mutableStateOf("") }
+    var selectedExpensePerson by remember { mutableStateOf("") }
+    var expensePersonMenuExpanded by remember { mutableStateOf(false) }
+    val familyExpensePeople = listOf("إسلام", "محمد", "يوسف", "نعيمة")
 
     // Names already registered in the Debts screen; keep them live as debt records change.
     val registeredCreditors = remember(state.debts) {
@@ -891,6 +894,37 @@ fun ExpensesScreen(
                             }
                         }
                     }
+                    Spacer(Modifier.height(8.dp))
+                    ExposedDropdownMenuBox(
+                        expanded = expensePersonMenuExpanded,
+                        onExpandedChange = { expensePersonMenuExpanded = !expensePersonMenuExpanded },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        OutlinedTextField(
+                            value = selectedExpensePerson.ifBlank { "عام / مشترك" },
+                            onValueChange = {},
+                            readOnly = true,
+                            singleLine = true,
+                            label = { Text("صاحب المصروف (اختياري)") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expensePersonMenuExpanded) },
+                            modifier = Modifier.menuAnchor().fillMaxWidth()
+                        )
+                        ExposedDropdownMenu(
+                            expanded = expensePersonMenuExpanded,
+                            onDismissRequest = { expensePersonMenuExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("عام / مشترك") },
+                                onClick = { selectedExpensePerson = ""; expensePersonMenuExpanded = false }
+                            )
+                            familyExpensePeople.forEach { person ->
+                                DropdownMenuItem(
+                                    text = { Text(person) },
+                                    onClick = { selectedExpensePerson = person; expensePersonMenuExpanded = false }
+                                )
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
@@ -1041,6 +1075,7 @@ fun ExpensesScreen(
                                     isCredit = isCredit,
                                     shopOrCreditor = shopName,
                                     photoUri = receiptUri,
+                                    personName = selectedExpensePerson,
                                     onSaved = {
                                         itemName = ""
                                         qtyText = "1"
