@@ -1142,18 +1142,7 @@ private fun HomeFeatureTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val tileShape = RoundedCornerShape(25.dp)
-    val paperAccent = when (label) {
-        "الخياطة" -> Color(0xFFDDD6FE)
-        "الخزينة" -> Color(0xFFA7F3D0)
-        "المعاملات" -> Color(0xFFBAE6FD)
-        "مصروف العائلة" -> Color(0xFFFBCFE8)
-        "التقارير" -> Color(0xFFFDE68A)
-        "تنظيم الميزانية" -> Color(0xFFC4B5FD)
-        else -> Color(0xFFE2E8F0)
-    }
-    val deepAccent = Color(0xFF1E293B)
-    val photoTextOnDark = label == "الخياطة" || label == "مصروف العائلة"
+    val tileShape = MaterialTheme.shapes.large
     val subtitle = when (label) {
         "الخياطة" -> "إدارة الورشة والطلبات"
         "الخزينة" -> "الأرصدة والحسابات"
@@ -1163,86 +1152,51 @@ private fun HomeFeatureTile(
         "تنظيم الميزانية" -> "خططك وأهدافك المالية"
         else -> "إدارة ومتابعة"
     }
-    val photoUrl = when (label) {
-        "الخياطة" -> "https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=85"
-        "الخزينة" -> "https://images.unsplash.com/photo-1633107939557-d4cb1703cb19?auto=format&fit=crop&w=900&q=85"
-        "المعاملات" -> "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=85"
-        "مصروف العائلة" -> "https://images.unsplash.com/photo-1721219178064-7758ebc5580d?auto=format&fit=crop&w=900&q=85"
-        "التقارير" -> "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=85"
-        "تنظيم الميزانية" -> "https://images.unsplash.com/photo-1554224154-22dec7ec8818?auto=format&fit=crop&w=900&q=85"
-        else -> ""
-    }
+    val lightSurface = MaterialTheme.colorScheme.background.red > 0.5f
     Surface(
         modifier = modifier
-            .height(122.dp)
-            .shadow(13.dp, tileShape, clip = false)
+            .heightIn(min = 116.dp)
+            .shadow(if (lightSurface) 8.dp else 5.dp, tileShape, clip = false)
             .clip(tileShape)
             .clickable(onClick = onClick),
         shape = tileShape,
-        color = paperAccent,
-        border = BorderStroke(1.dp, Color(0xFF1E293B).copy(alpha = 0.12f)),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, accent.copy(alpha = if (lightSurface) 0.34f else 0.42f)),
+        tonalElevation = if (lightSurface) 2.dp else 3.dp,
         shadowElevation = 0.dp
     ) {
         Box {
-            if (photoUrl.isNotBlank()) {
-                AsyncImage(
-                    model = photoUrl,
-                    contentDescription = label,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
             Box(
                 Modifier.fillMaxSize().background(
-                    androidx.compose.ui.graphics.Brush.linearGradient(
-                        // Keep the real photograph visible while retaining a readable text-safe gradient.
-                        colors = if (photoTextOnDark) listOf(
-                            Color(0x800F172A),
-                            Color(0x800F172A),
-                            Color(0x800F172A)
-                        ) else listOf(
-                            paperAccent.copy(alpha = 0.50f),
-                            paperAccent.copy(alpha = 0.60f),
-                            paperAccent.copy(alpha = 0.72f)
+                    Brush.linearGradient(
+                        listOf(
+                            accent.copy(alpha = if (lightSurface) 0.18f else 0.22f),
+                            MaterialTheme.colorScheme.surface,
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
                         ),
                         start = Offset(0f, 0f),
-                        end = Offset(800f, 700f)
+                        end = Offset(520f, 620f)
                     )
                 )
             )
-            // Layered light creates a sculpted, dimensional backdrop.
             Box(
-                Modifier
-                    .align(Alignment.CenterEnd)
-                    .offset(x = 22.dp, y = 5.dp)
-                    .size(118.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.075f))
-                    .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
-            )
-            Box(
-                Modifier
-                    .align(Alignment.CenterEnd)
-                    .offset(x = 8.dp, y = 5.dp)
-                    .size(88.dp)
-                    .clip(CircleShape)
-                    .background(deepAccent.copy(alpha = 0.48f))
-                    .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+                Modifier.align(Alignment.TopEnd).offset(x = 20.dp, y = (-24).dp)
+                    .size(92.dp).clip(CircleShape)
+                    .background(accent.copy(alpha = 0.10f))
+                    .border(1.dp, accent.copy(alpha = 0.12f), CircleShape)
             )
             Row(
-                Modifier
-                    .fillMaxSize()
-                    .padding(start = 13.dp, end = 11.dp, top = 12.dp, bottom = 12.dp),
+                Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Text(
                         label,
-                        color = if (photoTextOnDark) Color.White else Color(0xFF1E293B),
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontFamily = AlexandriaDisplayFontFamily,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 15.sp,
@@ -1250,53 +1204,26 @@ private fun HomeFeatureTile(
                     )
                     Text(
                         subtitle,
-                        color = if (photoTextOnDark) Color(0xFFE2E8F0) else Color(0xFF334155),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Medium,
+                        fontSize = 10.sp,
                         maxLines = 2
                     )
                     Box(
-                        Modifier
-                            .width(32.dp)
-                            .height(3.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(if (photoTextOnDark) Color.White.copy(alpha = 0.78f) else Color(0xFF475569).copy(alpha = 0.48f))
+                        Modifier.width(30.dp).height(3.dp).clip(RoundedCornerShape(50))
+                            .background(Brush.horizontalGradient(listOf(accent, accent.copy(alpha = 0.25f))))
                     )
                 }
-                Box(
-                    Modifier
-                        .size(76.dp)
-                        .shadow(9.dp, RoundedCornerShape(24.dp), clip = false)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(
-                            androidx.compose.ui.graphics.Brush.linearGradient(
-                                listOf(
-                                    Color.White.copy(alpha = 0.72f),
-                                    paperAccent.copy(alpha = 0.78f),
-                                    paperAccent.copy(alpha = 0.92f)
-                                ),
-                                start = Offset(0f, 0f),
-                                end = Offset(180f, 190f)
-                            )
-                        )
-                        .border(1.dp, Color(0xFF1E293B).copy(alpha = 0.12f), RoundedCornerShape(24.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    DimensionalGlyph(
-                        icon = icon,
-                        contentDescription = label,
-                        tint = if (photoTextOnDark) Color(0xFFA7F3D0) else Color(0xFF334155),
-                        modifier = Modifier.size(62.dp)
-                    )
-                }
+                DimensionalGlyph(
+                    icon = icon,
+                    contentDescription = label,
+                    tint = accent,
+                    modifier = Modifier.size(54.dp)
+                )
             }
             Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .align(Alignment.TopCenter)
-                    .background(Color(0xFF1E293B).copy(alpha = 0.10f))
+                Modifier.fillMaxWidth().height(1.dp).align(Alignment.TopCenter)
+                    .background(Color.White.copy(alpha = if (lightSurface) 0.78f else 0.12f))
             )
         }
     }
