@@ -174,7 +174,7 @@ fun ScreenTitleBanner(
         shape = MaterialTheme.shapes.extraLarge,
         color = Color.Transparent,
         tonalElevation = 1.dp,
-        shadowElevation = 10.dp,
+        shadowElevation = 2.dp,
         border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -256,7 +256,7 @@ fun PhotographicScreenBanner(
         shape = shape,
         color = if (dark) Color(0xFF102725) else Color(0xFF173B3A),
         tonalElevation = 1.dp,
-        shadowElevation = 9.dp,
+        shadowElevation = 2.dp,
         border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -416,7 +416,7 @@ fun StatTile(
         shape = MaterialTheme.shapes.medium,
         color = containerColor,
         tonalElevation = if (lightSurface) 1.dp else 2.dp,
-        shadowElevation = if (lightSurface) 5.dp else 3.dp,
+        shadowElevation = if (lightSurface) 2.dp else 1.dp,
         border = BorderStroke(
             1.dp,
             accentColor.copy(alpha = if (lightSurface) 0.20f else 0.30f)
