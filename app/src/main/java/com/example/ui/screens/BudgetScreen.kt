@@ -238,7 +238,7 @@ fun BudgetScreen(
                             shape = MaterialTheme.shapes.medium,
                             color = accent.copy(alpha = 0.09f),
                             tonalElevation = 1.dp,
-                            shadowElevation = 4.dp,
+                            shadowElevation = 2.dp,
                             border = BorderStroke(1.dp, accent.copy(alpha = 0.30f))
                         ) {
                             Column(
