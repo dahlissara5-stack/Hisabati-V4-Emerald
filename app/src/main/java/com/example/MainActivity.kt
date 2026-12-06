@@ -408,6 +408,7 @@ private fun SectionAtmosphereBackground(
         MainNavTab.TREASURY -> Color(0xFF006BFF)
         MainNavTab.EXPENSES -> Color(0xFF006BFF)
         MainNavTab.DEBTS -> Color(0xFF006BFF)
+        MainNavTab.BILLS -> Color(0xFF00A6C8)
         MainNavTab.BUDGET -> Color(0xFF12BFA0)
         MainNavTab.SEWING -> Color(0xFF8B5CF6)
         MainNavTab.REPORTS -> Color(0xFFFFB000)
