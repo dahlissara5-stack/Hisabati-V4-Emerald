@@ -200,13 +200,14 @@ fun SandooqiBottomNav(
     }
     val lightNavigation = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
-        color = if (lightNavigation) Color.White else DarkSurface,
-        shape = RoundedCornerShape(16.dp),
-        tonalElevation = 0.dp,
-        shadowElevation = if (lightNavigation) 5.dp else 0.dp,
+        color = if (lightNavigation) Color.White.copy(alpha = 0.97f) else DarkSurface.copy(alpha = 0.98f),
+        shape = RoundedCornerShape(22.dp),
+        tonalElevation = if (lightNavigation) 1.dp else 2.dp,
+        shadowElevation = if (lightNavigation) 8.dp else 4.dp,
         border = BorderStroke(
             1.dp,
-            if (lightNavigation) Color(0xFFE5E7EB) else DarkBorder
+            if (lightNavigation) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+            else MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
         ),
         modifier = modifier.fillMaxWidth()
     ) {
