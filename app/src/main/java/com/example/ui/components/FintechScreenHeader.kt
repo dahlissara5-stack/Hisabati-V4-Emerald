@@ -11,17 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.Build
-import androidx.compose.material.icons.outlined.InsertChart
-import androidx.compose.material.icons.outlined.ShoppingBasket
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,6 +31,9 @@ fun FintechScreenHeader(
     icon: ImageVector,
     modifier: Modifier = Modifier
 ) {
+    val accent = MaterialTheme.colorScheme.primary
+    val iconShape = MaterialTheme.shapes.large
+
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -40,21 +41,43 @@ fun FintechScreenHeader(
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(15.dp))
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                .size(52.dp)
+                .shadow(5.dp, iconShape, clip = false)
+                .clip(iconShape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            accent.copy(alpha = 0.24f),
+                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.13f),
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
+                        )
+                    )
+                )
                 .border(
                     width = 1.dp,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
-                    shape = RoundedCornerShape(15.dp)
+                    brush = Brush.linearGradient(
+                        listOf(
+                            accent.copy(alpha = 0.48f),
+                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f)
+                        )
+                    ),
+                    shape = iconShape
                 ),
             contentAlignment = Alignment.Center
         ) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 8.dp, top = 7.dp)
+                    .size(width = 18.dp, height = 2.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.58f))
+            )
             androidx.compose.material3.Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
+                tint = accent,
+                modifier = Modifier.size(26.dp)
             )
         }
         Column(
