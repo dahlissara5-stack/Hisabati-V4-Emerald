@@ -343,7 +343,7 @@ fun MonthCloseDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "رصيد الحساب العائلي الحالي: ${MoneyFormat.formatDzd(surplusCents, privacyMode)}",
+                    text = "رصيد الحساب الرئيسي الحالي: ${MoneyFormat.formatDzd(surplusCents, privacyMode)}",
                     style = MaterialTheme.typography.titleSmall,
                     color = if (surplusCents >= 0L) IncomeGreen else ExpenseRed,
                     modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier
@@ -690,8 +690,7 @@ fun QuickAddBottomSheet(
                 else -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(
-                            "family" to "العائلي",
-                            "personal" to "الشخصي",
+                            "family" to "الحساب الرئيسي",
                             "sewing" to "الخياطة"
                         ).forEach { (id, label) ->
                             FilterChip(
