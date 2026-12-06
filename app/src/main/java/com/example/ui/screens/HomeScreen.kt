@@ -65,7 +65,9 @@ fun HomeScreen(
 ) {
     val privacy = state.settings.privacyMode
     val rep = state.currentReport
-    val totalBalanceCents = rep.family.balanceCents + rep.personal.balanceCents + rep.sewing.balanceCents
+    val accountBalancesCents = rep.family.balanceCents + rep.personal.balanceCents + rep.sewing.balanceCents
+    // Savings are assets held outside the account ledgers; family/sewing deposits already reduce those ledgers.
+    val totalWealthCents = accountBalancesCents + state.totalSavingsCents
     val dayOfMonth = max(1, DateUtils.dayOfMonth())
     val daysInMonth = DateUtils.daysInMonth(state.currentYM)
     val remainingDays = max(1, daysInMonth - dayOfMonth + 1)
@@ -137,8 +139,10 @@ fun HomeScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 HomeAccountTile(
-                    label = "إجمالي الرصيد",
-                    amount = totalBalanceCents,
+                    label = "الثروة الإجمالية",
+                    amount = totalWealthCents,
+                    accountBalance = accountBalancesCents,
+                    savingsAmount = state.totalSavingsCents,
                     privacy = privacy,
                     accent = IncomeGreen,
                     icon = Icons.Rounded.AccountBalanceWallet,
@@ -823,6 +827,9 @@ fun HomeScreen(
                 fileName = "Hisabati_Home_${state.currentYM}.pdf",
                 details = buildList {
                     val report = state.currentReport
+                    add("الثروة الإجمالية: ${MoneyFormat.formatDzd(report.combinedBalanceCents + state.totalSavingsCents, false)}")
+                    add("إجمالي أرصدة الحسابات: ${MoneyFormat.formatDzd(report.combinedBalanceCents, false)}")
+                    add("إجمالي المدخرات: ${MoneyFormat.formatDzd(state.totalSavingsCents, false)}")
                     add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
                     add("إجمالي الرصيد: ${MoneyFormat.formatDzd(report.combinedBalanceCents, false)}")
                     add("إجمالي المداخيل: ${MoneyFormat.formatDzd(report.combinedIncomeCents, false)}")
@@ -942,6 +949,8 @@ private fun FamilyAuditLine(
 private fun HomeAccountTile(
     label: String,
     amount: Long,
+    accountBalance: Long? = null,
+    savingsAmount: Long? = null,
     privacy: Boolean,
     accent: Color,
     icon: ImageVector,
@@ -950,12 +959,12 @@ private fun HomeAccountTile(
 ) {
     val formattedAmountLength = if (privacy) "••••• دج".length else MoneyFormat.formatDzd(amount, false).length
     val amountFontSize = when {
-        formattedAmountLength > 16 -> if (label == "إجمالي الرصيد") 22.sp else 15.sp
-        formattedAmountLength > 13 -> if (label == "إجمالي الرصيد") 26.sp else 17.sp
-        formattedAmountLength > 10 -> if (label == "إجمالي الرصيد") 30.sp else 19.sp
-        else -> if (label == "إجمالي الرصيد") 35.sp else 22.sp
+        formattedAmountLength > 16 -> if (label == "الثروة الإجمالية") 22.sp else 15.sp
+        formattedAmountLength > 13 -> if (label == "الثروة الإجمالية") 26.sp else 17.sp
+        formattedAmountLength > 10 -> if (label == "الثروة الإجمالية") 30.sp else 19.sp
+        else -> if (label == "الثروة الإجمالية") 35.sp else 22.sp
     }
-    val hero = label == "إجمالي الرصيد"
+    val hero = label == "الثروة الإجمالية"
     val shape = RoundedCornerShape(if (hero) 30.dp else 24.dp)
     val surface = MaterialTheme.colorScheme.surface
     val onSurface = MaterialTheme.colorScheme.onSurface
@@ -1032,7 +1041,7 @@ private fun HomeAccountTile(
                         )
                         if (hero) {
                             Text(
-                                "إجمالي أرصدة حساباتك",
+                                "أرصدة الحسابات + إجمالي المدخرات",
                                 color = Color(0xFF9BD9C5),
                                 style = MaterialTheme.typography.labelSmall
                             )
@@ -1073,6 +1082,23 @@ private fun HomeAccountTile(
                     color = if (hero) Color.White else accent
                 )
                 if (hero) {
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color.White.copy(alpha = 0.10f))
+                            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("أرصدة الحسابات", color = Color(0xFFDDF7EE), style = MaterialTheme.typography.labelMedium)
+                            MoneyText(accountBalance ?: amount, privacy, style = MaterialTheme.typography.labelLarge, color = Color.White)
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("إجمالي المدخرات", color = Color(0xFF9FE8FF), style = MaterialTheme.typography.labelMedium)
+                            MoneyText(savingsAmount ?: 0L, privacy, style = MaterialTheme.typography.labelLarge, color = Color(0xFF9FE8FF))
+                        }
+                    }
                     Row(
                         Modifier.fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
