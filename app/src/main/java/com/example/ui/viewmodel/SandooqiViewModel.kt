@@ -1028,10 +1028,34 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun updateObligationDetails(id: Long, name: String, amountCents: Long, creditor: String, dueDayOfMonth: Int) = viewModelScope.launch {
+        if (name.isBlank() || amountCents <= 0L || dueDayOfMonth !in 1..31) { showToast("تحقق من الاسم والمبلغ ويوم الاستحقاق"); return@launch }
+        val current = oblDao.getById(id) ?: run { showToast("الفاتورة غير موجودة"); return@launch }
+        oblDao.update(current.copy(name = name.trim(), amountCents = amountCents, creditor = creditor.trim(), dueDayOfMonth = dueDayOfMonth))
+        showToast("تم تحديث بيانات الفاتورة دون المساس بسجل الدفعات")
+    }
+
+    fun toggleObligationPaused(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = oblDao.getById(id) ?: return@withTransaction null
+            if (!current.isPaused) {
+                oblDao.update(current.copy(isPaused = true, pausedAtYM = DateUtils.currentYM()))
+                "paused"
+            } else {
+                var cursor = current.pausedAtYM
+                var pausedMonths = 0
+                val now = DateUtils.currentYM()
+                while (cursor.isNotBlank() && cursor < now && pausedMonths < 120) { cursor = DateUtils.shiftYM(cursor, 1); pausedMonths++ }
+                oblDao.update(current.copy(startYM = DateUtils.shiftYM(current.startYM, pausedMonths), isPaused = false, pausedAtYM = ""))
+                "resumed"
+            }
+        }
+        showToast(if (result == "paused") "تم إيقاف الاشتراك مؤقتاً" else if (result == "resumed") "تم استئناف الاشتراك" else "الفاتورة غير موجودة")
+    }
     fun payObligationCurrentMonth(obligation: ObligationEntity, requestId: String) = viewModelScope.launch {
         val result = db.withTransaction {
             val current = oblDao.getById(obligation.id) ?: return@withTransaction null
-            if (requestId.isBlank()) return@withTransaction ""
+            if (requestId.isBlank() || current.isPaused) return@withTransaction ""
             val targetYm = LedgerCalculator.obligationUnpaidMonths(current, DateUtils.currentYM()).firstOrNull()
                 ?: return@withTransaction ""
             val paidSet = current.paidMonthsCsv.split(",").map { it.trim() }
@@ -1059,7 +1083,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     fun payObligationMonth(obligation: ObligationEntity, targetYm: String, requestId: String) = viewModelScope.launch {
         val result = db.withTransaction {
             val current = oblDao.getById(obligation.id) ?: return@withTransaction null
-            if (requestId.isBlank() || !current.isRecurringBill || targetYm != DateUtils.currentYM()) {
+            if (requestId.isBlank() || current.isPaused || !current.isRecurringBill || targetYm != DateUtils.currentYM()) {
                 return@withTransaction ""
             }
             val unpaidMonths = LedgerCalculator.obligationUnpaidMonths(current, DateUtils.currentYM())
