@@ -338,6 +338,52 @@ fun DimensionalGlyph(
     )
 }
 
+private class ColoredCanvasTextView(context: android.content.Context) : android.view.View(context) {
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        textAlign = android.graphics.Paint.Align.LEFT
+    }
+    private var contentText: String = ""
+    private var sizeSp: Float = 18f
+
+    fun update(text: String, color: Int, textSizeSp: Float) {
+        contentText = text
+        paint.color = color
+        sizeSp = textSizeSp
+        paint.textSize = sizeSp * resources.displayMetrics.scaledDensity
+        contentDescription = text
+        requestLayout()
+        invalidate()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        paint.textSize = sizeSp * resources.displayMetrics.scaledDensity
+        val fm = paint.fontMetrics
+        val desiredWidth = kotlin.math.ceil(paint.measureText(contentText)).toInt() + paddingLeft + paddingRight
+        val desiredHeight = kotlin.math.ceil(fm.bottom - fm.top).toInt() + paddingTop + paddingBottom
+        setMeasuredDimension(
+            resolveSize(desiredWidth, widthMeasureSpec),
+            resolveSize(desiredHeight, heightMeasureSpec)
+        )
+    }
+
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        super.onDraw(canvas)
+        if (contentText.isEmpty()) return
+        paint.textSize = sizeSp * resources.displayMetrics.scaledDensity
+        val availableWidth = (width - paddingLeft - paddingRight).toFloat().coerceAtLeast(1f)
+        val measured = paint.measureText(contentText)
+        val scale = if (measured > availableWidth) availableWidth / measured else 1f
+        val fm = paint.fontMetrics
+        val baseline = paddingTop + (height - paddingTop - paddingBottom - (fm.bottom - fm.top)) / 2f - fm.top
+        canvas.save()
+        canvas.translate(paddingLeft.toFloat(), 0f)
+        canvas.scale(scale, 1f)
+        canvas.drawText(contentText, 0f, baseline, paint)
+        canvas.restore()
+    }
+}
+
 @Composable
 fun MoneyText(
     cents: Long,
@@ -348,22 +394,8 @@ fun MoneyText(
 ) {
     val formatted = MoneyFormat.formatDzd(cents, privacyMode = false)
     AndroidView(
-        factory = { context ->
-            TextView(context).apply {
-                typeface = Typeface.create("sans-serif", Typeface.BOLD)
-                includeFontPadding = false
-                maxLines = 2
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, style.fontSize.value)
-                setTextColor(color.toArgb())
-                text = formatted
-            }
-        },
-        update = { view ->
-            view.text = formatted
-            view.setTextColor(color.toArgb())
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, style.fontSize.value)
-            view.typeface = Typeface.create("sans-serif", Typeface.BOLD)
-        },
+        factory = { context -> ColoredCanvasTextView(context) },
+        update = { view -> view.update(formatted, color.toArgb(), style.fontSize.value) },
         modifier = modifier.then(if (privacyMode) Modifier.blur(7.dp) else Modifier)
     )
 }
@@ -414,20 +446,9 @@ fun StatTile(
                 )
                 val valueFontSize = MaterialTheme.typography.titleSmall.fontSize.value
                 AndroidView(
-                    factory = { context ->
-                        TextView(context).apply {
-                            text = value
-                            setTextSize(TypedValue.COMPLEX_UNIT_SP, valueFontSize)
-                            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-                            includeFontPadding = false
-                            maxLines = 3
-                            setTextColor(accentColor.toArgb())
-                        }
-                    },
+                    factory = { context -> ColoredCanvasTextView(context) },
                     update = { view ->
-                        view.text = value
-                        view.setTextColor(accentColor.toArgb())
-                        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, valueFontSize)
+                        view.update(value, accentColor.toArgb(), valueFontSize)
                     },
                     modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier
                 )
