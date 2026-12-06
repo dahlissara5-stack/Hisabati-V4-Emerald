@@ -755,7 +755,7 @@ private fun AccountBalanceCard(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 2.dp,
-        shadowElevation = 6.dp,
+        shadowElevation = 2.dp,
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.42f))
     ) {
         Column(
@@ -773,7 +773,7 @@ private fun AccountBalanceCard(
                     shape = MaterialTheme.shapes.medium,
                     color = accentColor.copy(alpha = 0.12f),
                     tonalElevation = 1.dp,
-                    shadowElevation = 3.dp,
+                    shadowElevation = 1.dp,
                     border = BorderStroke(1.dp, accentColor.copy(alpha = 0.26f))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -922,7 +922,7 @@ private fun BudgetReserveSummaryCard(
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 1.dp,
-                shadowElevation = 3.dp,
+                shadowElevation = 1.dp,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
             ) {
                 Column(
@@ -964,7 +964,7 @@ private fun BudgetReserveMetric(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 1.dp,
-        shadowElevation = 3.dp,
+        shadowElevation = 1.dp,
         border = BorderStroke(1.dp, accent.copy(alpha = 0.20f))
     ) {
         Column(
