@@ -484,7 +484,7 @@ fun DebtsScreen(
                                             shape = MaterialTheme.shapes.medium,
                                             color = MaterialTheme.colorScheme.surfaceVariant,
                                             tonalElevation = 1.dp,
-                                            shadowElevation = 3.dp,
+                                            shadowElevation = 2.dp,
                                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                                         ) {
@@ -1205,7 +1205,7 @@ fun DebtsScreen(
                                 shape = MaterialTheme.shapes.medium,
                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
                                 tonalElevation = 1.dp,
-                                shadowElevation = 3.dp,
+                                shadowElevation = 2.dp,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
                             ) {
                                 Column(
