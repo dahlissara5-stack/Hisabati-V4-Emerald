@@ -1119,7 +1119,10 @@ fun DebtsScreen(
                                 )
                             }
                             Row {
-                                if (unpaid.isNotEmpty()) {
+                                IconButton(onClick = { viewModel.toggleObligationPaused(obl.id) }) {
+                                    Icon(if (obl.isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause, contentDescription = if (obl.isPaused) "استئناف" else "إيقاف مؤقت")
+                                }
+                                if (unpaid.isNotEmpty() && !obl.isPaused) {
                                     Button(onClick = { viewModel.payObligationCurrentMonth(obl, java.util.UUID.randomUUID().toString()) }) { Text("دفع شهر") }
                                 }
                                 IconButton(onClick = { requestDelete("الالتزام") { viewModel.deleteObligation(obl.id) } }) {
