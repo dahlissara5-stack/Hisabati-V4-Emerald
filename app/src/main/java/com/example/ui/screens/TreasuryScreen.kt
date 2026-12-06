@@ -66,6 +66,10 @@ fun TreasuryScreen(
     var manualName by remember { mutableStateOf("") }
     var manualAmt by remember { mutableStateOf("") }
 
+    var incomeDialogKind by remember { mutableStateOf<String?>(null) }
+    var incomeEntryName by remember { mutableStateOf("") }
+    var incomeEntryAmount by remember { mutableStateOf("") }
+
     var historyFilter by remember { mutableStateOf("all") }
     var historySearch by remember { mutableStateOf("") }
 
@@ -79,6 +83,57 @@ fun TreasuryScreen(
                     tx.expenseCategory.lowercase().contains(query) ||
                     tx.creditor.lowercase().contains(query))
         }.take(30)
+    }
+
+    if (incomeDialogKind != null) {
+        val isSalary = incomeDialogKind == "salary"
+        AlertDialog(
+            onDismissRequest = { incomeDialogKind = null },
+            title = { Text(if (isSalary) "إضافة راتب أو منحة" else "إضافة دخل جديد") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = incomeEntryName,
+                        onValueChange = { incomeEntryName = it },
+                        label = { Text("بيان المدخول") },
+                        placeholder = { Text(if (isSalary) "مثال: راتب شهري أو مردودية" else "مثال: مردودية أو دخل جديد") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("treasury_income_name")
+                    )
+                    OutlinedTextField(
+                        value = incomeEntryAmount,
+                        onValueChange = { incomeEntryAmount = it },
+                        label = { Text("المبلغ (دج)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth().testTag("treasury_income_amount")
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val amount = MoneyFormat.parseToCents(incomeEntryAmount) ?: 0L
+                        viewModel.addManualTransaction(
+                            accountId = "family",
+                            type = "in",
+                            name = incomeEntryName,
+                            amountCents = amount,
+                            category = if (isSalary) "salary" else "extra"
+                        ) { success ->
+                            if (success) {
+                                incomeDialogKind = null
+                                incomeEntryName = ""
+                                incomeEntryAmount = ""
+                            }
+                        }
+                    }
+                ) { Text("إضافة إلى الخزينة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { incomeDialogKind = null }) { Text("إلغاء") }
+            }
+        )
     }
 
     LazyColumn(
@@ -226,26 +281,54 @@ fun TreasuryScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    OutlinedTextField(
-                        value = s1Text,
-                        onValueChange = { s1Text = it },
-                        label = { Text("الراتب الأساسي (دج)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("salary_1_input")
-                    )
-                    OutlinedTextField(
-                        value = s2Text,
-                        onValueChange = { s2Text = it },
-                        label = { Text("مبالغ إضافية (دج)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("salary_2_input")
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = s1Text,
+                            onValueChange = { s1Text = it },
+                            label = { Text("الراتب الشهري (دج)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.weight(1f).testTag("salary_1_input")
+                        )
+                        FilledIconButton(
+                            onClick = {
+                                incomeDialogKind = "salary"
+                                incomeEntryName = "راتب شهري"
+                                incomeEntryAmount = ""
+                            },
+                            modifier = Modifier.size(48.dp).testTag("add_monthly_salary_button")
+                        ) {
+                            Icon(Icons.Rounded.Add, contentDescription = "إضافة راتب شهري")
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = s2Text,
+                            onValueChange = { s2Text = it },
+                            label = { Text("الدخل الإضافي (دج)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.weight(1f).testTag("salary_2_input")
+                        )
+                        FilledIconButton(
+                            onClick = {
+                                incomeDialogKind = "extra"
+                                incomeEntryName = ""
+                                incomeEntryAmount = ""
+                            },
+                            modifier = Modifier.size(48.dp).testTag("add_extra_income_button")
+                        ) {
+                            Icon(Icons.Rounded.Add, contentDescription = "إضافة دخل إضافي")
+                        }
+                    }
                 }
                 Spacer(Modifier.height(10.dp))
                 Button(
