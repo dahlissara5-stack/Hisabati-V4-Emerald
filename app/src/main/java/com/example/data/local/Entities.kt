@@ -63,7 +63,8 @@ data class ObligationEntity(
     val photoUri: String = "",
     val dueDayOfMonth: Int = 1,
     val isPaused: Boolean = false,
-    val pausedAtYM: String = ""
+    val pausedAtYM: String = "",
+    val suspendedMonthsCsv: String = ""
 )
 
 @Entity(tableName = "fac_plans")
