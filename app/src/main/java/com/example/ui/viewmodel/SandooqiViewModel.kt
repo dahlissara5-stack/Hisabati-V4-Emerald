@@ -1043,10 +1043,20 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 "paused"
             } else {
                 var cursor = current.pausedAtYM
-                var pausedMonths = 0
                 val now = DateUtils.currentYM()
-                while (cursor.isNotBlank() && cursor < now && pausedMonths < 120) { cursor = DateUtils.shiftYM(cursor, 1); pausedMonths++ }
-                oblDao.update(current.copy(startYM = DateUtils.shiftYM(current.startYM, pausedMonths), isPaused = false, pausedAtYM = ""))
+                val suspended = current.suspendedMonthsCsv.split(",").map { it.trim() }
+                    .filter { it.isNotEmpty() }.toMutableSet()
+                var guard = 0
+                while (cursor.isNotBlank() && cursor < now && guard < 120) {
+                    suspended.add(cursor)
+                    cursor = DateUtils.shiftYM(cursor, 1)
+                    guard++
+                }
+                oblDao.update(current.copy(
+                    isPaused = false,
+                    pausedAtYM = "",
+                    suspendedMonthsCsv = suspended.joinToString(",")
+                ))
                 "resumed"
             }
         }
