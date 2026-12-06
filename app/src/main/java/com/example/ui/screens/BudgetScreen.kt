@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.data.local.SavingsGoalEntity
 import com.example.data.local.SeasonalBudgetEntity
+import com.example.domain.BalanceSummaryCalculator
 import com.example.domain.CatalogDefaults
 import com.example.domain.BudgetEnvelopeItem
 import com.example.domain.DateUtils
@@ -106,15 +107,12 @@ fun BudgetScreen(
     // actual cash already reflects purchases, while positive envelope balances
     // are still reserved and must not be counted as freely spendable.
     val plannedRemainingBudgetCents = effectiveBudgetTotalCents - allocatedSumCents
-    val reservedEnvelopeCashCents = state.budgetEnvelopeBalances.values
-        .sumOf { it.coerceAtLeast(0L) }
-    // The main account includes current family funds and legacy personal movements.
-    // Keep this identical to the dashboard's available-cash calculation.
+    // Keep the available-cash calculation identical to the dashboard.
     val mainAccountBalanceCents = state.currentReport.family.balanceCents +
         state.currentReport.personal.balanceCents
-    val remainingBudgetCents = (
-        mainAccountBalanceCents - reservedEnvelopeCashCents
-    ).coerceAtLeast(0L)
+    val remainingBudgetCents = BalanceSummaryCalculator.availableMainBalanceCents(
+        mainAccountBalanceCents, state.budgetEnvelopeBalances.values
+    )
     val allocatedFraction = if (effectiveBudgetTotalCents > 0L) {
         (allocatedSumCents.toFloat() / effectiveBudgetTotalCents.toFloat()).coerceIn(0f, 1f)
     } else 0f
