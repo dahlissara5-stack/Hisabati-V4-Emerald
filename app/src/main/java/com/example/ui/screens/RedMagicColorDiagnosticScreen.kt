@@ -108,30 +108,41 @@ fun RedMagicColorDiagnosticScreen() {
                 style = MaterialTheme.typography.bodySmall
             )
         }
-        DiagnosticColorCard("2) نص Android الأصلي (TextView)") {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                AndroidView(
-                    factory = { context ->
-                        TextView(context).apply {
-                            text = "123456     123456     123456"
-                            textSize = 28f
-                            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-                            setTextColor(android.graphics.Color.rgb(16, 185, 129))
-                            includeFontPadding = false
-                        }
-                    },
-                    update = { view ->
-                        view.text = "123456     123456     123456"
-                        view.setTextColor(android.graphics.Color.rgb(16, 185, 129))
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Text(
-                    "السطر الأصلي أخضر؛ نقارن ظهوره مع السطر الأول.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
-                )
+        DiagnosticColorCard("4) ثلاثة TextView مستقلة بألوان صريحة") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(
+                    android.graphics.Color.rgb(16, 185, 129),
+                    android.graphics.Color.rgb(239, 68, 68),
+                    android.graphics.Color.rgb(0, 107, 255)
+                ).forEach { argb ->
+                    AndroidView(
+                        factory = { context ->
+                            TextView(context).apply {
+                                text = "123456"
+                                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 24f)
+                                typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                                setTextColor(argb)
+                                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                                includeFontPadding = false
+                                isSingleLine = true
+                            }
+                        },
+                        update = { view ->
+                            view.setTextColor(argb)
+                            view.text = "123456"
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
+            Text(
+                "كل رقم داخل TextView مستقل، مع لون مضبوط مباشرةً في الإنشاء والتحديث.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
         }
         DiagnosticColorCard("3) نص مرسوم مباشرة على Canvas") {
             Canvas(Modifier.fillMaxWidth().height(52.dp)) {
