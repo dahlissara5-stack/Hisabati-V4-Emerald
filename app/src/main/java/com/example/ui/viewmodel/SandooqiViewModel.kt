@@ -1779,7 +1779,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 current == null -> "الطلبية غير موجودة"
                 current.isCancelled -> "الطلبية ملغاة مسبقاً"
                 refundCents < 0L -> "قيمة الاسترداد غير صحيحة"
-                refundCents > max(0L, current.paidCents - current.refundedCents) -> "قيمة الاسترداد تتجاوز صافي المبلغ المحصل"
+                refundCents > LedgerCalculator.orderRefundableCents(current) -> "قيمة الاسترداد تتجاوز صافي المبلغ المحصل"
                 else -> {
                     orderDao.update(current.copy(
                         isCancelled = true, stage = "ملغاة",
