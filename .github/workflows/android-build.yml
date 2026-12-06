@@ -3,7 +3,7 @@ name: Android APK build and tests
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "diagnostic/color-lab-standalone" ]
 
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
           gradle-version: "9.3.1"
 
       - name: Run unit tests and build debug APK
-        run: gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
+        run: gradle :app:testDebugUnitTest :app:assembleDebug :colorlab:assembleDebug --stacktrace
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
@@ -52,7 +52,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload unit test reports
+      - name: Upload Color Lab APK\n        uses: actions/upload-artifact@v4\n        with:\n          name: Color-Lab-REDMAGIC-APK\n          path: colorlab/build/outputs/apk/debug/colorlab-debug.apk\n          if-no-files-found: error\n          retention-days: 14\n\n      - name: Upload unit test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
