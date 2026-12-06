@@ -196,7 +196,7 @@ fun SandooqiBottomNav(
     val visibleTabs = if (familyEntryOnlyMode) {
         listOf(MainNavTab.EXPENSES)
     } else {
-        listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
+        listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.BILLS, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
     val lightNavigation = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
@@ -326,7 +326,7 @@ private fun navAccent(tab: MainNavTab): Color = when (tab) {
     MainNavTab.HOME -> EmeraldMain
     MainNavTab.TREASURY -> EmeraldBright
     MainNavTab.SEWING -> VividViolet
-    MainNavTab.EXPENSES, MainNavTab.DEBTS -> HotBlue
+    MainNavTab.EXPENSES, MainNavTab.DEBTS, MainNavTab.BILLS -> HotBlue
     MainNavTab.BUDGET -> VividTeal
     MainNavTab.REPORTS -> VividGold
     MainNavTab.TOOLS -> Color(0xFF64748B)
@@ -341,6 +341,7 @@ private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): Imag
             MainNavTab.REPORTS -> Icons.Rounded.Insights
             MainNavTab.EXPENSES -> Icons.Rounded.CreditCard
             MainNavTab.DEBTS -> Icons.Rounded.RequestQuote
+            MainNavTab.BILLS -> Icons.Rounded.ReceiptLong
             MainNavTab.BUDGET -> Icons.Rounded.Savings
             MainNavTab.TOOLS -> Icons.Rounded.Tune
         }
@@ -354,6 +355,7 @@ private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): Imag
         MainNavTab.HOME -> if (useRounded) Icons.Rounded.Home else Icons.Outlined.Home
         MainNavTab.TREASURY -> if (useRounded) Icons.Rounded.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet
         MainNavTab.EXPENSES, MainNavTab.DEBTS -> if (useRounded) Icons.Rounded.CreditCard else Icons.Outlined.CreditCard
+        MainNavTab.BILLS -> if (useRounded) Icons.Rounded.ReceiptLong else Icons.Outlined.ReceiptLong
         MainNavTab.BUDGET -> if (useRounded) Icons.Rounded.Savings else Icons.Outlined.Savings
         MainNavTab.SEWING -> if (useRounded) Icons.Rounded.ReceiptLong else Icons.Outlined.ReceiptLong
         MainNavTab.REPORTS -> if (useRounded) Icons.Rounded.BarChart else Icons.Outlined.BarChart
@@ -379,6 +381,7 @@ private fun bottomNavLabel(tab: MainNavTab, language: String): String {
         MainNavTab.TOOLS -> when (language) { "en" -> "Settings"; "fr" -> "Paramètres"; else -> "الإعدادات" }
         MainNavTab.BUDGET -> when (language) { "en" -> "Budget"; "fr" -> "Budget"; else -> "الميزانية" }
         MainNavTab.REPORTS -> when (language) { "en" -> "Reports"; "fr" -> "Rapports"; else -> "التقارير" }
+        MainNavTab.BILLS -> when (language) { "en" -> "Bills"; "fr" -> "Factures"; else -> "الفواتير" }
         MainNavTab.EXPENSES, MainNavTab.DEBTS -> when (language) {
             "en" -> "Transactions"; "fr" -> "Opérations"; else -> "المعاملات"
         }
