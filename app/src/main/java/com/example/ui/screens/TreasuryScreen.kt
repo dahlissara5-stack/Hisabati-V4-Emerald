@@ -693,10 +693,12 @@ fun TreasuryScreen(
             title = { Text("تأكيد تغيير الراتب الأساسي") },
             text = {
                 Text(
-                    "أنت على وشك استبدال الراتب الأساسي المحفوظ (" +
-                        MoneyFormat.formatDzd(report.salary1Cents, false) +
-                        ") بالقيمة الجديدة (" + MoneyFormat.formatDzd(pendingSalary1, false) +
-                        ").\n\nإذا كنت تريد إضافة مردودية أو تمدرس أو منحة، ألغِ هذه الخطوة واستخدم زر (+) لإضافة مدخول مستقل؛ لا تغيّر الراتب الأساسي."
+                    "سيتم استبدال القيم الأساسية المحفوظة.\n" +
+                        "الراتب: " + MoneyFormat.formatDzd(report.salary1Cents, false) +
+                        " ← " + MoneyFormat.formatDzd(pendingSalary1, false) + "\n" +
+                        "الدخل الإضافي: " + MoneyFormat.formatDzd(report.salary2Cents, false) +
+                        " ← " + MoneyFormat.formatDzd(pendingSalary2, false) +
+                        "\n\nلإضافة مردودية أو تمدرس أو منحة دون حذف الراتب، ألغِ هذه الخطوة واستخدم زر (+) لإضافة مدخول مستقل."
                 )
             },
             confirmButton = {
