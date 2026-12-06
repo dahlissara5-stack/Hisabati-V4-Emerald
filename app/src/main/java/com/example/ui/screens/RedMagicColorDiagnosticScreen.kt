@@ -222,6 +222,38 @@ fun RedMagicColorDiagnosticScreen() {
             )
             Text("نفس الرسم داخل Android View لكن دون تسريع العتاد.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
+        DiagnosticColorCard("اختبار إضافي: تبديل ترتيب الألوان داخل Android View") {
+            AndroidView(
+                factory = { context ->
+                    object : View(context) {
+                        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                        override fun onDraw(canvas: android.graphics.Canvas) {
+                            super.onDraw(canvas)
+                            val colors = intArrayOf(
+                                android.graphics.Color.rgb(0, 107, 255),
+                                android.graphics.Color.rgb(239, 68, 68),
+                                android.graphics.Color.rgb(16, 185, 129)
+                            )
+                            val slot = width / 3f
+                            for (i in colors.indices) {
+                                paint.style = android.graphics.Paint.Style.FILL
+                                paint.clearShadowLayer()
+                                paint.color = colors[i]
+                                paint.textSize = 30f * resources.displayMetrics.scaledDensity
+                                paint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                                canvas.drawText("123456", i * slot + 4f, 42f * resources.displayMetrics.scaledDensity, paint)
+                            }
+                        }
+                    }.apply { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
+                },
+                modifier = Modifier.fillMaxWidth().height(58.dp)
+            )
+            Text(
+                "نفس الأرقام وطريقة الرسم، لكن ترتيب الألوان معكوس: أزرق ثم أحمر ثم أخضر.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
         DiagnosticColorCard("6) مستطيلات Canvas") {
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
