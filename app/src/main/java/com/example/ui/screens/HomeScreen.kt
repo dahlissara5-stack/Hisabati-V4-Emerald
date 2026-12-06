@@ -949,187 +949,153 @@ private fun HomeAccountTile(
     onClick: () -> Unit
 ) {
     val formattedAmountLength = if (privacy) "••••• دج".length else MoneyFormat.formatDzd(amount, false).length
-    val heroAmountFontSize = when {
-        formattedAmountLength > 16 -> 22.sp
-        formattedAmountLength > 13 -> 25.sp
-        formattedAmountLength > 10 -> 29.sp
-        else -> 34.sp
+    val amountFontSize = when {
+        formattedAmountLength > 16 -> if (label == "إجمالي الرصيد") 22.sp else 15.sp
+        formattedAmountLength > 13 -> if (label == "إجمالي الرصيد") 26.sp else 17.sp
+        formattedAmountLength > 10 -> if (label == "إجمالي الرصيد") 30.sp else 19.sp
+        else -> if (label == "إجمالي الرصيد") 35.sp else 22.sp
     }
-    val compactAmountFontSize = when {
-        formattedAmountLength > 16 -> 15.sp
-        formattedAmountLength > 13 -> 17.sp
-        formattedAmountLength > 10 -> 19.sp
-        else -> if (label == "العائلي") 29.sp else 22.sp
-    }
-    if (label == "إجمالي الرصيد") {
-        Surface(
-            modifier = modifier
-                .heightIn(min = 202.dp)
-                .shadow(22.dp, RoundedCornerShape(30.dp), clip = false)
-                .clip(RoundedCornerShape(30.dp))
-                .clickable(onClick = onClick),
-            shape = RoundedCornerShape(30.dp),
-            color = Color(0xFF0F172A),
-            border = BorderStroke(1.dp, Color(0xFFF8FAFC).copy(alpha = 0.12f)),
-            shadowElevation = 0.dp,
-            tonalElevation = 0.dp
-        ) {
-            Box {
-                Box(
-                    Modifier.fillMaxSize().background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            colors = listOf(Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF172554)),
-                            start = Offset(0f, 0f),
-                            end = Offset(1000f, 900f)
-                        )
-                    )
-                )
-                Box(
-                    Modifier.align(Alignment.TopEnd).offset(x = 30.dp, y = (-28).dp).size(170.dp)
-                        .clip(RoundedCornerShape(85.dp))
-                        .background(Color(0xFF36E6B0).copy(alpha = 0.09f))
-                )
-                Box(
-                    Modifier.align(Alignment.BottomStart).offset(x = (-22).dp, y = 35.dp).size(126.dp)
-                        .clip(RoundedCornerShape(63.dp))
-                        .background(Color(0xFF4B8DFF).copy(alpha = 0.10f))
-                )
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 19.dp, vertical = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(17.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(
-                                "الثروة الإجمالية",
-                                color = Color(0xFFB7DCD1),
-                                fontFamily = AlexandriaDisplayFontFamily,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 13.sp
-                            )
-                            Text(
-                                "EMERALD  •  TOTAL BALANCE",
-                                color = Color(0xFF71BFA6),
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 8.sp,
-                                letterSpacing = 1.15.sp
-                            )
-                        }
-                        Box(
-                            Modifier.size(54.dp)
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(
-                                    androidx.compose.ui.graphics.Brush.linearGradient(
-                                        listOf(Color(0xFFB6F7DE).copy(alpha = 0.25f), Color(0xFF3DAB91).copy(alpha = 0.12f))
-                                    )
-                                )
-                                .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(18.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = label,
-                                tint = Color(0xFFFFD783),
-                                modifier = Modifier.size(29.dp)
-                            )
-                        }
-                    }
-                    MoneyText(
-                        cents = amount,
-                        privacyMode = privacy,
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontFamily = AlexandriaDisplayFontFamily,
-                            fontSize = heroAmountFontSize,
-                            lineHeight = heroAmountFontSize * 1.22f,
-                            fontWeight = FontWeight.ExtraBold,
-                            shadow = Shadow(Color(0xFFA7F3D0).copy(alpha = 0.42f), Offset(0f, 0f), 12f)
-                        ),
-                        color = Color(0xFFF8FAFC)
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(13.dp))
-                            .background(Color.White.copy(alpha = 0.075f))
-                            .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(13.dp))
-                            .padding(horizontal = 11.dp, vertical = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(Color(0xFF56E6B1)))
-                            Text("الرصيد عبر حساباتك", color = Color(0xFFD7EAE4), fontSize = 10.sp, fontWeight = FontWeight.Medium)
-                        }
-                        Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = null, tint = Color(0xFF9BCDBD), modifier = Modifier.size(13.dp))
-                    }
-                }
-            }
-        }
-        return
-    }
+    val hero = label == "إجمالي الرصيد"
+    val shape = RoundedCornerShape(if (hero) 30.dp else 24.dp)
+    val surface = MaterialTheme.colorScheme.surface
+    val onSurface = MaterialTheme.colorScheme.onSurface
 
-    val isFamilyAccount = label == "العائلي"
-    val tileGradient = when {
-        label == "المصروفات" -> listOf(Color(0xFFFBCFE8), Color(0xFFF9A8D4))
-        isFamilyAccount -> listOf(Color(0xFFA7F3D0), Color(0xFF6EE7B7))
-        else -> listOf(Color(0xFFFED7AA), Color(0xFFFDBA74))
-    }
-    val tileTextColor = Color(0xFF1E293B)
-    val deepAccent = tileGradient.last()
     Surface(
         modifier = modifier
-            .heightIn(min = if (isFamilyAccount) 176.dp else 146.dp)
-            .shadow(if (isFamilyAccount) 12.dp else 8.dp, RoundedCornerShape(if (isFamilyAccount) 28.dp else 24.dp), clip = false)
-            .clip(RoundedCornerShape(if (isFamilyAccount) 28.dp else 24.dp))
+            .heightIn(min = if (hero) 202.dp else 146.dp)
+            .shadow(if (hero) 16.dp else 8.dp, shape, clip = false)
+            .clip(shape)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(if (isFamilyAccount) 28.dp else 24.dp),
-        color = deepAccent,
-        border = BorderStroke(1.dp, Color(0xFF1E293B).copy(alpha = 0.12f)),
+        shape = shape,
+        color = surface,
+        border = BorderStroke(
+            if (hero) 1.4.dp else 1.dp,
+            if (hero) EmeraldBright.copy(alpha = 0.62f) else accent.copy(alpha = 0.42f)
+        ),
         shadowElevation = 0.dp,
-        tonalElevation = 0.dp
+        tonalElevation = if (hero) 4.dp else 2.dp
     ) {
         Box {
-            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.linearGradient(tileGradient)))
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = if (isFamilyAccount) 20.dp else 14.dp, vertical = if (isFamilyAccount) 20.dp else 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(if (isFamilyAccount) 10.dp else 8.dp)
-            ) {
-                Box(
-                    Modifier
-                        .size(if (isFamilyAccount) 68.dp else 56.dp)
-                        .shadow(8.dp, RoundedCornerShape(20.dp), clip = false)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(Color.White.copy(alpha = 0.20f))
-                        .border(1.dp, Color.White.copy(alpha = 0.52f), RoundedCornerShape(20.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    DimensionalGlyph(
-                        icon = icon,
-                        contentDescription = label,
-                        tint = tileTextColor,
-                        modifier = Modifier.size(if (isFamilyAccount) 62.dp else 50.dp)
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.linearGradient(
+                        colors = if (hero) listOf(
+                            Color(0xFF063D35), Color(0xFF075B50), Color(0xFF123D68)
+                        ) else listOf(
+                            accent.copy(alpha = 0.24f),
+                            surface,
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f)
+                        ),
+                        start = Offset(0f, 0f),
+                        end = Offset(950f, 850f)
                     )
-                }
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = AlexandriaDisplayFontFamily, fontSize = if (isFamilyAccount) 21.sp else 17.sp),
-                    color = tileTextColor,
-                    fontWeight = FontWeight.ExtraBold,
-                    maxLines = 2,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
+            )
+            Box(
+                Modifier.align(Alignment.TopEnd)
+                    .offset(x = 30.dp, y = (-34).dp)
+                    .size(if (hero) 170.dp else 112.dp)
+                    .clip(CircleShape)
+                    .background((if (hero) ElectricBlue else accent).copy(alpha = 0.12f))
+            )
+            Box(
+                Modifier.align(Alignment.BottomStart)
+                    .offset(x = (-28).dp, y = 38.dp)
+                    .size(if (hero) 128.dp else 82.dp)
+                    .clip(CircleShape)
+                    .background((if (hero) EmeraldBright else accent).copy(alpha = 0.10f))
+            )
+            Column(
+                Modifier.fillMaxWidth().padding(
+                    horizontal = if (hero) 20.dp else 12.dp,
+                    vertical = if (hero) 18.dp else 13.dp
+                ),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(if (hero) 14.dp else 8.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(
+                        horizontalAlignment = if (hero) Alignment.Start else Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            text = if (hero) "الثروة الإجمالية" else label,
+                            color = if (hero) Color(0xFFD2F8EA) else onSurface,
+                            fontFamily = AlexandriaDisplayFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = if (hero) 15.sp else 13.sp,
+                            maxLines = 2
+                        )
+                        if (hero) {
+                            Text(
+                                "إجمالي أرصدة حساباتك",
+                                color = Color(0xFF9BD9C5),
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+                    Box(
+                        Modifier.size(if (hero) 58.dp else 46.dp)
+                            .shadow(7.dp, RoundedCornerShape(18.dp), clip = false)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(
+                                        (if (hero) EmeraldBright else accent).copy(alpha = 0.96f),
+                                        (if (hero) ElectricBlue else accent).copy(alpha = 0.70f)
+                                    )
+                                )
+                            )
+                            .border(1.dp, Color.White.copy(alpha = 0.48f), RoundedCornerShape(18.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = label,
+                            tint = Color.White,
+                            modifier = Modifier.size(if (hero) 31.dp else 25.dp)
+                        )
+                    }
+                }
                 MoneyText(
                     cents = amount,
                     privacyMode = privacy,
-                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = compactAmountFontSize, lineHeight = compactAmountFontSize * 1.28f),
-                    color = tileTextColor
+                    style = (if (hero) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge).copy(
+                        fontFamily = AlexandriaDisplayFontFamily,
+                        fontSize = amountFontSize,
+                        lineHeight = amountFontSize * 1.22f,
+                        fontWeight = FontWeight.ExtraBold
+                    ),
+                    color = if (hero) Color.White else accent
                 )
+                if (hero) {
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color.White.copy(alpha = 0.10f))
+                            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("الرصيد عبر حساباتك", color = Color(0xFFDDF7EE), style = MaterialTheme.typography.labelMedium)
+                        Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = null, tint = Color(0xFFB6E9D8), modifier = Modifier.size(13.dp))
+                    }
+                } else {
+                    Box(
+                        Modifier.width(34.dp).height(3.dp).clip(CircleShape)
+                            .background(Brush.horizontalGradient(listOf(accent, accent.copy(alpha = 0.20f))))
+                    )
+                }
             }
+            Box(
+                Modifier.fillMaxWidth().height(1.dp).align(Alignment.TopCenter)
+                    .background(Color.White.copy(alpha = if (hero) 0.30f else 0.68f))
+            )
         }
     }
 }
