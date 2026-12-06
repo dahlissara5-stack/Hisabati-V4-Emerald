@@ -180,7 +180,7 @@ fun SewingScreen(
                             shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.tertiaryContainer,
                             tonalElevation = 1.dp,
-                            shadowElevation = 4.dp,
+                            shadowElevation = 2.dp,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.22f))
                         ) {
                             Column(
