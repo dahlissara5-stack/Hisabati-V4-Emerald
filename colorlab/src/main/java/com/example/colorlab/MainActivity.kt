@@ -277,110 +277,70 @@ private class StaticPngProbeView(context: android.content.Context) : ImageView(c
 private class RuntimeBitmapPixelProbeView(context: android.content.Context) : android.widget.LinearLayout(context) {
     init {
         orientation = VERTICAL
-        val bitmap = Bitmap.createBitmap(900, 180, Bitmap.Config.ARGB_8888)
-        val canvas = android.graphics.Canvas(bitmap)
-        val background = android.graphics.Color.rgb(32, 38, 53)
         val green = android.graphics.Color.rgb(0, 200, 83)
-        canvas.drawColor(background)
+        val red = android.graphics.Color.rgb(255, 23, 68)
+        val blue = android.graphics.Color.rgb(41, 121, 255)
+        val bitmap = Bitmap.createBitmap(600, 220, Bitmap.Config.ARGB_8888)
+        val bitmapCanvas = android.graphics.Canvas(bitmap)
+        bitmapCanvas.drawColor(android.graphics.Color.WHITE)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        paint.color = green
+        bitmapCanvas.drawRect(10f, 10f, 190f, 90f, paint)
+        paint.color = red
+        bitmapCanvas.drawRect(210f, 10f, 390f, 90f, paint)
+        paint.color = blue
+        bitmapCanvas.drawRect(410f, 10f, 590f, 90f, paint)
 
-        val blockPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = green
-            style = Paint.Style.FILL
-        }
-        canvas.drawRect(20f, 20f, 90f, 90f, blockPaint)
-
-        val labelText = "GLYPH GREEN 123456"
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = green
-            textSize = 58f
+            textSize = 54f
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-            style = Paint.Style.FILL
+            color = green
         }
-        val baselineX = 115f
-        val baselineY = 125f
-        val bounds = android.graphics.Rect()
-        textPaint.getTextBounds(labelText, 0, labelText.length, bounds)
-        canvas.drawText(labelText, baselineX, baselineY, textPaint)
+        bitmapCanvas.drawText("GREEN TEXT", 12f, 165f, textPaint)
 
-        val blockSample = bitmap.getPixel(55, 55)
-        val left = (baselineX.toInt() + bounds.left - 2).coerceAtLeast(0)
-        val right = (baselineX.toInt() + bounds.right + 2).coerceAtMost(bitmap.width)
-        val top = (baselineY.toInt() + bounds.top - 2).coerceAtLeast(0)
-        val bottom = (baselineY.toInt() + bounds.bottom + 2).coerceAtMost(bitmap.height)
-        var glyphSample: Int? = null
-        var bestScore = Int.MIN_VALUE
-        var scannedPixels = 0
-        var greenPixels = 0
-        var whitePixels = 0
-        var darkPixels = 0
-        for (y in top until bottom) {
-            for (x in left until right) {
-                val pixel = bitmap.getPixel(x, y)
-                if (pixel == background) continue
-                scannedPixels++
-                val red = android.graphics.Color.red(pixel)
-                val g = android.graphics.Color.green(pixel)
-                val blue = android.graphics.Color.blue(pixel)
-                if (g > red + 30 && g > blue + 15) {
-                    greenPixels++
-                    val score = g - red - blue
-                    if (score > bestScore) {
-                        bestScore = score
-                        glyphSample = pixel
-                    }
-                }
-                if (red > 220 && g > 220 && blue > 220) whitePixels++
-                if (red < 20 && g < 20 && blue < 20) darkPixels++
-            }
-        }
+        val greenPixel = bitmap.getPixel(50, 50)
+        val redPixel = bitmap.getPixel(250, 50)
+        val bluePixel = bitmap.getPixel(450, 50)
+        val whitePixel = bitmap.getPixel(590, 210)
 
+        addView(TextView(context).apply {
+            text = "BITMAP PIXELS (actual getPixel values)"
+            textSize = 13f
+            setTextColor(android.graphics.Color.BLACK)
+        })
         addView(ImageView(context).apply {
             setImageBitmap(bitmap)
             scaleType = ImageView.ScaleType.FIT_XY
-            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, 112)
-            contentDescription = "Runtime bitmap with green rectangle and green text"
+            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, 132)
+            contentDescription = "Runtime bitmap with green red and blue blocks and green text"
         })
-
-        val resultRow = android.widget.LinearLayout(context).apply {
-            orientation = HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(0, 10, 0, 0)
-        }
-        fun addSwatch(color: Int, caption: String) {
-            val item = android.widget.LinearLayout(context).apply {
-                orientation = VERTICAL
-                gravity = android.view.Gravity.CENTER_HORIZONTAL
-                layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
-            }
-            item.addView(View(context).apply {
-                setBackgroundColor(color)
-                layoutParams = LayoutParams(54, 42)
-            })
-            item.addView(TextView(context).apply {
-                text = caption
-                textSize = 10f
-                gravity = android.view.Gravity.CENTER
-                setTextColor(android.graphics.Color.BLACK)
-            })
-            resultRow.addView(item)
-        }
-        addSwatch(blockSample, "المربع\n" + String.format("#%08X", blockSample))
-        if (glyphSample != null) {
-            addSwatch(glyphSample!!, "الحرف\n" + String.format("#%08X", glyphSample!!))
-        } else {
-            addSwatch(android.graphics.Color.MAGENTA, "لا توجد\nبكسلات خضراء")
-        }
-        addSwatch(green, "المطلوب\n" + String.format("#%08X", green))
-        addView(resultRow)
-
         addView(TextView(context).apply {
-            val glyphHex = glyphSample?.let { String.format("#%08X", it) } ?: "NONE"
-            text = "Paint=" + String.format("#%08X", textPaint.color) + "  Bitmap=" + bitmap.config + "\n" +
-                "منطقة الحروف: $scannedPixels بكسل | أخضر: $greenPixels | أبيض: $whitePixels | داكن: $darkPixels\n" +
-                "قراءة الحرف: $glyphHex"
+            text = "Green block: " + String.format("#%08X", greenPixel) +
+                "    Red: " + String.format("#%08X", redPixel) +
+                "    Blue: " + String.format("#%08X", bluePixel) +
+                "\\nText paint: " + String.format("#%08X", textPaint.color) +
+                "    White background: " + String.format("#%08X", whitePixel)
             textSize = 11f
             setTextColor(android.graphics.Color.BLACK)
-            setPadding(4, 8, 4, 0)
+            setPadding(2, 8, 2, 8)
+        })
+
+        val chips = android.widget.LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+        }
+        listOf(greenPixel, redPixel, bluePixel, textPaint.color).forEachIndexed { index, color ->
+            chips.addView(View(context).apply {
+                setBackgroundColor(color)
+                layoutParams = LayoutParams(0, 52, 1f).apply { setMargins(3, 0, 3, 0) }
+                contentDescription = "Pixel sample $index"
+            })
+        }
+        addView(chips)
+        addView(TextView(context).apply {
+            text = "BOTTOM CHIPS = raw bitmap pixels / text paint color"
+            textSize = 10f
+            setTextColor(android.graphics.Color.BLACK)
         })
     }
 }
