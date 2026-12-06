@@ -564,13 +564,33 @@ fun EmptyStateCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
+            val iconShape = MaterialTheme.shapes.large
             Box(
                 modifier = Modifier
                     .size(76.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(iconContainer),
+                    .shadow(6.dp, iconShape, clip = false)
+                    .clip(iconShape)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                accent.copy(alpha = 0.22f),
+                                iconContainer,
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)
+                            )
+                        )
+                    )
+                    .border(1.dp, accent.copy(alpha = 0.28f), iconShape),
                 contentAlignment = Alignment.Center
             ) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(start = 10.dp, top = 8.dp)
+                        .width(22.dp)
+                        .height(2.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.60f))
+                )
                 Icon(
                     imageVector = icon,
                     contentDescription = title,
