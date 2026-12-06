@@ -506,6 +506,7 @@ class SandooqiDomainUnitTest {
         assertEquals(0L, LedgerCalculator.orderRefundableCents(fullyRefunded))
         assertEquals(0L, LedgerCalculator.orderRefundableCents(inconsistentRefund))
         assertEquals(6_000L, LedgerCalculator.orderRemainingCents(partiallyRefunded))
+        assertEquals(10_000L, LedgerCalculator.orderRemainingCents(inconsistentRefund))
         assertEquals(0L, LedgerCalculator.orderRemainingCents(cancelled))
     }
 
