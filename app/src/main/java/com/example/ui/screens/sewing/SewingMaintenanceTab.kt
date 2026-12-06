@@ -295,14 +295,41 @@ private fun SewingMaintenanceSection(
                         ) Text("أدخل رقماً صالحاً غير سالب")
                     }
                 )
-                TextButton(onClick = {
-                    val hours = hoursDrafts[machine.id]?.toDoubleOrNull()
-                    if (hours != null && hours.isFinite() && hours >= 0.0) {
-                        viewModel.updateSewingMachineHours(machine.id, hours)
-                        hoursDrafts.remove(machine.id)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TextButton(onClick = {
+                        val hours = hoursDrafts[machine.id]?.toDoubleOrNull()
+                        if (hours != null && hours.isFinite() && hours >= 0.0) {
+                            viewModel.updateSewingMachineHours(machine.id, hours)
+                            hoursDrafts.remove(machine.id)
+                        }
+                    }) {
+                        Text("حفظ الساعات")
                     }
-                }) {
-                    Text("حفظ ساعات التشغيل")
+                    OutlinedButton(onClick = {
+                        val currentHours = hoursDrafts[machine.id]?.toDoubleOrNull() ?: machine.operatingHours
+                        if (currentHours.isFinite() && currentHours >= 0.0) {
+                            val updatedHours = currentHours + 1.0
+                            hoursDrafts[machine.id] = updatedHours.toString()
+                            viewModel.updateSewingMachineHours(machine.id, updatedHours)
+                            hoursDrafts.remove(machine.id)
+                        }
+                    }) {
+                        Text("+ ساعة")
+                    }
+                    OutlinedButton(onClick = {
+                        val currentHours = hoursDrafts[machine.id]?.toDoubleOrNull() ?: machine.operatingHours
+                        if (currentHours.isFinite() && currentHours >= 0.0) {
+                            val updatedHours = currentHours + 5.0
+                            hoursDrafts[machine.id] = updatedHours.toString()
+                            viewModel.updateSewingMachineHours(machine.id, updatedHours)
+                            hoursDrafts.remove(machine.id)
+                        }
+                    }) {
+                        Text("+ 5 ساعات")
+                    }
                 }
                 Text("ساعات التشغيل: ${machine.operatingHours}")
                 Text("الصيانة القادمة عند: ${machine.nextMaintenanceHours} ساعة")
