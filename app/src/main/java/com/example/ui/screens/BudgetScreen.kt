@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -234,18 +235,22 @@ fun BudgetScreen(
                     ) {
                         Surface(
                             modifier = modifier,
-                            shape = RoundedCornerShape(15.dp),
+                            shape = MaterialTheme.shapes.medium,
                             color = accent.copy(alpha = 0.09f),
-                            border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
+                            tonalElevation = 1.dp,
+                            shadowElevation = 4.dp,
+                            border = BorderStroke(1.dp, accent.copy(alpha = 0.30f))
                         ) {
                             Column(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(11.dp),
-                                    color = accent.copy(alpha = 0.15f),
-                                    modifier = Modifier.size(28.dp)
+                                    shape = MaterialTheme.shapes.small,
+                                    color = accent.copy(alpha = 0.16f),
+                                    tonalElevation = 1.dp,
+                                    shadowElevation = 2.dp,
+                                    modifier = Modifier.size(30.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
