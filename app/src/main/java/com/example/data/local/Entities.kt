@@ -61,7 +61,9 @@ data class ObligationEntity(
     val paidMonthsCsv: String = "", // comma separated yyyy-MM
     val isRecurringBill: Boolean = false,
     val photoUri: String = "",
-    val dueDayOfMonth: Int = 1
+    val dueDayOfMonth: Int = 1,
+    val isPaused: Boolean = false,
+    val pausedAtYM: String = ""
 )
 
 @Entity(tableName = "fac_plans")
