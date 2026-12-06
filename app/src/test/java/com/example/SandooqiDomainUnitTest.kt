@@ -492,6 +492,24 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
+    fun orderRefundableCents_capsRefundAtNetCollectedAmountAndTracksRemainingBalance() {
+        val partiallyRefunded = TailoringOrderEntity(
+            id = 21L, client = "عميل", item = "قميص",
+            totalCents = 10_000L, paidCents = 6_000L, refundedCents = 2_000L,
+            dateISO = "2026-12-01"
+        )
+        val fullyRefunded = partiallyRefunded.copy(refundedCents = 6_000L)
+        val inconsistentRefund = partiallyRefunded.copy(refundedCents = 7_000L)
+        val cancelled = partiallyRefunded.copy(isCancelled = true)
+
+        assertEquals(4_000L, LedgerCalculator.orderRefundableCents(partiallyRefunded))
+        assertEquals(0L, LedgerCalculator.orderRefundableCents(fullyRefunded))
+        assertEquals(0L, LedgerCalculator.orderRefundableCents(inconsistentRefund))
+        assertEquals(6_000L, LedgerCalculator.orderRemainingCents(partiallyRefunded))
+        assertEquals(0L, LedgerCalculator.orderRemainingCents(cancelled))
+    }
+
+    @Test
     fun debtPaymentPlan_allocatesOldestDueFirstAndRejectsOverpayment() {
         val debts = listOf(
             CreditorDebtEntity(
