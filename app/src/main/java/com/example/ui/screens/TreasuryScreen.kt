@@ -44,7 +44,7 @@ fun TreasuryScreen(
 ) {
     val report = state.currentReport
     val privacy = state.settings.privacyMode
-    val familyHistory = (state.monthRecords.keys + state.transactions.filter { it.accountId == "family" }.map { it.ym })
+    val familyHistory = (state.monthRecords.keys + state.transactions.filter { it.accountId == "family" || it.accountId == "personal" }.map { it.ym })
         .distinct().filter { it < state.currentYM }.sortedDescending().take(8).map { month ->
             month to LedgerCalculator.computeMonthlyReport(month, state.transactions, state.monthRecords, state.settings).family.balanceCents
         }
@@ -57,7 +57,7 @@ fun TreasuryScreen(
     }
 
     var fromAcc by remember { mutableStateOf("family") }
-    var toAcc by remember { mutableStateOf("personal") }
+    var toAcc by remember { mutableStateOf("sewing") }
     var transferAmt by remember { mutableStateOf("") }
     var transferNote by remember { mutableStateOf("") }
 
@@ -73,7 +73,7 @@ fun TreasuryScreen(
         val query = historySearch.trim().lowercase()
         state.transactions.filter { tx ->
             tx.ym == state.currentYM &&
-                (historyFilter == "all" || tx.accountId == historyFilter) &&
+                (historyFilter == "all" || (historyFilter == "family" && tx.accountId in setOf("family", "personal")) || tx.accountId == historyFilter) &&
                 (query.isEmpty() || tx.name.lowercase().contains(query) ||
                     tx.category.lowercase().contains(query) ||
                     tx.expenseCategory.lowercase().contains(query) ||
@@ -104,7 +104,7 @@ fun TreasuryScreen(
                     fileName = "Hisabati_Treasury_${state.currentYM}.pdf",
                     details = buildList {
                         add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
-                        listOf(report.family, report.personal, report.sewing).forEach { account ->
+                        listOf(report.family, report.sewing).forEach { account ->
                             add("")
                             add(account.title)
                             add("الرصيد الافتتاحي: ${MoneyFormat.formatDzd(account.openingCents, false)}")
@@ -161,15 +161,6 @@ fun TreasuryScreen(
         }
         item {
             AccountBalanceCard(
-                summary = report.personal,
-                privacyMode = privacy,
-                testTag = "card_account_personal",
-                accentColor = ElectricBlue,
-                accountIcon = Icons.Rounded.Person
-            )
-        }
-        item {
-            AccountBalanceCard(
                 summary = report.sewing,
                 privacyMode = privacy,
                 testTag = "card_account_sewing",
@@ -191,7 +182,7 @@ fun TreasuryScreen(
         item {
             SandooqiCard(modifier = Modifier.testTag("card_salaries_close_month")) {
                 Text(
-                    text = "رواتب ${DateUtils.formatYM(state.currentYM)} وإغلاق الشهر",
+                    text = "دخل الحساب الرئيسي ${DateUtils.formatYM(state.currentYM)} وإغلاق الشهر",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -238,7 +229,7 @@ fun TreasuryScreen(
                     OutlinedTextField(
                         value = s1Text,
                         onValueChange = { s1Text = it },
-                        label = { Text("الراتب الأول (دج)") },
+                        label = { Text("الراتب الأساسي (دج)") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier
@@ -248,7 +239,7 @@ fun TreasuryScreen(
                     OutlinedTextField(
                         value = s2Text,
                         onValueChange = { s2Text = it },
-                        label = { Text("الراتب الثاني (دج)") },
+                        label = { Text("مبالغ إضافية (دج)") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier
@@ -276,60 +267,14 @@ fun TreasuryScreen(
             }
         }
 
-        // Smart Salary Allocator
+        // Salary and additional income are credited directly to the main account.
         item {
-            val totalSal = report.salary1Cents + report.salary2Cents
             SandooqiCard {
                 SectionHeader(
-                    title = "التوزيع الذكي للرواتب",
-                    subtitle = if (totalSal > 0L) "إجمالي الرواتب: ${MoneyFormat.formatDzd(totalSal, privacy)}" else "أدخل الرواتب لتفعيل التوزيع السريع",
-                    icon = Icons.Rounded.PieChart,
-                    subtitleModifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                    title = "الدخل يذهب مباشرة للحساب الرئيسي",
+                    subtitle = "الراتب والمبالغ الإضافية تُجمع في رصيد واحد؛ وحساب الخياطة مستقل.",
+                    icon = Icons.Rounded.AccountBalanceWallet
                 )
-                Spacer(Modifier.height(10.dp))
-                if (totalSal > 0L) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        AllocationPresetButton(
-                            label = "60/20/20",
-                            sub = "عائلي/شخصي/ادخار",
-                            modifier = Modifier.width(148.dp)
-                        ) {
-                            val personalPart = (totalSal * 20L) / 100L
-                            val goal = state.goals.firstOrNull()
-                            viewModel.transferBetweenAccounts("family", "personal", personalPart, "توزيع راتب 60/20/20")
-                            if (goal != null) {
-                                viewModel.depositToGoal(goal, (totalSal * 20L) / 100L, "family")
-                            }
-                        }
-                        AllocationPresetButton(
-                            label = "50/30/20",
-                            sub = "مرن ومتوازن",
-                            modifier = Modifier.width(148.dp)
-                        ) {
-                            val personalPart = (totalSal * 30L) / 100L
-                            val goal = state.goals.firstOrNull()
-                            viewModel.transferBetweenAccounts("family", "personal", personalPart, "توزيع راتب 50/30/20")
-                            if (goal != null) {
-                                viewModel.depositToGoal(goal, (totalSal * 20L) / 100L, "family")
-                            }
-                        }
-                        AllocationPresetButton(
-                            label = "70/15/15",
-                            sub = "أولوية البيت",
-                            modifier = Modifier.width(148.dp)
-                        ) {
-                            val personalPart = (totalSal * 15L) / 100L
-                            val goal = state.goals.firstOrNull()
-                            viewModel.transferBetweenAccounts("family", "personal", personalPart, "توزيع راتب 70/15/15")
-                            if (goal != null) {
-                                viewModel.depositToGoal(goal, (totalSal * 15L) / 100L, "family")
-                            }
-                        }
-                    }
-                }
             }
         }
 
@@ -522,7 +467,7 @@ fun TreasuryScreen(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                listOf("all" to "الكل", "family" to "العائلي", "personal" to "الشخصي", "sewing" to "الخياطة").forEach { (id, label) ->
+                listOf("all" to "الكل", "family" to "الحساب الرئيسي", "sewing" to "الخياطة").forEach { (id, label) ->
                     FilterChip(
                         selected = historyFilter == id,
                         onClick = { historyFilter = id },
@@ -807,7 +752,7 @@ private fun BudgetReserveSummaryCard(
     val availableCents = familyBalanceCents - reservedCents
     SandooqiCard(modifier = Modifier.fillMaxWidth().testTag("family_budget_reserve_summary")) {
         SectionHeader(
-            title = "مخصصات الميزانية العائلية",
+            title = "مخصصات الميزانية",
             subtitle = "الأموال المحجوزة والمصروف منها والمتاح في الحساب",
             icon = Icons.Rounded.PieChart
         )
@@ -913,7 +858,7 @@ private fun FamilyBalanceAuditCard(
 ) {
     SandooqiCard(modifier = Modifier.fillMaxWidth()) {
         SectionHeader(
-            title = "كشف تكوين الرصيد العائلي",
+            title = "كشف تكوين رصيد الحساب الرئيسي",
             subtitle = "تفصيل مصادر الرصيد والحركات المؤثرة فيه",
             icon = Icons.Rounded.AccountBalance
         )
@@ -926,7 +871,7 @@ private fun FamilyBalanceAuditCard(
                 modifier = Modifier.fillMaxWidth().padding(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("الرصيد العائلي الحالي", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text("الرصيد الحالي للحساب الرئيسي", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Text(
                     MoneyFormat.formatDzd(summary.balanceCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum"),
@@ -1006,7 +951,7 @@ private fun AccountChoiceRow(
     onSelect: (String) -> Unit
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf("family" to "العائلي", "personal" to "الشخصي", "sewing" to "الخياطة").forEach { (id, label) ->
+        listOf("family" to "الحساب الرئيسي", "sewing" to "الخياطة").forEach { (id, label) ->
             FilterChip(
                 selected = selected == id,
                 onClick = { onSelect(id) },
@@ -1033,7 +978,7 @@ private fun AccountChoiceRow(
 }
 
 private fun accountLabel(id: String): String = when (id) {
-    "personal" -> "الشخصي"
+    "personal" -> "الرئيسي"
     "sewing" -> "الخياطة"
-    else -> "العائلي"
+    else -> "الرئيسي"
 }
