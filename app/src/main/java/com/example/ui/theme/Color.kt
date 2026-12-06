@@ -38,7 +38,7 @@ val CharcoalBright = Color(0xFF0284C7)
 val CharcoalContainer = Color(0xFFE0F2FE)
 
 // Crisp Neutral Backgrounds & Surfaces (Light)
-val AppLightBg = Color(0xFFF5F2FB) // Very light lilac background approved for the light theme
+val AppLightBg = Color(0xFFF0EAFE) // Clearly visible, very light lilac background for the futuristic light theme
 val PureWhiteCard = Color(0xFFFFFFFF)
 val CleanWhite = Color(0xFFFFFFFF)
 val HotBlue = Color(0xFF006BFF)
