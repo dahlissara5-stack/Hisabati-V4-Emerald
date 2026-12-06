@@ -349,7 +349,7 @@ fun ExpensesScreen(
                             color = MaterialTheme.colorScheme.surface,
                             border = BorderStroke(1.dp, (if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.30f)),
                             tonalElevation = 1.dp,
-                            shadowElevation = 4.dp,
+                            shadowElevation = 2.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Box {
@@ -508,7 +508,7 @@ fun ExpensesScreen(
                             Surface(
                                 shape = MaterialTheme.shapes.medium,
                                 tonalElevation = 1.dp,
-                                shadowElevation = if (isSelected) 5.dp else 2.dp,
+                                shadowElevation = if (isSelected) 2.dp else 1.dp,
                                 border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                                 modifier = Modifier
                                     .width(106.dp)
@@ -584,7 +584,7 @@ fun ExpensesScreen(
                         Surface(
                             shape = MaterialTheme.shapes.large,
                             tonalElevation = 1.dp,
-                            shadowElevation = 4.dp,
+                            shadowElevation = 2.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(104.dp)
