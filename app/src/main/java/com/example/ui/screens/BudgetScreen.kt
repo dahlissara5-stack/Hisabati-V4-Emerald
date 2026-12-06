@@ -306,7 +306,7 @@ fun BudgetScreen(
                         text = "$allocatedPct%",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.ExtraBold,
-                        color = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed
+                        color = if (plannedRemainingBudgetCents >= 0L) IncomeGreen else ExpenseRed
                     )
                 }
                 Spacer(Modifier.height(6.dp))
