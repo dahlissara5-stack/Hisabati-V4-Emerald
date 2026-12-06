@@ -337,7 +337,7 @@ fun LazyListScope.toolsSettingsTab(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                     shape = MaterialTheme.shapes.medium,
                     tonalElevation = 1.dp,
-                    shadowElevation = 3.dp,
+                    shadowElevation = 1.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
