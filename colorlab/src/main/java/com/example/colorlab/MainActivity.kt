@@ -1,5 +1,6 @@
 package com.example.colorlab
 import android.graphics.Paint
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -121,6 +122,10 @@ private fun ColorLabScreen() {
                     }
                     Text("إذا كانت المربعات ملونة والنصوص بيضاء، فالمشكلة تخص مسار عرض النصوص.", color = ink, fontSize = 13.sp)
                 }
+                Section("7) نص مرسوم داخل Bitmap ثم معروض كصورة", panel, ink) {
+                    AndroidView(factory = { context -> BitmapTextProbeView(context) }, modifier = Modifier.fillMaxWidth().height(150.dp))
+                    Text("هذا الاختبار يرسم الحروف أولاً داخل صورة Bitmap برمجياً، ثم يعرض الصورة؛ لا يرسم النص مباشرة على الشاشة.", color = ink, fontSize = 13.sp)
+                }
                 Text("أرسل لنا نتيجة كل قسم: هل النص ملون أم أبيض؟", color = ink, fontWeight = FontWeight.Bold)
             }
         }
@@ -154,5 +159,32 @@ private class CanvasProbeView(context: android.content.Context) : View(context) 
             paint.color = color
             canvas.drawText("Canvas 123456 " + (index + 1), 8f, 35f + index * 34f, paint)
         }
+    }
+}
+
+private class BitmapTextProbeView(context: android.content.Context) : View(context) {
+    private val bitmap = Bitmap.createBitmap(900, 180, Bitmap.Config.ARGB_8888)
+    private val bitmapCanvas = android.graphics.Canvas(bitmap)
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = 38f
+        typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+    }
+    private val colors = intArrayOf(
+        android.graphics.Color.rgb(0, 200, 83),
+        android.graphics.Color.rgb(255, 23, 68),
+        android.graphics.Color.rgb(41, 121, 255),
+        android.graphics.Color.rgb(255, 214, 0)
+    )
+    init {
+        bitmapCanvas.drawColor(android.graphics.Color.TRANSPARENT, android.graphics.PorterDuff.Mode.CLEAR)
+        colors.forEachIndexed { index, color ->
+            textPaint.color = color
+            bitmapCanvas.drawText("BITMAP TEXT 123456 " + (index + 1), 8f, 40f + index * 43f, textPaint)
+        }
+    }
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        super.onDraw(canvas)
+        val destination = android.graphics.Rect(0, 0, width, height)
+        canvas.drawBitmap(bitmap, null, destination, Paint(Paint.FILTER_BITMAP_FLAG))
     }
 }
