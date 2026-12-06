@@ -33,7 +33,10 @@ import com.example.ui.theme.FintechGreen
 @Composable
 fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
     val report = state.currentReport
-    val accountBalancesCents = report.family.balanceCents + report.personal.balanceCents + report.sewing.balanceCents
+    val mainAccountBalanceCents = report.family.balanceCents + report.personal.balanceCents
+    val reservedBudgetCents = state.budgetEnvelopeBalances.values.sumOf { it.coerceAtLeast(0L) }
+    val availableMainBalanceCents = (mainAccountBalanceCents - reservedBudgetCents).coerceAtLeast(0L)
+    val accountBalancesCents = mainAccountBalanceCents + report.sewing.balanceCents
     // Savings are added as a separate asset; deposits from the main account have already reduced its balance.
     val totalWealthCents = accountBalancesCents + state.totalSavingsCents
     val pendingMonthlyObligation = remember { mutableStateOf<ObligationEntity?>(null) }
@@ -199,6 +202,27 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                                 color = Color(0xFF9FE8FF),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold
+                            )
+                        }
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.18f))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("المحجوز لتنظيم الميزانية", color = Color.White.copy(alpha = 0.82f), style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                MoneyFormat.formatDzd(reservedBudgetCents, false),
+                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("المتاح فعلياً بعد التخصيص", color = Color(0xFF86EFAC), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            Text(
+                                MoneyFormat.formatDzd(availableMainBalanceCents, false),
+                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
+                                color = Color(0xFF86EFAC),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.ExtraBold
                             )
                         }
                     }
