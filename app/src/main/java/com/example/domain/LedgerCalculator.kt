@@ -317,11 +317,12 @@ object LedgerCalculator {
         } else endYm
         if (start > effectiveEndYm) return emptyList()
         val paidSet = obligation.paidMonthsCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        val suspendedSet = obligation.suspendedMonthsCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
         val result = mutableListOf<String>()
         var cursor = start
         var guard = 0
         while (cursor <= effectiveEndYm && guard < 120) {
-            if (cursor !in paidSet) result.add(cursor)
+            if (cursor !in paidSet && cursor !in suspendedSet) result.add(cursor)
             cursor = DateUtils.shiftYM(cursor, 1)
             guard++
         }
