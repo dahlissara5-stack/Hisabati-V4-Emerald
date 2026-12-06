@@ -51,7 +51,7 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    // Distinct layered glass treatment: a lilac highlight in light mode and a
+    // Futuristic glass treatment: a lilac highlight in light mode and a
     // cool midnight depth in dark mode, with a stronger floating-card silhouette.
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val cardShape = MaterialTheme.shapes.large
