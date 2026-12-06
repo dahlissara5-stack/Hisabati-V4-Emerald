@@ -109,7 +109,7 @@ fun LazyListScope.toolsSettingsTab(
                     onValueChange = onNewMemberChange,
                     label = { Text(settingsLanguageText(state.settings.language, "new_member_hint")) },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("new_family_member_input")
                 )
                 Button(
@@ -174,7 +174,7 @@ fun LazyListScope.toolsSettingsTab(
                     label = { Text(settingsLanguageText(state.settings.language, "meter_rate")) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.weight(1f).heightIn(min = 52.dp)
                 )
                 OutlinedTextField(
@@ -183,7 +183,7 @@ fun LazyListScope.toolsSettingsTab(
                     label = { Text(settingsLanguageText(state.settings.language, "thread_rate")) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.weight(1f).heightIn(min = 52.dp)
                 )
                 Button(
@@ -230,7 +230,7 @@ fun LazyListScope.toolsSettingsTab(
                     onValueChange = onProdNameChange,
                     label = { Text(settingsLanguageText(state.settings.language, "item_name")) },
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.weight(1.3f).heightIn(min = 52.dp).testTag("custom_product_name_input")
                 )
                 OutlinedTextField(
@@ -238,7 +238,7 @@ fun LazyListScope.toolsSettingsTab(
                     onValueChange = { if (it.length <= 4) onProdEmojiChange(it) },
                     label = { Text(settingsLanguageText(state.settings.language, "item_icon")) },
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.weight(0.62f).heightIn(min = 52.dp)
                 )
                 FilledTonalButton(
@@ -335,7 +335,9 @@ fun LazyListScope.toolsSettingsTab(
                 }
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = MaterialTheme.shapes.medium,
+                    tonalElevation = 1.dp,
+                    shadowElevation = 3.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(

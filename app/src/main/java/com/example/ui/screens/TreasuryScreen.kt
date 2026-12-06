@@ -666,10 +666,10 @@ private fun AccountBalanceCard(
     }
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(testTag),
-        shape = RoundedCornerShape(22.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 2.dp,
-        shadowElevation = 4.dp,
+        shadowElevation = 6.dp,
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.42f))
     ) {
         Column(
@@ -684,9 +684,11 @@ private fun AccountBalanceCard(
             ) {
                 Surface(
                     modifier = Modifier.size(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    color = accentColor.copy(alpha = 0.10f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
+                    shape = MaterialTheme.shapes.medium,
+                    color = accentColor.copy(alpha = 0.12f),
+                    tonalElevation = 1.dp,
+                    shadowElevation = 3.dp,
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.26f))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -741,9 +743,11 @@ private fun AccountBalanceCard(
             ) {
                 Surface(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(13.dp),
+                    shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+                    tonalElevation = 1.dp,
+                    shadowElevation = 2.dp,
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.18f))
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
@@ -764,9 +768,11 @@ private fun AccountBalanceCard(
                 }
                 Surface(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(13.dp),
+                    shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+                    tonalElevation = 1.dp,
+                    shadowElevation = 2.dp,
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.18f))
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
@@ -827,9 +833,11 @@ private fun BudgetReserveSummaryCard(
             }
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
+                shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
+                tonalElevation = 1.dp,
+                shadowElevation = 3.dp,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -867,9 +875,11 @@ private fun BudgetReserveMetric(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+        tonalElevation = 1.dp,
+        shadowElevation = 3.dp,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.20f))
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),

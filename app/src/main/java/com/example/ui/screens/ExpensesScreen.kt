@@ -339,11 +339,11 @@ fun ExpensesScreen(
                     // Unified Monthly Budget Progress Bar
                     item {
                         Surface(
-                            shape = RoundedCornerShape(15.dp),
+                            shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, (if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.28f)),
-                            tonalElevation = 0.dp,
-                            shadowElevation = 0.dp,
+                            border = BorderStroke(1.dp, (if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.30f)),
+                            tonalElevation = 1.dp,
+                            shadowElevation = 4.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Box {
@@ -500,8 +500,10 @@ fun ExpensesScreen(
                                 else -> ""
                             }
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+                                shape = MaterialTheme.shapes.medium,
+                                tonalElevation = 1.dp,
+                                shadowElevation = if (isSelected) 5.dp else 2.dp,
+                                border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                                 modifier = Modifier
                                     .width(106.dp)
                                     .height(74.dp)
@@ -574,7 +576,9 @@ fun ExpensesScreen(
                             CatalogDefaults.categoryTabs.firstOrNull { it.first == selectedCatKey }?.second ?: ""
                         )
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = MaterialTheme.shapes.large,
+                            tonalElevation = 1.dp,
+                            shadowElevation = 4.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(104.dp)

@@ -1319,11 +1319,11 @@ private fun HomeMetricCard(
         formattedAmountLength > 11 -> 18.sp
         else -> 22.sp
     }
-    val cardShape = RoundedCornerShape(23.dp)
+    val cardShape = MaterialTheme.shapes.large
     Surface(
         modifier = modifier
             .heightIn(min = 142.dp)
-            .shadow(11.dp, cardShape, clip = false),
+            .shadow(7.dp, cardShape, clip = false),
         shape = cardShape,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, accent.copy(alpha = 0.48f)),
@@ -1362,7 +1362,7 @@ private fun HomeMetricCard(
                 Box(
                     Modifier
                         .size(50.dp)
-                        .shadow(7.dp, RoundedCornerShape(17.dp), clip = false)
+                        .shadow(5.dp, RoundedCornerShape(17.dp), clip = false)
                         .clip(RoundedCornerShape(17.dp))
                         .background(
                             androidx.compose.ui.graphics.Brush.linearGradient(
@@ -1525,11 +1525,11 @@ private fun ShortcutChip(
     testTag: String,
     onClick: () -> Unit
 ) {
-    val tileShape = RoundedCornerShape(20.dp)
+    val tileShape = MaterialTheme.shapes.large
     Surface(
         shape = tileShape,
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 9.dp,
+        shadowElevation = 6.dp,
         tonalElevation = 2.dp,
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.34f)),
         modifier = modifier

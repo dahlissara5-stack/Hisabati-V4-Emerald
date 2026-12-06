@@ -200,13 +200,14 @@ fun SandooqiBottomNav(
     }
     val lightNavigation = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
-        color = if (lightNavigation) Color.White else DarkSurface,
-        shape = RoundedCornerShape(16.dp),
-        tonalElevation = 0.dp,
-        shadowElevation = if (lightNavigation) 5.dp else 0.dp,
+        color = if (lightNavigation) Color.White.copy(alpha = 0.97f) else DarkSurface.copy(alpha = 0.98f),
+        shape = RoundedCornerShape(22.dp),
+        tonalElevation = if (lightNavigation) 1.dp else 2.dp,
+        shadowElevation = if (lightNavigation) 8.dp else 4.dp,
         border = BorderStroke(
             1.dp,
-            if (lightNavigation) Color(0xFFE5E7EB) else DarkBorder
+            if (lightNavigation) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+            else MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
         ),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -279,29 +280,38 @@ private fun NavPrimaryItem(
         }
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 5.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(shape)
+                .background(
+                    if (selected) Brush.linearGradient(
+                        listOf(accent, accent.copy(red = (accent.red * 0.72f).coerceIn(0f, 1f), green = (accent.green * 0.72f).coerceIn(0f, 1f), blue = (accent.blue * 0.82f).coerceIn(0f, 1f)))
+                    ) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
+                )
+                .padding(horizontal = 2.dp, vertical = 5.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(if (isHome) 31.dp else 27.dp)
+                    .size(if (isHome) 33.dp else 29.dp)
                     .clip(androidx.compose.foundation.shape.CircleShape)
-                     .background(Color.Transparent),
+                    .background(if (selected) Color.White.copy(alpha = 0.20f) else Color.Transparent)
+                    .border(if (selected) 1.dp else 0.dp, if (selected) Color.White.copy(alpha = 0.30f) else Color.Transparent, androidx.compose.foundation.shape.CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = tabIcon(tab, false, "outlined"),
+                    imageVector = tabIcon(tab, selected, iconStyle),
                     contentDescription = bottomNavLabel(tab, language),
-                    tint = if (selected) accent else inactiveTint,
+                    tint = if (selected) Color.White else inactiveTint,
                     modifier = Modifier.size(20.dp)
                 )
             }
             Spacer(Modifier.height(3.dp))
             Text(
                 text = bottomNavLabel(tab, language),
-                color = if (selected) accent else inactiveTint,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                color = if (selected) Color.White else inactiveTint,
+                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
                 fontSize = 10.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 1,
