@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import android.graphics.Typeface
+import android.widget.TextView
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -28,6 +30,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -39,6 +42,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.theme.*
@@ -149,7 +153,7 @@ fun ScreenTitleBanner(
         color = Color.Transparent,
         tonalElevation = 0.dp,
         shadowElevation = 13.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
+        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
@@ -230,7 +234,7 @@ fun PhotographicScreenBanner(
         shape = shape,
         color = if (dark) Color(0xFF102725) else Color(0xFF173B3A),
         shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
+        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
@@ -257,7 +261,7 @@ fun PhotographicScreenBanner(
                             )
                         )
                     )
-            )
+                )
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -340,13 +344,22 @@ fun MoneyText(
     color: Color = MaterialTheme.colorScheme.onSurface,
     style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineSmall
 ) {
-    Text(
-        text = MoneyFormat.formatDzd(cents, privacyMode = false),
-        color = color,
-        style = style,
-        fontWeight = FontWeight.ExtraBold,
-        maxLines = 2,
-        softWrap = true,
+    val formatted = MoneyFormat.formatDzd(cents, privacyMode = false)
+    AndroidView(
+        factory = { context -> TextView(context).apply {
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            includeFontPadding = false
+            maxLines = 2
+            textSize = style.fontSize.value
+            setTextColor(color.toArgb())
+            text = formatted
+        } },
+        update = { view ->
+            view.text = formatted
+            view.setTextColor(color.toArgb())
+            view.textSize = style.fontSize.value
+            view.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        },
         modifier = modifier.then(if (privacyMode) Modifier.blur(7.dp) else Modifier)
     )
 }
@@ -395,13 +408,20 @@ fun StatTile(
                     maxLines = 2,
                     softWrap = true
                 )
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = accentColor,
-                    maxLines = 3,
-                    softWrap = true,
+                AndroidView(
+                    factory = { context -> TextView(context).apply {
+                        text = value
+                        textSize = MaterialTheme.typography.titleSmall.fontSize.value
+                        typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                        includeFontPadding = false
+                        maxLines = 3
+                        setTextColor(accentColor.toArgb())
+                    } },
+                    update = { view ->
+                        view.text = value
+                        view.setTextColor(accentColor.toArgb())
+                        view.textSize = MaterialTheme.typography.titleSmall.fontSize.value
+                    },
                     modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier
                 )
             }
