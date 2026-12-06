@@ -277,30 +277,46 @@ private class StaticPngProbeView(context: android.content.Context) : ImageView(c
 private class RuntimeBitmapPixelProbeView(context: android.content.Context) : android.widget.LinearLayout(context) {
     init {
         orientation = VERTICAL
-        val bitmap = Bitmap.createBitmap(900, 140, Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap(900, 160, Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(bitmap)
         val background = android.graphics.Color.rgb(32, 38, 53)
+        val green = android.graphics.Color.rgb(0, 200, 83)
         canvas.drawColor(background)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.rgb(0, 200, 83)
+
+        // Draw a solid green control and green glyphs on the SAME bitmap/canvas.
+        val blockPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = green }
+        canvas.drawRect(20f, 18f, 72f, 70f, blockPaint)
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = green
             textSize = 58f
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         }
-        canvas.drawText("PIXEL PROBE GREEN 123456", 20f, 92f, paint)
+        val requestedColor = textPaint.color
+        canvas.drawText("GLYPH GREEN 123456", 95f, 112f, textPaint)
 
-        // Find a non-background glyph pixel with the strongest green channel.
-        var sampled = android.graphics.Color.WHITE
+        // Read the solid control directly and search the glyph area for the strongest green pixel.
+        val blockSample = bitmap.getPixel(40, 40)
+        var glyphSample = background
         var bestScore = Int.MIN_VALUE
-        for (y in 20 until 110) {
-            for (x in 20 until 850) {
+        var glyphPixels = 0
+        var greenPixels = 0
+        var whitePixels = 0
+        var blackPixels = 0
+        for (y in 55 until 145) {
+            for (x in 95 until 850) {
                 val pixel = bitmap.getPixel(x, y)
                 if (pixel != background) {
-                    val score = android.graphics.Color.green(pixel) -
-                        android.graphics.Color.red(pixel) -
-                        android.graphics.Color.blue(pixel)
+                    glyphPixels++
+                    val red = android.graphics.Color.red(pixel)
+                    val g = android.graphics.Color.green(pixel)
+                    val blue = android.graphics.Color.blue(pixel)
+                    if (g > red + 30 && g > blue + 15) greenPixels++
+                    if (red > 220 && g > 220 && blue > 220) whitePixels++
+                    if (red < 20 && g < 20 && blue < 20) blackPixels++
+                    val score = g - red - blue
                     if (score > bestScore) {
                         bestScore = score
-                        sampled = pixel
+                        glyphSample = pixel
                     }
                 }
             }
@@ -316,20 +332,35 @@ private class RuntimeBitmapPixelProbeView(context: android.content.Context) : an
         val resultRow = android.widget.LinearLayout(context).apply {
             orientation = HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(0, 12, 0, 0)
+            setPadding(0, 10, 0, 0)
         }
-        val swatch = View(context).apply {
-            setBackgroundColor(sampled)
-            layoutParams = LayoutParams(54, 54)
+        fun addSwatch(color: Int, caption: String) {
+            val item = android.widget.LinearLayout(context).apply {
+                orientation = VERTICAL
+                gravity = android.view.Gravity.CENTER_HORIZONTAL
+                layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+            }
+            item.addView(View(context).apply {
+                setBackgroundColor(color)
+                layoutParams = LayoutParams(48, 42)
+            })
+            item.addView(TextView(context).apply {
+                text = caption
+                textSize = 11f
+                gravity = android.view.Gravity.CENTER
+            })
+            resultRow.addView(item)
         }
-        val hex = String.format("#%08X", sampled)
-        val label = TextView(context).apply {
-            text = "  عينة بكسل الحرف: $hex"
-            textSize = 16f
-            setPadding(12, 0, 0, 0)
-        }
-        resultRow.addView(swatch)
-        resultRow.addView(label)
+        addSwatch(blockSample, "المربع: " + String.format("#%08X", blockSample))
+        addSwatch(glyphSample, "الحرف: " + String.format("#%08X", glyphSample))
         addView(resultRow)
+
+        addView(TextView(context).apply {
+            text = "Paint طلب: " + String.format("#%08X", requestedColor) +
+                " | بكسلات الحروف: $glyphPixels" +
+                " | خضراء: $greenPixels | بيضاء: $whitePixels | سوداء: $blackPixels"
+            textSize = 12f
+            setPadding(4, 8, 4, 0)
+        })
     }
 }
