@@ -166,10 +166,10 @@ fun resolveSandooqiShapes(appearanceStyle: String): Shapes = when (appearanceSty
         extraLarge = RoundedCornerShape(20.dp)
     )
     else -> Shapes(
-        small = RoundedCornerShape(10.dp),
-        medium = RoundedCornerShape(14.dp),
-        large = RoundedCornerShape(18.dp),
-        extraLarge = RoundedCornerShape(22.dp)
+        small = RoundedCornerShape(12.dp),
+        medium = RoundedCornerShape(18.dp),
+        large = RoundedCornerShape(22.dp),
+        extraLarge = RoundedCornerShape(28.dp)
     )
 }
 
@@ -194,10 +194,10 @@ fun SandooqiTheme(
             onSecondary = Color(0xFF042F2E),
             secondaryContainer = spec.darkSecondaryContainer,
             onSecondaryContainer = spec.darkOnSecondaryContainer,
-            tertiary = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFFFFB020) else spec.darkPrimary,
+            tertiary = if (themeStyle == "emerald") Color(0xFFB56BFF) else if (themeStyle == "violet") Color(0xFFFFB020) else spec.darkPrimary,
             onTertiary = Color.White,
-            tertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFF49320A) else spec.darkContainer,
-            onTertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFFFFE8B0) else Color(0xFFF1F5F9),
+            tertiaryContainer = if (themeStyle == "emerald") Color(0xFF3A235B) else if (themeStyle == "violet") Color(0xFF49320A) else spec.darkContainer,
+            onTertiaryContainer = if (themeStyle == "emerald") Color(0xFFF1E5FF) else if (themeStyle == "violet") Color(0xFFFFE8B0) else Color(0xFFF1F5F9),
             background = DarkBg,
             onBackground = Color(0xFFF8FAFC),
             surface = DarkSurface,
@@ -220,10 +220,10 @@ fun SandooqiTheme(
             onSecondary = Color.White,
             secondaryContainer = spec.lightSecondaryContainer,
             onSecondaryContainer = spec.lightOnSecondaryContainer,
-            tertiary = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFFF59E0B) else spec.lightPrimary,
+            tertiary = if (themeStyle == "emerald") Color(0xFF7C3AED) else if (themeStyle == "violet") Color(0xFFF59E0B) else spec.lightPrimary,
             onTertiary = Color.White,
-            tertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFFFFF1CC) else spec.lightContainer,
-            onTertiaryContainer = if (themeStyle == "violet" || themeStyle == "emerald") Color(0xFF7A4300) else spec.headerStart,
+            tertiaryContainer = if (themeStyle == "emerald") Color(0xFFEDE9FE) else if (themeStyle == "violet") Color(0xFFFFF1CC) else spec.lightContainer,
+            onTertiaryContainer = if (themeStyle == "emerald") Color(0xFF4C1D95) else if (themeStyle == "violet") Color(0xFF7A4300) else spec.headerStart,
             background = AppLightBg,
             onBackground = Color(0xFF0F172A),
             surface = PureWhiteCard,

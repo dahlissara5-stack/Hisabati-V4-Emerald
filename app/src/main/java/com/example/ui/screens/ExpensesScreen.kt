@@ -66,6 +66,9 @@ import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToLong
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,6 +93,9 @@ fun ExpensesScreen(
     var shopName by remember { mutableStateOf("") }
     var creditorMenuExpanded by remember { mutableStateOf(false) }
     var receiptUri by remember { mutableStateOf("") }
+    var selectedExpensePerson by remember { mutableStateOf("") }
+    var expensePersonMenuExpanded by remember { mutableStateOf(false) }
+    val familyExpensePeople = listOf("إسلام", "محمد", "يوسف", "نعيمة")
 
     // Names already registered in the Debts screen; keep them live as debt records change.
     val registeredCreditors = remember(state.debts) {
@@ -203,7 +209,7 @@ fun ExpensesScreen(
             it.ym == state.currentYM &&
                 (it.category == "shop" || it.category == "fam" || it.category == "bill") &&
                 (q.isEmpty() || it.name.lowercase().contains(q) || it.creditor.lowercase().contains(q) || it.expenseCategory.lowercase().contains(q))
-        }.take(40)
+        }.sortedByDescending { it.createdAt }
     }
 
     val monthSpent = state.currentReport.family.recordedExpenseCents
@@ -339,11 +345,11 @@ fun ExpensesScreen(
                     // Unified Monthly Budget Progress Bar
                     item {
                         Surface(
-                            shape = RoundedCornerShape(15.dp),
+                            shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, (if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.28f)),
-                            tonalElevation = 0.dp,
-                            shadowElevation = 0.dp,
+                            border = BorderStroke(1.dp, (if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.30f)),
+                            tonalElevation = 1.dp,
+                            shadowElevation = 2.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Box {
@@ -500,8 +506,10 @@ fun ExpensesScreen(
                                 else -> ""
                             }
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+                                shape = MaterialTheme.shapes.medium,
+                                tonalElevation = 1.dp,
+                                shadowElevation = if (isSelected) 2.dp else 1.dp,
+                                border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                                 modifier = Modifier
                                     .width(106.dp)
                                     .height(74.dp)
@@ -574,7 +582,9 @@ fun ExpensesScreen(
                             CatalogDefaults.categoryTabs.firstOrNull { it.first == selectedCatKey }?.second ?: ""
                         )
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = MaterialTheme.shapes.large,
+                            tonalElevation = 1.dp,
+                            shadowElevation = 2.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(104.dp)
@@ -884,6 +894,37 @@ fun ExpensesScreen(
                             }
                         }
                     }
+                    Spacer(Modifier.height(8.dp))
+                    ExposedDropdownMenuBox(
+                        expanded = expensePersonMenuExpanded,
+                        onExpandedChange = { expensePersonMenuExpanded = !expensePersonMenuExpanded },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        OutlinedTextField(
+                            value = selectedExpensePerson.ifBlank { "عام / مشترك" },
+                            onValueChange = {},
+                            readOnly = true,
+                            singleLine = true,
+                            label = { Text("صاحب المصروف (اختياري)") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expensePersonMenuExpanded) },
+                            modifier = Modifier.menuAnchor().fillMaxWidth()
+                        )
+                        ExposedDropdownMenu(
+                            expanded = expensePersonMenuExpanded,
+                            onDismissRequest = { expensePersonMenuExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("عام / مشترك") },
+                                onClick = { selectedExpensePerson = ""; expensePersonMenuExpanded = false }
+                            )
+                            familyExpensePeople.forEach { person ->
+                                DropdownMenuItem(
+                                    text = { Text(person) },
+                                    onClick = { selectedExpensePerson = person; expensePersonMenuExpanded = false }
+                                )
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
@@ -1034,6 +1075,7 @@ fun ExpensesScreen(
                                     isCredit = isCredit,
                                     shopOrCreditor = shopName,
                                     photoUri = receiptUri,
+                                    personName = selectedExpensePerson,
                                     onSaved = {
                                         itemName = ""
                                         qtyText = "1"
@@ -1097,7 +1139,55 @@ fun ExpensesScreen(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    items(dayList, key = { it.id }) { tx ->
+                    val hourlyGroups = dayList
+                        .groupBy { SimpleDateFormat("HH", Locale.getDefault()).format(Date(it.createdAt)) }
+                        .toList()
+                        .sortedByDescending { it.first }
+                    hourlyGroups.forEach { (hour, hourList) ->
+                        item(key = "hour_${dateIso}_$hour") {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f))
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Icon(
+                                            Icons.Rounded.Schedule,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                        Text(
+                                            "مشتريات الساعة $hour:00",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                    }
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        Text(
+                                            "المجموع",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
+                                        )
+                                        Text(
+                                            MoneyFormat.formatDzd(hourList.sumOf { it.amountCents }, privacy),
+                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        items(hourList.sortedByDescending { it.createdAt }, key = { it.id }) { tx ->
                         val linkedPhoto = tx.homeDebtId?.let { debtsById[it]?.photoUri }.orEmpty()
                         val fallbackCatDrawable = expenseCategoryToDrawable(tx.expenseCategory, tx.name)
                         val expenseSwipeState = rememberSwipeToDismissBoxState(
@@ -1200,6 +1290,7 @@ fun ExpensesScreen(
                                     }
                                 }
                             }
+                        }
                         }
                         }
                     }

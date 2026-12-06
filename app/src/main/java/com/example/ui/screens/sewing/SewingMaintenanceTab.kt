@@ -130,7 +130,7 @@ private fun SewingMaintenanceSection(
                     Triple("ضمن الجدول", healthyCount, MaterialTheme.colorScheme.secondaryContainer)
                 )
                 summaries.forEach { summary ->
-                    Surface(modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp), color = summary.third) {
+                    Surface(modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.small, color = summary.third, tonalElevation = 1.dp, shadowElevation = 2.dp) {
                         Column(modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(summary.second.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                             Text(summary.first, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
@@ -186,8 +186,10 @@ private fun SewingMaintenanceSection(
                 } else 0f
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(15.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+                    tonalElevation = 1.dp,
+                    shadowElevation = 4.dp,
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
                         MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
@@ -399,8 +401,10 @@ private fun SewingMaintenanceSection(
                     machine.maintenanceRecords.forEach { record ->
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                            tonalElevation = 1.dp,
+                            shadowElevation = 2.dp,
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
                             )

@@ -34,16 +34,16 @@ data class MonthlyCashReport(
     val hasOpenAutoCarryover: Boolean
 ) {
     val combinedBalanceCents: Long
-        get() = family.balanceCents + personal.balanceCents + sewing.balanceCents
+        get() = family.balanceCents + sewing.balanceCents
 
     val combinedIncomeCents: Long
-        get() = family.externalIncomeCents + personal.externalIncomeCents + sewing.externalIncomeCents
+        get() = family.externalIncomeCents + sewing.externalIncomeCents
 
     val combinedOutCashCents: Long
-        get() = family.cashOutCents + personal.cashOutCents + sewing.cashOutCents
+        get() = family.cashOutCents + sewing.cashOutCents
 
     val combinedRecordedExpenseCents: Long
-        get() = family.recordedExpenseCents + personal.recordedExpenseCents + sewing.recordedExpenseCents
+        get() = family.recordedExpenseCents + sewing.recordedExpenseCents
 
     val combinedNetFlowCents: Long
         get() = combinedIncomeCents - combinedOutCashCents
@@ -177,12 +177,18 @@ object LedgerCalculator {
         val salary1 = currentRecord?.salary1Cents ?: 0L
         val salary2 = currentRecord?.salary2Cents ?: 0L
 
-        // Compute opening balances from prior history
-        var personalOpening = settings.personalOpeningCents
+        // Legacy personal balances are folded into the main account. After a month is
+        // closed with mainAccountMerged=true, its carry-forward already contains that
+        // balance, so do not add the old personal history a second time.
+        val lastMergedClosedYm = monthRecords.values
+            .filter { it.ym < ym && it.isClosed && it.mainAccountMerged }
+            .maxOfOrNull { it.ym }
+        var personalOpening = if (lastMergedClosedYm == null) settings.personalOpeningCents else 0L
         var sewingOpening = settings.sewingOpeningCents
 
         for (tx in allTransactions) {
-            if (tx.ym >= ym || tx.isCreditPurchase) continue
+            if (tx.ym >= ym || tx.isCreditPurchase ||
+                (lastMergedClosedYm != null && tx.ym <= lastMergedClosedYm)) continue
             if (isInternalTransfer(tx)) {
                 when (tx.accountId) {
                     "personal" -> if (transferDirectionFor(tx, "personal") == "in") personalOpening += tx.amountCents else personalOpening -= tx.amountCents
@@ -278,15 +284,29 @@ object LedgerCalculator {
             )
         }
 
+        val familyRaw = summarize("family", "الحساب الرئيسي", familyOpening, salary1 + salary2)
+        val personalRaw = summarize("personal", "حركات شخصية سابقة", personalOpening, 0L)
+        val mainAccount = AccountCashSummary(
+            accountId = "family",
+            title = "الحساب الرئيسي",
+            openingCents = familyRaw.openingCents + personalRaw.openingCents,
+            externalIncomeCents = familyRaw.externalIncomeCents + personalRaw.externalIncomeCents,
+            cashOutCents = familyRaw.cashOutCents + personalRaw.cashOutCents,
+            transferInCents = familyRaw.transferInCents + personalRaw.transferInCents,
+            transferOutCents = familyRaw.transferOutCents + personalRaw.transferOutCents,
+            recordedExpenseCents = familyRaw.recordedExpenseCents + personalRaw.recordedExpenseCents
+        )
+
         return MonthlyCashReport(
             ym = ym,
             salary1Cents = salary1,
             salary2Cents = salary2,
-            family = summarize("family", "الحساب العائلي", familyOpening, salary1 + salary2),
-            personal = summarize("personal", "الحساب الشخصي", personalOpening, 0L),
+            family = mainAccount,
+            // Retained internally for legacy-history reconciliation; no longer a separate UI account.
+            personal = personalRaw,
             sewing = summarize("sewing", "حساب الخياطة", sewingOpening, 0L),
             isPreviousMonthClosed = prevClosed,
-            hasOpenAutoCarryover = explicitCarryover == null && hasPriorFamilyActivity && !prevClosed && autoFamilyCarryover > 0L
+            hasOpenAutoCarryover = explicitCarryover == null && hasPriorFamilyActivity && !prevClosed && (autoFamilyCarryover + personalOpening) > 0L
         )
     }
 
@@ -449,9 +469,12 @@ object LedgerCalculator {
         )
     }
 
+    fun orderRefundableCents(order: TailoringOrderEntity): Long =
+        (order.paidCents - order.refundedCents).coerceAtLeast(0L)
+
     fun orderRemainingCents(order: TailoringOrderEntity): Long {
         if (order.isCancelled) return 0L
-        val netPaid = order.paidCents - order.refundedCents
+        val netPaid = orderRefundableCents(order)
         return max(0L, order.totalCents - netPaid)
     }
 }

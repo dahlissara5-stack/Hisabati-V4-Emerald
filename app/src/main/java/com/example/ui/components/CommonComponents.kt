@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -50,20 +51,45 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // Futuristic glass treatment: a lilac highlight in light mode and a
+    // cool midnight depth in dark mode, with a stronger floating-card silhouette.
+    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val cardShape = MaterialTheme.shapes.large
+    val cardBrush = if (lightSurface) {
+        Brush.linearGradient(listOf(containerColor, Color(0xFFFAF8FF), Color(0xFFF0ECFF)))
+    } else {
+        Brush.linearGradient(listOf(containerColor, Color(0xFF1B2940), Color(0xFF151C2C)))
+    }
     Surface(
-        shape = MaterialTheme.shapes.medium,
+        shape = cardShape,
         color = containerColor,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, borderColor),
+        tonalElevation = 1.dp,
+        shadowElevation = if (lightSurface) 2.dp else 1.dp,
+        border = BorderStroke(
+            1.dp,
+            if (lightSurface) Color(0xFF9B83E8).copy(alpha = 0.38f)
+            else borderColor.copy(alpha = 0.72f)
+        ),
         modifier = modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().animateContentSize(
-                animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)
-            ),
-            content = content
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(cardBrush)
+        ) {
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(end = 14.dp, top = 0.dp)
+                    .fillMaxWidth(0.28f).height(2.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Brush.horizontalGradient(listOf(Color.Transparent, if (lightSurface) Color(0xFF8B5CF6).copy(alpha = 0.55f) else Color(0xFF49E7B5).copy(alpha = 0.55f))))
+            )
+            Column(
+                modifier = Modifier.fillMaxWidth().animateContentSize(
+                    animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)
+                ),
+                content = content
+            )
+        }
     }
 }
 @Composable
@@ -100,7 +126,7 @@ fun SectionHeader(
                     icon = icon,
                     contentDescription = title,
                     tint = accent,
-                    modifier = Modifier.size(44.dp)
+                    modifier = Modifier.size(40.dp)
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -139,16 +165,16 @@ fun ScreenTitleBanner(
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
     val bannerBrush = Brush.linearGradient(
         colors = if (dark) {
-            listOf(Color(0xFF071B19), Color(0xFF0B3440), Color(0xFF142344))
+            listOf(Color(0xFF071B19), Color(0xFF0B3440), Color(0xFF24134A))
         } else {
-            listOf(Color(0xFF07513D), Color(0xFF0756A8), Color(0xFF18244A))
+            listOf(Color(0xFF07513D), Color(0xFF0756A8), Color(0xFF51218A))
         }
     )
     Surface(
-        shape = RoundedCornerShape(25.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = Color.Transparent,
-        tonalElevation = 0.dp,
-        shadowElevation = 13.dp,
+        tonalElevation = 1.dp,
+        shadowElevation = 2.dp,
         border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -225,11 +251,12 @@ fun PhotographicScreenBanner(
     modifier: Modifier = Modifier
 ) {
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
-    val shape = RoundedCornerShape(25.dp)
+    val shape = MaterialTheme.shapes.extraLarge
     Surface(
         shape = shape,
         color = if (dark) Color(0xFF102725) else Color(0xFF173B3A),
-        shadowElevation = 0.dp,
+        tonalElevation = 1.dp,
+        shadowElevation = 2.dp,
         border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -324,12 +351,35 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    Icon(
-        imageVector = icon,
-        contentDescription = contentDescription,
-        tint = tint,
+    val glyphShape = RoundedCornerShape(17.dp)
+    Box(
         modifier = modifier
-    )
+            .shadow(10.dp, glyphShape, ambientColor = tint.copy(alpha = 0.16f), spotColor = tint.copy(alpha = 0.28f))
+            .clip(glyphShape)
+            .background(
+                Brush.linearGradient(
+                    listOf(Color.White.copy(alpha = 0.92f), tint.copy(alpha = 0.24f), tint.copy(alpha = 0.10f))
+                )
+            )
+            .border(1.dp, tint.copy(alpha = 0.48f), glyphShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 6.dp, top = 5.dp)
+                .fillMaxWidth(0.42f)
+                .height(2.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Color.White.copy(alpha = 0.52f))
+        )
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = Modifier.fillMaxSize(0.62f)
+        )
+    }
 }
 
 @Composable
@@ -361,12 +411,16 @@ fun StatTile(
     icon: ImageVector? = null,
     privacyMode: Boolean = false
 ) {
+    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
-        shape = RoundedCornerShape(15.dp),
+        shape = MaterialTheme.shapes.medium,
         color = containerColor,
-        tonalElevation = 1.dp,
-        shadowElevation = 3.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)),
+        tonalElevation = if (lightSurface) 1.dp else 2.dp,
+        shadowElevation = if (lightSurface) 2.dp else 1.dp,
+        border = BorderStroke(
+            1.dp,
+            accentColor.copy(alpha = if (lightSurface) 0.20f else 0.30f)
+        ),
         modifier = modifier
     ) {
         Row(
@@ -529,13 +583,33 @@ fun EmptyStateCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
+            val iconShape = MaterialTheme.shapes.large
             Box(
                 modifier = Modifier
                     .size(76.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(iconContainer),
+                    .shadow(6.dp, iconShape, clip = false)
+                    .clip(iconShape)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                accent.copy(alpha = 0.22f),
+                                iconContainer,
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)
+                            )
+                        )
+                    )
+                    .border(1.dp, accent.copy(alpha = 0.28f), iconShape),
                 contentAlignment = Alignment.Center
             ) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(start = 10.dp, top = 8.dp)
+                        .width(22.dp)
+                        .height(2.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.60f))
+                )
                 Icon(
                     imageVector = icon,
                     contentDescription = title,

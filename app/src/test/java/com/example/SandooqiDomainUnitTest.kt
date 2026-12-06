@@ -22,6 +22,89 @@ import org.junit.Test
 class SandooqiDomainUnitTest {
 
     @Test
+    fun ledgerCalculator_combinesLegacyPersonalIntoMainAndKeepsSewingSeparate() {
+        val settings = SandooqiSettings(
+            personalOpeningCents = 500L,
+            sewingOpeningCents = 300L
+        )
+        val transactions = listOf(
+            TransactionEntity(
+                id = 1L, ym = "2026-12", dateISO = "2026-12-02",
+                accountId = "family", type = "in", category = "extra",
+                name = "راتب", amountCents = 1_000L
+            ),
+            TransactionEntity(
+                id = 2L, ym = "2026-12", dateISO = "2026-12-03",
+                accountId = "personal", type = "in", category = "extra",
+                name = "دخل إضافي قديم", amountCents = 400L
+            ),
+            TransactionEntity(
+                id = 3L, ym = "2026-12", dateISO = "2026-12-04",
+                accountId = "personal", type = "out", category = "shop",
+                name = "شراء قديم", amountCents = 250L
+            ),
+            TransactionEntity(
+                id = 4L, ym = "2026-12", dateISO = "2026-12-05",
+                accountId = "family", type = "transfer", category = "account_transfer",
+                name = "تحويل داخلي", amountCents = 200L,
+                transferId = 10L, transferFromAccountId = "family", transferToAccountId = "personal"
+            ),
+            TransactionEntity(
+                id = 5L, ym = "2026-12", dateISO = "2026-12-05",
+                accountId = "personal", type = "transfer", category = "account_transfer",
+                name = "تحويل داخلي", amountCents = 200L,
+                transferId = 10L, transferFromAccountId = "family", transferToAccountId = "personal"
+            )
+        )
+
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-12", transactions, emptyMap(), settings
+        )
+
+        assertEquals("الحساب الرئيسي", report.family.title)
+        assertEquals(500L, report.family.openingCents)
+        assertEquals(1_400L, report.family.externalIncomeCents)
+        assertEquals(250L, report.family.cashOutCents)
+        assertEquals(200L, report.family.transferInCents)
+        assertEquals(200L, report.family.transferOutCents)
+        assertEquals(1_650L, report.family.balanceCents)
+        assertEquals(300L, report.sewing.openingCents)
+        assertEquals(1_950L, report.combinedBalanceCents)
+    }
+
+    @Test
+    fun ledgerCalculator_mergedCloseCarryoverDoesNotCountLegacyPersonalHistoryTwice() {
+        val settings = SandooqiSettings(personalOpeningCents = 500L)
+        val closedNovember = MonthRecordEntity(
+            ym = "2026-11",
+            isClosed = true,
+            carriedForwardCents = 900L,
+            mainAccountMerged = true
+        )
+        val december = MonthRecordEntity(
+            ym = "2026-12",
+            carryoverInCents = 900L
+        )
+        val legacyPersonalTransaction = TransactionEntity(
+            id = 1L, ym = "2026-11", dateISO = "2026-11-10",
+            accountId = "personal", type = "in", category = "extra",
+            name = "دخل شخصي قديم", amountCents = 400L
+        )
+
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-12",
+            listOf(legacyPersonalTransaction),
+            mapOf("2026-11" to closedNovember, "2026-12" to december),
+            settings
+        )
+
+        assertEquals(900L, report.family.openingCents)
+        assertEquals(900L, report.family.balanceCents)
+        assertEquals(0L, report.personal.openingCents)
+    }
+
+
+    @Test
     fun familyForecast_countsOnlyDatedDebtsAndMonthEndObligationsWithinHorizon() {
         val debts = listOf(
             CreditorDebtEntity(
@@ -327,13 +410,13 @@ class SandooqiDomainUnitTest {
         val repNov = LedgerCalculator.computeMonthlyReport(
             "2026-11", txs, mapOf("2026-10" to mOct, "2026-11" to mNov), settings
         )
-        // Family: Oct(80k + 15k = 95k opening) + Nov(80k - 5k transfer = 170k)
-        assertEquals(170_000_00L, repNov.family.balanceCents)
-        // Personal: 10k opening + 5k transfer - 2k out = 13k
+        // Main account combines legacy family (170k) and personal (13k) balances.
+        assertEquals(183_000_00L, repNov.family.balanceCents)
+        // The legacy personal subtotal remains available internally for reconciliation only.
         assertEquals(13_000_00L, repNov.personal.balanceCents)
-        // Sewing: (25k - 15k = 10k opening) + 12k in = 22k
+        // Sewing remains independent: (25k - 15k = 10k opening) + 12k in = 22k.
         assertEquals(22_000_00L, repNov.sewing.balanceCents)
-        // Combined: 170k + 13k + 22k = 205k
+        // Combined total is unchanged by merging: 183k main + 22k sewing = 205k.
         assertEquals(205_000_00L, repNov.combinedBalanceCents)
     }
 
@@ -406,6 +489,25 @@ class SandooqiDomainUnitTest {
         assertEquals(12_000_00L, summary.activeSalesCents)
         assertEquals(4_000_00L, summary.activeCostsCents)
         assertEquals(8_000_00L, summary.realizedProfitCents)
+    }
+
+    @Test
+    fun orderRefundableCents_capsRefundAtNetCollectedAmountAndTracksRemainingBalance() {
+        val partiallyRefunded = TailoringOrderEntity(
+            id = 21L, client = "عميل", item = "قميص",
+            totalCents = 10_000L, paidCents = 6_000L, refundedCents = 2_000L,
+            dateISO = "2026-12-01"
+        )
+        val fullyRefunded = partiallyRefunded.copy(refundedCents = 6_000L)
+        val inconsistentRefund = partiallyRefunded.copy(refundedCents = 7_000L)
+        val cancelled = partiallyRefunded.copy(isCancelled = true)
+
+        assertEquals(4_000L, LedgerCalculator.orderRefundableCents(partiallyRefunded))
+        assertEquals(0L, LedgerCalculator.orderRefundableCents(fullyRefunded))
+        assertEquals(0L, LedgerCalculator.orderRefundableCents(inconsistentRefund))
+        assertEquals(6_000L, LedgerCalculator.orderRemainingCents(partiallyRefunded))
+        assertEquals(10_000L, LedgerCalculator.orderRemainingCents(inconsistentRefund))
+        assertEquals(0L, LedgerCalculator.orderRemainingCents(cancelled))
     }
 
     @Test

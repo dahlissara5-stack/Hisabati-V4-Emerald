@@ -87,6 +87,8 @@ fun VoiceEntryDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        tonalElevation = 6.dp,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -234,6 +236,8 @@ fun GlobalSearchDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        tonalElevation = 6.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -272,8 +276,14 @@ fun GlobalSearchDialog(
                     ) {
                         items(hits) { hit ->
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 color = MaterialTheme.colorScheme.surfaceVariant,
+                                tonalElevation = 1.dp,
+                                shadowElevation = 2.dp,
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                ),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable {
@@ -322,6 +332,8 @@ fun MonthCloseDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        tonalElevation = 6.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -331,7 +343,7 @@ fun MonthCloseDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "رصيد الحساب العائلي الحالي: ${MoneyFormat.formatDzd(surplusCents, privacyMode)}",
+                    text = "رصيد الحساب الرئيسي الحالي: ${MoneyFormat.formatDzd(surplusCents, privacyMode)}",
                     style = MaterialTheme.typography.titleSmall,
                     color = if (surplusCents >= 0L) IncomeGreen else ExpenseRed,
                     modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier
@@ -425,7 +437,8 @@ fun QuickAddBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        tonalElevation = 5.dp,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
             modifier = Modifier
@@ -677,8 +690,7 @@ fun QuickAddBottomSheet(
                 else -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(
-                            "family" to "العائلي",
-                            "personal" to "الشخصي",
+                            "family" to "الحساب الرئيسي",
                             "sewing" to "الخياطة"
                         ).forEach { (id, label) ->
                             FilterChip(

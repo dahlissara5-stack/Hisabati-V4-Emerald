@@ -406,7 +406,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                         }
                         monthDao.upsert(existing.copy(
                             isClosed = true, closedAt = DateUtils.todayISO(),
-                            savedToGoalCents = savedAmount, carriedForwardCents = carryForwardAmount
+                            savedToGoalCents = savedAmount, carriedForwardCents = carryForwardAmount,
+                            mainAccountMerged = true
                         ))
                         val nextYm = DateUtils.shiftYM(ym, 1)
                         val nextRec = monthDao.getByYm(nextYm) ?: MonthRecordEntity(ym = nextYm)
@@ -439,19 +440,21 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         try {
             val ym = DateUtils.currentYM()
             val date = DateUtils.todayISO()
+            // Accept old callers safely, but route legacy "personal" selections to the main account.
+            val sourceAccount = if (fromAccount == "personal") "family" else fromAccount
+            val destinationAccount = if (toAccount == "personal") "family" else toAccount
             val error = db.withTransaction {
                 val transactions = txDao.getAll()
                 val monthRecords = monthDao.getAll().associateBy { it.ym }
                 val settings = prefs.settingsFlow.first()
                 val report = LedgerCalculator.computeMonthlyReport(ym, transactions, monthRecords, settings)
-                val available = when (fromAccount) {
+                val available = when (sourceAccount) {
                     "family" -> report.family.balanceCents
-                    "personal" -> report.personal.balanceCents
                     "sewing" -> report.sewing.balanceCents
                     else -> Long.MIN_VALUE
                 }
                 val validation = LedgerCalculator.validateAccountTransfer(
-                    fromAccount, toAccount, amountCents, available
+                    sourceAccount, destinationAccount, amountCents, available
                 )
                 if (validation != null) {
                     validation
@@ -460,18 +463,18 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     val nextTransferId = if (previousTransferId == Long.MAX_VALUE) 1L else previousTransferId + 1L
                     val tid = maxOf(System.currentTimeMillis(), nextTransferId)
                     val label = note.ifBlank {
-                        "تحويل من ${accountTitle(fromAccount)} إلى ${accountTitle(toAccount)}"
+                        "تحويل من ${accountTitle(sourceAccount)} إلى ${accountTitle(destinationAccount)}"
                     }
                     txDao.insert(
                         TransactionEntity(
-                            ym = ym, dateISO = date, accountId = fromAccount, type = "transfer",
+                            ym = ym, dateISO = date, accountId = sourceAccount, type = "transfer",
                             category = "account_transfer", name = label, amountCents = amountCents,
-                            transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
+                            transferId = tid, transferFromAccountId = sourceAccount, transferToAccountId = destinationAccount
                         )
                     )
                     txDao.insert(
                         TransactionEntity(
-                            ym = ym, dateISO = date, accountId = toAccount, type = "transfer",
+                            ym = ym, dateISO = date, accountId = destinationAccount, type = "transfer",
                             category = "account_transfer", name = label, amountCents = amountCents,
                             transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
                         )
@@ -505,7 +508,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             return@launch
         }
         try {
-            val validation = LedgerCalculator.validateManualTransaction(accountId, type, name, amountCents)
+            val destinationAccount = if (accountId == "personal") "family" else accountId
+            val validation = LedgerCalculator.validateManualTransaction(destinationAccount, type, name, amountCents)
             if (validation != null) {
                 showToast(validation)
                 onResult?.invoke(false)
@@ -516,7 +520,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     TransactionEntity(
                         ym = DateUtils.currentYM(),
                         dateISO = DateUtils.todayISO(),
-                        accountId = accountId,
+                        accountId = destinationAccount,
                         type = type,
                         category = category,
                         name = name.trim(),
@@ -598,7 +602,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         isCredit: Boolean,
         shopOrCreditor: String,
         photoUri: String = "",
-        onSaved: (() -> Unit)? = null
+        onSaved: (() -> Unit)? = null,
+        personName: String = ""
     ) = viewModelScope.launch {
         if (name.isBlank() || !qty.isFinite() || qty <= 0.0 || unitPriceCents <= 0L) {
             showToast("أدخل اسم المنتج والكمية والسعر بشكل صحيح")
@@ -657,7 +662,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     expenseCategory = category,
                     creditor = shopOrCreditor.trim(),
                     homeDebtId = debtId,
-                    isCreditPurchase = isCredit
+                    isCreditPurchase = isCredit,
+                    personName = personName.trim()
                 )
             )
         }
@@ -1396,19 +1402,20 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("أدخل البيان والمبلغ")
             return@launch
         }
-        val cat = if (accountId == "sewing") "sew_in" else "extra"
+        val destinationAccount = if (accountId == "personal") "family" else accountId
+        val cat = if (destinationAccount == "sewing") "sew_in" else "extra"
         txDao.insert(
             TransactionEntity(
                 ym = DateUtils.currentYM(),
                 dateISO = DateUtils.todayISO(),
-                accountId = accountId,
+                accountId = destinationAccount,
                 type = "in",
                 category = cat,
                 name = name.trim(),
                 amountCents = amountCents
             )
         )
-        showToast("تم تسجيل دخل ${privacyMoney(amountCents)} في ${accountTitle(accountId)}")
+        showToast("تم تسجيل دخل ${privacyMoney(amountCents)} في ${accountTitle(destinationAccount)}")
     }
 
     fun addSavingsGoal(name: String, targetCents: Long) = viewModelScope.launch {
@@ -1734,17 +1741,18 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun updateOrderStage(order: TailoringOrderEntity, newStage: String) = viewModelScope.launch {
         val done = newStage == "تم التسليم"
-        db.withTransaction {
-            val current = orderDao.getById(order.id) ?: return@withTransaction
-            if (current.stage != newStage) {
-                val event = "${System.currentTimeMillis()}|${newStage.replace("\n", " ").replace("|", " ")}"
-                val history = listOf(current.stageHistory.trim(), event)
-                    .filter { it.isNotBlank() }
-                    .joinToString("\n")
-                orderDao.update(current.copy(stage = newStage, isDone = done, stageHistory = history))
-            }
+        val updated = db.withTransaction {
+            val current = orderDao.getById(order.id) ?: return@withTransaction false
+            // Ignore stale UI callbacks: a cancelled order must remain cancelled and archived.
+            if (current.isCancelled || current.stage == newStage) return@withTransaction false
+            val event = "${System.currentTimeMillis()}|${newStage.replace("\n", " ").replace("|", " ")}"
+            val history = listOf(current.stageHistory.trim(), event)
+                .filter { it.isNotBlank() }
+                .joinToString("\n")
+            orderDao.update(current.copy(stage = newStage, isDone = done, stageHistory = history))
+            true
         }
-        if (done) showToast("تم تسليم الطلبية ونقلها إلى الأرشيف")
+        if (updated && done) showToast("تم تسليم الطلبية ونقلها إلى الأرشيف")
     }
 
     fun assignOrderWorker(order: TailoringOrderEntity, workerName: String) = viewModelScope.launch {
@@ -1772,7 +1780,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 current == null -> "الطلبية غير موجودة"
                 current.isCancelled -> "الطلبية ملغاة مسبقاً"
                 refundCents < 0L -> "قيمة الاسترداد غير صحيحة"
-                refundCents > max(0L, current.paidCents - current.refundedCents) -> "قيمة الاسترداد تتجاوز صافي المبلغ المحصل"
+                refundCents > LedgerCalculator.orderRefundableCents(current) -> "قيمة الاسترداد تتجاوز صافي المبلغ المحصل"
                 else -> {
                     orderDao.update(current.copy(
                         isCancelled = true, stage = "ملغاة",
@@ -2798,9 +2806,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun accountTitle(id: String) = when (id) {
-        "personal" -> "الحساب الشخصي"
+        "personal" -> "الحساب الرئيسي"
         "sewing" -> "حساب الخياطة"
-        else -> "الحساب العائلي"
+        else -> "الحساب الرئيسي"
     }
 
     private data class CorePart(

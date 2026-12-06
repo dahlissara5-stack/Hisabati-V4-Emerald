@@ -205,7 +205,9 @@ fun DebtsScreen(
                     label = {
                         Text(
                             label,
-                            maxLines = 1,
+                            maxLines = 2,
+                            softWrap = true,
+                            textAlign = TextAlign.Center,
                             fontWeight = FontWeight.Bold
                         )
                     },
@@ -479,8 +481,11 @@ fun DebtsScreen(
                                         val isRec = r.kind == "rent_in"
                                         val remRent = (r.amountCents - r.paidCents).coerceAtLeast(0L)
                                         Surface(
-                                            shape = RoundedCornerShape(12.dp),
+                                            shape = MaterialTheme.shapes.medium,
                                             color = MaterialTheme.colorScheme.surfaceVariant,
+                                            tonalElevation = 1.dp,
+                                            shadowElevation = 2.dp,
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                                         ) {
                                             Row(
@@ -1197,8 +1202,11 @@ fun DebtsScreen(
                         if (previewAmount > 0L && previewMonths > 0) {
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                shape = MaterialTheme.shapes.medium,
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                                tonalElevation = 1.dp,
+                                shadowElevation = 2.dp,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
                             ) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth().padding(11.dp),

@@ -44,7 +44,7 @@ fun TreasuryScreen(
 ) {
     val report = state.currentReport
     val privacy = state.settings.privacyMode
-    val familyHistory = (state.monthRecords.keys + state.transactions.filter { it.accountId == "family" }.map { it.ym })
+    val familyHistory = (state.monthRecords.keys + state.transactions.filter { it.accountId == "family" || it.accountId == "personal" }.map { it.ym })
         .distinct().filter { it < state.currentYM }.sortedDescending().take(8).map { month ->
             month to LedgerCalculator.computeMonthlyReport(month, state.transactions, state.monthRecords, state.settings).family.balanceCents
         }
@@ -57,7 +57,7 @@ fun TreasuryScreen(
     }
 
     var fromAcc by remember { mutableStateOf("family") }
-    var toAcc by remember { mutableStateOf("personal") }
+    var toAcc by remember { mutableStateOf("sewing") }
     var transferAmt by remember { mutableStateOf("") }
     var transferNote by remember { mutableStateOf("") }
 
@@ -65,6 +65,13 @@ fun TreasuryScreen(
     var manualType by remember { mutableStateOf("in") }
     var manualName by remember { mutableStateOf("") }
     var manualAmt by remember { mutableStateOf("") }
+    var confirmSalaryOverwrite by remember { mutableStateOf(false) }
+    var pendingSalary1 by remember { mutableStateOf(0L) }
+    var pendingSalary2 by remember { mutableStateOf(0L) }
+
+    var nextIncomeDraftId by remember { mutableStateOf(0L) }
+    val salaryIncomeDrafts = remember { mutableStateListOf<IncomeDraft>() }
+    val extraIncomeDrafts = remember { mutableStateListOf<IncomeDraft>() }
 
     var historyFilter by remember { mutableStateOf("all") }
     var historySearch by remember { mutableStateOf("") }
@@ -73,7 +80,7 @@ fun TreasuryScreen(
         val query = historySearch.trim().lowercase()
         state.transactions.filter { tx ->
             tx.ym == state.currentYM &&
-                (historyFilter == "all" || tx.accountId == historyFilter) &&
+                (historyFilter == "all" || (historyFilter == "family" && tx.accountId in setOf("family", "personal")) || tx.accountId == historyFilter) &&
                 (query.isEmpty() || tx.name.lowercase().contains(query) ||
                     tx.category.lowercase().contains(query) ||
                     tx.expenseCategory.lowercase().contains(query) ||
@@ -104,7 +111,7 @@ fun TreasuryScreen(
                     fileName = "Hisabati_Treasury_${state.currentYM}.pdf",
                     details = buildList {
                         add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
-                        listOf(report.family, report.personal, report.sewing).forEach { account ->
+                        listOf(report.family, report.sewing).forEach { account ->
                             add("")
                             add(account.title)
                             add("الرصيد الافتتاحي: ${MoneyFormat.formatDzd(account.openingCents, false)}")
@@ -124,7 +131,7 @@ fun TreasuryScreen(
                         add("")
                         add("سجل الحركات")
                         state.transactions.filter { it.ym == state.currentYM }.sortedBy { it.dateISO }.forEach { tx ->
-                            add("${tx.dateISO} | ${tx.name} | ${tx.accountId} | ${tx.category} | ${tx.type} | ${MoneyFormat.formatDzd(tx.amountCents, false)} | ${tx.note}")
+                            add("${tx.dateISO} | ${tx.name} | ${accountLabel(tx.accountId)} | ${tx.category} | ${tx.type} | ${MoneyFormat.formatDzd(tx.amountCents, false)} | ${tx.note}")
                         }
                     },
                     iconOnly = true
@@ -161,15 +168,6 @@ fun TreasuryScreen(
         }
         item {
             AccountBalanceCard(
-                summary = report.personal,
-                privacyMode = privacy,
-                testTag = "card_account_personal",
-                accentColor = ElectricBlue,
-                accountIcon = Icons.Rounded.Person
-            )
-        }
-        item {
-            AccountBalanceCard(
                 summary = report.sewing,
                 privacyMode = privacy,
                 testTag = "card_account_sewing",
@@ -190,11 +188,31 @@ fun TreasuryScreen(
         // Salaries & Close Month Card (matching screenshot Card 4)
         item {
             SandooqiCard(modifier = Modifier.testTag("card_salaries_close_month")) {
-                Text(
-                    text = "رواتب ${DateUtils.formatYM(state.currentYM)} وإغلاق الشهر",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "دخل الحساب الرئيسي",
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        maxLines = 2,
+                        softWrap = true
+                    )
+                    Text(
+                        text = "${DateUtils.formatYM(state.currentYM)} • إغلاق الشهر",
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        maxLines = 2,
+                        softWrap = true
+                    )
+                }
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = "الرصيد المرحّل للشهر الحالي: ${MoneyFormat.formatDzd(report.family.openingCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
@@ -235,33 +253,121 @@ fun TreasuryScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    OutlinedTextField(
-                        value = s1Text,
-                        onValueChange = { s1Text = it },
-                        label = { Text("الراتب الأول (دج)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("salary_1_input")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = s1Text,
+                            onValueChange = { s1Text = it },
+                            label = { Text("الراتب الشهري الأساسي (دج)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.weight(1f).testTag("salary_1_input")
+                        )
+                        FilledIconButton(
+                            onClick = {
+                                nextIncomeDraftId += 1
+                                salaryIncomeDrafts.add(IncomeDraft(nextIncomeDraftId, "مردودية", ""))
+                            },
+                            modifier = Modifier.size(48.dp).testTag("add_monthly_salary_button")
+                        ) {
+                            Icon(Icons.Rounded.Add, contentDescription = "إضافة خانة دخل تحت الراتب")
+                        }
+                    }
+                    Text(
+                        "هذه الخانة تحفظ الراتب الأساسي فقط. لإضافة المردودية أو المنح أو أي مبلغ جديد، استخدم (+) حتى لا تستبدل الراتب المحفوظ.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    OutlinedTextField(
-                        value = s2Text,
-                        onValueChange = { s2Text = it },
-                        label = { Text("الراتب الثاني (دج)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("salary_2_input")
-                    )
+                    salaryIncomeDrafts.forEach { draft ->
+                        IncomeDraftRow(
+                            draft = draft,
+                            onNameChange = { value ->
+                                val index = salaryIncomeDrafts.indexOfFirst { it.id == draft.id }
+                                if (index >= 0) salaryIncomeDrafts[index] = draft.copy(name = value)
+                            },
+                            onAmountChange = { value ->
+                                val index = salaryIncomeDrafts.indexOfFirst { it.id == draft.id }
+                                if (index >= 0) salaryIncomeDrafts[index] = draft.copy(amount = value)
+                            },
+                            onRemove = { salaryIncomeDrafts.removeAll { it.id == draft.id } },
+                            onSave = {
+                                val amount = MoneyFormat.parseToCents(draft.amount) ?: 0L
+                                viewModel.addManualTransaction(
+                                    accountId = "family", type = "in", name = draft.name,
+                                    amountCents = amount, category = "salary"
+                                ) { success ->
+                                    if (success) salaryIncomeDrafts.removeAll { it.id == draft.id }
+                                }
+                            },
+                            tag = "salary_income_" + draft.id
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = s2Text,
+                            onValueChange = { s2Text = it },
+                            label = { Text("الدخل الإضافي الأساسي (دج)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.weight(1f).testTag("salary_2_input")
+                        )
+                        FilledIconButton(
+                            onClick = {
+                                nextIncomeDraftId += 1
+                                extraIncomeDrafts.add(IncomeDraft(nextIncomeDraftId, "دخل إضافي", ""))
+                            },
+                            modifier = Modifier.size(48.dp).testTag("add_extra_income_button")
+                        ) {
+                            Icon(Icons.Rounded.Add, contentDescription = "إضافة خانة دخل إضافي")
+                        }
+                    }
+                    extraIncomeDrafts.forEach { draft ->
+                        IncomeDraftRow(
+                            draft = draft,
+                            onNameChange = { value ->
+                                val index = extraIncomeDrafts.indexOfFirst { it.id == draft.id }
+                                if (index >= 0) extraIncomeDrafts[index] = draft.copy(name = value)
+                            },
+                            onAmountChange = { value ->
+                                val index = extraIncomeDrafts.indexOfFirst { it.id == draft.id }
+                                if (index >= 0) extraIncomeDrafts[index] = draft.copy(amount = value)
+                            },
+                            onRemove = { extraIncomeDrafts.removeAll { it.id == draft.id } },
+                            onSave = {
+                                val amount = MoneyFormat.parseToCents(draft.amount) ?: 0L
+                                viewModel.addManualTransaction(
+                                    accountId = "family", type = "in", name = draft.name,
+                                    amountCents = amount, category = "extra"
+                                ) { success ->
+                                    if (success) extraIncomeDrafts.removeAll { it.id == draft.id }
+                                }
+                            },
+                            tag = "extra_income_" + draft.id
+                        )
+                    }
                 }
                 Spacer(Modifier.height(10.dp))
                 Button(
                     onClick = {
                         val c1 = MoneyFormat.parseToCents(s1Text) ?: 0L
                         val c2 = MoneyFormat.parseToCents(s2Text) ?: 0L
-                        viewModel.saveSalaries(state.currentYM, c1, c2)
+                        val changesExistingSalary =
+                            (report.salary1Cents > 0L && c1 != report.salary1Cents) ||
+                            (report.salary2Cents > 0L && c2 != report.salary2Cents)
+                        if (changesExistingSalary) {
+                            pendingSalary1 = c1
+                            pendingSalary2 = c2
+                            confirmSalaryOverwrite = true
+                        } else {
+                            viewModel.saveSalaries(state.currentYM, c1, c2)
+                        }
                     },
                     modifier = Modifier
                         .widthIn(min = 180.dp, max = 280.dp)
@@ -271,65 +377,19 @@ fun TreasuryScreen(
                 ) {
                     Icon(Icons.Rounded.Save, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("حفظ رواتب الشهر")
+                    Text("حفظ الدخل")
                 }
             }
         }
 
-        // Smart Salary Allocator
+        // Salary and additional income are credited directly to the main account.
         item {
-            val totalSal = report.salary1Cents + report.salary2Cents
             SandooqiCard {
                 SectionHeader(
-                    title = "التوزيع الذكي للرواتب",
-                    subtitle = if (totalSal > 0L) "إجمالي الرواتب: ${MoneyFormat.formatDzd(totalSal, privacy)}" else "أدخل الرواتب لتفعيل التوزيع السريع",
-                    icon = Icons.Rounded.PieChart,
-                    subtitleModifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                    title = "الدخل يذهب مباشرة للحساب الرئيسي",
+                    subtitle = "الراتب والمبالغ الإضافية تُجمع في رصيد واحد؛ وحساب الخياطة مستقل.",
+                    icon = Icons.Rounded.AccountBalanceWallet
                 )
-                Spacer(Modifier.height(10.dp))
-                if (totalSal > 0L) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        AllocationPresetButton(
-                            label = "60/20/20",
-                            sub = "عائلي/شخصي/ادخار",
-                            modifier = Modifier.width(148.dp)
-                        ) {
-                            val personalPart = (totalSal * 20L) / 100L
-                            val goal = state.goals.firstOrNull()
-                            viewModel.transferBetweenAccounts("family", "personal", personalPart, "توزيع راتب 60/20/20")
-                            if (goal != null) {
-                                viewModel.depositToGoal(goal, (totalSal * 20L) / 100L, "family")
-                            }
-                        }
-                        AllocationPresetButton(
-                            label = "50/30/20",
-                            sub = "مرن ومتوازن",
-                            modifier = Modifier.width(148.dp)
-                        ) {
-                            val personalPart = (totalSal * 30L) / 100L
-                            val goal = state.goals.firstOrNull()
-                            viewModel.transferBetweenAccounts("family", "personal", personalPart, "توزيع راتب 50/30/20")
-                            if (goal != null) {
-                                viewModel.depositToGoal(goal, (totalSal * 20L) / 100L, "family")
-                            }
-                        }
-                        AllocationPresetButton(
-                            label = "70/15/15",
-                            sub = "أولوية البيت",
-                            modifier = Modifier.width(148.dp)
-                        ) {
-                            val personalPart = (totalSal * 15L) / 100L
-                            val goal = state.goals.firstOrNull()
-                            viewModel.transferBetweenAccounts("family", "personal", personalPart, "توزيع راتب 70/15/15")
-                            if (goal != null) {
-                                viewModel.depositToGoal(goal, (totalSal * 15L) / 100L, "family")
-                            }
-                        }
-                    }
-                }
             }
         }
 
@@ -522,7 +582,7 @@ fun TreasuryScreen(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                listOf("all" to "الكل", "family" to "العائلي", "personal" to "الشخصي", "sewing" to "الخياطة").forEach { (id, label) ->
+                listOf("all" to "الكل", "family" to "الحساب الرئيسي", "sewing" to "الخياطة").forEach { (id, label) ->
                     FilterChip(
                         selected = historyFilter == id,
                         onClick = { historyFilter = id },
@@ -646,6 +706,32 @@ fun TreasuryScreen(
             }
         }
     }
+
+    if (confirmSalaryOverwrite) {
+        AlertDialog(
+            onDismissRequest = { confirmSalaryOverwrite = false },
+            title = { Text("تأكيد تغيير الراتب الأساسي") },
+            text = {
+                Text(
+                    "سيتم استبدال القيم الأساسية المحفوظة.\n" +
+                        "الراتب: " + MoneyFormat.formatDzd(report.salary1Cents, false) +
+                        " ← " + MoneyFormat.formatDzd(pendingSalary1, false) + "\n" +
+                        "الدخل الإضافي: " + MoneyFormat.formatDzd(report.salary2Cents, false) +
+                        " ← " + MoneyFormat.formatDzd(pendingSalary2, false) +
+                        "\n\nلإضافة مردودية أو تمدرس أو منحة دون حذف الراتب، ألغِ هذه الخطوة واستخدم زر (+) لإضافة مدخول مستقل."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmSalaryOverwrite = false
+                    viewModel.saveSalaries(state.currentYM, pendingSalary1, pendingSalary2)
+                }) { Text("نعم، استبدل الراتب") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmSalaryOverwrite = false }) { Text("إلغاء") }
+            }
+        )
+    }
 }
 
 @Composable
@@ -666,17 +752,20 @@ private fun AccountBalanceCard(
     }
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(testTag),
-        shape = RoundedCornerShape(22.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 2.dp,
-        shadowElevation = 4.dp,
+        shadowElevation = 2.dp,
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.42f))
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
+            Box(
+                Modifier.fillMaxWidth().height(4.dp).background(accentColor, RoundedCornerShape(50))
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -684,9 +773,11 @@ private fun AccountBalanceCard(
             ) {
                 Surface(
                     modifier = Modifier.size(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    color = accentColor.copy(alpha = 0.10f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
+                    shape = MaterialTheme.shapes.medium,
+                    color = accentColor.copy(alpha = 0.12f),
+                    tonalElevation = 1.dp,
+                    shadowElevation = 1.dp,
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.26f))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -741,9 +832,11 @@ private fun AccountBalanceCard(
             ) {
                 Surface(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(13.dp),
+                    shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+                    tonalElevation = 1.dp,
+                    shadowElevation = 2.dp,
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.18f))
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
@@ -764,9 +857,11 @@ private fun AccountBalanceCard(
                 }
                 Surface(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(13.dp),
+                    shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+                    tonalElevation = 1.dp,
+                    shadowElevation = 2.dp,
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.18f))
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
@@ -801,7 +896,7 @@ private fun BudgetReserveSummaryCard(
     val availableCents = familyBalanceCents - reservedCents
     SandooqiCard(modifier = Modifier.fillMaxWidth().testTag("family_budget_reserve_summary")) {
         SectionHeader(
-            title = "مخصصات الميزانية العائلية",
+            title = "مخصصات الميزانية",
             subtitle = "الأموال المحجوزة والمصروف منها والمتاح في الحساب",
             icon = Icons.Rounded.PieChart
         )
@@ -827,9 +922,11 @@ private fun BudgetReserveSummaryCard(
             }
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
+                shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
+                tonalElevation = 1.dp,
+                shadowElevation = 1.dp,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -867,9 +964,11 @@ private fun BudgetReserveMetric(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+        tonalElevation = 1.dp,
+        shadowElevation = 1.dp,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.20f))
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
@@ -903,7 +1002,7 @@ private fun FamilyBalanceAuditCard(
 ) {
     SandooqiCard(modifier = Modifier.fillMaxWidth()) {
         SectionHeader(
-            title = "كشف تكوين الرصيد العائلي",
+            title = "كشف تكوين رصيد الحساب الرئيسي",
             subtitle = "تفصيل مصادر الرصيد والحركات المؤثرة فيه",
             icon = Icons.Rounded.AccountBalance
         )
@@ -916,7 +1015,7 @@ private fun FamilyBalanceAuditCard(
                 modifier = Modifier.fillMaxWidth().padding(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("الرصيد العائلي الحالي", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text("الرصيد الحالي للحساب الرئيسي", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Text(
                     MoneyFormat.formatDzd(summary.balanceCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum"),
@@ -990,13 +1089,63 @@ private fun AllocationPresetButton(
     }
 }
 
+
+private data class IncomeDraft(
+    val id: Long,
+    val name: String,
+    val amount: String
+)
+
+@Composable
+private fun IncomeDraftRow(
+    draft: IncomeDraft,
+    onNameChange: (String) -> Unit,
+    onAmountChange: (String) -> Unit,
+    onRemove: () -> Unit,
+    onSave: () -> Unit,
+    tag: String
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag(tag),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        OutlinedTextField(
+            value = draft.name,
+            onValueChange = onNameChange,
+            label = { Text("بيان المدخول") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedTextField(
+                value = draft.amount,
+                onValueChange = onAmountChange,
+                label = { Text("المبلغ (دج)") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.weight(1f)
+            )
+            FilledIconButton(onClick = onSave, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Rounded.Check, contentDescription = "حفظ المدخول في الخزينة")
+            }
+            IconButton(onClick = onRemove) {
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف خانة الدخل")
+            }
+        }
+    }
+}
+
 @Composable
 private fun AccountChoiceRow(
     selected: String,
     onSelect: (String) -> Unit
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf("family" to "العائلي", "personal" to "الشخصي", "sewing" to "الخياطة").forEach { (id, label) ->
+        listOf("family" to "الحساب الرئيسي", "sewing" to "الخياطة").forEach { (id, label) ->
             FilterChip(
                 selected = selected == id,
                 onClick = { onSelect(id) },
@@ -1023,7 +1172,7 @@ private fun AccountChoiceRow(
 }
 
 private fun accountLabel(id: String): String = when (id) {
-    "personal" -> "الشخصي"
+    "personal" -> "الرئيسي"
     "sewing" -> "الخياطة"
-    else -> "العائلي"
+    else -> "الرئيسي"
 }
