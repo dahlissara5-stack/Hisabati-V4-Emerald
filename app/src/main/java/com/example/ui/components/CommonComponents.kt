@@ -51,26 +51,45 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    // Shared, restrained depth keeps cards tactile without overwhelming financial data.
+    // Distinct layered glass treatment: a lilac highlight in light mode and a
+    // cool midnight depth in dark mode, with a stronger floating-card silhouette.
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val cardShape = MaterialTheme.shapes.large
+    val cardBrush = if (lightSurface) {
+        Brush.linearGradient(listOf(containerColor, Color(0xFFFAF8FF), Color(0xFFF0ECFF)))
+    } else {
+        Brush.linearGradient(listOf(containerColor, Color(0xFF1B2940), Color(0xFF151C2C)))
+    }
     Surface(
         shape = cardShape,
         color = containerColor,
-        tonalElevation = if (lightSurface) 1.dp else 2.dp,
-        shadowElevation = if (lightSurface) 4.dp else 2.dp,
+        tonalElevation = if (lightSurface) 2.dp else 3.dp,
+        shadowElevation = if (lightSurface) 9.dp else 6.dp,
         border = BorderStroke(
             1.dp,
-            borderColor.copy(alpha = if (lightSurface) 0.82f else 0.96f)
+            if (lightSurface) Color(0xFFB9A7F5).copy(alpha = 0.62f)
+            else borderColor.copy(alpha = 0.96f)
         ),
         modifier = modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().animateContentSize(
-                animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)
-            ),
-            content = content
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(cardBrush)
+        ) {
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(end = 14.dp, top = 0.dp)
+                    .fillMaxWidth(0.28f).height(2.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Brush.horizontalGradient(listOf(Color.Transparent, if (lightSurface) Color(0xFF8B5CF6).copy(alpha = 0.55f) else Color(0xFF49E7B5).copy(alpha = 0.55f))))
+            )
+            Column(
+                modifier = Modifier.fillMaxWidth().animateContentSize(
+                    animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)
+                ),
+                content = content
+            )
+        }
     }
 }
 @Composable
@@ -332,17 +351,17 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    val glyphShape = RoundedCornerShape(14.dp)
+    val glyphShape = RoundedCornerShape(17.dp)
     Box(
         modifier = modifier
-            .shadow(4.dp, glyphShape)
+            .shadow(10.dp, glyphShape, ambientColor = tint.copy(alpha = 0.16f), spotColor = tint.copy(alpha = 0.28f))
             .clip(glyphShape)
             .background(
                 Brush.linearGradient(
-                    listOf(tint.copy(alpha = 0.24f), tint.copy(alpha = 0.08f))
+                    listOf(Color.White.copy(alpha = 0.92f), tint.copy(alpha = 0.24f), tint.copy(alpha = 0.10f))
                 )
             )
-            .border(1.dp, tint.copy(alpha = 0.30f), glyphShape),
+            .border(1.dp, tint.copy(alpha = 0.48f), glyphShape),
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -358,7 +377,7 @@ fun DimensionalGlyph(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.fillMaxSize(0.56f)
+            modifier = Modifier.fillMaxSize(0.62f)
         )
     }
 }
