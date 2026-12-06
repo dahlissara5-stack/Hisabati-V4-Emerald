@@ -65,6 +65,9 @@ fun TreasuryScreen(
     var manualType by remember { mutableStateOf("in") }
     var manualName by remember { mutableStateOf("") }
     var manualAmt by remember { mutableStateOf("") }
+    var confirmSalaryOverwrite by remember { mutableStateOf(false) }
+    var pendingSalary1 by remember { mutableStateOf(0L) }
+    var pendingSalary2 by remember { mutableStateOf(0L) }
 
     var nextIncomeDraftId by remember { mutableStateOf(0L) }
     val salaryIncomeDrafts = remember { mutableStateListOf<IncomeDraft>() }
@@ -238,7 +241,7 @@ fun TreasuryScreen(
                         OutlinedTextField(
                             value = s1Text,
                             onValueChange = { s1Text = it },
-                            label = { Text("الراتب الشهري (دج)") },
+                            label = { Text("الراتب الشهري الأساسي (دج)") },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f).testTag("salary_1_input")
@@ -253,6 +256,11 @@ fun TreasuryScreen(
                             Icon(Icons.Rounded.Add, contentDescription = "إضافة خانة دخل تحت الراتب")
                         }
                     }
+                    Text(
+                        "هذه الخانة تحفظ الراتب الأساسي فقط. لإضافة المردودية أو المنح أو أي مبلغ جديد، استخدم (+) حتى لا تستبدل الراتب المحفوظ.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     salaryIncomeDrafts.forEach { draft ->
                         IncomeDraftRow(
                             draft = draft,
@@ -285,7 +293,7 @@ fun TreasuryScreen(
                         OutlinedTextField(
                             value = s2Text,
                             onValueChange = { s2Text = it },
-                            label = { Text("الدخل الإضافي (دج)") },
+                            label = { Text("الدخل الإضافي الأساسي (دج)") },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.weight(1f).testTag("salary_2_input")
@@ -330,7 +338,16 @@ fun TreasuryScreen(
                     onClick = {
                         val c1 = MoneyFormat.parseToCents(s1Text) ?: 0L
                         val c2 = MoneyFormat.parseToCents(s2Text) ?: 0L
-                        viewModel.saveSalaries(state.currentYM, c1, c2)
+                        val changesExistingSalary =
+                            (report.salary1Cents > 0L && c1 != report.salary1Cents) ||
+                            (report.salary2Cents > 0L && c2 != report.salary2Cents)
+                        if (changesExistingSalary) {
+                            pendingSalary1 = c1
+                            pendingSalary2 = c2
+                            confirmSalaryOverwrite = true
+                        } else {
+                            viewModel.saveSalaries(state.currentYM, c1, c2)
+                        }
                     },
                     modifier = Modifier
                         .widthIn(min = 180.dp, max = 280.dp)
@@ -668,6 +685,30 @@ fun TreasuryScreen(
                 }
             }
         }
+    }
+
+    if (confirmSalaryOverwrite) {
+        AlertDialog(
+            onDismissRequest = { confirmSalaryOverwrite = false },
+            title = { Text("تأكيد تغيير الراتب الأساسي") },
+            text = {
+                Text(
+                    "أنت على وشك استبدال الراتب الأساسي المحفوظ (" +
+                        MoneyFormat.formatDzd(report.salary1Cents, false) +
+                        ") بالقيمة الجديدة (" + MoneyFormat.formatDzd(pendingSalary1, false) +
+                        ").\n\nإذا كنت تريد إضافة مردودية أو تمدرس أو منحة، ألغِ هذه الخطوة واستخدم زر (+) لإضافة مدخول مستقل؛ لا تغيّر الراتب الأساسي."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmSalaryOverwrite = false
+                    viewModel.saveSalaries(state.currentYM, pendingSalary1, pendingSalary2)
+                }) { Text("نعم، استبدل الراتب") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmSalaryOverwrite = false }) { Text("إلغاء") }
+            }
+        )
     }
 }
 
