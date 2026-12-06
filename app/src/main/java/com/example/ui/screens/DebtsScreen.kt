@@ -45,6 +45,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.data.local.FacPlanEntity
+import com.example.data.local.ObligationEntity
 import com.example.domain.CatalogDefaults
 import com.example.domain.CreditorGroupSummary
 import com.example.domain.DateUtils
@@ -137,6 +138,11 @@ fun DebtsScreen(
     var billRecurring by remember { mutableStateOf(true) }
     var billMonths by remember { mutableStateOf("1") }
     var billDueDay by remember { mutableStateOf("1") }
+    var editingObligation by remember { mutableStateOf<ObligationEntity?>(null) }
+    var editBillName by remember { mutableStateOf("") }
+    var editBillAmount by remember { mutableStateOf("") }
+    var editBillCreditor by remember { mutableStateOf("") }
+    var editBillDueDay by remember { mutableStateOf("1") }
 
     // Fac & Services monthly plan inputs
     var facPlanType by remember { mutableStateOf("fac") } // "fac" or "srv"
@@ -1119,6 +1125,13 @@ fun DebtsScreen(
                                 )
                             }
                             Row {
+                                IconButton(onClick = {
+                                    editingObligation = obl
+                                    editBillName = obl.name
+                                    editBillAmount = (obl.amountCents / 100.0).toString()
+                                    editBillCreditor = obl.creditor
+                                    editBillDueDay = obl.dueDayOfMonth.toString()
+                                }) { Icon(Icons.Rounded.Edit, contentDescription = "تعديل الفاتورة") }
                                 IconButton(onClick = { viewModel.toggleObligationPaused(obl.id) }) {
                                     Icon(if (obl.isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause, contentDescription = if (obl.isPaused) "استئناف" else "إيقاف مؤقت")
                                 }
@@ -1129,6 +1142,29 @@ fun DebtsScreen(
                                     Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
                                 }
                             }
+                        }
+                        if (editingObligation?.id == obl.id) {
+                            AlertDialog(
+                                onDismissRequest = { editingObligation = null },
+                                title = { Text("تعديل بيانات الفاتورة") },
+                                text = {
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedTextField(value = editBillName, onValueChange = { editBillName = it }, label = { Text("اسم الفاتورة") }, singleLine = true)
+                                        OutlinedTextField(value = editBillCreditor, onValueChange = { editBillCreditor = it }, label = { Text("الجهة") }, singleLine = true)
+                                        OutlinedTextField(value = editBillAmount, onValueChange = { editBillAmount = it }, label = { Text("المبلغ (دج)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                                        OutlinedTextField(value = editBillDueDay, onValueChange = { editBillDueDay = it.filter(Char::isDigit).take(2) }, label = { Text("يوم الاستحقاق (1-31)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
+                                    }
+                                },
+                                confirmButton = {
+                                    TextButton(onClick = {
+                                        val amount = MoneyFormat.parseToCents(editBillAmount) ?: 0L
+                                        val day = editBillDueDay.toIntOrNull() ?: 0
+                                        viewModel.updateObligationDetails(obl.id, editBillName, amount, editBillCreditor, day)
+                                        editingObligation = null
+                                    }) { Text("حفظ التعديلات") }
+                                },
+                                dismissButton = { TextButton(onClick = { editingObligation = null }) { Text("إلغاء") } }
+                            )
                         }
                     }
                 }
