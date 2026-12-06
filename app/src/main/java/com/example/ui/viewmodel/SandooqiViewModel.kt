@@ -966,9 +966,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         else showToast("تم تسجيل حركة الكراء بقيمة ${privacyMoney(result)}")
     }
 
-    fun addBillOrObligation(name: String, amountCents: Long, creditor: String, dateISO: String, isPaid: Boolean, isRecurring: Boolean, unpaidMonths: Int, photoUri: String = "") = viewModelScope.launch {
-        if (name.isBlank() || amountCents <= 0L) {
-            showToast("أدخل بيان الفاتورة ومبلغاً أكبر من الصفر")
+    fun addBillOrObligation(name: String, amountCents: Long, creditor: String, dateISO: String, isPaid: Boolean, isRecurring: Boolean, unpaidMonths: Int, photoUri: String = "", dueDayOfMonth: Int = 1) = viewModelScope.launch {
+        if (name.isBlank() || amountCents <= 0L || dueDayOfMonth !in 1..31) {
+            showToast("أدخل اسم الفاتورة ومبلغاً صحيحاً ويوم استحقاق من 1 إلى 31")
             return@launch
         }
         val baseYm = if (dateISO.length >= 7) dateISO.substring(0, 7) else DateUtils.currentYM()
@@ -984,7 +984,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                             startYM = startYm,
                             paidMonthsCsv = if (isPaid) baseYm else "",
                             isRecurringBill = true,
-                            photoUri = photoUri
+                            photoUri = photoUri,
+                            dueDayOfMonth = dueDayOfMonth
                         )
                     )
                     if (isPaid) {

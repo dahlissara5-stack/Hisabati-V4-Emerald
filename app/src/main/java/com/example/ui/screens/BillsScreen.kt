@@ -36,6 +36,7 @@ fun BillsScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
     var name by remember { mutableStateOf("") }
     var provider by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
+    var dueDay by remember { mutableStateOf("1") }
 
     val unpaidTotal = state.obligations.sumOf { obligation ->
         obligation.amountCents * LedgerCalculator.obligationUnpaidMonths(obligation, state.currentYM).size
@@ -72,13 +73,15 @@ fun BillsScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
                         OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("اسم الفاتورة (كهرباء، ماء، إنترنت...)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(value = provider, onValueChange = { provider = it }, label = { Text("الجهة أو الشركة") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(value = amount, onValueChange = { amount = it }, label = { Text("المبلغ الشهري (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = dueDay, onValueChange = { dueDay = it.filter(Char::isDigit).take(2) }, label = { Text("يوم الاستحقاق من كل شهر (1 إلى 31)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
                         Text("يُسجّل الاشتراك ابتداءً من الشهر الحالي، ويمكن دفع كل شهر من سجله.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Button(
                             onClick = {
                                 val cents = MoneyFormat.parseToCents(amount) ?: 0L
-                                if (name.isNotBlank() && cents > 0L) {
-                                    viewModel.addBillOrObligation(name.trim(), cents, provider.trim(), DateUtils.todayISO(), false, true, 1)
-                                    name = ""; provider = ""; amount = ""; showAdd = false
+                                val day = dueDay.toIntOrNull()
+                                if (name.isNotBlank() && cents > 0L && day != null && day in 1..31) {
+                                    viewModel.addBillOrObligation(name.trim(), cents, provider.trim(), DateUtils.todayISO(), false, true, 1, dueDayOfMonth = day)
+                                    name = ""; provider = ""; amount = ""; dueDay = "1"; showAdd = false
                                 }
                             },
                             modifier = Modifier.fillMaxWidth()
@@ -113,8 +116,11 @@ fun BillsScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
                         }
                         Text(MoneyFormat.formatDzd(obligation.amountCents, privacy), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
                     }
+                    val dueDayLabel = obligation.dueDayOfMonth.coerceIn(1, DateUtils.daysInMonth(state.currentYM))
+                    val isOverdue = currentDue && DateUtils.dayOfMonth() > dueDayLabel
+                    Text("موعد الاستحقاق: يوم $dueDayLabel من كل شهر", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (currentDue) "دفعة الشهر الحالي مستحقة" else "مسدد حتى الشهر الحالي", color = if (currentDue) ExpenseRed else IncomeGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text(if (isOverdue) "متأخرة عن موعدها" else if (currentDue) "دفعة الشهر الحالي مستحقة" else "مسدد حتى الشهر الحالي", color = if (isOverdue || currentDue) ExpenseRed else IncomeGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         Text("أشهر غير مسددة: ${unpaid.size}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (unpaid.isNotEmpty()) Text("إجمالي المتأخرات: ${MoneyFormat.formatDzd(obligation.amountCents * unpaid.size, privacy)}", color = ExpenseRed, style = MaterialTheme.typography.bodySmall)
