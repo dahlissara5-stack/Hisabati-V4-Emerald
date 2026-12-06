@@ -1,6 +1,7 @@
 package com.example.colorlab
 import android.graphics.Paint
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -131,6 +132,10 @@ private fun ColorLabScreen() {
                     AndroidView(factory = { context -> BitmapImageViewProbe(context) }, modifier = Modifier.fillMaxWidth().height(170.dp))
                     Text("الأشرطة والنصوص هنا مرسومة داخل صورة واحدة بخلفية معتمة، ثم تعرض عبر ImageView. قارن لون الأشرطة بلون الكلمات.", color = ink, fontSize = 13.sp)
                 }
+                Section("9) PNG ثابت مُجهّز مسبقًا", panel, ink) {
+                    AndroidView(factory = { context -> StaticPngProbeView(context) }, modifier = Modifier.fillMaxWidth().height(150.dp))
+                    Text("هذه صورة PNG ثابتة تحتوي النصوص والمربعات نفسها. لم يرسم التطبيق الحروف عند التشغيل.", color = ink, fontSize = 13.sp)
+                }
                 Text("أرسل لنا نتيجة كل قسم: هل النص ملون أم أبيض؟", color = ink, fontWeight = FontWeight.Bold)
             }
         }
@@ -218,6 +223,19 @@ private class BitmapImageViewProbe(context: android.content.Context) : ImageView
             textPaint.color = color
             canvas.drawText("IMAGEVIEW TEXT 123456", 120f, top + 40f, textPaint)
         }
+        setImageBitmap(bitmap)
+        scaleType = ScaleType.FIT_XY
+        setBackgroundColor(android.graphics.Color.TRANSPARENT)
+    }
+}
+
+
+private class StaticPngProbeView(context: android.content.Context) : ImageView(context) {
+    init {
+        val encoded = context.resources.openRawResource(R.raw.static_probe_png_b64)
+            .bufferedReader().use { it.readText() }
+        val bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT)
+        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
         setImageBitmap(bitmap)
         scaleType = ScaleType.FIT_XY
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
