@@ -203,7 +203,7 @@ fun SandooqiBottomNav(
         color = if (lightNavigation) Color.White.copy(alpha = 0.97f) else DarkSurface.copy(alpha = 0.98f),
         shape = RoundedCornerShape(22.dp),
         tonalElevation = if (lightNavigation) 1.dp else 2.dp,
-        shadowElevation = if (lightNavigation) 8.dp else 4.dp,
+        shadowElevation = if (lightNavigation) 3.dp else 2.dp,
         border = BorderStroke(
             1.dp,
             if (lightNavigation) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
