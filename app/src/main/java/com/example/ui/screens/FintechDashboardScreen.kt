@@ -134,14 +134,25 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = dashboardHeroSurface,
+                color = Color.Transparent,
                 shape = MaterialTheme.shapes.large,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                 tonalElevation = 1.dp,
-                shadowElevation = 7.dp,
+                shadowElevation = 2.dp,
                 onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
             ) {
-                Column(Modifier.padding(horizontal = 20.dp, vertical = 19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(
+                                if (isDarkDashboard) listOf(Color(0xFF064E45), Color(0xFF123B68), Color(0xFF38205F))
+                                else listOf(Color(0xFF08785A), Color(0xFF0756A8), Color(0xFF51218A))
+                            )
+                        )
+                        .padding(horizontal = 20.dp, vertical = 19.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                         Row(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
