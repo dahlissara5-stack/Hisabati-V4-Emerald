@@ -66,6 +66,9 @@ import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToLong
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -203,7 +206,7 @@ fun ExpensesScreen(
             it.ym == state.currentYM &&
                 (it.category == "shop" || it.category == "fam" || it.category == "bill") &&
                 (q.isEmpty() || it.name.lowercase().contains(q) || it.creditor.lowercase().contains(q) || it.expenseCategory.lowercase().contains(q))
-        }.take(40)
+        }.sortedByDescending { it.createdAt }
     }
 
     val monthSpent = state.currentReport.family.recordedExpenseCents
@@ -1101,7 +1104,55 @@ fun ExpensesScreen(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    items(dayList, key = { it.id }) { tx ->
+                    val hourlyGroups = dayList
+                        .groupBy { SimpleDateFormat("HH", Locale.getDefault()).format(Date(it.createdAt)) }
+                        .toList()
+                        .sortedByDescending { it.first }
+                    hourlyGroups.forEach { (hour, hourList) ->
+                        item(key = "hour_${dateIso}_$hour") {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f))
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Icon(
+                                            Icons.Rounded.Schedule,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                        Text(
+                                            "مشتريات الساعة $hour:00",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                    }
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        Text(
+                                            "المجموع",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
+                                        )
+                                        Text(
+                                            MoneyFormat.formatDzd(hourList.sumOf { it.amountCents }, privacy),
+                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        items(hourList.sortedByDescending { it.createdAt }, key = { it.id }) { tx ->
                         val linkedPhoto = tx.homeDebtId?.let { debtsById[it]?.photoUri }.orEmpty()
                         val fallbackCatDrawable = expenseCategoryToDrawable(tx.expenseCategory, tx.name)
                         val expenseSwipeState = rememberSwipeToDismissBoxState(
@@ -1204,6 +1255,7 @@ fun ExpensesScreen(
                                     }
                                 }
                             }
+                        }
                         }
                         }
                     }
