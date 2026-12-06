@@ -124,7 +124,7 @@ fun TreasuryScreen(
                         add("")
                         add("سجل الحركات")
                         state.transactions.filter { it.ym == state.currentYM }.sortedBy { it.dateISO }.forEach { tx ->
-                            add("${tx.dateISO} | ${tx.name} | ${tx.accountId} | ${tx.category} | ${tx.type} | ${MoneyFormat.formatDzd(tx.amountCents, false)} | ${tx.note}")
+                            add("${tx.dateISO} | ${tx.name} | ${accountLabel(tx.accountId)} | ${tx.category} | ${tx.type} | ${MoneyFormat.formatDzd(tx.amountCents, false)} | ${tx.note}")
                         }
                     },
                     iconOnly = true
@@ -262,7 +262,7 @@ fun TreasuryScreen(
                 ) {
                     Icon(Icons.Rounded.Save, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("حفظ رواتب الشهر")
+                    Text("حفظ الدخل")
                 }
             }
         }
