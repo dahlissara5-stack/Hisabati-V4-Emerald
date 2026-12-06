@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -50,12 +51,17 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val cardShape = MaterialTheme.shapes.large
     Surface(
-        shape = MaterialTheme.shapes.medium,
+        shape = cardShape,
         color = containerColor,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, borderColor),
+        tonalElevation = if (lightSurface) 1.dp else 2.dp,
+        shadowElevation = if (lightSurface) 4.dp else 2.dp,
+        border = BorderStroke(
+            1.dp,
+            borderColor.copy(alpha = if (lightSurface) 0.82f else 0.96f)
+        ),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
