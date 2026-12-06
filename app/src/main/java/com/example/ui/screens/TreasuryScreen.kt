@@ -188,11 +188,31 @@ fun TreasuryScreen(
         // Salaries & Close Month Card (matching screenshot Card 4)
         item {
             SandooqiCard(modifier = Modifier.testTag("card_salaries_close_month")) {
-                Text(
-                    text = "دخل الحساب الرئيسي ${DateUtils.formatYM(state.currentYM)} وإغلاق الشهر",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "دخل الحساب الرئيسي",
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        maxLines = 2,
+                        softWrap = true
+                    )
+                    Text(
+                        text = "${DateUtils.formatYM(state.currentYM)} • إغلاق الشهر",
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        maxLines = 2,
+                        softWrap = true
+                    )
+                }
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = "الرصيد المرحّل للشهر الحالي: ${MoneyFormat.formatDzd(report.family.openingCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
