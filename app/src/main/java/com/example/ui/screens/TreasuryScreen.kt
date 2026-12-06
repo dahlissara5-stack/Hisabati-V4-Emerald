@@ -66,9 +66,9 @@ fun TreasuryScreen(
     var manualName by remember { mutableStateOf("") }
     var manualAmt by remember { mutableStateOf("") }
 
-    var incomeDialogKind by remember { mutableStateOf<String?>(null) }
-    var incomeEntryName by remember { mutableStateOf("") }
-    var incomeEntryAmount by remember { mutableStateOf("") }
+    var nextIncomeDraftId by remember { mutableStateOf(0L) }
+    val salaryIncomeDrafts = remember { mutableStateListOf<IncomeDraft>() }
+    val extraIncomeDrafts = remember { mutableStateListOf<IncomeDraft>() }
 
     var historyFilter by remember { mutableStateOf("all") }
     var historySearch by remember { mutableStateOf("") }
@@ -83,57 +83,6 @@ fun TreasuryScreen(
                     tx.expenseCategory.lowercase().contains(query) ||
                     tx.creditor.lowercase().contains(query))
         }.take(30)
-    }
-
-    if (incomeDialogKind != null) {
-        val isSalary = incomeDialogKind == "salary"
-        AlertDialog(
-            onDismissRequest = { incomeDialogKind = null },
-            title = { Text(if (isSalary) "إضافة راتب أو منحة" else "إضافة دخل جديد") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
-                        value = incomeEntryName,
-                        onValueChange = { incomeEntryName = it },
-                        label = { Text("بيان المدخول") },
-                        placeholder = { Text(if (isSalary) "مثال: راتب شهري أو مردودية" else "مثال: مردودية أو دخل جديد") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("treasury_income_name")
-                    )
-                    OutlinedTextField(
-                        value = incomeEntryAmount,
-                        onValueChange = { incomeEntryAmount = it },
-                        label = { Text("المبلغ (دج)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.fillMaxWidth().testTag("treasury_income_amount")
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val amount = MoneyFormat.parseToCents(incomeEntryAmount) ?: 0L
-                        viewModel.addManualTransaction(
-                            accountId = "family",
-                            type = "in",
-                            name = incomeEntryName,
-                            amountCents = amount,
-                            category = if (isSalary) "salary" else "extra"
-                        ) { success ->
-                            if (success) {
-                                incomeDialogKind = null
-                                incomeEntryName = ""
-                                incomeEntryAmount = ""
-                            }
-                        }
-                    }
-                ) { Text("إضافة إلى الخزينة") }
-            },
-            dismissButton = {
-                TextButton(onClick = { incomeDialogKind = null }) { Text("إلغاء") }
-            }
-        )
     }
 
     LazyColumn(
@@ -296,14 +245,37 @@ fun TreasuryScreen(
                         )
                         FilledIconButton(
                             onClick = {
-                                incomeDialogKind = "salary"
-                                incomeEntryName = "راتب شهري"
-                                incomeEntryAmount = ""
+                                nextIncomeDraftId += 1
+                                salaryIncomeDrafts.add(IncomeDraft(nextIncomeDraftId, "مردودية", ""))
                             },
                             modifier = Modifier.size(48.dp).testTag("add_monthly_salary_button")
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = "إضافة راتب شهري")
+                            Icon(Icons.Rounded.Add, contentDescription = "إضافة خانة دخل تحت الراتب")
                         }
+                    }
+                    salaryIncomeDrafts.forEach { draft ->
+                        IncomeDraftRow(
+                            draft = draft,
+                            onNameChange = { value ->
+                                val index = salaryIncomeDrafts.indexOfFirst { it.id == draft.id }
+                                if (index >= 0) salaryIncomeDrafts[index] = draft.copy(name = value)
+                            },
+                            onAmountChange = { value ->
+                                val index = salaryIncomeDrafts.indexOfFirst { it.id == draft.id }
+                                if (index >= 0) salaryIncomeDrafts[index] = draft.copy(amount = value)
+                            },
+                            onRemove = { salaryIncomeDrafts.removeAll { it.id == draft.id } },
+                            onSave = {
+                                val amount = MoneyFormat.parseToCents(draft.amount) ?: 0L
+                                viewModel.addManualTransaction(
+                                    accountId = "family", type = "in", name = draft.name,
+                                    amountCents = amount, category = "salary"
+                                ) { success ->
+                                    if (success) salaryIncomeDrafts.removeAll { it.id == draft.id }
+                                }
+                            },
+                            tag = "salary_income_" + draft.id
+                        )
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -320,14 +292,37 @@ fun TreasuryScreen(
                         )
                         FilledIconButton(
                             onClick = {
-                                incomeDialogKind = "extra"
-                                incomeEntryName = ""
-                                incomeEntryAmount = ""
+                                nextIncomeDraftId += 1
+                                extraIncomeDrafts.add(IncomeDraft(nextIncomeDraftId, "دخل إضافي", ""))
                             },
                             modifier = Modifier.size(48.dp).testTag("add_extra_income_button")
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = "إضافة دخل إضافي")
+                            Icon(Icons.Rounded.Add, contentDescription = "إضافة خانة دخل إضافي")
                         }
+                    }
+                    extraIncomeDrafts.forEach { draft ->
+                        IncomeDraftRow(
+                            draft = draft,
+                            onNameChange = { value ->
+                                val index = extraIncomeDrafts.indexOfFirst { it.id == draft.id }
+                                if (index >= 0) extraIncomeDrafts[index] = draft.copy(name = value)
+                            },
+                            onAmountChange = { value ->
+                                val index = extraIncomeDrafts.indexOfFirst { it.id == draft.id }
+                                if (index >= 0) extraIncomeDrafts[index] = draft.copy(amount = value)
+                            },
+                            onRemove = { extraIncomeDrafts.removeAll { it.id == draft.id } },
+                            onSave = {
+                                val amount = MoneyFormat.parseToCents(draft.amount) ?: 0L
+                                viewModel.addManualTransaction(
+                                    accountId = "family", type = "in", name = draft.name,
+                                    amountCents = amount, category = "extra"
+                                ) { success ->
+                                    if (success) extraIncomeDrafts.removeAll { it.id == draft.id }
+                                }
+                            },
+                            tag = "extra_income_" + draft.id
+                        )
                     }
                 }
                 Spacer(Modifier.height(10.dp))
@@ -1024,6 +1019,56 @@ private fun AllocationPresetButton(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
             Text(sub, fontSize = 10.sp, maxLines = 2, softWrap = true)
+        }
+    }
+}
+
+
+private data class IncomeDraft(
+    val id: Long,
+    val name: String,
+    val amount: String
+)
+
+@Composable
+private fun IncomeDraftRow(
+    draft: IncomeDraft,
+    onNameChange: (String) -> Unit,
+    onAmountChange: (String) -> Unit,
+    onRemove: () -> Unit,
+    onSave: () -> Unit,
+    tag: String
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag(tag),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        OutlinedTextField(
+            value = draft.name,
+            onValueChange = onNameChange,
+            label = { Text("بيان المدخول") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedTextField(
+                value = draft.amount,
+                onValueChange = onAmountChange,
+                label = { Text("المبلغ (دج)") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.weight(1f)
+            )
+            FilledIconButton(onClick = onSave, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Rounded.Check, contentDescription = "حفظ المدخول في الخزينة")
+            }
+            IconButton(onClick = onRemove) {
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف خانة الدخل")
+            }
         }
     }
 }
