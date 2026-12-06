@@ -33,8 +33,11 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     val report = state.currentReport
     val pendingMonthlyObligation = remember { mutableStateOf<ObligationEntity?>(null) }
     val isDarkDashboard = MaterialTheme.colorScheme.background == Color(0xFF0B0F19)
-    val dashboardBackground = if (isDarkDashboard) Color(0xFF121212) else MaterialTheme.colorScheme.background
-    val dashboardSurface = if (isDarkDashboard) Color(0xFF1E1E1E) else Color(0xFF1E293B)
+    val dashboardBackground = MaterialTheme.colorScheme.background
+    // Keep ordinary dashboard cards bright in light mode; reserve the deep emerald
+    // hero surface for the balance card so its white figures remain high-contrast.
+    val dashboardSurface = if (isDarkDashboard) Color(0xFF1E1E1E) else Color(0xFFFFFFFF)
+    val dashboardHeroSurface = if (isDarkDashboard) Color(0xFF1E1E1E) else Color(0xFF08785A)
     val dashboardBorder = if (isDarkDashboard) Color(0xFF333333) else MaterialTheme.colorScheme.outline
     val dashboardAccent = if (isDarkDashboard) Color(0xFF6366F1) else MaterialTheme.colorScheme.primary
     val totalWealth = report.family.balanceCents + report.personal.balanceCents + report.sewing.balanceCents
@@ -54,7 +57,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = dashboardSurface,
+                color = dashboardHeroSurface,
                 shape = RoundedCornerShape(20.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                 tonalElevation = 0.dp,
