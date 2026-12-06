@@ -306,7 +306,7 @@ object LedgerCalculator {
             personal = personalRaw,
             sewing = summarize("sewing", "حساب الخياطة", sewingOpening, 0L),
             isPreviousMonthClosed = prevClosed,
-            hasOpenAutoCarryover = explicitCarryover == null && hasPriorFamilyActivity && !prevClosed && autoFamilyCarryover > 0L
+            hasOpenAutoCarryover = explicitCarryover == null && hasPriorFamilyActivity && !prevClosed && (autoFamilyCarryover + personalOpening) > 0L
         )
     }
 
