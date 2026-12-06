@@ -14,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -36,10 +38,10 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     val dashboardBackground = MaterialTheme.colorScheme.background
     // Keep ordinary dashboard cards bright in light mode; reserve the deep emerald
     // hero surface for the balance card so its white figures remain high-contrast.
-    val dashboardSurface = if (isDarkDashboard) Color(0xFF1E1E1E) else Color(0xFFFFFFFF)
+    val dashboardSurface = if (isDarkDashboard) Color(0xFF171D2B) else Color(0xFFF7F3FF)
     val dashboardHeroSurface = if (isDarkDashboard) Color(0xFF1E1E1E) else Color(0xFF08785A)
-    val dashboardBorder = if (isDarkDashboard) Color(0xFF333333) else MaterialTheme.colorScheme.outline
-    val dashboardAccent = if (isDarkDashboard) Color(0xFF6366F1) else MaterialTheme.colorScheme.primary
+    val dashboardBorder = if (isDarkDashboard) Color(0xFF39445D) else Color(0xFFD8C9FF)
+    val dashboardAccent = if (isDarkDashboard) Color(0xFF60A5FA) else Color(0xFF176BFF)
     val totalWealth = report.family.balanceCents + report.personal.balanceCents + report.sewing.balanceCents
     val openOrders = state.orders.filter { !it.isCancelled }
     val activeOrders = openOrders.count { !it.isDone }
@@ -54,6 +56,75 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Color(0xFF064E3B), Color(0xFF087F8C), Color(0xFF5531A8))
+                        )
+                    )
+                    .padding(horizontal = 20.dp, vertical = 19.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "حساباتي V4 Emerald",
+                            color = Color.White.copy(alpha = 0.82f),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Surface(
+                            color = Color.White.copy(alpha = 0.16f),
+                            shape = RoundedCornerShape(50)
+                        ) {
+                            Text(
+                                "لوحة التحكم",
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                    Text(
+                        "كل أموالك وأعمالك في مكان واحد",
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Text(
+                        "نظرة سريعة على الحسابات والحركة اليومية",
+                        color = Color.White.copy(alpha = 0.78f),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        listOf(Color(0xFF34D399), Color(0xFF38BDF8), Color(0xFFC084FC)).forEach { tint ->
+                            Box(
+                                Modifier
+                                    .size(width = 28.dp, height = 5.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(tint)
+                            )
+                        }
+                    }
+                }
+                Icon(
+                    Icons.Outlined.AutoAwesome,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.16f),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(76.dp)
+                )
+            }
+        }
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
