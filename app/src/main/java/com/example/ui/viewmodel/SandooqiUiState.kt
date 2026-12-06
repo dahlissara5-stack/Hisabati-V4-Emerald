@@ -8,6 +8,7 @@ enum class MainNavTab(val route: String, val label: String) {
     TREASURY("treasury", "الخزينة والميزانية"),
     EXPENSES("expenses", "المصاريف"),
     DEBTS("debts", "الديون"),
+    BILLS("bills", "الفواتير"),
     BUDGET("budget", "الميزانية"),
     SEWING("sewing", "الخياطة"),
     REPORTS("reports", "التقارير"),
