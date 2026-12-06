@@ -159,6 +159,10 @@ private fun ColorLabScreen() {
                     }, modifier = Modifier.fillMaxWidth())
                     Text("قارن السطرين: إذا اختلف لونهما فالمشكلة مرتبطة بمسار التسريع الرسومي. إذا بقيا أبيضين فسنفحص مرحلة رسم النص نفسها.", color = ink, fontSize = 13.sp)
                 }
+                Section("11) فحص لون البكسل داخل Bitmap وقت التشغيل", panel, ink) {
+                    AndroidView(factory = { context -> RuntimeBitmapPixelProbeView(context) }, modifier = Modifier.fillMaxWidth().height(190.dp))
+                    Text("المربع الصغير لا يعتمد على رسم نص جديد؛ لونه مأخوذ مباشرة من بكسل حرف داخل الصورة التي أنشأها التطبيق. قارن لون النص الكبير بالمربع الصغير.", color = ink, fontSize = 13.sp)
+                }
                 Text("أرسل لنا نتيجة كل قسم: هل النص ملون أم أبيض؟", color = ink, fontWeight = FontWeight.Bold)
             }
         }
@@ -262,5 +266,70 @@ private class StaticPngProbeView(context: android.content.Context) : ImageView(c
         setImageBitmap(bitmap)
         scaleType = ScaleType.FIT_XY
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
+    }
+}
+
+
+/**
+ * Draws colored glyphs into an opaque runtime bitmap, samples an actual glyph pixel,
+ * then displays that exact pixel as a solid swatch beside the bitmap.
+ */
+private class RuntimeBitmapPixelProbeView(context: android.content.Context) : android.widget.LinearLayout(context) {
+    init {
+        orientation = VERTICAL
+        val bitmap = Bitmap.createBitmap(900, 140, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        val background = android.graphics.Color.rgb(32, 38, 53)
+        canvas.drawColor(background)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.rgb(0, 200, 83)
+            textSize = 58f
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        }
+        canvas.drawText("PIXEL PROBE GREEN 123456", 20f, 92f, paint)
+
+        // Find a non-background glyph pixel with the strongest green channel.
+        var sampled = android.graphics.Color.WHITE
+        var bestScore = Int.MIN_VALUE
+        for (y in 20 until 110) {
+            for (x in 20 until 850) {
+                val pixel = bitmap.getPixel(x, y)
+                if (pixel != background) {
+                    val score = android.graphics.Color.green(pixel) -
+                        android.graphics.Color.red(pixel) -
+                        android.graphics.Color.blue(pixel)
+                    if (score > bestScore) {
+                        bestScore = score
+                        sampled = pixel
+                    }
+                }
+            }
+        }
+
+        val image = ImageView(context).apply {
+            setImageBitmap(bitmap)
+            scaleType = ImageView.ScaleType.FIT_XY
+            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
+        }
+        addView(image)
+
+        val resultRow = android.widget.LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(0, 12, 0, 0)
+        }
+        val swatch = View(context).apply {
+            setBackgroundColor(sampled)
+            layoutParams = LayoutParams(54, 54)
+        }
+        val hex = String.format("#%08X", sampled)
+        val label = TextView(context).apply {
+            text = "  عينة بكسل الحرف: $hex"
+            textSize = 16f
+            setPadding(12, 0, 0, 0)
+        }
+        resultRow.addView(swatch)
+        resultRow.addView(label)
+        addView(resultRow)
     }
 }
