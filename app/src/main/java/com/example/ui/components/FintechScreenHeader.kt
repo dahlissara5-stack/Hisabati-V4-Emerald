@@ -41,8 +41,8 @@ fun FintechScreenHeader(
     ) {
         Box(
             modifier = Modifier
-                .size(52.dp)
-                .shadow(5.dp, iconShape, clip = false)
+                .size(50.dp)
+                .shadow(2.dp, iconShape, clip = false)
                 .clip(iconShape)
                 .background(
                     Brush.linearGradient(
