@@ -145,9 +145,9 @@ fun ScreenTitleBanner(
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
     val bannerBrush = Brush.linearGradient(
         colors = if (dark) {
-            listOf(Color(0xFF071B19), Color(0xFF0B3440), Color(0xFF142344))
+            listOf(Color(0xFF071B19), Color(0xFF0B3440), Color(0xFF24134A))
         } else {
-            listOf(Color(0xFF07513D), Color(0xFF0756A8), Color(0xFF18244A))
+            listOf(Color(0xFF07513D), Color(0xFF0756A8), Color(0xFF51218A))
         }
     )
     Surface(
@@ -330,12 +330,35 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    Icon(
-        imageVector = icon,
-        contentDescription = contentDescription,
-        tint = tint,
+    val glyphShape = RoundedCornerShape(14.dp)
+    Box(
         modifier = modifier
-    )
+            .shadow(4.dp, glyphShape)
+            .clip(glyphShape)
+            .background(
+                Brush.linearGradient(
+                    listOf(tint.copy(alpha = 0.24f), tint.copy(alpha = 0.08f))
+                )
+            )
+            .border(1.dp, tint.copy(alpha = 0.30f), glyphShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 6.dp, top = 5.dp)
+                .fillMaxWidth(0.42f)
+                .height(2.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Color.White.copy(alpha = 0.52f))
+        )
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = Modifier.fillMaxSize(0.56f)
+        )
+    }
 }
 
 @Composable
