@@ -236,7 +236,8 @@ fun PhotographicScreenBanner(
     Surface(
         shape = shape,
         color = if (dark) Color(0xFF102725) else Color(0xFF173B3A),
-        shadowElevation = 0.dp,
+        tonalElevation = 1.dp,
+        shadowElevation = 9.dp,
         border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
         modifier = modifier.fillMaxWidth()
     ) {
