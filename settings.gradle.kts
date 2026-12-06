@@ -25,3 +25,5 @@ dependencyResolutionManagement {
 rootProject.name = "Sandooqi"
 
 include(":app")
+
+include(":colorlab")
