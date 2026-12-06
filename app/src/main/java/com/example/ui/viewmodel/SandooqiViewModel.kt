@@ -602,7 +602,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         isCredit: Boolean,
         shopOrCreditor: String,
         photoUri: String = "",
-        onSaved: (() -> Unit)? = null
+        onSaved: (() -> Unit)? = null,
+        personName: String = ""
     ) = viewModelScope.launch {
         if (name.isBlank() || !qty.isFinite() || qty <= 0.0 || unitPriceCents <= 0L) {
             showToast("أدخل اسم المنتج والكمية والسعر بشكل صحيح")
@@ -661,7 +662,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     expenseCategory = category,
                     creditor = shopOrCreditor.trim(),
                     homeDebtId = debtId,
-                    isCreditPurchase = isCredit
+                    isCreditPurchase = isCredit,
+                    personName = personName.trim()
                 )
             )
         }
