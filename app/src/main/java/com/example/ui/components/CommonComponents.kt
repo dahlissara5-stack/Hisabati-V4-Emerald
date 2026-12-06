@@ -152,10 +152,10 @@ fun ScreenTitleBanner(
         }
     )
     Surface(
-        shape = RoundedCornerShape(25.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = Color.Transparent,
-        tonalElevation = 0.dp,
-        shadowElevation = 13.dp,
+        tonalElevation = 1.dp,
+        shadowElevation = 10.dp,
         border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -232,7 +232,7 @@ fun PhotographicScreenBanner(
     modifier: Modifier = Modifier
 ) {
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
-    val shape = RoundedCornerShape(25.dp)
+    val shape = MaterialTheme.shapes.extraLarge
     Surface(
         shape = shape,
         color = if (dark) Color(0xFF102725) else Color(0xFF173B3A),
@@ -391,12 +391,16 @@ fun StatTile(
     icon: ImageVector? = null,
     privacyMode: Boolean = false
 ) {
+    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
-        shape = RoundedCornerShape(15.dp),
+        shape = MaterialTheme.shapes.medium,
         color = containerColor,
-        tonalElevation = 1.dp,
-        shadowElevation = 3.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)),
+        tonalElevation = if (lightSurface) 1.dp else 2.dp,
+        shadowElevation = if (lightSurface) 5.dp else 3.dp,
+        border = BorderStroke(
+            1.dp,
+            accentColor.copy(alpha = if (lightSurface) 0.20f else 0.30f)
+        ),
         modifier = modifier
     ) {
         Row(
