@@ -58,10 +58,10 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardHeroSurface,
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp,
+                tonalElevation = 1.dp,
+                shadowElevation = 7.dp,
                 onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
             ) {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -99,9 +99,10 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.medium,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
-                tonalElevation = 0.dp
+                tonalElevation = 1.dp,
+                shadowElevation = 3.dp
             ) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -345,9 +346,10 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.medium,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
-                tonalElevation = 0.dp
+                tonalElevation = 1.dp,
+                shadowElevation = 3.dp
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -368,9 +370,10 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.medium,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
-                tonalElevation = 0.dp,
+                tonalElevation = 1.dp,
+                shadowElevation = 3.dp,
                 shadowElevation = 0.dp
             ) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
