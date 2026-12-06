@@ -363,6 +363,18 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم حفظ رواتب ${DateUtils.formatYM(ym)}")
     }
 
+    /**
+     * Cash left for new decisions in the main account after excluding money
+     * already earmarked in budget envelopes. Envelope allocation is not an
+     * expense, so the ledger balance alone would otherwise count it twice.
+     * Must be called inside the caller's database transaction.
+     */
+    private suspend fun unreservedFamilyBalance(familyBalanceCents: Long): Long {
+        val reserved = budgetEnvelopeDao.getAllBalances()
+            .sumOf { it.balanceCents.coerceAtLeast(0L) }
+        return (familyBalanceCents - reserved).coerceAtLeast(0L)
+    }
+
     fun closeMonth(targetGoalId: Long?, savePercent: Int) = viewModelScope.launch {
         val ym = DateUtils.currentYM()
         val pct = savePercent.coerceIn(0, 100)
@@ -380,7 +392,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 val monthRecords = monthDao.getAll().associateBy { it.ym }
                 val settings = prefs.settingsFlow.first()
                 val report = LedgerCalculator.computeMonthlyReport(ym, transactions, monthRecords, settings)
-                val surplus = max(0L, report.family.balanceCents)
+                // Budget-envelope balances are earmarked cash, not expenses.
+                // Exclude them before calculating the month-end surplus so the same
+                // money cannot be saved or carried forward a second time.
+                val surplus = unreservedFamilyBalance(report.family.balanceCents)
                 val requestedSave = (surplus / 100L) * pct + ((surplus % 100L) * pct) / 100L
 
                 if (requestedSave > 0L && targetGoalId == null) {
@@ -1472,7 +1487,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     val monthRecords = monthDao.getAll().associateBy { it.ym }
                     val settings = prefs.settingsFlow.first()
                     val report = LedgerCalculator.computeMonthlyReport(ym, transactions, monthRecords, settings)
-                    val available = if (source == "family") report.family.balanceCents else report.sewing.balanceCents
+                    // Family envelope balances are already reserved from the main
+                    // account even though allocations do not create expense transactions.
+                    val available = if (source == "family") {
+                        unreservedFamilyBalance(report.family.balanceCents)
+                    } else {
+                        report.sewing.balanceCents
+                    }
                     if (amountCents > available) {
                         return@withTransaction if (source == "family") "الرصيد المتاح في الحساب العائلي غير كافٍ" else "الرصيد المتاح في حساب الخياطة غير كافٍ"
                     }
