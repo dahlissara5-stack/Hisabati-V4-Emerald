@@ -312,12 +312,15 @@ object LedgerCalculator {
 
     fun obligationUnpaidMonths(obligation: ObligationEntity, endYm: String): List<String> {
         val start = obligation.startYM.ifBlank { endYm }
-        if (start > endYm) return emptyList()
+        val effectiveEndYm = if (obligation.isPaused && obligation.pausedAtYM.isNotBlank()) {
+            DateUtils.shiftYM(obligation.pausedAtYM, -1).let { if (it < endYm) it else endYm }
+        } else endYm
+        if (start > effectiveEndYm) return emptyList()
         val paidSet = obligation.paidMonthsCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
         val result = mutableListOf<String>()
         var cursor = start
         var guard = 0
-        while (cursor <= endYm && guard < 36) {
+        while (cursor <= effectiveEndYm && guard < 120) {
             if (cursor !in paidSet) result.add(cursor)
             cursor = DateUtils.shiftYM(cursor, 1)
             guard++
