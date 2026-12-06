@@ -15,3 +15,6 @@
 
 ## حدود التحقق
 تم فحص اتساق التعديلات النصية ووجود ترحيل قاعدة البيانات ومراجع الدوال. لم يتم بناء APK أو تشغيل اختبارات Android/Room في هذه البيئة؛ يلزم بناء المشروع واختباره على جهاز قبل اعتماد النسخة نهائياً.
+
+
+Color Lab v10 adds a background-compositing comparison for Compose Text and Android TextView.
