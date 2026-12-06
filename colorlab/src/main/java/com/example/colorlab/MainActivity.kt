@@ -71,7 +71,7 @@ private fun ColorLabScreen() {
                 Section("2) Android TextView", panel, ink) {
                     val labels = listOf("TextView GREEN 123456", "TextView RED 123456", "TextView BLUE 123456", "TextView YELLOW 123456")
                     Palette.forEachIndexed { index, color ->
-                        AndroidView(Modifier.fillMaxWidth(), factory = { context ->
+                        AndroidView(factory = { context ->
                             TextView(context).apply {
                                 textSize = 21f
                                 setTypeface(typeface, android.graphics.Typeface.BOLD)
@@ -80,7 +80,7 @@ private fun ColorLabScreen() {
                                 setPadding(0, 5, 0, 5)
                                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
                             }
-                        }, update = { it.setTextColor(color.toArgb()) })
+                        }, modifier = Modifier.fillMaxWidth(), update = { view -> view.setTextColor(color.toArgb()) })
                     }
                 }
                 Section("3) Compose Canvas drawText", panel, ink) {
@@ -99,9 +99,9 @@ private fun ColorLabScreen() {
                     }
                 }
                 Section("4) Android View Canvas", panel, ink) {
-                    AndroidView(Modifier.fillMaxWidth().height(150.dp), factory = { CanvasProbeView(it) }, update = {
-                        it.setLayerType(if (software) View.LAYER_TYPE_SOFTWARE else View.LAYER_TYPE_HARDWARE, null)
-                        it.invalidate()
+                    AndroidView(factory = { context -> CanvasProbeView(context) }, modifier = Modifier.fillMaxWidth().height(150.dp), update = { view ->
+                        view.setLayerType(if (software) View.LAYER_TYPE_SOFTWARE else View.LAYER_TYPE_HARDWARE, null)
+                        view.invalidate()
                     })
                     Text(if (software) "Layer: SOFTWARE" else "Layer: HARDWARE", color = ink, fontSize = 12.sp)
                 }
