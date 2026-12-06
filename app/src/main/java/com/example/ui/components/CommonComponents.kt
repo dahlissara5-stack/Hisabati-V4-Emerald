@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import android.graphics.Typeface
+import android.util.TypedValue
 import android.widget.TextView
 
 import androidx.compose.animation.animateContentSize
@@ -352,7 +353,7 @@ fun MoneyText(
                 typeface = Typeface.create("sans-serif", Typeface.BOLD)
                 includeFontPadding = false
                 maxLines = 2
-                textSize = style.fontSize.value
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, style.fontSize.value)
                 setTextColor(color.toArgb())
                 text = formatted
             }
@@ -360,7 +361,7 @@ fun MoneyText(
         update = { view ->
             view.text = formatted
             view.setTextColor(color.toArgb())
-            view.textSize = style.fontSize.value
+            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, style.fontSize.value)
             view.typeface = Typeface.create("sans-serif", Typeface.BOLD)
         },
         modifier = modifier.then(if (privacyMode) Modifier.blur(7.dp) else Modifier)
@@ -411,11 +412,12 @@ fun StatTile(
                     maxLines = 2,
                     softWrap = true
                 )
+                val valueFontSize = MaterialTheme.typography.titleSmall.fontSize.value
                 AndroidView(
                     factory = { context ->
                         TextView(context).apply {
                             text = value
-                            textSize = MaterialTheme.typography.titleSmall.fontSize.value
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, valueFontSize)
                             typeface = Typeface.create("sans-serif", Typeface.BOLD)
                             includeFontPadding = false
                             maxLines = 3
@@ -425,7 +427,7 @@ fun StatTile(
                     update = { view ->
                         view.text = value
                         view.setTextColor(accentColor.toArgb())
-                        view.textSize = MaterialTheme.typography.titleSmall.fontSize.value
+                        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, valueFontSize)
                     },
                     modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier
                 )
