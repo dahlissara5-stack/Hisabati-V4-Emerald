@@ -18,7 +18,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -26,7 +26,7 @@ jobs:
 
       - name: Accept Android SDK licenses
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Install Android SDK packages
         run: |
@@ -41,10 +41,10 @@ jobs:
         with:
           gradle-version: "9.3.1"
 
-      - name: Run unit tests and build debug APK
+      - name: Run unit tests and build debug APKs
         run: gradle :app:testDebugUnitTest :app:assembleDebug :colorlab:assembleDebug --stacktrace
 
-      - name: Upload debug APK
+      - name: Upload Hisabati APK
         uses: actions/upload-artifact@v4
         with:
           name: Hisabati-V4-debug-apk
@@ -52,7 +52,15 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload Color Lab APK\n        uses: actions/upload-artifact@v4\n        with:\n          name: Color-Lab-REDMAGIC-APK\n          path: colorlab/build/outputs/apk/debug/colorlab-debug.apk\n          if-no-files-found: error\n          retention-days: 14\n\n      - name: Upload unit test reports
+      - name: Upload Color Lab APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Color-Lab-REDMAGIC-APK
+          path: colorlab/build/outputs/apk/debug/colorlab-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload unit test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
