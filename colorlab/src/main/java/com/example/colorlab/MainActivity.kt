@@ -1,0 +1,157 @@
+package com.example.colorlab
+import android.graphics.Paint
+import android.os.Bundle
+import android.view.View
+import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+
+private val Green = Color(0xFF00C853)
+private val Red = Color(0xFFFF1744)
+private val Blue = Color(0xFF2979FF)
+private val Yellow = Color(0xFFFFD600)
+private val Palette = listOf(Green, Red, Blue, Yellow)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = android.graphics.Color.rgb(17, 20, 29)
+        window.navigationBarColor = android.graphics.Color.rgb(17, 20, 29)
+        setContent { ColorLabScreen() }
+    }
+}
+
+@Composable
+private fun ColorLabScreen() {
+    var dark by remember { mutableStateOf(false) }
+    var software by remember { mutableStateOf(false) }
+    val page = if (dark) Color(0xFF11141D) else Color(0xFFF4F5FA)
+    val ink = if (dark) Color.White else Color(0xFF151927)
+    val panel = if (dark) Color(0xFF202635) else Color.White
+    MaterialTheme {
+        Surface(Modifier.fillMaxSize(), color = page) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("COLOR LAB", color = ink, fontSize = 28.sp, fontWeight = FontWeight.Black)
+                Text("مختبر تشخيص ألوان النصوص • REDMAGIC", color = ink, fontSize = 16.sp)
+                Card(colors = CardDefaults.cardColors(containerColor = panel)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text("خلفية داكنة", color = ink, modifier = Modifier.weight(1f))
+                            Switch(dark, { dark = it })
+                        }
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text("Android Canvas: Software layer", color = ink, modifier = Modifier.weight(1f))
+                            Switch(software, { software = it })
+                        }
+                    }
+                }
+                Section("1) Compose Text", panel, ink) {
+                    Text("نص أخضر 1234567890", color = Green, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("نص أحمر 1234567890", color = Red, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("نص أزرق 1234567890", color = Blue, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("نص أصفر 1234567890", color = Yellow, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                }
+                Section("2) Android TextView", panel, ink) {
+                    val labels = listOf("TextView GREEN 123456", "TextView RED 123456", "TextView BLUE 123456", "TextView YELLOW 123456")
+                    Palette.forEachIndexed { index, color ->
+                        AndroidView(Modifier.fillMaxWidth(), factory = { context ->
+                            TextView(context).apply {
+                                textSize = 21f
+                                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                                setTextColor(color.toArgb())
+                                text = labels[index]
+                                setPadding(0, 5, 0, 5)
+                                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                            }
+                        }, update = { it.setTextColor(color.toArgb()) })
+                    }
+                }
+                Section("3) Compose Canvas drawText", panel, ink) {
+                    Canvas(Modifier.fillMaxWidth().height(132.dp)) {
+                        drawIntoCanvas { canvas ->
+                            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                                textSize = 42f
+                                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                            }
+                            val names = listOf("GREEN", "RED", "BLUE", "YELLOW")
+                            Palette.forEachIndexed { i, color ->
+                                paint.color = color.toArgb()
+                                canvas.nativeCanvas.drawText(names[i] + " 123456", 8f, 34f + i * 31f, paint)
+                            }
+                        }
+                    }
+                }
+                Section("4) Android View Canvas", panel, ink) {
+                    AndroidView(Modifier.fillMaxWidth().height(150.dp), factory = { CanvasProbeView(it) }, update = {
+                        it.setLayerType(if (software) View.LAYER_TYPE_SOFTWARE else View.LAYER_TYPE_HARDWARE, null)
+                        it.invalidate()
+                    })
+                    Text(if (software) "Layer: SOFTWARE" else "Layer: HARDWARE", color = ink, fontSize = 12.sp)
+                }
+                Section("5) أرقام مالية", panel, ink) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("+ 12,500.00", color = Green, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text("- 3,250.00", color = Red, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("1,234,567.89", color = Blue, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text("98.76", color = Yellow, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Section("6) مربعات مرجعية للألوان", panel, ink) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Palette.forEach { color -> Spacer(Modifier.weight(1f).height(34.dp).background(color, RoundedCornerShape(8.dp))) }
+                    }
+                    Text("إذا كانت المربعات ملونة والنصوص بيضاء، فالمشكلة تخص مسار عرض النصوص.", color = ink, fontSize = 13.sp)
+                }
+                Text("أرسل لنا نتيجة كل قسم: هل النص ملون أم أبيض؟", color = ink, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Section(title: String, panel: Color, ink: Color, content: @Composable () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = panel), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, color = ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            content()
+        }
+    }
+}
+
+private class CanvasProbeView(context: android.content.Context) : View(context) {
+    private val colors = intArrayOf(
+        android.graphics.Color.rgb(0, 200, 83),
+        android.graphics.Color.rgb(255, 23, 68),
+        android.graphics.Color.rgb(41, 121, 255),
+        android.graphics.Color.rgb(255, 214, 0)
+    )
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = 36f
+        typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+    }
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        super.onDraw(canvas)
+        colors.forEachIndexed { index, color ->
+            paint.color = color
+            canvas.drawText("Canvas 123456 " + (index + 1), 8f, 35f + index * 34f, paint)
+        }
+    }
+}
