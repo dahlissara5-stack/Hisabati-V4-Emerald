@@ -189,6 +189,30 @@ private fun ColorLabScreen() {
                     }, modifier = Modifier.fillMaxWidth())
                     Text("كل الأسطر تستخدم اللون الأخضر نفسه. إذا تغيّر اللون مع الخلفية فقط، فالمشكلة مرتبطة بتركيب الطبقات أو الشفافية؛ وإذا بقيت بيضاء في الحالتين، فالمشكلة في مسار النص المباشر.", color = ink, fontSize = 13.sp)
                 }
+                Section("13) التحقق من لون النص قبل العرض", panel, ink) {
+                    Text("Compose GREEN — يجب أن تكون خضراء", color = Green, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("Compose color value: " + String.format("#%08X", Green.toArgb()), color = ink, fontSize = 12.sp)
+                    AndroidView(factory = { context ->
+                        TextView(context).apply {
+                            text = "TextView GREEN — يجب أن تكون خضراء"
+                            textSize = 22f
+                            setTypeface(typeface, android.graphics.Typeface.BOLD)
+                            setTextColor(android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(0, 200, 83)))
+                        }
+                    }, modifier = Modifier.fillMaxWidth(), update = { view ->
+                        view.setTextColor(android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(0, 200, 83)))
+                    })
+                    AndroidView(factory = { context ->
+                        TextView(context).apply {
+                            val expected = android.graphics.Color.rgb(0, 200, 83)
+                            text = "TextView currentTextColor: " + String.format("#%08X", currentTextColor)
+                            textSize = 13f
+                            setTextColor(android.graphics.Color.BLACK)
+                            tag = expected
+                        }
+                    }, modifier = Modifier.fillMaxWidth())
+                    Text("هذا القسم يعرض قيمة اللون المطلوبة صراحةً، ثم قيمة اللون التي يقرأها TextView فعلياً. لا تغيّر إعدادات الهاتف.", color = ink, fontSize = 12.sp)
+                }
                 Text("أرسل لنا نتيجة كل قسم: هل النص ملون أم أبيض؟", color = ink, fontWeight = FontWeight.Bold)
             }
         }
