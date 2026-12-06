@@ -203,12 +203,21 @@ private fun ColorLabScreen() {
                         view.setTextColor(android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(0, 200, 83)))
                     })
                     AndroidView(factory = { context ->
-                        TextView(context).apply {
-                            val expected = android.graphics.Color.rgb(0, 200, 83)
-                            text = "TextView currentTextColor: " + String.format("#%08X", currentTextColor)
-                            textSize = 13f
-                            setTextColor(android.graphics.Color.BLACK)
-                            tag = expected
+                        android.widget.LinearLayout(context).apply {
+                            orientation = android.widget.LinearLayout.VERTICAL
+                            val sample = TextView(context).apply {
+                                text = "TextView GREEN — عينة اللون"
+                                textSize = 22f
+                                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                                setTextColor(android.graphics.Color.rgb(0, 200, 83))
+                            }
+                            val report = TextView(context).apply {
+                                text = "TextView currentTextColor: " + String.format("#%08X", sample.currentTextColor)
+                                textSize = 13f
+                                setTextColor(android.graphics.Color.BLACK)
+                            }
+                            addView(sample)
+                            addView(report)
                         }
                     }, modifier = Modifier.fillMaxWidth())
                     Text("هذا القسم يعرض قيمة اللون المطلوبة صراحةً، ثم قيمة اللون التي يقرأها TextView فعلياً. لا تغيّر إعدادات الهاتف.", color = ink, fontSize = 12.sp)
