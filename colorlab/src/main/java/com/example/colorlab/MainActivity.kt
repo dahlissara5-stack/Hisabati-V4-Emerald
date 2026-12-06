@@ -163,6 +163,32 @@ private fun ColorLabScreen() {
                     AndroidView(factory = { context -> RuntimeBitmapPixelProbeView(context) }, modifier = Modifier.fillMaxWidth().height(190.dp))
                     Text("المربع الصغير لا يعتمد على رسم نص جديد؛ لونه مأخوذ مباشرة من بكسل حرف داخل الصورة التي أنشأها التطبيق. قارن لون النص الكبير بالمربع الصغير.", color = ink, fontSize = 13.sp)
                 }
+                Section("12) اختبار الخلفية ومسار النص المباشر", panel, ink) {
+                    Text("Compose — خلفية شفافة", color = Green, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text("Compose — خلفية معتمة", color = Green, fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFFE8F5E9)).padding(6.dp))
+                    AndroidView(factory = { context ->
+                        TextView(context).apply {
+                            text = "TextView — خلفية شفافة"
+                            textSize = 24f
+                            setTypeface(typeface, android.graphics.Typeface.BOLD)
+                            setTextColor(android.graphics.Color.rgb(0, 200, 83))
+                            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                            setPadding(6, 6, 6, 6)
+                        }
+                    }, modifier = Modifier.fillMaxWidth())
+                    AndroidView(factory = { context ->
+                        TextView(context).apply {
+                            text = "TextView — خلفية معتمة"
+                            textSize = 24f
+                            setTypeface(typeface, android.graphics.Typeface.BOLD)
+                            setTextColor(android.graphics.Color.rgb(0, 200, 83))
+                            setBackgroundColor(android.graphics.Color.rgb(232, 245, 233))
+                            setPadding(6, 6, 6, 6)
+                        }
+                    }, modifier = Modifier.fillMaxWidth())
+                    Text("كل الأسطر تستخدم اللون الأخضر نفسه. إذا تغيّر اللون مع الخلفية فقط، فالمشكلة مرتبطة بتركيب الطبقات أو الشفافية؛ وإذا بقيت بيضاء في الحالتين، فالمشكلة في مسار النص المباشر.", color = ink, fontSize = 13.sp)
+                }
                 Text("أرسل لنا نتيجة كل قسم: هل النص ملون أم أبيض؟", color = ink, fontWeight = FontWeight.Bold)
             }
         }
