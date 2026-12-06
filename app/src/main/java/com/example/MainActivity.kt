@@ -89,6 +89,7 @@ import com.example.ui.components.SandooqiTopHeader
 import com.example.ui.components.VoiceEntryDialog
 import com.example.ui.components.WelcomeScreen
 import com.example.ui.theme.IncomeGreen
+import com.example.ui.screens.BillsScreen
 import com.example.ui.screens.BudgetScreen
 import com.example.ui.screens.DebtsScreen
 import com.example.ui.screens.ExpensesScreen
@@ -311,6 +312,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                         MainNavTab.TREASURY -> TreasuryScreen(state = state, viewModel = viewModel)
                         MainNavTab.EXPENSES -> TransactionsHub(state = state, viewModel = viewModel)
                         MainNavTab.DEBTS -> DebtsScreen(state = state, viewModel = viewModel)
+                        MainNavTab.BILLS -> BillsScreen(state = state, viewModel = viewModel)
                         MainNavTab.BUDGET -> BudgetScreen(state = state, viewModel = viewModel)
                         MainNavTab.SEWING -> SewingScreen(state = state, viewModel = viewModel)
                         MainNavTab.REPORTS -> ReportsScreen(state = state, viewModel = viewModel)
