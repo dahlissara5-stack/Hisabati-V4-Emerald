@@ -1092,7 +1092,7 @@ fun DebtsScreen(
                 items(state.obligations, key = { it.id }) { obl ->
                     val unpaid = LedgerCalculator.obligationUnpaidMonths(obl, state.currentYM)
                     val dueDay = obl.dueDayOfMonth.coerceIn(1, DateUtils.daysInMonth(state.currentYM))
-                    val overdue = state.currentYM == DateUtils.currentYM() && DateUtils.dayOfMonth() > dueDay && state.currentYM !in obl.paidMonthsCsv.split(",").map { it.trim() }
+                    val overdue = !obl.isPaused && state.currentYM == DateUtils.currentYM() && DateUtils.dayOfMonth() > dueDay && state.currentYM !in obl.paidMonthsCsv.split(",").map { it.trim() }
                     SandooqiCard {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -1109,6 +1109,7 @@ fun DebtsScreen(
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center
                                 )
+                                if (obl.isPaused) Text("الاشتراك موقوف مؤقتاً", color = GoldAccent, fontWeight = FontWeight.Bold)
                                 Text(
                                     "موعد الاستحقاق: يوم $dueDay من كل شهر",
                                     style = MaterialTheme.typography.labelSmall,
@@ -1116,7 +1117,7 @@ fun DebtsScreen(
                                     textAlign = TextAlign.Center
                                 )
                                 Text(
-                                    if (unpaid.isEmpty()) "مسددة حتى ${DateUtils.formatYM(state.currentYM)}"
+                                    if (obl.isPaused) "متوقف — لا تُضاف أشهر جديدة" else if (unpaid.isEmpty()) "مسددة حتى ${DateUtils.formatYM(state.currentYM)}"
                                     else "أشهر غير مدفوعة: ${unpaid.size} (${MoneyFormat.formatDzd(obl.amountCents * unpaid.size, privacy)})", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
