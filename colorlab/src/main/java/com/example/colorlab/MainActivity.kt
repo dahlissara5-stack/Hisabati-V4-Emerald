@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import android.widget.ImageView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
@@ -126,6 +127,10 @@ private fun ColorLabScreen() {
                     AndroidView(factory = { context -> BitmapTextProbeView(context) }, modifier = Modifier.fillMaxWidth().height(150.dp))
                     Text("هذا الاختبار يرسم الحروف أولاً داخل صورة Bitmap برمجياً، ثم يعرض الصورة؛ لا يرسم النص مباشرة على الشاشة.", color = ink, fontSize = 13.sp)
                 }
+                Section("8) صورة Bitmap بخلفية معتمة", panel, ink) {
+                    AndroidView(factory = { context -> BitmapImageViewProbe(context) }, modifier = Modifier.fillMaxWidth().height(170.dp))
+                    Text("الأشرطة والنصوص هنا مرسومة داخل صورة واحدة بخلفية معتمة، ثم تعرض عبر ImageView. قارن لون الأشرطة بلون الكلمات.", color = ink, fontSize = 13.sp)
+                }
                 Text("أرسل لنا نتيجة كل قسم: هل النص ملون أم أبيض؟", color = ink, fontWeight = FontWeight.Bold)
             }
         }
@@ -186,5 +191,35 @@ private class BitmapTextProbeView(context: android.content.Context) : View(conte
         super.onDraw(canvas)
         val destination = android.graphics.Rect(0, 0, width, height)
         canvas.drawBitmap(bitmap, null, destination, Paint(Paint.FILTER_BITMAP_FLAG))
+    }
+}
+
+
+private class BitmapImageViewProbe(context: android.content.Context) : ImageView(context) {
+    init {
+        val bitmap = Bitmap.createBitmap(900, 240, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        canvas.drawColor(android.graphics.Color.rgb(32, 38, 53))
+        val colors = intArrayOf(
+            android.graphics.Color.rgb(0, 200, 83),
+            android.graphics.Color.rgb(255, 23, 68),
+            android.graphics.Color.rgb(41, 121, 255),
+            android.graphics.Color.rgb(255, 214, 0)
+        )
+        val blockPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = 38f
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        }
+        colors.forEachIndexed { index, color ->
+            val top = index * 58f
+            blockPaint.color = color
+            canvas.drawRect(8f, top + 7f, 100f, top + 48f, blockPaint)
+            textPaint.color = color
+            canvas.drawText("IMAGEVIEW TEXT 123456", 120f, top + 40f, textPaint)
+        }
+        setImageBitmap(bitmap)
+        scaleType = ScaleType.FIT_XY
+        setBackgroundColor(android.graphics.Color.TRANSPARENT)
     }
 }
