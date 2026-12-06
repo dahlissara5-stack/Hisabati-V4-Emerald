@@ -1741,17 +1741,18 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun updateOrderStage(order: TailoringOrderEntity, newStage: String) = viewModelScope.launch {
         val done = newStage == "تم التسليم"
-        db.withTransaction {
-            val current = orderDao.getById(order.id) ?: return@withTransaction
-            if (current.stage != newStage) {
-                val event = "${System.currentTimeMillis()}|${newStage.replace("\n", " ").replace("|", " ")}"
-                val history = listOf(current.stageHistory.trim(), event)
-                    .filter { it.isNotBlank() }
-                    .joinToString("\n")
-                orderDao.update(current.copy(stage = newStage, isDone = done, stageHistory = history))
-            }
+        val updated = db.withTransaction {
+            val current = orderDao.getById(order.id) ?: return@withTransaction false
+            // Ignore stale UI callbacks: a cancelled order must remain cancelled and archived.
+            if (current.isCancelled || current.stage == newStage) return@withTransaction false
+            val event = "${System.currentTimeMillis()}|${newStage.replace("\n", " ").replace("|", " ")}"
+            val history = listOf(current.stageHistory.trim(), event)
+                .filter { it.isNotBlank() }
+                .joinToString("\n")
+            orderDao.update(current.copy(stage = newStage, isDone = done, stageHistory = history))
+            true
         }
-        if (done) showToast("تم تسليم الطلبية ونقلها إلى الأرشيف")
+        if (updated && done) showToast("تم تسليم الطلبية ونقلها إلى الأرشيف")
     }
 
     fun assignOrderWorker(order: TailoringOrderEntity, workerName: String) = viewModelScope.launch {
