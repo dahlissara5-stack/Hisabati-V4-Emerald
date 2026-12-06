@@ -108,8 +108,12 @@ fun BudgetScreen(
     val plannedRemainingBudgetCents = effectiveBudgetTotalCents - allocatedSumCents
     val reservedEnvelopeCashCents = state.budgetEnvelopeBalances.values
         .sumOf { it.coerceAtLeast(0L) }
+    // The main account includes current family funds and legacy personal movements.
+    // Keep this identical to the dashboard's available-cash calculation.
+    val mainAccountBalanceCents = state.currentReport.family.balanceCents +
+        state.currentReport.personal.balanceCents
     val remainingBudgetCents = (
-        state.currentReport.family.balanceCents - reservedEnvelopeCashCents
+        mainAccountBalanceCents - reservedEnvelopeCashCents
     ).coerceAtLeast(0L)
     val allocatedFraction = if (effectiveBudgetTotalCents > 0L) {
         (allocatedSumCents.toFloat() / effectiveBudgetTotalCents.toFloat()).coerceIn(0f, 1f)
