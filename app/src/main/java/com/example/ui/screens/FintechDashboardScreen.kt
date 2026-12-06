@@ -72,7 +72,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                             listOf(Color(0xFF064E3B), Color(0xFF087F8C), Color(0xFF5531A8))
                         )
                     )
-                    .padding(horizontal = 20.dp, vertical = 19.dp)
+                    .padding(horizontal = 20.dp, vertical = 17.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
@@ -111,7 +111,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         style = MaterialTheme.typography.bodySmall
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        listOf(Color(0xFF34D399), Color(0xFF38BDF8), Color(0xFFC084FC)).forEach { tint ->
+                        listOf(Color(0xFF34D399), Color(0xFF258BFF), Color(0xFFB56BFF)).forEach { tint ->
                             Box(
                                 Modifier
                                     .size(width = 28.dp, height = 5.dp)
