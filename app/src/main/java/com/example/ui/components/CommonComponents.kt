@@ -63,12 +63,12 @@ fun SandooqiCard(
     Surface(
         shape = cardShape,
         color = containerColor,
-        tonalElevation = if (lightSurface) 2.dp else 3.dp,
-        shadowElevation = if (lightSurface) 9.dp else 6.dp,
+        tonalElevation = 1.dp,
+        shadowElevation = if (lightSurface) 2.dp else 1.dp,
         border = BorderStroke(
             1.dp,
-            if (lightSurface) Color(0xFFB9A7F5).copy(alpha = 0.62f)
-            else borderColor.copy(alpha = 0.96f)
+            if (lightSurface) Color(0xFF9B83E8).copy(alpha = 0.38f)
+            else borderColor.copy(alpha = 0.72f)
         ),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -126,7 +126,7 @@ fun SectionHeader(
                     icon = icon,
                     contentDescription = title,
                     tint = accent,
-                    modifier = Modifier.size(44.dp)
+                    modifier = Modifier.size(40.dp)
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
