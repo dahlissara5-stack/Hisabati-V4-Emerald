@@ -342,7 +342,8 @@ object LedgerCalculator {
         kinds: Set<String>,
         todayISO: String
     ): List<CreditorGroupSummary> {
-        return debts.filter { it.kind in kinds }
+        // Fully paid debts stay in the archive, not in active creditor groups.
+        return debts.filter { it.kind in kinds && !it.settled && it.amountCents > it.paidCents }
             .groupBy { it.creditor.trim().ifEmpty { "تاجر / محل" } }
             .map { (creditor, list) ->
                 val total = list.sumOf { it.amountCents }
