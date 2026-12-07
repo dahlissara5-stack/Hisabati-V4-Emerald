@@ -175,6 +175,12 @@ fun DebtsScreen(
         allRentRecords.filter { it.kind == "rent_out" && !it.settled }
             .sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }
     }
+    // Total actually paid toward debts owed by the user, including fully settled archived records.
+    val totalPaidDebtCents = remember(state.debts) {
+        state.debts.asSequence()
+            .filter { it.kind in setOf("home_debt", "bill_debt", "rent_out", "sew_debt_out") }
+            .sumOf { it.paidCents.coerceAtLeast(0L) }
+    }
     val recentCreditors = remember(state.debts) {
         state.debts.map { it.creditor.trim() }.filter { it.isNotEmpty() }.distinct().take(6)
     }
@@ -268,7 +274,7 @@ fun DebtsScreen(
                 details = buildList {
                         add("تاريخ التقرير: ${DateUtils.todayISO()}")
                         add("إجمالي أصل الديون المسجلة: ${MoneyFormat.formatDzd(state.debts.sumOf { it.amountCents }, false)}")
-                        add("إجمالي المدفوع من الديون: ${MoneyFormat.formatDzd(state.debts.sumOf { it.paidCents }, false)}")
+                        add("إجمالي المدفوع من الديون: ${MoneyFormat.formatDzd(totalPaidDebtCents, false)}")
                         add("إجمالي المتبقي: ${MoneyFormat.formatDzd(state.debts.sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }, false)}")
                         add("الالتزامات الشهرية غير المسددة: ${MoneyFormat.formatDzd(state.unpaidObligationsCents, false)}")
                         add("")
@@ -319,6 +325,14 @@ fun DebtsScreen(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth()
                         , privacyMode = privacy)
+                        StatTile(
+                            label = "إجمالي المبلغ المسدّد من الديون",
+                            value = MoneyFormat.formatDzd(totalPaidDebtCents, privacy),
+                            accentColor = IncomeGreen,
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.fillMaxWidth(),
+                            privacyMode = privacy
+                        )
                     }
                 }
 
