@@ -819,7 +819,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تمت إضافة تسمية $cleaned")
     }
 
-    fun payCreditorAmount(creditor: String, paymentCents: Long, isReceivable: Boolean = false, requestId: String) = viewModelScope.launch {
+    fun payCreditorAmount(creditor: String, paymentCents: Long, isReceivable: Boolean = false, requestId: String, isLoan: Boolean = false) = viewModelScope.launch {
         if (paymentCents <= 0L || creditor.isBlank() || requestId.isBlank()) {
             showToast("أدخل اسم الدائن ومبلغاً أكبر من الصفر")
             return@launch
@@ -830,10 +830,15 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 debts = latestDebts,
                 creditor = creditor,
                 paymentCents = paymentCents,
-                isReceivable = isReceivable
+                isReceivable = isReceivable,
+                isPersonalLoan = isLoan
             )
             if (allocations == null) {
-                val eligibleKinds = if (isReceivable) setOf("home_debt_in", "rent_in", "personal_loan") else setOf("home_debt", "bill_debt", "rent_out")
+                val eligibleKinds = when {
+                    isLoan -> setOf("personal_loan")
+                    isReceivable -> setOf("home_debt_in", "rent_in")
+                    else -> setOf("home_debt", "bill_debt", "rent_out")
+                }
                 val available = latestDebts
                     .filter { it.creditor.trim().ifEmpty { "تاجر / محل" } == creditor.trim() && it.kind in eligibleKinds }
                     .sumOf { max(0L, it.amountCents - it.paidCents) }
