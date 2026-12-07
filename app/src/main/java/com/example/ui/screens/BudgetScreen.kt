@@ -101,10 +101,10 @@ fun BudgetScreen(
     val effectiveBudgetTotalCents = (
         state.currentReport.combinedBalanceCents + state.totalSavingsCents
     ).coerceAtLeast(0L)
-    val allocatedSumCents = state.settings.budgetEnvelopes.sumOf { it.amountCents }
-    // Planned allocations and actual available cash are different:
-    // actual cash already reflects purchases, while positive envelope balances
-    // are still reserved and must not be counted as freely spendable.
+    // Only money actually reserved in envelope balances is counted as allocated.
+    // The envelope amount is a spending cap, not proof that cash has been set aside.
+    val allocatedSumCents = state.budgetEnvelopeBalances.values.sumOf { it.coerceAtLeast(0L) }
+    // Reserved envelope cash is already part of total wealth, but is not freely spendable.
     val plannedRemainingBudgetCents = effectiveBudgetTotalCents - allocatedSumCents
     // Keep the available-cash calculation identical to the dashboard.
     // Legacy personal history is already included in the family account balance.
@@ -271,14 +271,14 @@ fun BudgetScreen(
                         }
                     }
                     SummaryTile(
-                        title = "الميزانية",
+                        title = "إجمالي الثروة",
                         value = MoneyFormat.formatDzd(effectiveBudgetTotalCents, privacy),
                         icon = Icons.Rounded.AccountBalanceWallet,
                         accent = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f)
                     , privacyMode = privacy)
                     SummaryTile(
-                        title = "المخصص",
+                        title = "المخصص فعلياً",
                         value = MoneyFormat.formatDzd(allocatedSumCents, privacy),
                         icon = Icons.Rounded.PieChart,
                         accent = GoldAccent,
