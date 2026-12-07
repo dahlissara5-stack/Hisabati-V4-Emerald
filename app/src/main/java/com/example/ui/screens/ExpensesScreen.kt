@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -109,6 +110,15 @@ fun ExpensesScreen(
         mutableStateOf(MoneyFormat.formatNumberOnly(state.settings.marketBudgetCents))
     }
     var recentSearch by remember { mutableStateOf("") }
+    var currentDayISO by remember { mutableStateOf(DateUtils.todayISO()) }
+    LaunchedEffect(Unit) {
+        // Refresh the active list at the local day boundary even if the screen stays open.
+        while (true) {
+            val latestDay = DateUtils.todayISO()
+            if (latestDay != currentDayISO) currentDayISO = latestDay
+            delay(60_000)
+        }
+    }
     var selectedExpenseYM by remember(state.currentYM) { mutableStateOf(state.currentYM) }
     var expenseMonthMenuExpanded by remember { mutableStateOf(false) }
     var showMarketArchive by remember { mutableStateOf(false) }
@@ -200,7 +210,7 @@ fun ExpensesScreen(
         }
     }
 
-    val todayISO = DateUtils.todayISO()
+    val todayISO = currentDayISO
     val todayMarketItems = remember(state.marketItems, todayISO) {
         state.marketItems.filter { it.dateISO.isBlank() || it.dateISO == todayISO }
     }
