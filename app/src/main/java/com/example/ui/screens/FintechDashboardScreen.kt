@@ -61,10 +61,10 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     } else {
         listOf(activePalette.headerStart, activePalette.headerEnd, activePalette.lightSecondary)
     }
-    // Ordinary cards follow the active theme; the hero remains a high-contrast gradient.
-    val dashboardSurface = if (isDarkDashboard) Color(0xFF171D2B) else Color(0xFFF7F3FF)
-    val dashboardBorder = if (isDarkDashboard) Color(0xFF39445D) else activePalette.lightContainer
-    val dashboardAccent = if (isDarkDashboard) activePalette.darkSecondary else activePalette.lightSecondary
+    // Ordinary dashboard surfaces use the active Material palette in both themes.
+    val dashboardSurface = MaterialTheme.colorScheme.surface
+    val dashboardBorder = MaterialTheme.colorScheme.outline
+    val dashboardAccent = MaterialTheme.colorScheme.secondary
     val dashboardIdentityAccents = if (isDarkDashboard) {
         listOf(
             activePalette.darkHeaderStart,
