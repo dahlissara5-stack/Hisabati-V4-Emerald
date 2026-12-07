@@ -150,6 +150,10 @@ object LedgerCalculator {
         else -> null
     }
 
+    /** Identifies a returned personal-loan transfer that must stay linked to its debt record. */
+    fun isPersonalLoanRepayment(tx: TransactionEntity): Boolean =
+        tx.category == "loan_repayment" || tx.name.startsWith("استرجاع قرض من:")
+
     fun isInternalTransfer(tx: TransactionEntity): Boolean =
         tx.type == "transfer" || tx.category == "account_transfer" || tx.category == "transfer"
 

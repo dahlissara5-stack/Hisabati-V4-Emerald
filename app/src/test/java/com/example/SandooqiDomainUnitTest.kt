@@ -22,6 +22,32 @@ import org.junit.Test
 class SandooqiDomainUnitTest {
 
     @Test
+    fun personalLoanRepaymentsAreRecognizedAndProtectedFromGeneralLedgerDeletion() {
+        val repayment = TransactionEntity(
+            ym = "2026-12", dateISO = "2026-12-07", accountId = "family",
+            type = "transfer", category = "loan_repayment",
+            name = "استرجاع قرض من: أحمد", amountCents = 100_000L,
+            transferFromAccountId = "external", transferToAccountId = "family"
+        )
+        val legacyNamedRepayment = repayment.copy(category = "transfer")
+        val disbursement = repayment.copy(
+            category = "loan_disbursement",
+            name = "قرض إلى: أحمد",
+            transferFromAccountId = "family",
+            transferToAccountId = "external"
+        )
+        val ordinaryIncome = repayment.copy(
+            type = "in", category = "extra", name = "دخل إضافي",
+            transferFromAccountId = null, transferToAccountId = null
+        )
+
+        assertTrue(LedgerCalculator.isPersonalLoanRepayment(repayment))
+        assertTrue(LedgerCalculator.isPersonalLoanRepayment(legacyNamedRepayment))
+        assertTrue(!LedgerCalculator.isPersonalLoanRepayment(disbursement))
+        assertTrue(!LedgerCalculator.isPersonalLoanRepayment(ordinaryIncome))
+    }
+
+    @Test
     fun personalLoanDisbursementAndRepaymentChangeCashOnlyNotIncomeOrExpenses() {
         val loan = CreditorDebtEntity(
             creditor = "أحمد", item = "قرض شخصي", activity = "قرض شخصي",

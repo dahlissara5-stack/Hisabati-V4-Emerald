@@ -555,6 +555,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = txDao.getById(tx.id)
             when {
                 current == null -> "العملية غير موجودة أو حُذفت مسبقاً"
+                LedgerCalculator.isPersonalLoanRepayment(current) ->
+                    "لا يمكن حذف حركة استرجاع قرض من السجل العام؛ استخدم إدارة القروض حتى يبقى رصيد القرض والخزينة متطابقين"
                 current.transferId != null -> {
                     if (txDao.countByTransferId(current.transferId) != 2) {
                         "تعذر حذف التحويل بأمان: طرفا التحويل غير مكتملين"
