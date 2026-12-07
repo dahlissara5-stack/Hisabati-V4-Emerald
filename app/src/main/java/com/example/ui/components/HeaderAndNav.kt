@@ -211,15 +211,21 @@ fun SandooqiBottomNav(
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
     val lightNavigation = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val navAccent = MaterialTheme.colorScheme.primary
     Surface(
-        color = if (lightNavigation) Color.White.copy(alpha = 0.97f) else DarkSurface.copy(alpha = 0.98f),
-        shape = RoundedCornerShape(22.dp),
-        tonalElevation = if (lightNavigation) 1.dp else 2.dp,
-        shadowElevation = if (lightNavigation) 3.dp else 2.dp,
+        color = if (lightNavigation) Color.White.copy(alpha = 0.98f) else DarkSurface.copy(alpha = 0.98f),
+        shape = RoundedCornerShape(26.dp),
+        tonalElevation = if (lightNavigation) 2.dp else 3.dp,
+        shadowElevation = if (lightNavigation) 9.dp else 7.dp,
         border = BorderStroke(
             1.dp,
-            if (lightNavigation) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-            else MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+            Brush.linearGradient(
+                listOf(
+                    navAccent.copy(alpha = if (lightNavigation) 0.30f else 0.48f),
+                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f),
+                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f)
+                )
+            )
         ),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -248,7 +254,6 @@ fun SandooqiBottomNav(
     }
 }
 
-
 @Composable
 private fun NavPrimaryItem(
     tab: MainNavTab,
@@ -264,9 +269,14 @@ private fun NavPrimaryItem(
     val inactiveTint = MaterialTheme.colorScheme.onSurfaceVariant
     val shape = RoundedCornerShape(if (isHome) 21.dp else 17.dp)
     val glowElevation by animateDpAsState(
-        targetValue = if (selected) 5.dp else 0.dp,
-        animationSpec = tween(durationMillis = 220),
+        targetValue = if (selected) 7.dp else 0.dp,
+        animationSpec = tween(durationMillis = 260),
         label = "nav_selected_glow"
+    )
+    val indicatorWidth by animateDpAsState(
+        targetValue = if (selected) 20.dp else 0.dp,
+        animationSpec = tween(durationMillis = 280),
+        label = "nav_selected_indicator"
     )
     Surface(
         onClick = onClick,
@@ -308,8 +318,18 @@ private fun NavPrimaryItem(
                 modifier = Modifier
                     .size(if (isHome) 33.dp else 29.dp)
                     .clip(androidx.compose.foundation.shape.CircleShape)
-                    .background(if (selected) Color.White.copy(alpha = 0.20f) else Color.Transparent)
-                    .border(if (selected) 1.dp else 0.dp, if (selected) Color.White.copy(alpha = 0.30f) else Color.Transparent, androidx.compose.foundation.shape.CircleShape),
+                    .shadow(
+                        elevation = if (selected) 5.dp else 0.dp,
+                        shape = androidx.compose.foundation.shape.CircleShape,
+                        ambientColor = accent.copy(alpha = 0.26f),
+                        spotColor = accent.copy(alpha = 0.34f)
+                    )
+                    .background(
+                        if (selected) Brush.linearGradient(
+                            listOf(Color.White.copy(alpha = 0.34f), Color.White.copy(alpha = 0.12f))
+                        ) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
+                    )
+                    .border(if (selected) 1.dp else 0.dp, if (selected) Color.White.copy(alpha = 0.42f) else Color.Transparent, androidx.compose.foundation.shape.CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -329,6 +349,14 @@ private fun NavPrimaryItem(
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(2.dp))
+            Box(
+                Modifier
+                    .width(indicatorWidth)
+                    .height(3.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = if (selected) 0.96f else 0f))
             )
         }
     }
