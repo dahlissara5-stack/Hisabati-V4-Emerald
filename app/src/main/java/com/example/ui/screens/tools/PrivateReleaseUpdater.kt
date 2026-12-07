@@ -67,7 +67,7 @@ private data class PrivateRelease(
     val notes: String,
     val assetId: Long,
     val assetSize: Long,
-    val sha256: String?
+    val sha256: String
 )
 
 @Composable
@@ -357,7 +357,11 @@ private object PrivateReleaseClient {
                 notes = json.optString("body"),
                 assetId = asset.getLong("id"),
                 assetSize = asset.optLong("size"),
-                sha256 = asset.optString("digest").takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")
+                sha256 = asset.optString("digest")
+                    .takeIf { it.startsWith("sha256:") }
+                    ?.removePrefix("sha256:")
+                    ?.takeIf { it.matches(Regex("[0-9a-fA-F]{64}")) }
+                    ?: error("لا يحتوي ملف APK على بصمة SHA-256 صالحة؛ أوقفت التحديث للحماية.")
             )
         }
     }
@@ -385,7 +389,7 @@ private object PrivateReleaseClient {
                 destination.outputStream().use { output -> input.copyTo(output) }
             }
         }
-        if (release.sha256 != null) {
+        run {
             val actual = MessageDigest.getInstance("SHA-256").digest(destination.readBytes())
                 .joinToString("") { "%02x".format(it) }
             if (!actual.equals(release.sha256, ignoreCase = true)) {
