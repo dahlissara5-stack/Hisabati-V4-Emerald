@@ -36,6 +36,7 @@ import com.example.data.backup.BackupManager
 import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
+import com.example.domain.SewingMonthlyReportCalculator
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MonthPickerRow
 import com.example.ui.components.SandooqiCard
@@ -111,19 +112,15 @@ fun ReportsScreen(
     val monthlySewingServices = remember(state.sewServices, rep.ym) {
         state.sewServices.filter { it.ym == rep.ym }
     }
-    val sewingSalesCents = monthlySewingOrders.filterNot { it.isCancelled }.sumOf { it.totalCents } +
-        monthlySewingServices.sumOf { it.priceCents }
-    // laborCents is the tailoring fee charged to the customer, not a workshop expense.
-    // Only recorded material and service-supply costs are deducted here.
-    val sewingCostsCents = monthlySewingOrders.filterNot { it.isCancelled }
-        .sumOf { it.materialCostCents } +
-        monthlySewingServices.sumOf { it.threadCostCents + it.suppliesCostCents }
-    val sewingCollectedCents = monthlySewingOrders.filterNot { it.isCancelled }
-        .sumOf { (it.paidCents - it.refundedCents).coerceAtLeast(0L) } +
-        monthlySewingServices.sumOf { it.paidCents.coerceAtLeast(0L) }
-    val sewingReceivablesCents = (sewingSalesCents - sewingCollectedCents).coerceAtLeast(0L)
-    val sewingRealizedNetCents = sewingCollectedCents - sewingCostsCents
-    val sewingExpectedNetCents = sewingSalesCents - sewingCostsCents
+    val monthlySewingSummary = remember(state.orders, state.sewServices, rep.ym) {
+        SewingMonthlyReportCalculator.calculate(rep.ym, state.orders, state.sewServices)
+    }
+    val sewingSalesCents = monthlySewingSummary.salesCents
+    val sewingCostsCents = monthlySewingSummary.costsCents
+    val sewingCollectedCents = monthlySewingSummary.collectedCents
+    val sewingReceivablesCents = monthlySewingSummary.receivablesCents
+    val sewingRealizedNetCents = monthlySewingSummary.realizedNetCents
+    val sewingExpectedNetCents = monthlySewingSummary.expectedNetCents
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
