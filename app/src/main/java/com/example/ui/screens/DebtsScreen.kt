@@ -302,6 +302,9 @@ fun DebtsScreen(
             0 -> {
                 // Top 3 Summary Tiles
                 item {
+                    val personalLoansOutstandingCents = state.debts
+                        .filter { it.kind == "personal_loan" && !it.settled }
+                        .sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             StatTile(
@@ -319,6 +322,14 @@ fun DebtsScreen(
                                 modifier = Modifier.weight(1f)
                             , privacyMode = privacy)
                         }
+                        StatTile(
+                            label = "قروض أقرضتها للآخرين",
+                            value = MoneyFormat.formatDzd(personalLoansOutstandingCents, privacy),
+                            accentColor = MaterialTheme.colorScheme.primary,
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.fillMaxWidth(),
+                            privacyMode = privacy
+                        )
                         StatTile(
                             label = "كراء للدفع (عليه)",
                             value = MoneyFormat.formatDzd(openRentPayablesCents, privacy),
