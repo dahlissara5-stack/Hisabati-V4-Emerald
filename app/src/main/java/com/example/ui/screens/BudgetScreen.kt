@@ -107,8 +107,8 @@ fun BudgetScreen(
     // are still reserved and must not be counted as freely spendable.
     val plannedRemainingBudgetCents = effectiveBudgetTotalCents - allocatedSumCents
     // Keep the available-cash calculation identical to the dashboard.
-    val mainAccountBalanceCents = state.currentReport.family.balanceCents +
-        state.currentReport.personal.balanceCents
+    // Legacy personal history is already included in the family account balance.
+    val mainAccountBalanceCents = state.currentReport.family.balanceCents
     val remainingBudgetCents = BalanceSummaryCalculator.availableMainBalanceCents(
         mainAccountBalanceCents, state.budgetEnvelopeBalances.values
     )
