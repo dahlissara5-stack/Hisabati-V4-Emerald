@@ -197,8 +197,14 @@ fun ToolsScreen(
             backupScope.launch {
                 try {
                     val json = withContext(Dispatchers.IO) { viewModel.exportJsonBackup() }
-                    val uploaded = googleDriveService.uploadBackup(token, json)
-                    viewModel.showToast("تم رفع النسخة إلى Google Drive بنجاح")
+                    googleDriveService.uploadBackup(token, json)
+                    context.getSharedPreferences("hisabati_google_drive_backup", android.content.Context.MODE_PRIVATE)
+                        .edit()
+                        .putBoolean("auto_backup_enabled", true)
+                        .putLong("last_auto_backup_at", System.currentTimeMillis())
+                        .putString("last_auto_backup_status", "success")
+                        .apply()
+                    viewModel.showToast("تم رفع النسخة وتفعيل الحفظ التلقائي أثناء استخدام التطبيق")
                     googleDriveBackups = googleDriveService.listBackups(token)
                 } catch (error: Exception) {
                     viewModel.showToast("تعذر رفع النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")
