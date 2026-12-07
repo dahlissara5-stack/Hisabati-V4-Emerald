@@ -331,21 +331,13 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("تفصيل الأرصدة", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                        Text("الحسابات الثلاثة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("الحسابات الفعلية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     AccountBalanceLine(
                         title = report.family.title,
                         amount = report.family.balanceCents,
                         icon = Icons.Outlined.Home,
                         tint = dashboardAccent,
-                        privacy = state.settings.privacyMode
-                    )
-                    HorizontalDivider(color = dashboardBorder.copy(alpha = 0.75f))
-                    AccountBalanceLine(
-                        title = report.personal.title,
-                        amount = report.personal.balanceCents,
-                        icon = Icons.Outlined.PersonOutline,
-                        tint = Color(0xFF0EA5E9),
                         privacy = state.settings.privacyMode
                     )
                     HorizontalDivider(color = dashboardBorder.copy(alpha = 0.75f))
