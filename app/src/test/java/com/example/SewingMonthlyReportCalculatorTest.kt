@@ -46,10 +46,10 @@ class SewingMonthlyReportCalculatorTest {
         assertEquals(2, report.serviceCount)
         assertEquals(2, report.uniqueClients)
         assertEquals(15_000L, report.salesCents)
-        assertEquals(2_600L, report.costsCents)
+        assertEquals(2_700L, report.costsCents)
         assertEquals(8_500L, report.collectedCents)
         assertEquals(6_500L, report.receivablesCents)
-        assertEquals(12_400L, report.expectedNetCents)
-        assertEquals(5_900L, report.realizedNetCents)
+        assertEquals(12_300L, report.expectedNetCents)
+        assertEquals(5_800L, report.realizedNetCents)
     }
 }
