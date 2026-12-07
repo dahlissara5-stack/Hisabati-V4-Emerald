@@ -179,6 +179,30 @@ abstract class SandooqiDatabase : RoomDatabase() {
                     db.execSQL("ALTER TABLE market_items ADD COLUMN dateISO TEXT NOT NULL DEFAULT ''")
                     db.execSQL("UPDATE market_items SET dateISO = date('now', 'localtime') WHERE dateISO = ''")
                 }
+
+                // Preserve obligation scheduling/suspension data already present on some installs.
+                fun hasColumn(table: String, column: String): Boolean {
+                    db.query("PRAGMA table_info(`$table`)").use { cursor ->
+                        val nameIndex = cursor.getColumnIndex("name")
+                        while (cursor.moveToNext()) {
+                            if (nameIndex >= 0 && cursor.getString(nameIndex) == column) return true
+                        }
+                    }
+                    return false
+                }
+
+                if (!hasColumn("obligations", "dueDayOfMonth")) {
+                    db.execSQL("ALTER TABLE obligations ADD COLUMN dueDayOfMonth INTEGER NOT NULL DEFAULT 1")
+                }
+                if (!hasColumn("obligations", "isPaused")) {
+                    db.execSQL("ALTER TABLE obligations ADD COLUMN isPaused INTEGER NOT NULL DEFAULT 0")
+                }
+                if (!hasColumn("obligations", "pausedAtYM")) {
+                    db.execSQL("ALTER TABLE obligations ADD COLUMN pausedAtYM TEXT NOT NULL DEFAULT ''")
+                }
+                if (!hasColumn("obligations", "suspendedMonthsCsv")) {
+                    db.execSQL("ALTER TABLE obligations ADD COLUMN suspendedMonthsCsv TEXT NOT NULL DEFAULT ''")
+                }
             }
         }
 
