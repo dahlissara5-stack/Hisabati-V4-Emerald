@@ -51,25 +51,42 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    // Futuristic glass treatment: a lilac highlight in light mode and a
-    // cool midnight depth in dark mode, with a stronger floating-card silhouette.
+    // Palette-aware glass treatment: card depth and highlights follow the
+    // active Material color scheme without changing any stored theme settings.
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val cardShape = MaterialTheme.shapes.large
+    val palettePrimary = MaterialTheme.colorScheme.primary
+    val paletteSecondary = MaterialTheme.colorScheme.secondary
+    val paletteTertiary = MaterialTheme.colorScheme.tertiary
     val cardBrush = if (lightSurface) {
-        Brush.linearGradient(listOf(containerColor, Color(0xFFFAF8FF), Color(0xFFF0ECFF)))
+        Brush.linearGradient(
+            listOf(
+                containerColor,
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f),
+                containerColor
+            )
+        )
     } else {
-        Brush.linearGradient(listOf(containerColor, Color(0xFF1B2940), Color(0xFF151C2C)))
+        Brush.linearGradient(
+            listOf(
+                containerColor,
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f),
+                containerColor
+            )
+        )
     }
+    val cardBorder = if (lightSurface) {
+        palettePrimary.copy(alpha = 0.24f)
+    } else {
+        paletteSecondary.copy(alpha = 0.34f)
+    }
+    val cardHighlight = if (lightSurface) paletteSecondary else paletteTertiary
     Surface(
         shape = cardShape,
         color = containerColor,
         tonalElevation = 1.dp,
         shadowElevation = if (lightSurface) 2.dp else 1.dp,
-        border = BorderStroke(
-            1.dp,
-            if (lightSurface) Color(0xFF9B83E8).copy(alpha = 0.38f)
-            else borderColor.copy(alpha = 0.72f)
-        ),
+        border = BorderStroke(1.dp, cardBorder),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
@@ -81,7 +98,7 @@ fun SandooqiCard(
                 Modifier.align(Alignment.TopEnd).padding(end = 14.dp, top = 0.dp)
                     .fillMaxWidth(0.28f).height(2.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Brush.horizontalGradient(listOf(Color.Transparent, if (lightSurface) Color(0xFF8B5CF6).copy(alpha = 0.55f) else Color(0xFF49E7B5).copy(alpha = 0.55f))))
+                    .background(Brush.horizontalGradient(listOf(Color.Transparent, cardHighlight.copy(alpha = 0.62f))))
             )
             Column(
                 modifier = Modifier.fillMaxWidth().animateContentSize(
