@@ -155,7 +155,7 @@ class GoogleDriveBackupService(
         val cachedId = preferences.getString(KEY_FOLDER_ID, null)
         if (!cachedId.isNullOrBlank()) {
             val cached = getFileMetadata(accessToken, cachedId)
-            if (cached?.optString("mimeType") == FOLDER_MIME && cached.optString("trashed") != "true") {
+            if (cached != null && cached.optString("mimeType") == FOLDER_MIME && cached.optString("trashed") != "true") {
                 return cachedId
             }
             preferences.edit().remove(KEY_FOLDER_ID).apply()
