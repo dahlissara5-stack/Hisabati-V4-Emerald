@@ -65,6 +65,19 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     val dashboardSurface = if (isDarkDashboard) Color(0xFF171D2B) else Color(0xFFF7F3FF)
     val dashboardBorder = if (isDarkDashboard) Color(0xFF39445D) else activePalette.lightContainer
     val dashboardAccent = if (isDarkDashboard) activePalette.darkSecondary else activePalette.lightSecondary
+    val dashboardIdentityAccents = if (isDarkDashboard) {
+        listOf(
+            activePalette.darkHeaderStart,
+            activePalette.darkHeaderEnd,
+            if (activePalette.key == "emerald") VividViolet else activePalette.darkSecondary
+        )
+    } else {
+        listOf(
+            activePalette.headerStart,
+            activePalette.headerEnd,
+            if (activePalette.key == "emerald") VividViolet else activePalette.lightSecondary
+        )
+    }
     val openOrders = state.orders.filter { !it.isCancelled }
     val activeOrders = openOrders.count { !it.isDone }
     val completedOrders = openOrders.count { it.isDone }
@@ -133,7 +146,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         style = MaterialTheme.typography.bodySmall
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        listOf(Color(0xFF34D399), Color(0xFF258BFF), Color(0xFFB56BFF)).forEach { tint ->
+                        dashboardIdentityAccents.forEach { tint ->
                             Box(
                                 Modifier
                                     .size(width = 28.dp, height = 5.dp)
