@@ -32,7 +32,7 @@ class GoogleDriveBackupService(
 
     suspend fun listBackups(accessToken: String): List<RemoteBackup> = withContext(Dispatchers.IO) {
         requireToken(accessToken)
-        val query = "'appDataFolder' in parents and trashed = false and name contains 'Hisabati_V4_Backup'"
+        val query = "'appDataFolder' in parents and trashed = false and (name contains 'Hisabati_V4_Backup' or name = 'hisabati_emerald_backup.json')"
         val encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8.name())
         val url = "$FILES_URL?q=$encodedQuery&spaces=appDataFolder&orderBy=modifiedTime%20desc&pageSize=100&fields=files(id,name,modifiedTime,size)"
         val request = Request.Builder()
