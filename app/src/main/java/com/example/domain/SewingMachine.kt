@@ -16,7 +16,9 @@ data class SewingMachine(
     val lastMaintenanceDateISO: String = "",
     val notes: String = "",
     val accessories: List<SewingMachineAccessory> = emptyList(),
-    val maintenanceRecords: List<SewingMaintenanceRecord> = emptyList()
+    val maintenanceRecords: List<SewingMaintenanceRecord> = emptyList(),
+    val isOperating: Boolean = false,
+    val operatingStartedAtEpochMillis: Long = 0L
 )
 
 data class SewingMaintenanceRecord(
