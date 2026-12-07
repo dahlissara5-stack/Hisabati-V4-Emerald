@@ -1631,6 +1631,21 @@ private fun ExpenseDonutCard(
         MaterialTheme.colorScheme.primary, GoldAccent, MaterialTheme.colorScheme.tertiary,
         ExpenseRed, SewingAccent, IncomeGreen
     )
+    val chartTransition = rememberInfiniteTransition(label = "expense-donut-energy")
+    val pulse by chartTransition.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1900, easing = FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "expense-donut-pulse"
+    )
+    val reveal by animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = tween(durationMillis = 900, easing = FastOutSlowInEasing),
+        label = "expense-donut-reveal"
+    )
     SandooqiCard {
         SectionHeader(
             title = "توزيع مصروفات الشهر",
@@ -1656,15 +1671,26 @@ private fun ExpenseDonutCard(
                 ) {
                     Canvas(Modifier.fillMaxSize()) {
                         var angle = -90f
+                        val strokeWidth = 17.dp.toPx() * pulse
                         breakdown.forEachIndexed { i, entry ->
                             val sweep = entry.second.toFloat() / totalCents.toFloat() * 360f
                             if (sweep > 0f) {
                                 drawArc(
-                                    color = colors[i % colors.size],
+                                    color = colors[i % colors.size].copy(alpha = 0.16f),
                                     startAngle = angle,
                                     sweepAngle = sweep,
                                     useCenter = false,
-                                    style = Stroke(width = 17.dp.toPx())
+                                    style = Stroke(width = strokeWidth + 9.dp.toPx())
+                                )
+                                drawArc(
+                                    color = colors[i % colors.size],
+                                    startAngle = angle,
+                                    sweepAngle = sweep * reveal,
+                                    useCenter = false,
+                                    style = Stroke(
+                                        width = strokeWidth,
+                                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                    )
                                 )
                             }
                             angle += sweep
