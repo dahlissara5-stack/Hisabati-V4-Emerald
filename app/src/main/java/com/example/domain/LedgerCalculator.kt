@@ -150,6 +150,22 @@ object LedgerCalculator {
         else -> null
     }
 
+    /** Normalizes the retired personal account alias to the current main account. */
+    fun normalizeAccountId(accountId: String): String =
+        if (accountId == "personal") "family" else accountId
+
+    /** Cash reserved in budget envelopes is not available for new saving or lending. */
+    fun unreservedFamilyBalance(familyBalanceCents: Long, reservedEnvelopeCents: Long): Long =
+        (familyBalanceCents - reservedEnvelopeCents.coerceAtLeast(0L)).coerceAtLeast(0L)
+
+    /** Reserved envelope cash remains part of treasury carryover; only actual savings leave it. */
+    fun carryForwardAfterMonthClose(familyBalanceCents: Long, savedAmountCents: Long): Long =
+        (familyBalanceCents - savedAmountCents.coerceAtLeast(0L)).coerceAtLeast(0L)
+
+    /** A linked purchase transaction cannot be removed after its debt has any recorded repayment. */
+    fun isTransactionForPaidDebt(tx: TransactionEntity, debt: CreditorDebtEntity?): Boolean =
+        debt != null && tx.homeDebtId == debt.id && debt.paidCents > 0L
+
     /** Identifies a returned personal-loan transfer that must stay linked to its debt record. */
     fun isPersonalLoanRepayment(tx: TransactionEntity): Boolean =
         tx.category == "loan_repayment" || tx.name.startsWith("استرجاع قرض من:")

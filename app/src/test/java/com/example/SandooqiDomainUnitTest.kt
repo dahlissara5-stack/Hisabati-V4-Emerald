@@ -749,4 +749,74 @@ class SandooqiDomainUnitTest {
         assertNull(BackupManager.decodeJson(futureBackup))
     }
 
+
+    @Test
+    fun monthClose_keepsReservedBudgetEnvelopeCashInTreasuryCarryover() {
+        val familyCash = 10_000L
+        val reservedEnvelopes = 3_000L
+        val actualSavings = 1_000L
+
+        assertEquals(
+            7_000L,
+            LedgerCalculator.unreservedFamilyBalance(familyCash, reservedEnvelopes)
+        )
+        // Saving is limited to unreserved cash, but the reserved 3,000 remains
+        // physically in the treasury and must not disappear from next month's cash.
+        assertEquals(
+            9_000L,
+            LedgerCalculator.carryForwardAfterMonthClose(familyCash, actualSavings)
+        )
+    }
+
+    @Test
+    fun legacyPersonalTransferAlias_isNormalizedOnBothTransferRows() {
+        assertEquals("family", LedgerCalculator.normalizeAccountId("personal"))
+        assertEquals("sewing", LedgerCalculator.normalizeAccountId("sewing"))
+
+        val from = LedgerCalculator.normalizeAccountId("sewing")
+        val to = LedgerCalculator.normalizeAccountId("personal")
+        val transferRows = listOf(
+            TransactionEntity(
+                id = 1L, ym = "2026-12", dateISO = "2026-12-07",
+                accountId = from, type = "transfer", category = "account_transfer",
+                name = "تحويل", amountCents = 1_000L,
+                transferFromAccountId = from, transferToAccountId = to
+            ),
+            TransactionEntity(
+                id = 2L, ym = "2026-12", dateISO = "2026-12-07",
+                accountId = to, type = "transfer", category = "account_transfer",
+                name = "تحويل", amountCents = 1_000L,
+                transferFromAccountId = from, transferToAccountId = to
+            )
+        )
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-12", transferRows, emptyMap(),
+            SandooqiSettings(sewingOpeningCents = 5_000L)
+        )
+
+        assertEquals(1_000L, report.family.transferInCents)
+        assertEquals(1_000L, report.sewing.transferOutCents)
+        assertEquals(1_000L, report.family.balanceCents)
+        assertEquals(4_000L, report.sewing.balanceCents)
+    }
+
+    @Test
+    fun linkedDebtTransaction_isProtectedOnlyAfterDebtHasBeenPartiallyPaid() {
+        val debt = CreditorDebtEntity(
+            id = 77L, creditor = "المحل", item = "مشتريات",
+            amountCents = 5_000L, paidCents = 1_000L,
+            dateISO = "2026-12-01", ym = "2026-12", kind = "home_debt"
+        )
+        val linkedPayment = TransactionEntity(
+            id = 8L, ym = "2026-12", dateISO = "2026-12-07",
+            accountId = "family", type = "out", category = "debt_payment",
+            name = "تسديد دين مشتريات", amountCents = 4_000L,
+            homeDebtId = debt.id
+        )
+
+        assertTrue(LedgerCalculator.isTransactionForPaidDebt(linkedPayment, debt))
+        assertTrue(!LedgerCalculator.isTransactionForPaidDebt(linkedPayment, debt.copy(paidCents = 0L)))
+        assertTrue(!LedgerCalculator.isTransactionForPaidDebt(linkedPayment.copy(homeDebtId = null), debt))
+    }
+
 }
