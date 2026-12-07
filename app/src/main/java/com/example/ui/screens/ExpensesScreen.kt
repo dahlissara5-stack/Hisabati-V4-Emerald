@@ -240,9 +240,11 @@ fun ExpensesScreen(
     }
 
     val monthSpent = state.currentReport.family.recordedExpenseCents
-    // The unified family budget follows this month's actual income so the
-    // remaining amount updates whenever salary/income or expenses change.
+    // Monthly income is the original budget; available budget is income minus
+    // this month's recorded expenses. This is display-only and does not alter
+    // ledger balances or transaction calculations.
     val monthBudget = state.currentReport.family.externalIncomeCents
+    val monthAvailable = monthBudget - monthSpent
     val progress = if (monthBudget > 0L) min(1f, monthSpent.toFloat() / monthBudget.toFloat()) else 0f
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
@@ -443,8 +445,31 @@ fun ExpensesScreen(
                                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
                                         ) {
                                             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
-                                                Text("الميزانية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                Text(MoneyFormat.formatDzd(monthBudget, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                                Text("الميزانية المتاحة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Text(
+                                                    MoneyFormat.formatDzd(monthAvailable, privacy),
+                                                    modifier = (if (privacy) Modifier.blur(7.dp) else Modifier).testTag("family_budget_available_amount"),
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (monthAvailable < 0L) ExpenseRed else MaterialTheme.colorScheme.primary
+                                                )
+                                            }
+                                        }
+                                        Surface(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.06f),
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f))
+                                        ) {
+                                            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
+                                                Text("الدخل الأصلي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Text(
+                                                    MoneyFormat.formatDzd(monthBudget, privacy),
+                                                    modifier = (if (privacy) Modifier.blur(7.dp) else Modifier).testTag("family_budget_original_income_amount"),
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.tertiary
+                                                )
                                             }
                                         }
                                     }
@@ -464,10 +489,11 @@ fun ExpensesScreen(
                                     }
                                     Text(
                                         text = when {
-                                            monthBudget <= 0L -> "لم تُحدد ميزانية شهرية بعد"
-                                            progress >= 1f -> "تم بلوغ الميزانية الشهرية"
-                                            progress >= 0.9f -> "تنبيه: اقتربت من الحد الشهري"
-                                            else -> "المتبقي: ${MoneyFormat.formatDzd((monthBudget - monthSpent).coerceAtLeast(0L), privacy)}"
+                                            monthBudget <= 0L -> "لم يُسجل دخل لهذا الشهر بعد"
+                                            monthAvailable < 0L -> "تم تجاوز الدخل الشهري بمقدار: ${MoneyFormat.formatDzd(-monthAvailable, privacy)}"
+                                            monthAvailable == 0L -> "انتهى المبلغ المتاح لهذا الشهر"
+                                            progress >= 0.9f -> "تنبيه: اقتربت من استهلاك الدخل الشهري"
+                                            else -> "المتاح الآن: ${MoneyFormat.formatDzd(monthAvailable, privacy)}"
                                         }, modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
