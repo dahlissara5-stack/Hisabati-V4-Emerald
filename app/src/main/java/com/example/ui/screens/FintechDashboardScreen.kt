@@ -272,7 +272,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                                 Text("الراتب", color = Color.White.copy(alpha = 0.88f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                             }
                             Text(
-                                MoneyFormat.formatDzd(report.family.balanceCents + report.personal.balanceCents, false),
+                                MoneyFormat.formatDzd(report.family.balanceCents, false),
                                 modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
                                 color = Color.White,
                                 fontSize = 20.sp,
