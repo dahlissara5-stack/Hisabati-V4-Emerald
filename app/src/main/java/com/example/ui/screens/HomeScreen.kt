@@ -4,6 +4,7 @@ import com.example.ui.components.SectionPdfExportButton
 import com.example.ui.components.DimensionalGlyph
 import coil.compose.AsyncImage
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateFloat
@@ -26,7 +27,11 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -61,6 +66,7 @@ import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.delay
 
 @Composable
 fun HomeScreen(
@@ -425,6 +431,38 @@ fun HomeScreen(
                     expenseGroups.isNotEmpty() -> "أعلى بند إنفاق هذا الشهر هو ${expenseGroups.first().first} بقيمة ${MoneyFormat.formatDzd(expenseGroups.first().second, privacy)}."
                     else -> "ابدأ بتسجيل العمليات بانتظام حتى تصبح التوقعات والتوصيات أكثر دقة."
                 }
+                val advisorInsights = buildList {
+                    add(leadingInsight)
+                    if (unusualCategoryIncreases.isNotEmpty()) {
+                        add("راجع بند ${unusualCategoryIncreases.first().first}؛ فقد ارتفع إنفاقه مقارنة بالفترة نفسها من الشهر الماضي.")
+                    }
+                    if (expenseChangePct != null && previousPeriodExpenses > 0L) {
+                        add(
+                            if (expenseChangePct > 0) "المصروفات أعلى بنسبة $expenseChangePct% من الفترة نفسها الشهر الماضي؛ راجع المشتريات القادمة."
+                            else if (expenseChangePct < 0) "المصروفات أقل بنسبة ${kotlin.math.abs(expenseChangePct)}% من الفترة نفسها الشهر الماضي؛ حافظ على هذا التوازن."
+                            else "المصروفات مساوية للفترة نفسها الشهر الماضي؛ واصل متابعة البنود الرئيسية."
+                        )
+                    }
+                    if (state.billSpikes.isNotEmpty()) {
+                        val spike = state.billSpikes.first()
+                        add("فاتورة ${spike.name} أعلى بنسبة ${spike.increasePct}%؛ تحقق من سبب الزيادة.")
+                    }
+                    if (overdueOrders > 0) {
+                        add("تابع $overdueOrders طلبيات متأخرة وحدّث مواعيد تسليمها.")
+                    }
+                    if (state.lowStockMaterialsCount > 0) {
+                        add("راجع مخزون الخياطة؛ هناك ${state.lowStockMaterialsCount} مواد عند الحد الأدنى.")
+                    }
+                }.distinct()
+                var insightIndex by remember(advisorInsights) { mutableIntStateOf(0) }
+                LaunchedEffect(advisorInsights) {
+                    if (advisorInsights.size > 1) {
+                        while (true) {
+                            delay(6500)
+                            insightIndex = (insightIndex + 1) % advisorInsights.size
+                        }
+                    }
+                }
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
@@ -445,12 +483,17 @@ fun HomeScreen(
                                 fontWeight = FontWeight.ExtraBold
                             )
                         }
-                        Text(
-                            text = leadingInsight,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier
-                        )
+                        Crossfade(
+                            targetState = advisorInsights[insightIndex.coerceIn(advisorInsights.indices)],
+                            label = "advisor-insight-transition"
+                        ) { insight ->
+                            Text(
+                                text = insight,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                            )
+                        }
                         Text(
                             text = "توصية مبنية على البيانات المسجلة داخل التطبيق، وليست نصيحة مالية مضمونة.",
                             style = MaterialTheme.typography.labelSmall,
