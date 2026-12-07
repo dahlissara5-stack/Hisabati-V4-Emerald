@@ -54,7 +54,7 @@ private fun SewingMaintenanceSection(
     val privacy = state.settings.privacyMode
     val machines = state.settings.sewingMachines
     val maintenanceTodayISO = DateUtils.todayISO()
-    var timerNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var timerNow by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(machines.any { it.isOperating }) {
         if (machines.any { it.isOperating }) {
             while (true) {
@@ -298,7 +298,7 @@ private fun SewingMaintenanceSection(
                 Text("تاريخ الشراء: ${machine.purchaseDateISO.ifBlank { "غير مسجل" }}")
                 Text(if (machine.condition == "new") "الحالة: جديدة" else "الحالة: قديمة")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = {
+                    OutlinedButton(enabled = !machine.isOperating, onClick = {
                         draft = machine
                         machineOperatingHoursInput = machine.operatingHours.toString()
                         machineMaintenanceIntervalInput = machine.maintenanceIntervalHours.toString()
