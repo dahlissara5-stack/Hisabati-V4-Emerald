@@ -1,9 +1,7 @@
-# Sewing machine maintenance hours
+# Automatic sewing machine operating hours
 
-The next hour-based service threshold is calculated from the hour-meter reading recorded when the service was performed:
+Each machine stores its running state and start timestamp in the existing sewing_machines_json settings payload. Starting a machine records the timestamp; stopping it adds the elapsed duration to its saved hour meter. A running session survives app restarts because the timestamp is persisted.
 
-`next due hours = operating hours at service + maintenance interval`
+The maintenance dashboard uses the live hour-meter value while a machine is running, so hour-based maintenance warnings continue to update. Manual hour corrections remain available only while a machine is stopped.
 
-A manually entered next threshold is retained only when it is finite and greater than the recorded service hours. Otherwise the calculated threshold is used. This prevents a later current hour-meter reading from shifting the maintenance schedule for a historical service record.
-
-The machine profile and maintenance history remain stored in the existing settings payload; this change does not alter the database schema or reset user data.
+This feature does not change the Room database schema, database version, package/application ID, or signing configuration. Existing machine profiles and maintenance records remain in the same settings payload.
