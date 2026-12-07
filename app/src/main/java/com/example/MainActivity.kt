@@ -267,8 +267,7 @@ private fun readDatabaseSchemaSafely(context: android.content.Context): String {
                         appendLine("$type: $name")
                         if (sql.isNotBlank()) appendLine(sql)
                         if (type == "table") {
-                            val safeName = name.replace("\\"", "\\"\\"")
-                            database.rawQuery("PRAGMA table_info(\"$safeName\")", null).use { columns ->
+                            database.rawQuery("PRAGMA table_info($name)", null).use { columns ->
                                 while (columns.moveToNext()) {
                                     val columnName = columns.getString(1)
                                     val columnType = columns.getString(2)
@@ -278,7 +277,7 @@ private fun readDatabaseSchemaSafely(context: android.content.Context): String {
                                     appendLine("  column=$columnName type=$columnType notNull=$notNull default=$defaultValue pk=$primaryKey")
                                 }
                             }
-                            database.rawQuery("PRAGMA foreign_key_list(\"$safeName\")", null).use { keys ->
+                            database.rawQuery("PRAGMA foreign_key_list($name)", null).use { keys ->
                                 while (keys.moveToNext()) {
                                     appendLine("  foreignKey table=${keys.getString(2)} from=${keys.getString(3)} to=${keys.getString(4)}")
                                 }
