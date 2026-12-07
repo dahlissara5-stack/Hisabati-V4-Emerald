@@ -92,7 +92,7 @@ object LedgerCalculator {
         isReceivable: Boolean
     ): List<DebtPaymentAllocation>? {
         if (creditor.isBlank() || paymentCents <= 0L) return null
-        val kinds = if (isReceivable) setOf("home_debt_in", "rent_in") else setOf("home_debt", "bill_debt", "rent_out")
+        val kinds = if (isReceivable) setOf("home_debt_in", "rent_in", "personal_loan") else setOf("home_debt", "bill_debt", "rent_out")
         val open = debts.filter {
             it.creditor.trim().ifEmpty { "تاجر / محل" } == creditor.trim() &&
                 it.kind in kinds && it.amountCents > it.paidCents
@@ -334,7 +334,7 @@ object LedgerCalculator {
     }
 
     fun groupReceivableDebts(debts: List<CreditorDebtEntity>, todayISO: String): List<CreditorGroupSummary> {
-        return groupDebtsByKind(debts, setOf("home_debt_in", "rent_in"), todayISO)
+        return groupDebtsByKind(debts, setOf("home_debt_in", "rent_in", "personal_loan"), todayISO)
     }
 
     private fun groupDebtsByKind(
