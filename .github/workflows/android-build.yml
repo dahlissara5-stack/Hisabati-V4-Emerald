@@ -3,7 +3,7 @@ name: Android APK build and tests
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "master", "fix/light-home-dashboard", "feat/machine-hours-quick-add", "design/futuristic-3d-refresh" ]
+    branches: [ "main", "master", "fix/light-home-dashboard", "feat/machine-hours-quick-add", "design/futuristic-3d-refresh", "feature/daily-shopping-monthly-expense-archive" ]
 
 permissions:
   contents: read
