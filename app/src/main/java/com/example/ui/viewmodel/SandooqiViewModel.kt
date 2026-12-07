@@ -833,7 +833,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 isReceivable = isReceivable
             )
             if (allocations == null) {
-                val eligibleKinds = if (isReceivable) setOf("home_debt_in", "rent_in") else setOf("home_debt", "bill_debt", "rent_out")
+                val eligibleKinds = if (isReceivable) setOf("home_debt_in", "rent_in", "personal_loan") else setOf("home_debt", "bill_debt", "rent_out")
                 val available = latestDebts
                     .filter { it.creditor.trim().ifEmpty { "تاجر / محل" } == creditor.trim() && it.kind in eligibleKinds }
                     .sumOf { max(0L, it.amountCents - it.paidCents) }
@@ -958,8 +958,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = debtDao.getById(id)
             when {
                 current == null -> "سجل الدين غير موجود"
-                current.kind == "personal_loan" -> "لا يمكن حذف سجل قرض بعد خصم مبلغه من الرصيد؛ احتفظ به لمتابعة الاسترجاع"
+                current.kind == "personal_loan" && current.paidCents > 0L -> "لا يمكن حذف قرض استُرجع منه مبلغ؛ احتفظ بسجله لمتابعة الرصيد المتبقي"
                 current.paidCents > 0L -> "لا يمكن حذف دين سُدّد منه مبلغ؛ احتفظ بسجله حتى لا تضيع متابعة المدفوعات"
+                current.kind == "personal_loan" -> {
+                    txDao.getAll().filter { it.homeDebtId == id }.forEach { txDao.deleteById(it.id) }
+                    debtDao.deleteById(id)
+                    null
+                }
                 else -> {
                     debtDao.deleteById(id)
                     null
