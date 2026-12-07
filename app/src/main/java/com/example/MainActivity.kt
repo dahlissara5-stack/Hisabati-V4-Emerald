@@ -119,8 +119,8 @@ class MainActivity : FragmentActivity() {
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             runCatching {
                 crashFile.writeText(
-                    "حساباتي V4 Emerald startup crash\\n" +
-                        "Thread: ${thread.name}\\n" +
+                    "حساباتي V4 Emerald startup crash\n" +
+                        "Thread: ${thread.name}\n" +
                         Log.getStackTraceString(throwable)
                 )
             }
