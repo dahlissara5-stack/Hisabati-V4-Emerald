@@ -643,8 +643,8 @@ fun HomeScreen(
         item {
             SandooqiCard {
                 SectionHeader(
-                    title = "أرصدة الحسابات الثلاثة",
-                    subtitle = "اضغط على الحساب لفتح تفاصيله",
+                    title = "تفصيل الأرصدة",
+                    subtitle = "الحساب الرئيسي وحساب الخياطة",
                     icon = Icons.Rounded.AccountBalanceWallet
                 )
                 Spacer(Modifier.height(12.dp))
