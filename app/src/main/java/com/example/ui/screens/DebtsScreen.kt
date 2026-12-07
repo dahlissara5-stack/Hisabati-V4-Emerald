@@ -86,6 +86,7 @@ fun DebtsScreen(
 
     // Manual Debt inputs (عليه / له)
     var debtIsReceivable by remember { mutableStateOf(false) }
+    var debtIsLoan by remember { mutableStateOf(false) }
     var debtCreditor by remember { mutableStateOf("") }
     var debtItem by remember { mutableStateOf("") }
     var debtAmount by remember { mutableStateOf("") }
@@ -558,30 +559,36 @@ fun DebtsScreen(
                 item {
                     SandooqiCard {
                         SectionHeader(
-                            title = "تسجيل دين (له / عليه) — المحلات والأشخاص",
-                            subtitle = "سجّل ما عليك للمحلات أو ما لك عند الأشخاص مع صورة الورقة",
+                            title = "تسجيل دين أو قرض — المحلات والأشخاص",
+                            subtitle = "سجّل الديون المستحقة أو الأموال التي أقرضتها وتابع استرجاعها",
                             icon = Icons.Rounded.Storefront
                         )
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
-                                selected = !debtIsReceivable,
-                                onClick = { debtIsReceivable = false },
-                                label = { Text("عليه (دين لي دفعه)", maxLines = 1) },
+                                selected = !debtIsReceivable && !debtIsLoan,
+                                onClick = { debtIsReceivable = false; debtIsLoan = false },
+                                label = { Text("عليّ", maxLines = 1) },
                                 modifier = Modifier.weight(1f).testTag("debt_dir_out_chip")
                             )
                             FilterChip(
                                 selected = debtIsReceivable,
-                                onClick = { debtIsReceivable = true },
-                                label = { Text("له (مستحق لي)", maxLines = 1) },
+                                onClick = { debtIsReceivable = true; debtIsLoan = false },
+                                label = { Text("لي عنده", maxLines = 1) },
                                 modifier = Modifier.weight(1f).testTag("debt_dir_in_chip")
+                            )
+                            FilterChip(
+                                selected = debtIsLoan,
+                                onClick = { debtIsLoan = true; debtIsReceivable = false },
+                                label = { Text("أقرضته", maxLines = 1) },
+                                modifier = Modifier.weight(1f).testTag("debt_dir_loan_chip")
                             )
                         }
                         Spacer(Modifier.height(6.dp))
                         OutlinedTextField(
                             value = debtCreditor,
                             onValueChange = { debtCreditor = it },
-                            label = { Text(if (debtIsReceivable) "اسم الشخص / الجهة المدينة لك" else "التاجر / المحل / الدائن") },
+                            label = { Text(if (debtIsLoan) "اسم الشخص الذي أقرضته" else if (debtIsReceivable) "اسم الشخص / الجهة المدينة لك" else "التاجر / المحل / الدائن") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().testTag("debt_creditor_input")
                         )
@@ -724,7 +731,8 @@ fun DebtsScreen(
                                     dueISO = debtDue,
                                     activity = debtActivity,
                                     photoUri = debtPhotoUri,
-                                    isReceivable = debtIsReceivable
+                                    isReceivable = debtIsReceivable,
+                                    isLoan = debtIsLoan
                                 )
                                 if (debtCreditor.isNotBlank() && cents > 0L) {
                                     debtCreditor = ""; debtItem = ""; debtAmount = ""; debtDue = ""; debtPhotoUri = ""
@@ -738,7 +746,7 @@ fun DebtsScreen(
                             Icon(Icons.Rounded.Add, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = if (debtIsReceivable) "إضافة مستحق (له)" else "إضافة دين (عليه)",
+                                text = if (debtIsLoan) "تسجيل القرض وخصمه من الرصيد" else if (debtIsReceivable) "إضافة مستحق (له)" else "إضافة دين (عليه)",
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -969,7 +977,7 @@ fun DebtsScreen(
                                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                                         modifier = Modifier.heightIn(min = 40.dp).testTag("pay_single_debt_${d.id}")
                                                     ) {
-                                                        Text(if (isRec) "تحصيل البند" else "تسديد البند", maxLines = 1)
+                                                        Text(if (isRec && group.debts.any { it.kind == "personal_loan" }) "استرجاع القرض" else if (isRec) "تحصيل البند" else "تسديد البند", maxLines = 1)
                                                     }
                                                 }
                                                 IconButton(onClick = { requestDelete("الدين") { viewModel.deleteDebt(d.id) } }) {
@@ -985,11 +993,11 @@ fun DebtsScreen(
                 }
 
                 val archivedDebts = state.debts.filter { debt ->
-                    debt.kind in setOf("home_debt", "bill_debt", "rent_out", "home_debt_in", "rent_in") &&
+                    debt.kind in setOf("home_debt", "bill_debt", "rent_out", "home_debt_in", "rent_in", "personal_loan") &&
                         (debt.settled || debt.amountCents <= debt.paidCents) &&
                         (debtDirFilter == "all" ||
                             (debtDirFilter == "out" && debt.kind in setOf("home_debt", "bill_debt", "rent_out")) ||
-                            (debtDirFilter == "in" && debt.kind in setOf("home_debt_in", "rent_in"))) &&
+                            (debtDirFilter == "in" && debt.kind in setOf("home_debt_in", "rent_in", "personal_loan"))) &&
                         (debtSearch.isBlank() || debt.creditor.contains(debtSearch.trim(), ignoreCase = true) ||
                             debt.item.contains(debtSearch.trim(), ignoreCase = true) ||
                             debt.activity.contains(debtSearch.trim(), ignoreCase = true))
@@ -1791,7 +1799,7 @@ fun DebtsScreen(
         val (group, isRec) = payingCreditor!!
         AlertDialog(
             onDismissRequest = { payingCreditor = null; payingRequestId = "" },
-            title = { Text(if (isRec) "تحصيل مستحق: ${group.creditor}" else "تسديد دين: ${group.creditor}") },
+            title = { Text(if (isRec && group.debts.any { it.kind == "personal_loan" }) "استرجاع قرض: ${group.creditor}" else if (isRec) "تحصيل مستحق: ${group.creditor}" else "تسديد دين: ${group.creditor}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("المتبقي: ${MoneyFormat.formatDzd(group.remainingCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier)
@@ -1810,7 +1818,7 @@ fun DebtsScreen(
                     viewModel.payCreditorAmount(group.creditor, cents, isRec, payingRequestId)
                     payingCreditor = null
                     payingRequestId = ""
-                }) { Text(if (isRec) "إضافة للخزينة" else "تسديد من الخزينة") }
+                }) { Text(if (isRec && group.debts.any { it.kind == "personal_loan" }) "إرجاع إلى الرصيد" else if (isRec) "إضافة للخزينة" else "تسديد من الخزينة") }
             },
             dismissButton = { TextButton(onClick = { payingCreditor = null; payingRequestId = "" }) { Text("إلغاء") } }
         )
