@@ -62,6 +62,10 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         mainAccountBalanceCents, report.sewing.balanceCents, state.totalSavingsCents
     )
     val accountBalancesCents = mainAccountBalanceCents + report.sewing.balanceCents
+    // Sum paid amounts on payable debt records only; receivables collected are not debt repayments.
+    val totalPaidDebtCents = state.debts.asSequence()
+        .filter { it.kind in setOf("home_debt", "bill_debt", "rent_out", "sew_debt_out") }
+        .sumOf { it.paidCents.coerceAtLeast(0L) }
     val pendingMonthlyObligation = remember { mutableStateOf<ObligationEntity?>(null) }
     val isDarkDashboard = state.settings.darkMode
     val dashboardBackground = MaterialTheme.colorScheme.background
@@ -443,6 +447,19 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     surface = dashboardSurface, border = dashboardBorder, privacy = state.settings.privacyMode,
                     modifier = Modifier.weight(1f), onClick = { viewModel.selectTab(MainNavTab.DEBTS) })
             }
+        }
+        item {
+            DashboardStat(
+                label = "إجمالي المبلغ المسدّد من الديون",
+                amount = totalPaidDebtCents,
+                icon = Icons.Outlined.Payments,
+                accent = com.example.ui.theme.FintechGreen,
+                surface = dashboardSurface,
+                border = dashboardBorder,
+                privacy = state.settings.privacyMode,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
+            )
         }
         item {
             DashboardExpenseDonut(
