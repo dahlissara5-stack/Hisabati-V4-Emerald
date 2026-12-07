@@ -130,12 +130,14 @@ private fun SewingFinanceDashboardAndCashbox(
     val monthOrders = remember(state.orders, reportYm) {
         state.orders.filter { !it.isCancelled && it.dateISO.startsWith(reportYm) }
     }
-    val monthOrderSales = remember(monthOrders) { monthOrders.sumOf { it.totalCents } }
-    val monthOrderCosts = remember(monthOrders) { monthOrders.sumOf { it.materialCostCents } }
-    // Include customer sewing services in the workshop summary, matching the general report.
     val monthServices = remember(state.sewServices, reportYm) {
         state.sewServices.filter { it.ym == reportYm }
     }
+    val monthSummary = remember(state.orders, state.sewServices, reportYm) {
+        SewingMonthlyReportCalculator.calculate(reportYm, state.orders, state.sewServices)
+    }
+    val monthOrderSales = remember(monthOrders) { monthOrders.sumOf { it.totalCents } }
+    val monthOrderCosts = remember(monthOrders) { monthOrders.sumOf { it.materialCostCents } }
     val monthServiceSales = remember(monthServices) { monthServices.sumOf { it.priceCents } }
     val monthServiceCosts = remember(monthServices) {
         monthServices.sumOf { it.threadCostCents + it.suppliesCostCents }
@@ -143,16 +145,11 @@ private fun SewingFinanceDashboardAndCashbox(
     val monthServiceCollected = remember(monthServices) {
         monthServices.sumOf { it.paidCents.coerceAtLeast(0L) }
     }
-    val monthWorkshopSales = monthOrderSales + monthServiceSales
-    val monthWorkshopCosts = monthOrderCosts + monthServiceCosts
-    val monthWorkshopProfit = monthWorkshopSales - monthWorkshopCosts
-    val monthWorkshopCollected = monthOrders.sumOf {
-        (it.paidCents - it.refundedCents).coerceAtLeast(0L)
-    } + monthServiceCollected
-    val monthUniqueClients = remember(monthOrders, monthServices) {
-        (monthOrders.map { it.client.trim() } + monthServices.map { it.client.trim() })
-            .filter { it.isNotBlank() }.distinct().size
-    }
+    val monthWorkshopSales = monthSummary.salesCents
+    val monthWorkshopCosts = monthSummary.costsCents
+    val monthWorkshopProfit = monthSummary.expectedNetCents
+    val monthWorkshopCollected = monthSummary.collectedCents
+    val monthUniqueClients = monthSummary.uniqueClients
     val monthSewTxs = remember(state.transactions, reportYm) {
         state.transactions.filter { it.ym == reportYm && it.accountId == "sewing" }
     }
