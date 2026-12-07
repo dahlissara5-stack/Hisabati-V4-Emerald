@@ -489,14 +489,14 @@ fun ExpensesScreen(
                                     }
                                     Text(
                                         text = when {
-                                            monthBudget <= 0L -> "لم يُسجل دخل لهذا الشهر بعد"
                                             monthAvailable < 0L -> "تم تجاوز الدخل الشهري بمقدار: ${MoneyFormat.formatDzd(-monthAvailable, privacy)}"
+                                            monthBudget <= 0L -> "لم يُسجل دخل لهذا الشهر بعد"
                                             monthAvailable == 0L -> "انتهى المبلغ المتاح لهذا الشهر"
                                             progress >= 0.9f -> "تنبيه: اقتربت من استهلاك الدخل الشهري"
                                             else -> "المتاح الآن: ${MoneyFormat.formatDzd(monthAvailable, privacy)}"
                                         }, modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = if (monthAvailable < 0L || progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
