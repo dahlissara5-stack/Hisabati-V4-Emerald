@@ -372,7 +372,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     private suspend fun unreservedFamilyBalance(familyBalanceCents: Long): Long {
         val reserved = budgetEnvelopeDao.getAllBalances()
             .sumOf { it.balanceCents.coerceAtLeast(0L) }
-        return (familyBalanceCents - reserved).coerceAtLeast(0L)
+        return LedgerCalculator.unreservedFamilyBalance(familyBalanceCents, reserved)
     }
 
     fun closeMonth(targetGoalId: Long?, savePercent: Int) = viewModelScope.launch {
@@ -406,7 +406,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                         "هدف الادخار المحدد غير موجود؛ لم يتم إغلاق الشهر أو خصم أي مبلغ"
                     } else {
                         savedAmount = if (goal != null) requestedSave else 0L
-                        carryForwardAmount = max(0L, surplus - savedAmount)
+                        // The full remaining treasury cash carries forward, including reserved
+                        // envelope balances; only the actual savings transfer leaves the treasury.
+                        carryForwardAmount = LedgerCalculator.carryForwardAfterMonthClose(
+                            report.family.balanceCents, savedAmount
+                        )
                         if (goal != null) {
                             goalDao.update(goal.copy(
                                 savedCents = goal.savedCents + savedAmount,
@@ -456,8 +460,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val ym = DateUtils.currentYM()
             val date = DateUtils.todayISO()
             // Accept old callers safely, but route legacy "personal" selections to the main account.
-            val sourceAccount = if (fromAccount == "personal") "family" else fromAccount
-            val destinationAccount = if (toAccount == "personal") "family" else toAccount
+            val sourceAccount = LedgerCalculator.normalizeAccountId(fromAccount)
+            val destinationAccount = LedgerCalculator.normalizeAccountId(toAccount)
             val error = db.withTransaction {
                 val transactions = txDao.getAll()
                 val monthRecords = monthDao.getAll().associateBy { it.ym }
@@ -491,7 +495,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                         TransactionEntity(
                             ym = ym, dateISO = date, accountId = destinationAccount, type = "transfer",
                             category = "account_transfer", name = label, amountCents = amountCents,
-                            transferId = tid, transferFromAccountId = fromAccount, transferToAccountId = toAccount
+                            transferId = tid, transferFromAccountId = sourceAccount, transferToAccountId = destinationAccount
                         )
                     )
                     null
@@ -595,7 +599,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     "لا يمكن حذف حركة مرتبطة بتنظيم الميزانية؛ احفظ تطابق رصيد البند وسجل حركاته"
                 else -> {
                     val linkedDebt = current.homeDebtId?.let { debtDao.getById(it) }
-                    if (linkedDebt != null && linkedDebt.paidCents > 0L) {
+                    if (LedgerCalculator.isTransactionForPaidDebt(current, linkedDebt)) {
                         "لا يمكن حذف شراء بالدين بعد تسجيل تسديدات عليه؛ احذف أو صحح التسديدات أولاً"
                     } else {
                         txDao.deleteById(current.id)
@@ -938,7 +942,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                                 else -> "debt_payment"
                             },
                             name = if (isLoan) "استرجاع قرض من: ${current.creditor}" else if (isReceivable) "تحصيل بند (${current.item}) من: ${current.creditor}" else if (current.kind == "rent_out") "تسديد كراء (${current.item}) لـ: ${current.creditor}" else if (current.kind == "bill_debt") "تسديد فاتورة (${current.item}) لـ: ${current.creditor}" else "تسديد دين مشتريات (${current.item}) لـ: ${current.creditor}",
-                            amountCents = rem, creditor = current.creditor,
+                            amountCents = rem, creditor = current.creditor, homeDebtId = current.id,
                             transferFromAccountId = if (isLoan) "external" else null,
                             transferToAccountId = if (isLoan) "family" else null,
                             idempotencyKey = "single-debt-payment:$requestId"
