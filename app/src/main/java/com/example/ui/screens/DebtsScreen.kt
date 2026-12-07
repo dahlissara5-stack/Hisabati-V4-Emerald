@@ -840,7 +840,9 @@ fun DebtsScreen(
                 } else {
                     items(
                         items = combinedGroups,
-                        key = { (group, isRec) -> "${if (isRec) "in" else "out"}_${group.creditor}" }
+                        key = { (group, isRec) ->
+                            "${if (isRec) "in" else "out"}_${if (group.debts.all { it.kind == "personal_loan" }) "loan" else "debt"}_${group.creditor}"
+                        }
                     ) { (group, isRec) ->
                         var expanded by remember { mutableStateOf(true) }
                         val accentColor = if (isRec) IncomeGreen else ExpenseRed
@@ -1826,7 +1828,10 @@ fun DebtsScreen(
             confirmButton = {
                 Button(onClick = {
                     val cents = MoneyFormat.parseToCents(payAmountText) ?: 0L
-                    viewModel.payCreditorAmount(group.creditor, cents, isRec, payingRequestId)
+                    viewModel.payCreditorAmount(
+                        group.creditor, cents, isRec, payingRequestId,
+                        isLoan = group.debts.all { it.kind == "personal_loan" }
+                    )
                     payingCreditor = null
                     payingRequestId = ""
                 }) { Text(if (isRec && group.debts.all { it.kind == "personal_loan" }) "إرجاع إلى الرصيد" else if (isRec && group.debts.any { it.kind == "personal_loan" }) "تسجيل التحصيل والاسترجاع" else if (isRec) "إضافة للخزينة" else "تسديد من الخزينة") }
