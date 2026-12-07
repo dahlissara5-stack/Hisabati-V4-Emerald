@@ -88,7 +88,7 @@ fun SandooqiCard(
         color = containerColor,
         tonalElevation = 1.dp,
         shadowElevation = if (lightSurface) 2.dp else 1.dp,
-        border = BorderStroke(1.dp, cardBorder),
+        border = BorderStroke(1.dp, Brush.linearGradient(listOf(cardBorder, paletteSecondary.copy(alpha = 0.30f), cardHighlight.copy(alpha = 0.48f)))),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
