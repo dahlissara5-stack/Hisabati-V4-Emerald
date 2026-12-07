@@ -648,7 +648,7 @@ fun HomeScreen(
                     icon = Icons.Rounded.AccountBalanceWallet
                 )
                 Spacer(Modifier.height(12.dp))
-                // Give the family account clear visual priority, with the other two accounts beneath it.
+                // Legacy personal movements are already folded into the main account.
                 HomeAccountTile(
                     label = "العائلي",
                     amount = rep.family.balanceCents,
@@ -657,27 +657,14 @@ fun HomeScreen(
                     icon = Icons.Rounded.Groups,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 176.dp)
                 ) { viewModel.selectTab(MainNavTab.TREASURY) }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    HomeAccountTile(
-                        label = "الشخصي",
-                        amount = rep.personal.balanceCents,
-                        privacy = privacy,
-                        accent = VividTeal,
-                        icon = Icons.Rounded.Person,
-                        modifier = Modifier.weight(1f)
-                    ) { viewModel.selectTab(MainNavTab.TREASURY) }
-                    HomeAccountTile(
-                        label = "الخياطة",
-                        amount = rep.sewing.balanceCents,
-                        privacy = privacy,
-                        accent = VividCoral,
-                        icon = Icons.Rounded.ContentCut,
-                        modifier = Modifier.weight(1f)
-                    ) { viewModel.selectTab(MainNavTab.SEWING) }
-                }
+                HomeAccountTile(
+                    label = "الخياطة",
+                    amount = rep.sewing.balanceCents,
+                    privacy = privacy,
+                    accent = VividCoral,
+                    icon = Icons.Rounded.ContentCut,
+                    modifier = Modifier.fillMaxWidth()
+                ) { viewModel.selectTab(MainNavTab.SEWING) }
             }
         }
 
