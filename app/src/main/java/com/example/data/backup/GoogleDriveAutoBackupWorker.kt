@@ -40,15 +40,15 @@ class GoogleDriveAutoBackupWorker(
             val authorization = Identity.getAuthorizationClient(applicationContext)
                 .authorize(request)
                 .awaitResult()
+            val token = authorization.accessToken?.takeIf { it.isNotBlank() }
 
-            if (authorization.hasResolution() || authorization.accessToken.isNullOrBlank()) {
+            if (authorization.hasResolution() || token == null) {
                 preferences.edit()
                     .putString(KEY_STATUS, STATUS_REAUTH)
                     .apply()
                 return Result.failure()
             }
 
-            val token = authorization.accessToken
             val service = GoogleDriveBackupService(applicationContext)
 
             // If another edit arrives while uploading, the staged file is atomically replaced.
@@ -91,7 +91,7 @@ class GoogleDriveAutoBackupWorker(
     private fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256")
             .digest(bytes)
-            .joinToString("") { byte -> "%02x".format(byte) }
+            .joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
 
     private suspend fun <T> Task<T>.awaitResult(): T =
         suspendCancellableCoroutine { continuation ->
