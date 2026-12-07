@@ -1,6 +1,17 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import com.example.ui.components.MoneyText
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -95,6 +106,35 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         .filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.personName in familyExpensePeople }
         .groupBy { it.personName }
         .mapValues { (_, entries) -> entries.sumOf { it.amountCents } }
+
+    // Same expense definition as the detailed home view: exclude internal transfers and debt settlements.
+    val dashboardExpenseBreakdown = state.transactions
+        .filter {
+            it.ym == state.currentYM &&
+                it.accountId in setOf("family", "personal", "sewing") &&
+                it.type == "out" &&
+                it.category != "debt_payment" &&
+                !LedgerCalculator.isInternalTransfer(it)
+        }
+        .groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }
+        .map { (name, entries) -> name to entries.sumOf { it.amountCents } }
+        .sortedByDescending { it.second }
+    val dashboardAdvisorInsights = buildList {
+        add(
+            when {
+                overdueOrders > 0 -> "لديك $overdueOrders طلبيات متأخرة؛ راجع مواعيد التسليم."
+                dashboardExpenseBreakdown.isNotEmpty() -> "أعلى بند إنفاق هذا الشهر: ${dashboardExpenseBreakdown.first().first}."
+                else -> "سجّل عملياتك بانتظام لتحصل على قراءة مالية أدق."
+            }
+        )
+        if (state.billSpikes.isNotEmpty()) {
+            val spike = state.billSpikes.first()
+            add("فاتورة ${spike.name} أعلى بنسبة ${spike.increasePct}٪؛ تحقق من سبب الزيادة.")
+        }
+        if (state.lowStockMaterialsCount > 0) add("تنبيه للمخزون: ${state.lowStockMaterialsCount} مواد خياطة وصلت إلى الحد الأدنى.")
+        if (activeOrders > 0) add("لديك $activeOrders طلبات قيد التنفيذ؛ تابع تقدمها ومواعيدها.")
+        if (report.combinedNetFlowCents < 0L) add("صافي الحركة لهذا الشهر سالب؛ راجع المصروفات قبل الالتزامات الجديدة.")
+    }.distinct()
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(dashboardBackground),
@@ -199,15 +239,12 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         Text("إجمالي الثروة", color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         BalanceEnergyOrb(modifier = Modifier.size(54.dp))
                     }
-                    Text(
-                        MoneyFormat.formatDzd(totalWealthCents, false),
-                        modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
+                    MoneyText(
+                        cents = totalWealthCents,
+                        privacyMode = state.settings.privacyMode,
                         color = Color.White,
-                        fontSize = 30.sp,
-                        lineHeight = 36.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 1,
-                        softWrap = false
+                        style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp),
+                        modifier = Modifier.fillMaxWidth()
                     )
                     Column(
                         Modifier.fillMaxWidth()
@@ -402,6 +439,17 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     surface = dashboardSurface, border = dashboardBorder, privacy = state.settings.privacyMode,
                     modifier = Modifier.weight(1f), onClick = { viewModel.selectTab(MainNavTab.DEBTS) })
             }
+        }
+        item {
+            DashboardExpenseDonut(
+                breakdown = dashboardExpenseBreakdown,
+                totalCents = report.combinedRecordedExpenseCents,
+                privacy = state.settings.privacyMode,
+                onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
+            )
+        }
+        item {
+            DashboardSmartAdvisor(insights = dashboardAdvisorInsights, privacy = state.settings.privacyMode)
         }
         item {
             Surface(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
@@ -798,6 +846,148 @@ private fun WorkshopMoneyLine(label: String, amount: Long, tint: Color, privacy:
     }
 }
 
+
+ 
+@Composable
+private fun DashboardExpenseDonut(
+    breakdown: List<Pair<String, Long>>,
+    totalCents: Long,
+    privacy: Boolean,
+    onClick: () -> Unit
+) {
+    val colors = listOf(
+        Color(0xFF168BFF), Color(0xFFFFC857), Color(0xFF13C98A),
+        Color(0xFFE85D75), Color(0xFF8B6CE8), Color(0xFF22B8B0)
+    )
+    val transition = rememberInfiniteTransition(label = "dashboard_expense_pulse")
+    val pulse by transition.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1900, easing = FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "dashboard_expense_pulse_value"
+    )
+    val reveal by animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = tween(900, easing = FastOutSlowInEasing),
+        label = "dashboard_expense_reveal"
+    )
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(22.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            Brush.linearGradient(listOf(Color(0xFF13C98A).copy(alpha = 0.5f), Color(0xFF168BFF).copy(alpha = 0.42f), MaterialTheme.colorScheme.outline))
+        ),
+        tonalElevation = 2.dp,
+        shadowElevation = 5.dp
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("توزيع مصروفات الشهر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("تفصيل المصاريف حسب التصنيف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Icon(Icons.Outlined.PieChart, contentDescription = null, tint = Color(0xFF168BFF), modifier = Modifier.size(26.dp))
+            }
+            if (breakdown.isEmpty() || totalCents <= 0L) {
+                Text("لا توجد مصروفات مسجلة لهذا الشهر", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.size(136.dp), contentAlignment = Alignment.Center) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            var angle = -90f
+                            val strokeWidth = 16.dp.toPx() * pulse
+                            breakdown.forEachIndexed { index, entry ->
+                                val sweep = entry.second.toFloat() / totalCents.toFloat() * 360f
+                                if (sweep > 0f) {
+                                    drawArc(colors[index % colors.size].copy(alpha = 0.15f), angle, sweep, false, style = Stroke(strokeWidth + 8.dp.toPx()))
+                                    drawArc(colors[index % colors.size], angle, sweep * reveal, false, style = Stroke(strokeWidth, cap = StrokeCap.Round))
+                                }
+                                angle += sweep
+                            }
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("إجمالي المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            MoneyText(totalCents, privacy, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        breakdown.take(7).forEachIndexed { index, entry ->
+                            val percentage = (entry.second * 100L / totalCents).coerceIn(0L, 100L)
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Box(Modifier.size(9.dp).clip(CircleShape).background(colors[index % colors.size]))
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                    Text(entry.first, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                                    MoneyText(entry.second, privacy, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                }
+                                Text("$percentage٪", style = MaterialTheme.typography.labelSmall, color = colors[index % colors.size], fontWeight = FontWeight.ExtraBold)
+                            }
+                        }
+                        if (breakdown.size > 7) Text("+ ${breakdown.size - 7} تصنيفات أخرى", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+                Text("عرض جميع المصاريف والعمليات")
+                Icon(Icons.Outlined.ChevronLeft, contentDescription = null)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DashboardSmartAdvisor(insights: List<String>, privacy: Boolean) {
+    var insightIndex by remember(insights) { mutableIntStateOf(0) }
+    LaunchedEffect(insights) {
+        if (insights.size > 1) {
+            while (true) {
+                delay(6500)
+                insightIndex = (insightIndex + 1) % insights.size
+            }
+        }
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF168BFF).copy(alpha = 0.38f)),
+        tonalElevation = 2.dp,
+        shadowElevation = 5.dp
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFF168BFF), Color(0xFF13C98A)))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Color.White)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("المستشار الذكي", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("رؤى متجددة من بيانات حساباتك", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Crossfade(
+                targetState = insights.getOrElse(insightIndex) { "لا توجد تنبيهات جديدة حالياً." },
+                animationSpec = tween(350, easing = FastOutSlowInEasing),
+                label = "dashboard_advisor_crossfade"
+            ) { insight ->
+                Text(
+                    insight,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                )
+            }
+            Text("تتغير التوصية تلقائياً كل بضع ثوانٍ وفق المؤشرات المسجلة.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
 
 @Composable
 private fun BalanceEnergyOrb(modifier: Modifier = Modifier) {
