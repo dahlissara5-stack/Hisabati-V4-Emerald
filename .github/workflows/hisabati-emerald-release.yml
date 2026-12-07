@@ -9,6 +9,7 @@ on:
       - feature/privacy-blur-final-release
       - feature/bills-subscriptions
       - integration/emerald-consolidated
+      - feature/google-drive-auto-backup
       - main
   workflow_dispatch:
 
