@@ -8,7 +8,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -191,7 +197,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("إجمالي الثروة", color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null, tint = Color(0xFFA5B4FC), modifier = Modifier.size(21.dp))
+                        BalanceEnergyOrb(modifier = Modifier.size(54.dp))
                     }
                     Text(
                         MoneyFormat.formatDzd(totalWealthCents, false),
@@ -789,5 +795,49 @@ private fun WorkshopMoneyLine(label: String, amount: Long, tint: Color, privacy:
             fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Normal, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, softWrap = true)
         Text(MoneyFormat.formatDzd(amount, false), modifier = (if (privacy) Modifier.blur(7.dp) else Modifier).weight(0.9f), style = if (emphasized) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold, color = tint, maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+    }
+}
+
+
+@Composable
+private fun BalanceEnergyOrb(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "fintech_balance_orb")
+    val pulse = transition.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "fintech_balance_orb_pulse"
+    )
+    Box(
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = pulse.value
+                scaleY = pulse.value
+            }
+            .clip(CircleShape)
+            .background(
+                Brush.linearGradient(
+                    listOf(Color(0xFF13C98A), Color(0xFF168BFF), Color(0xFF7657E8))
+                )
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize(0.76f)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.17f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Outlined.AccountBalanceWallet,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(25.dp)
+            )
+        }
     }
 }
