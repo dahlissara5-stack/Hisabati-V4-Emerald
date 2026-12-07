@@ -91,8 +91,20 @@ fun HomeScreen(
             .sumOf { it.amountCents }
     }
 
-    val expenseGroups = state.transactions.filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.category != "debt_payment" }.groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }.map { (name, items) -> name to items.sumOf { it.amountCents } }.sortedByDescending { it.second }
-    val expenseBreakdown = if (expenseGroups.size > 6) expenseGroups.take(5) + ("أخرى" to expenseGroups.drop(5).sumOf { it.second }) else expenseGroups
+    // Match the dashboard's combined recorded-expense total: main/personal + sewing.
+    // Internal transfers and debt settlements are excluded; credit purchases remain included.
+    val expenseGroups = state.transactions
+        .filter {
+            it.ym == state.currentYM &&
+                it.accountId in setOf("family", "personal", "sewing") &&
+                it.type == "out" &&
+                it.category != "debt_payment" &&
+                !LedgerCalculator.isInternalTransfer(it)
+        }
+        .groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }
+        .map { (name, items) -> name to items.sumOf { it.amountCents } }
+        .sortedByDescending { it.second }
+    val expenseBreakdown = expenseGroups
     val currentMonthParts = state.currentYM.split("-")
     val previousMonthKey = if (currentMonthParts.size == 2) {
         val year = currentMonthParts[0].toIntOrNull()
@@ -170,6 +182,15 @@ fun HomeScreen(
                     ) { viewModel.selectTab(MainNavTab.DEBTS) }
                 }
             }
+        }
+
+        item {
+            ExpenseDonutCard(
+                breakdown = expenseBreakdown,
+                totalCents = rep.combinedRecordedExpenseCents,
+                privacy = privacy,
+                onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
+            )
         }
 
         item {
@@ -636,9 +657,6 @@ fun HomeScreen(
             }
         }
 
-        item {
-            ExpenseDonutCard(expenseBreakdown, spentSoFar, privacy)
-        }
         // Three account balances with distinct, accessible visual identities.
         item {
             SandooqiCard {
@@ -1553,7 +1571,8 @@ private fun ShortcutChip(
 private fun ExpenseDonutCard(
     breakdown: List<Pair<String, Long>>,
     totalCents: Long,
-    privacy: Boolean
+    privacy: Boolean,
+    onClick: () -> Unit
 ) {
     val colors = listOf(
         MaterialTheme.colorScheme.primary, GoldAccent, MaterialTheme.colorScheme.tertiary,
@@ -1562,7 +1581,7 @@ private fun ExpenseDonutCard(
     SandooqiCard {
         SectionHeader(
             title = "توزيع مصروفات الشهر",
-            subtitle = "حسب فئات المصروفات العائلية",
+            subtitle = "تفصيل مصروفات الحساب الرئيسي والخياطة حسب التصنيف",
             icon = Icons.Rounded.PieChart
         )
         Spacer(Modifier.height(14.dp))
@@ -1666,7 +1685,14 @@ private fun ExpenseDonutCard(
             }
         }
 
-
+        TextButton(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("عرض جميع المصاريف والعمليات")
+            Spacer(Modifier.width(6.dp))
+            Icon(Icons.Rounded.ChevronLeft, contentDescription = null)
+        }
     }
 }
 @Composable
