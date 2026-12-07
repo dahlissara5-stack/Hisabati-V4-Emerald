@@ -109,6 +109,12 @@ fun ReportsScreen(
     val monthlySewingOrders = remember(state.orders, rep.ym) {
         state.orders.filter { it.dateISO.startsWith(rep.ym) }
     }
+    val monthlyActiveSewingOrders = remember(monthlySewingOrders) {
+        monthlySewingOrders.filter { !it.isCancelled }
+    }
+    val monthlyCancelledSewingOrders = remember(monthlySewingOrders) {
+        monthlySewingOrders.filter { it.isCancelled }
+    }
     val monthlySewingServices = remember(state.sewServices, rep.ym) {
         state.sewServices.filter { it.ym == rep.ym }
     }
@@ -150,15 +156,23 @@ fun ReportsScreen(
                     }
                     add("")
                     add("تقرير الخياطة")
-                    add("عدد الطلبيات غير الملغاة: ${monthlySewingOrders.count { !it.isCancelled }}")
+                    add("عدد الطلبيات النشطة: ${monthlyActiveSewingOrders.size}")
+                    add("عدد الطلبيات الملغاة المستبعدة من المؤشرات المالية: ${monthlyCancelledSewingOrders.size}")
                     add("المبيعات: ${MoneyFormat.formatDzd(sewingSalesCents, false)}")
                     add("المقبوضات بعد الاسترداد: ${MoneyFormat.formatDzd(sewingCollectedCents, false)}")
                     add("المواد واللوازم المسجلة: ${MoneyFormat.formatDzd(sewingCostsCents, false)}")
                     add("المتبقي عند الزبائن: ${MoneyFormat.formatDzd(sewingReceivablesCents, false)}")
                     add("المحصّل بعد التكاليف المسجلة: ${MoneyFormat.formatDzd(sewingRealizedNetCents, false)}")
                     add("المبيعات بعد التكاليف المسجلة: ${MoneyFormat.formatDzd(sewingExpectedNetCents, false)}")
-                    monthlySewingOrders.forEach { order ->
-                        add("طلبية #${order.id} | ${order.client} | ${order.item} | ${if (order.isCancelled) "ملغاة" else order.stage} | الإجمالي: ${MoneyFormat.formatDzd(order.totalCents, false)} | المقبوض: ${MoneyFormat.formatDzd(order.paidCents, false)} | المسترد: ${MoneyFormat.formatDzd(order.refundedCents, false)}")
+                    monthlyActiveSewingOrders.forEach { order ->
+                        add("طلبية #${order.id} | ${order.client} | ${order.item} | ${order.stage} | الإجمالي: ${MoneyFormat.formatDzd(order.totalCents, false)} | المقبوض: ${MoneyFormat.formatDzd(order.paidCents, false)} | المسترد: ${MoneyFormat.formatDzd(order.refundedCents, false)}")
+                    }
+                    if (monthlyCancelledSewingOrders.isNotEmpty()) {
+                        add("")
+                        add("الطلبيات الملغاة — محفوظة للتوثيق ومستبعدة من المبيعات والتكاليف")
+                        monthlyCancelledSewingOrders.forEach { order ->
+                            add("طلبية #${order.id} | ${order.client} | ${order.item} | الإجمالي الأصلي: ${MoneyFormat.formatDzd(order.totalCents, false)} | المقبوض: ${MoneyFormat.formatDzd(order.paidCents, false)} | المسترد: ${MoneyFormat.formatDzd(order.refundedCents, false)}")
+                        }
                     }
                     monthlySewingServices.forEach { service ->
                         add("خدمة | ${service.dateISO} | ${service.client} | ${service.item} | السعر: ${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض: ${MoneyFormat.formatDzd(service.paidCents, false)}")
@@ -282,7 +296,7 @@ fun ReportsScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatTile(
                         "عدد الطلبيات غير الملغاة",
-                        monthlySewingOrders.count { !it.isCancelled }.toString(),
+                        monthlyActiveSewingOrders.size.toString(),
                         MaterialTheme.colorScheme.primary,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
