@@ -734,24 +734,77 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         dueISO: String,
         activity: String,
         photoUri: String = "",
-        isReceivable: Boolean = false
+        isReceivable: Boolean = false,
+        isLoan: Boolean = false
     ) = viewModelScope.launch {
         if (creditor.isBlank() || amountCents <= 0L) return@launch
-        val kind = if (isReceivable) "home_debt_in" else "home_debt"
-        debtDao.insert(
-            CreditorDebtEntity(
-                creditor = creditor.trim(),
-                item = item.ifBlank { if (isReceivable) "مستحق عند ${creditor.trim()}" else "دين $activity" },
-                activity = activity,
-                amountCents = amountCents,
-                dueDateISO = dueISO,
-                dateISO = DateUtils.todayISO(),
-                ym = DateUtils.currentYM(),
-                photoUri = photoUri,
-                kind = kind
-            )
+        val today = DateUtils.todayISO()
+        val ym = DateUtils.currentYM()
+        val kind = when {
+            isLoan -> "personal_loan"
+            isReceivable -> "home_debt_in"
+            else -> "home_debt"
+        }
+        val error = db.withTransaction {
+            if (isLoan) {
+                val report = LedgerCalculator.computeMonthlyReport(
+                    ym, txDao.getAll(), monthDao.getAll().associateBy { it.ym }, prefs.settingsFlow.first()
+                )
+                val available = unreservedFamilyBalance(report.family.balanceCents)
+                if (amountCents > available) {
+                    "الرصيد المتاح غير كافٍ لإقراض هذا المبلغ؛ المتاح ${privacyMoney(available)}"
+                } else {
+                    val loanId = debtDao.insert(
+                        CreditorDebtEntity(
+                            creditor = creditor.trim(),
+                            item = item.ifBlank { "قرض شخصي" },
+                            activity = "قرض شخصي",
+                            amountCents = amountCents,
+                            dueDateISO = dueISO,
+                            dateISO = today,
+                            ym = ym,
+                            photoUri = photoUri,
+                            kind = kind
+                        )
+                    )
+                    txDao.insert(
+                        TransactionEntity(
+                            ym = ym, dateISO = today, accountId = "family",
+                            type = "transfer", category = "loan_disbursement",
+                            name = "قرض إلى: ${creditor.trim()}",
+                            amountCents = amountCents, creditor = creditor.trim(),
+                            homeDebtId = loanId,
+                            transferFromAccountId = "family", transferToAccountId = "external",
+                            idempotencyKey = "loan-disbursement:$loanId"
+                        )
+                    )
+                    null
+                }
+            } else {
+                debtDao.insert(
+                    CreditorDebtEntity(
+                        creditor = creditor.trim(),
+                        item = item.ifBlank { if (isReceivable) "مستحق عند ${creditor.trim()}" else "دين $activity" },
+                        activity = activity,
+                        amountCents = amountCents,
+                        dueDateISO = dueISO,
+                        dateISO = today,
+                        ym = ym,
+                        photoUri = photoUri,
+                        kind = kind
+                    )
+                )
+                null
+            }
+        }
+        if (error != null) showToast(error)
+        else showToast(
+            when {
+                isLoan -> "تم تسجيل القرض وخصم ${privacyMoney(amountCents)} من الرصيد"
+                isReceivable -> "تم تسجيل مستحق لك عند ${creditor.trim()}"
+                else -> "تم تسجيل دين عند ${creditor.trim()}"
+            }
         )
-        showToast(if (isReceivable) "تم تسجيل مستحق لك عند ${creditor.trim()}" else "تم تسجيل دين عند ${creditor.trim()}")
     }
 
     fun addCustomDebtActivity(label: String) = viewModelScope.launch {
@@ -766,7 +819,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تمت إضافة تسمية $cleaned")
     }
 
-    fun payCreditorAmount(creditor: String, paymentCents: Long, isReceivable: Boolean = false, requestId: String) = viewModelScope.launch {
+    fun payCreditorAmount(creditor: String, paymentCents: Long, isReceivable: Boolean = false, requestId: String, isLoan: Boolean = false) = viewModelScope.launch {
         if (paymentCents <= 0L || creditor.isBlank() || requestId.isBlank()) {
             showToast("أدخل اسم الدائن ومبلغاً أكبر من الصفر")
             return@launch
@@ -777,10 +830,15 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 debts = latestDebts,
                 creditor = creditor,
                 paymentCents = paymentCents,
-                isReceivable = isReceivable
+                isReceivable = isReceivable,
+                isPersonalLoan = isLoan
             )
             if (allocations == null) {
-                val eligibleKinds = if (isReceivable) setOf("home_debt_in", "rent_in") else setOf("home_debt", "bill_debt", "rent_out")
+                val eligibleKinds = when {
+                    isLoan -> setOf("personal_loan")
+                    isReceivable -> setOf("home_debt_in", "rent_in")
+                    else -> setOf("home_debt", "bill_debt", "rent_out")
+                }
                 val available = latestDebts
                     .filter { it.creditor.trim().ifEmpty { "تاجر / محل" } == creditor.trim() && it.kind in eligibleKinds }
                     .sumOf { max(0L, it.amountCents - it.paidCents) }
@@ -795,35 +853,44 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     Pair("تغيرت بيانات الدين؛ أعد المحاولة", 0L)
                 } else {
                     val applied = allocations.sumOf { it.amountCents }
-                    val paymentTransactions = if (isReceivable) {
-                        listOf(TransactionEntity(
-                            ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                            accountId = "family", type = "in", category = "extra",
-                            name = "تحصيل مستحق من: $creditor",
-                            amountCents = applied, creditor = creditor,
-                            idempotencyKey = "creditor-payment:$requestId:receivable"
-                        ))
-                    } else {
-                        allocations.groupBy { allocation ->
-                            latestDebts.first { it.id == allocation.debtId }.kind
-                        }.map { (kind, parts) ->
-                            val category = when (kind) {
-                                "rent_out" -> "extra"
-                                "bill_debt" -> "bill"
-                                else -> "debt_payment"
-                            }
-                            val label = when (kind) {
-                                "rent_out" -> "تسديد كراء للمحل: $creditor"
-                                "bill_debt" -> "تسديد فاتورة للمحل: $creditor"
-                                else -> "تسديد دين مشتريات للمحل: $creditor"
-                            }
-                            TransactionEntity(
+                    val paymentTransactions = allocations.groupBy { allocation ->
+                        latestDebts.first { it.id == allocation.debtId }.kind
+                    }.map { (kind, parts) ->
+                        val partAmount = parts.sumOf { it.amountCents }
+                        when {
+                            kind == "personal_loan" -> TransactionEntity(
                                 ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                                accountId = "family", type = "out", category = category,
-                                name = label, amountCents = parts.sumOf { it.amountCents },
+                                accountId = "family", type = "transfer", category = "loan_repayment",
+                                name = "استرجاع قرض من: $creditor", amountCents = partAmount,
                                 creditor = creditor,
+                                transferFromAccountId = "external", transferToAccountId = "family",
                                 idempotencyKey = "creditor-payment:$requestId:$kind"
                             )
+                            isReceivable -> TransactionEntity(
+                                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                                accountId = "family", type = "in", category = "extra",
+                                name = "تحصيل مستحق من: $creditor",
+                                amountCents = partAmount, creditor = creditor,
+                                idempotencyKey = "creditor-payment:$requestId:$kind"
+                            )
+                            else -> {
+                                val category = when (kind) {
+                                    "rent_out" -> "extra"
+                                    "bill_debt" -> "bill"
+                                    else -> "debt_payment"
+                                }
+                                val label = when (kind) {
+                                    "rent_out" -> "تسديد كراء للمحل: $creditor"
+                                    "bill_debt" -> "تسديد فاتورة للمحل: $creditor"
+                                    else -> "تسديد دين مشتريات للمحل: $creditor"
+                                }
+                                TransactionEntity(
+                                    ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                                    accountId = "family", type = "out", category = category,
+                                    name = label, amountCents = partAmount, creditor = creditor,
+                                    idempotencyKey = "creditor-payment:$requestId:$kind"
+                                )
+                            }
                         }
                     }
                     val insertedIds = paymentTransactions.map { txDao.insertIfNew(it) }
@@ -851,22 +918,27 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = debtDao.getById(debt.id)
             when {
                 current == null -> null
-                current.kind !in setOf("home_debt", "bill_debt", "rent_out", "home_debt_in", "rent_in") -> -1L
+                current.kind !in setOf("home_debt", "bill_debt", "rent_out", "home_debt_in", "rent_in", "personal_loan") -> -1L
                 requestId.isBlank() -> -2L
                 else -> {
                     val rem = max(0L, current.amountCents - current.paidCents)
                     if (rem <= 0L) 0L else {
-                        val isReceivable = current.kind == "home_debt_in" || current.kind == "rent_in"
+                        val isLoan = current.kind == "personal_loan"
+                        val isReceivable = isLoan || current.kind == "home_debt_in" || current.kind == "rent_in"
                         val transactionId = txDao.insertIfNew(TransactionEntity(
                             ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                            accountId = "family", type = if (isReceivable) "in" else "out",
+                            accountId = "family",
+                            type = if (isLoan) "transfer" else if (isReceivable) "in" else "out",
                             category = when {
+                                isLoan -> "loan_repayment"
                                 isReceivable || current.kind == "rent_out" -> "extra"
                                 current.kind == "bill_debt" -> "bill"
                                 else -> "debt_payment"
                             },
-                            name = if (isReceivable) "تحصيل بند (${current.item}) من: ${current.creditor}" else if (current.kind == "rent_out") "تسديد كراء (${current.item}) لـ: ${current.creditor}" else if (current.kind == "bill_debt") "تسديد فاتورة (${current.item}) لـ: ${current.creditor}" else "تسديد دين مشتريات (${current.item}) لـ: ${current.creditor}",
+                            name = if (isLoan) "استرجاع قرض من: ${current.creditor}" else if (isReceivable) "تحصيل بند (${current.item}) من: ${current.creditor}" else if (current.kind == "rent_out") "تسديد كراء (${current.item}) لـ: ${current.creditor}" else if (current.kind == "bill_debt") "تسديد فاتورة (${current.item}) لـ: ${current.creditor}" else "تسديد دين مشتريات (${current.item}) لـ: ${current.creditor}",
                             amountCents = rem, creditor = current.creditor,
+                            transferFromAccountId = if (isLoan) "external" else null,
+                            transferToAccountId = if (isLoan) "family" else null,
                             idempotencyKey = "single-debt-payment:$requestId"
                         ))
                         if (transactionId == -1L) 0L else {
@@ -891,7 +963,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = debtDao.getById(id)
             when {
                 current == null -> "سجل الدين غير موجود"
+                current.kind == "personal_loan" && current.paidCents > 0L -> "لا يمكن حذف قرض استُرجع منه مبلغ؛ احتفظ بسجله لمتابعة الرصيد المتبقي"
                 current.paidCents > 0L -> "لا يمكن حذف دين سُدّد منه مبلغ؛ احتفظ بسجله حتى لا تضيع متابعة المدفوعات"
+                current.kind == "personal_loan" -> {
+                    txDao.getAll().filter { it.homeDebtId == id }.forEach { txDao.deleteById(it.id) }
+                    debtDao.deleteById(id)
+                    null
+                }
                 else -> {
                     debtDao.deleteById(id)
                     null

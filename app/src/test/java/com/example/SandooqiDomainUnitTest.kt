@@ -22,6 +22,52 @@ import org.junit.Test
 class SandooqiDomainUnitTest {
 
     @Test
+    fun personalLoanDisbursementAndRepaymentChangeCashOnlyNotIncomeOrExpenses() {
+        val loan = CreditorDebtEntity(
+            creditor = "أحمد", item = "قرض شخصي", activity = "قرض شخصي",
+            amountCents = 300_000L, dateISO = "2026-12-07", ym = "2026-12",
+            kind = "personal_loan"
+        )
+        val disbursement = TransactionEntity(
+            ym = "2026-12", dateISO = "2026-12-07", accountId = "family",
+            type = "transfer", category = "loan_disbursement", name = "قرض إلى: أحمد",
+            amountCents = 300_000L, transferFromAccountId = "family",
+            transferToAccountId = "external"
+        )
+        val repayment = TransactionEntity(
+            ym = "2026-12", dateISO = "2026-12-07", accountId = "family",
+            type = "transfer", category = "loan_repayment", name = "استرجاع قرض من: أحمد",
+            amountCents = 100_000L, transferFromAccountId = "external",
+            transferToAccountId = "family"
+        )
+
+        val afterLoan = LedgerCalculator.computeMonthlyReport(
+            "2026-12", listOf(disbursement), emptyMap(), SandooqiSettings()
+        ).family
+        assertEquals(-300_000L, afterLoan.balanceCents)
+        assertEquals(0L, afterLoan.externalIncomeCents)
+        assertEquals(0L, afterLoan.recordedExpenseCents)
+
+        val afterPartialRepayment = LedgerCalculator.computeMonthlyReport(
+            "2026-12", listOf(disbursement, repayment), emptyMap(), SandooqiSettings()
+        ).family
+        assertEquals(-200_000L, afterPartialRepayment.balanceCents)
+        assertEquals(0L, afterPartialRepayment.externalIncomeCents)
+        assertEquals(0L, afterPartialRepayment.recordedExpenseCents)
+
+        val otherReceivable = loan.copy(id = 2L, item = "مبلغ آخر مستحق", kind = "home_debt_in")
+        val groups = LedgerCalculator.groupReceivableDebts(listOf(loan, otherReceivable), "2026-12-07")
+        assertEquals("القرض والمستحق الآخر يجب أن يظهرا كسجلين منفصلين", 2, groups.size)
+        val loanGroup = groups.single { it.debts.all { debt -> debt.kind == "personal_loan" } }
+        assertEquals(300_000L, loanGroup.remainingCents)
+        assertEquals(100_000L, LedgerCalculator.planCreditorPayment(
+            listOf(loan, otherReceivable), "أحمد", 100_000L,
+            isReceivable = true, isPersonalLoan = true
+        )?.sumOf { it.amountCents })
+    }
+
+
+    @Test
     fun ledgerCalculator_combinesLegacyPersonalIntoMainAndKeepsSewingSeparate() {
         val settings = SandooqiSettings(
             personalOpeningCents = 500L,
