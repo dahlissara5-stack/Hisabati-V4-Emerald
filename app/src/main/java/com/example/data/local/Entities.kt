@@ -1,5 +1,6 @@
 package com.example.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -201,7 +202,8 @@ data class MarketItemEntity(
     val isDone: Boolean = false,
     val category: String = "مواد غذائية",
     val imageUri: String = "",
-    val categoryKey: String = ""
+    val categoryKey: String = "",
+    @ColumnInfo(defaultValue = "''") val dateISO: String = ""
 )
 
 @Entity(tableName = "price_checks")
