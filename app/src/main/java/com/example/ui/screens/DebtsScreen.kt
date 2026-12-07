@@ -977,7 +977,7 @@ fun DebtsScreen(
                                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                                         modifier = Modifier.heightIn(min = 40.dp).testTag("pay_single_debt_${d.id}")
                                                     ) {
-                                                        Text(if (isRec && group.debts.any { it.kind == "personal_loan" }) "استرجاع القرض" else if (isRec) "تحصيل البند" else "تسديد البند", maxLines = 1)
+                                                        Text(if (d.kind == "personal_loan") "استرجاع القرض" else if (isRec) "تحصيل البند" else "تسديد البند", maxLines = 1)
                                                     }
                                                 }
                                                 IconButton(onClick = { requestDelete("الدين") { viewModel.deleteDebt(d.id) } }) {
@@ -1799,14 +1799,14 @@ fun DebtsScreen(
         val (group, isRec) = payingCreditor!!
         AlertDialog(
             onDismissRequest = { payingCreditor = null; payingRequestId = "" },
-            title = { Text(if (isRec && group.debts.any { it.kind == "personal_loan" }) "استرجاع قرض: ${group.creditor}" else if (isRec) "تحصيل مستحق: ${group.creditor}" else "تسديد دين: ${group.creditor}") },
+            title = { Text(if (isRec && group.debts.all { it.kind == "personal_loan" }) "استرجاع قرض: ${group.creditor}" else if (isRec && group.debts.any { it.kind == "personal_loan" }) "تحصيل / استرجاع من: ${group.creditor}" else if (isRec) "تحصيل مستحق: ${group.creditor}" else "تسديد دين: ${group.creditor}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("المتبقي: ${MoneyFormat.formatDzd(group.remainingCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier)
                     OutlinedTextField(
                         value = payAmountText,
                         onValueChange = { payAmountText = it },
-                        label = { Text(if (isRec) "المبلغ المحصّل (دج)" else "المبلغ المدفوع (دج)") },
+                        label = { Text(if (isRec && group.debts.all { it.kind == "personal_loan" }) "المبلغ المسترجع (دج)" else if (isRec && group.debts.any { it.kind == "personal_loan" }) "المبلغ المسترجع / المحصّل (دج)" else if (isRec) "المبلغ المحصّل (دج)" else "المبلغ المدفوع (دج)") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     )
@@ -1818,7 +1818,7 @@ fun DebtsScreen(
                     viewModel.payCreditorAmount(group.creditor, cents, isRec, payingRequestId)
                     payingCreditor = null
                     payingRequestId = ""
-                }) { Text(if (isRec && group.debts.any { it.kind == "personal_loan" }) "إرجاع إلى الرصيد" else if (isRec) "إضافة للخزينة" else "تسديد من الخزينة") }
+                }) { Text(if (isRec && group.debts.all { it.kind == "personal_loan" }) "إرجاع إلى الرصيد" else if (isRec && group.debts.any { it.kind == "personal_loan" }) "تسجيل التحصيل والاسترجاع" else if (isRec) "إضافة للخزينة" else "تسديد من الخزينة") }
             },
             dismissButton = { TextButton(onClick = { payingCreditor = null; payingRequestId = "" }) { Text("إلغاء") } }
         )
