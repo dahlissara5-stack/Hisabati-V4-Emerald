@@ -38,6 +38,8 @@ import com.example.ui.viewmodel.MainNavTab
 fun SandooqiTopHeader(
     privacyMode: Boolean,
     onTogglePrivacy: () -> Unit,
+    darkMode: Boolean,
+    onToggleDarkMode: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenProfile: () -> Unit,
     modifier: Modifier = Modifier
@@ -65,6 +67,16 @@ fun SandooqiTopHeader(
                     Icon(
                         imageVector = if (privacyMode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                         contentDescription = if (privacyMode) "إظهار المبالغ" else "إخفاء المبالغ",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                IconButton(
+                    onClick = onToggleDarkMode,
+                    modifier = Modifier.testTag("header_theme_toggle_button")
+                ) {
+                    Icon(
+                        imageVector = if (darkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                        contentDescription = if (darkMode) "التبديل إلى الوضع النهاري" else "التبديل إلى الوضع الليلي",
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
