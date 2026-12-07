@@ -724,7 +724,7 @@ fun LazyListScope.toolsSettingsTab(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                "يُنشأ مجلد «Hisabati V4 Emerald Backups» ظاهر في Google Drive. النسخ القديمة في المساحة المخفية لا تُحذف، لكنها تبقى منفصلة. الاستعادة تتطلب تأكيداً وتنشئ نسخة حماية من بياناتك الحالية.",
+                "يُنشأ مجلد «Hisabati V4 Emerald Backups» ظاهر في Google Drive. بعد أول رفع ناجح، تُرفع التعديلات تلقائياً بعد تجميعها أثناء بقاء التطبيق مفتوحاً. إذا طلب Google تجديد الإذن، أعد الرفع من هنا. النسخ القديمة في المساحة المخفية لا تُحذف.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
