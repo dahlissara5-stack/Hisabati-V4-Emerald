@@ -8,6 +8,7 @@ on:
       - feature/hisabati-v5-emerald-vision
       - feature/privacy-blur-final-release
       - feature/bills-subscriptions
+      - integration/emerald-consolidated
       - main
   workflow_dispatch:
 

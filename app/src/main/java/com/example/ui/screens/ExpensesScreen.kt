@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -115,6 +116,17 @@ fun ExpensesScreen(
         mutableStateOf(MoneyFormat.formatNumberOnly(state.settings.marketBudgetCents))
     }
     var recentSearch by remember { mutableStateOf("") }
+    var currentDayISO by remember { mutableStateOf(DateUtils.todayISO()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val latestDay = DateUtils.todayISO()
+            if (latestDay != currentDayISO) currentDayISO = latestDay
+            delay(60_000)
+        }
+    }
+    var selectedExpenseYM by remember(state.currentYM) { mutableStateOf(state.currentYM) }
+    var expenseMonthMenuExpanded by remember { mutableStateOf(false) }
+    var showMarketArchive by remember { mutableStateOf(false) }
 
     var pinExitText by remember { mutableStateOf("") }
     var showExitFamilyDialog by remember { mutableStateOf(false) }
@@ -203,10 +215,25 @@ fun ExpensesScreen(
         }
     }
 
-    val recentExpenses = remember(state.transactions, state.currentYM, recentSearch) {
+    val todayISO = currentDayISO
+    val todayMarketItems = remember(state.marketItems, todayISO) {
+        state.marketItems.filter { it.dateISO.isBlank() || it.dateISO == todayISO }
+    }
+    val archivedMarketItems = remember(state.marketItems, todayISO) {
+        state.marketItems.filter { it.dateISO.isNotBlank() && it.dateISO < todayISO }
+    }
+    val availableExpenseMonths = remember(state.transactions, state.currentYM) {
+        (state.transactions
+            .filter { it.category == "shop" || it.category == "fam" || it.category == "bill" }
+            .map { it.ym } + state.currentYM)
+            .distinct()
+            .sortedDescending()
+    }
+
+    val recentExpenses = remember(state.transactions, selectedExpenseYM, recentSearch) {
         val q = recentSearch.trim().lowercase()
         state.transactions.filter {
-            it.ym == state.currentYM &&
+            it.ym == selectedExpenseYM &&
                 (it.category == "shop" || it.category == "fam" || it.category == "bill") &&
                 (q.isEmpty() || it.name.lowercase().contains(q) || it.creditor.lowercase().contains(q) || it.expenseCategory.lowercase().contains(q))
         }.sortedByDescending { it.createdAt }
@@ -280,7 +307,7 @@ fun ExpensesScreen(
             FilterChip(
                 selected = subTab == 1,
                 onClick = { subTab = 1 },
-                label = { Text("قائمة السوق (${state.marketItems.count { !it.isDone }})", fontWeight = FontWeight.Bold) },
+                label = { Text("قائمة السوق (${todayMarketItems.count { !it.isDone }})", fontWeight = FontWeight.Bold) },
                 leadingIcon = {
                     Icon(
                         Icons.Rounded.Checklist,
@@ -316,11 +343,11 @@ fun ExpensesScreen(
         item {
             SectionPdfExportButton(
                 title = "المصاريف وقائمة السوق",
-                fileName = "Hisabati_Expenses_${state.currentYM}.pdf",
+                fileName = "Hisabati_Expenses_${selectedExpenseYM}.pdf",
                 details = buildList {
-                        add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
-                        val expenses = state.transactions.filter { it.ym == state.currentYM && it.type == "out" && !it.isCreditPurchase }
-                        val creditPurchases = state.transactions.filter { it.ym == state.currentYM && it.isCreditPurchase }
+                        add("الفترة: ${DateUtils.formatYM(selectedExpenseYM)}")
+                        val expenses = state.transactions.filter { it.ym == selectedExpenseYM && it.type == "out" && !it.isCreditPurchase }
+                        val creditPurchases = state.transactions.filter { it.ym == selectedExpenseYM && it.isCreditPurchase }
                         add("عدد المصروفات النقدية: ${expenses.size}")
                         add("إجمالي المصروفات النقدية: ${MoneyFormat.formatDzd(expenses.sumOf { it.amountCents }, false)}")
                         add("عدد المشتريات الآجلة: ${creditPurchases.size}")
@@ -331,9 +358,9 @@ fun ExpensesScreen(
                             add("${tx.dateISO} | ${tx.name} | ${tx.expenseCategory.ifBlank { tx.category }} | ${tx.accountId} | ${MoneyFormat.formatDzd(tx.amountCents, false)} | ${tx.note}")
                         }
                         add("")
-                        add("قائمة المشتريات")
-                        add("عدد العناصر: ${state.marketItems.size} | المكتمل: ${state.marketItems.count { it.isDone }} | المتبقي: ${state.marketItems.count { !it.isDone }}")
-                        state.marketItems.forEach { item ->
+                        add("قائمة مشتريات اليوم")
+                        add("عدد العناصر: ${todayMarketItems.size} | المكتمل: ${todayMarketItems.count { it.isDone }} | المتبقي: ${todayMarketItems.count { !it.isDone }}")
+                        todayMarketItems.forEach { item ->
                             add("${if (item.isDone) "مكتمل" else "متبقي"} | ${item.name} | الكمية: ${item.quantity} ${item.unit} | سعر الوحدة: ${MoneyFormat.formatDzd(item.unitPriceCents, false)} | الفئة: ${item.category}")
                         }
                     },
@@ -1114,7 +1141,34 @@ fun ExpensesScreen(
 
             // Recent Purchases grouped by day
             item {
-                SectionHeader(title = "مشتريات ومصاريف الشهر", icon = Icons.Rounded.Receipt)
+                SectionHeader(title = if (selectedExpenseYM == state.currentYM) "مشتريات ومصاريف الشهر" else "أرشيف المصاريف الشهرية", icon = Icons.Rounded.Receipt)
+                Spacer(Modifier.height(6.dp))
+                Box {
+                    OutlinedButton(
+                        onClick = { expenseMonthMenuExpanded = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Rounded.CalendarMonth, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (selectedExpenseYM == state.currentYM) "الشهر الحالي: ${DateUtils.formatYM(selectedExpenseYM)}" else "أرشيف: ${DateUtils.formatYM(selectedExpenseYM)}")
+                        Spacer(Modifier.weight(1f))
+                        Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
+                    }
+                    DropdownMenu(
+                        expanded = expenseMonthMenuExpanded,
+                        onDismissRequest = { expenseMonthMenuExpanded = false }
+                    ) {
+                        availableExpenseMonths.forEach { ym ->
+                            DropdownMenuItem(
+                                text = { Text(if (ym == state.currentYM) "الشهر الحالي • ${DateUtils.formatYM(ym)}" else DateUtils.formatYM(ym)) },
+                                onClick = {
+                                    selectedExpenseYM = ym
+                                    expenseMonthMenuExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(
                     value = recentSearch,
@@ -1138,8 +1192,8 @@ fun ExpensesScreen(
             if (recentExpenses.isEmpty()) {
                 item {
                     EmptyStateCard(
-                        title = "لم تسجل أي مصاريف هذا الشهر",
-                        description = "استخدم الأزرار السريعة أو الكتالوج لتسجيل مشترياتك.",
+                        title = if (selectedExpenseYM == state.currentYM) "لم تسجل أي مصاريف هذا الشهر" else "لا توجد مصاريف محفوظة لهذا الشهر",
+                        description = if (selectedExpenseYM == state.currentYM) "استخدم الأزرار السريعة أو الكتالوج لتسجيل مشترياتك." else "يمكنك اختيار شهر آخر من القائمة لعرض أرشيفه.",
                         icon = Icons.Rounded.ShoppingBasket
                     )
                 }
@@ -1312,19 +1366,19 @@ fun ExpensesScreen(
             }
         } else {
             // Market Shopping List Sub-tab
-            val estimatedTotal = state.marketItems.filter { !it.isDone }.sumOf {
+            val estimatedTotal = todayMarketItems.filter { !it.isDone }.sumOf {
                 Math.round(it.quantity * it.unitPriceCents)
             }
-            val totalMarketCost = state.marketItems.sumOf {
+            val totalMarketCost = todayMarketItems.sumOf {
                 Math.round(it.quantity * it.unitPriceCents)
             }
-            val completedMarketCost = state.marketItems.filter { it.isDone }.sumOf {
+            val completedMarketCost = todayMarketItems.filter { it.isDone }.sumOf {
                 Math.round(it.quantity * it.unitPriceCents)
             }
-            val completedMarketCount = state.marketItems.count { it.isDone }
-            val pendingMarketCount = state.marketItems.size - completedMarketCount
-            val marketCompletion = if (state.marketItems.isEmpty()) 0f
-                else completedMarketCount.toFloat() / state.marketItems.size.toFloat()
+            val completedMarketCount = todayMarketItems.count { it.isDone }
+            val pendingMarketCount = todayMarketItems.size - completedMarketCount
+            val marketCompletion = if (todayMarketItems.isEmpty()) 0f
+                else completedMarketCount.toFloat() / todayMarketItems.size.toFloat()
             item {
                 SandooqiCard {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1347,8 +1401,8 @@ fun ExpensesScreen(
                                     softWrap = true
                                 )
                                 Text(
-                                    if (state.marketItems.isEmpty()) "أضف مشترياتك وابدأ المتابعة"
-                                    else "أُنجز ${completedMarketCount} من ${state.marketItems.size} أغراض",
+                                    if (todayMarketItems.isEmpty()) "أضف مشترياتك وابدأ المتابعة"
+                                    else "أُنجز ${completedMarketCount} من ${todayMarketItems.size} أغراض",
                                     modifier = Modifier.fillMaxWidth(),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1672,9 +1726,9 @@ fun ExpensesScreen(
                             modifier = Modifier.weight(1f)
                         ) { Text("إضافة للقائمة") }
                         OutlinedButton(
-                            onClick = { viewModel.clearDoneMarket() },
+                            onClick = { showMarketArchive = !showMarketArchive },
                             modifier = Modifier.weight(1f)
-                        ) { Text("مسح المكتمل") }
+                        ) { Text(if (showMarketArchive) "إخفاء الأرشيف" else "أرشيف المشتريات") }
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1694,7 +1748,68 @@ fun ExpensesScreen(
                     }
                 }
             }
-            items(state.marketItems, key = { it.id }) { item ->
+            if (showMarketArchive) {
+                val archivedGroups = archivedMarketItems.groupBy { it.dateISO }.toSortedMap(compareByDescending { it })
+                if (archivedGroups.isEmpty()) {
+                    item {
+                        EmptyStateCard(
+                            title = "لا توجد قوائم مشتريات مؤرشفة بعد",
+                            description = "ستظهر هنا قائمة كل يوم سابق تلقائياً عند الانتقال إلى يوم جديد.",
+                            icon = Icons.Rounded.Inventory2
+                        )
+                    }
+                } else {
+                    archivedGroups.forEach { (archiveDate, archivedDayItems) ->
+                        item(key = "market_archive_$archiveDate") {
+                            SandooqiCard {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(
+                                        "قائمة يوم ${DateUtils.formatDayHeader(archiveDate)}",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        "${archivedDayItems.size} عناصر • مكتمل: ${archivedDayItems.count { it.isDone }} • متبقٍ: ${archivedDayItems.count { !it.isDone }}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    archivedDayItems.forEach { archivedItem ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(archivedItem.name, fontWeight = FontWeight.SemiBold)
+                                                Text(
+                                                    "${archivedItem.quantity} ${archivedItem.unit} • ${archivedItem.category} • ${if (archivedItem.isDone) "تم الشراء" else "لم يُشترَ"}",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            Text(
+                                                MoneyFormat.formatDzd(Math.round(archivedItem.quantity * archivedItem.unitPriceCents), privacy),
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        "إجمالي القائمة: ${MoneyFormat.formatDzd(archivedDayItems.sumOf { Math.round(it.quantity * it.unitPriceCents) }, privacy)}",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            items(todayMarketItems, key = { it.id }) { item ->
                 val normalizedMarketName = item.name.trim()
                 val matchingMarketProducts = allProducts.filter {
                     it.name.trim().equals(normalizedMarketName, ignoreCase = true)

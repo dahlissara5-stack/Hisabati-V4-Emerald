@@ -61,10 +61,10 @@ data class ObligationEntity(
     val paidMonthsCsv: String = "", // comma separated yyyy-MM
     val isRecurringBill: Boolean = false,
     val photoUri: String = "",
-    val dueDayOfMonth: Int = 1,
-    val isPaused: Boolean = false,
-    val pausedAtYM: String = "",
-    val suspendedMonthsCsv: String = ""
+    @ColumnInfo(defaultValue = "1") val dueDayOfMonth: Int = 1,
+    @ColumnInfo(defaultValue = "0") val isPaused: Boolean = false,
+    @ColumnInfo(defaultValue = "''") val pausedAtYM: String = "",
+    @ColumnInfo(defaultValue = "''") val suspendedMonthsCsv: String = ""
 )
 
 @Entity(tableName = "fac_plans")
@@ -206,7 +206,8 @@ data class MarketItemEntity(
     val isDone: Boolean = false,
     val category: String = "مواد غذائية",
     val imageUri: String = "",
-    val categoryKey: String = ""
+    val categoryKey: String = "",
+    @ColumnInfo(defaultValue = "''") val dateISO: String = ""
 )
 
 @Entity(tableName = "price_checks")

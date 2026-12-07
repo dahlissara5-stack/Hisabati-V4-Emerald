@@ -711,7 +711,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 unit = unit,
                 unitPriceCents = max(0L, unitPriceCents),
                 imageUri = imageUri,
-                categoryKey = categoryKey
+                categoryKey = categoryKey,
+                dateISO = DateUtils.todayISO()
             )
         )
         showToast("أُضيف $name لقائمة السوق")
@@ -2716,6 +2717,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 materialDao.clearAll(); materialDao.insertAll(bundle.sewMaterials)
                 measDao.clearAll(); measDao.insertAll(bundle.measurements)
                 marketDao.clearAll(); marketDao.insertAll(bundle.marketItems)
+                marketDao.assignUndatedItemsToDate(DateUtils.todayISO())
                 priceDao.clearAll(); priceDao.insertAll(bundle.priceChecks)
                 warrantyDao.clearAll(); warrantyDao.insertAll(bundle.warranties)
                 monthDao.clearAll(); monthDao.insertAll(bundle.monthRecords)
