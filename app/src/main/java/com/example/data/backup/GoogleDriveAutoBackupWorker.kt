@@ -20,6 +20,7 @@ import kotlin.coroutines.resumeWithException
  * AuthorizationClient returns a cached/refreshed short-lived token when the user
  * has already granted drive.file. If consent is needed, the worker stops and asks
  * the user to re-authorize from the app UI on the next foreground session.
+ * Tokens remain local to this invocation and are never written to disk.
  */
 class GoogleDriveAutoBackupWorker(
     appContext: Context,
