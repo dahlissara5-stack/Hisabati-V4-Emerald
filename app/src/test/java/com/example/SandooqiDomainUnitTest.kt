@@ -55,11 +55,14 @@ class SandooqiDomainUnitTest {
         assertEquals(0L, afterPartialRepayment.externalIncomeCents)
         assertEquals(0L, afterPartialRepayment.recordedExpenseCents)
 
-        val groups = LedgerCalculator.groupReceivableDebts(listOf(loan), "2026-12-07")
-        assertEquals(1, groups.size)
-        assertEquals(300_000L, groups.single().remainingCents)
+        val otherReceivable = loan.copy(id = 2L, item = "مبلغ آخر مستحق", kind = "home_debt_in")
+        val groups = LedgerCalculator.groupReceivableDebts(listOf(loan, otherReceivable), "2026-12-07")
+        assertEquals("القرض والمستحق الآخر يجب أن يظهرا كسجلين منفصلين", 2, groups.size)
+        val loanGroup = groups.single { it.debts.all { debt -> debt.kind == "personal_loan" } }
+        assertEquals(300_000L, loanGroup.remainingCents)
         assertEquals(100_000L, LedgerCalculator.planCreditorPayment(
-            listOf(loan), "أحمد", 100_000L, isReceivable = true
+            listOf(loan, otherReceivable), "أحمد", 100_000L,
+            isReceivable = true, isPersonalLoan = true
         )?.sumOf { it.amountCents })
     }
 
