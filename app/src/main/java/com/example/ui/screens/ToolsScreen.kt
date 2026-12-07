@@ -122,7 +122,7 @@ fun ToolsScreen(
     var pendingBackupRaw by remember { mutableStateOf<String?>(null) }
     var importBackupSettings by remember { mutableStateOf(false) }
     val backupScope = rememberCoroutineScope()
-    val googleDriveService = remember { GoogleDriveBackupService() }
+    val googleDriveService = remember(context) { GoogleDriveBackupService(context) }
     var googleDriveConnected by remember { mutableStateOf(false) }
     var googleDriveBusy by remember { mutableStateOf(false) }
     var googleDriveBackups by remember { mutableStateOf<List<GoogleDriveBackupService.RemoteBackup>>(emptyList()) }
@@ -155,7 +155,7 @@ fun ToolsScreen(
         googleDriveBusy = true
         val request = AuthorizationRequest.builder()
             .setRequestedScopes(
-                listOf(Scope("https://www.googleapis.com/auth/drive.appdata"))
+                listOf(Scope("https://www.googleapis.com/auth/drive.file"))
             )
             .build()
         Identity.getAuthorizationClient(context)
