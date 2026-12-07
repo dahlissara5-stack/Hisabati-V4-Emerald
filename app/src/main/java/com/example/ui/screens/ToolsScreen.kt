@@ -122,7 +122,7 @@ fun ToolsScreen(
     var pendingBackupRaw by remember { mutableStateOf<String?>(null) }
     var importBackupSettings by remember { mutableStateOf(false) }
     val backupScope = rememberCoroutineScope()
-    val googleDriveService = remember { GoogleDriveBackupService() }
+    val googleDriveService = remember(context) { GoogleDriveBackupService(context) }
     var googleDriveConnected by remember { mutableStateOf(false) }
     var googleDriveBusy by remember { mutableStateOf(false) }
     var googleDriveBackups by remember { mutableStateOf<List<GoogleDriveBackupService.RemoteBackup>>(emptyList()) }
@@ -155,7 +155,7 @@ fun ToolsScreen(
         googleDriveBusy = true
         val request = AuthorizationRequest.builder()
             .setRequestedScopes(
-                listOf(Scope("https://www.googleapis.com/auth/drive.appdata"))
+                listOf(Scope("https://www.googleapis.com/auth/drive.file"))
             )
             .build()
         Identity.getAuthorizationClient(context)
@@ -197,8 +197,14 @@ fun ToolsScreen(
             backupScope.launch {
                 try {
                     val json = withContext(Dispatchers.IO) { viewModel.exportJsonBackup() }
-                    val uploaded = googleDriveService.uploadBackup(token, json)
-                    viewModel.showToast("تم رفع النسخة إلى Google Drive بنجاح")
+                    googleDriveService.uploadBackup(token, json)
+                    context.getSharedPreferences("hisabati_google_drive_backup", android.content.Context.MODE_PRIVATE)
+                        .edit()
+                        .putBoolean("auto_backup_enabled", true)
+                        .putLong("last_auto_backup_at", System.currentTimeMillis())
+                        .putString("last_auto_backup_status", "success")
+                        .apply()
+                    viewModel.showToast("تم رفع النسخة وتفعيل النسخ التلقائي في الخلفية")
                     googleDriveBackups = googleDriveService.listBackups(token)
                 } catch (error: Exception) {
                     viewModel.showToast("تعذر رفع النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")

@@ -714,7 +714,7 @@ fun LazyListScope.toolsSettingsTab(
         SandooqiCard {
             SectionHeader(
                 title = "النسخ السحابي عبر Google Drive",
-                subtitle = "نسخ بيانات حساباتي واستعادتها بين أجهزتك",
+                subtitle = "نسخ بيانات حساباتي في مجلد ظاهر داخل Google Drive",
                 icon = Icons.Rounded.Cloud
             )
             Spacer(Modifier.height(6.dp))
@@ -724,7 +724,7 @@ fun LazyListScope.toolsSettingsTab(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                "تُحفظ النسخ في مساحة خاصة بالتطبيق ولا تظهر في ملفات Drive العادية. الاستعادة تتطلب تأكيداً وتنشئ نسخة حماية من بياناتك الحالية.",
+                "يُنشأ مجلد «Hisabati V4 Emerald Backups» ظاهر في Google Drive. بعد أول رفع ناجح، تُجهّز النسخ تلقائياً وتُرفع في الخلفية عند توفر الإنترنت، حتى بعد إغلاق التطبيق، ما دام إذن Google صالحاً. إذا طلب Google تجديد الإذن، افتح التطبيق وأعد الرفع من هنا. النسخ القديمة في المساحة المخفية لا تُحذف.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

@@ -76,7 +76,21 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import android.util.AtomicFile
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import com.example.data.backup.GoogleDriveAutoBackupWorker
+import java.io.File
+import java.nio.charset.StandardCharsets
+import java.util.concurrent.TimeUnit
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.GlobalSearchDialog
@@ -165,6 +179,87 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         }
     } else null
     val snackbarHostState = remember { SnackbarHostState() }
+    val driveBackupPreferences = remember(context) {
+        context.getSharedPreferences("hisabati_google_drive_backup", android.content.Context.MODE_PRIVATE)
+    }
+    val driveAutoBackupEnabled = driveBackupPreferences.getBoolean("auto_backup_enabled", false)
+    val driveBackupSnapshotKey = remember(
+        state.settings,
+        state.budgetEnvelopeBalances,
+        state.budgetEnvelopeMovements,
+        state.transactions,
+        state.debts,
+        state.obligations,
+        state.facPlans,
+        state.goals,
+        state.seasonalBudgets,
+        state.orders,
+        state.sewServices,
+        state.sewProjects,
+        state.sewDebts,
+        state.sewMaterials,
+        state.measurements,
+        state.sewingPatterns,
+        state.marketItems,
+        state.priceChecks,
+        state.warranties,
+        state.monthRecords
+    ) {
+        listOf(
+            state.settings, state.budgetEnvelopeBalances, state.budgetEnvelopeMovements,
+            state.transactions, state.debts, state.obligations, state.facPlans, state.goals,
+            state.seasonalBudgets, state.orders, state.sewServices, state.sewProjects,
+            state.sewDebts, state.sewMaterials, state.measurements, state.sewingPatterns,
+            state.marketItems, state.priceChecks, state.warranties, state.monthRecords
+        ).hashCode()
+    }
+
+    // Stage a complete snapshot atomically, then let WorkManager upload it when a
+    // network is available. The worker can continue after this Activity/process closes.
+    LaunchedEffect(
+        driveAutoBackupEnabled,
+        driveBackupSnapshotKey,
+        state.isInitialLoading,
+        state.isAppLocked,
+        showWelcome
+    ) {
+        if (!driveAutoBackupEnabled || state.isInitialLoading || state.isAppLocked || showWelcome) {
+            return@LaunchedEffect
+        }
+        delay(6_000)
+        try {
+            val backupJson = withContext(Dispatchers.IO) { viewModel.exportJsonBackup() }
+            withContext(Dispatchers.IO) {
+                val pendingFile = File(context.noBackupFilesDir, GoogleDriveAutoBackupWorker.PENDING_BACKUP_FILE)
+                val atomicFile = AtomicFile(pendingFile)
+                val output = atomicFile.startWrite()
+                try {
+                    output.write(backupJson.toByteArray(StandardCharsets.UTF_8))
+                    atomicFile.finishWrite(output)
+                } catch (error: Exception) {
+                    atomicFile.failWrite(output)
+                    throw error
+                }
+            }
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val work = OneTimeWorkRequestBuilder<GoogleDriveAutoBackupWorker>()
+                .setConstraints(constraints)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                GoogleDriveAutoBackupWorker.UNIQUE_WORK_NAME,
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                work
+            )
+        } catch (error: Exception) {
+            driveBackupPreferences.edit()
+                .putString(GoogleDriveAutoBackupWorker.KEY_STATUS, GoogleDriveAutoBackupWorker.STATUS_ERROR)
+                .putString(GoogleDriveAutoBackupWorker.KEY_LAST_ERROR, error.localizedMessage.orEmpty().take(240))
+                .apply()
+        }
+    }
 
     LaunchedEffect(state.toastMessage) {
         val msg = state.toastMessage
@@ -459,3 +554,4 @@ private fun TransactionsHub(
         }
     }
 }
+
