@@ -823,7 +823,7 @@ fun HomeScreen(
                     add("المصروف النقدي: ${MoneyFormat.formatDzd(report.combinedOutCashCents, false)}")
                     add("المصروف المسجل: ${MoneyFormat.formatDzd(report.combinedRecordedExpenseCents, false)}")
                     add("صافي التدفق: ${MoneyFormat.formatDzd(report.combinedNetFlowCents, false)}")
-                    listOf(report.family, report.personal, report.sewing).forEach { account ->
+                    listOf(report.family, report.sewing).forEach { account ->
                         add("")
                         add(account.title)
                         add("الرصيد الافتتاحي: ${MoneyFormat.formatDzd(account.openingCents, false)}")
