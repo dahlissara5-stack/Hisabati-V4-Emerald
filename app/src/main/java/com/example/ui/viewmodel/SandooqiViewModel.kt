@@ -2012,7 +2012,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             if (machine == null) current else {
                 machineName = machine.name
                 val nextId = (machine.maintenanceRecords.maxOfOrNull { it.id } ?: 0L) + 1L
-                val nextHours = if (record.nextDueHours > machine.operatingHours) record.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours
+                val nextHours = SewingMaintenanceCalculator.resolveNextDueHours(record.operatingHoursAtService, machine.maintenanceIntervalHours, record.nextDueHours)
                 val savedRecord = record.copy(id = nextId, costCents = max(0L, record.costCents), operatingHoursAtService = max(0.0, record.operatingHoursAtService), nextDueHours = nextHours)
                 val updated = machine.copy(lastMaintenanceDateISO = record.dateISO, nextMaintenanceHours = nextHours, nextMaintenanceDateISO = record.nextDueDateISO, maintenanceRecords = machine.maintenanceRecords + savedRecord)
                 current.map { if (it.id == machineId) updated else it }
@@ -2029,11 +2029,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 if (machine.id != machineId || machine.maintenanceRecords.none { it.id == record.id }) machine
                 else {
                     found = true
-                    val nextHours = if (record.nextDueHours > 0.0) record.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours
+                    val nextHours = SewingMaintenanceCalculator.resolveNextDueHours(record.operatingHoursAtService, machine.maintenanceIntervalHours, record.nextDueHours)
                     val updatedRecord = record.copy(costCents = max(0L, record.costCents), operatingHoursAtService = max(0.0, record.operatingHoursAtService), nextDueHours = nextHours)
                     val records = machine.maintenanceRecords.map { if (it.id == record.id) updatedRecord else it }
                     val latest = records.maxWithOrNull(compareBy<SewingMaintenanceRecord> { it.dateISO }.thenBy { it.id })
-                    machine.copy(lastMaintenanceDateISO = latest?.dateISO.orEmpty(), nextMaintenanceHours = latest?.let { if (it.nextDueHours > 0.0) it.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours } ?: (machine.operatingHours + machine.maintenanceIntervalHours), nextMaintenanceDateISO = latest?.nextDueDateISO.orEmpty(), maintenanceRecords = records)
+                    machine.copy(lastMaintenanceDateISO = latest?.dateISO.orEmpty(), nextMaintenanceHours = latest?.let { SewingMaintenanceCalculator.resolveNextDueHours(it.operatingHoursAtService, machine.maintenanceIntervalHours, it.nextDueHours) } ?: (machine.operatingHours + machine.maintenanceIntervalHours), nextMaintenanceDateISO = latest?.nextDueDateISO.orEmpty(), maintenanceRecords = records)
                 }
             }
         }
@@ -2049,7 +2049,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     found = true
                     val records = machine.maintenanceRecords.filterNot { it.id == recordId }
                     val latest = records.maxWithOrNull(compareBy<SewingMaintenanceRecord> { it.dateISO }.thenBy { it.id })
-                    machine.copy(lastMaintenanceDateISO = latest?.dateISO.orEmpty(), nextMaintenanceHours = latest?.let { if (it.nextDueHours > 0.0) it.nextDueHours else machine.operatingHours + machine.maintenanceIntervalHours } ?: (machine.operatingHours + machine.maintenanceIntervalHours), nextMaintenanceDateISO = latest?.nextDueDateISO.orEmpty(), maintenanceRecords = records)
+                    machine.copy(lastMaintenanceDateISO = latest?.dateISO.orEmpty(), nextMaintenanceHours = latest?.let { SewingMaintenanceCalculator.resolveNextDueHours(it.operatingHoursAtService, machine.maintenanceIntervalHours, it.nextDueHours) } ?: (machine.operatingHours + machine.maintenanceIntervalHours), nextMaintenanceDateISO = latest?.nextDueDateISO.orEmpty(), maintenanceRecords = records)
                 }
             }
         }
