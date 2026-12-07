@@ -18,7 +18,8 @@ data class SewingMachine(
     val accessories: List<SewingMachineAccessory> = emptyList(),
     val maintenanceRecords: List<SewingMaintenanceRecord> = emptyList(),
     val isOperating: Boolean = false,
-    val operatingStartedAtEpochMillis: Long = 0L
+    val operatingStartedAtEpochMillis: Long = 0L,
+    val operatingSessions: List<SewingMachineOperatingSession> = emptyList()
 )
 
 data class SewingMaintenanceRecord(
@@ -30,4 +31,12 @@ data class SewingMaintenanceRecord(
     val operatingHoursAtService: Double = 0.0,
     val nextDueHours: Double = 0.0,
     val nextDueDateISO: String = ""
+)
+
+
+data class SewingMachineOperatingSession(
+    val id: Long,
+    val startedAtEpochMillis: Long,
+    val stoppedAtEpochMillis: Long,
+    val durationHours: Double
 )
