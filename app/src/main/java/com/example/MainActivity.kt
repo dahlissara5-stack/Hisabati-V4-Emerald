@@ -76,20 +76,21 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.activity.result.IntentSenderRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import com.google.android.gms.auth.api.identity.AuthorizationRequest
-import com.google.android.gms.auth.api.identity.Identity
-import com.google.android.gms.common.api.Scope
-import com.google.android.gms.tasks.Task
-import com.example.data.backup.GoogleDriveBackupService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import androidx.lifecycle.viewmodel.compose.viewModel
+import android.util.AtomicFile
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import com.example.data.backup.GoogleDriveAutoBackupWorker
+import java.io.File
+import java.nio.charset.StandardCharsets
+import java.util.concurrent.TimeUnit
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.GlobalSearchDialog
@@ -213,9 +214,8 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         ).hashCode()
     }
 
-    // Automatic Drive backups run while the app is open. OAuth tokens are requested on demand
-    // and are never persisted. If Google requires a fresh consent screen, the user can re-authorize
-    // from Tools > Cloud backup by starting a manual upload.
+    // Stage a complete snapshot atomically, then let WorkManager upload it when a
+    // network is available. The worker can continue after this Activity/process closes.
     LaunchedEffect(
         driveAutoBackupEnabled,
         driveBackupSnapshotKey,
@@ -228,33 +228,35 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         }
         delay(6_000)
         try {
-            val request = AuthorizationRequest.builder()
-                .setRequestedScopes(listOf(Scope("https://www.googleapis.com/auth/drive.file")))
-                .build()
-            val authorization = Identity.getAuthorizationClient(context).authorize(request).awaitResult()
-            if (authorization.hasResolution()) {
-                driveBackupPreferences.edit()
-                    .putString("last_auto_backup_status", "reauthorization_required")
-                    .apply()
-                return@LaunchedEffect
-            }
-            val token = authorization.accessToken
-            if (token.isNullOrBlank()) {
-                driveBackupPreferences.edit()
-                    .putString("last_auto_backup_status", "reauthorization_required")
-                    .apply()
-                return@LaunchedEffect
-            }
             val backupJson = withContext(Dispatchers.IO) { viewModel.exportJsonBackup() }
-            GoogleDriveBackupService(context).uploadBackup(token, backupJson)
-            driveBackupPreferences.edit()
-                .putLong("last_auto_backup_at", System.currentTimeMillis())
-                .putString("last_auto_backup_status", "success")
-                .apply()
+            withContext(Dispatchers.IO) {
+                val pendingFile = File(context.noBackupFilesDir, GoogleDriveAutoBackupWorker.PENDING_BACKUP_FILE)
+                val atomicFile = AtomicFile(pendingFile)
+                val output = atomicFile.startWrite()
+                try {
+                    output.write(backupJson.toByteArray(StandardCharsets.UTF_8))
+                    atomicFile.finishWrite(output)
+                } catch (error: Exception) {
+                    atomicFile.failWrite(output)
+                    throw error
+                }
+            }
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val work = OneTimeWorkRequestBuilder<GoogleDriveAutoBackupWorker>()
+                .setConstraints(constraints)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                GoogleDriveAutoBackupWorker.UNIQUE_WORK_NAME,
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                work
+            )
         } catch (error: Exception) {
             driveBackupPreferences.edit()
-                .putString("last_auto_backup_status", "error")
-                .putString("last_auto_backup_error", error.localizedMessage.orEmpty().take(240))
+                .putString(GoogleDriveAutoBackupWorker.KEY_STATUS, GoogleDriveAutoBackupWorker.STATUS_ERROR)
+                .putString(GoogleDriveAutoBackupWorker.KEY_LAST_ERROR, error.localizedMessage.orEmpty().take(240))
                 .apply()
         }
     }
@@ -552,17 +554,4 @@ private fun TransactionsHub(
         }
     }
 }
-
-private suspend fun <T> Task<T>.awaitResult(): T =
-    suspendCancellableCoroutine { continuation ->
-        addOnSuccessListener { result ->
-            if (continuation.isActive) continuation.resume(result)
-        }
-        addOnFailureListener { error ->
-            if (continuation.isActive) continuation.resumeWithException(error)
-        }
-        addOnCanceledListener {
-            continuation.cancel()
-        }
-    }
 
