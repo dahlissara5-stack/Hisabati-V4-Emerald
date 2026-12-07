@@ -29,6 +29,7 @@ import com.example.domain.CatalogDefaults
 import com.example.domain.CatalogProduct
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
+import com.example.ui.screens.tools.PrivateReleaseUpdaterCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.ExpenseRed
@@ -90,6 +91,9 @@ fun LazyListScope.toolsSettingsTab(
     onRequestSelectiveReset: () -> Unit,
     onRequestFullReset: () -> Unit
 ) {
+    // Private GitHub release updater
+    item { PrivateReleaseUpdaterCard() }
+
     // 1. Family Members & Restricted Entry Mode
     item {
         SandooqiCard {
