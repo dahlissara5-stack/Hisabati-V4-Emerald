@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -407,15 +409,50 @@ fun MoneyText(
     color: Color = MaterialTheme.colorScheme.onSurface,
     style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineSmall
 ) {
-    Text(
-        text = MoneyFormat.formatDzd(cents, privacyMode = false),
-        color = color,
-        style = style.copy(fontFeatureSettings = "tnum"),
-        fontWeight = FontWeight.ExtraBold,
-        maxLines = 2,
-        softWrap = true,
-        modifier = modifier.then(if (privacyMode) Modifier.blur(7.dp) else Modifier)
-    )
+    Crossfade(
+        targetState = privacyMode,
+        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+        label = "money_privacy_transition",
+        modifier = modifier
+    ) { hidden ->
+        if (hidden) {
+            PrivacyDiamondMask(color = color, style = style)
+        } else {
+            Text(
+                text = MoneyFormat.formatDzd(cents, privacyMode = false),
+                color = color,
+                style = style.copy(fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2,
+                softWrap = true
+            )
+        }
+    }
+}
+
+@Composable
+private fun PrivacyDiamondMask(
+    color: Color,
+    style: androidx.compose.ui.text.TextStyle
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        Text(
+            text = "◆ ◆ ◆ ◆ ◆",
+            color = color.copy(alpha = 0.88f),
+            style = style,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1
+        )
+        Icon(
+            imageVector = Icons.Rounded.Shield,
+            contentDescription = "المبالغ مخفية",
+            tint = Color(0xFF35D6A0),
+            modifier = Modifier.size((style.fontSize.value * 1.05f).dp)
+        )
+    }
 }
 
 @Composable
@@ -466,15 +503,27 @@ fun StatTile(
                     maxLines = 2,
                     softWrap = true
                 )
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.ExtraBold,
-                    color = accentColor,
-                    maxLines = 3,
-                    softWrap = true,
-                    modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier
-                )
+                Crossfade(
+                    targetState = privacyMode,
+                    animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+                    label = "stat_privacy_transition"
+                ) { hidden ->
+                    if (hidden) {
+                        PrivacyDiamondMask(
+                            color = accentColor,
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                    } else {
+                        Text(
+                            text = value,
+                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                            fontWeight = FontWeight.ExtraBold,
+                            color = accentColor,
+                            maxLines = 3,
+                            softWrap = true
+                        )
+                    }
+                }
             }
         }
     }
