@@ -179,7 +179,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     } else null
     val snackbarHostState = remember { SnackbarHostState() }
     val driveBackupPreferences = remember(context) {
-        context.getSharedPreferences("hisabati_google_drive_backup", MODE_PRIVATE)
+        context.getSharedPreferences("hisabati_google_drive_backup", android.content.Context.MODE_PRIVATE)
     }
     val driveAutoBackupEnabled = driveBackupPreferences.getBoolean("auto_backup_enabled", false)
     val driveBackupSnapshotKey = remember(
