@@ -2653,6 +2653,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 materialDao.clearAll(); materialDao.insertAll(bundle.sewMaterials)
                 measDao.clearAll(); measDao.insertAll(bundle.measurements)
                 marketDao.clearAll(); marketDao.insertAll(bundle.marketItems)
+                // Backups created before daily archives have no list date; keep their rows active from restore day.
+                marketDao.assignUndatedItemsToDate(DateUtils.todayISO())
                 priceDao.clearAll(); priceDao.insertAll(bundle.priceChecks)
                 warrantyDao.clearAll(); warrantyDao.insertAll(bundle.warranties)
                 monthDao.clearAll(); monthDao.insertAll(bundle.monthRecords)
