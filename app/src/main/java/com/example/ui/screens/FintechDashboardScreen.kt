@@ -35,6 +35,7 @@ import com.example.ui.theme.FintechGreen
 fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
     val report = state.currentReport
     val mainAccountBalanceCents = report.family.balanceCents + report.personal.balanceCents
+    val reservedBudgetCents = state.budgetEnvelopeBalances.values.sumOf { it.coerceAtLeast(0L) }
     val availableMainBalanceCents = BalanceSummaryCalculator.availableMainBalanceCents(
         mainAccountBalanceCents, state.budgetEnvelopeBalances.values
     )
