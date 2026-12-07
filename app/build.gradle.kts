@@ -104,6 +104,7 @@ dependencies {
   implementation(libs.play.services.auth)
   implementation(libs.okhttp)
   implementation(libs.androidx.datastore.preferences)
+  implementation("androidx.work:work-runtime-ktx:2.10.0")
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.lifecycle.viewmodel.compose)
