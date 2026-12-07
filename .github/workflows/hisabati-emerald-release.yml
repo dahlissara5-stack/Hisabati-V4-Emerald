@@ -7,6 +7,7 @@ on:
       - feature/purple-3d-redesign
       - feature/hisabati-v5-emerald-vision
       - feature/privacy-blur-final-release
+      - feature/bills-subscriptions
       - main
   workflow_dispatch:
 
