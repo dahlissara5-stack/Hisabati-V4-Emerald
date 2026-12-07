@@ -26,6 +26,8 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import kotlinx.coroutines.delay
+import android.text.format.DateFormat
+import java.util.Date
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.unit.dp
@@ -304,7 +306,7 @@ private fun SewingMaintenanceSection(
                         machineMaintenanceIntervalInput = machine.maintenanceIntervalHours.toString()
                         showForm = true
                     }) { Text("تعديل البيانات") }
-                    OutlinedButton(onClick = {
+                    OutlinedButton(enabled = !machine.isOperating, onClick = {
                         deleteMachineId = machine.id
                     }) { Text("حذف الماكينة") }
                 }
@@ -331,6 +333,21 @@ private fun SewingMaintenanceSection(
                             Button(onClick = { viewModel.startSewingMachine(machine.id) }, modifier = Modifier.fillMaxWidth()) {
                                 Text("بدء التشغيل")
                             }
+                        }
+                    }
+                }
+                if (machine.operatingSessions.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("سجل جلسات التشغيل", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        machine.operatingSessions.takeLast(5).asReversed().forEach { session ->
+                            Text(
+                                "من ${DateFormat.format("yyyy/MM/dd HH:mm", Date(session.startedAtEpochMillis))} إلى ${DateFormat.format("yyyy/MM/dd HH:mm", Date(session.stoppedAtEpochMillis))} • %.2f ساعة".format(session.durationHours),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (machine.operatingSessions.size > 5) {
+                            Text("آخر 5 جلسات من أصل ${machine.operatingSessions.size}", style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
