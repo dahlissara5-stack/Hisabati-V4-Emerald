@@ -337,11 +337,11 @@ fun ExpensesScreen(
         item {
             SectionPdfExportButton(
                 title = "المصاريف وقائمة السوق",
-                fileName = "Hisabati_Expenses_${state.currentYM}.pdf",
+                fileName = "Hisabati_Expenses_${selectedExpenseYM}.pdf",
                 details = buildList {
-                        add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
-                        val expenses = state.transactions.filter { it.ym == state.currentYM && it.type == "out" && !it.isCreditPurchase }
-                        val creditPurchases = state.transactions.filter { it.ym == state.currentYM && it.isCreditPurchase }
+                        add("الفترة: ${DateUtils.formatYM(selectedExpenseYM)}")
+                        val expenses = state.transactions.filter { it.ym == selectedExpenseYM && it.type == "out" && !it.isCreditPurchase }
+                        val creditPurchases = state.transactions.filter { it.ym == selectedExpenseYM && it.isCreditPurchase }
                         add("عدد المصروفات النقدية: ${expenses.size}")
                         add("إجمالي المصروفات النقدية: ${MoneyFormat.formatDzd(expenses.sumOf { it.amountCents }, false)}")
                         add("عدد المشتريات الآجلة: ${creditPurchases.size}")
