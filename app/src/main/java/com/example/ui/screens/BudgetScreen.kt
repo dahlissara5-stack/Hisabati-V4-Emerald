@@ -1115,7 +1115,7 @@ fun BudgetScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "اتركه صفراً أو فارغاً للاحتساب التلقائي من دخل الشهر (${MoneyFormat.formatDzd(autoIncomeTotalCents, privacy)}).", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                        text = "هذا سقف المصروف الشهري المستقل. أما ميزانية ملخص تنظيم الميزانية فتتغير تلقائياً مع إجمالي الثروة.", modifier = Modifier,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
