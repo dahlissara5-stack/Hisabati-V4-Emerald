@@ -102,6 +102,7 @@ fun DebtsScreen(
 
     var debtSearch by remember { mutableStateOf("") }
     var debtDirFilter by remember { mutableStateOf("all") } // "all", "out", "in"
+    var debtArchiveExpanded by remember { mutableStateOf(false) }
 
     val debtPhotoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -962,6 +963,72 @@ fun DebtsScreen(
                                                 }
                                             }
                                         }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val archivedDebts = state.debts.filter { debt ->
+                    debt.kind in setOf("home_debt", "bill_debt", "rent_out", "home_debt_in", "rent_in") &&
+                        (debt.settled || debt.amountCents <= debt.paidCents) &&
+                        (debtDirFilter == "all" ||
+                            (debtDirFilter == "out" && debt.kind in setOf("home_debt", "bill_debt", "rent_out")) ||
+                            (debtDirFilter == "in" && debt.kind in setOf("home_debt_in", "rent_in"))) &&
+                        (debtSearch.isBlank() || debt.creditor.contains(debtSearch.trim(), ignoreCase = true) ||
+                            debt.item.contains(debtSearch.trim(), ignoreCase = true) ||
+                            debt.activity.contains(debtSearch.trim(), ignoreCase = true))
+                }.sortedByDescending { it.dateISO }
+
+                if (archivedDebts.isNotEmpty()) {
+                    item {
+                        SandooqiCard {
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                                    .clickable { debtArchiveExpanded = !debtArchiveExpanded }
+                                    .testTag("toggle_debt_archive"),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Icon(Icons.Rounded.Archive, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                    Column {
+                                        Text("أرشيف الديون", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                                        Text("${archivedDebts.size} دين مسدد بالكامل", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                                Icon(
+                                    if (debtArchiveExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                    contentDescription = if (debtArchiveExpanded) "طي الأرشيف" else "عرض الأرشيف"
+                                )
+                            }
+                            AnimatedVisibility(visible = debtArchiveExpanded) {
+                                Column {
+                                    Spacer(Modifier.height(8.dp))
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    archivedDebts.forEach { debt ->
+                                        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp)) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(debt.creditor, fontWeight = FontWeight.Bold)
+                                                    Text(debt.item, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                }
+                                                Text("مسدد", color = IncomeGreen, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                                            }
+                                            Spacer(Modifier.height(3.dp))
+                                            Text(
+                                                "الأصل: ${MoneyFormat.formatDzd(debt.amountCents, privacy)}  •  المدفوع: ${MoneyFormat.formatDzd(debt.paidCents, privacy)}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            Text("تاريخ التسجيل: ${debt.dateISO}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                     }
                                 }
                             }
