@@ -6,6 +6,9 @@ import coil.compose.AsyncImage
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -31,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
@@ -1052,27 +1056,28 @@ private fun HomeAccountTile(
                             )
                         }
                     }
-                    Box(
-                        Modifier.size(if (hero) 58.dp else 46.dp)
-                            .shadow(7.dp, RoundedCornerShape(18.dp), clip = false)
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        (if (hero) EmeraldBright else accent).copy(alpha = 0.96f),
-                                        (if (hero) ElectricBlue else accent).copy(alpha = 0.70f)
+                    if (hero) {
+                        BalanceEnergyOrb(Modifier.size(68.dp))
+                    } else {
+                        Box(
+                            Modifier.size(46.dp)
+                                .shadow(7.dp, RoundedCornerShape(18.dp), clip = false)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(accent.copy(alpha = 0.96f), accent.copy(alpha = 0.70f))
                                     )
                                 )
+                                .border(1.dp, Color.White.copy(alpha = 0.48f), RoundedCornerShape(18.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = label,
+                                tint = Color.White,
+                                modifier = Modifier.size(25.dp)
                             )
-                            .border(1.dp, Color.White.copy(alpha = 0.48f), RoundedCornerShape(18.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = label,
-                            tint = Color.White,
-                            modifier = Modifier.size(if (hero) 31.dp else 25.dp)
-                        )
+                        }
                     }
                 }
                 MoneyText(
@@ -1128,6 +1133,54 @@ private fun HomeAccountTile(
                     .background(Color.White.copy(alpha = if (hero) 0.30f else 0.68f))
             )
         }
+    }
+}
+
+@Composable
+private fun BalanceEnergyOrb(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "balance-energy-orb")
+    val pulse by transition.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "balance-energy-orb-pulse"
+    )
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize()
+                .graphicsLayer { scaleX = pulse; scaleY = pulse }
+                .shadow(12.dp, CircleShape, clip = false)
+                .clip(CircleShape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color(0xFF6AF0C2), Color(0xFF2788FF), Color(0xFF7657E8))
+                    )
+                )
+                .border(1.5.dp, Color.White.copy(alpha = 0.72f), CircleShape)
+        )
+        Box(
+            Modifier.fillMaxSize(0.72f)
+                .clip(CircleShape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color.White.copy(alpha = 0.38f), Color.Transparent, Color(0xFF092B4B).copy(alpha = 0.38f))
+                    )
+                )
+                .border(1.dp, Color.White.copy(alpha = 0.40f), CircleShape)
+        )
+        Icon(
+            Icons.Rounded.AccountBalanceWallet,
+            contentDescription = "الثروة الإجمالية",
+            tint = Color.White,
+            modifier = Modifier.size(31.dp)
+        )
+        Box(
+            Modifier.align(Alignment.TopStart).padding(9.dp).size(9.dp)
+                .clip(CircleShape).background(Color.White.copy(alpha = 0.78f))
+        )
     }
 }
 
