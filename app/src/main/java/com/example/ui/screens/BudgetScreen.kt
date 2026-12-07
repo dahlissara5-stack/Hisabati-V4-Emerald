@@ -96,12 +96,11 @@ fun BudgetScreen(
     var envelopeTargetId by remember { mutableStateOf<Long?>(null) }
     var envelopeTargetMenuExpanded by remember { mutableStateOf(false) }
 
-    val autoIncomeTotalCents = state.currentReport.family.externalIncomeCents
-    val effectiveBudgetTotalCents = if (state.settings.monthlyFamilyBudgetCents > 0L) {
-        state.settings.monthlyFamilyBudgetCents
-    } else {
-        autoIncomeTotalCents
-    }
+    // The budget overview follows current total wealth, not a fixed monthly income cap.
+    // The monthly spending limit remains a separate setting used by the Expenses screen.
+    val effectiveBudgetTotalCents = (
+        state.currentReport.combinedBalanceCents + state.totalSavingsCents
+    ).coerceAtLeast(0L)
     val allocatedSumCents = state.settings.budgetEnvelopes.sumOf { it.amountCents }
     // Planned allocations and actual available cash are different:
     // actual cash already reflects purchases, while positive envelope balances
