@@ -351,6 +351,9 @@ interface MarketItemDao {
     @Update
     suspend fun update(item: MarketItemEntity)
 
+    @Query("UPDATE market_items SET dateISO = :dateISO WHERE dateISO = ''")
+    suspend fun assignUndatedItemsToDate(dateISO: String)
+
     @Query("DELETE FROM market_items WHERE id = :id")
     suspend fun deleteById(id: Long)
 

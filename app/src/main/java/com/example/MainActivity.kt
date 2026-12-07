@@ -1,6 +1,9 @@
 package com.example
 
 import android.os.Bundle
+import android.database.sqlite.SQLiteDatabase
+import android.util.Log
+import java.io.File
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -8,6 +11,8 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.fragment.app.FragmentActivity
 import androidx.core.view.WindowCompat
 import androidx.biometric.BiometricManager
@@ -38,6 +43,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -105,10 +112,185 @@ import com.example.ui.viewmodel.SandooqiViewModel
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Preserve the previous fatal exception handler while saving a private diagnostic
+        // report. The next launch shows the report before creating the ViewModel/database.
+        val crashFile = File(filesDir, "hisabati_last_crash.txt")
+        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            runCatching {
+                crashFile.writeText(
+                    "حساباتي V4 Emerald startup crash\n" +
+                        "Thread: ${thread.name}\n" +
+                        Log.getStackTraceString(throwable)
+                )
+            }
+            if (previousHandler != null) {
+                previousHandler.uncaughtException(thread, throwable)
+            } else {
+                android.os.Process.killProcess(android.os.Process.myPid())
+                kotlin.system.exitProcess(10)
+            }
+        }
+
         enableEdgeToEdge()
         setContent {
-            SandooqiApp()
+            var savedCrash by remember {
+                mutableStateOf(crashFile.takeIf { it.isFile }?.let {
+                    runCatching { it.readText() }.getOrNull()
+                })
+            }
+            val report = savedCrash
+            if (report != null) {
+                CrashReportScreen(
+                    report = report,
+                    onContinue = {
+                        crashFile.delete()
+                        savedCrash = null
+                    }
+                )
+            } else {
+                SandooqiApp()
+            }
         }
+    }
+}
+
+@Composable
+private fun CrashReportScreen(
+    report: String,
+    onContinue: () -> Unit
+) {
+    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    var schemaReport by remember { mutableStateOf<String?>(null) }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFF4F0FA))
+            .verticalScroll(rememberScrollState())
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = "تم حفظ تقرير توقف التطبيق",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.ExtraBold
+        )
+        Text(
+            text = "انسخ التقرير وأرسله في المحادثة حتى أحدد سبب الانهيار. لن يتم حذف بياناتك.",
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Button(
+            onClick = { clipboard.setText(AnnotatedString(report)) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("نسخ تقرير العطل")
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            color = Color.White
+        ) {
+            Text(
+                text = report.take(12000),
+                modifier = Modifier.padding(12.dp),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        Button(
+            onClick = { schemaReport = readDatabaseSchemaSafely(context) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("فحص هيكل قاعدة البيانات بأمان")
+        }
+        schemaReport?.let { schema ->
+            Text(
+                text = "هذا التقرير يحتوي أسماء الجداول والأعمدة فقط، ولا يحتوي سجلاتك أو مبالغك.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Button(
+                onClick = { clipboard.setText(AnnotatedString(schema)) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("نسخ تقرير هيكل قاعدة البيانات")
+            }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                color = Color.White
+            ) {
+                Text(
+                    text = schema.take(18000),
+                    modifier = Modifier.padding(12.dp),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+        Button(
+            onClick = onContinue,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("متابعة فتح التطبيق")
+        }
+    }
+}
+
+
+private fun readDatabaseSchemaSafely(context: android.content.Context): String {
+    val databaseFile = context.getDatabasePath("sandooqi_local.db")
+    if (!databaseFile.exists()) {
+        return "لم يتم العثور على ملف قاعدة البيانات: sandooqi_local.db"
+    }
+
+    return runCatching {
+        val database = SQLiteDatabase.openDatabase(
+            databaseFile.absolutePath,
+            null,
+            SQLiteDatabase.OPEN_READONLY
+        )
+        try {
+            buildString {
+                appendLine("Hisabati database structure report")
+                database.rawQuery("PRAGMA user_version", null).use { cursor ->
+                    if (cursor.moveToFirst()) appendLine("user_version=${cursor.getInt(0)}")
+                }
+                database.rawQuery(
+                    "SELECT type, name, sql FROM sqlite_master WHERE type IN ('table','index','trigger') AND name NOT LIKE 'sqlite_%' ORDER BY type, name",
+                    null
+                ).use { objects ->
+                    while (objects.moveToNext()) {
+                        val type = objects.getString(0)
+                        val name = objects.getString(1)
+                        val sql = objects.getString(2).orEmpty()
+                        appendLine()
+                        appendLine("$type: $name")
+                        if (sql.isNotBlank()) appendLine(sql)
+                        if (type == "table") {
+                            database.rawQuery("PRAGMA table_info($name)", null).use { columns ->
+                                while (columns.moveToNext()) {
+                                    val columnName = columns.getString(1)
+                                    val columnType = columns.getString(2)
+                                    val notNull = columns.getInt(3)
+                                    val defaultValue = if (columns.isNull(4)) "NULL" else columns.getString(4)
+                                    val primaryKey = columns.getInt(5)
+                                    appendLine("  column=$columnName type=$columnType notNull=$notNull default=$defaultValue pk=$primaryKey")
+                                }
+                            }
+                            database.rawQuery("PRAGMA foreign_key_list($name)", null).use { keys ->
+                                while (keys.moveToNext()) {
+                                    appendLine("  foreignKey table=${keys.getString(2)} from=${keys.getString(3)} to=${keys.getString(4)}")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } finally {
+            database.close()
+        }
+    }.getOrElse { error ->
+        "تعذر قراءة هيكل قاعدة البيانات بأمان: ${error.javaClass.simpleName}: ${error.message.orEmpty()}"
     }
 }
 
@@ -239,6 +421,8 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     SandooqiTopHeader(
                         privacyMode = state.settings.privacyMode,
                         onTogglePrivacy = { viewModel.togglePrivacyMode() },
+                        darkMode = state.settings.darkMode,
+                        onToggleDarkMode = { viewModel.toggleDarkMode() },
                         onOpenNotifications = {
                             val count = state.dueTodayOrdersCount + state.lowStockMaterialsCount + state.billSpikes.size
                             viewModel.showToast(if (count == 0) "لا توجد تنبيهات جديدة" else "لديك $count تنبيهات: تسليمات اليوم والمخزون والفواتير")

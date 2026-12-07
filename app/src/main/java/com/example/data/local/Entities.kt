@@ -1,5 +1,6 @@
 package com.example.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -59,7 +60,11 @@ data class ObligationEntity(
     val startYM: String,
     val paidMonthsCsv: String = "", // comma separated yyyy-MM
     val isRecurringBill: Boolean = false,
-    val photoUri: String = ""
+    val photoUri: String = "",
+    @ColumnInfo(defaultValue = "1") val dueDayOfMonth: Int = 1,
+    @ColumnInfo(defaultValue = "0") val isPaused: Boolean = false,
+    @ColumnInfo(defaultValue = "''") val pausedAtYM: String = "",
+    @ColumnInfo(defaultValue = "''") val suspendedMonthsCsv: String = ""
 )
 
 @Entity(tableName = "fac_plans")
@@ -201,7 +206,8 @@ data class MarketItemEntity(
     val isDone: Boolean = false,
     val category: String = "مواد غذائية",
     val imageUri: String = "",
-    val categoryKey: String = ""
+    val categoryKey: String = "",
+    @ColumnInfo(defaultValue = "''") val dateISO: String = ""
 )
 
 @Entity(tableName = "price_checks")
@@ -235,7 +241,8 @@ data class MonthRecordEntity(
     val isClosed: Boolean = false,
     val closedAt: String = "",
     val savedToGoalCents: Long = 0L,
-    val carriedForwardCents: Long = 0L
+    val carriedForwardCents: Long = 0L,
+    @ColumnInfo(defaultValue = "0") val mainAccountMerged: Boolean = false
 )
 
 
