@@ -585,7 +585,7 @@ fun ExpensesScreen(
                             val catDrawable = categoryKeyToDrawable(key)
                             val categoryPhoto = when (key) {
                                 "veg" -> "https://images.unsplash.com/photo-1771659753573-e8498a262168?auto=format&fit=crop&fm=jpg&q=80&w=1400"
-                                "gasdrinks", "stilldrinks", "menwear", "womenwear", "kidswear" -> CatalogDefaults.products.firstOrNull {
+                                "gasdrinks", "stilldrinks", "menwear", "womenwear", "kidswear", "grains", "flour" -> CatalogDefaults.products.firstOrNull {
                                     it.categoryKey == key && it.imageUri.isNotBlank()
                                 }?.imageUri.orEmpty()
                                 else -> ""
@@ -593,8 +593,11 @@ fun ExpensesScreen(
                             Surface(
                                 shape = MaterialTheme.shapes.medium,
                                 tonalElevation = 1.dp,
-                                shadowElevation = if (isSelected) 2.dp else 1.dp,
-                                border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+                                shadowElevation = if (isSelected) 9.dp else 3.dp,
+                                border = if (isSelected) BorderStroke(
+                                    2.dp,
+                                    Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF)))
+                                ) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                                 modifier = Modifier
                                     .width(106.dp)
                                     .height(74.dp)
@@ -641,6 +644,21 @@ fun ExpensesScreen(
                                                 )
                                             )
                                     )
+                                    if (isSelected) {
+                                        Surface(
+                                            modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+                                            shape = RoundedCornerShape(50),
+                                            color = Color(0xFF00C8FF).copy(alpha = 0.92f),
+                                            shadowElevation = 5.dp
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.AutoAwesome,
+                                                contentDescription = "القسم المحدد",
+                                                tint = Color.White,
+                                                modifier = Modifier.padding(4.dp).size(12.dp)
+                                            )
+                                        }
+                                    }
                                     Text(
                                         text = displayLabel,
                                         color = Color.White,
@@ -669,13 +687,14 @@ fun ExpensesScreen(
                         Surface(
                             shape = MaterialTheme.shapes.large,
                             tonalElevation = 1.dp,
-                            shadowElevation = 2.dp,
+                            shadowElevation = 8.dp,
+                            border = BorderStroke(1.5.dp, Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF)))),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(104.dp)
                         ) {
                             Box(modifier = Modifier.fillMaxSize()) {
-                                val selectedCategoryPhoto = if (selectedCatKey == "gasdrinks" || selectedCatKey == "stilldrinks") {
+                                val selectedCategoryPhoto = if (selectedCatKey in setOf("gasdrinks", "stilldrinks", "grains", "flour")) {
                                     CatalogDefaults.products.firstOrNull {
                                         it.categoryKey == selectedCatKey && it.imageUri.isNotBlank()
                                     }?.imageUri.orEmpty()
@@ -776,7 +795,11 @@ fun ExpensesScreen(
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
                                     color = if (isChosen) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                                    border = if (isChosen) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+                                    shadowElevation = if (isChosen) 9.dp else 2.dp,
+                                    border = if (isChosen) BorderStroke(
+                                        2.dp,
+                                        Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF)))
+                                    ) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                                     modifier = Modifier
                                         .weight(1f)
                                         .clickable {
@@ -792,7 +815,15 @@ fun ExpensesScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Box(modifier = Modifier.size(52.dp)) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(52.dp)
+                                                .background(
+                                                    Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF))),
+                                                    RoundedCornerShape(12.dp)
+                                                )
+                                                .padding(1.5.dp)
+                                        ) {
                                             val context = LocalContext.current
                                             val productImage = prod.imageUri.takeIf {
                                                 it.isNotBlank() && it.trim() !in duplicateCatalogImageUris
@@ -2185,7 +2216,7 @@ private fun mapProductCategoryToExpenseCategory(categoryKey: String, categoryLab
     "wmeat", "rmeat", "fish" -> "لحوم وأسماك"
     "spices" -> "توابل وبهارات"
     "menwear", "womenwear", "kidswear" -> "ملابس"
-    "food" -> "مواد غذائية"
+    "food", "grains", "flour" -> "مواد غذائية"
     else -> categoryLabel
 }
 
@@ -2197,13 +2228,13 @@ private fun catalogCategoryLabel(key: String, language: String, fallback: String
         "veg" to "Légumes", "fruit" to "Fruits", "wmeat" to "Viandes blanches",
         "rmeat" to "Viandes rouges", "fish" to "Poissons", "spices" to "Épices",
         "food" to "Produits alimentaires", "gasdrinks" to "Boissons gazeuses",
-        "stilldrinks" to "Boissons non gazeuses", "cleaning" to "Produits d’entretien", "menwear" to "Vêtements hommes",
+        "stilldrinks" to "Boissons non gazeuses", "grains" to "Céréales et légumineuses", "flour" to "Farine et semoule", "cleaning" to "Produits d’entretien", "menwear" to "Vêtements hommes",
         "womenwear" to "Vêtements femmes", "kidswear" to "Vêtements enfants"
     ) else mapOf(
         "veg" to "Vegetables", "fruit" to "Fruits", "wmeat" to "White meat",
         "rmeat" to "Red meat", "fish" to "Fish", "spices" to "Spices",
         "food" to "Groceries", "gasdrinks" to "Soft drinks",
-        "stilldrinks" to "Non-carbonated drinks", "cleaning" to "Cleaning products", "menwear" to "Men’s clothing",
+        "stilldrinks" to "Non-carbonated drinks", "grains" to "Grains & legumes", "flour" to "Flour & semolina", "cleaning" to "Cleaning products", "menwear" to "Men’s clothing",
         "womenwear" to "Women’s clothing", "kidswear" to "Children’s clothing"
     )
     return labels[key] ?: fallback
