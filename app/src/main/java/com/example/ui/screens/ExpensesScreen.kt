@@ -593,8 +593,11 @@ fun ExpensesScreen(
                             Surface(
                                 shape = MaterialTheme.shapes.medium,
                                 tonalElevation = 1.dp,
-                                shadowElevation = if (isSelected) 2.dp else 1.dp,
-                                border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+                                shadowElevation = if (isSelected) 9.dp else 3.dp,
+                                border = if (isSelected) BorderStroke(
+                                    2.dp,
+                                    Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF)))
+                                ) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                                 modifier = Modifier
                                     .width(106.dp)
                                     .height(74.dp)
@@ -641,6 +644,21 @@ fun ExpensesScreen(
                                                 )
                                             )
                                     )
+                                    if (isSelected) {
+                                        Surface(
+                                            modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+                                            shape = RoundedCornerShape(50),
+                                            color = Color(0xFF00C8FF).copy(alpha = 0.92f),
+                                            shadowElevation = 5.dp
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.AutoAwesome,
+                                                contentDescription = "القسم المحدد",
+                                                tint = Color.White,
+                                                modifier = Modifier.padding(4.dp).size(12.dp)
+                                            )
+                                        }
+                                    }
                                     Text(
                                         text = displayLabel,
                                         color = Color.White,
@@ -669,7 +687,8 @@ fun ExpensesScreen(
                         Surface(
                             shape = MaterialTheme.shapes.large,
                             tonalElevation = 1.dp,
-                            shadowElevation = 2.dp,
+                            shadowElevation = 8.dp,
+                            border = BorderStroke(1.5.dp, Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF)))),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(104.dp)
@@ -776,7 +795,11 @@ fun ExpensesScreen(
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
                                     color = if (isChosen) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                                    border = if (isChosen) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+                                    shadowElevation = if (isChosen) 9.dp else 2.dp,
+                                    border = if (isChosen) BorderStroke(
+                                        2.dp,
+                                        Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF)))
+                                    ) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                                     modifier = Modifier
                                         .weight(1f)
                                         .clickable {
@@ -792,7 +815,15 @@ fun ExpensesScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Box(modifier = Modifier.size(52.dp)) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(52.dp)
+                                                .background(
+                                                    Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF))),
+                                                    RoundedCornerShape(12.dp)
+                                                )
+                                                .padding(1.5.dp)
+                                        ) {
                                             val context = LocalContext.current
                                             val productImage = prod.imageUri.takeIf {
                                                 it.isNotBlank() && it.trim() !in duplicateCatalogImageUris
