@@ -132,8 +132,27 @@ private fun SewingFinanceDashboardAndCashbox(
     }
     val monthOrderSales = remember(monthOrders) { monthOrders.sumOf { it.totalCents } }
     val monthOrderCosts = remember(monthOrders) { monthOrders.sumOf { it.materialCostCents } }
-    val monthOrderProfit = monthOrderSales - monthOrderCosts
-    val monthUniqueClients = remember(monthOrders) { monthOrders.map { it.client.trim() }.filter { it.isNotBlank() }.distinct().size }
+    // Include customer sewing services in the workshop summary, matching the general report.
+    val monthServices = remember(state.sewServices, reportYm) {
+        state.sewServices.filter { it.ym == reportYm }
+    }
+    val monthServiceSales = remember(monthServices) { monthServices.sumOf { it.priceCents } }
+    val monthServiceCosts = remember(monthServices) {
+        monthServices.sumOf { it.threadCostCents + it.suppliesCostCents }
+    }
+    val monthServiceCollected = remember(monthServices) {
+        monthServices.sumOf { it.paidCents.coerceAtLeast(0L) }
+    }
+    val monthWorkshopSales = monthOrderSales + monthServiceSales
+    val monthWorkshopCosts = monthOrderCosts + monthServiceCosts
+    val monthWorkshopProfit = monthWorkshopSales - monthWorkshopCosts
+    val monthWorkshopCollected = monthOrders.sumOf {
+        (it.paidCents - it.refundedCents).coerceAtLeast(0L)
+    } + monthServiceCollected
+    val monthUniqueClients = remember(monthOrders, monthServices) {
+        (monthOrders.map { it.client.trim() } + monthServices.map { it.client.trim() })
+            .filter { it.isNotBlank() }.distinct().size
+    }
     val monthSewTxs = remember(state.transactions, reportYm) {
         state.transactions.filter { it.ym == reportYm && it.accountId == "sewing" }
     }
@@ -391,25 +410,30 @@ private fun SewingFinanceDashboardAndCashbox(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "طلبيات الشهر: ${monthOrders.size} • الزبونات: $monthUniqueClients",
+                "الطلبيات: ${monthOrders.size} • الخدمات: ${monthServices.size} • الزبائن: $monthUniqueClients",
                 style = MaterialTheme.typography.bodySmall
             )
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("مبيعات الطلبيات", MoneyFormat.formatDzd(monthOrderSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
-                StatTile("تكلفة الطلبيات", MoneyFormat.formatDzd(monthOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
+                StatTile("مبيعات الورشة", MoneyFormat.formatDzd(monthWorkshopSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
+                StatTile("التكاليف المسجلة", MoneyFormat.formatDzd(monthWorkshopCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
             }
             Spacer(Modifier.height(6.dp))
             StatTile(
-                "الفارق بعد المواد",
-                MoneyFormat.formatDzd(monthOrderProfit, privacy),
-                if (monthOrderProfit >= 0L) IncomeGreen else ExpenseRed,
+                "الفارق بعد التكاليف المسجلة",
+                MoneyFormat.formatDzd(monthWorkshopProfit, privacy),
+                if (monthWorkshopProfit >= 0L) IncomeGreen else ExpenseRed,
                 MaterialTheme.colorScheme.surfaceVariant,
                 Modifier.fillMaxWidth()
             , privacyMode = privacy)
             Spacer(Modifier.height(4.dp))
             Text(
-                "الفارق محسوب بعد تكلفة المواد المسجلة فقط، وليس ربحاً صافياً شاملاً لأجور العمل والتشغيل.",
+                "يشمل مبيعات وتكاليف الطلبيات وخدمات الخياطة. المقبوض الصافي المسجل: ${MoneyFormat.formatDzd(monthWorkshopCollected, privacy)}.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                "الفارق محسوب بعد التكاليف المسجلة فقط، وليس ربحاً صافياً شاملاً لأجور العمل والتشغيل.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -421,7 +445,7 @@ private fun SewingFinanceDashboardAndCashbox(
             Spacer(Modifier.height(6.dp))
             OutlinedButton(
                 onClick = {
-                    val text = "تقرير الخياطة — ${DateUtils.formatYM(reportYm)}\nالطلبيات: ${monthOrders.size}\nعدد الزبونات: $monthUniqueClients\nمبيعات الطلبيات: ${MoneyFormat.formatDzd(monthOrderSales)}\nتكلفة مواد الطلبيات: ${MoneyFormat.formatDzd(monthOrderCosts)}\nالفارق بعد تكلفة المواد: ${MoneyFormat.formatDzd(monthOrderProfit)}\nمداخيل الصندوق: ${MoneyFormat.formatDzd(monthSewIn)}\nمصاريف الصندوق: ${MoneyFormat.formatDzd(monthSewOut)}\nصافي حركة الصندوق: ${MoneyFormat.formatDzd(monthSewIn - monthSewOut)}"
+                    val text = "تقرير الخياطة — ${DateUtils.formatYM(reportYm)}\nالطلبيات: ${monthOrders.size}\nالخدمات: ${monthServices.size}\nعدد الزبائن: $monthUniqueClients\nمبيعات الطلبيات: ${MoneyFormat.formatDzd(monthOrderSales)}\nمبيعات الخدمات: ${MoneyFormat.formatDzd(monthServiceSales)}\nإجمالي مبيعات الورشة: ${MoneyFormat.formatDzd(monthWorkshopSales)}\nتكاليف مواد الطلبيات: ${MoneyFormat.formatDzd(monthOrderCosts)}\nتكاليف الخدمات: ${MoneyFormat.formatDzd(monthServiceCosts)}\nإجمالي التكاليف المسجلة: ${MoneyFormat.formatDzd(monthWorkshopCosts)}\nالفارق بعد التكاليف المسجلة: ${MoneyFormat.formatDzd(monthWorkshopProfit)}\nالمقبوض الصافي: ${MoneyFormat.formatDzd(monthWorkshopCollected)}\nمداخيل الصندوق: ${MoneyFormat.formatDzd(monthSewIn)}\nمصاريف الصندوق: ${MoneyFormat.formatDzd(monthSewOut)}\nصافي حركة الصندوق: ${MoneyFormat.formatDzd(monthSewIn - monthSewOut)}"
                     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text)
                     }, "مشاركة تقرير الخياطة"))
