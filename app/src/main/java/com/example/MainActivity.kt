@@ -1,6 +1,8 @@
 package com.example
 
 import android.os.Bundle
+import android.util.Log
+import java.io.File
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -8,6 +10,8 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.fragment.app.FragmentActivity
 import androidx.core.view.WindowCompat
 import androidx.biometric.BiometricManager
@@ -38,6 +42,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -105,9 +111,95 @@ import com.example.ui.viewmodel.SandooqiViewModel
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Preserve the previous fatal exception handler while saving a private diagnostic
+        // report. The next launch shows the report before creating the ViewModel/database.
+        val crashFile = File(filesDir, "hisabati_last_crash.txt")
+        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            runCatching {
+                crashFile.writeText(
+                    "حساباتي V4 Emerald startup crash\\n" +
+                        "Thread: ${thread.name}\\n" +
+                        Log.getStackTraceString(throwable)
+                )
+            }
+            if (previousHandler != null) {
+                previousHandler.uncaughtException(thread, throwable)
+            } else {
+                android.os.Process.killProcess(android.os.Process.myPid())
+                kotlin.system.exitProcess(10)
+            }
+        }
+
         enableEdgeToEdge()
         setContent {
-            SandooqiApp()
+            var savedCrash by remember {
+                mutableStateOf(crashFile.takeIf { it.isFile }?.let {
+                    runCatching { it.readText() }.getOrNull()
+                })
+            }
+            val report = savedCrash
+            if (report != null) {
+                CrashReportScreen(
+                    report = report,
+                    onContinue = {
+                        crashFile.delete()
+                        savedCrash = null
+                    }
+                )
+            } else {
+                SandooqiApp()
+            }
+        }
+    }
+}
+
+@Composable
+private fun CrashReportScreen(
+    report: String,
+    onContinue: () -> Unit
+) {
+    val clipboard = LocalClipboardManager.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFF4F0FA))
+            .verticalScroll(rememberScrollState())
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = "تم حفظ تقرير توقف التطبيق",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.ExtraBold
+        )
+        Text(
+            text = "انسخ التقرير وأرسله في المحادثة حتى أحدد سبب الانهيار. لن يتم حذف بياناتك.",
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Button(
+            onClick = { clipboard.setText(AnnotatedString(report)) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("نسخ تقرير العطل")
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            color = Color.White
+        ) {
+            Text(
+                text = report.take(12000),
+                modifier = Modifier.padding(12.dp),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        Button(
+            onClick = onContinue,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("متابعة فتح التطبيق")
         }
     }
 }
