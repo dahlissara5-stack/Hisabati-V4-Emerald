@@ -30,6 +30,8 @@ import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import com.example.ui.theme.FintechGreen
+import com.example.ui.theme.SandooqiPalettes
+import com.example.ui.theme.VividViolet
 
 @Composable
 fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
@@ -45,14 +47,24 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     )
     val accountBalancesCents = mainAccountBalanceCents + report.sewing.balanceCents
     val pendingMonthlyObligation = remember { mutableStateOf<ObligationEntity?>(null) }
-    val isDarkDashboard = MaterialTheme.colorScheme.background == Color(0xFF0B0F19)
+    val isDarkDashboard = state.settings.darkMode
     val dashboardBackground = MaterialTheme.colorScheme.background
-    // Keep ordinary dashboard cards bright in light mode; reserve the deep emerald
-    // hero surface for the balance card so its white figures remain high-contrast.
+    val activePalette = SandooqiPalettes.resolve(state.settings.themeStyle)
+    val dashboardGradient = if (activePalette.key == "emerald") {
+        if (isDarkDashboard) {
+            listOf(activePalette.darkHeaderStart, activePalette.darkHeaderEnd, Color(0xFF38205F))
+        } else {
+            listOf(activePalette.headerStart, activePalette.headerEnd, VividViolet)
+        }
+    } else if (isDarkDashboard) {
+        listOf(activePalette.darkHeaderStart, activePalette.darkHeaderEnd, activePalette.darkSecondary)
+    } else {
+        listOf(activePalette.headerStart, activePalette.headerEnd, activePalette.lightSecondary)
+    }
+    // Ordinary cards follow the active theme; the hero remains a high-contrast gradient.
     val dashboardSurface = if (isDarkDashboard) Color(0xFF171D2B) else Color(0xFFF7F3FF)
-    val dashboardHeroSurface = if (isDarkDashboard) Color(0xFF1E1E1E) else Color(0xFF08785A)
-    val dashboardBorder = if (isDarkDashboard) Color(0xFF39445D) else Color(0xFFD8C9FF)
-    val dashboardAccent = if (isDarkDashboard) Color(0xFF60A5FA) else Color(0xFF176BFF)
+    val dashboardBorder = if (isDarkDashboard) Color(0xFF39445D) else activePalette.lightContainer
+    val dashboardAccent = if (isDarkDashboard) activePalette.darkSecondary else activePalette.lightSecondary
     val openOrders = state.orders.filter { !it.isCancelled }
     val activeOrders = openOrders.count { !it.isDone }
     val completedOrders = openOrders.count { it.isDone }
@@ -79,7 +91,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     .clip(RoundedCornerShape(28.dp))
                     .background(
                         Brush.linearGradient(
-                            listOf(Color(0xFF064E3B), Color(0xFF087F8C), Color(0xFF5531A8))
+                            dashboardGradient
                         )
                     )
                     .padding(horizontal = 20.dp, vertical = 17.dp)
@@ -156,8 +168,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         .fillMaxWidth()
                         .background(
                             Brush.linearGradient(
-                                if (isDarkDashboard) listOf(Color(0xFF064E45), Color(0xFF123B68), Color(0xFF38205F))
-                                else listOf(Color(0xFF08785A), Color(0xFF0756A8), Color(0xFF51218A))
+                                dashboardGradient
                             )
                         )
                         .padding(14.dp),
