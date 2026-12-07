@@ -690,7 +690,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 unit = unit,
                 unitPriceCents = max(0L, unitPriceCents),
                 imageUri = imageUri,
-                categoryKey = categoryKey
+                categoryKey = categoryKey,
+                dateISO = DateUtils.todayISO()
             )
         )
         showToast("أُضيف $name لقائمة السوق")
