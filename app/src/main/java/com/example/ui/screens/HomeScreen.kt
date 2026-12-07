@@ -65,7 +65,7 @@ fun HomeScreen(
 ) {
     val privacy = state.settings.privacyMode
     val rep = state.currentReport
-    val accountBalancesCents = rep.family.balanceCents + rep.personal.balanceCents + rep.sewing.balanceCents
+    val accountBalancesCents = rep.family.balanceCents + rep.sewing.balanceCents
     // Savings are assets held outside the account ledgers; family/sewing deposits already reduce those ledgers.
     val totalWealthCents = accountBalancesCents + state.totalSavingsCents
     val dayOfMonth = max(1, DateUtils.dayOfMonth())
