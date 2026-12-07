@@ -204,7 +204,7 @@ fun ToolsScreen(
                         .putLong("last_auto_backup_at", System.currentTimeMillis())
                         .putString("last_auto_backup_status", "success")
                         .apply()
-                    viewModel.showToast("تم رفع النسخة وتفعيل الحفظ التلقائي أثناء استخدام التطبيق")
+                    viewModel.showToast("تم رفع النسخة وتفعيل النسخ التلقائي في الخلفية")
                     googleDriveBackups = googleDriveService.listBackups(token)
                 } catch (error: Exception) {
                     viewModel.showToast("تعذر رفع النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")
