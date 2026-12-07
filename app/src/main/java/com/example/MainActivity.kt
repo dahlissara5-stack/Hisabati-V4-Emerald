@@ -76,6 +76,19 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
+import com.google.android.gms.tasks.Task
+import com.example.data.backup.GoogleDriveBackupService
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
@@ -165,6 +178,86 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         }
     } else null
     val snackbarHostState = remember { SnackbarHostState() }
+    val driveBackupPreferences = remember(context) {
+        context.getSharedPreferences("hisabati_google_drive_backup", MODE_PRIVATE)
+    }
+    val driveAutoBackupEnabled = driveBackupPreferences.getBoolean("auto_backup_enabled", false)
+    val driveBackupSnapshotKey = remember(
+        state.settings,
+        state.budgetEnvelopeBalances,
+        state.budgetEnvelopeMovements,
+        state.transactions,
+        state.debts,
+        state.obligations,
+        state.facPlans,
+        state.goals,
+        state.seasonalBudgets,
+        state.orders,
+        state.sewServices,
+        state.sewProjects,
+        state.sewDebts,
+        state.sewMaterials,
+        state.measurements,
+        state.sewingPatterns,
+        state.marketItems,
+        state.priceChecks,
+        state.warranties,
+        state.monthRecords
+    ) {
+        listOf(
+            state.settings, state.budgetEnvelopeBalances, state.budgetEnvelopeMovements,
+            state.transactions, state.debts, state.obligations, state.facPlans, state.goals,
+            state.seasonalBudgets, state.orders, state.sewServices, state.sewProjects,
+            state.sewDebts, state.sewMaterials, state.measurements, state.sewingPatterns,
+            state.marketItems, state.priceChecks, state.warranties, state.monthRecords
+        ).hashCode()
+    }
+
+    // Automatic Drive backups run while the app is open. OAuth tokens are requested on demand
+    // and are never persisted. If Google requires a fresh consent screen, the user can re-authorize
+    // from Tools > Cloud backup by starting a manual upload.
+    LaunchedEffect(
+        driveAutoBackupEnabled,
+        driveBackupSnapshotKey,
+        state.isInitialLoading,
+        state.isAppLocked,
+        showWelcome
+    ) {
+        if (!driveAutoBackupEnabled || state.isInitialLoading || state.isAppLocked || showWelcome) {
+            return@LaunchedEffect
+        }
+        delay(6_000)
+        try {
+            val request = AuthorizationRequest.builder()
+                .setRequestedScopes(listOf(Scope("https://www.googleapis.com/auth/drive.file")))
+                .build()
+            val authorization = Identity.getAuthorizationClient(context).authorize(request).awaitResult()
+            if (authorization.hasResolution()) {
+                driveBackupPreferences.edit()
+                    .putString("last_auto_backup_status", "reauthorization_required")
+                    .apply()
+                return@LaunchedEffect
+            }
+            val token = authorization.accessToken
+            if (token.isNullOrBlank()) {
+                driveBackupPreferences.edit()
+                    .putString("last_auto_backup_status", "reauthorization_required")
+                    .apply()
+                return@LaunchedEffect
+            }
+            val backupJson = withContext(Dispatchers.IO) { viewModel.exportJsonBackup() }
+            GoogleDriveBackupService(context).uploadBackup(token, backupJson)
+            driveBackupPreferences.edit()
+                .putLong("last_auto_backup_at", System.currentTimeMillis())
+                .putString("last_auto_backup_status", "success")
+                .apply()
+        } catch (error: Exception) {
+            driveBackupPreferences.edit()
+                .putString("last_auto_backup_status", "error")
+                .putString("last_auto_backup_error", error.localizedMessage.orEmpty().take(240))
+                .apply()
+        }
+    }
 
     LaunchedEffect(state.toastMessage) {
         val msg = state.toastMessage
@@ -459,3 +552,17 @@ private fun TransactionsHub(
         }
     }
 }
+
+private suspend fun <T> Task<T>.awaitResult(): T =
+    suspendCancellableCoroutine { continuation ->
+        addOnSuccessListener { result ->
+            if (continuation.isActive) continuation.resume(result)
+        }
+        addOnFailureListener { error ->
+            if (continuation.isActive) continuation.resumeWithException(error)
+        }
+        addOnCanceledListener {
+            continuation.cancel()
+        }
+    }
+
