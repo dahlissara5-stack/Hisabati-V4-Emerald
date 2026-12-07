@@ -29,9 +29,7 @@ import com.example.data.local.ObligationEntity
 import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
-import com.example.ui.theme.FintechGreen
 import com.example.ui.theme.SandooqiPalettes
-import com.example.ui.theme.VividViolet
 
 @Composable
 fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
@@ -52,9 +50,9 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     val activePalette = SandooqiPalettes.resolve(state.settings.themeStyle)
     val dashboardGradient = if (activePalette.key == "emerald") {
         if (isDarkDashboard) {
-            listOf(activePalette.darkHeaderStart, activePalette.darkHeaderEnd, ElectricBlue)
+            listOf(activePalette.darkHeaderStart, activePalette.darkHeaderEnd, activePalette.darkSecondary)
         } else {
-            listOf(activePalette.headerStart, activePalette.headerEnd, ElectricBlueBright)
+            listOf(activePalette.headerStart, activePalette.headerEnd, activePalette.lightSecondary)
         }
     } else if (isDarkDashboard) {
         listOf(activePalette.darkHeaderStart, activePalette.darkHeaderEnd, activePalette.darkSecondary)
@@ -69,13 +67,13 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         listOf(
             activePalette.darkHeaderStart,
             activePalette.darkHeaderEnd,
-            if (activePalette.key == "emerald") ElectricBlueBright else activePalette.darkSecondary
+            activePalette.darkSecondary
         )
     } else {
         listOf(
             activePalette.headerStart,
             activePalette.headerEnd,
-            if (activePalette.key == "emerald") ElectricBlueBright else activePalette.lightSecondary
+            activePalette.lightSecondary
         )
     }
     val openOrders = state.orders.filter { !it.isCancelled }
