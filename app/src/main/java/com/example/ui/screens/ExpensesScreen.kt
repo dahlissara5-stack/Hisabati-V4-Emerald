@@ -240,12 +240,22 @@ fun ExpensesScreen(
     }
 
     val monthSpent = state.currentReport.family.recordedExpenseCents
-    // Monthly income is the original budget; available budget is income minus
-    // this month's recorded expenses. This is display-only and does not alter
-    // ledger balances or transaction calculations.
+    // Cash availability must account for every real cash outflow, including
+    // settlements of debts carried from earlier months. Recorded expenses stay
+    // separate so credit purchases are not counted twice.
     val monthBudget = state.currentReport.family.externalIncomeCents
-    val monthAvailable = monthBudget - monthSpent
-    val progress = if (monthBudget > 0L) min(1f, monthSpent.toFloat() / monthBudget.toFloat()) else 0f
+    val monthCashOut = state.currentReport.family.cashOutCents
+    val monthDebtPayments = state.transactions
+        .filter {
+            it.ym == state.currentYM &&
+                it.accountId in setOf("family", "personal") &&
+                it.type == "out" &&
+                it.category == "debt_payment" &&
+                !it.isCreditPurchase
+        }
+        .sumOf { it.amountCents }
+    val monthAvailable = monthBudget - monthCashOut
+    val progress = if (monthBudget > 0L) min(1f, monthCashOut.toFloat() / monthBudget.toFloat()) else 0f
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
         animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
@@ -436,6 +446,13 @@ fun ExpensesScreen(
                                             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
                                                 Text("المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 Text(MoneyFormat.formatDzd(monthSpent, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = ExpenseRed)
+                                                Spacer(Modifier.height(4.dp))
+                                                Text(
+                                                    "تسديد الديون القديمة: ${MoneyFormat.formatDzd(monthDebtPayments, privacy)}",
+                                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
                                             }
                                         }
                                         Surface(
