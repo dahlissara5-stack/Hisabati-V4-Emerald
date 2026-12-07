@@ -240,8 +240,9 @@ fun ExpensesScreen(
     }
 
     val monthSpent = state.currentReport.family.recordedExpenseCents
-    val monthBudget = state.settings.monthlyFamilyBudgetCents.takeIf { it > 0L }
-        ?: state.currentReport.family.externalIncomeCents
+    // The unified family budget follows this month's actual income so the
+    // remaining amount updates whenever salary/income or expenses change.
+    val monthBudget = state.currentReport.family.externalIncomeCents
     val progress = if (monthBudget > 0L) min(1f, monthSpent.toFloat() / monthBudget.toFloat()) else 0f
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
