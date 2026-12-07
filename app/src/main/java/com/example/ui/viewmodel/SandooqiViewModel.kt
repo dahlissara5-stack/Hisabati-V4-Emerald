@@ -2054,7 +2054,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             current.map {
                 if (it.id == machine.id) {
                     found = true
-                    machine.copy(name = machine.name.trim())
+                    machine.copy(
+                        name = machine.name.trim(),
+                        isOperating = it.isOperating,
+                        operatingStartedAtEpochMillis = it.operatingStartedAtEpochMillis,
+                        operatingSessions = it.operatingSessions
+                    )
                 } else it
             }
         }
@@ -2103,11 +2108,19 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                         result = "تعذر احتساب مدة التشغيل"
                         machine
                     } else {
+                        val sessionId = (machine.operatingSessions.maxOfOrNull { it.id } ?: 0L) + 1L
+                        val completedSession = SewingMachineOperatingSession(
+                            id = sessionId,
+                            startedAtEpochMillis = machine.operatingStartedAtEpochMillis,
+                            stoppedAtEpochMillis = stoppedAt,
+                            durationHours = addedHours
+                        )
                         result = "تم إيقاف العداد وحفظ %.2f ساعة".format(addedHours)
                         machine.copy(
                             operatingHours = totalHours,
                             isOperating = false,
-                            operatingStartedAtEpochMillis = 0L
+                            operatingStartedAtEpochMillis = 0L,
+                            operatingSessions = machine.operatingSessions + completedSession
                         )
                     }
                 }
