@@ -333,15 +333,16 @@ fun SewingScreen(
                                     )
                                 },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
                                     labelColor = MaterialTheme.colorScheme.onSurface,
-                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                    selectedContainerColor = Color(0xFF24B8F2),
+                                    selectedLabelColor = Color(0xFF071827),
+                                    selectedLeadingIconColor = Color(0xFF071827)
                                 ),
                                 border = if (subTab == idx) BorderStroke(
                                     1.dp,
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
-                                ) else null,
+                                    Brush.linearGradient(listOf(Color(0xFF24B8F2), Color(0xFF20C997), Color(0xFFB58AFF)))
+                                ) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)),
                                 shape = RoundedCornerShape(50),
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                     .testTag("sewing_subtab_$idx")
