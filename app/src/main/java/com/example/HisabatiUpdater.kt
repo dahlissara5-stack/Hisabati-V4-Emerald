@@ -12,13 +12,15 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 data class AvailableAppUpdate(
     val versionName: String,
     val releaseNotes: String,
     val apkUrl: String,
-    val fileName: String
+    val fileName: String,
+    val expectedSha256: String
 )
 
 object HisabatiUpdater {
@@ -59,21 +61,33 @@ object HisabatiUpdater {
                     return@withContext null
                 }
                 val assets = release.optJSONArray("assets") ?: error("ملف التحديث غير مرفق")
-                var apkUrl: String? = null
-                var fileName = "Hisabati-update.apk"
+                var selectedUpdate: AvailableAppUpdate? = null
                 for (i in 0 until assets.length()) {
                     val asset = assets.optJSONObject(i) ?: continue
                     val name = asset.optString("name")
                     val url = asset.optString("browser_download_url")
                     if (name.endsWith(".apk", ignoreCase = true) && url.startsWith("https://")) {
-                        apkUrl = url
-                        fileName = name
+                        val digest = asset.optString("digest")
+                        val expectedSha256 = digest.removePrefix("sha256:").lowercase()
+                        if (!digest.startsWith("sha256:") ||
+                            !expectedSha256.matches(Regex("[0-9a-f]{64}"))
+                        ) {
+                            error("الإصدار لا يحتوي على بصمة SHA-256 صالحة لملف APK")
+                        }
+                        val safeName = name.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "_")
+                        selectedUpdate = AvailableAppUpdate(
+                            tag,
+                            release.optString("body").take(1800),
+                            url,
+                            safeName,
+                            expectedSha256
+                        )
                         break
                     }
                 }
-                val selectedUrl = apkUrl ?: error("لم يتم العثور على ملف APK في الإصدار الجديد")
+                val update = selectedUpdate ?: error("لم يتم العثور على ملف APK في الإصدار الجديد")
                 prefs.edit().putLong(LAST_CHECK, now).apply()
-                AvailableAppUpdate(tag, release.optString("body").take(1800), selectedUrl, fileName)
+                update
             }
         }
 
@@ -81,26 +95,56 @@ object HisabatiUpdater {
         withContext(Dispatchers.IO) {
             val directory = File(context.cacheDir, "updates").apply { mkdirs() }
             val output = File(directory, update.fileName)
+            val temp = File(directory, update.fileName + ".part")
             val request = Request.Builder()
                 .url(update.apkUrl)
                 .header("User-Agent", "Hisabati-V4-Emerald-Android")
                 .build()
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) error("فشل تنزيل التحديث (${response.code})")
-                val body = response.body ?: error("ملف التحديث فارغ")
-                val temp = File(directory, update.fileName + ".part")
-                temp.outputStream().use { outputStream -> body.byteStream().use { it.copyTo(outputStream) } }
+            try {
+                client.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) error("فشل تنزيل التحديث (${response.code})")
+                    val body = response.body ?: error("ملف التحديث فارغ")
+                    temp.outputStream().use { outputStream ->
+                        body.byteStream().use { it.copyTo(outputStream) }
+                    }
+                }
+                if (!temp.exists() || temp.length() < 1024L) {
+                    error("ملف التحديث غير مكتمل")
+                }
+                val actualSha256 = sha256(temp)
+                if (!MessageDigest.isEqual(
+                        actualSha256.toByteArray(Charsets.US_ASCII),
+                        update.expectedSha256.lowercase().toByteArray(Charsets.US_ASCII)
+                    )
+                ) {
+                    error("فشل التحقق من سلامة التحديث (SHA-256). لن يتم تثبيت الملف.")
+                }
+                if (output.exists() && !output.delete()) {
+                    error("تعذر استبدال ملف التحديث السابق")
+                }
                 if (!temp.renameTo(output)) {
                     temp.copyTo(output, overwrite = true)
                     temp.delete()
                 }
-                if (!output.exists() || output.length() < 1024L) {
-                    output.delete()
-                    error("ملف التحديث غير مكتمل")
-                }
+                output
+            } catch (error: Exception) {
+                temp.delete()
+                throw error
             }
-            output
         }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val buffer = ByteArray(8 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
 
     fun installUpdate(context: Context, apk: File): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
