@@ -7,6 +7,7 @@ on:
       - feature/purple-3d-redesign
       - feature/hisabati-v5-emerald-vision
       - feature/privacy-blur-final-release
+      - feature/debt-person-profiles
       - feature/bills-subscriptions
       - integration/emerald-consolidated
       - fix/smart-updater-v2.4
@@ -17,7 +18,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -65,11 +66,18 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle :app:assembleRelease
 
-      - name: Upload Release APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Hisabati-Emerald-Release-APK
-          path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
+      - name: Publish signed APK as a private GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK" || { echo "Release APK not found"; exit 1; }
+          TAG="preview-${GITHUB_SHA:0:12}"
+          gh release create "$TAG" "$APK" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Hisabati Emerald preview ${GITHUB_SHA:0:12}" \
+            --notes "Signed preview build from feature/debt-person-profiles at commit $GITHUB_SHA." \
+            --prerelease \
+            || gh release upload "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
 
 # Ensure latest sewing UI layout is included in release validation
