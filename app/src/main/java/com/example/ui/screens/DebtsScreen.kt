@@ -358,120 +358,103 @@ fun DebtsScreen(
                     }
                 }
 
-                // Read-only person/creditor profiles derived from existing debt records.
-                // No extra balance rows are created, so these summaries cannot double-count ledger entries.
+                // Compact read-only person/creditor list; details appear only when a row is opened.
                 if (personDebtProfiles.isNotEmpty()) {
                     item {
-                        SandooqiCard {
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            "ملفات الأشخاص والجهات",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.ExtraBold
-                                        )
-                                        Text(
-                                            "كل شخص وديونه ومستحقاته في مكان واحد",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    Icon(Icons.Rounded.PeopleAlt, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    "ملفات الأشخاص والجهات",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                                Text(
+                                    "${personDebtProfiles.size} ملف",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            personDebtProfiles.forEach { (personName, records) ->
+                                val receivableKinds = setOf("home_debt_in", "rent_in", "sew_debt_in", "personal_loan")
+                                val payableKinds = setOf("home_debt", "bill_debt", "rent_out", "sew_debt_out")
+                                val remainingForPerson = records.sumOf {
+                                    (it.amountCents - it.paidCents).coerceAtLeast(0L)
                                 }
-                                personDebtProfiles.forEach { (personName, records) ->
-                                    val receivableKinds = setOf("home_debt_in", "rent_in", "sew_debt_in", "personal_loan")
-                                    val payableKinds = setOf("home_debt", "bill_debt", "rent_out", "sew_debt_out")
-                                    val remainingForPerson = records.sumOf {
-                                        (it.amountCents - it.paidCents).coerceAtLeast(0L)
-                                    }
-                                    val receivableForPerson = records.filter { it.kind in receivableKinds }.sumOf {
-                                        (it.amountCents - it.paidCents).coerceAtLeast(0L)
-                                    }
-                                    val payableForPerson = records.filter { it.kind in payableKinds }.sumOf {
-                                        (it.amountCents - it.paidCents).coerceAtLeast(0L)
-                                    }
-                                    val isExpanded = expandedPersonProfile == personName
+                                val receivableForPerson = records.filter { it.kind in receivableKinds }.sumOf {
+                                    (it.amountCents - it.paidCents).coerceAtLeast(0L)
+                                }
+                                val payableForPerson = records.filter { it.kind in payableKinds }.sumOf {
+                                    (it.amountCents - it.paidCents).coerceAtLeast(0L)
+                                }
+                                val isExpanded = expandedPersonProfile == personName
+                                Surface(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            expandedPersonProfile = if (isExpanded) null else personName
+                                        }
+                                        .testTag("person_debt_profile_${personName.hashCode()}"),
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+                                    border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f))
+                                ) {
                                     Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(14.dp))
-                                            .clickable {
-                                                expandedPersonProfile = if (isExpanded) null else personName
-                                            }
-                                            .padding(vertical = 8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 9.dp),
+                                        verticalArrangement = Arrangement.spacedBy(5.dp)
                                     ) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(12.dp),
-                                                color = MaterialTheme.colorScheme.primaryContainer
-                                            ) {
-                                                Icon(
-                                                    Icons.Rounded.Person,
-                                                    contentDescription = null,
-                                                    modifier = Modifier.padding(9.dp),
-                                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
-                                                )
-                                            }
+                                            Icon(
+                                                Icons.Rounded.Person,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(19.dp),
+                                                tint = MaterialTheme.colorScheme.primary
+                                            )
                                             Column(modifier = Modifier.weight(1f)) {
-                                                Text(personName, fontWeight = FontWeight.Bold)
                                                 Text(
-                                                    "${records.size} سجل دين",
+                                                    personName,
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    maxLines = 1
+                                                )
+                                                Text(
+                                                    "${records.size} سجل",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
+                                            Text(
+                                                MoneyFormat.formatDzd(remainingForPerson, privacy),
+                                                modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.ExtraBold
+                                            )
                                             Icon(
                                                 if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                                                 contentDescription = if (isExpanded) "طي الملف" else "فتح الملف",
-                                                tint = MaterialTheme.colorScheme.primary
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(20.dp)
                                             )
                                         }
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text("مستحق لك", style = MaterialTheme.typography.labelSmall, color = IncomeGreen)
-                                                Text(
-                                                    MoneyFormat.formatDzd(receivableForPerson, privacy),
-                                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = IncomeGreen
-                                                )
-                                            }
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text("مستحق عليك", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
-                                                Text(
-                                                    MoneyFormat.formatDzd(payableForPerson, privacy),
-                                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = ExpenseRed
-                                                )
-                                            }
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text("إجمالي المتبقي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                Text(
-                                                    MoneyFormat.formatDzd(remainingForPerson, privacy),
-                                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                            }
-                                        }
+                                        Text(
+                                            "لك: ${MoneyFormat.formatDzd(receivableForPerson, privacy)}   •   عليك: ${MoneyFormat.formatDzd(payableForPerson, privacy)}",
+                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1
+                                        )
                                         AnimatedVisibility(visible = isExpanded) {
                                             Column(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .padding(top = 4.dp),
+                                                    .padding(top = 3.dp),
                                                 verticalArrangement = Arrangement.spacedBy(7.dp)
                                             ) {
                                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -515,9 +498,6 @@ fun DebtsScreen(
                                                 }
                                             }
                                         }
-                                    }
-                                    if (personName != personDebtProfiles.last().key) {
-                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
                                     }
                                 }
                             }
