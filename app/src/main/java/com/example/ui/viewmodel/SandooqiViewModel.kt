@@ -2054,7 +2054,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             current.map {
                 if (it.id == machine.id) {
                     found = true
-                    machine.copy(name = machine.name.trim())
+                    machine.copy(
+                        name = machine.name.trim(),
+                        isOperating = it.isOperating,
+                        operatingStartedAtEpochMillis = it.operatingStartedAtEpochMillis,
+                        operatingSessions = it.operatingSessions
+                    )
                 } else it
             }
         }
@@ -2066,17 +2071,79 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast(if (saved) "تم حذف الماكينة" else "تعذر حذف الماكينة، بيانات التخزين لم تتغير")
     }
 
+    fun startSewingMachine(id: Long) = viewModelScope.launch {
+        val startedAt = System.currentTimeMillis()
+        var result = "الماكينة غير موجودة"
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { machine ->
+                if (machine.id != id) machine
+                else if (machine.isOperating) {
+                    result = "الماكينة تعمل بالفعل"
+                    machine
+                } else {
+                    result = "بدأ عداد تشغيل ${machine.name}"
+                    machine.copy(isOperating = true, operatingStartedAtEpochMillis = startedAt)
+                }
+            }
+        }
+        showToast(if (saved) result else "تعذر بدء عداد التشغيل")
+    }
+
+    fun stopSewingMachine(id: Long) = viewModelScope.launch {
+        val stoppedAt = System.currentTimeMillis()
+        var result = "الماكينة غير موجودة"
+        val saved = prefs.updateSewingMachines { current ->
+            current.map { machine ->
+                if (machine.id != id) machine
+                else if (!machine.isOperating || machine.operatingStartedAtEpochMillis <= 0L) {
+                    result = "عداد التشغيل غير نشط"
+                    machine
+                } else {
+                    val addedHours = SewingMachineRuntimeCalculator.elapsedHours(
+                        machine.operatingStartedAtEpochMillis,
+                        stoppedAt
+                    )
+                    val totalHours = machine.operatingHours + addedHours
+                    if (!totalHours.isFinite()) {
+                        result = "تعذر احتساب مدة التشغيل"
+                        machine
+                    } else {
+                        val sessionId = (machine.operatingSessions.maxOfOrNull { it.id } ?: 0L) + 1L
+                        val completedSession = SewingMachineOperatingSession(
+                            id = sessionId,
+                            startedAtEpochMillis = machine.operatingStartedAtEpochMillis,
+                            stoppedAtEpochMillis = stoppedAt,
+                            durationHours = addedHours
+                        )
+                        result = "تم إيقاف العداد وحفظ %.2f ساعة".format(addedHours)
+                        machine.copy(
+                            operatingHours = totalHours,
+                            isOperating = false,
+                            operatingStartedAtEpochMillis = 0L,
+                            operatingSessions = machine.operatingSessions + completedSession
+                        )
+                    }
+                }
+            }
+        }
+        showToast(if (saved) result else "تعذر حفظ ساعات التشغيل")
+    }
+
     fun updateSewingMachineHours(id: Long, hours: Double) = viewModelScope.launch {
         if (!hours.isFinite() || hours < 0.0) {
             showToast("أدخل قيمة صحيحة غير سالبة لساعات التشغيل")
             return@launch
         }
         var found = false
+        var running = false
         val saved = prefs.updateSewingMachines { current ->
             current.map {
                 if (it.id == id) {
                     found = true
-                    it.copy(operatingHours = hours)
+                    if (it.isOperating) {
+                        running = true
+                        it
+                    } else it.copy(operatingHours = hours)
                 } else it
             }
         }
@@ -2084,6 +2151,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             when {
                 !saved -> "تعذر حفظ ساعات التشغيل"
                 !found -> "الماكينة غير موجودة"
+                running -> "أوقف العداد قبل تعديل الساعات يدوياً"
                 else -> "تم تحديث ساعات التشغيل"
             }
         )
