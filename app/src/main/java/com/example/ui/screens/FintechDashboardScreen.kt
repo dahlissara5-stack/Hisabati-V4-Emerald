@@ -916,53 +916,91 @@ private fun DashboardExpenseDetails(
     privacy: Boolean,
     onClick: () -> Unit
 ) {
-    val total = purchasesCents + debtPaymentsCents + servicesCents + facilityCents
+    val total = (purchasesCents + debtPaymentsCents + servicesCents + facilityCents).coerceAtLeast(0L)
+    val rows = listOf(
+        Triple("الخضر والمشتريات وغيرها", purchasesCents, Color(0xFF24B8F2)) to Icons.Outlined.ShoppingBasket,
+        Triple("الديون المسددة", debtPaymentsCents, Color(0xFF20C997)) to Icons.Outlined.AccountBalanceWallet,
+        Triple("الخدمات", servicesCents, Color(0xFFFFB547)) to Icons.Outlined.Handyman,
+        Triple("الفاسيليتي", facilityCents, Color(0xFFB58AFF)) to Icons.Outlined.CalendarMonth
+    )
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(20.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        tonalElevation = 2.dp,
+        shape = RoundedCornerShape(24.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            Brush.linearGradient(
+                listOf(Color(0xFF24B8F2).copy(alpha = 0.55f), Color(0xFF20C997).copy(alpha = 0.42f), MaterialTheme.colorScheme.outline)
+            )
+        ),
+        tonalElevation = 3.dp,
+        shadowElevation = 7.dp,
         onClick = onClick
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
-            Text(
-                "تفصيل المصاريف لهذا الشهر",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            DashboardExpenseDetailRow("الخضر والمشتريات وغيرها", purchasesCents, privacy)
-            DashboardExpenseDetailRow("الديون المسددة", debtPaymentsCents, privacy)
-            DashboardExpenseDetailRow("الخدمات", servicesCents, privacy)
-            DashboardExpenseDetailRow("الفاسيليتي", facilityCents, privacy)
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("مجموع المصاريف", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("تفصيل المصاريف لهذا الشهر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("التوزيع حسب نوع المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Surface(shape = CircleShape, color = Color(0xFF24B8F2).copy(alpha = 0.13f)) {
+                    Icon(Icons.Outlined.AutoGraph, contentDescription = null, tint = Color(0xFF24B8F2), modifier = Modifier.padding(10.dp).size(22.dp))
+                }
+            }
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .background(Brush.linearGradient(listOf(Color(0xFF101A2D), Color(0xFF1D2B43))))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("إجمالي المصاريف", color = Color(0xFFB8C7DA), style = MaterialTheme.typography.labelMedium)
                 Text(
                     if (privacy) "••••• دج" else MoneyFormat.formatDzd(total),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = Color.White,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold
                 )
+                Row(Modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(50)), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    rows.forEach { (row, _) ->
+                        val amount = row.second.coerceAtLeast(0L)
+                        val share = if (total > 0L) amount.toFloat() / total.toFloat() else 0f
+                        if (share > 0f) Box(Modifier.weight(share).fillMaxHeight().background(row.third))
+                    }
+                    if (total == 0L) Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFF52627A)))
+                }
+            }
+            rows.forEach { (row, icon) ->
+                val (label, amount, tint) = row
+                val fraction = if (total > 0L) (amount.coerceAtLeast(0L).toFloat() / total.toFloat()).coerceIn(0f, 1f) else 0f
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Surface(shape = RoundedCornerShape(13.dp), color = tint.copy(alpha = 0.14f)) {
+                        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.padding(10.dp).size(20.dp))
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                        Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                            Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(tint))
+                        }
+                    }
+                    Text(
+                        if (privacy) "•••••" else MoneyFormat.formatDzd(amount),
+                        modifier = Modifier.widthIn(min = 76.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = tint,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End
+                    )
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("عرض تفاصيل العمليات", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Icon(Icons.Outlined.ArrowBack, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
         }
-    }
-}
-
-@Composable
-private fun DashboardExpenseDetailRow(label: String, amount: Long, privacy: Boolean) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            if (privacy) "••••• دج" else MoneyFormat.formatDzd(amount),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
     }
 }
 
