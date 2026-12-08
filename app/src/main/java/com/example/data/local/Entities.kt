@@ -242,7 +242,6 @@ data class MonthRecordEntity(
     val closedAt: String = "",
     val savedToGoalCents: Long = 0L,
     val carriedForwardCents: Long = 0L,
-    @ColumnInfo(defaultValue = "0") val mainAccountMerged: Boolean = false
 )
 
 
