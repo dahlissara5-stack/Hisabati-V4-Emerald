@@ -122,17 +122,23 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         .groupBy { it.personName }
         .mapValues { (_, entries) -> entries.sumOf { it.amountCents } }
 
-    // Purchases and ordinary expenses only; debt payments, services and facility are shown separately.
+    // Match TreasuryScreen expense-summary rules: current month, same account scope,
+    // no internal transfers, include credit purchases, and use expenseCategory with category fallback.
+    // Debt repayments, services and facility installments are displayed in separate rows below.
     val dashboardExpenseBreakdown = state.transactions
-        .filter {
-            it.ym == state.currentYM &&
-                it.accountId in setOf("family", "personal", "sewing") &&
-                it.type == "out" &&
-                it.category !in setOf("debt_payment", "srv", "fac") &&
-                !it.name.startsWith("تسديد ") &&
-                !LedgerCalculator.isInternalTransfer(it)
+        .filter { tx ->
+            tx.ym == state.currentYM &&
+                tx.accountId in setOf("family", "personal", "sewing") &&
+                !LedgerCalculator.isInternalTransfer(tx) &&
+                tx.category !in setOf("debt_payment", "srv", "fac") &&
+                !tx.name.startsWith("تسديد ") &&
+                (tx.isCreditPurchase || tx.type == "out")
         }
-        .groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }
+        .groupBy { tx ->
+            tx.expenseCategory.trim().ifBlank {
+                tx.category.trim().takeIf { it != "debt_payment" }.orEmpty().ifBlank { "غير مصنف" }
+            }
+        }
         .map { (name, entries) -> name to entries.sumOf { it.amountCents } }
         .sortedByDescending { it.second }
     val dashboardAdvisorInsights = buildList {
