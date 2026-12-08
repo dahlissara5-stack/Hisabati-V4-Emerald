@@ -45,7 +45,7 @@ object HisabatiUpdater {
                 .header("User-Agent", "Hisabati-V4-Emerald-Android")
                 .build()
             client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) error("تعذر التحقق من التحديثات (\${response.code})")
+                if (!response.isSuccessful) error("تعذر التحقق من التحديثات (${response.code})")
                 val body = response.body?.string() ?: error("استجابة التحديث فارغة")
                 val release = JSONObject(body)
                 if (release.optBoolean("draft") || release.optBoolean("prerelease")) {
@@ -86,7 +86,7 @@ object HisabatiUpdater {
                 .header("User-Agent", "Hisabati-V4-Emerald-Android")
                 .build()
             client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) error("فشل تنزيل التحديث (\${response.code})")
+                if (!response.isSuccessful) error("فشل تنزيل التحديث (${response.code})")
                 val body = response.body ?: error("ملف التحديث فارغ")
                 val temp = File(directory, update.fileName + ".part")
                 temp.outputStream().use { outputStream -> body.byteStream().use { it.copyTo(outputStream) } }
@@ -108,12 +108,12 @@ object HisabatiUpdater {
         ) {
             val settingsIntent = Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                Uri.parse("package:\${context.packageName}")
+                Uri.parse("package:${context.packageName}")
             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(settingsIntent)
             return false
         }
-        val uri = FileProvider.getUriForFile(context, "\${context.packageName}.fileprovider", apk)
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
         val installIntent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -123,7 +123,7 @@ object HisabatiUpdater {
     }
 
     private fun versionParts(value: String): List<Int> =
-        Regex("\\\\d+").findAll(value).map { it.value.toIntOrNull() ?: 0 }.toList()
+        Regex("\\d+").findAll(value).map { it.value.toIntOrNull() ?: 0 }.toList()
 
     private fun compareVersions(left: List<Int>, right: List<Int>): Int {
         val count = maxOf(left.size, right.size)
