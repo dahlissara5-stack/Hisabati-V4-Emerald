@@ -11,6 +11,9 @@ on:
       - integration/emerald-consolidated
       - fix/smart-updater-v2.4
       - main
+  pull_request:
+    branches:
+      - integration/emerald-consolidated
   workflow_dispatch:
 
 permissions:
