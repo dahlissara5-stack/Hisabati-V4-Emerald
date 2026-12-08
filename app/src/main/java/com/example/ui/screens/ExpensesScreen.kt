@@ -239,6 +239,20 @@ fun ExpensesScreen(
         }.sortedByDescending { it.createdAt }
     }
 
+    // Daily totals use every expense for the date, not the search-filtered list.
+    // Searching for one item therefore never changes the full daily total.
+    val dailyExpenseSummaries = remember(state.transactions, selectedExpenseYM) {
+        state.transactions
+            .filter {
+                it.ym == selectedExpenseYM &&
+                    (it.category == "shop" || it.category == "fam" || it.category == "bill")
+            }
+            .groupBy { it.dateISO }
+            .mapValues { (_, dayTransactions) ->
+                dayTransactions.sumOf { it.amountCents } to dayTransactions.size
+            }
+    }
+
     val monthSpent = state.currentReport.family.recordedExpenseCents
     // Cash availability must account for every real cash outflow, including
     // settlements of debts carried from earlier months. Recorded expenses stay
@@ -1281,6 +1295,42 @@ fun ExpensesScreen(
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
+                    }
+                    item(key = "day_total_$dateIso") {
+                        val dailySummary = dailyExpenseSummaries[dateIso]
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().testTag("daily_expense_total_$dateIso"),
+                            shape = RoundedCornerShape(16.dp),
+                            color = ExpenseRed.copy(alpha = 0.08f),
+                            border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.28f))
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(
+                                        "إجمالي مصاريف اليوم",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        "كامل العمليات: ${dailySummary?.second ?: 0}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Text(
+                                    MoneyFormat.formatDzd(dailySummary?.first ?: 0L, privacy),
+                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                                    fontWeight = FontWeight.Black,
+                                    color = ExpenseRed
+                                )
+                            }
+                        }
                     }
                     val hourlyGroups = dayList
                         .groupBy { SimpleDateFormat("HH", Locale.getDefault()).format(Date(it.createdAt)) }
