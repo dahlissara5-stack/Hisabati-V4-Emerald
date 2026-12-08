@@ -107,7 +107,10 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            SandooqiApp()
+            Box(modifier = Modifier.fillMaxSize()) {
+                SandooqiApp()
+                AppUpdatePromptHost()
+            }
         }
     }
 }
