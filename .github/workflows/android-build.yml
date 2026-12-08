@@ -46,9 +46,9 @@ jobs:
       - name: Run unit tests and build debug APK
         run: gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
 
-      - name: Print exported Room schema v18 for migration fixture capture
+      - name: Print exported Room schema v19 for migration fixture capture
         run: |
-          SCHEMA_FILE="app/schemas/com.example.data.local.SandooqiDatabase/18.json"
+          SCHEMA_FILE="app/schemas/com.example.data.local.SandooqiDatabase/19.json"
           test -f "$SCHEMA_FILE" || { echo "Room schema v19 was not generated at $SCHEMA_FILE"; find app/schemas -maxdepth 3 -type f -print 2>/dev/null || true; exit 1; }
           cat "$SCHEMA_FILE"
 
