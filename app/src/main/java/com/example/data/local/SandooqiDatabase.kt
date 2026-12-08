@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
         BudgetEnvelopeMovementEntity::class,
         SewingPatternEntity::class
     ],
-    version = 19,
+    version = 18,
     exportSchema = true
 )
 abstract class SandooqiDatabase : RoomDatabase() {
@@ -201,23 +201,6 @@ abstract class SandooqiDatabase : RoomDatabase() {
             }
         }
 
-        private val MIGRATION_18_19 = object : Migration(18, 19) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                var hasColumn = false
-                db.query("PRAGMA table_info(month_records)").use { cursor ->
-                    val nameIndex = cursor.getColumnIndex("name")
-                    while (cursor.moveToNext()) {
-                        if (nameIndex >= 0 && cursor.getString(nameIndex) == "mainAccountMerged") {
-                            hasColumn = true
-                            break
-                        }
-                    }
-                }
-                if (!hasColumn) {
-                    db.execSQL("ALTER TABLE month_records ADD COLUMN mainAccountMerged INTEGER NOT NULL DEFAULT 0")
-                }
-            }
-        }
 
         fun getInstance(context: Context): SandooqiDatabase {
             return INSTANCE ?: synchronized(this) {
@@ -230,7 +213,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
                 appContext,
                 SandooqiDatabase::class.java,
                 "sandooqi_local.db"
-            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19).addCallback(object : Callback() {
+            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18).addCallback(object : Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
                     CoroutineScope(Dispatchers.IO).launch {
