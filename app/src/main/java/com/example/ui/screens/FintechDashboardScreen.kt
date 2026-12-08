@@ -925,22 +925,10 @@ private fun DashboardExpenseDetails(
                 fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            @Composable
-            fun DetailRow(label: String, amount: Long) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(
-                        if (privacy) "••••• دج" else MoneyFormat.formatDzd(amount),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-            DetailRow("الخضر والمشتريات وغيرها", purchasesCents)
-            DetailRow("الديون المسددة", debtPaymentsCents)
-            DetailRow("الخدمات", servicesCents)
-            DetailRow("الفاسيليتي", facilityCents)
+            DashboardExpenseDetailRow("الخضر والمشتريات وغيرها", purchasesCents, privacy)
+            DashboardExpenseDetailRow("الديون المسددة", debtPaymentsCents, privacy)
+            DashboardExpenseDetailRow("الخدمات", servicesCents, privacy)
+            DashboardExpenseDetailRow("الفاسيليتي", facilityCents, privacy)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("مجموع المصاريف", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
@@ -952,6 +940,19 @@ private fun DashboardExpenseDetails(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun DashboardExpenseDetailRow(label: String, amount: Long, privacy: Boolean) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            if (privacy) "••••• دج" else MoneyFormat.formatDzd(amount),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
