@@ -62,10 +62,17 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         mainAccountBalanceCents, report.sewing.balanceCents, state.totalSavingsCents
     )
     val accountBalancesCents = mainAccountBalanceCents + report.sewing.balanceCents
-    // Sum paid amounts on payable debt records only; receivables collected are not debt repayments.
-    val totalPaidDebtCents = state.debts.asSequence()
-        .filter { it.kind in setOf("home_debt", "bill_debt", "rent_out", "sew_debt_out") }
-        .sumOf { it.paidCents.coerceAtLeast(0L) }
+    // Monthly dashboard breakdown uses actual cash-out transactions, not lifetime debt totals.
+    val monthlyTransactions = state.transactions.filter { it.ym == state.currentYM && it.type == "out" }
+    val totalPaidDebtCents = monthlyTransactions.asSequence()
+        .filter { it.category == "debt_payment" && !LedgerCalculator.isInternalTransfer(it) }
+        .sumOf { it.amountCents.coerceAtLeast(0L) }
+    val monthlyServicesCents = monthlyTransactions.asSequence()
+        .filter { it.category == "srv" && !LedgerCalculator.isInternalTransfer(it) }
+        .sumOf { it.amountCents.coerceAtLeast(0L) }
+    val monthlyFacilityCents = monthlyTransactions.asSequence()
+        .filter { it.category == "fac" && !LedgerCalculator.isInternalTransfer(it) }
+        .sumOf { it.amountCents.coerceAtLeast(0L) }
     val pendingMonthlyObligation = remember { mutableStateOf<ObligationEntity?>(null) }
     val isDarkDashboard = state.settings.darkMode
     val dashboardBackground = MaterialTheme.colorScheme.background
@@ -112,13 +119,13 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         .groupBy { it.personName }
         .mapValues { (_, entries) -> entries.sumOf { it.amountCents } }
 
-    // Same expense definition as the detailed home view: exclude internal transfers and debt settlements.
+    // Purchases and ordinary expenses only; debt payments, services and facility are shown separately.
     val dashboardExpenseBreakdown = state.transactions
         .filter {
             it.ym == state.currentYM &&
                 it.accountId in setOf("family", "personal", "sewing") &&
                 it.type == "out" &&
-                it.category != "debt_payment" &&
+                it.category !in setOf("debt_payment", "srv", "fac") &&
                 !LedgerCalculator.isInternalTransfer(it)
         }
         .groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }
@@ -469,22 +476,19 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             )
         }
         item {
-            DashboardStat(
-                label = "إجمالي المبلغ المسدّد من الديون",
-                amount = totalPaidDebtCents,
-                icon = Icons.Outlined.Payments,
-                accent = com.example.ui.theme.FintechGreen,
-                surface = dashboardSurface,
-                border = dashboardBorder,
+            DashboardExpenseDetails(
+                purchasesCents = dashboardExpenseBreakdown.sumOf { it.second },
+                debtPaymentsCents = totalPaidDebtCents,
+                servicesCents = monthlyServicesCents,
+                facilityCents = monthlyFacilityCents,
                 privacy = state.settings.privacyMode,
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
+                onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
             )
         }
         item {
             DashboardExpenseDonut(
                 breakdown = dashboardExpenseBreakdown,
-                totalCents = report.combinedRecordedExpenseCents,
+                totalCents = dashboardExpenseBreakdown.sumOf { it.second },
                 privacy = state.settings.privacyMode,
                 onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
             )
@@ -893,6 +897,64 @@ private fun WorkshopMoneyLine(label: String, amount: Long, tint: Color, privacy:
 
 
  
+@Composable
+private fun DashboardExpenseDetails(
+    purchasesCents: Long,
+    debtPaymentsCents: Long,
+    servicesCents: Long,
+    facilityCents: Long,
+    privacy: Boolean,
+    onClick: () -> Unit
+) {
+    val total = purchasesCents + debtPaymentsCents + servicesCents + facilityCents
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(20.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        tonalElevation = 2.dp,
+        onClick = onClick
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                "تفصيل المصاريف لهذا الشهر",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            @Composable
+            fun DetailRow(label: String, amount: Long) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        if (privacy) "••••• دج" else MoneyFormat.formatDzd(amount),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+            DetailRow("الخضر والمشتريات وغيرها", purchasesCents)
+            DetailRow("الديون المسددة", debtPaymentsCents)
+            DetailRow("الخدمات", servicesCents)
+            DetailRow("الفاسيليتي", facilityCents)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("مجموع المصاريف", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+                Text(
+                    if (privacy) "••••• دج" else MoneyFormat.formatDzd(total),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun DashboardExpenseDonut(
     breakdown: List<Pair<String, Long>>,
