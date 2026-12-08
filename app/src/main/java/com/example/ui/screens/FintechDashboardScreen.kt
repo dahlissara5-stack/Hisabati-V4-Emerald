@@ -424,9 +424,9 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
                 )
                 DashboardStat(
-                    label = "المصاريف",
-                    amount = report.combinedRecordedExpenseCents,
-                    icon = Icons.Outlined.TrendingDown,
+                    label = "مصروف العائلة",
+                    amount = report.family.recordedExpenseCents,
+                    icon = Icons.Outlined.Home,
                     accent = MaterialTheme.colorScheme.error,
                     surface = dashboardSurface,
                     border = dashboardBorder,
@@ -438,15 +438,35 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                DashboardStat(
+                    label = "مصروف الخياطة",
+                    amount = report.sewing.recordedExpenseCents,
+                    icon = Icons.Outlined.ContentCut,
+                    accent = MaterialTheme.colorScheme.tertiary,
+                    surface = dashboardSurface,
+                    border = dashboardBorder,
+                    privacy = state.settings.privacyMode,
+                    modifier = Modifier.weight(1f),
+                    onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
+                )
                 DashboardStat(label = "صافي الحركة", amount = report.combinedNetFlowCents, icon = Icons.Outlined.AccountBalance,
                     accent = if (report.combinedNetFlowCents >= 0L) com.example.ui.theme.FintechGreen else MaterialTheme.colorScheme.error,
                     surface = dashboardSurface, border = dashboardBorder, privacy = state.settings.privacyMode,
                     modifier = Modifier.weight(1f), onClick = { viewModel.selectTab(MainNavTab.REPORTS) })
-                DashboardStat(label = "ديون مستحقة", amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
-                    icon = Icons.Outlined.ReceiptLong, accent = MaterialTheme.colorScheme.error,
-                    surface = dashboardSurface, border = dashboardBorder, privacy = state.settings.privacyMode,
-                    modifier = Modifier.weight(1f), onClick = { viewModel.selectTab(MainNavTab.DEBTS) })
             }
+        }
+        item {
+            DashboardStat(
+                label = "ديون مستحقة",
+                amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
+                icon = Icons.Outlined.ReceiptLong,
+                accent = MaterialTheme.colorScheme.error,
+                surface = dashboardSurface,
+                border = dashboardBorder,
+                privacy = state.settings.privacyMode,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
+            )
         }
         item {
             DashboardStat(
