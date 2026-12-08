@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
         SewingPatternEntity::class
     ],
     version = 19,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class SandooqiDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao
