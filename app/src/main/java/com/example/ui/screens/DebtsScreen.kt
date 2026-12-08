@@ -185,6 +185,16 @@ fun DebtsScreen(
     val recentCreditors = remember(state.debts) {
         state.debts.map { it.creditor.trim() }.filter { it.isNotEmpty() }.distinct().take(6)
     }
+    var expandedPersonProfile by remember { mutableStateOf<String?>(null) }
+    val personDebtProfiles = remember(state.debts) {
+        state.debts.asSequence()
+            .filter { it.creditor.isNotBlank() }
+            .groupBy { it.creditor.trim() }
+            .entries
+            .sortedByDescending { (_, records) ->
+                records.sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }
+            }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         com.example.ui.components.FintechScreenHeader(
@@ -345,6 +355,168 @@ fun DebtsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             privacyMode = privacy
                         )
+                    }
+                }
+
+                // Read-only person/creditor profiles derived from existing debt records.
+                // No extra balance rows are created, so these summaries cannot double-count ledger entries.
+                if (personDebtProfiles.isNotEmpty()) {
+                    item {
+                        SandooqiCard {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            "ملفات الأشخاص والجهات",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                        Text(
+                                            "كل شخص وديونه ومستحقاته في مكان واحد",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Icon(Icons.Rounded.PeopleAlt, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                }
+                                personDebtProfiles.forEach { (personName, records) ->
+                                    val receivableKinds = setOf("home_debt_in", "rent_in", "sew_debt_in", "personal_loan")
+                                    val payableKinds = setOf("home_debt", "bill_debt", "rent_out", "sew_debt_out")
+                                    val remainingForPerson = records.sumOf {
+                                        (it.amountCents - it.paidCents).coerceAtLeast(0L)
+                                    }
+                                    val receivableForPerson = records.filter { it.kind in receivableKinds }.sumOf {
+                                        (it.amountCents - it.paidCents).coerceAtLeast(0L)
+                                    }
+                                    val payableForPerson = records.filter { it.kind in payableKinds }.sumOf {
+                                        (it.amountCents - it.paidCents).coerceAtLeast(0L)
+                                    }
+                                    val isExpanded = expandedPersonProfile == personName
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .clickable {
+                                                expandedPersonProfile = if (isExpanded) null else personName
+                                            }
+                                            .padding(vertical = 8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Surface(
+                                                shape = RoundedCornerShape(12.dp),
+                                                color = MaterialTheme.colorScheme.primaryContainer
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.Person,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.padding(9.dp),
+                                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                                )
+                                            }
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(personName, fontWeight = FontWeight.Bold)
+                                                Text(
+                                                    "${records.size} سجل دين",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            Icon(
+                                                if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                                contentDescription = if (isExpanded) "طي الملف" else "فتح الملف",
+                                                tint = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text("مستحق لك", style = MaterialTheme.typography.labelSmall, color = IncomeGreen)
+                                                Text(
+                                                    MoneyFormat.formatDzd(receivableForPerson, privacy),
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = IncomeGreen
+                                                )
+                                            }
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text("مستحق عليك", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
+                                                Text(
+                                                    MoneyFormat.formatDzd(payableForPerson, privacy),
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = ExpenseRed
+                                                )
+                                            }
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text("إجمالي المتبقي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Text(
+                                                    MoneyFormat.formatDzd(remainingForPerson, privacy),
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            }
+                                        }
+                                        AnimatedVisibility(visible = isExpanded) {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(top = 4.dp),
+                                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                                            ) {
+                                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                                records.sortedByDescending { it.dateISO }.forEach { debt ->
+                                                    val kindLabel = when (debt.kind) {
+                                                        "home_debt_in" -> "مستحق لك"
+                                                        "rent_in" -> "كراء لك"
+                                                        "sew_debt_in" -> "دين خياطة لك"
+                                                        "personal_loan" -> "قرض أقرضته"
+                                                        "bill_debt" -> "فاتورة عليك"
+                                                        "rent_out" -> "كراء عليك"
+                                                        "sew_debt_out" -> "دين خياطة عليك"
+                                                        else -> "دين عليك"
+                                                    }
+                                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                        Row(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            horizontalArrangement = Arrangement.SpaceBetween
+                                                        ) {
+                                                            Text(
+                                                                debt.item.ifBlank { kindLabel },
+                                                                fontWeight = FontWeight.SemiBold,
+                                                                modifier = Modifier.weight(1f)
+                                                            )
+                                                            Text(
+                                                                MoneyFormat.formatDzd(
+                                                                    (debt.amountCents - debt.paidCents).coerceAtLeast(0L),
+                                                                    privacy
+                                                                ),
+                                                                fontWeight = FontWeight.Bold
+                                                            )
+                                                        }
+                                                        Text(
+                                                            "$kindLabel • ${debt.dateISO} • مدفوع: ${MoneyFormat.formatDzd(debt.paidCents, privacy)}",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (personName != personDebtProfiles.last().key) {
+                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
