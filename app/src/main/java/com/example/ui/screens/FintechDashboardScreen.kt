@@ -65,7 +65,10 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     // Monthly dashboard breakdown uses actual cash-out transactions, not lifetime debt totals.
     val monthlyTransactions = state.transactions.filter { it.ym == state.currentYM && it.type == "out" }
     val totalPaidDebtCents = monthlyTransactions.asSequence()
-        .filter { it.category == "debt_payment" && !LedgerCalculator.isInternalTransfer(it) }
+        .filter {
+            !LedgerCalculator.isInternalTransfer(it) &&
+                (it.category == "debt_payment" || it.name.startsWith("تسديد "))
+        }
         .sumOf { it.amountCents.coerceAtLeast(0L) }
     val monthlyServicesCents = monthlyTransactions.asSequence()
         .filter { it.category == "srv" && !LedgerCalculator.isInternalTransfer(it) }
@@ -126,6 +129,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                 it.accountId in setOf("family", "personal", "sewing") &&
                 it.type == "out" &&
                 it.category !in setOf("debt_payment", "srv", "fac") &&
+                !it.name.startsWith("تسديد ") &&
                 !LedgerCalculator.isInternalTransfer(it)
         }
         .groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }
