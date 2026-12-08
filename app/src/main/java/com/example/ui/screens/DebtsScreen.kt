@@ -444,6 +444,7 @@ fun DebtsScreen(
                                                 Text("مستحق لك", style = MaterialTheme.typography.labelSmall, color = IncomeGreen)
                                                 Text(
                                                     MoneyFormat.formatDzd(receivableForPerson, privacy),
+                                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                                     fontWeight = FontWeight.Bold,
                                                     color = IncomeGreen
                                                 )
@@ -452,6 +453,7 @@ fun DebtsScreen(
                                                 Text("مستحق عليك", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
                                                 Text(
                                                     MoneyFormat.formatDzd(payableForPerson, privacy),
+                                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                                     fontWeight = FontWeight.Bold,
                                                     color = ExpenseRed
                                                 )
@@ -460,6 +462,7 @@ fun DebtsScreen(
                                                 Text("إجمالي المتبقي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 Text(
                                                     MoneyFormat.formatDzd(remainingForPerson, privacy),
+                                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                                     fontWeight = FontWeight.Bold
                                                 )
                                             }
@@ -498,11 +501,13 @@ fun DebtsScreen(
                                                                     (debt.amountCents - debt.paidCents).coerceAtLeast(0L),
                                                                     privacy
                                                                 ),
+                                                                modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                                                 fontWeight = FontWeight.Bold
                                                             )
                                                         }
                                                         Text(
                                                             "$kindLabel • ${debt.dateISO} • مدفوع: ${MoneyFormat.formatDzd(debt.paidCents, privacy)}",
+                                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                                             style = MaterialTheme.typography.labelSmall,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
