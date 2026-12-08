@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
         BudgetEnvelopeMovementEntity::class,
         SewingPatternEntity::class
     ],
-    version = 18,
+    version = 19,
     exportSchema = true
 )
 abstract class SandooqiDatabase : RoomDatabase() {
