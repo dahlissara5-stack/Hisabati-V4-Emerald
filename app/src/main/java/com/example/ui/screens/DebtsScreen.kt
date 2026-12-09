@@ -579,20 +579,50 @@ fun DebtsScreen(
                             FilterChip(
                                 selected = !debtIsReceivable && !debtIsLoan,
                                 onClick = { debtIsReceivable = false; debtIsLoan = false },
-                                label = { Text("عليّ", maxLines = 1) },
-                                modifier = Modifier.weight(1f).testTag("debt_dir_out_chip")
+                                label = { Text("عليّ", maxLines = 1, fontWeight = FontWeight.Bold) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = ExpenseRed.copy(alpha = 0.16f),
+                                    selectedLabelColor = ExpenseRed
+                                ),
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = !debtIsReceivable && !debtIsLoan,
+                                    borderColor = ExpenseRed.copy(alpha = 0.38f),
+                                    selectedBorderColor = ExpenseRed
+                                ),
+                                modifier = Modifier.weight(1f).heightIn(min = 44.dp).testTag("debt_dir_out_chip")
                             )
                             FilterChip(
                                 selected = debtIsReceivable,
                                 onClick = { debtIsReceivable = true; debtIsLoan = false },
-                                label = { Text("لي عنده", maxLines = 1) },
-                                modifier = Modifier.weight(1f).testTag("debt_dir_in_chip")
+                                label = { Text("لي عنده", maxLines = 1, fontWeight = FontWeight.Bold) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = IncomeGreen.copy(alpha = 0.16f),
+                                    selectedLabelColor = IncomeGreen
+                                ),
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = debtIsReceivable,
+                                    borderColor = IncomeGreen.copy(alpha = 0.38f),
+                                    selectedBorderColor = IncomeGreen
+                                ),
+                                modifier = Modifier.weight(1f).heightIn(min = 44.dp).testTag("debt_dir_in_chip")
                             )
                             FilterChip(
                                 selected = debtIsLoan,
                                 onClick = { debtIsLoan = true; debtIsReceivable = false },
-                                label = { Text("أقرضته", maxLines = 1) },
-                                modifier = Modifier.weight(1f).testTag("debt_dir_loan_chip")
+                                label = { Text("أقرضته", maxLines = 1, fontWeight = FontWeight.Bold) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = VividPurple.copy(alpha = 0.16f),
+                                    selectedLabelColor = VividPurple
+                                ),
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = debtIsLoan,
+                                    borderColor = VividPurple.copy(alpha = 0.38f),
+                                    selectedBorderColor = VividPurple
+                                ),
+                                modifier = Modifier.weight(1f).heightIn(min = 44.dp).testTag("debt_dir_loan_chip")
                             )
                         }
                         Spacer(Modifier.height(6.dp))
