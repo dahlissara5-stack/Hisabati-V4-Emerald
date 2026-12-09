@@ -128,14 +128,20 @@ fun ReportsScreen(
     val sewingRealizedNetCents = monthlySewingSummary.realizedNetCents
     val sewingExpectedNetCents = monthlySewingSummary.expectedNetCents
 
-    // Separate actual debt settlements from ordinary recorded expenses.
-    // This is presentation-only; the ledger calculation remains unchanged.
+    // Sum actual family debt repayments for the selected month, regardless of
+    // the accounting category used by the debt kind. Sewing debts are excluded.
+    // This affects report presentation only; ledger balances and expense formulas stay unchanged.
     val debtPaymentsCents = remember(state.transactions, rep.ym) {
         state.transactions.filter { tx ->
+            val debtRepayment = tx.category == "debt_payment" ||
+                tx.name.startsWith("تسديد فاتورة للمحل:") ||
+                tx.name.startsWith("تسديد كراء للمحل:") ||
+                tx.name.startsWith("تسديد فاتورة (") ||
+                tx.name.startsWith("تسديد كراء (")
             tx.ym == rep.ym &&
-                tx.accountId in setOf("family", "sewing") &&
+                tx.accountId == "family" &&
                 tx.type == "out" &&
-                tx.category == "debt_payment" &&
+                debtRepayment &&
                 !LedgerCalculator.isInternalTransfer(tx)
         }.sumOf { it.amountCents }
     }
