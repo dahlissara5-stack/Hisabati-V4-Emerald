@@ -211,9 +211,12 @@ fun SandooqiBottomNav(
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
     val lightNavigation = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val navAccent = MaterialTheme.colorScheme.primary
+    val auroraViolet = Color(0xFF8B5CF6)
+    val auroraPink = Color(0xFFE74778)
+    val auroraCoral = Color(0xFFFF8066)
+    val auroraGold = Color(0xFFFFC857)
     Surface(
-        color = if (lightNavigation) Color.White.copy(alpha = 0.90f) else DarkSurface.copy(alpha = 0.90f),
+        color = if (lightNavigation) Color.White.copy(alpha = 0.84f) else DarkSurface.copy(alpha = 0.86f),
         shape = RoundedCornerShape(22.dp),
         tonalElevation = if (lightNavigation) 1.dp else 2.dp,
         shadowElevation = if (lightNavigation) 7.dp else 6.dp,
@@ -221,9 +224,10 @@ fun SandooqiBottomNav(
             1.dp,
             Brush.linearGradient(
                 listOf(
-                    navAccent.copy(alpha = if (lightNavigation) 0.30f else 0.48f),
-                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f),
-                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f)
+                    auroraViolet.copy(alpha = 0.42f),
+                    auroraPink.copy(alpha = 0.34f),
+                    auroraCoral.copy(alpha = 0.30f),
+                    auroraGold.copy(alpha = 0.34f)
                 )
             )
         ),
@@ -265,7 +269,7 @@ private fun NavPrimaryItem(
     onClick: () -> Unit
 ) {
     val isHome = tab == MainNavTab.HOME
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = navAccent(tab)
     val inactiveTint = MaterialTheme.colorScheme.onSurfaceVariant
     val shape = RoundedCornerShape(if (isHome) 21.dp else 17.dp)
     val glowElevation by animateDpAsState(
@@ -363,13 +367,13 @@ private fun NavPrimaryItem(
 }
 
 private fun navAccent(tab: MainNavTab): Color = when (tab) {
-    MainNavTab.HOME -> EmeraldMain
-    MainNavTab.TREASURY -> EmeraldBright
-    MainNavTab.SEWING -> VividViolet
-    MainNavTab.EXPENSES, MainNavTab.DEBTS -> HotBlue
-    MainNavTab.BUDGET -> VividTeal
-    MainNavTab.REPORTS -> VividGold
-    MainNavTab.TOOLS -> Color(0xFF64748B)
+    MainNavTab.HOME -> Color(0xFF8B5CF6)
+    MainNavTab.TREASURY -> Color(0xFFB66CFF)
+    MainNavTab.SEWING -> Color(0xFFFF8066)
+    MainNavTab.EXPENSES, MainNavTab.DEBTS -> Color(0xFFE74778)
+    MainNavTab.BUDGET -> Color(0xFFFFA24C)
+    MainNavTab.REPORTS -> Color(0xFFFFC857)
+    MainNavTab.TOOLS -> Color(0xFFCE78D8)
 }
 
 private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): ImageVector {
