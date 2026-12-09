@@ -30,9 +30,11 @@ import kotlinx.coroutines.launch
         MonthRecordEntity::class,
         BudgetEnvelopeBalanceEntity::class,
         BudgetEnvelopeMovementEntity::class,
-        SewingPatternEntity::class
+        SewingPatternEntity::class,
+        CreditorInvoiceEntity::class,
+        CreditorInvoiceItemEntity::class
     ],
-    version = 19,
+    version = 20,
     exportSchema = false
 )
 abstract class SandooqiDatabase : RoomDatabase() {
@@ -53,6 +55,8 @@ abstract class SandooqiDatabase : RoomDatabase() {
     abstract fun monthRecordDao(): MonthRecordDao
     abstract fun budgetEnvelopeDao(): BudgetEnvelopeDao
     abstract fun sewingPatternDao(): SewingPatternDao
+    abstract fun creditorInvoiceDao(): CreditorInvoiceDao
+    abstract fun creditorInvoiceItemDao(): CreditorInvoiceItemDao
 
     companion object {
         @Volatile
@@ -219,6 +223,16 @@ abstract class SandooqiDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_19_20 = object : Migration(19, 20) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Add invoice containers and line metadata without altering any legacy debt rows.
+                db.execSQL("CREATE TABLE IF NOT EXISTS creditor_invoices (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, creditor TEXT NOT NULL, invoiceDateISO TEXT NOT NULL, ym TEXT NOT NULL, totalCents INTEGER NOT NULL, note TEXT NOT NULL, createdAt INTEGER NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS creditor_invoice_items (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, invoiceId INTEGER NOT NULL, debtId INTEGER NOT NULL, itemName TEXT NOT NULL, quantity REAL NOT NULL, unitPriceCents INTEGER NOT NULL, totalCents INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_creditor_invoice_items_invoiceId ON creditor_invoice_items(invoiceId)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_creditor_invoice_items_debtId ON creditor_invoice_items(debtId)")
+            }
+        }
+
         fun getInstance(context: Context): SandooqiDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -230,7 +244,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
                 appContext,
                 SandooqiDatabase::class.java,
                 "sandooqi_local.db"
-            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19).addCallback(object : Callback() {
+            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20).addCallback(object : Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
                     CoroutineScope(Dispatchers.IO).launch {
