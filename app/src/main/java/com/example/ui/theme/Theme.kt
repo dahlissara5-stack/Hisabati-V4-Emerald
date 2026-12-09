@@ -144,6 +144,26 @@ object SandooqiPalettes {
         darkOnSecondaryContainer = Color(0xFFFFF0C7)
     )
 
+    // Vivid mixed identity: violet, fuchsia, coral and gold lead; blue/green stay as accents.
+    val vividMix = SandooqiPaletteSpec(
+        key = "vivid_mix",
+        label = "بنفسجي ومرجاني وذهبي",
+        headerStart = Color(0xFF6D28D9),
+        headerEnd = Color(0xFFF97316),
+        darkHeaderStart = Color(0xFF24103F),
+        darkHeaderEnd = Color(0xFF5A243D),
+        lightPrimary = Color(0xFF7C3AED),
+        lightContainer = Color(0xFFF0EAFE),
+        darkPrimary = Color(0xFFD8B4FE),
+        darkContainer = Color(0xFF3B245B),
+        lightSecondary = Color(0xFFE74778),
+        lightSecondaryContainer = Color(0xFFFFE4EC),
+        lightOnSecondaryContainer = Color(0xFF9D174D),
+        darkSecondary = Color(0xFFFF9AB8),
+        darkSecondaryContainer = Color(0xFF5B2940),
+        darkOnSecondaryContainer = Color(0xFFFFE4EC)
+    )
+
     // Retain the legacy violet palette definition for compatibility with older saved settings.
     // New and migrated installations use emerald; violet is not selectable.
     val violet = SandooqiPaletteSpec(
@@ -184,7 +204,7 @@ object SandooqiPalettes {
     )
 
     // Legacy violet is retained internally only; it is excluded from selectable palettes.
-    val all = listOf(emerald, navy, teal, charcoal, royalSilver, turquoiseCoral, burgundyGold)
+    val all = listOf(vividMix, emerald, navy, teal, charcoal, royalSilver, turquoiseCoral, burgundyGold)
 
     fun resolve(key: String): SandooqiPaletteSpec =
         all.firstOrNull { it.key == key } ?: emerald
@@ -192,18 +212,26 @@ object SandooqiPalettes {
     fun headerBrush(key: String, darkTheme: Boolean): Brush {
         val spec = resolve(key)
         return if (darkTheme) {
-            Brush.horizontalGradient(listOf(spec.darkHeaderStart, spec.darkHeaderEnd))
+            if (key == "vivid_mix") Brush.horizontalGradient(
+                listOf(spec.darkHeaderStart, Color(0xFF8B3D70), spec.darkHeaderEnd)
+            ) else Brush.horizontalGradient(listOf(spec.darkHeaderStart, spec.darkHeaderEnd))
         } else {
-            Brush.horizontalGradient(listOf(spec.headerStart, spec.headerEnd))
+            if (key == "vivid_mix") Brush.horizontalGradient(
+                listOf(spec.headerStart, Color(0xFFE74778), spec.headerEnd)
+            ) else Brush.horizontalGradient(listOf(spec.headerStart, spec.headerEnd))
         }
     }
 
     fun heroBrush(key: String, darkTheme: Boolean): Brush {
         val spec = resolve(key)
         return if (darkTheme) {
-            Brush.linearGradient(listOf(spec.darkHeaderStart, spec.darkHeaderEnd))
+            if (key == "vivid_mix") Brush.linearGradient(
+                listOf(spec.darkHeaderStart, Color(0xFF8B3D70), spec.darkHeaderEnd)
+            ) else Brush.linearGradient(listOf(spec.darkHeaderStart, spec.darkHeaderEnd))
         } else {
-            Brush.linearGradient(listOf(spec.headerStart, spec.headerEnd))
+            if (key == "vivid_mix") Brush.linearGradient(
+                listOf(spec.headerStart, Color(0xFFE74778), spec.headerEnd)
+            ) else Brush.linearGradient(listOf(spec.headerStart, spec.headerEnd))
         }
     }
 }
@@ -250,10 +278,10 @@ fun SandooqiTheme(
             onSecondary = Color(0xFF042F2E),
             secondaryContainer = spec.darkSecondaryContainer,
             onSecondaryContainer = spec.darkOnSecondaryContainer,
-            tertiary = if (themeStyle == "emerald") Color(0xFFFFC857) else if (themeStyle == "violet") Color(0xFFFFB020) else spec.darkPrimary,
+            tertiary = if (themeStyle == "emerald") Color(0xFFFFC857) else if (themeStyle == "violet") Color(0xFFFFB020) else if (themeStyle == "vivid_mix") Color(0xFFFFD166) else spec.darkPrimary,
             onTertiary = Color.White,
-            tertiaryContainer = if (themeStyle == "emerald") Color(0xFF493512) else if (themeStyle == "violet") Color(0xFF49320A) else spec.darkContainer,
-            onTertiaryContainer = if (themeStyle == "emerald") Color(0xFFFFECB5) else if (themeStyle == "violet") Color(0xFFFFE8B0) else Color(0xFFF1F5F9),
+            tertiaryContainer = if (themeStyle == "emerald") Color(0xFF493512) else if (themeStyle == "violet") Color(0xFF49320A) else if (themeStyle == "vivid_mix") Color(0xFF594319) else spec.darkContainer,
+            onTertiaryContainer = if (themeStyle == "emerald") Color(0xFFFFECB5) else if (themeStyle == "violet") Color(0xFFFFE8B0) else if (themeStyle == "vivid_mix") Color(0xFFFFE8B0) else Color(0xFFF1F5F9),
             background = DarkBg,
             onBackground = Color(0xFFF8FAFC),
             surface = DarkSurface,
@@ -276,10 +304,10 @@ fun SandooqiTheme(
             onSecondary = Color.White,
             secondaryContainer = spec.lightSecondaryContainer,
             onSecondaryContainer = spec.lightOnSecondaryContainer,
-            tertiary = if (themeStyle == "emerald") Color(0xFFA16207) else if (themeStyle == "violet") Color(0xFFF59E0B) else spec.lightPrimary,
+            tertiary = if (themeStyle == "emerald") Color(0xFFA16207) else if (themeStyle == "violet") Color(0xFFF59E0B) else if (themeStyle == "vivid_mix") Color(0xFFB7791F) else spec.lightPrimary,
             onTertiary = Color.White,
-            tertiaryContainer = if (themeStyle == "emerald") Color(0xFFFEF3C7) else if (themeStyle == "violet") Color(0xFFFFF1CC) else spec.lightContainer,
-            onTertiaryContainer = if (themeStyle == "emerald") Color(0xFF78350F) else if (themeStyle == "violet") Color(0xFF7A4300) else spec.headerStart,
+            tertiaryContainer = if (themeStyle == "emerald") Color(0xFFFEF3C7) else if (themeStyle == "violet") Color(0xFFFFF1CC) else if (themeStyle == "vivid_mix") Color(0xFFFFF1C2) else spec.lightContainer,
+            onTertiaryContainer = if (themeStyle == "emerald") Color(0xFF78350F) else if (themeStyle == "violet") Color(0xFF7A4300) else if (themeStyle == "vivid_mix") Color(0xFF854D0E) else spec.headerStart,
             background = AppLightBg,
             onBackground = Color(0xFF0F172A),
             surface = PureWhiteCard,
