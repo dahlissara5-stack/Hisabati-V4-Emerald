@@ -142,7 +142,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             LedgerCalculator.obligationUnpaidMonths(it, curYm).size * max(0L, it.amountCents)
         }
         val rentAndPersonReceivables = core.debts
-            .filter { (it.kind == "rent_in" || it.kind == "home_debt_in") && !it.settled }
+            .filter { (it.kind == "rent_in" || it.kind == "home_debt_in") && it.amountCents > it.paidCents }
             .sumOf { max(0L, it.amountCents - it.paidCents) }
         val expectedNet = curRep.family.balanceCents - openDebtsCents - unpaidOblCents + rentAndPersonReceivables
         val forecast7 = LedgerCalculator.computeFamilyCashForecast(curRep.family.balanceCents, core.debts, core.obls, today, 7)
@@ -901,6 +901,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     }
                     val insertedIds = paymentTransactions.map { txDao.insertIfNew(it) }
                     if (insertedIds.any { it == -1L }) {
+                        // Roll back every newly inserted movement if any part of this grouped request already exists.
+                        // Otherwise a retry could commit only some account movements without updating the debts.
+                        insertedIds.filter { it > 0L }.forEach { txDao.deleteById(it) }
                         Pair("تمت معالجة طلب الدفع هذا مسبقاً", 0L)
                     } else {
                         allocations.forEach { allocation ->
