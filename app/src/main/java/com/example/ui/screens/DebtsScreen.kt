@@ -173,7 +173,7 @@ fun DebtsScreen(
         state.debts.filter { it.kind == "rent_in" || it.kind == "rent_out" }
     }
     val openRentPayablesCents = remember(allRentRecords) {
-        allRentRecords.filter { it.kind == "rent_out" && !it.settled }
+        allRentRecords.filter { it.kind == "rent_out" && it.amountCents > it.paidCents }
             .sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }
     }
     // Total actually paid toward debts owed by the user, including fully settled archived records.
@@ -1007,7 +1007,7 @@ fun DebtsScreen(
 
                 val archivedDebts = state.debts.filter { debt ->
                     debt.kind in setOf("home_debt", "bill_debt", "rent_out", "home_debt_in", "rent_in", "personal_loan") &&
-                        (debt.settled || debt.amountCents <= debt.paidCents) &&
+                        (debt.amountCents <= debt.paidCents) &&
                         (debtDirFilter == "all" ||
                             (debtDirFilter == "out" && debt.kind in setOf("home_debt", "bill_debt", "rent_out")) ||
                             (debtDirFilter == "in" && debt.kind in setOf("home_debt_in", "rent_in", "personal_loan"))) &&
