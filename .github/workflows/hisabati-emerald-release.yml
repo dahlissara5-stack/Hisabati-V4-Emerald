@@ -76,6 +76,7 @@ jobs:
           TAG="preview-${GITHUB_SHA:0:12}-${GITHUB_RUN_ID}"
           gh release create "$TAG" "$APK#app-release.apk" \
             --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
             --title "Hisabati Emerald Preview $TAG" \
             --notes "Experimental build for PR #39. Not merged into the main branch." \
             --prerelease
