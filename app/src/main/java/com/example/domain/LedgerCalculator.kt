@@ -185,12 +185,27 @@ object LedgerCalculator {
     }
 
     /**
+     * Identifies cash payments that settle an existing family debt rather than a new
+     * ordinary expense. Some legacy debt kinds use bill/extra categories, so category
+     * alone is not sufficient. Immediate rent payments ("إلى:") remain ordinary expenses.
+     */
+    fun isDebtRepayment(tx: TransactionEntity): Boolean {
+        if (tx.type != "out" || isInternalTransfer(tx)) return false
+        if (tx.category == "debt_payment") return true
+        if (tx.accountId != "family") return false
+        return tx.name.startsWith("تسديد فاتورة للمحل:") ||
+            tx.name.startsWith("تسديد كراء للمحل:") ||
+            tx.name.startsWith("تسديد فاتورة (") ||
+            (tx.name.startsWith("تسديد كراء (") && tx.name.contains(" لـ: "))
+    }
+
+    /**
      * Exact single-source-of-truth monthly ledger across all 3 accounts.
      * Fixes:
      * 1) Family account chains prior month closing balance automatically if previous month wasn't manually closed,
      *    or respects explicit MonthRecord.carryoverInCents when closed.
      * 2) Credit purchases (isCreditPurchase = true) count toward recordedExpenseCents without draining cash until paid;
-     *    debt payments (category = "debt_payment") drain cash without double-counting the original purchase expense.
+     *    recognized debt repayments drain cash without being counted as ordinary expenses.
      */
     fun computeMonthlyReport(
         ym: String,
@@ -290,7 +305,7 @@ object LedgerCalculator {
                     extIn += tx.amountCents
                 } else if (tx.type == "out") {
                     cashOut += tx.amountCents
-                    if (tx.category == "debt_payment") {
+                    if (isDebtRepayment(tx)) {
                         debtPayments += tx.amountCents
                     }
                 }
