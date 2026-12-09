@@ -209,8 +209,14 @@ fun ScreenTitleBanner(
     modifier: Modifier = Modifier
 ) {
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
+    val isAurora = MaterialTheme.colorScheme.primary == Color(0xFF7C3AED) ||
+        MaterialTheme.colorScheme.primary == Color(0xFFD8B4FE)
     val bannerBrush = Brush.linearGradient(
-        colors = if (dark) {
+        colors = if (isAurora && dark) {
+            listOf(Color(0xFF211331), Color(0xFF482044), Color(0xFF71305A), Color(0xFF3A245F))
+        } else if (isAurora) {
+            listOf(Color(0xFF6D28D9), Color(0xFFE74778), Color(0xFFF97316))
+        } else if (dark) {
             listOf(Color(0xFF071B19), Color(0xFF0B3440), Color(0xFF24134A))
         } else {
             listOf(Color(0xFF07513D), Color(0xFF0756A8), Color(0xFF51218A))
@@ -221,7 +227,7 @@ fun ScreenTitleBanner(
         color = Color.Transparent,
         tonalElevation = 1.dp,
         shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
+        border = BorderStroke(1.dp, if (isAurora) Color(0x88F5B6D2) else if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
@@ -250,13 +256,13 @@ fun ScreenTitleBanner(
                         .clip(RoundedCornerShape(19.dp))
                         .background(
                             Brush.linearGradient(
-                                listOf(Color(0xFFFFD783).copy(alpha = 0.28f), Color.White.copy(alpha = 0.10f))
+                                listOf((if (isAurora) Color(0xFFFFC857) else Color(0xFFFFD783)).copy(alpha = 0.28f), Color.White.copy(alpha = 0.10f))
                             )
                         )
                         .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(19.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icon, contentDescription = title, tint = Color(0xFFFFD783), modifier = Modifier.size(30.dp))
+                    Icon(icon, contentDescription = title, tint = if (isAurora) Color(0xFFFFD166) else Color(0xFFFFD783), modifier = Modifier.size(30.dp))
                 }
                 Column(
                     modifier = Modifier.weight(1f),
@@ -272,7 +278,7 @@ fun ScreenTitleBanner(
                     Text(
                         subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFC6E5DA),
+                        color = if (isAurora) Color(0xFFFFE5F0) else Color(0xFFC6E5DA),
                         maxLines = 2
                     )
                     Box(
