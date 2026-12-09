@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -62,10 +63,20 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         mainAccountBalanceCents, report.sewing.balanceCents, state.totalSavingsCents
     )
     val accountBalancesCents = mainAccountBalanceCents + report.sewing.balanceCents
-    // Sum paid amounts on payable debt records only; receivables collected are not debt repayments.
-    val totalPaidDebtCents = state.debts.asSequence()
-        .filter { it.kind in setOf("home_debt", "bill_debt", "rent_out", "sew_debt_out") }
-        .sumOf { it.paidCents.coerceAtLeast(0L) }
+    // Monthly dashboard breakdown uses actual cash-out transactions, not lifetime debt totals.
+    val monthlyTransactions = state.transactions.filter { it.ym == state.currentYM && it.type == "out" }
+    val totalPaidDebtCents = monthlyTransactions.asSequence()
+        .filter {
+            !LedgerCalculator.isInternalTransfer(it) &&
+                (it.category == "debt_payment" || it.name.startsWith("تسديد "))
+        }
+        .sumOf { it.amountCents.coerceAtLeast(0L) }
+    val monthlyServicesCents = monthlyTransactions.asSequence()
+        .filter { it.category == "srv" && !LedgerCalculator.isInternalTransfer(it) }
+        .sumOf { it.amountCents.coerceAtLeast(0L) }
+    val monthlyFacilityCents = monthlyTransactions.asSequence()
+        .filter { it.category == "fac" && !LedgerCalculator.isInternalTransfer(it) }
+        .sumOf { it.amountCents.coerceAtLeast(0L) }
     val pendingMonthlyObligation = remember { mutableStateOf<ObligationEntity?>(null) }
     val isDarkDashboard = state.settings.darkMode
     val dashboardBackground = MaterialTheme.colorScheme.background
@@ -112,16 +123,23 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         .groupBy { it.personName }
         .mapValues { (_, entries) -> entries.sumOf { it.amountCents } }
 
-    // Same expense definition as the detailed home view: exclude internal transfers and debt settlements.
+    // Match TreasuryScreen expense-summary rules: current month, same account scope,
+    // no internal transfers, include credit purchases, and use expenseCategory with category fallback.
+    // Debt repayments, services and facility installments are displayed in separate rows below.
     val dashboardExpenseBreakdown = state.transactions
-        .filter {
-            it.ym == state.currentYM &&
-                it.accountId in setOf("family", "personal", "sewing") &&
-                it.type == "out" &&
-                it.category != "debt_payment" &&
-                !LedgerCalculator.isInternalTransfer(it)
+        .filter { tx ->
+            tx.ym == state.currentYM &&
+                tx.accountId in setOf("family", "personal", "sewing") &&
+                !LedgerCalculator.isInternalTransfer(tx) &&
+                tx.category !in setOf("debt_payment", "srv", "fac") &&
+                !tx.name.startsWith("تسديد ") &&
+                (tx.isCreditPurchase || tx.type == "out")
         }
-        .groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }
+        .groupBy { tx ->
+            tx.expenseCategory.trim().ifBlank {
+                tx.category.trim().takeIf { it != "debt_payment" }.orEmpty().ifBlank { "غير مصنف" }
+            }
+        }
         .map { (name, entries) -> name to entries.sumOf { it.amountCents } }
         .sortedByDescending { it.second }
     val dashboardAdvisorInsights = buildList {
@@ -424,9 +442,9 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
                 )
                 DashboardStat(
-                    label = "المصاريف",
-                    amount = report.combinedRecordedExpenseCents,
-                    icon = Icons.Outlined.TrendingDown,
+                    label = "مصروف العائلة",
+                    amount = report.family.recordedExpenseCents,
+                    icon = Icons.Outlined.Home,
                     accent = MaterialTheme.colorScheme.error,
                     surface = dashboardSurface,
                     border = dashboardBorder,
@@ -438,22 +456,29 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                DashboardStat(
+                    label = "مصروف الخياطة",
+                    amount = report.sewing.recordedExpenseCents,
+                    icon = Icons.Outlined.ContentCut,
+                    accent = MaterialTheme.colorScheme.tertiary,
+                    surface = dashboardSurface,
+                    border = dashboardBorder,
+                    privacy = state.settings.privacyMode,
+                    modifier = Modifier.weight(1f),
+                    onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
+                )
                 DashboardStat(label = "صافي الحركة", amount = report.combinedNetFlowCents, icon = Icons.Outlined.AccountBalance,
                     accent = if (report.combinedNetFlowCents >= 0L) com.example.ui.theme.FintechGreen else MaterialTheme.colorScheme.error,
                     surface = dashboardSurface, border = dashboardBorder, privacy = state.settings.privacyMode,
                     modifier = Modifier.weight(1f), onClick = { viewModel.selectTab(MainNavTab.REPORTS) })
-                DashboardStat(label = "ديون مستحقة", amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
-                    icon = Icons.Outlined.ReceiptLong, accent = MaterialTheme.colorScheme.error,
-                    surface = dashboardSurface, border = dashboardBorder, privacy = state.settings.privacyMode,
-                    modifier = Modifier.weight(1f), onClick = { viewModel.selectTab(MainNavTab.DEBTS) })
             }
         }
         item {
             DashboardStat(
-                label = "إجمالي المبلغ المسدّد من الديون",
-                amount = totalPaidDebtCents,
-                icon = Icons.Outlined.Payments,
-                accent = com.example.ui.theme.FintechGreen,
+                label = "ديون مستحقة",
+                amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
+                icon = Icons.Outlined.ReceiptLong,
+                accent = MaterialTheme.colorScheme.error,
                 surface = dashboardSurface,
                 border = dashboardBorder,
                 privacy = state.settings.privacyMode,
@@ -462,9 +487,19 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             )
         }
         item {
+            DashboardExpenseDetails(
+                purchasesCents = dashboardExpenseBreakdown.sumOf { it.second },
+                debtPaymentsCents = totalPaidDebtCents,
+                servicesCents = monthlyServicesCents,
+                facilityCents = monthlyFacilityCents,
+                privacy = state.settings.privacyMode,
+                onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
+            )
+        }
+        item {
             DashboardExpenseDonut(
                 breakdown = dashboardExpenseBreakdown,
-                totalCents = report.combinedRecordedExpenseCents,
+                totalCents = dashboardExpenseBreakdown.sumOf { it.second },
                 privacy = state.settings.privacyMode,
                 onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
             )
@@ -873,6 +908,148 @@ private fun WorkshopMoneyLine(label: String, amount: Long, tint: Color, privacy:
 
 
  
+@Composable
+private fun DashboardExpenseDetails(
+    purchasesCents: Long,
+    debtPaymentsCents: Long,
+    servicesCents: Long,
+    facilityCents: Long,
+    privacy: Boolean,
+    onClick: () -> Unit
+) {
+    val total = (purchasesCents + debtPaymentsCents + servicesCents + facilityCents).coerceAtLeast(0L)
+    val isAurora = MaterialTheme.colorScheme.primary == Color(0xFF7C3AED) ||
+        MaterialTheme.colorScheme.primary == Color(0xFFD8B4FE)
+    val auroraViolet = Color(0xFF8B5CF6)
+    val auroraPink = Color(0xFFE74778)
+    val auroraCoral = Color(0xFFFF8066)
+    val auroraGold = Color(0xFFFFC857)
+    val rows = listOf(
+        Triple("الخضر والمشتريات وغيرها", purchasesCents, if (isAurora) auroraViolet else Color(0xFF24B8F2)) to Icons.Outlined.ShoppingBasket,
+        Triple("الديون المسددة", debtPaymentsCents, if (isAurora) auroraPink else Color(0xFF20C997)) to Icons.Outlined.AccountBalanceWallet,
+        Triple("الخدمات", servicesCents, if (isAurora) auroraCoral else Color(0xFFFFB547)) to Icons.Outlined.Handyman,
+        Triple("الفاسيليتي", facilityCents, if (isAurora) auroraGold else Color(0xFFB58AFF)) to Icons.Outlined.CalendarMonth
+    )
+    val cardBorder = if (isAurora) {
+        Brush.linearGradient(listOf(auroraViolet.copy(alpha = 0.68f), auroraPink.copy(alpha = 0.58f), auroraGold.copy(alpha = 0.62f)))
+    } else {
+        Brush.linearGradient(listOf(Color(0xFF24B8F2).copy(alpha = 0.55f), Color(0xFF20C997).copy(alpha = 0.42f), MaterialTheme.colorScheme.outline))
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(24.dp),
+        border = androidx.compose.foundation.BorderStroke(if (isAurora) 1.35.dp else 1.dp, cardBorder),
+        tonalElevation = if (isAurora) 3.dp else 2.dp,
+        shadowElevation = if (isAurora) 8.dp else 5.dp,
+        onClick = onClick
+    ) {
+        Column(
+            modifier = Modifier
+                .background(
+                    if (isAurora) Brush.linearGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.surface,
+                            auroraViolet.copy(alpha = 0.055f),
+                            auroraPink.copy(alpha = 0.045f),
+                            MaterialTheme.colorScheme.surface
+                        )
+                    ) else Brush.linearGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.18f)))
+                )
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("تفصيل المصاريف لهذا الشهر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("التوزيع حسب نوع المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = (if (isAurora) auroraViolet else Color(0xFF24B8F2)).copy(alpha = 0.13f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        (if (isAurora) auroraPink else Color(0xFF24B8F2)).copy(alpha = 0.24f)
+                    )
+                ) {
+                    Icon(
+                        Icons.Outlined.AutoGraph,
+                        contentDescription = null,
+                        tint = if (isAurora) auroraPink else Color(0xFF24B8F2),
+                        modifier = Modifier.padding(10.dp).size(22.dp)
+                    )
+                }
+            }
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .background(
+                        if (isAurora) Brush.linearGradient(listOf(Color(0xFF211331), Color(0xFF482044), Color(0xFF71305A), Color(0xFF302044)))
+                        else Brush.linearGradient(listOf(Color(0xFF101A2D), Color(0xFF1D2B43)))
+                    )
+                    .border(
+                        1.dp,
+                        if (isAurora) Brush.linearGradient(listOf(auroraPink.copy(alpha = 0.48f), auroraGold.copy(alpha = 0.42f)))
+                        else Brush.linearGradient(listOf(Color(0xFF52627A), Color(0xFF52627A))),
+                        RoundedCornerShape(18.dp)
+                    )
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("إجمالي المصاريف", color = Color(0xFFE8D9F1), style = MaterialTheme.typography.labelMedium)
+                Text(
+                    if (privacy) "••••• دج" else MoneyFormat.formatDzd(total),
+                    color = Color.White,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Row(Modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(50)), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    rows.forEach { (row, _) ->
+                        val amount = row.second.coerceAtLeast(0L)
+                        val share = if (total > 0L) amount.toFloat() / total.toFloat() else 0f
+                        if (share > 0f) Box(Modifier.weight(share).fillMaxHeight().background(row.third))
+                    }
+                    if (total == 0L) Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFF52627A)))
+                }
+            }
+            rows.forEach { (row, icon) ->
+                val (label, amount, tint) = row
+                val fraction = if (total > 0L) (amount.coerceAtLeast(0L).toFloat() / total.toFloat()).coerceIn(0f, 1f) else 0f
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Surface(
+                        shape = RoundedCornerShape(13.dp),
+                        color = tint.copy(alpha = 0.14f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, tint.copy(alpha = 0.22f))
+                    ) {
+                        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.padding(10.dp).size(20.dp))
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                        Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                            Box(
+                                Modifier.fillMaxWidth(fraction).fillMaxHeight().clip(RoundedCornerShape(50))
+                                    .background(if (isAurora) Brush.horizontalGradient(listOf(tint.copy(alpha = 0.72f), tint)) else Brush.horizontalGradient(listOf(tint, tint)))
+                            )
+                        }
+                    }
+                    Text(
+                        if (privacy) "•••••" else MoneyFormat.formatDzd(amount),
+                        modifier = Modifier.widthIn(min = 76.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = tint,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End
+                    )
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("عرض تفاصيل العمليات", style = MaterialTheme.typography.labelMedium, color = if (isAurora) auroraPink else MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Icon(Icons.Outlined.ArrowBack, contentDescription = null, tint = if (isAurora) auroraPink else MaterialTheme.colorScheme.primary)
+            }
+        }
+    }
+}
+
 @Composable
 private fun DashboardExpenseDonut(
     breakdown: List<Pair<String, Long>>,

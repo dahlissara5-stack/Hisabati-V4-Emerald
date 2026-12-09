@@ -211,19 +211,23 @@ fun SandooqiBottomNav(
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
     val lightNavigation = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val navAccent = MaterialTheme.colorScheme.primary
+    val auroraViolet = Color(0xFF8B5CF6)
+    val auroraPink = Color(0xFFE74778)
+    val auroraCoral = Color(0xFFFF8066)
+    val auroraGold = Color(0xFFFFC857)
     Surface(
-        color = if (lightNavigation) Color.White.copy(alpha = 0.98f) else DarkSurface.copy(alpha = 0.98f),
-        shape = RoundedCornerShape(26.dp),
-        tonalElevation = if (lightNavigation) 2.dp else 3.dp,
-        shadowElevation = if (lightNavigation) 9.dp else 7.dp,
+        color = if (lightNavigation) Color.White.copy(alpha = 0.84f) else DarkSurface.copy(alpha = 0.86f),
+        shape = RoundedCornerShape(22.dp),
+        tonalElevation = if (lightNavigation) 1.dp else 2.dp,
+        shadowElevation = if (lightNavigation) 7.dp else 6.dp,
         border = BorderStroke(
             1.dp,
             Brush.linearGradient(
                 listOf(
-                    navAccent.copy(alpha = if (lightNavigation) 0.30f else 0.48f),
-                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f),
-                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f)
+                    auroraViolet.copy(alpha = 0.42f),
+                    auroraPink.copy(alpha = 0.34f),
+                    auroraCoral.copy(alpha = 0.30f),
+                    auroraGold.copy(alpha = 0.34f)
                 )
             )
         ),
@@ -233,7 +237,7 @@ fun SandooqiBottomNav(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 7.dp, vertical = 7.dp),
+                .padding(horizontal = 5.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -265,7 +269,7 @@ private fun NavPrimaryItem(
     onClick: () -> Unit
 ) {
     val isHome = tab == MainNavTab.HOME
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = navAccent(tab)
     val inactiveTint = MaterialTheme.colorScheme.onSurfaceVariant
     val shape = RoundedCornerShape(if (isHome) 21.dp else 17.dp)
     val glowElevation by animateDpAsState(
@@ -287,7 +291,7 @@ private fun NavPrimaryItem(
                 ambientColor = accent.copy(alpha = 0.22f),
                 spotColor = accent.copy(alpha = 0.28f)
             )
-            .height(58.dp)
+            .height(46.dp)
             .testTag("nav_tab_${tab.route}"),
         shape = shape,
         color = when {
@@ -310,13 +314,13 @@ private fun NavPrimaryItem(
                         listOf(accent, accent.copy(red = (accent.red * 0.72f).coerceIn(0f, 1f), green = (accent.green * 0.72f).coerceIn(0f, 1f), blue = (accent.blue * 0.82f).coerceIn(0f, 1f)))
                     ) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
                 )
-                .padding(horizontal = 2.dp, vertical = 5.dp),
+                .padding(horizontal = 1.dp, vertical = 3.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(if (isHome) 33.dp else 29.dp)
+                    .size(23.dp)
                     .clip(androidx.compose.foundation.shape.CircleShape)
                     .shadow(
                         elevation = if (selected) 5.dp else 0.dp,
@@ -336,25 +340,25 @@ private fun NavPrimaryItem(
                     imageVector = tabIcon(tab, selected, iconStyle),
                     contentDescription = bottomNavLabel(tab, language),
                     tint = if (selected) Color.White else inactiveTint,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(17.dp)
                 )
             }
-            Spacer(Modifier.height(3.dp))
+            Spacer(Modifier.height(1.dp))
             Text(
                 text = bottomNavLabel(tab, language),
                 color = if (selected) Color.White else inactiveTint,
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                fontSize = 10.sp,
+                fontSize = 9.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(1.dp))
             Box(
                 Modifier
                     .width(indicatorWidth)
-                    .height(3.dp)
+                    .height(2.dp)
                     .clip(RoundedCornerShape(50))
                     .background(Color.White.copy(alpha = if (selected) 0.96f else 0f))
             )
@@ -363,13 +367,13 @@ private fun NavPrimaryItem(
 }
 
 private fun navAccent(tab: MainNavTab): Color = when (tab) {
-    MainNavTab.HOME -> EmeraldMain
-    MainNavTab.TREASURY -> EmeraldBright
-    MainNavTab.SEWING -> VividViolet
-    MainNavTab.EXPENSES, MainNavTab.DEBTS -> HotBlue
-    MainNavTab.BUDGET -> VividTeal
-    MainNavTab.REPORTS -> VividGold
-    MainNavTab.TOOLS -> Color(0xFF64748B)
+    MainNavTab.HOME -> Color(0xFF8B5CF6)
+    MainNavTab.TREASURY -> Color(0xFFB66CFF)
+    MainNavTab.SEWING -> Color(0xFFFF8066)
+    MainNavTab.EXPENSES, MainNavTab.DEBTS -> Color(0xFFE74778)
+    MainNavTab.BUDGET -> Color(0xFFFFA24C)
+    MainNavTab.REPORTS -> Color(0xFFFFC857)
+    MainNavTab.TOOLS -> Color(0xFFCE78D8)
 }
 
 private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): ImageVector {

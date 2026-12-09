@@ -7,6 +7,7 @@ on:
       - feature/purple-3d-redesign
       - feature/hisabati-v5-emerald-vision
       - feature/privacy-blur-final-release
+      - feature/separate-family-sewing-expenses
       - feature/bills-subscriptions
       - integration/emerald-consolidated
       - fix/smart-updater-v2.4
@@ -17,7 +18,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -65,11 +66,19 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle :app:assembleRelease
 
-      - name: Upload Release APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Hisabati-Emerald-Release-APK
-          path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
+      - name: Publish signed APK as a private GitHub Release asset
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/separate-family-sewing-expenses'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK"
+          TAG="preview-${GITHUB_SHA:0:12}-${GITHUB_RUN_ID}"
+          gh release create "$TAG" "$APK#app-release.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Hisabati Emerald Preview $TAG" \
+            --notes "Experimental build for PR #39. Not merged into the main branch." \
+            --prerelease
 
 # Ensure latest sewing UI layout is included in release validation
