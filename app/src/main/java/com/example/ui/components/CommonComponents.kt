@@ -60,35 +60,46 @@ fun SandooqiCard(
     val palettePrimary = MaterialTheme.colorScheme.primary
     val paletteSecondary = MaterialTheme.colorScheme.secondary
     val paletteTertiary = MaterialTheme.colorScheme.tertiary
-    val cardBrush = if (lightSurface) {
+    // Aurora treatment is enabled only by the dedicated Vivid Mix palette.
+    val isAurora = palettePrimary == Color(0xFF7C3AED) || palettePrimary == Color(0xFFD8B4FE)
+    val auroraPink = Color(0xFFE74778)
+    val auroraGold = Color(0xFFFFC857)
+    val cardBrush = if (isAurora && lightSurface) {
         Brush.linearGradient(
-            listOf(
-                containerColor,
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f),
-                containerColor
-            )
+            listOf(containerColor, Color(0xFFFFF7FC), Color(0xFFFFF4E9), containerColor)
+        )
+    } else if (isAurora) {
+        Brush.linearGradient(
+            listOf(containerColor, Color(0xFF21152F), Color(0xFF302033), containerColor)
+        )
+    } else if (lightSurface) {
+        Brush.linearGradient(
+            listOf(containerColor, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f), containerColor)
         )
     } else {
         Brush.linearGradient(
-            listOf(
-                containerColor,
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f),
-                containerColor
-            )
+            listOf(containerColor, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f), containerColor)
         )
     }
-    val cardBorder = if (lightSurface) {
+    val cardBorder = if (isAurora) {
+        palettePrimary.copy(alpha = if (lightSurface) 0.34f else 0.48f)
+    } else if (lightSurface) {
         palettePrimary.copy(alpha = 0.24f)
     } else {
         paletteSecondary.copy(alpha = 0.34f)
     }
-    val cardHighlight = if (lightSurface) paletteSecondary else paletteTertiary
+    val cardHighlight = if (isAurora) auroraPink else if (lightSurface) paletteSecondary else paletteTertiary
+    val auroraBorder = if (isAurora) {
+        Brush.linearGradient(listOf(palettePrimary.copy(alpha = 0.72f), auroraPink.copy(alpha = 0.66f), auroraGold.copy(alpha = 0.56f)))
+    } else {
+        Brush.linearGradient(listOf(cardBorder, paletteSecondary.copy(alpha = 0.30f), cardHighlight.copy(alpha = 0.48f)))
+    }
     Surface(
         shape = cardShape,
         color = containerColor,
         tonalElevation = 1.dp,
-        shadowElevation = if (lightSurface) 2.dp else 1.dp,
-        border = BorderStroke(1.dp, Brush.linearGradient(listOf(cardBorder, paletteSecondary.copy(alpha = 0.30f), cardHighlight.copy(alpha = 0.48f)))),
+        shadowElevation = if (isAurora) 4.dp else if (lightSurface) 2.dp else 1.dp,
+        border = BorderStroke(if (isAurora) 1.2.dp else 1.dp, auroraBorder),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
@@ -96,6 +107,20 @@ fun SandooqiCard(
                 .fillMaxWidth()
                 .background(cardBrush)
         ) {
+            if (isAurora) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).offset(x = 18.dp, y = (-18).dp)
+                        .size(94.dp).clip(RoundedCornerShape(50))
+                        .background(paletteSecondary.copy(alpha = if (lightSurface) 0.16f else 0.20f))
+                        .blur(28.dp)
+                )
+                Box(
+                    Modifier.align(Alignment.BottomStart).offset(x = (-22).dp, y = 18.dp)
+                        .size(78.dp).clip(RoundedCornerShape(50))
+                        .background(paletteTertiary.copy(alpha = if (lightSurface) 0.13f else 0.17f))
+                        .blur(26.dp)
+                )
+            }
             Box(
                 Modifier.align(Alignment.TopEnd).padding(end = 14.dp, top = 0.dp)
                     .fillMaxWidth(0.28f).height(2.dp)
@@ -119,15 +144,17 @@ fun SectionHeader(
     subtitleModifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null
 ) {
+    // Section identity accents: home/everyday spending = hot blue,
+    // sewing = emerald/violet, treasury = gold, reports = royal blue/silver.
     val accent = when {
-        title.contains("مصروف") -> VividCoral
-        title.contains("ديون") || title.contains("ديْن") -> VividGold
-        title.contains("خياطة") || title.contains("الورشة") -> VividViolet
+        title.contains("الخزينة") -> GoldAccent
+        title.contains("تقرير") || title.contains("تحليل") || title.contains("توزيع") -> Color(0xFF536DCE)
+        title.contains("خياطة") || title.contains("الورشة") -> EmeraldBright
         title.contains("ميزانية") || title.contains("ادخار") -> VividTeal
+        title.contains("مصروف") || title.contains("عائلة") -> HotBlue
+        title.contains("ديون") || title.contains("ديْن") -> VividGold
         title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> EmeraldMain
-        title.contains("تقرير") || title.contains("توزيع") -> VividGold
         title.contains("تنبيه") || title.contains("مستشار") -> Color(0xFFFF8B36)
-        title.contains("عائلة") -> VividCoral
         else -> MaterialTheme.colorScheme.primary
     }
     Row(
@@ -182,8 +209,14 @@ fun ScreenTitleBanner(
     modifier: Modifier = Modifier
 ) {
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
+    val isAurora = MaterialTheme.colorScheme.primary == Color(0xFF7C3AED) ||
+        MaterialTheme.colorScheme.primary == Color(0xFFD8B4FE)
     val bannerBrush = Brush.linearGradient(
-        colors = if (dark) {
+        colors = if (isAurora && dark) {
+            listOf(Color(0xFF211331), Color(0xFF482044), Color(0xFF71305A), Color(0xFF3A245F))
+        } else if (isAurora) {
+            listOf(Color(0xFF6D28D9), Color(0xFFE74778), Color(0xFFF97316))
+        } else if (dark) {
             listOf(Color(0xFF071B19), Color(0xFF0B3440), Color(0xFF24134A))
         } else {
             listOf(Color(0xFF07513D), Color(0xFF0756A8), Color(0xFF51218A))
@@ -194,7 +227,7 @@ fun ScreenTitleBanner(
         color = Color.Transparent,
         tonalElevation = 1.dp,
         shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
+        border = BorderStroke(1.dp, if (isAurora) Color(0x88F5B6D2) else if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
@@ -223,13 +256,13 @@ fun ScreenTitleBanner(
                         .clip(RoundedCornerShape(19.dp))
                         .background(
                             Brush.linearGradient(
-                                listOf(Color(0xFFFFD783).copy(alpha = 0.28f), Color.White.copy(alpha = 0.10f))
+                                listOf((if (isAurora) Color(0xFFFFC857) else Color(0xFFFFD783)).copy(alpha = 0.28f), Color.White.copy(alpha = 0.10f))
                             )
                         )
                         .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(19.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icon, contentDescription = title, tint = Color(0xFFFFD783), modifier = Modifier.size(30.dp))
+                    Icon(icon, contentDescription = title, tint = if (isAurora) Color(0xFFFFD166) else Color(0xFFFFD783), modifier = Modifier.size(30.dp))
                 }
                 Column(
                     modifier = Modifier.weight(1f),
@@ -245,7 +278,7 @@ fun ScreenTitleBanner(
                     Text(
                         subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFC6E5DA),
+                        color = if (isAurora) Color(0xFFFFE5F0) else Color(0xFFC6E5DA),
                         maxLines = 2
                     )
                     Box(
