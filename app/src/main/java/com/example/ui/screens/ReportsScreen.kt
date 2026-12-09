@@ -99,7 +99,8 @@ fun ReportsScreen(
 
     val categoryTotals = remember(state.transactions, rep.ym) {
         state.transactions.filter {
-            it.ym == rep.ym && it.type == "out" && it.category != "debt_payment" && !LedgerCalculator.isInternalTransfer(it)
+            it.ym == rep.ym && it.type == "out" && !LedgerCalculator.isDebtRepayment(it) &&
+                !LedgerCalculator.isInternalTransfer(it)
         }.groupBy { it.expenseCategory.ifBlank { it.category } }
             .mapValues { (_, list) -> list.sumOf { it.amountCents } }
             .entries.sortedByDescending { it.value }
@@ -128,21 +129,13 @@ fun ReportsScreen(
     val sewingRealizedNetCents = monthlySewingSummary.realizedNetCents
     val sewingExpectedNetCents = monthlySewingSummary.expectedNetCents
 
-    // Sum actual family debt repayments for the selected month, regardless of
-    // the accounting category used by the debt kind. Sewing debts are excluded.
-    // This affects report presentation only; ledger balances and expense formulas stay unchanged.
+    // Family debt repayments are separated from ordinary expenses using the same
+    // classifier as the ledger. Sewing-account repayments remain outside this family total.
     val debtPaymentsCents = remember(state.transactions, rep.ym) {
         state.transactions.filter { tx ->
-            val debtRepayment = tx.category == "debt_payment" ||
-                tx.name.startsWith("تسديد فاتورة للمحل:") ||
-                tx.name.startsWith("تسديد كراء للمحل:") ||
-                tx.name.startsWith("تسديد فاتورة (") ||
-                tx.name.startsWith("تسديد كراء (")
             tx.ym == rep.ym &&
                 tx.accountId == "family" &&
-                tx.type == "out" &&
-                debtRepayment &&
-                !LedgerCalculator.isInternalTransfer(tx)
+                LedgerCalculator.isDebtRepayment(tx)
         }.sumOf { it.amountCents }
     }
     val combinedOpeningCents = rep.family.openingCents + rep.sewing.openingCents
