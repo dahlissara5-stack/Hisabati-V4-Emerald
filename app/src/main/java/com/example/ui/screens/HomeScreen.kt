@@ -175,22 +175,30 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     HomeAccountTile(
-                        label = "المصروفات",
-                        amount = rep.combinedRecordedExpenseCents,
+                        label = "مصروف العائلة",
+                        amount = rep.family.recordedExpenseCents,
                         privacy = privacy,
                         accent = ExpenseRed,
-                        icon = Icons.Rounded.TrendingDown,
+                        icon = Icons.Rounded.Groups,
                         modifier = Modifier.weight(1f).heightIn(min = 146.dp)
                     ) { viewModel.selectTab(MainNavTab.EXPENSES) }
                     HomeAccountTile(
-                        label = "الديون",
-                        amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
+                        label = "مصروف الخياطة",
+                        amount = rep.sewing.recordedExpenseCents,
                         privacy = privacy,
-                        accent = GoldAccent,
-                        icon = Icons.Rounded.ReceiptLong,
+                        accent = SewingAccent,
+                        icon = Icons.Rounded.ContentCut,
                         modifier = Modifier.weight(1f).heightIn(min = 146.dp)
-                    ) { viewModel.selectTab(MainNavTab.DEBTS) }
+                    ) { viewModel.selectTab(MainNavTab.EXPENSES) }
                 }
+                HomeAccountTile(
+                    label = "الديون",
+                    amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
+                    privacy = privacy,
+                    accent = GoldAccent,
+                    icon = Icons.Rounded.ReceiptLong,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp)
+                ) { viewModel.selectTab(MainNavTab.DEBTS) }
             }
         }
 
