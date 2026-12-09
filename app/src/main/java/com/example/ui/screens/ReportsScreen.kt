@@ -139,6 +139,16 @@ fun ReportsScreen(
         }.sumOf { it.amountCents }
     }
     val combinedOpeningCents = rep.family.openingCents + rep.sewing.openingCents
+    // Read-only provenance details for the opening balance. This intentionally does not
+    // alter ledger calculations or any stored financial data.
+    val familyBaseOpeningCents = rep.family.openingCents - rep.personal.openingCents
+    val explicitCarryoverCents = state.monthRecords[rep.ym]?.carryoverInCents
+    val previousYm = DateUtils.shiftYM(rep.ym, -1)
+    val previousMonthRecord = state.monthRecords[previousYm]
+    val priorFamilyMonths = remember(state.transactions, state.monthRecords, rep.ym) {
+        (state.transactions.filter { it.ym < rep.ym && it.accountId == "family" }.map { it.ym } +
+            state.monthRecords.keys.filter { it < rep.ym }).distinct().sorted()
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -214,6 +224,135 @@ fun ReportsScreen(
                 onPreviousMonth = { viewModel.selectReportMonth(DateUtils.shiftYM(rep.ym, -1)) },
                 onNextMonth = { viewModel.selectReportMonth(DateUtils.shiftYM(rep.ym, 1)) }
             )
+        }
+
+        item {
+            var showCarryoverDetails by remember(rep.ym) { mutableStateOf(false) }
+            SandooqiCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    SectionHeader(
+                        title = "مصدر الرصيد المرحّل",
+                        subtitle = "فحص تشخيصي للقراءة فقط — لا يغيّر أي بيانات",
+                        icon = Icons.Rounded.ManageSearch
+                    )
+                    IconButton(onClick = { showCarryoverDetails = !showCarryoverDetails }) {
+                        Icon(
+                            if (showCarryoverDetails) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                            contentDescription = if (showCarryoverDetails) "إخفاء التفاصيل" else "عرض التفاصيل"
+                        )
+                    }
+                }
+                Text(
+                    "إجمالي الرصيد الافتتاحي: ${MoneyFormat.formatDzd(combinedOpeningCents, privacy)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "رصيد العائلة: ${MoneyFormat.formatDzd(familyBaseOpeningCents, privacy)}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    "الرصيد الشخصي القديم المدمج: ${MoneyFormat.formatDzd(rep.personal.openingCents, privacy)}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    "رصيد الخياطة الافتتاحي: ${MoneyFormat.formatDzd(rep.sewing.openingCents, privacy)}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                if (showCarryoverDetails) {
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    if (explicitCarryoverCents != null) {
+                        Text(
+                            "طريقة رصيد العائلة: قيمة محفوظة مباشرة في سجل ${DateUtils.formatYM(rep.ym)}.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "القيمة المحفوظة: ${MoneyFormat.formatDzd(explicitCarryoverCents, privacy)}",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        val previousClosed = previousMonthRecord?.isClosed == true
+                        val previousMatches = previousClosed &&
+                            previousMonthRecord?.carriedForwardCents == explicitCarryoverCents
+                        Text(
+                            when {
+                                previousMatches -> "تطابق مع رصيد الإغلاق المحفوظ لشهر ${DateUtils.formatYM(previousYm)}."
+                                previousClosed -> "سجل الشهر السابق مغلق، لكن رصيد إغلاقه لا يطابق القيمة الحالية."
+                                else -> "لا يوجد سجل إغلاق مطابق للشهر السابق؛ قد تكون القيمة محفوظة من استيراد نسخة أو سجل سابق."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        Text(
+                            "طريقة رصيد العائلة: محسوب آلياً من السجلات السابقة، ولا توجد قيمة مرحّلة صريحة في سجل هذا الشهر.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "سجل الأشهر السابقة للعائلة",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (priorFamilyMonths.isEmpty()) {
+                        Text("لا توجد معاملات أو سجلات عائلية أقدم من هذا الشهر.")
+                    } else {
+                        priorFamilyMonths.forEach { month ->
+                            val record = state.monthRecords[month]
+                            val monthTransactions = state.transactions.filter {
+                                it.ym == month && it.accountId == "family"
+                            }
+                            val cashIn = monthTransactions.filter {
+                                it.type == "in" && !LedgerCalculator.isInternalTransfer(it) && !it.isCreditPurchase
+                            }.sumOf { it.amountCents }
+                            val cashOut = monthTransactions.filter {
+                                it.type == "out" && !LedgerCalculator.isInternalTransfer(it) && !it.isCreditPurchase
+                            }.sumOf { it.amountCents }
+                            val transferIn = monthTransactions.filter {
+                                LedgerCalculator.transferDirectionFor(it, "family") == "in"
+                            }.sumOf { it.amountCents }
+                            val transferOut = monthTransactions.filter {
+                                LedgerCalculator.transferDirectionFor(it, "family") == "out"
+                            }.sumOf { it.amountCents }
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)
+                            ) {
+                                Text(
+                                    DateUtils.formatYM(month),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    "رواتب: ${MoneyFormat.formatDzd((record?.salary1Cents ?: 0L) + (record?.salary2Cents ?: 0L), privacy)} | وارد: ${MoneyFormat.formatDzd(cashIn, privacy)} | صادر: ${MoneyFormat.formatDzd(cashOut, privacy)}",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    "تحويلات داخلة: ${MoneyFormat.formatDzd(transferIn, privacy)} | خارجة: ${MoneyFormat.formatDzd(transferOut, privacy)}",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    "ترحيل محفوظ: ${record?.carryoverInCents?.let { MoneyFormat.formatDzd(it, privacy) } ?: "غير موجود"} | مغلق: ${if (record?.isClosed == true) "نعم" else "لا"} | رصيد الإغلاق: ${record?.carriedForwardCents?.let { MoneyFormat.formatDzd(it, privacy) } ?: "—"}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            HorizontalDivider()
+                        }
+                    }
+                    Text(
+                        "ملاحظة: هذه التفاصيل تعرض ما هو محفوظ حالياً فقط. لا يمكنها إثبات ما إذا كانت القيمة قد أُدخلت يدوياً أو وصلت عبر نسخة احتياطية إذا لم يحتفظ التطبيق بمصدر الإنشاء.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
 
         // Surplus / Deficit Banner + Export CSV
