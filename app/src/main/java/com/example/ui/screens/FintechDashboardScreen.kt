@@ -369,6 +369,42 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                DashboardStat(
+                    label = "الإيرادات",
+                    amount = report.combinedIncomeCents,
+                    icon = Icons.Outlined.TrendingUp,
+                    accent = com.example.ui.theme.FintechGreen,
+                    surface = dashboardSurface,
+                    border = dashboardBorder,
+                    privacy = state.settings.privacyMode,
+                    modifier = Modifier.weight(1f),
+                    onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
+                )
+                DashboardStat(
+                    label = "المصاريف",
+                    amount = report.combinedRecordedExpenseCents,
+                    icon = Icons.Outlined.TrendingDown,
+                    accent = MaterialTheme.colorScheme.error,
+                    surface = dashboardSurface,
+                    border = dashboardBorder,
+                    privacy = state.settings.privacyMode,
+                    modifier = Modifier.weight(1f),
+                    onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
+                )
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("إجراءات سريعة", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DashboardAction("إضافة مصروف", Icons.Outlined.Add, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.setQuickAddSheet(true) }
+                    DashboardAction("إضافة طلبية", Icons.Outlined.ContentCut, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
+                    DashboardAction("تصدير تقرير", Icons.Outlined.FileDownload, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.selectTab(MainNavTab.REPORTS) }
+                }
+            }
+        }
+        item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
@@ -398,42 +434,6 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         privacy = state.settings.privacyMode
                     )
                 }
-            }
-        }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("إجراءات سريعة", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DashboardAction("إضافة مصروف", Icons.Outlined.Add, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.setQuickAddSheet(true) }
-                    DashboardAction("إضافة طلبية", Icons.Outlined.ContentCut, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
-                    DashboardAction("تصدير تقرير", Icons.Outlined.FileDownload, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.selectTab(MainNavTab.REPORTS) }
-                }
-            }
-        }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DashboardStat(
-                    label = "الإيرادات",
-                    amount = report.combinedIncomeCents,
-                    icon = Icons.Outlined.TrendingUp,
-                    accent = com.example.ui.theme.FintechGreen,
-                    surface = dashboardSurface,
-                    border = dashboardBorder,
-                    privacy = state.settings.privacyMode,
-                    modifier = Modifier.weight(1f),
-                    onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
-                )
-                DashboardStat(
-                    label = "المصاريف",
-                    amount = report.combinedRecordedExpenseCents,
-                    icon = Icons.Outlined.TrendingDown,
-                    accent = MaterialTheme.colorScheme.error,
-                    surface = dashboardSurface,
-                    border = dashboardBorder,
-                    privacy = state.settings.privacyMode,
-                    modifier = Modifier.weight(1f),
-                    onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
-                )
             }
         }
         item {
