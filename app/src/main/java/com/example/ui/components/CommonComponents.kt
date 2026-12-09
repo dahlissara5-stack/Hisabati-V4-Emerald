@@ -119,15 +119,17 @@ fun SectionHeader(
     subtitleModifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null
 ) {
+    // Section identity accents: home/everyday spending = hot blue,
+    // sewing = emerald/violet, treasury = gold, reports = royal blue/silver.
     val accent = when {
-        title.contains("مصروف") -> VividCoral
-        title.contains("ديون") || title.contains("ديْن") -> VividGold
-        title.contains("خياطة") || title.contains("الورشة") -> VividViolet
+        title.contains("الخزينة") -> GoldAccent
+        title.contains("تقرير") || title.contains("تحليل") || title.contains("توزيع") -> Color(0xFF536DCE)
+        title.contains("خياطة") || title.contains("الورشة") -> EmeraldBright
         title.contains("ميزانية") || title.contains("ادخار") -> VividTeal
+        title.contains("مصروف") || title.contains("عائلة") -> HotBlue
+        title.contains("ديون") || title.contains("ديْن") -> VividGold
         title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> EmeraldMain
-        title.contains("تقرير") || title.contains("توزيع") -> VividGold
         title.contains("تنبيه") || title.contains("مستشار") -> Color(0xFFFF8B36)
-        title.contains("عائلة") -> VividCoral
         else -> MaterialTheme.colorScheme.primary
     }
     Row(
