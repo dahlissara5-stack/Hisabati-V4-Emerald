@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [ "integration/emerald-consolidated" ]
   push:
-    branches: [ "main", "master", "fix/light-home-dashboard", "feat/machine-hours-quick-add", "design/futuristic-3d-refresh", "feature/bills-subscriptions", "integration/emerald-consolidated", "fix/family-budget-follow-income", "fix/family-budget-available-balance" ]
+    branches: [ "main", "master", "fix/light-home-dashboard", "feat/machine-hours-quick-add", "design/futuristic-3d-refresh", "feature/bills-subscriptions", "integration/emerald-consolidated", "fix/family-budget-follow-income", "fix/family-budget-available-balance", "feature/separate-family-sewing-expenses" ]
 
 permissions:
   contents: read
@@ -47,6 +47,7 @@ jobs:
         run: gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
 
       - name: Upload debug APK
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: Hisabati-V4-debug-apk
@@ -56,6 +57,7 @@ jobs:
 
       - name: Upload unit test reports
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: Hisabati-V4-test-reports
