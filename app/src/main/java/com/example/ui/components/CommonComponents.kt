@@ -107,6 +107,20 @@ fun SandooqiCard(
                 .fillMaxWidth()
                 .background(cardBrush)
         ) {
+            if (isAurora) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).offset(x = 18.dp, y = (-18).dp)
+                        .size(94.dp).clip(RoundedCornerShape(50))
+                        .background(paletteSecondary.copy(alpha = if (lightSurface) 0.16f else 0.20f))
+                        .blur(28.dp)
+                )
+                Box(
+                    Modifier.align(Alignment.BottomStart).offset(x = (-22).dp, y = 18.dp)
+                        .size(78.dp).clip(RoundedCornerShape(50))
+                        .background(paletteTertiary.copy(alpha = if (lightSurface) 0.13f else 0.17f))
+                        .blur(26.dp)
+                )
+            }
             Box(
                 Modifier.align(Alignment.TopEnd).padding(end = 14.dp, top = 0.dp)
                     .fillMaxWidth(0.28f).height(2.dp)
