@@ -273,13 +273,13 @@ fun ReportsScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatTile("مصروف العائلة", MoneyFormat.formatDzd(rep.family.recordedExpenseCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
-                    StatTile("مصروف الخياطة", MoneyFormat.formatDzd(rep.sewing.recordedExpenseCents, privacy), SewingAccent, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("مصروف العائلة", MoneyFormat.formatDzd(rep.family.recordedExpenseCents, privacy), Color(0xFF536DCE), MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("مصروف الخياطة", MoneyFormat.formatDzd(rep.sewing.recordedExpenseCents, privacy), Color(0xFF20C997), MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatTile("المداخيل", MoneyFormat.formatDzd(rep.combinedIncomeCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
-                    StatTile("إجمالي المصروفات", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("إجمالي المصروفات", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), Color(0xFF94A3B8), MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                 }
                 Spacer(Modifier.height(10.dp))
                 OutlinedButton(
