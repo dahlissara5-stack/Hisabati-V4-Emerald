@@ -88,6 +88,7 @@ fun LazyListScope.toolsSettingsTab(
     onUploadGoogleDriveBackup: () -> Unit,
     onRefreshGoogleDriveBackups: () -> Unit,
     onRestoreGoogleDriveBackup: (String) -> Unit,
+    onExportGoogleDriveBackup: (GoogleDriveBackupService.RemoteBackup) -> Unit,
     onRequestSelectiveReset: () -> Unit,
     onRequestFullReset: () -> Unit
 ) {
@@ -785,10 +786,16 @@ fun LazyListScope.toolsSettingsTab(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            TextButton(
-                                onClick = { onRestoreGoogleDriveBackup(backup.id) },
-                                enabled = !googleDriveBusy
-                            ) { Text("استعادة") }
+                            Column(horizontalAlignment = Alignment.End) {
+                                TextButton(
+                                    onClick = { onExportGoogleDriveBackup(backup) },
+                                    enabled = !googleDriveBusy
+                                ) { Text("تصدير إلى الهاتف") }
+                                TextButton(
+                                    onClick = { onRestoreGoogleDriveBackup(backup.id) },
+                                    enabled = !googleDriveBusy
+                                ) { Text("استعادة") }
+                            }
                         }
                     }
                     Spacer(Modifier.height(6.dp))
