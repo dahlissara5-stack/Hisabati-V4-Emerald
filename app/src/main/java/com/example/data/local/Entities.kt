@@ -263,3 +263,31 @@ data class BudgetEnvelopeMovementEntity(
     val note: String = "",
     val transactionId: Long? = null
 )
+
+// A supplier invoice groups multiple independently payable debt lines.
+// Legacy creditor_debts remain untouched; invoiceId is represented by the
+// invoice-item relation so old debt records require no schema rewrite.
+@Entity(tableName = "creditor_invoices")
+data class CreditorInvoiceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val creditor: String,
+    val invoiceDateISO: String,
+    val ym: String,
+    val totalCents: Long,
+    val note: String = "",
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "creditor_invoice_items",
+    indices = [Index("invoiceId"), Index(value = ["debtId"], unique = true)]
+)
+data class CreditorInvoiceItemEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val invoiceId: Long,
+    val debtId: Long,
+    val itemName: String,
+    val quantity: Double,
+    val unitPriceCents: Long,
+    val totalCents: Long
+)
