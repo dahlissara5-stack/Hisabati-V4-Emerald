@@ -128,6 +128,19 @@ fun ReportsScreen(
     val sewingRealizedNetCents = monthlySewingSummary.realizedNetCents
     val sewingExpectedNetCents = monthlySewingSummary.expectedNetCents
 
+    // Separate actual debt settlements from ordinary recorded expenses.
+    // This is presentation-only; the ledger calculation remains unchanged.
+    val debtPaymentsCents = remember(state.transactions, rep.ym) {
+        state.transactions.filter { tx ->
+            tx.ym == rep.ym &&
+                tx.accountId in setOf("family", "sewing") &&
+                tx.type == "out" &&
+                tx.category == "debt_payment" &&
+                !LedgerCalculator.isInternalTransfer(tx)
+        }.sumOf { it.amountCents }
+    }
+    val combinedOpeningCents = rep.family.openingCents + rep.sewing.openingCents
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
@@ -139,11 +152,12 @@ fun ReportsScreen(
                 fileName = "Hisabati_Report_${state.currentYM}.pdf",
                 details = buildList {
                     add("الفترة: ${DateUtils.formatYM(rep.ym)}")
-                    add("إجمالي الرصيد: ${MoneyFormat.formatDzd(rep.combinedBalanceCents, false)}")
-                    add("المداخيل: ${MoneyFormat.formatDzd(rep.combinedIncomeCents, false)}")
-                    add("المصروف النقدي: ${MoneyFormat.formatDzd(rep.combinedOutCashCents, false)}")
-                    add("المصروف المسجل: ${MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, false)}")
-                    add("صافي التدفق: ${MoneyFormat.formatDzd(rep.combinedNetFlowCents, false)}")
+                    add("الرصيد المرحّل / الافتتاحي: ${MoneyFormat.formatDzd(combinedOpeningCents, false)}")
+                    add("إيرادات الشهر: ${MoneyFormat.formatDzd(rep.combinedIncomeCents, false)}")
+                    add("المصاريف العادية المسجلة: ${MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, false)}")
+                    add("تسديد الديون: ${MoneyFormat.formatDzd(debtPaymentsCents, false)}")
+                    add("صافي حركة الشهر النقدية: ${MoneyFormat.formatDzd(rep.combinedNetFlowCents, false)}")
+                    add("الرصيد الختامي الفعلي: ${MoneyFormat.formatDzd(rep.combinedBalanceCents, false)}")
                     add("")
                     add("توزيع المصاريف حسب الفئة")
                     categoryTotals.forEach { (category, amount) ->
@@ -269,8 +283,18 @@ fun ReportsScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatTile("المداخيل", MoneyFormat.formatDzd(rep.combinedIncomeCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
-                    StatTile("المصروف المسجل", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("الرصيد المرحّل", MoneyFormat.formatDzd(combinedOpeningCents, privacy), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("إيرادات الشهر", MoneyFormat.formatDzd(rep.combinedIncomeCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatTile("المصاريف العادية", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("تسديد الديون", MoneyFormat.formatDzd(debtPaymentsCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatTile("الرصيد الختامي", MoneyFormat.formatDzd(rep.combinedBalanceCents, privacy), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("صافي حركة الشهر", MoneyFormat.formatDzd(rep.combinedNetFlowCents, privacy), if (net >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                 }
                 Spacer(Modifier.height(10.dp))
                 OutlinedButton(
