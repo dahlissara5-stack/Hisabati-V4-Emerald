@@ -466,3 +466,48 @@ interface BudgetEnvelopeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAllMovements(items: List<BudgetEnvelopeMovementEntity>)
 }
+
+@Dao
+interface CreditorInvoiceDao {
+    @Query("SELECT * FROM creditor_invoices ORDER BY invoiceDateISO DESC, id DESC")
+    fun observeAll(): Flow<List<CreditorInvoiceEntity>>
+
+    @Query("SELECT * FROM creditor_invoices ORDER BY invoiceDateISO DESC, id DESC")
+    suspend fun getAll(): List<CreditorInvoiceEntity>
+
+    @Query("SELECT * FROM creditor_invoices WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): CreditorInvoiceEntity?
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(invoice: CreditorInvoiceEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAll(invoices: List<CreditorInvoiceEntity>)
+
+    @Query("DELETE FROM creditor_invoices WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM creditor_invoices")
+    suspend fun clearAll()
+}
+
+@Dao
+interface CreditorInvoiceItemDao {
+    @Query("SELECT * FROM creditor_invoice_items WHERE invoiceId = :invoiceId ORDER BY id ASC")
+    fun observeForInvoice(invoiceId: Long): Flow<List<CreditorInvoiceItemEntity>>
+
+    @Query("SELECT * FROM creditor_invoice_items WHERE invoiceId = :invoiceId ORDER BY id ASC")
+    suspend fun getForInvoice(invoiceId: Long): List<CreditorInvoiceItemEntity>
+
+    @Query("SELECT * FROM creditor_invoice_items ORDER BY id ASC")
+    suspend fun getAll(): List<CreditorInvoiceItemEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAll(items: List<CreditorInvoiceItemEntity>)
+
+    @Query("DELETE FROM creditor_invoice_items WHERE invoiceId = :invoiceId")
+    suspend fun deleteForInvoice(invoiceId: Long)
+
+    @Query("DELETE FROM creditor_invoice_items")
+    suspend fun clearAll()
+}
