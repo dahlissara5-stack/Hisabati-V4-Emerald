@@ -99,7 +99,7 @@ fun ReportsScreen(
 
     val categoryTotals = remember(state.transactions, rep.ym) {
         state.transactions.filter {
-            it.ym == rep.ym && it.type == "out" && !LedgerCalculator.isInternalTransfer(it)
+            it.ym == rep.ym && it.type == "out" && it.category != "debt_payment" && !LedgerCalculator.isInternalTransfer(it)
         }.groupBy { it.expenseCategory.ifBlank { it.category } }
             .mapValues { (_, list) -> list.sumOf { it.amountCents } }
             .entries.sortedByDescending { it.value }
