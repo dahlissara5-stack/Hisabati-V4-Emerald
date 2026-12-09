@@ -173,7 +173,7 @@ fun TreasuryScreen(
                 summary = report.family,
                 privacyMode = privacy,
                 testTag = "card_account_family",
-                accentColor = IncomeGreen,
+                accentColor = GoldAccent,
                 accountIcon = Icons.Rounded.HomeWork
             )
         }
@@ -194,7 +194,7 @@ fun TreasuryScreen(
                 summary = report.sewing,
                 privacyMode = privacy,
                 testTag = "card_account_sewing",
-                accentColor = GoldAccent,
+                accentColor = Color(0xFFDA8A24),
                 accountIcon = Icons.Rounded.ContentCut
             )
         }
