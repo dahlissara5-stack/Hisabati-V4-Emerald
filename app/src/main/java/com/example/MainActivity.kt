@@ -6,6 +6,10 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.fragment.app.FragmentActivity
@@ -23,6 +27,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -168,6 +174,27 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         }
     } else null
     val snackbarHostState = remember { SnackbarHostState() }
+    var bottomBarVisible by remember { mutableStateOf(true) }
+    val bottomBarScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource
+            ): Offset {
+                val verticalDelta = consumed.y
+                if (kotlin.math.abs(verticalDelta) > 1.5f) {
+                    // Hide while the content moves down; reveal when it returns up.
+                    bottomBarVisible = verticalDelta > 0f
+                }
+                return Offset.Zero
+            }
+        }
+    }
+
+    LaunchedEffect(state.selectedTab) {
+        bottomBarVisible = true
+    }
 
     LaunchedEffect(state.toastMessage) {
         val msg = state.toastMessage
@@ -218,6 +245,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         Scaffold(
             modifier = Modifier
                 .fillMaxSize()
+                .nestedScroll(bottomBarScrollConnection)
                 // Observe completed taps without consuming events from child controls.
                 .pointerInput(state.settings.soundEnabled) {
                     if (state.settings.soundEnabled) {
@@ -253,7 +281,19 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                 }
             },
             bottomBar = {
-                Column {
+                AnimatedVisibility(
+                    visible = bottomBarVisible,
+                    enter = fadeIn(tween(180)) + androidx.compose.animation.slideInVertically(
+                        animationSpec = tween(220, easing = FastOutSlowInEasing),
+                        initialOffsetY = { it }
+                    ),
+                    exit = fadeOut(tween(140)) + slideOutVertically(
+                        animationSpec = tween(180, easing = FastOutSlowInEasing),
+                        targetOffsetY = { it }
+                    ),
+                    label = "smart_bottom_navigation"
+                ) {
+                    Column {
                     if (state.selectedTab == MainNavTab.SEWING && !state.settings.familyEntryOnlyMode) {
                         Surface(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp),
@@ -287,6 +327,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                         language = state.settings.language,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
+                    }
                 }
             }
         ) { innerPadding ->
