@@ -67,11 +67,19 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle :app:assembleRelease
 
+      - name: Name APK for the in-app smart updater
+        run: |
+          TARGET="app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk"
+          APK="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+          test -n "$APK" || { echo "Release APK was not produced"; exit 1; }
+          if [ "$APK" != "$TARGET" ]; then mv "$APK" "$TARGET"; fi
+          test -s "$TARGET"
+
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
           name: Hisabati-Emerald-Release-APK
-          path: app/build/outputs/apk/release/*.apk
+          path: app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk
           if-no-files-found: error
 
       - name: Publish official GitHub Release
@@ -80,7 +88,7 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           name: Hisabati V4 Emerald ${{ github.ref_name }}
-          files: app/build/outputs/apk/release/*.apk
+          files: app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk
           draft: false
           prerelease: false
 
