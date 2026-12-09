@@ -726,12 +726,12 @@ private fun DashboardAction(label: String, icon: ImageVector, modifier: Modifier
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Surface(
             onClick = onClick,
-            modifier = Modifier.size(56.dp),
-            shape = CircleShape,
-            color = surface,
-            border = androidx.compose.foundation.BorderStroke(1.dp, border),
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp
+            modifier = Modifier.size(58.dp),
+            shape = RoundedCornerShape(18.dp),
+            color = accent.copy(alpha = 0.09f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
+            tonalElevation = 1.dp,
+            shadowElevation = 3.dp
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(23.dp))
