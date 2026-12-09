@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -59,6 +60,7 @@ import com.example.ui.components.StatTile
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.IncomeGreen
+import com.example.ui.theme.VividViolet
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 
