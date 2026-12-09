@@ -45,39 +45,44 @@ fun SandooqiTopHeader(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.background,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+        modifier = modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(
+            1.dp,
+            Brush.linearGradient(
+                listOf(
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.32f),
+                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f),
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+                )
+            )
+        ),
+        tonalElevation = 1.dp,
+        shadowElevation = 4.dp
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 18.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 9.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("مرحباً، إدارة الأعمال", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                Text("ملخص اليوم", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("مرحباً، إدارة الأعمال", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                Text("ملخص اليوم", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    onClick = onTogglePrivacy,
-                    modifier = Modifier.testTag("header_privacy_toggle_button")
-                ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onTogglePrivacy, modifier = Modifier.testTag("header_privacy_toggle_button")) {
                     Icon(
                         imageVector = if (privacyMode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                         contentDescription = if (privacyMode) "إظهار المبالغ" else "إخفاء المبالغ",
-                        tint = MaterialTheme.colorScheme.onSurface
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
-                IconButton(
-                    onClick = onToggleDarkMode,
-                    modifier = Modifier.testTag("header_theme_toggle_button")
-                ) {
+                IconButton(onClick = onToggleDarkMode, modifier = Modifier.testTag("header_theme_toggle_button")) {
                     Icon(
                         imageVector = if (darkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
                         contentDescription = if (darkMode) "التبديل إلى الوضع النهاري" else "التبديل إلى الوضع الليلي",
-                        tint = MaterialTheme.colorScheme.onSurface
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
                 IconButton(onClick = onOpenNotifications, modifier = Modifier.testTag("header_notifications_button")) {
