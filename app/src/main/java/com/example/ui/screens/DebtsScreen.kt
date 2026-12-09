@@ -650,7 +650,7 @@ fun DebtsScreen(
                             }
                         }
                         Spacer(Modifier.height(8.dp))
-                        ExposedDropdownMenuBox(expanded = debtActivityMenuExpanded, onExpandedChange = { debtActivityMenuExpanded = !debtActivityMenuExpanded }) {
+                        ExposedDropdownMenuBox(expanded = debtActivityMenuExpanded, onExpandedChange = { expanded -> debtActivityMenuExpanded = expanded }) {
                             OutlinedTextField(
                                 value = debtActivity,
                                 onValueChange = {},
