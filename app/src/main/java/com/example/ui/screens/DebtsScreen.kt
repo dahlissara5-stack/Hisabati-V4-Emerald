@@ -844,7 +844,7 @@ fun DebtsScreen(
                             "${if (isRec) "in" else "out"}_${if (group.debts.all { it.kind == "personal_loan" }) "loan" else "debt"}_${group.creditor}"
                         }
                     ) { (group, isRec) ->
-                        var expanded by remember { mutableStateOf(true) }
+                        var expanded by remember { mutableStateOf(false) }
                         val accentColor = if (isRec) IncomeGreen else ExpenseRed
                         val activityTag = group.debts.firstOrNull()?.activity?.takeIf { it.isNotBlank() } ?: "عام"
                         SandooqiCard {
@@ -852,19 +852,26 @@ fun DebtsScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { expanded = !expanded },
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalAlignment = Alignment.CenterHorizontally
+                                    modifier = Modifier.weight(1f),
+                                    horizontalAlignment = Alignment.Start
                                 ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.Center
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
-                                        Text(group.creditor, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                        Text(
+                                            group.creditor,
+                                            modifier = Modifier.weight(1f),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
                                         Surface(
                                             color = accentColor.copy(alpha = 0.14f),
                                             shape = RoundedCornerShape(8.dp)
@@ -874,46 +881,51 @@ fun DebtsScreen(
                                                 color = accentColor,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                                             )
                                         }
                                         Surface(
-                                            color = MaterialTheme.colorScheme.surfaceVariant,
+                                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f),
                                             shape = RoundedCornerShape(8.dp)
                                         ) {
                                             Text(
-                                                text = activityTag,
+                                                text = "${group.debts.size} سجل",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                                             )
                                         }
-                                        Text(
-                                            text = "(${group.debts.size})",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
                                     }
-                                    Spacer(Modifier.height(4.dp))
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                                    Text(
+                                        text = activityTag,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(Modifier.height(7.dp))
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Column(modifier = Modifier.weight(1f)) {
                                             Text("المتبقي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(group.remainingCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (group.remainingCents > 0L) accentColor else IncomeGreen, maxLines = 1)
+                                            Text(MoneyFormat.formatDzd(group.remainingCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = if (group.remainingCents > 0L) accentColor else IncomeGreen, maxLines = 1)
                                         }
-                                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Column(modifier = Modifier.weight(1f)) {
                                             Text("المدفوع", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             Text(MoneyFormat.formatDzd(group.paidCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = IncomeGreen, maxLines = 1)
                                         }
-                                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Column(modifier = Modifier.weight(1f)) {
                                             Text("الأصلي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             Text(MoneyFormat.formatDzd(group.totalAmountCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                                         }
                                     }
                                 }
+                                Icon(
+                                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                    contentDescription = if (expanded) "طي التفاصيل" else "عرض التفاصيل",
+                                    tint = accentColor,
+                                    modifier = Modifier.size(24.dp)
+                                )
                             }
                             if (group.remainingCents > 0L) {
                                 Spacer(Modifier.height(8.dp))
