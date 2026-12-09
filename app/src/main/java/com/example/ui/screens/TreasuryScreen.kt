@@ -4,6 +4,7 @@ import com.example.ui.components.SectionPdfExportButton
 import com.example.ui.components.FinanceAreaSwitcher
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
@@ -173,7 +174,7 @@ fun TreasuryScreen(
                 summary = report.family,
                 privacyMode = privacy,
                 testTag = "card_account_family",
-                accentColor = IncomeGreen,
+                accentColor = GoldAccent,
                 accountIcon = Icons.Rounded.HomeWork
             )
         }
@@ -194,7 +195,7 @@ fun TreasuryScreen(
                 summary = report.sewing,
                 privacyMode = privacy,
                 testTag = "card_account_sewing",
-                accentColor = GoldAccent,
+                accentColor = androidx.compose.ui.graphics.Color(0xFFDA8A24),
                 accountIcon = Icons.Rounded.ContentCut
             )
         }
@@ -790,7 +791,19 @@ private fun AccountBalanceCard(
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.42f))
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            accentColor.copy(alpha = 0.13f),
+                            MaterialTheme.colorScheme.surface,
+                            accentColor.copy(alpha = 0.055f)
+                        )
+                    ),
+                    MaterialTheme.shapes.large
+                )
+                .padding(horizontal = 14.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
@@ -805,8 +818,8 @@ private fun AccountBalanceCard(
                 Surface(
                     modifier = Modifier.size(56.dp),
                     shape = MaterialTheme.shapes.medium,
-                    color = accentColor.copy(alpha = 0.12f),
-                    tonalElevation = 1.dp,
+                    color = accentColor.copy(alpha = 0.16f),
+                    tonalElevation = 2.dp,
                     shadowElevation = 1.dp,
                     border = BorderStroke(1.dp, accentColor.copy(alpha = 0.26f))
                 ) {
@@ -864,10 +877,10 @@ private fun AccountBalanceCard(
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surface,
+                    color = accentColor.copy(alpha = 0.055f),
                     tonalElevation = 1.dp,
                     shadowElevation = 2.dp,
-                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.18f))
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.24f))
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
@@ -889,10 +902,10 @@ private fun AccountBalanceCard(
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surface,
+                    color = accentColor.copy(alpha = 0.055f),
                     tonalElevation = 1.dp,
                     shadowElevation = 2.dp,
-                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.18f))
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.24f))
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),

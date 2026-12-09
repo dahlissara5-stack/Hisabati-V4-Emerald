@@ -31,7 +31,32 @@ fun FintechScreenHeader(
     icon: ImageVector,
     modifier: Modifier = Modifier
 ) {
-    val accent = MaterialTheme.colorScheme.primary
+    val isAurora = MaterialTheme.colorScheme.primary == Color(0xFF7C3AED) ||
+        MaterialTheme.colorScheme.primary == Color(0xFFD8B4FE)
+    val accent = if (isAurora) when {
+        title.contains("الخياطة") || title.contains("الورشة") -> Color(0xFFFF9A76)
+        title.contains("الخزينة") -> Color(0xFFFFC857)
+        title.contains("التقارير") || title.contains("تحليل") -> Color(0xFFE74778)
+        title.contains("المصروف") || title.contains("الرئيسية") -> Color(0xFF9B6BFF)
+        else -> MaterialTheme.colorScheme.primary
+    } else when {
+        title.contains("الخياطة") || title.contains("الورشة") -> Color(0xFF20C997)
+        title.contains("الخزينة") -> Color(0xFFFFB547)
+        title.contains("التقارير") || title.contains("تحليل") -> Color(0xFF536DCE)
+        title.contains("المصروف") || title.contains("الرئيسية") -> Color(0xFF24B8F2)
+        else -> MaterialTheme.colorScheme.primary
+    }
+    val accentEnd = if (isAurora) when {
+        title.contains("الخياطة") || title.contains("الورشة") -> Color(0xFFE74778)
+        title.contains("الخزينة") -> Color(0xFFFF8A3D)
+        title.contains("التقارير") || title.contains("تحليل") -> Color(0xFFFF9AB8)
+        else -> Color(0xFFFFC857)
+    } else when {
+        title.contains("الخياطة") || title.contains("الورشة") -> Color(0xFFB58AFF)
+        title.contains("الخزينة") -> Color(0xFFDA8A24)
+        title.contains("التقارير") || title.contains("تحليل") -> Color(0xFF94A3B8)
+        else -> accent.copy(alpha = 0.58f)
+    }
     val iconShape = MaterialTheme.shapes.large
 
     Row(
@@ -47,8 +72,8 @@ fun FintechScreenHeader(
                 .background(
                     Brush.linearGradient(
                         listOf(
-                            accent.copy(alpha = 0.24f),
-                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.13f),
+                            accent.copy(alpha = 0.30f),
+                            accentEnd.copy(alpha = 0.20f),
                             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
                         )
                     )
@@ -57,8 +82,8 @@ fun FintechScreenHeader(
                     width = 1.dp,
                     brush = Brush.linearGradient(
                         listOf(
-                            accent.copy(alpha = 0.48f),
-                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f)
+                            accent.copy(alpha = 0.55f),
+                            accentEnd.copy(alpha = 0.42f)
                         )
                     ),
                     shape = iconShape
@@ -98,6 +123,13 @@ fun FintechScreenHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 softWrap = true
+            )
+            Box(
+                modifier = Modifier
+                    .padding(top = 3.dp)
+                    .size(width = 36.dp, height = 3.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Brush.horizontalGradient(listOf(accent, accentEnd)))
             )
         }
     }

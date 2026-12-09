@@ -143,15 +143,29 @@ private fun SewingMaintenanceSection(
             Spacer(Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val healthyCount = (machines.size - dueMaintenanceCount - soonMaintenanceCount).coerceAtLeast(0)
+                val isAurora = MaterialTheme.colorScheme.primary == androidx.compose.ui.graphics.Color(0xFF7C3AED) ||
+                    MaterialTheme.colorScheme.primary == androidx.compose.ui.graphics.Color(0xFFD8B4FE)
                 val summaries = listOf(
-                    Triple("تحتاج صيانة", dueMaintenanceCount, MaterialTheme.colorScheme.errorContainer),
-                    Triple("قريباً", soonMaintenanceCount, MaterialTheme.colorScheme.tertiaryContainer),
-                    Triple("ضمن الجدول", healthyCount, MaterialTheme.colorScheme.secondaryContainer)
+                    Triple("تحتاج صيانة", dueMaintenanceCount, if (isAurora) androidx.compose.ui.graphics.Color(0xFFFF6B7A) else MaterialTheme.colorScheme.errorContainer),
+                    Triple("قريباً", soonMaintenanceCount, if (isAurora) androidx.compose.ui.graphics.Color(0xFFFFB84D) else MaterialTheme.colorScheme.tertiaryContainer),
+                    Triple("ضمن الجدول", healthyCount, if (isAurora) androidx.compose.ui.graphics.Color(0xFF9B7BFF) else MaterialTheme.colorScheme.secondaryContainer)
                 )
                 summaries.forEach { summary ->
-                    Surface(modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.small, color = summary.third, tonalElevation = 1.dp, shadowElevation = 2.dp) {
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        shape = MaterialTheme.shapes.small,
+                        color = if (isAurora) MaterialTheme.colorScheme.surfaceVariant else summary.third,
+                        border = if (isAurora) androidx.compose.foundation.BorderStroke(1.dp, summary.third.copy(alpha = 0.52f)) else null,
+                        tonalElevation = 1.dp,
+                        shadowElevation = 2.dp
+                    ) {
                         Column(modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(summary.second.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                            Text(
+                                summary.second.toString(),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = if (isAurora) summary.third else MaterialTheme.colorScheme.onSurface
+                            )
                             Text(summary.first, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                         }
                     }
