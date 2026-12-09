@@ -31,14 +31,27 @@ fun FintechScreenHeader(
     icon: ImageVector,
     modifier: Modifier = Modifier
 ) {
-    val accent = when {
+    val isAurora = MaterialTheme.colorScheme.primary == Color(0xFF7C3AED) ||
+        MaterialTheme.colorScheme.primary == Color(0xFFD8B4FE)
+    val accent = if (isAurora) when {
+        title.contains("الخياطة") || title.contains("الورشة") -> Color(0xFFFF9A76)
+        title.contains("الخزينة") -> Color(0xFFFFC857)
+        title.contains("التقارير") || title.contains("تحليل") -> Color(0xFFE74778)
+        title.contains("المصروف") || title.contains("الرئيسية") -> Color(0xFF9B6BFF)
+        else -> MaterialTheme.colorScheme.primary
+    } else when {
         title.contains("الخياطة") || title.contains("الورشة") -> Color(0xFF20C997)
         title.contains("الخزينة") -> Color(0xFFFFB547)
         title.contains("التقارير") || title.contains("تحليل") -> Color(0xFF536DCE)
         title.contains("المصروف") || title.contains("الرئيسية") -> Color(0xFF24B8F2)
         else -> MaterialTheme.colorScheme.primary
     }
-    val accentEnd = when {
+    val accentEnd = if (isAurora) when {
+        title.contains("الخياطة") || title.contains("الورشة") -> Color(0xFFE74778)
+        title.contains("الخزينة") -> Color(0xFFFF8A3D)
+        title.contains("التقارير") || title.contains("تحليل") -> Color(0xFFFF9AB8)
+        else -> Color(0xFFFFC857)
+    } else when {
         title.contains("الخياطة") || title.contains("الورشة") -> Color(0xFFB58AFF)
         title.contains("الخزينة") -> Color(0xFFDA8A24)
         title.contains("التقارير") || title.contains("تحليل") -> Color(0xFF94A3B8)
