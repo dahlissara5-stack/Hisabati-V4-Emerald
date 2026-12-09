@@ -178,17 +178,17 @@ fun SewingScreen(
                         }
                         Surface(
                             shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.tertiaryContainer,
-                            tonalElevation = 1.dp,
-                            shadowElevation = 2.dp,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.22f))
+                            color = Color(0xFF20C997).copy(alpha = 0.14f),
+                            tonalElevation = 2.dp,
+                            shadowElevation = 3.dp,
+                            border = BorderStroke(1.dp, Color(0xFF20C997).copy(alpha = 0.34f))
                         ) {
                             Column(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
                                 horizontalAlignment = Alignment.End,
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
-                                Text("رصيد الورشة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onTertiaryContainer)
+                                Text("رصيد الورشة", style = MaterialTheme.typography.labelSmall, color = Color(0xFF20C997))
                                 Text(
                                     MoneyFormat.formatDzd(state.currentReport.sewing.balanceCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.titleSmall,
@@ -206,14 +206,14 @@ fun SewingScreen(
                         StatTile(
                             "طلبات جارية",
                             state.workshopSummary.openOrdersCount.toString(),
-                            MaterialTheme.colorScheme.primary,
+                            Color(0xFF20C997),
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
                         )
                         StatTile(
                             "تسليم اليوم",
                             state.dueTodayOrdersCount.toString(),
-                            MaterialTheme.colorScheme.tertiary,
+                            Color(0xFFB58AFF),
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
                         )
@@ -232,7 +232,7 @@ fun SewingScreen(
                         StatTile(
                             "ذمم الزبائن",
                             MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy),
-                            MaterialTheme.colorScheme.secondary,
+                            Color(0xFF24B8F2),
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
                         , privacyMode = privacy)
