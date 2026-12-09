@@ -369,7 +369,7 @@ object LedgerCalculator {
         todayISO: String
     ): List<CreditorGroupSummary> {
         // Fully paid debts stay in the archive, not in active creditor groups.
-        return debts.filter { it.kind in kinds && !it.settled && it.amountCents > it.paidCents }
+        return debts.filter { it.kind in kinds && it.amountCents > it.paidCents }
             .groupBy { it.creditor.trim().ifEmpty { "تاجر / محل" } }
             .map { (creditor, list) ->
                 val total = list.sumOf { it.amountCents }
@@ -406,7 +406,7 @@ object LedgerCalculator {
         require(days >= 0)
         val endISO = shiftDateISO(todayISO, days)
         val datedDebts = debts.filter {
-            !it.settled && it.dueDateISO.isNotBlank() &&
+            it.dueDateISO.isNotBlank() &&
                 it.dueDateISO <= endISO && it.amountCents > it.paidCents
         }
         val outgoing = datedDebts.filter { it.kind in setOf("home_debt", "bill_debt", "rent_out") }
