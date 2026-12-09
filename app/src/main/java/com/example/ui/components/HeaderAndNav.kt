@@ -145,7 +145,7 @@ private fun HeaderActionButton(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = if (isActive) GoldBadgeBg else Color.White,
-            modifier = Modifier.size(17.dp)
+            modifier = Modifier.size(15.dp)
         )
     }
 }
@@ -233,7 +233,7 @@ fun SandooqiBottomNav(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                 .padding(horizontal = 6.dp, vertical = 4.dp),
+                 .padding(horizontal = 5.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -287,7 +287,7 @@ private fun NavPrimaryItem(
                 ambientColor = accent.copy(alpha = 0.22f),
                 spotColor = accent.copy(alpha = 0.28f)
             )
-            .height(46.dp)
+            .height(40.dp)
             .testTag("nav_tab_${tab.route}"),
         shape = shape,
         color = when {
@@ -316,7 +316,7 @@ private fun NavPrimaryItem(
         ) {
             Box(
                 modifier = Modifier
-                    .size(if (isHome) 26.dp else 24.dp)
+                    .size(if (isHome) 22.dp else 20.dp)
                     .clip(androidx.compose.foundation.shape.CircleShape)
                     .shadow(
                         elevation = if (selected) 5.dp else 0.dp,
@@ -344,7 +344,7 @@ private fun NavPrimaryItem(
                 text = bottomNavLabel(tab, language),
                 color = if (selected) Color.White else inactiveTint,
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                fontSize = 9.sp,
+                fontSize = 8.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
