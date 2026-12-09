@@ -819,4 +819,33 @@ class SandooqiDomainUnitTest {
         assertTrue(!LedgerCalculator.isTransactionForPaidDebt(linkedPayment.copy(homeDebtId = null), debt))
     }
 
+
+    @Test
+    fun debtSummariesUseOutstandingBalanceWhenSettledFlagIsStale() {
+        val staleDebt = CreditorDebtEntity(
+            creditor = "محل المواد", item = "فاتورة مشتريات",
+            amountCents = 10_000L, paidCents = 4_000L,
+            dueDateISO = "2026-12-15", dateISO = "2026-12-01",
+            ym = "2026-12", kind = "home_debt", settled = true
+        )
+
+        val groups = LedgerCalculator.groupCreditorDebts(
+            listOf(staleDebt), "2026-12-01"
+        )
+        assertEquals(1, groups.size)
+        assertEquals(10_000L, groups.single().totalAmountCents)
+        assertEquals(4_000L, groups.single().paidCents)
+        assertEquals(6_000L, groups.single().remainingCents)
+
+        val forecast = LedgerCalculator.computeFamilyCashForecast(
+            currentBalanceCents = 20_000L,
+            debts = listOf(staleDebt),
+            obligations = emptyList(),
+            todayISO = "2026-12-01",
+            days = 30
+        )
+        assertEquals(6_000L, forecast.scheduledOutflowsCents)
+        assertEquals(14_000L, forecast.projectedBalanceCents)
+    }
+
 }
