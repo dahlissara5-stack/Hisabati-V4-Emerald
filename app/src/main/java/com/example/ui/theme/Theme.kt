@@ -144,6 +144,62 @@ object SandooqiPalettes {
         darkOnSecondaryContainer = Color(0xFFFFF0C7)
     )
 
+    // New vivid palettes available from Settings; existing saved palette keys remain compatible.
+    val sapphireCyan = SandooqiPaletteSpec(
+        key = "sapphire_cyan",
+        label = "ياقوتي وسماوي",
+        headerStart = Color(0xFF123B7A),
+        headerEnd = Color(0xFF06B6D4),
+        darkHeaderStart = Color(0xFF071B38),
+        darkHeaderEnd = Color(0xFF064E5A),
+        lightPrimary = Color(0xFF155EAA),
+        lightContainer = Color(0xFFE0F2FE),
+        darkPrimary = Color(0xFF7DD3FC),
+        darkContainer = Color(0xFF123B59),
+        lightSecondary = Color(0xFF0891B2),
+        lightSecondaryContainer = Color(0xFFCFFAFE),
+        lightOnSecondaryContainer = Color(0xFF164E63),
+        darkSecondary = Color(0xFF67E8F9),
+        darkSecondaryContainer = Color(0xFF164E63),
+        darkOnSecondaryContainer = Color(0xFFE0F7FA)
+    )
+    val plumPink = SandooqiPaletteSpec(
+        key = "plum_pink",
+        label = "بنفسجي ووردي",
+        headerStart = Color(0xFF581C87),
+        headerEnd = Color(0xFFDB2777),
+        darkHeaderStart = Color(0xFF27103D),
+        darkHeaderEnd = Color(0xFF5B173D),
+        lightPrimary = Color(0xFF86198F),
+        lightContainer = Color(0xFFF5D0FE),
+        darkPrimary = Color(0xFFE879F9),
+        darkContainer = Color(0xFF4A1D55),
+        lightSecondary = Color(0xFFDB2777),
+        lightSecondaryContainer = Color(0xFFFCE7F3),
+        lightOnSecondaryContainer = Color(0xFF9D174D),
+        darkSecondary = Color(0xFFF9A8D4),
+        darkSecondaryContainer = Color(0xFF5B2146),
+        darkOnSecondaryContainer = Color(0xFFFFE4F1)
+    )
+    val sunsetOrange = SandooqiPaletteSpec(
+        key = "sunset_orange",
+        label = "مرجاني وبرتقالي",
+        headerStart = Color(0xFF9A3412),
+        headerEnd = Color(0xFFF97316),
+        darkHeaderStart = Color(0xFF35160D),
+        darkHeaderEnd = Color(0xFF6B2A12),
+        lightPrimary = Color(0xFFC2410C),
+        lightContainer = Color(0xFFFFEDD5),
+        darkPrimary = Color(0xFFFFB078),
+        darkContainer = Color(0xFF552713),
+        lightSecondary = Color(0xFFEA580C),
+        lightSecondaryContainer = Color(0xFFFFE7D1),
+        lightOnSecondaryContainer = Color(0xFF9A3412),
+        darkSecondary = Color(0xFFFFC08A),
+        darkSecondaryContainer = Color(0xFF63351B),
+        darkOnSecondaryContainer = Color(0xFFFFEAD5)
+    )
+
     // Retain the legacy violet palette definition for compatibility with older saved settings.
     // New and migrated installations use emerald; violet is not selectable.
     val violet = SandooqiPaletteSpec(
@@ -184,7 +240,7 @@ object SandooqiPalettes {
     )
 
     // Legacy violet is retained internally only; it is excluded from selectable palettes.
-    val all = listOf(emerald, navy, teal, charcoal, royalSilver, turquoiseCoral, burgundyGold)
+    val all = listOf(emerald, navy, teal, charcoal, royalSilver, turquoiseCoral, burgundyGold, sapphireCyan, plumPink, sunsetOrange)
 
     fun resolve(key: String): SandooqiPaletteSpec =
         all.firstOrNull { it.key == key } ?: emerald
