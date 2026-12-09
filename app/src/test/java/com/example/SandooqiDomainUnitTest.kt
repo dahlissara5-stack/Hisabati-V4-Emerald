@@ -848,4 +848,49 @@ class SandooqiDomainUnitTest {
         assertEquals(14_000L, forecast.projectedBalanceCents)
     }
 
+    @Test
+    fun ledgerCalculator_separatesLegacyBillAndRentDebtRepaymentsFromOrdinaryExpenses() {
+        val month = MonthRecordEntity(ym = "2026-12", salary1Cents = 5_000L)
+        val transactions = listOf(
+            TransactionEntity(
+                id = 1L, ym = "2026-12", dateISO = "2026-12-01",
+                accountId = "family", type = "out", category = "debt_payment",
+                name = "تسديد دين مشتريات للمحل: البقال", amountCents = 100L
+            ),
+            TransactionEntity(
+                id = 2L, ym = "2026-12", dateISO = "2026-12-02",
+                accountId = "family", type = "out", category = "bill",
+                name = "تسديد فاتورة (الكهرباء) لـ: المحل", amountCents = 200L
+            ),
+            TransactionEntity(
+                id = 3L, ym = "2026-12", dateISO = "2026-12-03",
+                accountId = "family", type = "out", category = "extra",
+                name = "تسديد كراء (المحل) لـ: المالك", amountCents = 300L
+            ),
+            TransactionEntity(
+                id = 4L, ym = "2026-12", dateISO = "2026-12-04",
+                accountId = "family", type = "out", category = "extra",
+                name = "تسديد كراء (المحل) إلى: المالك", amountCents = 400L
+            ),
+            TransactionEntity(
+                id = 5L, ym = "2026-12", dateISO = "2026-12-05",
+                accountId = "family", type = "out", category = "bill",
+                name = "فاتورة عادية", amountCents = 500L
+            )
+        )
+
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-12", transactions, mapOf("2026-12" to month), SandooqiSettings()
+        )
+        val familyDebtPayments = transactions
+            .filter { it.accountId == "family" && LedgerCalculator.isDebtRepayment(it) }
+            .sumOf { it.amountCents }
+
+        assertEquals(1_500L, report.family.cashOutCents)
+        assertEquals(900L, report.family.recordedExpenseCents)
+        assertEquals(600L, familyDebtPayments)
+        assertTrue(!LedgerCalculator.isDebtRepayment(transactions[3]))
+        assertTrue(!LedgerCalculator.isDebtRepayment(transactions[4]))
+    }
+
 }
