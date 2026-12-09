@@ -60,35 +60,46 @@ fun SandooqiCard(
     val palettePrimary = MaterialTheme.colorScheme.primary
     val paletteSecondary = MaterialTheme.colorScheme.secondary
     val paletteTertiary = MaterialTheme.colorScheme.tertiary
-    val cardBrush = if (lightSurface) {
+    // Aurora treatment is enabled only by the dedicated Vivid Mix palette.
+    val isAurora = palettePrimary == Color(0xFF7C3AED) || palettePrimary == Color(0xFFD8B4FE)
+    val auroraPink = Color(0xFFE74778)
+    val auroraGold = Color(0xFFFFC857)
+    val cardBrush = if (isAurora && lightSurface) {
         Brush.linearGradient(
-            listOf(
-                containerColor,
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f),
-                containerColor
-            )
+            listOf(containerColor, Color(0xFFFFF7FC), Color(0xFFFFF4E9), containerColor)
+        )
+    } else if (isAurora) {
+        Brush.linearGradient(
+            listOf(containerColor, Color(0xFF21152F), Color(0xFF302033), containerColor)
+        )
+    } else if (lightSurface) {
+        Brush.linearGradient(
+            listOf(containerColor, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f), containerColor)
         )
     } else {
         Brush.linearGradient(
-            listOf(
-                containerColor,
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f),
-                containerColor
-            )
+            listOf(containerColor, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f), containerColor)
         )
     }
-    val cardBorder = if (lightSurface) {
+    val cardBorder = if (isAurora) {
+        palettePrimary.copy(alpha = if (lightSurface) 0.34f else 0.48f)
+    } else if (lightSurface) {
         palettePrimary.copy(alpha = 0.24f)
     } else {
         paletteSecondary.copy(alpha = 0.34f)
     }
-    val cardHighlight = if (lightSurface) paletteSecondary else paletteTertiary
+    val cardHighlight = if (isAurora) auroraPink else if (lightSurface) paletteSecondary else paletteTertiary
+    val auroraBorder = if (isAurora) {
+        Brush.linearGradient(listOf(palettePrimary.copy(alpha = 0.72f), auroraPink.copy(alpha = 0.66f), auroraGold.copy(alpha = 0.56f)))
+    } else {
+        Brush.linearGradient(listOf(cardBorder, paletteSecondary.copy(alpha = 0.30f), cardHighlight.copy(alpha = 0.48f)))
+    }
     Surface(
         shape = cardShape,
         color = containerColor,
         tonalElevation = 1.dp,
-        shadowElevation = if (lightSurface) 2.dp else 1.dp,
-        border = BorderStroke(1.dp, Brush.linearGradient(listOf(cardBorder, paletteSecondary.copy(alpha = 0.30f), cardHighlight.copy(alpha = 0.48f)))),
+        shadowElevation = if (isAurora) 4.dp else if (lightSurface) 2.dp else 1.dp,
+        border = BorderStroke(if (isAurora) 1.2.dp else 1.dp, auroraBorder),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
