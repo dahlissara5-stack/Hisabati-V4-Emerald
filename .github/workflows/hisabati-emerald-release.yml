@@ -67,7 +67,7 @@ jobs:
         run: gradle :app:assembleRelease
 
       - name: Publish signed APK as a private GitHub Release asset
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/separate-family-sewing-expenses'
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/feature/separate-family-sewing-expenses') || (github.event_name == 'pull_request' && github.head_ref == 'feature/separate-family-sewing-expenses')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
