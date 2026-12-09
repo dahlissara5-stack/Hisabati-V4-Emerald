@@ -917,28 +917,45 @@ private fun DashboardExpenseDetails(
     onClick: () -> Unit
 ) {
     val total = (purchasesCents + debtPaymentsCents + servicesCents + facilityCents).coerceAtLeast(0L)
+    val isAurora = MaterialTheme.colorScheme.primary == Color(0xFF7C3AED) ||
+        MaterialTheme.colorScheme.primary == Color(0xFFD8B4FE)
+    val auroraViolet = Color(0xFF8B5CF6)
+    val auroraPink = Color(0xFFE74778)
+    val auroraCoral = Color(0xFFFF8066)
+    val auroraGold = Color(0xFFFFC857)
     val rows = listOf(
-        Triple("الخضر والمشتريات وغيرها", purchasesCents, Color(0xFF24B8F2)) to Icons.Outlined.ShoppingBasket,
-        Triple("الديون المسددة", debtPaymentsCents, Color(0xFF20C997)) to Icons.Outlined.AccountBalanceWallet,
-        Triple("الخدمات", servicesCents, Color(0xFFFFB547)) to Icons.Outlined.Handyman,
-        Triple("الفاسيليتي", facilityCents, Color(0xFFB58AFF)) to Icons.Outlined.CalendarMonth
+        Triple("الخضر والمشتريات وغيرها", purchasesCents, if (isAurora) auroraViolet else Color(0xFF24B8F2)) to Icons.Outlined.ShoppingBasket,
+        Triple("الديون المسددة", debtPaymentsCents, if (isAurora) auroraPink else Color(0xFF20C997)) to Icons.Outlined.AccountBalanceWallet,
+        Triple("الخدمات", servicesCents, if (isAurora) auroraCoral else Color(0xFFFFB547)) to Icons.Outlined.Handyman,
+        Triple("الفاسيليتي", facilityCents, if (isAurora) auroraGold else Color(0xFFB58AFF)) to Icons.Outlined.CalendarMonth
     )
+    val cardBorder = if (isAurora) {
+        Brush.linearGradient(listOf(auroraViolet.copy(alpha = 0.68f), auroraPink.copy(alpha = 0.58f), auroraGold.copy(alpha = 0.62f)))
+    } else {
+        Brush.linearGradient(listOf(Color(0xFF24B8F2).copy(alpha = 0.55f), Color(0xFF20C997).copy(alpha = 0.42f), MaterialTheme.colorScheme.outline))
+    }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(24.dp),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            Brush.linearGradient(
-                listOf(Color(0xFF24B8F2).copy(alpha = 0.55f), Color(0xFF20C997).copy(alpha = 0.42f), MaterialTheme.colorScheme.outline)
-            )
-        ),
-        tonalElevation = 3.dp,
-        shadowElevation = 7.dp,
+        border = androidx.compose.foundation.BorderStroke(if (isAurora) 1.35.dp else 1.dp, cardBorder),
+        tonalElevation = if (isAurora) 3.dp else 2.dp,
+        shadowElevation = if (isAurora) 8.dp else 5.dp,
         onClick = onClick
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .background(
+                    if (isAurora) Brush.linearGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.surface,
+                            auroraViolet.copy(alpha = 0.055f),
+                            auroraPink.copy(alpha = 0.045f),
+                            MaterialTheme.colorScheme.surface
+                        )
+                    ) else Brush.linearGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.18f)))
+                )
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -946,17 +963,38 @@ private fun DashboardExpenseDetails(
                     Text("تفصيل المصاريف لهذا الشهر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
                     Text("التوزيع حسب نوع المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Surface(shape = CircleShape, color = Color(0xFF24B8F2).copy(alpha = 0.13f)) {
-                    Icon(Icons.Outlined.AutoGraph, contentDescription = null, tint = Color(0xFF24B8F2), modifier = Modifier.padding(10.dp).size(22.dp))
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = (if (isAurora) auroraViolet else Color(0xFF24B8F2)).copy(alpha = 0.13f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        (if (isAurora) auroraPink else Color(0xFF24B8F2)).copy(alpha = 0.24f)
+                    )
+                ) {
+                    Icon(
+                        Icons.Outlined.AutoGraph,
+                        contentDescription = null,
+                        tint = if (isAurora) auroraPink else Color(0xFF24B8F2),
+                        modifier = Modifier.padding(10.dp).size(22.dp)
+                    )
                 }
             }
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF101A2D), Color(0xFF1D2B43))))
+                    .background(
+                        if (isAurora) Brush.linearGradient(listOf(Color(0xFF211331), Color(0xFF482044), Color(0xFF71305A), Color(0xFF302044)))
+                        else Brush.linearGradient(listOf(Color(0xFF101A2D), Color(0xFF1D2B43)))
+                    )
+                    .border(
+                        1.dp,
+                        if (isAurora) Brush.linearGradient(listOf(auroraPink.copy(alpha = 0.48f), auroraGold.copy(alpha = 0.42f)))
+                        else Brush.linearGradient(listOf(Color(0xFF52627A), Color(0xFF52627A))),
+                        RoundedCornerShape(18.dp)
+                    )
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("إجمالي المصاريف", color = Color(0xFFB8C7DA), style = MaterialTheme.typography.labelMedium)
+                Text("إجمالي المصاريف", color = Color(0xFFE8D9F1), style = MaterialTheme.typography.labelMedium)
                 Text(
                     if (privacy) "••••• دج" else MoneyFormat.formatDzd(total),
                     color = Color.White,
@@ -976,13 +1014,20 @@ private fun DashboardExpenseDetails(
                 val (label, amount, tint) = row
                 val fraction = if (total > 0L) (amount.coerceAtLeast(0L).toFloat() / total.toFloat()).coerceIn(0f, 1f) else 0f
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Surface(shape = RoundedCornerShape(13.dp), color = tint.copy(alpha = 0.14f)) {
+                    Surface(
+                        shape = RoundedCornerShape(13.dp),
+                        color = tint.copy(alpha = 0.14f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, tint.copy(alpha = 0.22f))
+                    ) {
                         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.padding(10.dp).size(20.dp))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                         Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant)) {
-                            Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(tint))
+                            Box(
+                                Modifier.fillMaxWidth(fraction).fillMaxHeight().clip(RoundedCornerShape(50))
+                                    .background(if (isAurora) Brush.horizontalGradient(listOf(tint.copy(alpha = 0.72f), tint)) else Brush.horizontalGradient(listOf(tint, tint)))
+                            )
                         }
                     }
                     Text(
@@ -995,10 +1040,10 @@ private fun DashboardExpenseDetails(
                     )
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("عرض تفاصيل العمليات", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                Icon(Icons.Outlined.ArrowBack, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text("عرض تفاصيل العمليات", style = MaterialTheme.typography.labelMedium, color = if (isAurora) auroraPink else MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Icon(Icons.Outlined.ArrowBack, contentDescription = null, tint = if (isAurora) auroraPink else MaterialTheme.colorScheme.primary)
             }
         }
     }
