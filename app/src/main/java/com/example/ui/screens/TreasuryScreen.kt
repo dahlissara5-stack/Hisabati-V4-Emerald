@@ -902,10 +902,10 @@ private fun AccountBalanceCard(
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surface,
+                    color = accentColor.copy(alpha = 0.055f),
                     tonalElevation = 1.dp,
                     shadowElevation = 2.dp,
-                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.18f))
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.24f))
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
