@@ -61,7 +61,7 @@ private const val RELEASE_API =
     "https://api.github.com/repos/dahlissara5-stack/Hisabati-V4-Emerald/releases/latest"
 private const val APK_ASSET_NAME = "Hisabati-V4-Emerald-Release.apk"
 
-private data class PrivateRelease(
+internal data class PrivateRelease(
     val tag: String,
     val title: String,
     val notes: String,
@@ -248,7 +248,7 @@ private fun TextButtonCompat(onClick: () -> Unit, label: String) {
     androidx.compose.material3.TextButton(onClick = onClick) { Text(label) }
 }
 
-private fun isVersionNewer(remoteTag: String, installedVersion: String): Boolean {
+internal fun isVersionNewer(remoteTag: String, installedVersion: String): Boolean {
     fun parts(value: String) = value.trim().removePrefix("v").split(".")
         .map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
     val remote = parts(remoteTag)
@@ -261,7 +261,7 @@ private fun isVersionNewer(remoteTag: String, installedVersion: String): Boolean
     return false
 }
 
-private object UpdaterTokenStore {
+internal object UpdaterTokenStore {
     private const val PREFS = "private_release_updater"
     private const val TOKEN = "encrypted_token"
     private const val KEY_ALIAS = "hisabati_private_release_token_key"
@@ -317,7 +317,7 @@ private object UpdaterTokenStore {
     }
 }
 
-private object PrivateReleaseClient {
+internal object PrivateReleaseClient {
     private const val REPO = "dahlissara5-stack/Hisabati-V4-Emerald"
     private val client = OkHttpClient.Builder().followRedirects(true).build()
 
@@ -345,12 +345,13 @@ private object PrivateReleaseClient {
             var apk: JSONObject? = null
             for (index in 0 until assets.length()) {
                 val candidate = assets.optJSONObject(index) ?: continue
-                if (candidate.optString("name") == APK_ASSET_NAME) {
+                val assetName = candidate.optString("name")
+                if (assetName.endsWith(".apk", ignoreCase = true)) {
                     apk = candidate
                     break
                 }
             }
-            val asset = apk ?: error("لم أجد ملف APK باسم $APK_ASSET_NAME ضمن الإصدار.")
+            val asset = apk ?: error("لم أجد ملف APK ضمن الإصدار.")
             return PrivateRelease(
                 tag = json.optString("tag_name"),
                 title = json.optString("name"),
