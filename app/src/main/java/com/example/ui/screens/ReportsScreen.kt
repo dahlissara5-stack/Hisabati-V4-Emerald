@@ -141,8 +141,12 @@ fun ReportsScreen(
                     add("الفترة: ${DateUtils.formatYM(rep.ym)}")
                     add("إجمالي الرصيد: ${MoneyFormat.formatDzd(rep.combinedBalanceCents, false)}")
                     add("المداخيل: ${MoneyFormat.formatDzd(rep.combinedIncomeCents, false)}")
-                    add("المصروف النقدي: ${MoneyFormat.formatDzd(rep.combinedOutCashCents, false)}")
-                    add("المصروف المسجل: ${MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, false)}")
+                    add("مصروف العائلة المسجل: ${MoneyFormat.formatDzd(rep.family.recordedExpenseCents, false)}")
+                    add("مصروف الخياطة المسجل: ${MoneyFormat.formatDzd(rep.sewing.recordedExpenseCents, false)}")
+                    add("إجمالي المصروفات المسجل: ${MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, false)}")
+                    add("المصروف النقدي للعائلة: ${MoneyFormat.formatDzd(rep.family.cashOutCents, false)}")
+                    add("المصروف النقدي للخياطة: ${MoneyFormat.formatDzd(rep.sewing.cashOutCents, false)}")
+                    add("المصروف النقدي الإجمالي: ${MoneyFormat.formatDzd(rep.combinedOutCashCents, false)}")
                     add("صافي التدفق: ${MoneyFormat.formatDzd(rep.combinedNetFlowCents, false)}")
                     add("")
                     add("توزيع المصاريف حسب الفئة")
@@ -269,8 +273,13 @@ fun ReportsScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatTile("مصروف العائلة", MoneyFormat.formatDzd(rep.family.recordedExpenseCents, privacy), androidx.compose.ui.graphics.Color(0xFF536DCE), MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("مصروف الخياطة", MoneyFormat.formatDzd(rep.sewing.recordedExpenseCents, privacy), androidx.compose.ui.graphics.Color(0xFF20C997), MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatTile("المداخيل", MoneyFormat.formatDzd(rep.combinedIncomeCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
-                    StatTile("المصروف المسجل", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("إجمالي المصروفات", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), androidx.compose.ui.graphics.Color(0xFF94A3B8), MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                 }
                 Spacer(Modifier.height(10.dp))
                 OutlinedButton(
