@@ -613,14 +613,14 @@ fun DebtsScreen(
                                 onClick = { debtIsLoan = true; debtIsReceivable = false },
                                 label = { Text("أقرضته", maxLines = 1, fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = VividPurple.copy(alpha = 0.16f),
-                                    selectedLabelColor = VividPurple
+                                    selectedContainerColor = VividViolet.copy(alpha = 0.16f),
+                                    selectedLabelColor = VividViolet
                                 ),
                                 border = FilterChipDefaults.filterChipBorder(
                                     enabled = true,
                                     selected = debtIsLoan,
-                                    borderColor = VividPurple.copy(alpha = 0.38f),
-                                    selectedBorderColor = VividPurple
+                                    borderColor = VividViolet.copy(alpha = 0.38f),
+                                    selectedBorderColor = VividViolet
                                 ),
                                 modifier = Modifier.weight(1f).heightIn(min = 44.dp).testTag("debt_dir_loan_chip")
                             )
