@@ -147,20 +147,31 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(
-                        Brush.linearGradient(
-                            dashboardGradient
-                        )
-                    )
-                    .padding(horizontal = 20.dp, vertical = 17.dp)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color.Transparent,
+                shape = MaterialTheme.shapes.large,
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    Brush.linearGradient(listOf(Color(0xFF13C98A).copy(alpha = 0.62f), Color(0xFF168BFF).copy(alpha = 0.42f), dashboardBorder))
+                ),
+                tonalElevation = 2.dp,
+                shadowElevation = 7.dp,
+                onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(
+                                dashboardGradient
+                            )
+                        )
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -186,7 +197,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     Text(
                         "كل أموالك وأعمالك في مكان واحد",
                         color = Color.White,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
@@ -194,51 +205,6 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         color = Color.White.copy(alpha = 0.78f),
                         style = MaterialTheme.typography.bodySmall
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        dashboardIdentityAccents.forEach { tint ->
-                            Box(
-                                Modifier
-                                    .size(width = 28.dp, height = 5.dp)
-                                    .clip(RoundedCornerShape(50))
-                                    .background(tint)
-                            )
-                        }
-                    }
-                }
-                Icon(
-                    Icons.Outlined.AutoAwesome,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.16f),
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .size(76.dp)
-                )
-            }
-        }
-        item {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = Color.Transparent,
-                shape = MaterialTheme.shapes.large,
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    Brush.linearGradient(listOf(Color(0xFF13C98A).copy(alpha = 0.62f), Color(0xFF168BFF).copy(alpha = 0.42f), dashboardBorder))
-                ),
-                tonalElevation = 2.dp,
-                shadowElevation = 7.dp,
-                onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
-            ) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.linearGradient(
-                                dashboardGradient
-                            )
-                        )
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -365,38 +331,6 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         Text("اضغط لفتح تفاصيل الخزينة", color = Color.White.copy(alpha = 0.76f), style = MaterialTheme.typography.labelSmall)
                         Icon(Icons.Outlined.ArrowBack, contentDescription = null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(15.dp))
                     }
-                }
-            }
-        }
-        item {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = dashboardSurface,
-                shape = MaterialTheme.shapes.medium,
-                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
-                tonalElevation = 1.dp,
-                shadowElevation = 3.dp
-            ) {
-                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("تفصيل الأرصدة", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                        Text("الحسابات الفعلية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    AccountBalanceLine(
-                        title = report.family.title,
-                        amount = report.family.balanceCents,
-                        icon = Icons.Outlined.Home,
-                        tint = dashboardAccent,
-                        privacy = state.settings.privacyMode
-                    )
-                    HorizontalDivider(color = dashboardBorder.copy(alpha = 0.75f))
-                    AccountBalanceLine(
-                        title = report.sewing.title,
-                        amount = report.sewing.balanceCents,
-                        icon = Icons.Outlined.ContentCut,
-                        tint = com.example.ui.theme.FintechGreen,
-                        privacy = state.settings.privacyMode
-                    )
                 }
             }
         }
