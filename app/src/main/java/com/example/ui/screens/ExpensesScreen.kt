@@ -240,11 +240,10 @@ fun ExpensesScreen(
     }
 
     val monthSpent = state.currentReport.family.recordedExpenseCents
-    // Cash availability must account for every real cash outflow, including
-    // settlements of debts carried from earlier months. Recorded expenses stay
-    // separate so credit purchases are not counted twice.
+    // The unified family account already includes its carried opening balance,
+    // current income, transfers, and every real cash outflow (including old-debt
+    // settlements). Use its ledger balance as the actual available cash.
     val monthBudget = state.currentReport.family.externalIncomeCents
-    val monthCashOut = state.currentReport.family.cashOutCents
     val monthDebtPayments = state.transactions
         .filter {
             it.ym == state.currentYM &&
@@ -254,8 +253,9 @@ fun ExpensesScreen(
                 !it.isCreditPurchase
         }
         .sumOf { it.amountCents }
-    val monthAvailable = monthBudget - monthCashOut
-    val progress = if (monthBudget > 0L) min(1f, monthCashOut.toFloat() / monthBudget.toFloat()) else 0f
+    val monthAvailable = state.currentReport.family.balanceCents
+    // Budget progress tracks spending, not debt settlements or internal transfers.
+    val progress = if (monthBudget > 0L) min(1f, monthSpent.toFloat() / monthBudget.toFloat()) else 0f
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
         animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
@@ -506,11 +506,11 @@ fun ExpensesScreen(
                                     }
                                     Text(
                                         text = when {
-                                            monthAvailable < 0L -> "تم تجاوز الدخل الشهري بمقدار: ${MoneyFormat.formatDzd(-monthAvailable, privacy)}"
+                                            monthAvailable < 0L -> "الرصيد النقدي الفعلي بالسالب بمقدار: ${MoneyFormat.formatDzd(-monthAvailable, privacy)}"
                                             monthBudget <= 0L -> "لم يُسجل دخل لهذا الشهر بعد"
-                                            monthAvailable == 0L -> "انتهى المبلغ المتاح لهذا الشهر"
-                                            progress >= 0.9f -> "تنبيه: اقتربت من استهلاك الدخل الشهري"
-                                            else -> "المتاح الآن: ${MoneyFormat.formatDzd(monthAvailable, privacy)}"
+                                            monthAvailable == 0L -> "لا يوجد رصيد نقدي متاح حالياً"
+                                            progress >= 0.9f -> "تنبيه: اقتربت من استهلاك ميزانية المصروفات الشهرية"
+                                            else -> "الرصيد النقدي المتاح الآن: ${MoneyFormat.formatDzd(monthAvailable, privacy)}"
                                         }, modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (monthAvailable < 0L || progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
