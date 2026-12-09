@@ -406,7 +406,7 @@ internal object PrivateReleaseClient {
     }
 }
 
-private fun launchApkInstaller(context: Context, apk: File) {
+internal fun launchApkInstaller(context: Context, apk: File) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
         !context.packageManager.canRequestPackageInstalls()
     ) {
