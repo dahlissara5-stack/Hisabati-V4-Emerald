@@ -194,7 +194,7 @@ fun TreasuryScreen(
                 summary = report.sewing,
                 privacyMode = privacy,
                 testTag = "card_account_sewing",
-                accentColor = Color(0xFFDA8A24),
+                accentColor = androidx.compose.ui.graphics.Color(0xFFDA8A24),
                 accountIcon = Icons.Rounded.ContentCut
             )
         }
