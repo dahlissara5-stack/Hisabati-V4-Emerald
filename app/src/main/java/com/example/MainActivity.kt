@@ -282,7 +282,12 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
             },
             bottomBar = {
                 AnimatedVisibility(
-                    visible = bottomBarVisible,
+                    // Keep navigation available while modal workflows are open.
+                    visible = bottomBarVisible ||
+                        state.showVoiceDialog ||
+                        state.showSearchDialog ||
+                        state.showMonthCloseDialog ||
+                        state.showQuickAddSheet,
                     enter = fadeIn(tween(180)) + androidx.compose.animation.slideInVertically(
                         animationSpec = tween(220, easing = FastOutSlowInEasing),
                         initialOffsetY = { it }
