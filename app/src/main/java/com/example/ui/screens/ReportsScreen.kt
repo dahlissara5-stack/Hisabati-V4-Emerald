@@ -134,7 +134,7 @@ fun ReportsScreen(
     val debtPaymentsCents = remember(state.transactions, rep.ym) {
         state.transactions.filter { tx ->
             tx.ym == rep.ym &&
-                tx.accountId == "family" &&
+                tx.accountId in setOf("family", "personal") &&
                 LedgerCalculator.isDebtRepayment(tx)
         }.sumOf { it.amountCents }
     }
