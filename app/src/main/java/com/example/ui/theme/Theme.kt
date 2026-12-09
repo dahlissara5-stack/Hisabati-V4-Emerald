@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -240,18 +241,26 @@ fun SandooqiTheme(
     val spec = SandooqiPalettes.resolve(themeStyle)
     // Palette selection must never override the user's independent light/dark preference.
     val useDark = darkTheme
+    // Keep labels readable on bright palette colors in dark mode.
+    fun readableContentColor(background: Color): Color =
+        if (background.luminance() > 0.5f) Color(0xFF10201B) else Color.White
+
     val colorScheme = if (useDark) {
         darkColorScheme(
             primary = spec.darkPrimary,
-            onPrimary = Color.White,
+            onPrimary = readableContentColor(spec.darkPrimary),
             primaryContainer = spec.darkContainer,
             onPrimaryContainer = Color(0xFFF1F5F9),
             secondary = spec.darkSecondary,
-            onSecondary = Color(0xFF042F2E),
+            onSecondary = readableContentColor(spec.darkSecondary),
             secondaryContainer = spec.darkSecondaryContainer,
             onSecondaryContainer = spec.darkOnSecondaryContainer,
             tertiary = if (themeStyle == "emerald") Color(0xFFFFC857) else if (themeStyle == "violet") Color(0xFFFFB020) else spec.darkPrimary,
-            onTertiary = Color.White,
+            onTertiary = readableContentColor(
+                if (themeStyle == "emerald") Color(0xFFFFC857)
+                else if (themeStyle == "violet") Color(0xFFFFB020)
+                else spec.darkPrimary
+            ),
             tertiaryContainer = if (themeStyle == "emerald") Color(0xFF493512) else if (themeStyle == "violet") Color(0xFF49320A) else spec.darkContainer,
             onTertiaryContainer = if (themeStyle == "emerald") Color(0xFFFFECB5) else if (themeStyle == "violet") Color(0xFFFFE8B0) else Color(0xFFF1F5F9),
             background = DarkBg,
