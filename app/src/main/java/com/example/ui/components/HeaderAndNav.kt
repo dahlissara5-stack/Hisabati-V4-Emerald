@@ -214,9 +214,9 @@ fun SandooqiBottomNav(
     val navAccent = MaterialTheme.colorScheme.primary
     Surface(
         color = if (lightNavigation) Color.White.copy(alpha = 0.98f) else DarkSurface.copy(alpha = 0.98f),
-        shape = RoundedCornerShape(26.dp),
-        tonalElevation = if (lightNavigation) 2.dp else 3.dp,
-        shadowElevation = if (lightNavigation) 9.dp else 7.dp,
+        shape = RoundedCornerShape(20.dp),
+        tonalElevation = if (lightNavigation) 1.dp else 2.dp,
+        shadowElevation = if (lightNavigation) 5.dp else 4.dp,
         border = BorderStroke(
             1.dp,
             Brush.linearGradient(
@@ -233,8 +233,8 @@ fun SandooqiBottomNav(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 7.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                 .padding(horizontal = 6.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             visibleTabs.forEach { tab ->
@@ -265,16 +265,16 @@ private fun NavPrimaryItem(
     onClick: () -> Unit
 ) {
     val isHome = tab == MainNavTab.HOME
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = navAccent(tab)
     val inactiveTint = MaterialTheme.colorScheme.onSurfaceVariant
-    val shape = RoundedCornerShape(if (isHome) 21.dp else 17.dp)
+    val shape = RoundedCornerShape(if (isHome) 17.dp else 14.dp)
     val glowElevation by animateDpAsState(
-        targetValue = if (selected) 7.dp else 0.dp,
+        targetValue = if (selected) 4.dp else 0.dp,
         animationSpec = tween(durationMillis = 260),
         label = "nav_selected_glow"
     )
     val indicatorWidth by animateDpAsState(
-        targetValue = if (selected) 20.dp else 0.dp,
+        targetValue = if (selected) 16.dp else 0.dp,
         animationSpec = tween(durationMillis = 280),
         label = "nav_selected_indicator"
     )
@@ -287,7 +287,7 @@ private fun NavPrimaryItem(
                 ambientColor = accent.copy(alpha = 0.22f),
                 spotColor = accent.copy(alpha = 0.28f)
             )
-            .height(58.dp)
+            .height(46.dp)
             .testTag("nav_tab_${tab.route}"),
         shape = shape,
         color = when {
@@ -310,13 +310,13 @@ private fun NavPrimaryItem(
                         listOf(accent, accent.copy(red = (accent.red * 0.72f).coerceIn(0f, 1f), green = (accent.green * 0.72f).coerceIn(0f, 1f), blue = (accent.blue * 0.82f).coerceIn(0f, 1f)))
                     ) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
                 )
-                .padding(horizontal = 2.dp, vertical = 5.dp),
+                .padding(horizontal = 2.dp, vertical = 3.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(if (isHome) 33.dp else 29.dp)
+                    .size(if (isHome) 26.dp else 24.dp)
                     .clip(androidx.compose.foundation.shape.CircleShape)
                     .shadow(
                         elevation = if (selected) 5.dp else 0.dp,
@@ -336,25 +336,25 @@ private fun NavPrimaryItem(
                     imageVector = tabIcon(tab, selected, iconStyle),
                     contentDescription = bottomNavLabel(tab, language),
                     tint = if (selected) Color.White else inactiveTint,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(17.dp)
                 )
             }
-            Spacer(Modifier.height(3.dp))
+            Spacer(Modifier.height(1.dp))
             Text(
                 text = bottomNavLabel(tab, language),
                 color = if (selected) Color.White else inactiveTint,
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                fontSize = 10.sp,
+                fontSize = 9.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(1.dp))
             Box(
                 Modifier
                     .width(indicatorWidth)
-                    .height(3.dp)
+                    .height(2.dp)
                     .clip(RoundedCornerShape(50))
                     .background(Color.White.copy(alpha = if (selected) 0.96f else 0f))
             )
