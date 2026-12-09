@@ -369,7 +369,7 @@ private fun navAccent(tab: MainNavTab): Color = when (tab) {
     MainNavTab.EXPENSES, MainNavTab.DEBTS -> HotBlue
     MainNavTab.BUDGET -> VividTeal
     MainNavTab.REPORTS -> VividGold
-    MainNavTab.TOOLS -> Color(0xFF64748B)
+    MainNavTab.TOOLS -> VividCoral
 }
 
 private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): ImageVector {
