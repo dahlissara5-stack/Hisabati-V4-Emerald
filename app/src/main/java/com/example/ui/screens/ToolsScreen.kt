@@ -246,28 +246,6 @@ fun ToolsScreen(
         }
     }
 
-    val exportGoogleDriveBackup: (GoogleDriveBackupService.RemoteBackup) -> Unit = { backup ->
-        requestGoogleDriveAccess { token ->
-            backupScope.launch {
-                try {
-                    val raw = googleDriveService.downloadBackup(token, backup.id)
-                    if (viewModel.isValidJsonBackup(raw)) {
-                        pendingDriveExportRaw = raw
-                        exportGoogleDriveBackupLauncher.launch(
-                            backup.name.ifBlank { "Hisabati_V4_Backup.json" }
-                        )
-                    } else {
-                        viewModel.showToast("النسخة الموجودة على Google Drive غير صالحة")
-                    }
-                } catch (error: Exception) {
-                    viewModel.showToast("تعذر تنزيل النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")
-                } finally {
-                    googleDriveBusy = false
-                }
-            }
-        }
-    }
-
     val dbSizeBytes = remember(state.transactions.size, state.debts.size, state.orders.size) {
         runCatching { context.getDatabasePath("sandooqi_local.db").length() }.getOrDefault(0L)
     }
@@ -322,6 +300,28 @@ fun ToolsScreen(
                     viewModel.showToast("تم تصدير النسخة السحابية إلى الهاتف بنجاح")
                 } catch (error: Exception) {
                     viewModel.showToast("تعذر حفظ النسخة السحابية: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                }
+            }
+        }
+    }
+
+    val exportGoogleDriveBackup: (GoogleDriveBackupService.RemoteBackup) -> Unit = { backup ->
+        requestGoogleDriveAccess { token ->
+            backupScope.launch {
+                try {
+                    val raw = googleDriveService.downloadBackup(token, backup.id)
+                    if (viewModel.isValidJsonBackup(raw)) {
+                        pendingDriveExportRaw = raw
+                        exportGoogleDriveBackupLauncher.launch(
+                            backup.name.ifBlank { "Hisabati_V4_Backup.json" }
+                        )
+                    } else {
+                        viewModel.showToast("النسخة الموجودة على Google Drive غير صالحة")
+                    }
+                } catch (error: Exception) {
+                    viewModel.showToast("تعذر تنزيل النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                } finally {
+                    googleDriveBusy = false
                 }
             }
         }
