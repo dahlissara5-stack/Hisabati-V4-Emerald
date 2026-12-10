@@ -1127,6 +1127,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = debtDao.getById(id)
             when {
                 current == null -> "سجل الدين غير موجود"
+                creditorInvoiceItemDao.getByDebtId(id) != null -> "لا يمكن حذف صنف مرتبط بفاتورة؛ احذف الفاتورة كاملة بعد تسوية بنودها"
                 current.kind == "personal_loan" && current.paidCents > 0L -> "لا يمكن حذف قرض استُرجع منه مبلغ؛ احتفظ بسجله لمتابعة الرصيد المتبقي"
                 current.paidCents > 0L -> "لا يمكن حذف دين سُدّد منه مبلغ؛ احتفظ بسجله حتى لا تضيع متابعة المدفوعات"
                 current.kind == "personal_loan" -> {
