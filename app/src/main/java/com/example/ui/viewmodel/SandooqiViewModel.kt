@@ -1935,6 +1935,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         suppliesSummary: String = "",
         workshopFabricBuyCents: Long = 0L,
         stockDeductions: List<Pair<Long, Double>> = emptyList(),
+        pieceLinesJson: String = "",
         onSaved: (() -> Unit)? = null
     ) = viewModelScope.launch {
         if (client.isBlank() || item.isBlank() || totalCents <= 0L) {
@@ -1945,6 +1946,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             materialCostCents < 0L || laborCents < 0L || workshopFabricBuyCents < 0L
         ) {
             showToast("راجع العربون والتكاليف: يجب أن تكون موجبة والعربون لا يتجاوز الإجمالي")
+            return@launch
+        }
+        if (!SewingPiecePricing.isValidPayload(pieceLinesJson)) {
+            showToast("تفاصيل الأعمال بالقطعة غير صالحة؛ راجع الكمية وسعر القطعة")
             return@launch
         }
         if (stockDeductions.any { !it.second.isFinite() || it.second < 0.0 }) {
@@ -1989,6 +1994,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     photoUri = photoUri,
                     fabricsSummary = fabricsSummary,
                     suppliesSummary = suppliesSummary,
+                    pieceLinesJson = pieceLinesJson,
                     measurementsSummary = measurementsSummary,
                     stageHistory = "${System.currentTimeMillis()}|جديدة"
                 )
