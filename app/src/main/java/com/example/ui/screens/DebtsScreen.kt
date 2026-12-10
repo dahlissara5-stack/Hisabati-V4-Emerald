@@ -2149,6 +2149,31 @@ private fun CreditorInvoicesSection(
                                     }
                                 }
                             }
+                            val invoiceDebtIds = invoiceItems.map { it.debtId }.toSet()
+                            val invoicePayments = state.transactions
+                                .filter { it.accountId == "family" && it.type == "out" && it.homeDebtId in invoiceDebtIds }
+                                .sortedWith(compareByDescending<TransactionEntity> { it.dateISO }.thenByDescending { it.id })
+                            if (invoicePayments.isNotEmpty()) {
+                                Divider()
+                                Text("سجل تسديدات هذه الفاتورة", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                invoicePayments.forEach { payment ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(payment.name, style = MaterialTheme.typography.bodySmall)
+                                            Text(payment.dateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                        Text(
+                                            MoneyFormat.formatDzd(payment.amountCents, state.settings.privacyMode),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
