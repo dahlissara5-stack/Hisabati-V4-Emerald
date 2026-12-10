@@ -248,12 +248,14 @@ fun SandooqiBottomNav(
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
     val barShape = RoundedCornerShape(25.dp)
+    val navSurface = MaterialTheme.colorScheme.surface
     Surface(
-        color = Color(0xFF101116),
+        color = navSurface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         shape = barShape,
-        tonalElevation = 0.dp,
+        tonalElevation = 3.dp,
         shadowElevation = 11.dp,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -289,7 +291,9 @@ private fun NavPrimaryItem(
     language: String = "ar",
     onClick: () -> Unit
 ) {
-    val pink = Color(0xFFFF4F9A)
+    val activeColor = MaterialTheme.colorScheme.primary
+    val selectedContainer = MaterialTheme.colorScheme.primaryContainer
+    val inactiveContent = MaterialTheme.colorScheme.onSurfaceVariant
     val shape = RoundedCornerShape(17.dp)
     val iconSize = if (selected) 25.dp else 23.dp
     Surface(
@@ -298,10 +302,11 @@ private fun NavPrimaryItem(
             .height(60.dp)
             .testTag("nav_tab_${tab.route}"),
         shape = shape,
-        color = if (selected) pink.copy(alpha = 0.17f) else Color.Transparent,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = if (selected) BorderStroke(1.dp, pink.copy(alpha = 0.48f)) else null
+        color = if (selected) selectedContainer.copy(alpha = 0.92f) else Color.Transparent,
+        contentColor = if (selected) activeColor else inactiveContent,
+        tonalElevation = if (selected) 2.dp else 0.dp,
+        shadowElevation = if (selected) 2.dp else 0.dp,
+        border = if (selected) BorderStroke(1.dp, activeColor.copy(alpha = 0.42f)) else null
     ) {
         Column(
             modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 5.dp),
@@ -311,13 +316,13 @@ private fun NavPrimaryItem(
             Icon(
                 imageVector = tabIcon(tab, selected, iconStyle),
                 contentDescription = bottomNavLabel(tab, language),
-                tint = Color.White,
+                tint = if (selected) activeColor else inactiveContent,
                 modifier = Modifier.size(iconSize)
             )
             Spacer(Modifier.height(3.dp))
             Text(
                 text = bottomNavLabel(tab, language),
-                color = Color.White.copy(alpha = if (selected) 1f else 0.78f),
+                color = if (selected) activeColor else inactiveContent,
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
                 fontSize = 10.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -331,7 +336,7 @@ private fun NavPrimaryItem(
                     .width(if (selected) 22.dp else 0.dp)
                     .height(3.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(pink)
+                    .background(activeColor)
             )
         }
     }
