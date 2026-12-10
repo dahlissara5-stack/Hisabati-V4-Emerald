@@ -143,7 +143,8 @@ data class SewServiceEntity(
     val suppliesCostCents: Long = 0L,
     val paidCents: Long = 0L,
     val dateISO: String,
-    val ym: String
+    val ym: String,
+    @ColumnInfo(defaultValue = "0") val isCancelled: Boolean = false
 )
 
 @Entity(tableName = "sew_projects")
