@@ -92,27 +92,14 @@ object LedgerCalculator {
         isReceivable: Boolean,
         isPersonalLoan: Boolean = false
     ): List<DebtPaymentAllocation>? {
-        if (creditor.isBlank() || paymentCents <= 0L) return null
-        val kinds = when {
-            isPersonalLoan -> setOf("personal_loan")
-            isReceivable -> setOf("home_debt_in", "rent_in")
-            else -> setOf("home_debt", "bill_debt", "rent_out")
-        }
-        val open = debts.filter {
-            it.creditor.trim().ifEmpty { "تاجر / محل" } == creditor.trim() &&
-                it.kind in kinds && it.amountCents > it.paidCents
-        }.sortedWith(compareBy<CreditorDebtEntity> { it.dueDateISO.ifBlank { "9999-99-99" } }.thenBy { it.ym }.thenBy { it.id })
-        val totalRemaining = open.sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }
-        if (open.isEmpty() || paymentCents > totalRemaining) return null
-        var left = paymentCents
-        val allocations = mutableListOf<DebtPaymentAllocation>()
-        for (debt in open) {
-            if (left == 0L) break
-            val part = minOf(left, (debt.amountCents - debt.paidCents).coerceAtLeast(0L))
-            if (part > 0L) allocations += DebtPaymentAllocation(debt.id, part)
-            left -= part
-        }
-        return allocations.takeIf { left == 0L }
+        val allocations = SharedDebtPaymentPlanner.plan(
+            debts = debts.map { it.toLedgerRecord() },
+            creditor = creditor,
+            paymentCents = paymentCents,
+            isReceivable = isReceivable,
+            isPersonalLoan = isPersonalLoan
+        ) ?: return null
+        return allocations.map { DebtPaymentAllocation(it.debtId, it.amountCents) }
     }
 
     fun orderTotalAfterAdjustment(subtotalCents: Long, adjustmentCents: Long): Long? =
