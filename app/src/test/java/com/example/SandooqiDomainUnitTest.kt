@@ -774,17 +774,33 @@ class SandooqiDomainUnitTest {
             unitPriceCents = 6_200L,
             totalCents = 15_500L
         )
-        val encoded = BackupManager.encodeJson(
-            emptyBackupBundle(version = 5).copy(
-                creditorInvoices = listOf(invoice),
-                creditorInvoiceItems = listOf(item)
-            )
+        val debt = CreditorDebtEntity(
+            id = 37L,
+            creditor = "محل النور",
+            item = "قماش",
+            amountCents = 15_500L,
+            paidCents = 0L,
+            dateISO = "2026-12-03",
+            ym = "2026-12",
+            kind = "home_debt"
         )
+        val bundle = emptyBackupBundle(version = 5).copy(
+            debts = listOf(debt),
+            creditorInvoices = listOf(invoice),
+            creditorInvoiceItems = listOf(item)
+        )
+        val encoded = BackupManager.encodeJson(bundle)
 
         val decoded = BackupManager.decodeJson(encoded)
 
         assertEquals(listOf(invoice), decoded?.creditorInvoices)
         assertEquals(listOf(item), decoded?.creditorInvoiceItems)
+        assertEquals(listOf(debt), decoded?.debts)
+
+        val inconsistent = BackupManager.encodeJson(
+            bundle.copy(debts = listOf(debt.copy(amountCents = 15_499L)))
+        )
+        assertNull(BackupManager.decodeJson(inconsistent))
     }
 
     @Test
