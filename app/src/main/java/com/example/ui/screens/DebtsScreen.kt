@@ -1024,8 +1024,10 @@ fun DebtsScreen(
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                         groupInvoices.forEach { invoice ->
+                                            // Keep every line visible while any line in this invoice remains open.
+                                            // Fully paid lines must not disappear from the invoice breakdown.
                                             val invoiceItems = state.creditorInvoiceItems.filter {
-                                                it.invoiceId == invoice.id && it.debtId in groupDebtIds
+                                                it.invoiceId == invoice.id
                                             }
                                             Surface(
                                                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
@@ -1050,7 +1052,7 @@ fun DebtsScreen(
                                                         )
                                                     }
                                                     invoiceItems.forEach { invoiceItem ->
-                                                        val invoiceDebt = group.debts.firstOrNull { it.id == invoiceItem.debtId }
+                                                        val invoiceDebt = state.debts.firstOrNull { it.id == invoiceItem.debtId }
                                                         val itemPaid = invoiceDebt?.paidCents ?: 0L
                                                         val itemRemaining = (invoiceItem.totalCents - itemPaid).coerceAtLeast(0L)
                                                         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
