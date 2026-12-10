@@ -948,7 +948,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             if (linkedDebts.any { it.paidCents > 0L }) {
                 return@withTransaction "لا يمكن حذف فاتورة سُدد جزء منها؛ احتفظ بسجل المدفوعات"
             }
-            val linkedPayments = txDao.getAll().any { it.homeDebtId in debtIds }
+            val linkedPayments = txDao.getAll().any { it.homeDebtId != null && it.homeDebtId in debtIds }
             if (linkedPayments) {
                 return@withTransaction "توجد حركات مرتبطة بهذه الفاتورة؛ لا يمكن حذفها حفاظاً على سجل الخزينة"
             }
@@ -1192,7 +1192,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = debtDao.getById(id)
             when {
                 current == null -> "سجل الدين غير موجود"
-                creditorInvoiceItemDao.getByDebtId(id) != null -> "لا يمكن حذف صنف مرتبط بفاتورة؛ احذف الفاتورة كاملة بعد تسوية بنودها"
+                creditorInvoiceItemDao.getByDebtId(id) != null -> "لا يمكن حذف صنف مرتبط بفاتورة؛ استخدم حذف الفاتورة كاملة إذا لم يُسدد أي بند منها"
                 current.kind == "personal_loan" && current.paidCents > 0L -> "لا يمكن حذف قرض استُرجع منه مبلغ؛ احتفظ بسجله لمتابعة الرصيد المتبقي"
                 current.paidCents > 0L -> "لا يمكن حذف دين سُدّد منه مبلغ؛ احتفظ بسجله حتى لا تضيع متابعة المدفوعات"
                 current.kind == "personal_loan" -> {
@@ -1291,8 +1291,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun addBillOrObligation(name: String, amountCents: Long, creditor: String, dateISO: String, isPaid: Boolean, isRecurring: Boolean, unpaidMonths: Int, photoUri: String = "", dueDayOfMonth: Int = 1) = viewModelScope.launch {
-        if (name.isBlank() || amountCents <= 0L || dueDayOfMonth !in 1..31) {
-            showToast("أدخل اسم الفاتورة ومبلغاً صحيحاً ويوم استحقاق من 1 إلى 31")
+        if (name.isBlank() || amountCents <= 0L || dueDayOfMonth !in 1..31 || unpaidMonths !in 1..120) {
+            showToast("أدخل اسم الفاتورة ومبلغاً صحيحاً وعدد أشهر بين 1 و120 ويوم استحقاق من 1 إلى 31")
             return@launch
         }
         val baseYm = if (dateISO.length >= 7) dateISO.substring(0, 7) else DateUtils.currentYM()
