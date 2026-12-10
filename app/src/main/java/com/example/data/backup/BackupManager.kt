@@ -38,7 +38,9 @@ data class SandooqiBackupBundle(
     val monthRecords: List<MonthRecordEntity>,
     val budgetEnvelopeBalances: List<BudgetEnvelopeBalanceEntity> = emptyList(),
     val budgetEnvelopeMovements: List<BudgetEnvelopeMovementEntity> = emptyList(),
-    val sewingPatterns: List<SewingPatternBackup> = emptyList()
+    val sewingPatterns: List<SewingPatternBackup> = emptyList(),
+    val creditorInvoices: List<CreditorInvoiceEntity> = emptyList(),
+    val creditorInvoiceItems: List<CreditorInvoiceItemEntity> = emptyList()
 )
 
 object BackupManager {
@@ -53,7 +55,7 @@ object BackupManager {
     fun decodeJson(raw: String): SandooqiBackupBundle? {
         return try {
             val parsed = adapter.fromJson(raw) ?: return null
-            if (parsed.app != "Sandooqi" || parsed.version !in 2..4) return null
+            if (parsed.app != "Sandooqi" || parsed.version !in 2..5) return null
             parsed
         } catch (_: Exception) {
             null
