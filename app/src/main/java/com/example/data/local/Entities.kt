@@ -127,7 +127,8 @@ data class TailoringOrderEntity(
     val note: String = "",
     // Append-only timestamped production-stage events: epochMillis|stage, one per line.
     val stageHistory: String = "",
-    val assignedWorker: String = ""
+    val assignedWorker: String = "",
+    @ColumnInfo(defaultValue = "''") val pieceLinesJson: String = ""
 )
 
 @Entity(tableName = "sew_services")
