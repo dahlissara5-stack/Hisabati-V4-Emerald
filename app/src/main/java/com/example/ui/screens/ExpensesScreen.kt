@@ -270,6 +270,13 @@ fun ExpensesScreen(
     // current income, transfers, and every real cash outflow (including old-debt
     // settlements). Use its ledger balance as the actual available cash.
     val monthBudget = state.currentReport.family.externalIncomeCents
+    // Keep the percentage aligned with the displayed live cash balance:
+    // include opening carryover and incoming transfers in available resources,
+    // and count every real cash outflow (including debt payments and transfers out).
+    val monthCashResources = state.currentReport.family.openingCents +
+        monthBudget + state.currentReport.family.transferInCents
+    val monthCashConsumed = state.currentReport.family.cashOutCents +
+        state.currentReport.family.transferOutCents
     val monthDebtPayments = state.transactions
         .filter {
             it.ym == state.currentYM &&
@@ -280,8 +287,11 @@ fun ExpensesScreen(
         }
         .sumOf { it.amountCents }
     val monthAvailable = state.currentReport.family.balanceCents
-    // Budget progress tracks spending, not debt settlements or internal transfers.
-    val progress = if (monthBudget > 0L) min(1f, monthSpent.toFloat() / monthBudget.toFloat()) else 0f
+    // Progress measures the share of total cash resources already consumed,
+    // so it agrees with the remaining family cash shown in this card.
+    val progress = if (monthCashResources > 0L) {
+        (monthCashConsumed.toDouble() / monthCashResources.toDouble()).toFloat().coerceIn(0f, 1f)
+    } else if (monthAvailable <= 0L && monthCashConsumed > 0L) 1f else 0f
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
         animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
@@ -505,9 +515,9 @@ fun ExpensesScreen(
                                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f))
                                         ) {
                                             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
-                                                Text("الدخل الأصلي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Text("إجمالي الموارد النقدية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 Text(
-                                                    MoneyFormat.formatDzd(monthBudget, privacy),
+                                                    MoneyFormat.formatDzd(monthCashResources, privacy),
                                                     modifier = (if (privacy) Modifier.blur(7.dp) else Modifier).testTag("family_budget_original_income_amount"),
                                                     style = MaterialTheme.typography.titleMedium,
                                                     fontWeight = FontWeight.Bold,
@@ -533,7 +543,7 @@ fun ExpensesScreen(
                                     Text(
                                         text = when {
                                             monthAvailable < 0L -> "الرصيد النقدي الفعلي بالسالب بمقدار: ${MoneyFormat.formatDzd(-monthAvailable, privacy)}"
-                                            monthBudget <= 0L -> "لم يُسجل دخل لهذا الشهر بعد"
+                                            monthCashResources <= 0L -> "لا توجد موارد نقدية متاحة لهذا الشهر"
                                             monthAvailable == 0L -> "لا يوجد رصيد نقدي متاح حالياً"
                                             progress >= 0.9f -> "تنبيه: اقتربت من استهلاك ميزانية المصروفات الشهرية"
                                             else -> "الرصيد النقدي المتاح الآن: ${MoneyFormat.formatDzd(monthAvailable, privacy)}"
