@@ -1,4 +1,5 @@
 name: Android APK build and tests
+# Design V2 validation runs only on its isolated branch.
 
 on:
   workflow_dispatch:
