@@ -2151,8 +2151,8 @@ private fun CreditorInvoicesSection(
                             }
                             val invoiceDebtIds = invoiceItems.map { it.debtId }.toSet()
                             val invoicePayments = state.transactions
-                                .filter { it.accountId == "family" && it.type == "out" && it.homeDebtId in invoiceDebtIds }
-                                .sortedWith(compareByDescending<TransactionEntity> { it.dateISO }.thenByDescending { it.id })
+                                .filter { it.accountId == "family" && it.type == "out" && it.homeDebtId != null && it.homeDebtId in invoiceDebtIds }
+                                .sortedWith(compareByDescending { it.dateISO }.thenByDescending { it.id })
                             if (invoicePayments.isNotEmpty()) {
                                 Divider()
                                 Text("سجل تسديدات هذه الفاتورة", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
