@@ -247,23 +247,33 @@ fun SandooqiBottomNav(
     } else {
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
-    val barShape = RoundedCornerShape(25.dp)
-    val navSurface = MaterialTheme.colorScheme.surface
+    val barShape = RoundedCornerShape(29.dp)
+    val scheme = MaterialTheme.colorScheme
+    val shellBrush = Brush.linearGradient(
+        listOf(
+            scheme.surface,
+            scheme.surfaceVariant.copy(alpha = 0.96f),
+            scheme.surface
+        )
+    )
     Surface(
-        color = navSurface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        color = Color.Transparent,
+        contentColor = scheme.onSurface,
         shape = barShape,
-        tonalElevation = 3.dp,
-        shadowElevation = 11.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)),
-        modifier = modifier.fillMaxWidth()
+        tonalElevation = 5.dp,
+        shadowElevation = 18.dp,
+        border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.24f)),
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(18.dp, barShape, clip = false)
     ) {
         Row(
             modifier = Modifier
+                .background(shellBrush, barShape)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 10.dp, vertical = 9.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(horizontal = 7.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             visibleTabs.forEach { tab ->
@@ -292,51 +302,51 @@ private fun NavPrimaryItem(
     onClick: () -> Unit
 ) {
     val activeColor = MaterialTheme.colorScheme.primary
-    val selectedContainer = MaterialTheme.colorScheme.primaryContainer
+    val activeContent = MaterialTheme.colorScheme.onPrimary
     val inactiveContent = MaterialTheme.colorScheme.onSurfaceVariant
-    val shape = RoundedCornerShape(17.dp)
-    val iconSize = if (selected) 27.dp else 25.dp
+    val shape = RoundedCornerShape(21.dp)
+    val iconSize = if (selected) 26.dp else 23.dp
     Surface(
         onClick = onClick,
         modifier = modifier
-            .height(70.dp)
+            .height(66.dp)
             .testTag("nav_tab_${tab.route}"),
         shape = shape,
-        color = if (selected) selectedContainer.copy(alpha = 0.92f) else Color.Transparent,
-        contentColor = if (selected) activeColor else inactiveContent,
-        tonalElevation = if (selected) 2.dp else 0.dp,
-        shadowElevation = if (selected) 2.dp else 0.dp,
-        border = if (selected) BorderStroke(1.dp, activeColor.copy(alpha = 0.42f)) else null
+        color = if (selected) activeColor else Color.Transparent,
+        contentColor = if (selected) activeContent else inactiveContent,
+        tonalElevation = if (selected) 3.dp else 0.dp,
+        shadowElevation = if (selected) 7.dp else 0.dp,
+        border = if (selected) BorderStroke(1.dp, activeContent.copy(alpha = 0.24f)) else null
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = 7.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Icon(
                 imageVector = tabIcon(tab, selected, iconStyle),
                 contentDescription = bottomNavLabel(tab, language),
-                tint = if (selected) activeColor else inactiveContent,
+                tint = if (selected) activeContent else inactiveContent,
                 modifier = Modifier.size(iconSize)
             )
             Spacer(Modifier.height(3.dp))
             Text(
                 text = bottomNavLabel(tab, language),
-                color = if (selected) activeColor else inactiveContent,
-                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                fontSize = 11.sp,
+                color = if (selected) activeContent else inactiveContent,
+                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                fontSize = 10.5.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(3.dp))
             Box(
                 Modifier
-                    .width(if (selected) 26.dp else 0.dp)
+                    .width(if (selected) 19.dp else 0.dp)
                     .height(3.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(activeColor)
+                    .background(activeContent)
             )
         }
     }
