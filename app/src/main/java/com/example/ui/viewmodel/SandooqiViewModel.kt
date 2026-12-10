@@ -3164,12 +3164,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     return@withTransaction "تعذر تصفير حساب الخياطة: توجد دفعات مرتبطة بطلبيات أو خدمات أو مشاريع أو ديون؛ احتفظ بتطابق السجلات"
                 }
             }
-            if (resetSalary) {
-                val existing = monthDao.getByYm(ym) ?: MonthRecordEntity(ym = ym)
-                monthDao.upsert(existing.copy(salary1Cents = 0L, salary2Cents = 0L))
-            }
-            if (resetFamilyMonth) txDao.clearFamilyMonth(ym)
-            if (resetSewingAccount) txDao.clearSewingAccount()
+            // Complete every safety check before the first write. A normal return from
+            // Room.withTransaction commits, so returning an error after a reset write
+            // would otherwise leave a partially applied selective reset.
             if (resetHomeDebts) {
                 val invoiceDebtIds = creditorInvoiceItemDao.getAll().map { it.debtId }.toSet()
                 val hasInvoicePayments = transactions.any {
@@ -3178,6 +3175,14 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 if (hasInvoicePayments) {
                     return@withTransaction "تعذر تصفير ديون المحلات: توجد تسديدات مرتبطة بفواتير؛ احتفظ بتطابق سجل الدفعات والفواتير"
                 }
+            }
+            if (resetSalary) {
+                val existing = monthDao.getByYm(ym) ?: MonthRecordEntity(ym = ym)
+                monthDao.upsert(existing.copy(salary1Cents = 0L, salary2Cents = 0L))
+            }
+            if (resetFamilyMonth) txDao.clearFamilyMonth(ym)
+            if (resetSewingAccount) txDao.clearSewingAccount()
+            if (resetHomeDebts) {
                 debtDao.clearHomeAndBillDebts()
                 creditorInvoiceItemDao.clearAll()
                 creditorInvoiceDao.clearAll()
