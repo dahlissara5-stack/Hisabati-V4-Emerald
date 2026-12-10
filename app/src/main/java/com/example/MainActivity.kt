@@ -141,9 +141,12 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     }
     val profilePhotoScope = rememberCoroutineScope()
     val removeProfilePhoto = {
-        if (profilePhotoFile.exists()) profilePhotoFile.delete()
-        profilePhotoPath = null
-        viewModel.showToast("تمت إزالة الصورة الشخصية من هذا الهاتف")
+        if (profilePhotoFile.exists() && !profilePhotoFile.delete()) {
+            viewModel.showToast("تعذر إزالة الصورة الشخصية؛ حاول مرة أخرى")
+        } else {
+            profilePhotoPath = null
+            viewModel.showToast("تمت إزالة الصورة الشخصية من هذا الهاتف")
+        }
     }
     val profilePhotoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -153,14 +156,30 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                 val savedPath = withContext(Dispatchers.IO) {
                     runCatching {
                         val tempFile = File(context.noBackupFilesDir, "profile_photo.tmp")
+                        val previousFile = File(context.noBackupFilesDir, "profile_photo.previous")
                         context.contentResolver.openInputStream(uri)?.use { input ->
                             FileOutputStream(tempFile).use { output -> input.copyTo(output) }
                         } ?: error("تعذر فتح الصورة")
-                        if (tempFile.length() <= 0L) error("الصورة فارغة")
-                        if (profilePhotoFile.exists()) profilePhotoFile.delete()
-                        if (!tempFile.renameTo(profilePhotoFile)) {
-                            tempFile.copyTo(profilePhotoFile, overwrite = true)
-                            tempFile.delete()
+                        val newLength = tempFile.length()
+                        if (newLength <= 0L) error("الصورة فارغة")
+                        if (previousFile.exists()) previousFile.delete()
+                        val hadPrevious = profilePhotoFile.exists()
+                        if (hadPrevious && !profilePhotoFile.renameTo(previousFile)) {
+                            error("تعذر تأمين الصورة الحالية قبل استبدالها")
+                        }
+                        try {
+                            if (!tempFile.renameTo(profilePhotoFile)) {
+                                tempFile.copyTo(profilePhotoFile, overwrite = true)
+                                tempFile.delete()
+                            }
+                            check(profilePhotoFile.isFile && profilePhotoFile.length() == newLength) {
+                                "تعذر التحقق من الصورة الجديدة"
+                            }
+                            previousFile.delete()
+                        } catch (error: Exception) {
+                            profilePhotoFile.delete()
+                            if (hadPrevious && previousFile.exists()) previousFile.renameTo(profilePhotoFile)
+                            throw error
                         }
                         profilePhotoFile.absolutePath
                     }
