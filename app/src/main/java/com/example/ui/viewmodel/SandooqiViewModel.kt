@@ -703,7 +703,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     creditor = shopOrCreditor.trim(),
                     homeDebtId = debtId,
                     isCreditPurchase = isCredit,
-                    personName = personName.trim()
+                    personName = personName.trim(),
+                    receiptUri = photoUri
                 )
             )
         }
