@@ -46,6 +46,8 @@ data class SandooqiUiState(
     // Raw DB lists
     val transactions: List<TransactionEntity> = emptyList(),
     val debts: List<CreditorDebtEntity> = emptyList(),
+    val creditorInvoices: List<CreditorInvoiceEntity> = emptyList(),
+    val creditorInvoiceItems: List<CreditorInvoiceItemEntity> = emptyList(),
     val obligations: List<ObligationEntity> = emptyList(),
     val facPlans: List<FacPlanEntity> = emptyList(),
     val goals: List<SavingsGoalEntity> = emptyList(),
