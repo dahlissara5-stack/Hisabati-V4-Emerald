@@ -41,7 +41,7 @@ object SewingMonthlyReportCalculator {
 
         return SewingMonthlyReportSummary(
             orderCount = monthOrders.size,
-            serviceCount = monthServices.size,
+            serviceCount = activeServices.size,
             uniqueClients = clients.size,
             salesCents = sales,
             costsCents = costs,
