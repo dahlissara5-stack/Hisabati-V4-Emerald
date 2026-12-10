@@ -140,6 +140,11 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         mutableStateOf(profilePhotoFile.takeIf { it.exists() && it.length() > 0L }?.absolutePath)
     }
     val profilePhotoScope = rememberCoroutineScope()
+    val removeProfilePhoto = {
+        if (profilePhotoFile.exists()) profilePhotoFile.delete()
+        profilePhotoPath = null
+        viewModel.showToast("تمت إزالة الصورة الشخصية من هذا الهاتف")
+    }
     val profilePhotoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
@@ -416,7 +421,17 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                         MainNavTab.BUDGET -> BudgetScreen(state = state, viewModel = viewModel)
                         MainNavTab.SEWING -> SewingScreen(state = state, viewModel = viewModel)
                         MainNavTab.REPORTS -> ReportsScreen(state = state, viewModel = viewModel)
-                            MainNavTab.TOOLS -> ToolsScreen(state = state, viewModel = viewModel)
+                            MainNavTab.TOOLS -> ToolsScreen(
+                                state = state,
+                                viewModel = viewModel,
+                                profilePhotoPath = profilePhotoPath,
+                                onPickProfilePhoto = {
+                                    profilePhotoPicker.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                    )
+                                },
+                                onRemoveProfilePhoto = removeProfilePhoto
+                            )
                         }
                     }
                 }
