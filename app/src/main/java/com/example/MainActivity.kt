@@ -1,6 +1,15 @@
 package com.example
 
 import android.os.Bundle
+import android.net.Uri
+import java.io.File
+import java.io.FileOutputStream
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -61,6 +70,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -125,6 +135,40 @@ class MainActivity : FragmentActivity() {
 fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val profilePhotoFile = remember(context) { File(context.noBackupFilesDir, "profile_photo.img") }
+    var profilePhotoPath by remember(profilePhotoFile) {
+        mutableStateOf(profilePhotoFile.takeIf { it.exists() && it.length() > 0L }?.absolutePath)
+    }
+    val profilePhotoScope = rememberCoroutineScope()
+    val profilePhotoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            profilePhotoScope.launch {
+                val savedPath = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val tempFile = File(context.noBackupFilesDir, "profile_photo.tmp")
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            FileOutputStream(tempFile).use { output -> input.copyTo(output) }
+                        } ?: error("تعذر فتح الصورة")
+                        if (tempFile.length() <= 0L) error("الصورة فارغة")
+                        if (profilePhotoFile.exists()) profilePhotoFile.delete()
+                        if (!tempFile.renameTo(profilePhotoFile)) {
+                            tempFile.copyTo(profilePhotoFile, overwrite = true)
+                            tempFile.delete()
+                        }
+                        profilePhotoFile.absolutePath
+                    }
+                }
+                savedPath.onSuccess {
+                    profilePhotoPath = it
+                    viewModel.showToast("تم حفظ صورتك على هذا الهاتف فقط")
+                }.onFailure {
+                    viewModel.showToast("تعذر حفظ الصورة، حاول اختيار صورة أخرى")
+                }
+            }
+        }
+    }
     val welcomePreferences = remember(context) {
         context.getSharedPreferences("hisabati_ui", 0)
     }
@@ -277,7 +321,13 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                             val count = state.dueTodayOrdersCount + state.lowStockMaterialsCount + state.billSpikes.size
                             viewModel.showToast(if (count == 0) "لا توجد تنبيهات جديدة" else "لديك $count تنبيهات: تسليمات اليوم والمخزون والفواتير")
                         },
-                        onOpenProfile = { viewModel.selectTab(MainNavTab.TOOLS) }
+                        onOpenProfile = { viewModel.selectTab(MainNavTab.TOOLS) },
+                        profilePhotoPath = profilePhotoPath,
+                        onPickProfilePhoto = {
+                            profilePhotoPicker.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        }
                     )
                 }
             },

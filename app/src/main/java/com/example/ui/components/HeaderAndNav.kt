@@ -1,6 +1,10 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import coil.compose.AsyncImage
+import java.io.File
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,6 +46,8 @@ fun SandooqiTopHeader(
     onToggleDarkMode: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenProfile: () -> Unit,
+    profilePhotoPath: String? = null,
+    onPickProfilePhoto: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -60,6 +66,36 @@ fun SandooqiTopHeader(
                 Text("ملخص اليوم", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .border(
+                            BorderStroke(
+                                2.dp,
+                                Brush.linearGradient(listOf(EmeraldMain, HotBlue, VividTeal))
+                            ),
+                            CircleShape
+                        )
+                        .clickable(onClick = onPickProfilePhoto)
+                        .testTag("header_profile_photo_picker"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (!profilePhotoPath.isNullOrBlank() && File(profilePhotoPath).exists()) {
+                        AsyncImage(
+                            model = File(profilePhotoPath),
+                            contentDescription = "الصورة الشخصية",
+                            modifier = Modifier.fillMaxSize().clip(CircleShape)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Outlined.AddAPhoto,
+                            contentDescription = "اختيار صورة شخصية",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
                 IconButton(
                     onClick = onTogglePrivacy,
                     modifier = Modifier.testTag("header_privacy_toggle_button")
