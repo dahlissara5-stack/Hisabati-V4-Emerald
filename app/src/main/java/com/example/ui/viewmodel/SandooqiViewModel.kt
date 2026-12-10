@@ -855,7 +855,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val cleanedActivity = activity.trim()
         val cleanedItems = items.map { it.copy(itemName = it.itemName.trim()) }
         val parsedDate = runCatching { LocalDate.parse(invoiceDateISO) }.getOrNull()
-        if (cleanedCreditor.isBlank() || cleanedActivity.isBlank() || parsedDate == null ||
+        if (cleanedCreditor.isBlank() ||
+            cleanedActivity !in (CatalogDefaults.defaultDebtActivities + uiState.value.settings.customDebtActivities) ||
+            parsedDate == null ||
             cleanedItems.isEmpty() || cleanedItems.size > 100 ||
             cleanedItems.any { it.itemName.isBlank() || !it.quantity.isFinite() || it.quantity <= 0.0 || it.unitPriceCents <= 0L }
         ) {
@@ -943,8 +945,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             when {
                 invoiceItem == null || current == null -> "بند الفاتورة غير موجود"
                 current.kind !in setOf("home_debt", "bill_debt") -> "هذا البند ليس دين فاتورة مشتريات"
+                current.amountCents <= 0L || current.paidCents < 0L -> "بيانات مبلغ الدين غير صالحة"
                 current.settled || current.paidCents >= current.amountCents -> "هذا البند مسدد بالكامل"
-                paymentCents > (current.amountCents - current.paidCents).coerceAtLeast(0L) -> "المبلغ أكبر من المتبقي لهذا الصنف"
+                paymentCents > (current.amountCents - current.paidCents) -> "المبلغ أكبر من المتبقي لهذا الصنف"
                 else -> {
                     val category = if (current.kind == "bill_debt") "bill" else "debt_payment"
                     val label = if (current.kind == "bill_debt") {
@@ -969,7 +972,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     if (transactionId == -1L) {
                         "تمت معالجة طلب التسديد هذا مسبقاً"
                     } else {
-                        val newPaid = current.paidCents + paymentCents
+                        val newPaid = try {
+                            Math.addExact(current.paidCents, paymentCents)
+                        } catch (_: ArithmeticException) {
+                            return@withTransaction "تعذر تحديث المدفوع بسبب تجاوز الحد الحسابي"
+                        }
                         debtDao.update(current.copy(paidCents = newPaid, settled = newPaid >= current.amountCents))
                         null
                     }
