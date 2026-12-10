@@ -949,6 +949,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 current.settled || current.paidCents >= current.amountCents -> "هذا البند مسدد بالكامل"
                 paymentCents > (current.amountCents - current.paidCents) -> "المبلغ أكبر من المتبقي لهذا الصنف"
                 else -> {
+                    val newPaid = try {
+                        Math.addExact(current.paidCents, paymentCents)
+                    } catch (_: ArithmeticException) {
+                        return@withTransaction "تعذر تحديث المدفوع بسبب تجاوز الحد الحسابي"
+                    }
                     val category = if (current.kind == "bill_debt") "bill" else "debt_payment"
                     val label = if (current.kind == "bill_debt") {
                         "تسديد فاتورة (${current.item}) لـ: ${current.creditor}"
@@ -972,11 +977,6 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     if (transactionId == -1L) {
                         "تمت معالجة طلب التسديد هذا مسبقاً"
                     } else {
-                        val newPaid = try {
-                            Math.addExact(current.paidCents, paymentCents)
-                        } catch (_: ArithmeticException) {
-                            return@withTransaction "تعذر تحديث المدفوع بسبب تجاوز الحد الحسابي"
-                        }
                         debtDao.update(current.copy(paidCents = newPaid, settled = newPaid >= current.amountCents))
                         null
                     }
@@ -3147,6 +3147,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             if (resetFamilyMonth) txDao.clearFamilyMonth(ym)
             if (resetSewingAccount) txDao.clearSewingAccount()
             if (resetHomeDebts) {
+                val invoiceDebtIds = creditorInvoiceItemDao.getAll().map { it.debtId }.toSet()
+                val hasInvoicePayments = transactions.any {
+                    it.homeDebtId != null && it.homeDebtId in invoiceDebtIds
+                }
+                if (hasInvoicePayments) {
+                    return@withTransaction "تعذر تصفير ديون المحلات: توجد تسديدات مرتبطة بفواتير؛ احتفظ بتطابق سجل الدفعات والفواتير"
+                }
                 debtDao.clearHomeAndBillDebts()
                 creditorInvoiceItemDao.clearAll()
                 creditorInvoiceDao.clearAll()
