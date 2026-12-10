@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -15,6 +16,8 @@ import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -50,7 +53,7 @@ import com.example.ui.viewmodel.SandooqiViewModel
 import com.example.ui.theme.SandooqiPalettes
 
 @Composable
-fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
+fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel, profilePhotoPath: String? = null) {
     val report = state.currentReport
     val mainAccountBalanceCents = report.family.balanceCents
     val reservedBudgetCents = state.budgetEnvelopeBalances.values.sumOf { it.coerceAtLeast(0L) }
@@ -164,23 +167,40 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            "حساباتي V4 Emerald",
-                            color = Color.White.copy(alpha = 0.82f),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Surface(
-                            color = Color.White.copy(alpha = 0.16f),
-                            shape = RoundedCornerShape(50)
-                        ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                                "حساباتي V4 Emerald",
+                                color = Color(0xFFB8F6E2),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.ExtraBold
+                            )
                             Text(
                                 "لوحة التحكم",
-                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
                                 color = Color.White,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold
                             )
+                        }
+                        if (!profilePhotoPath.isNullOrBlank()) {
+                            AsyncImage(
+                                model = profilePhotoPath,
+                                contentDescription = "الصورة الشخصية",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(58.dp).border(2.dp, Color(0xFF7DE8C4), CircleShape)
+                                    .padding(3.dp).clip(CircleShape)
+                            )
+                        } else {
+                            Surface(
+                                modifier = Modifier.size(58.dp),
+                                shape = CircleShape,
+                                color = Color.White.copy(alpha = 0.16f),
+                                border = androidx.compose.foundation.BorderStroke(1.5.dp, Color.White.copy(alpha = 0.62f))
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Outlined.AccountCircle, contentDescription = "الصورة الشخصية",
+                                        tint = Color.White, modifier = Modifier.size(39.dp))
+                                }
+                            }
                         }
                     }
                     Text(
@@ -367,6 +387,19 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     }
                 }
             }
+        }
+        item {
+            DashboardStat(
+                label = "الديون والالتزامات",
+                amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
+                icon = Icons.Outlined.ReceiptLong,
+                accent = Color(0xFFE5A33D),
+                surface = dashboardSurface,
+                border = dashboardBorder,
+                privacy = state.settings.privacyMode,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
+            )
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
