@@ -475,24 +475,11 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel,
                     accent = if (report.combinedNetFlowCents >= 0L) com.example.ui.theme.FintechGreen else MaterialTheme.colorScheme.error,
                     surface = dashboardSurface, border = dashboardBorder, privacy = state.settings.privacyMode,
                     modifier = Modifier.weight(1f), onClick = { viewModel.selectTab(MainNavTab.REPORTS) })
-                DashboardStat(label = "ديون مستحقة", amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
-                    icon = Icons.Outlined.ReceiptLong, accent = MaterialTheme.colorScheme.error,
+                DashboardStat(label = "المسدّد من الديون", amount = totalPaidDebtCents,
+                    icon = Icons.Outlined.Payments, accent = com.example.ui.theme.FintechGreen,
                     surface = dashboardSurface, border = dashboardBorder, privacy = state.settings.privacyMode,
                     modifier = Modifier.weight(1f), onClick = { viewModel.selectTab(MainNavTab.DEBTS) })
             }
-        }
-        item {
-            DashboardStat(
-                label = "إجمالي المبلغ المسدّد من الديون",
-                amount = totalPaidDebtCents,
-                icon = Icons.Outlined.Payments,
-                accent = com.example.ui.theme.FintechGreen,
-                surface = dashboardSurface,
-                border = dashboardBorder,
-                privacy = state.settings.privacyMode,
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
-            )
         }
         item {
             DashboardExpenseDonut(
