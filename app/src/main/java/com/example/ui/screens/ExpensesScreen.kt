@@ -134,6 +134,7 @@ fun ExpensesScreen(
     var showExitFamilyDialog by remember { mutableStateOf(false) }
     var pendingDeleteTransaction by remember { mutableStateOf<TransactionEntity?>(null) }
     var pendingDeleteMarketItem by remember { mutableStateOf<MarketItemEntity?>(null) }
+    var previewReceiptUri by remember { mutableStateOf<String?>(null) }
 
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -1401,7 +1402,7 @@ fun ExpensesScreen(
                             }
                         }
                         items(hourList.sortedByDescending { it.createdAt }, key = { it.id }) { tx ->
-                        val linkedPhoto = tx.homeDebtId?.let { debtsById[it]?.photoUri }.orEmpty()
+                        val linkedPhoto = tx.receiptUri.ifBlank { tx.homeDebtId?.let { debtsById[it]?.photoUri }.orEmpty() }
                         val fallbackCatDrawable = expenseCategoryToDrawable(tx.expenseCategory, tx.name)
                         val expenseSwipeState = rememberSwipeToDismissBoxState(
                             confirmValueChange = { dismissValue ->
@@ -1454,6 +1455,7 @@ fun ExpensesScreen(
                                             modifier = Modifier
                                                 .size(44.dp)
                                                 .clip(RoundedCornerShape(10.dp))
+                                                .clickable { previewReceiptUri = linkedPhoto }
                                         )
                                     } else {
                                         Image(
@@ -2179,6 +2181,22 @@ fun ExpensesScreen(
         }
         }
         }
+    }
+
+    previewReceiptUri?.let { receiptUriToPreview ->
+        AlertDialog(
+            onDismissRequest = { previewReceiptUri = null },
+            title = { Text("صورة وصل المصروف") },
+            text = {
+                AsyncImage(
+                    model = receiptUriToPreview,
+                    contentDescription = "صورة وصل المصروف",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(12.dp))
+                )
+            },
+            confirmButton = { TextButton(onClick = { previewReceiptUri = null }) { Text("إغلاق") } }
+        )
     }
 
     pendingDeleteTransaction?.let { transaction ->
