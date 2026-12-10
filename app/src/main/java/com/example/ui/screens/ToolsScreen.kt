@@ -42,7 +42,10 @@ import com.example.ui.viewmodel.SandooqiViewModel
 @Composable
 fun ToolsScreen(
     state: SandooqiUiState,
-    viewModel: SandooqiViewModel
+    viewModel: SandooqiViewModel,
+    profilePhotoPath: String? = null,
+    onPickProfilePhoto: () -> Unit = {},
+    onRemoveProfilePhoto: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val privacy = state.settings.privacyMode
@@ -484,6 +487,9 @@ fun ToolsScreen(
                 viewModel = viewModel,
                 storageSummaryText = storageSummaryText,
                 biometricAvailable = biometricAvailable,
+                profilePhotoPath = profilePhotoPath,
+                onPickProfilePhoto = onPickProfilePhoto,
+                onRemoveProfilePhoto = onRemoveProfilePhoto,
                 newMember = newMember,
                 onNewMemberChange = { newMember = it },
                 selectedFamilyModeMember = selectedFamilyModeMember,
