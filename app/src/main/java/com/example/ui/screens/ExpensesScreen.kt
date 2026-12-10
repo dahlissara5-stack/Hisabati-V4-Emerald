@@ -224,12 +224,22 @@ fun ExpensesScreen(
     val archivedMarketItems = remember(state.marketItems, todayISO) {
         state.marketItems.filter { it.dateISO.isNotBlank() && it.dateISO < todayISO }
     }
+    // Include only genuine outgoing expense entries. The "extra" category also
+    // contains incoming collections, so those must never appear in this archive.
+    fun isExpenseArchiveEntry(tx: TransactionEntity): Boolean =
+        tx.category in setOf("shop", "fam", "bill") ||
+            (tx.category == "extra" && tx.type == "out")
+
+    fun matchesExpenseArchiveKind(tx: TransactionEntity, kind: String): Boolean =
+        when (kind) {
+            "all" -> isExpenseArchiveEntry(tx)
+            "extra" -> tx.category == "extra" && tx.type == "out"
+            else -> tx.category == kind && tx.category in setOf("shop", "fam", "bill")
+        }
+
     val availableExpenseMonths = remember(state.transactions, state.currentYM, selectedExpenseKind) {
         (state.transactions
-            .filter { tx ->
-                tx.category in setOf("shop", "fam", "bill") &&
-                    (selectedExpenseKind == "all" || tx.category == selectedExpenseKind)
-            }
+            .filter { tx -> matchesExpenseArchiveKind(tx, selectedExpenseKind) }
             .map { it.ym } + state.currentYM)
             .distinct()
             .sortedDescending()
@@ -239,8 +249,7 @@ fun ExpensesScreen(
         val q = recentSearch.trim().lowercase()
         state.transactions.filter { tx ->
             tx.ym == selectedExpenseYM &&
-                tx.category in setOf("shop", "fam", "bill") &&
-                (selectedExpenseKind == "all" || tx.category == selectedExpenseKind) &&
+                matchesExpenseArchiveKind(tx, selectedExpenseKind) &&
                 (q.isEmpty() || tx.name.lowercase().contains(q) || tx.creditor.lowercase().contains(q) || tx.expenseCategory.lowercase().contains(q))
         }.sortedByDescending { it.createdAt }
     }
@@ -1230,7 +1239,8 @@ fun ExpensesScreen(
                         "all" to "الكل",
                         "shop" to "المشتريات اليومية",
                         "fam" to "مصاريف العائلة",
-                        "bill" to "الفواتير"
+                        "bill" to "الفواتير",
+                        "extra" to "مصروفات أخرى"
                     ).forEach { (kind, label) ->
                         FilterChip(
                             selected = selectedExpenseKind == kind,
@@ -1253,6 +1263,7 @@ fun ExpensesScreen(
                             "shop" -> "المشتريات اليومية"
                             "fam" -> "مصاريف العائلة"
                             "bill" -> "الفواتير"
+                            "extra" -> "مصروفات أخرى"
                             else -> "مشتريات ومصاريف الشهر"
                         }
                     } else {
@@ -1260,6 +1271,7 @@ fun ExpensesScreen(
                             "shop" -> "أرشيف المشتريات اليومية"
                             "fam" -> "أرشيف مصاريف العائلة"
                             "bill" -> "أرشيف الفواتير"
+                            "extra" -> "أرشيف المصروفات الأخرى"
                             else -> "أرشيف المصاريف الشهرية"
                         }
                     },
