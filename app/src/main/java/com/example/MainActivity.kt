@@ -409,7 +409,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                             familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
                             iconStyle = state.settings.iconStyle,
                             language = state.settings.language,
-                            modifier = Modifier.fillMaxWidth(0.90f).padding(vertical = 3.dp)
+                            modifier = Modifier.fillMaxWidth(0.94f).padding(vertical = 2.dp)
                         )
                     }
                     }
