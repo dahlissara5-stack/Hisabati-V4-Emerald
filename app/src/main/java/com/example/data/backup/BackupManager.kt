@@ -56,10 +56,63 @@ object BackupManager {
         return try {
             val parsed = adapter.fromJson(raw) ?: return null
             if (parsed.app != "Sandooqi" || parsed.version !in 2..5) return null
+            if (parsed.version >= 5 && !hasValidCreditorInvoices(parsed)) return null
             parsed
         } catch (_: Exception) {
             null
         }
+    }
+
+    private fun hasValidCreditorInvoices(bundle: SandooqiBackupBundle): Boolean {
+        val invoices = bundle.creditorInvoices
+        val items = bundle.creditorInvoiceItems
+        if (invoices.isEmpty() && items.isEmpty()) return true
+
+        if (invoices.any {
+                it.id <= 0L || it.creditor.isBlank() || it.totalCents <= 0L ||
+                    runCatching { java.time.LocalDate.parse(it.invoiceDateISO) }.isFailure ||
+                    it.ym != it.invoiceDateISO.take(7)
+            }) return false
+        if (invoices.map { it.id }.toSet().size != invoices.size) return false
+        if (items.any {
+                it.id <= 0L || it.invoiceId <= 0L || it.debtId <= 0L ||
+                    it.itemName.isBlank() || !it.quantity.isFinite() || it.quantity <= 0.0 ||
+                    it.unitPriceCents <= 0L || it.totalCents <= 0L
+            }) return false
+        if (items.map { it.id }.toSet().size != items.size) return false
+        if (items.map { it.debtId }.toSet().size != items.size) return false
+
+        val invoicesById = invoices.associateBy { it.id }
+        val debtsById = bundle.debts.associateBy { it.id }
+        if (items.any { it.invoiceId !in invoicesById || it.debtId !in debtsById }) return false
+
+        return runCatching {
+            invoices.all { invoice ->
+                val invoiceItems = items.filter { it.invoiceId == invoice.id }
+                if (invoiceItems.isEmpty()) return@all false
+
+                val calculatedTotal = invoiceItems.fold(0L) { total, item ->
+                    val calculatedLine = java.math.BigDecimal.valueOf(item.quantity)
+                        .multiply(java.math.BigDecimal.valueOf(item.unitPriceCents))
+                        .setScale(0, java.math.RoundingMode.HALF_UP)
+                        .longValueExact()
+                    require(calculatedLine == item.totalCents)
+                    Math.addExact(total, item.totalCents)
+                }
+                if (calculatedTotal != invoice.totalCents) return@all false
+
+                invoiceItems.all { item ->
+                    val debt = debtsById[item.debtId] ?: return@all false
+                    debt.creditor == invoice.creditor &&
+                        debt.item == item.itemName &&
+                        debt.amountCents == item.totalCents &&
+                        debt.dateISO == invoice.invoiceDateISO &&
+                        debt.ym == invoice.ym &&
+                        debt.kind in setOf("home_debt", "bill_debt") &&
+                        debt.paidCents in 0L..debt.amountCents
+                }
+            }
+        }.getOrDefault(false)
     }
 
     fun buildMonthlyCsv(
