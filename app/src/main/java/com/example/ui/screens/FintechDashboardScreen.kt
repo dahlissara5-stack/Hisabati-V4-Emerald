@@ -820,8 +820,7 @@ private fun DashboardAction(label: String, icon: ImageVector, modifier: Modifier
             color = surface,
             border = androidx.compose.foundation.BorderStroke(1.dp, border),
             tonalElevation = 1.dp,
-                shadowElevation = 3.dp,
-            shadowElevation = 0.dp
+            shadowElevation = 3.dp
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(23.dp))
