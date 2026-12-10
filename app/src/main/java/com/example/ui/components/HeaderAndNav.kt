@@ -260,8 +260,8 @@ fun SandooqiBottomNav(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 7.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             visibleTabs.forEach { tab ->
@@ -291,11 +291,11 @@ private fun NavPrimaryItem(
 ) {
     val pink = Color(0xFFFF4F9A)
     val shape = RoundedCornerShape(17.dp)
-    val iconSize = if (selected) 22.dp else 20.dp
+    val iconSize = if (selected) 25.dp else 23.dp
     Surface(
         onClick = onClick,
         modifier = modifier
-            .height(52.dp)
+            .height(60.dp)
             .testTag("nav_tab_${tab.route}"),
         shape = shape,
         color = if (selected) pink.copy(alpha = 0.17f) else Color.Transparent,
@@ -304,7 +304,7 @@ private fun NavPrimaryItem(
         border = if (selected) BorderStroke(1.dp, pink.copy(alpha = 0.48f)) else null
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 4.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 5.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -314,12 +314,12 @@ private fun NavPrimaryItem(
                 tint = Color.White,
                 modifier = Modifier.size(iconSize)
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(3.dp))
             Text(
                 text = bottomNavLabel(tab, language),
                 color = Color.White.copy(alpha = if (selected) 1f else 0.78f),
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                fontSize = 9.sp,
+                fontSize = 10.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
@@ -328,7 +328,7 @@ private fun NavPrimaryItem(
             Spacer(Modifier.height(2.dp))
             Box(
                 Modifier
-                    .width(if (selected) 19.dp else 0.dp)
+                    .width(if (selected) 22.dp else 0.dp)
                     .height(3.dp)
                     .clip(RoundedCornerShape(50))
                     .background(pink)
