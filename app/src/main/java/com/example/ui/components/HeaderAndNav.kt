@@ -262,8 +262,8 @@ fun SandooqiBottomNav(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                .padding(horizontal = 10.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             visibleTabs.forEach { tab ->
@@ -295,11 +295,11 @@ private fun NavPrimaryItem(
     val selectedContainer = MaterialTheme.colorScheme.primaryContainer
     val inactiveContent = MaterialTheme.colorScheme.onSurfaceVariant
     val shape = RoundedCornerShape(17.dp)
-    val iconSize = if (selected) 25.dp else 23.dp
+    val iconSize = if (selected) 27.dp else 25.dp
     Surface(
         onClick = onClick,
         modifier = modifier
-            .height(60.dp)
+            .height(70.dp)
             .testTag("nav_tab_${tab.route}"),
         shape = shape,
         color = if (selected) selectedContainer.copy(alpha = 0.92f) else Color.Transparent,
@@ -309,7 +309,7 @@ private fun NavPrimaryItem(
         border = if (selected) BorderStroke(1.dp, activeColor.copy(alpha = 0.42f)) else null
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 5.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = 7.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -324,7 +324,7 @@ private fun NavPrimaryItem(
                 text = bottomNavLabel(tab, language),
                 color = if (selected) activeColor else inactiveContent,
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
@@ -333,7 +333,7 @@ private fun NavPrimaryItem(
             Spacer(Modifier.height(2.dp))
             Box(
                 Modifier
-                    .width(if (selected) 22.dp else 0.dp)
+                    .width(if (selected) 26.dp else 0.dp)
                     .height(3.dp)
                     .clip(RoundedCornerShape(50))
                     .background(activeColor)
