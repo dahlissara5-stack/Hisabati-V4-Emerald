@@ -547,11 +547,16 @@ fun MonthPickerRow(
         ) {
             IconButton(
                 onClick = onPreviousMonth,
-                modifier = Modifier.testTag("month_prev_button")
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(15.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f))
+                    .testTag("month_prev_button")
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = "الشهر السابق"
+                    contentDescription = "الشهر السابق",
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -568,11 +573,16 @@ fun MonthPickerRow(
             }
             IconButton(
                 onClick = onNextMonth,
-                modifier = Modifier.testTag("month_next_button")
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(15.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f))
+                    .testTag("month_next_button")
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                    contentDescription = "الشهر التالي"
+                    contentDescription = "الشهر التالي",
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -591,21 +601,27 @@ fun AppContentSkeleton() {
         ),
         label = "skeleton_alpha"
     )
-    val blockColor = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha * 0.12f)
+    val skeletonBrush = Brush.linearGradient(
+        colors = listOf(
+            MaterialTheme.colorScheme.onSurface.copy(alpha = alpha * 0.055f),
+            MaterialTheme.colorScheme.primary.copy(alpha = alpha * 0.13f),
+            MaterialTheme.colorScheme.secondary.copy(alpha = alpha * 0.075f)
+        )
+    )
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(22.dp)).background(blockColor))
+        Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(22.dp)).background(skeletonBrush))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             repeat(2) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.fillMaxWidth().height(82.dp).clip(RoundedCornerShape(16.dp)).background(blockColor))
-                    Box(Modifier.fillMaxWidth(0.62f).height(12.dp).clip(RoundedCornerShape(8.dp)).background(blockColor))
+                    Box(Modifier.fillMaxWidth().height(82.dp).clip(RoundedCornerShape(16.dp)).background(skeletonBrush))
+                    Box(Modifier.fillMaxWidth(0.62f).height(12.dp).clip(RoundedCornerShape(8.dp)).background(skeletonBrush))
                 }
             }
         }
-        Box(Modifier.fillMaxWidth(0.42f).height(18.dp).clip(RoundedCornerShape(8.dp)).background(blockColor))
+        Box(Modifier.fillMaxWidth(0.42f).height(18.dp).clip(RoundedCornerShape(8.dp)).background(skeletonBrush))
         repeat(3) {
             Row(
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
@@ -614,12 +630,12 @@ fun AppContentSkeleton() {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(blockColor))
+                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(skeletonBrush))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.fillMaxWidth(0.54f).height(13.dp).clip(RoundedCornerShape(7.dp)).background(blockColor))
-                    Box(Modifier.fillMaxWidth(0.82f).height(10.dp).clip(RoundedCornerShape(7.dp)).background(blockColor))
+                    Box(Modifier.fillMaxWidth(0.54f).height(13.dp).clip(RoundedCornerShape(7.dp)).background(skeletonBrush))
+                    Box(Modifier.fillMaxWidth(0.82f).height(10.dp).clip(RoundedCornerShape(7.dp)).background(skeletonBrush))
                 }
-                Box(Modifier.width(62.dp).height(16.dp).clip(RoundedCornerShape(7.dp)).background(blockColor))
+                Box(Modifier.width(62.dp).height(16.dp).clip(RoundedCornerShape(7.dp)).background(skeletonBrush))
             }
         }
     }
@@ -656,7 +672,13 @@ fun EmptyStateCard(
             Box(
                 modifier = Modifier
                     .size(76.dp)
-                    .shadow(6.dp, iconShape, clip = false)
+                    .shadow(
+                        8.dp,
+                        iconShape,
+                        clip = false,
+                        ambientColor = accent.copy(alpha = 0.14f),
+                        spotColor = accent.copy(alpha = 0.24f)
+                    )
                     .clip(iconShape)
                     .background(
                         Brush.linearGradient(
