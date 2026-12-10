@@ -934,6 +934,32 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun deleteCreditorInvoice(invoiceId: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val invoice = creditorInvoiceDao.getById(invoiceId)
+                ?: return@withTransaction "الفاتورة غير موجودة"
+            val items = creditorInvoiceItemDao.getForInvoice(invoiceId)
+            if (items.isEmpty()) return@withTransaction "لا تحتوي الفاتورة على أصناف؛ لم يتم حذفها"
+            val debtIds = items.map { it.debtId }.toSet()
+            val linkedDebts = debtIds.mapNotNull { debtDao.getById(it) }
+            if (linkedDebts.size != debtIds.size) {
+                return@withTransaction "تعذر مطابقة جميع أصناف الفاتورة مع الديون؛ لم يتم حذف أي سجل"
+            }
+            if (linkedDebts.any { it.paidCents > 0L }) {
+                return@withTransaction "لا يمكن حذف فاتورة سُدد جزء منها؛ احتفظ بسجل المدفوعات"
+            }
+            val linkedPayments = txDao.getAll().any { it.homeDebtId in debtIds }
+            if (linkedPayments) {
+                return@withTransaction "توجد حركات مرتبطة بهذه الفاتورة؛ لا يمكن حذفها حفاظاً على سجل الخزينة"
+            }
+            creditorInvoiceItemDao.deleteForInvoice(invoiceId)
+            linkedDebts.forEach { debtDao.deleteById(it.id) }
+            creditorInvoiceDao.deleteById(invoice.id)
+            null
+        }
+        if (result != null) showToast(result) else showToast("تم حذف الفاتورة غير المسددة وأصنافها بأمان")
+    }
+
     fun payCreditorInvoiceItem(debtId: Long, paymentCents: Long, requestId: String) = viewModelScope.launch {
         if (debtId <= 0L || paymentCents <= 0L || requestId.isBlank()) {
             showToast("أدخل مبلغ تسديد صحيحاً")
