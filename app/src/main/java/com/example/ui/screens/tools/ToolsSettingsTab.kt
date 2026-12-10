@@ -1,5 +1,7 @@
 package com.example.ui.screens.tools
 
+import com.example.BuildConfig
+
 import com.example.data.backup.GoogleDriveBackupService
 import coil.compose.AsyncImage
 import java.io.File
@@ -903,6 +905,71 @@ fun LazyListScope.toolsSettingsTab(
                         }
                     }
                     Spacer(Modifier.height(6.dp))
+                }
+            }
+        }
+    }
+
+    // About the app: reuse the same private profile photo without uploading or duplicating it.
+    item {
+        SandooqiCard {
+            SectionHeader(
+                title = "حول التطبيق",
+                subtitle = "حساباتي V4 Emerald",
+                icon = Icons.Rounded.Info
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(68.dp)
+                        .clip(CircleShape)
+                        .border(
+                            2.dp,
+                            Brush.linearGradient(listOf(com.example.ui.theme.EmeraldMain, ElectricBlue)),
+                            CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (!profilePhotoPath.isNullOrBlank() && File(profilePhotoPath).isFile) {
+                        AsyncImage(
+                            model = File(profilePhotoPath),
+                            contentDescription = "صورتك في حول التطبيق",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().clip(CircleShape)
+                        )
+                    } else {
+                        Icon(
+                            Icons.Rounded.AccountCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(40.dp)
+                        )
+                    }
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        "حساباتي V4 Emerald",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "إدارة مالية وعملية واضحة لحساباتك ومشترياتك وورشتك.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        "الإصدار ${BuildConfig.VERSION_NAME}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }
