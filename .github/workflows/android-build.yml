@@ -44,7 +44,7 @@ jobs:
           gradle-version: "9.3.1"
 
       - name: Run unit tests and build debug APK
-        # Retry transient Maven Central rate limits; do not hide actual build failures.
+        # Validate shared core classification, Android parity tests, and debug APK; retry transient Maven Central rate limits.
         shell: bash
         run: |
           for attempt in 1 2 3; do
