@@ -483,32 +483,57 @@ fun LazyListScope.toolsSettingsTab(
             Spacer(Modifier.height(8.dp))
             Text(settingsLanguageText(state.settings.language, "palette_label"), style = MaterialTheme.typography.labelMedium)
             Spacer(Modifier.height(6.dp))
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                SandooqiPalettes.all.forEach { palette ->
-                    FilterChip(
-                        selected = state.settings.themeStyle == palette.key,
-                        onClick = { viewModel.setThemeStyle(palette.key) },
-                        label = { Text(palette.label, maxLines = 1) },
-                        leadingIcon = {
-                            Box(
-                                modifier = Modifier
-                                    .size(13.dp)
-                                    .clip(RoundedCornerShape(50))
-                                    .background(
-                                        Brush.horizontalGradient(
-                                            listOf(
-                                                palette.lightPrimary,
-                                                palette.lightSecondary
-                                            )
-                                        )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SandooqiPalettes.all.chunked(2).forEach { paletteRow ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        paletteRow.forEach { palette ->
+                            val selected = state.settings.themeStyle == palette.key
+                            Surface(
+                                onClick = { viewModel.setThemeStyle(palette.key) },
+                                modifier = Modifier.weight(1f).testTag("theme_palette_${palette.key}"),
+                                shape = RoundedCornerShape(15.dp),
+                                color = if (selected) palette.lightContainer.copy(alpha = 0.72f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                tonalElevation = if (selected) 2.dp else 0.dp,
+                                shadowElevation = if (selected) 3.dp else 1.dp,
+                                border = androidx.compose.foundation.BorderStroke(
+                                    if (selected) 2.dp else 1.dp,
+                                    if (selected) palette.lightPrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.42f)
+                                )
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(width = 38.dp, height = 34.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(Brush.horizontalGradient(listOf(palette.lightPrimary, palette.lightSecondary)))
                                     )
-                            )
-                        },
-                        modifier = Modifier.testTag("theme_palette_${palette.key}")
-                    )
+                                    Text(
+                                        text = palette.label,
+                                        modifier = Modifier.weight(1f),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+                                        maxLines = 2
+                                    )
+                                    if (selected) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.CheckCircle,
+                                            contentDescription = settingsLanguageText(state.settings.language, "selected"),
+                                            tint = palette.lightPrimary,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (paletteRow.size == 1) Spacer(Modifier.weight(1f))
+                    }
                 }
             }
             Spacer(Modifier.height(8.dp))
