@@ -234,6 +234,7 @@ private fun ClientsBookAndServiceSection(
     var svcThread by remember { mutableStateOf("") }
     var svcSupplies by remember { mutableStateOf("") }
     var svcPaid by remember { mutableStateOf("") }
+    var pendingCancelServiceId by remember { mutableStateOf<Long?>(null) }
 
     val metersVal = MoneyFormat.normalizeDigits(svcMeters).replace(",", ".").toDoubleOrNull() ?: 0.0
     val rateCents = MoneyFormat.parseToCents(svcRate) ?: 0L
@@ -723,15 +724,33 @@ private fun ClientsBookAndServiceSection(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("${svc.client} — ${svc.item} (${svc.meters}م)", style = MaterialTheme.typography.titleSmall)
-                            Text("الثمن: ${MoneyFormat.formatDzd(svc.priceCents, privacy)} • الربح: ${MoneyFormat.formatDzd(profit, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, color = IncomeGreen)
+                            if (svc.isCancelled) Text("ملغاة — محفوظة في السجل", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
+                            Text("الثمن: ${MoneyFormat.formatDzd(svc.priceCents, privacy)} • الربح: ${MoneyFormat.formatDzd(profit, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, color = if (svc.isCancelled) MaterialTheme.colorScheme.onSurfaceVariant else IncomeGreen)
                         }
-                        IconButton(onClick = { viewModel.deleteSewService(svc.id) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
+                        if (svc.isCancelled) {
+                            TextButton(onClick = { viewModel.restoreSewService(svc.id) }) { Text("استعادة") }
+                        } else {
+                            TextButton(onClick = { pendingCancelServiceId = svc.id }) { Text("إلغاء الخدمة", color = ExpenseRed) }
                         }
                     }
                 }
             }
         }
+    }
+    val servicePendingCancellation = state.sewServices.firstOrNull { it.id == pendingCancelServiceId }
+    if (servicePendingCancellation != null) {
+        AlertDialog(
+            onDismissRequest = { pendingCancelServiceId = null },
+            title = { Text("تأكيد إلغاء خدمة الخياطة") },
+            text = { Text("هل تريد إلغاء خدمة ${servicePendingCancellation.client} — ${servicePendingCancellation.item}؟ سيبقى السجل محفوظاً، ولن تُحذف حركات القبض والمصاريف من الصندوق ولن يُسجّل استرداد تلقائي.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.cancelSewService(servicePendingCancellation.id)
+                    pendingCancelServiceId = null
+                }) { Text("تأكيد الإلغاء", color = ExpenseRed) }
+            },
+            dismissButton = { TextButton(onClick = { pendingCancelServiceId = null }) { Text("تراجع") } }
+        )
     }
 }
 
