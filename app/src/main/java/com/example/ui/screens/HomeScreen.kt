@@ -157,7 +157,7 @@ fun HomeScreen(
         item {
             HomeDashboardBanner(monthLabel = DateUtils.formatYM(state.currentYM))
         }
-        // Main balance receives a full-width hero tile; expenses and debts stay one tap away.
+        // Primary dashboard hierarchy: total wealth, then monthly income and expenses.
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 HomeAccountTile(
@@ -172,25 +172,33 @@ fun HomeScreen(
                 ) { viewModel.selectTab(MainNavTab.TREASURY) }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(11.dp)
                 ) {
-                    HomeAccountTile(
-                        label = "المصروفات",
-                        amount = rep.combinedRecordedExpenseCents,
+                    HomeMetricCard(
+                        label = "إيرادات العائلة",
+                        amount = rep.family.externalIncomeCents,
+                        privacy = privacy,
+                        accent = IncomeGreen,
+                        icon = Icons.Rounded.TrendingUp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    HomeMetricCard(
+                        label = "مصروفات العائلة",
+                        amount = rep.family.recordedExpenseCents,
                         privacy = privacy,
                         accent = ExpenseRed,
                         icon = Icons.Rounded.TrendingDown,
-                        modifier = Modifier.weight(1f).heightIn(min = 146.dp)
-                    ) { viewModel.selectTab(MainNavTab.EXPENSES) }
-                    HomeAccountTile(
-                        label = "الديون",
-                        amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
-                        privacy = privacy,
-                        accent = GoldAccent,
-                        icon = Icons.Rounded.ReceiptLong,
-                        modifier = Modifier.weight(1f).heightIn(min = 146.dp)
-                    ) { viewModel.selectTab(MainNavTab.DEBTS) }
+                        modifier = Modifier.weight(1f)
+                    )
                 }
+                HomeMetricCard(
+                    label = "الديون والالتزامات",
+                    amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
+                    privacy = privacy,
+                    accent = GoldAccent,
+                    icon = Icons.Rounded.ReceiptLong,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
 
@@ -225,34 +233,7 @@ fun HomeScreen(
             }
         }
 
-        item {
-            SectionHeader(
-                title = "حركة العائلة هذا الشهر",
-                subtitle = "ملخص الإيرادات والمصروفات المسجلة",
-                icon = Icons.Rounded.Insights
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(11.dp)
-            ) {
-                HomeMetricCard(
-                    label = "إيرادات العائلة",
-                    amount = rep.family.externalIncomeCents,
-                    privacy = privacy,
-                    accent = IncomeGreen,
-                    icon = Icons.Rounded.TrendingUp,
-                    modifier = Modifier.weight(1f)
-                )
-                HomeMetricCard(
-                    label = "مصروفات العائلة",
-                    amount = rep.family.recordedExpenseCents,
-                    privacy = privacy,
-                    accent = ExpenseRed,
-                    icon = Icons.Rounded.TrendingDown,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
+
         // Premium monthly overview
         // Three compact dashboard actions replace the global bottom add button.
         item {
