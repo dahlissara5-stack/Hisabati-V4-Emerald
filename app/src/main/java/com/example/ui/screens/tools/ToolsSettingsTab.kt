@@ -2,14 +2,17 @@ package com.example.ui.screens.tools
 
 import com.example.data.backup.GoogleDriveBackupService
 import coil.compose.AsyncImage
+import java.io.File
 import androidx.compose.ui.layout.ContentScale
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -44,6 +47,9 @@ fun LazyListScope.toolsSettingsTab(
     viewModel: SandooqiViewModel,
     storageSummaryText: String,
     biometricAvailable: Boolean,
+    profilePhotoPath: String?,
+    onPickProfilePhoto: () -> Unit,
+    onRemoveProfilePhoto: () -> Unit,
     newMember: String,
     onNewMemberChange: (String) -> Unit,
     selectedFamilyModeMember: String,
@@ -94,6 +100,79 @@ fun LazyListScope.toolsSettingsTab(
 ) {
     // Private GitHub release updater
     item { PrivateReleaseUpdaterCard() }
+
+    // Private profile image: stored only in noBackupFilesDir on this device.
+    item {
+        SandooqiCard {
+            SectionHeader(
+                title = "الصورة الشخصية",
+                subtitle = "تظهر أعلى الصفحة الرئيسية، وتبقى محفوظة على هذا الهاتف فقط.",
+                icon = Icons.Rounded.AccountCircle
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(76.dp)
+                        .clip(CircleShape)
+                        .border(2.dp, Brush.linearGradient(listOf(com.example.ui.theme.EmeraldMain, ElectricBlue)), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (!profilePhotoPath.isNullOrBlank() && File(profilePhotoPath).isFile) {
+                        AsyncImage(
+                            model = File(profilePhotoPath),
+                            contentDescription = "الصورة الشخصية",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().clip(CircleShape)
+                        )
+                    } else {
+                        Icon(
+                            Icons.Rounded.AccountCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(42.dp)
+                        )
+                    }
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Text(
+                        if (profilePhotoPath.isNullOrBlank()) "لم تختر صورة شخصية بعد" else "صورتك الشخصية محفوظة محلياً",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = onPickProfilePhoto,
+                            modifier = Modifier.weight(1f).testTag("settings_pick_profile_photo")
+                        ) {
+                            Icon(Icons.Rounded.AddAPhoto, contentDescription = null)
+                            Spacer(Modifier.width(5.dp))
+                            Text(if (profilePhotoPath.isNullOrBlank()) "اختيار صورة" else "تغيير")
+                        }
+                        OutlinedButton(
+                            onClick = onRemoveProfilePhoto,
+                            enabled = !profilePhotoPath.isNullOrBlank(),
+                            modifier = Modifier.testTag("settings_remove_profile_photo")
+                        ) {
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = null)
+                            Text("إزالة")
+                        }
+                    }
+                }
+            }
+            Text(
+                "لا تُرفع الصورة إلى GitHub أو Google Drive، ولا تدخل ضمن النسخ الاحتياطية. حذف التطبيق أو تغيير الهاتف لا ينقلها تلقائياً.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
 
     // 1. Family Members & Restricted Entry Mode
     item {
