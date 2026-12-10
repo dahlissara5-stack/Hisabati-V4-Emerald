@@ -35,6 +35,8 @@ import com.example.domain.CatalogDefaults
 import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
+import com.example.domain.SewingPieceLine
+import com.example.domain.SewingPiecePricing
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SandooqiCard
@@ -504,6 +506,15 @@ private fun OrderListControls(
                         softWrap = true,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Start
                     )
+                    val savedPieceLines = remember(order.id, order.pieceLinesJson) { SewingPiecePricing.decode(order.pieceLinesJson) }
+                    if (savedPieceLines.isNotEmpty()) {
+                        Column(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("تفاصيل الأعمال بالقطعة:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            savedPieceLines.forEach { line ->
+                                Text("${line.name}: ${line.quantity} × ${MoneyFormat.formatDzd(line.unitPriceCents, privacy)} = ${MoneyFormat.formatDzd(SewingPiecePricing.lineTotalCents(line) ?: 0L, privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
                     if (order.fabricsSummary.isNotBlank()) {
                         Text("تفاصيل الأقمشة: ${order.fabricsSummary}", modifier = Modifier.fillMaxWidth().padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, softWrap = true)
                     }
@@ -907,6 +918,13 @@ private fun NewOrderBuilderCard(
     var fabBuyRateText by remember { mutableStateOf("") }
     val fabricLines = remember { mutableStateListOf<DraftFabricLine>() }
 
+    // Piece-priced work lines are independent from meter-priced fabric/labor lines.
+    var showPieceWork by remember { mutableStateOf(false) }
+    var pieceName by remember { mutableStateOf("") }
+    var pieceQuantityText by remember { mutableStateOf("1") }
+    var pieceUnitPriceText by remember { mutableStateOf("") }
+    val pieceLines = remember { mutableStateListOf<SewingPieceLine>() }
+
     // Fabric consumption from workshop meter stock (separate from customer-owned fabric).
     var selectedFabricStockId by remember { mutableStateOf<Long?>(null) }
     var fabricUsedMetersText by remember { mutableStateOf("") }
@@ -946,16 +964,19 @@ private fun NewOrderBuilderCard(
 
     val totalMeters = fabricLines.sumOf { it.meters }
     val fabricLaborCents = fabricLines.sumOf { it.lineLaborCents }
+    val pieceLaborCents = SewingPiecePricing.totalCents(pieceLines)
+    val safePieceLaborCents = pieceLaborCents ?: 0L
+    val piecePricingValid = pieceLaborCents != null
     val workshopFabricsPriceCents = fabricLines.sumOf { it.customerFabricPriceCents }
     val workshopFabricsBuyCostCents = fabricLines.sumOf { it.workshopBuyCostCents }
     val suppliesCostCents = supplyLines.sumOf { it.costCents }
     val flatLaborCents = MoneyFormat.parseToCents(flatLaborText) ?: 0L
     val alkafCents = MoneyFormat.parseToCents(alkafText) ?: 0L
     val adjustmentCents = MoneyFormat.parseToCents(adjustmentText) ?: 0L
-    val preAdjustmentCents = fabricLaborCents + flatLaborCents + alkafCents + workshopFabricsPriceCents + suppliesCostCents
+    val preAdjustmentCents = fabricLaborCents + safePieceLaborCents + flatLaborCents + alkafCents + workshopFabricsPriceCents + suppliesCostCents
     val pricingInputsValid = listOf(
-        fabricLaborCents, flatLaborCents, alkafCents, workshopFabricsPriceCents, suppliesCostCents
-    ).all { it >= 0L }
+        fabricLaborCents, safePieceLaborCents, flatLaborCents, alkafCents, workshopFabricsPriceCents, suppliesCostCents
+    ).all { it >= 0L } && piecePricingValid
     // A negative adjustment is a discount; it may never exceed the pre-discount subtotal.
     val calculatedOrderTotal = if (pricingInputsValid) {
         LedgerCalculator.orderTotalAfterAdjustment(preAdjustmentCents, adjustmentCents)
@@ -982,7 +1003,7 @@ private fun NewOrderBuilderCard(
         estUtilities >= 0L && estMachineWear >= 0L && estExtra >= 0L &&
         estWastagePct.isFinite() && estWastagePct >= 0.0 &&
         estProfitPct.isFinite() && estProfitPct >= 0.0 &&
-        fabricLines.all { it.source == fabSource }
+        fabricLines.all { it.source == fabSource } && piecePricingValid
     val estSuggestedCents = if (estimatorInputsValid) Math.round(estBaseCost * (1.0 + estProfitPct / 100.0)) else 0L
 
     val knownClients = remember(state.orders, state.measurements, state.sewServices) {
@@ -1139,6 +1160,43 @@ private fun NewOrderBuilderCard(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("${f.name} (${f.meters} م) — ${if (f.source == "workshop") "الورشة" else "الزبونة"}", style = MaterialTheme.typography.bodySmall)
                     IconButton(onClick = { fabricLines.removeAt(idx) }) { Icon(Icons.Rounded.Close, contentDescription = "إزالة") }
+                }
+            }
+        }
+
+        // Piece-priced work, such as items made and charged per piece.
+        Spacer(Modifier.height(8.dp))
+        FilledTonalButton(onClick = { showPieceWork = !showPieceWork }, modifier = Modifier.fillMaxWidth()) {
+            Text("أعمال تُحسب بالقطعة (${pieceLines.size}) — ${MoneyFormat.formatDzd(safePieceLaborCents)}")
+        }
+        if (showPieceWork) {
+            Spacer(Modifier.height(6.dp))
+            Text("أضف كل عمل يُحاسب بعدد القطع، حتى لو احتوت الطلبية نفسها على أعمال بالمتر.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(value = pieceName, onValueChange = { pieceName = it }, label = { Text("اسم العمل / القطعة") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(value = pieceQuantityText, onValueChange = { pieceQuantityText = it }, label = { Text("عدد القطع") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
+                OutlinedTextField(value = pieceUnitPriceText, onValueChange = { pieceUnitPriceText = it }, label = { Text("سعر القطعة (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+            }
+            val draftPieceQuantity = MoneyFormat.normalizeDigits(pieceQuantityText).toIntOrNull() ?: 0
+            val draftPiecePrice = MoneyFormat.parseToCents(pieceUnitPriceText) ?: 0L
+            val draftPieceLine = SewingPieceLine(pieceName.trim(), draftPieceQuantity, draftPiecePrice)
+            val draftPieceTotal = SewingPiecePricing.lineTotalCents(draftPieceLine)
+            Button(
+                onClick = {
+                    if (draftPieceTotal != null) {
+                        pieceLines.add(draftPieceLine)
+                        pieceName = ""
+                        pieceQuantityText = "1"
+                        pieceUnitPriceText = ""
+                    }
+                },
+                enabled = draftPieceTotal != null,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("+ إضافة العمل بالقطعة") }
+            pieceLines.forEachIndexed { index, line ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("${line.name}: ${line.quantity} × ${MoneyFormat.formatDzd(line.unitPriceCents)} = ${MoneyFormat.formatDzd(SewingPiecePricing.lineTotalCents(line) ?: 0L)}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    IconButton(onClick = { pieceLines.removeAt(index) }) { Icon(Icons.Rounded.Close, contentDescription = "إزالة العمل") }
                 }
             }
         }
@@ -1389,7 +1447,7 @@ private fun NewOrderBuilderCard(
                 TextButton(
                     enabled = estimatorInputsValid && estSuggestedCents > 0L,
                     onClick = {
-                        val alreadyCharged = fabricLaborCents + workshopFabricsPriceCents + suppliesCostCents + alkafCents + adjustmentCents
+                        val alreadyCharged = fabricLaborCents + safePieceLaborCents + workshopFabricsPriceCents + suppliesCostCents + alkafCents + adjustmentCents
                         val remainingSuggestedPrice = (estSuggestedCents - alreadyCharged).coerceAtLeast(0L)
                         flatLaborText = MoneyFormat.formatNumberOnly(remainingSuggestedPrice)
                     }
@@ -1427,7 +1485,7 @@ private fun NewOrderBuilderCard(
                 }
                 Text("المجموع النهائي للطلبية: ${MoneyFormat.formatDzd(grandTotalCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleMedium, color = EmeraldMain)
                 Text(
-                    "أجرة الخياطة: ${MoneyFormat.formatDzd(fabricLaborCents + flatLaborCents + alkafCents)} (منها الكف ${MoneyFormat.formatDzd(alkafCents)}) • قماش الورشة: ${MoneyFormat.formatDzd(workshopFabricsPriceCents)} • لوازم: ${MoneyFormat.formatDzd(suppliesCostCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                    "أجرة الخياطة بالمتر: ${MoneyFormat.formatDzd(fabricLaborCents)} • أجرة الأعمال بالقطعة: ${MoneyFormat.formatDzd(safePieceLaborCents)} • الأتعاب الأخرى: ${MoneyFormat.formatDzd(flatLaborCents + alkafCents)} • قماش الورشة: ${MoneyFormat.formatDzd(workshopFabricsPriceCents)} • لوازم: ${MoneyFormat.formatDzd(suppliesCostCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.bodySmall
                 )
                 if (!adjustmentValid) Text("الخصم أكبر من المجموع أو توجد قيمة سالبة غير صالحة", color = ExpenseRed, style = MaterialTheme.typography.bodySmall)
@@ -1464,7 +1522,7 @@ private fun NewOrderBuilderCard(
                     totalCents = grandTotalCents,
                     depositCents = dep,
                     materialCostCents = workshopFabricsBuyCostCents + suppliesCostCents,
-                    laborCents = fabricLaborCents + flatLaborCents + alkafCents,
+                    laborCents = fabricLaborCents + safePieceLaborCents + flatLaborCents + alkafCents,
                     dueISO = dueISO,
                     fittingISO = fittingISO,
                     fabricsSummary = fabText,
@@ -1474,6 +1532,7 @@ private fun NewOrderBuilderCard(
                     suppliesSummary = supText,
                     workshopFabricBuyCents = workshopFabricsBuyCostCents,
                     stockDeductions = stockDeductions,
+                    pieceLinesJson = SewingPiecePricing.encode(pieceLines),
                     onSaved = onSaved
                 )
             },
