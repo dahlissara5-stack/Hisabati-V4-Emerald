@@ -2087,6 +2087,46 @@ private fun CreditorInvoicesSection(
 
             if (state.creditorInvoices.isNotEmpty()) {
                 Divider()
+                Text("ملخص حساب كل محل", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                state.creditorInvoices.groupBy { it.creditor.trim() }.toSortedMap().forEach { (shopName, shopInvoices) ->
+                    val shopInvoiceIds = shopInvoices.map { it.id }.toSet()
+                    val shopItems = state.creditorInvoiceItems.filter { it.invoiceId in shopInvoiceIds }
+                    val shopDebtIds = shopItems.map { it.debtId }.toSet()
+                    val shopTotal = shopInvoices.sumOf { it.totalCents }
+                    val shopPaid = shopItems.sumOf { item ->
+                        state.debts.firstOrNull { it.id == item.debtId }?.paidCents ?: 0L
+                    }
+                    val shopRemaining = (shopTotal - shopPaid).coerceAtLeast(0L)
+                    val shopPayments = state.transactions
+                        .filter { it.accountId == "family" && it.type == "out" && it.homeDebtId != null && it.homeDebtId in shopDebtIds }
+                        .sortedWith(compareByDescending<com.example.data.local.TransactionEntity> { it.dateISO }.thenByDescending { it.id })
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(shopName, fontWeight = FontWeight.Bold)
+                            Text("الفواتير: ${shopInvoices.size}  •  الإجمالي: ${MoneyFormat.formatDzd(shopTotal, state.settings.privacyMode)}")
+                            Text("المدفوع: ${MoneyFormat.formatDzd(shopPaid, state.settings.privacyMode)}  •  المتبقي: ${MoneyFormat.formatDzd(shopRemaining, state.settings.privacyMode)}", fontWeight = FontWeight.SemiBold)
+                            if (shopPayments.isNotEmpty()) {
+                                Divider()
+                                Text("سجل دفعات المحل", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                shopPayments.forEach { payment ->
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(payment.name, style = MaterialTheme.typography.bodySmall)
+                                            Text(payment.dateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                        Text(MoneyFormat.formatDzd(payment.amountCents, state.settings.privacyMode), fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Divider()
                 Text("سجل فواتير المحلات", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 state.creditorInvoices.forEach { invoice ->
                     val invoiceItems = state.creditorInvoiceItems.filter { it.invoiceId == invoice.id }
