@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.sandooqi.dzappk.emerald"
     minSdk = 24
     targetSdk = 36
-    versionCode = 26
-    versionName = "2.16"
+    versionCode = 27
+    versionName = "2.17"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
