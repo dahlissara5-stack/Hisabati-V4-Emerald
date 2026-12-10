@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
@@ -241,52 +242,48 @@ fun SandooqiBottomNav(
     language: String = "ar",
     modifier: Modifier = Modifier,
 ) {
-    // Preserve the agreed five destinations and their original navigation behavior.
+    // Orion-inspired compact floating pill: the active destination expands to show its label.
     val visibleTabs = if (familyEntryOnlyMode) {
         listOf(MainNavTab.EXPENSES)
     } else {
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
-    val barShape = RoundedCornerShape(24.dp)
     val scheme = MaterialTheme.colorScheme
-    val shellBrush = Brush.linearGradient(
-        listOf(
-            scheme.surface,
-            scheme.surfaceVariant.copy(alpha = 0.96f),
-            scheme.surface
-        )
-    )
-    Surface(
-        color = Color.Transparent,
-        contentColor = scheme.onSurface,
-        shape = barShape,
-        tonalElevation = 5.dp,
-        shadowElevation = 14.dp,
-        border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.24f)),
-        modifier = modifier
-            .fillMaxWidth()
-            .shadow(14.dp, barShape, clip = false)
+    BoxWithConstraints(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier = Modifier
-                .background(shellBrush, barShape)
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 5.dp, vertical = 5.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically
+        val labelExtraWidth = 58.dp
+        val itemWidth = ((maxWidth - 16.dp - labelExtraWidth - 8.dp) / visibleTabs.size)
+            .coerceIn(34.dp, 48.dp)
+        Surface(
+            color = scheme.surfaceVariant.copy(alpha = 0.97f),
+            contentColor = scheme.onSurface,
+            shape = CircleShape,
+            tonalElevation = 3.dp,
+            shadowElevation = 12.dp,
+            border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.72f)),
+            modifier = Modifier.shadow(12.dp, CircleShape, clip = false)
         ) {
-            visibleTabs.forEach { tab ->
-                val isSelected = selectedTab == tab ||
-                    (tab == MainNavTab.EXPENSES && selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.DEBTS, MainNavTab.BUDGET))
-                NavPrimaryItem(
-                    tab = tab,
-                    selected = isSelected,
-                    modifier = Modifier.weight(1f),
-                    iconStyle = iconStyle,
-                    language = language,
-                    onClick = { onSelectTab(tab) }
-                )
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                visibleTabs.forEach { tab ->
+                    val isSelected = selectedTab == tab ||
+                        (tab == MainNavTab.EXPENSES && selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.DEBTS, MainNavTab.BUDGET))
+                    NavPrimaryItem(
+                        tab = tab,
+                        selected = isSelected,
+                        itemWidth = itemWidth,
+                        labelExtraWidth = labelExtraWidth,
+                        iconStyle = iconStyle,
+                        language = language,
+                        onClick = { onSelectTab(tab) }
+                    )
+                }
             }
         }
     }
@@ -296,58 +293,61 @@ fun SandooqiBottomNav(
 private fun NavPrimaryItem(
     tab: MainNavTab,
     selected: Boolean,
-    modifier: Modifier = Modifier,
+    itemWidth: androidx.compose.ui.unit.Dp,
+    labelExtraWidth: androidx.compose.ui.unit.Dp,
     iconStyle: String = "dynamic",
     language: String = "ar",
     onClick: () -> Unit
 ) {
-    val activeColor = MaterialTheme.colorScheme.primary
-    val activeContent = MaterialTheme.colorScheme.onPrimary
-    val inactiveContent = MaterialTheme.colorScheme.onSurfaceVariant
-    val shape = RoundedCornerShape(21.dp)
-    val iconSize = if (selected) 24.dp else 21.dp
+    val scheme = MaterialTheme.colorScheme
+    val label = bottomNavLabel(tab, language)
     Surface(
         onClick = onClick,
-        modifier = modifier
-            .height(60.dp)
+        modifier = Modifier
+            .animateContentSize(animationSpec = tween(durationMillis = 220))
+            .width(itemWidth + if (selected) labelExtraWidth else 0.dp)
+            .height(48.dp)
             .testTag("nav_tab_${tab.route}"),
-        shape = shape,
-        color = if (selected) activeColor else Color.Transparent,
-        contentColor = if (selected) activeContent else inactiveContent,
-        tonalElevation = if (selected) 3.dp else 0.dp,
-        shadowElevation = if (selected) 7.dp else 0.dp,
-        border = if (selected) BorderStroke(1.dp, activeContent.copy(alpha = 0.24f)) else null
+        shape = CircleShape,
+        color = if (selected) scheme.secondaryContainer else Color.Transparent,
+        contentColor = if (selected) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+        tonalElevation = if (selected) 1.dp else 0.dp
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 5.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = if (selected) 8.dp else 4.dp),
+            horizontalArrangement = if (selected) Arrangement.Start else Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = tabIcon(tab, selected, iconStyle),
-                contentDescription = bottomNavLabel(tab, language),
-                tint = if (selected) activeContent else inactiveContent,
-                modifier = Modifier.size(iconSize)
+                contentDescription = label,
+                tint = if (selected) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp)
             )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = bottomNavLabel(tab, language),
-                color = if (selected) activeContent else inactiveContent,
-                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                fontSize = 10.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(3.dp))
-            Box(
-                Modifier
-                    .width(if (selected) 16.dp else 0.dp)
-                    .height(2.5.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(activeContent)
-            )
+            androidx.compose.animation.AnimatedVisibility(
+                visible = selected,
+                enter = androidx.compose.animation.expandHorizontally(
+                    animationSpec = tween(220),
+                    expandFrom = Alignment.Start
+                ) + androidx.compose.animation.fadeIn(tween(160)),
+                exit = androidx.compose.animation.shrinkHorizontally(
+                    animationSpec = tween(160),
+                    shrinkTowards = Alignment.Start
+                ) + androidx.compose.animation.fadeOut(tween(100))
+            ) {
+                Text(
+                    text = label,
+                    modifier = Modifier.padding(start = 6.dp),
+                    color = scheme.onSecondaryContainer,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
