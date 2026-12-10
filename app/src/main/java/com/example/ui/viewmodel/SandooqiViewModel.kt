@@ -1021,7 +1021,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     Pair("تغيرت بيانات الدين؛ أعد المحاولة", 0L)
                 } else {
                     val applied = allocations.sumOf { it.amountCents }
-                    val paymentTransactions = allocations.groupBy { allocation ->
+                    // Keep invoice settlements individually linked to their invoice debt line.
+                    // Legacy grouped debts retain their existing grouped-payment behavior.
+                    val invoiceDebtIds = creditorInvoiceItemDao.getAll().map { it.debtId }.toSet()
+                    val legacyAllocations = allocations.filterNot { it.debtId in invoiceDebtIds }
+                    val invoiceAllocations = allocations.filter { it.debtId in invoiceDebtIds }
+                    val legacyPaymentTransactions = legacyAllocations.groupBy { allocation ->
                         latestDebts.first { it.id == allocation.debtId }.kind
                     }.map { (kind, parts) ->
                         val partAmount = parts.sumOf { it.amountCents }
@@ -1061,6 +1066,25 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                             }
                         }
                     }
+                    val invoicePaymentTransactions = invoiceAllocations.map { allocation ->
+                        val debt = latestDebts.first { it.id == allocation.debtId }
+                        val isBill = debt.kind == "bill_debt"
+                        TransactionEntity(
+                            ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                            accountId = "family", type = "out",
+                            category = if (isBill) "bill" else "debt_payment",
+                            name = if (isBill) {
+                                "تسديد فاتورة (${debt.item}) لـ: ${debt.creditor}"
+                            } else {
+                                "تسديد دين مشتريات (${debt.item}) لـ: ${debt.creditor}"
+                            },
+                            amountCents = allocation.amountCents,
+                            creditor = debt.creditor,
+                            homeDebtId = debt.id,
+                            idempotencyKey = "creditor-payment:$requestId:invoice:${debt.id}"
+                        )
+                    }
+                    val paymentTransactions = legacyPaymentTransactions + invoicePaymentTransactions
                     val insertedIds = paymentTransactions.map { txDao.insertIfNew(it) }
                     if (insertedIds.any { it == -1L }) {
                         // Roll back every newly inserted movement if any part of this grouped request already exists.
