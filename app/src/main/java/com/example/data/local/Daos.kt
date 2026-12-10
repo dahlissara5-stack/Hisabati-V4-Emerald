@@ -496,6 +496,9 @@ interface CreditorInvoiceItemDao {
     @Query("SELECT * FROM creditor_invoice_items WHERE invoiceId = :invoiceId ORDER BY id ASC")
     fun observeForInvoice(invoiceId: Long): Flow<List<CreditorInvoiceItemEntity>>
 
+    @Query("SELECT * FROM creditor_invoice_items ORDER BY id ASC")
+    fun observeAll(): Flow<List<CreditorInvoiceItemEntity>>
+
     @Query("SELECT * FROM creditor_invoice_items WHERE invoiceId = :invoiceId ORDER BY id ASC")
     suspend fun getForInvoice(invoiceId: Long): List<CreditorInvoiceItemEntity>
 
