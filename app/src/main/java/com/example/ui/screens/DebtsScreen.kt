@@ -2039,6 +2039,7 @@ private fun CreditorInvoicesSection(
     val lines = remember { mutableStateListOf(InvoiceLineDraft()) }
     var selectedPaymentDebt by remember { mutableStateOf<CreditorDebtEntity?>(null) }
     var paymentAmount by remember { mutableStateOf("") }
+    var pendingInvoiceDelete by remember { mutableStateOf<Long?>(null) }
 
     fun parsedLines(): List<CreditorInvoiceLineInput> = lines.mapNotNull { line ->
         val quantityValue = line.quantity.trim().replace(',', '.').toDoubleOrNull()
@@ -2311,9 +2312,7 @@ private fun CreditorInvoicesSection(
                                     if (canDeleteInvoice) {
                                         IconButton(
                                             onClick = {
-                                                requestDelete("الفاتورة غير المسددة لدى ${invoice.creditor}") {
-                                                    viewModel.deleteCreditorInvoice(invoice.id)
-                                                }
+                                                pendingInvoiceDelete = invoice.id
                                             },
                                             modifier = Modifier.testTag("delete_supplier_invoice_${invoice.id}")
                                         ) {
@@ -2422,6 +2421,26 @@ private fun CreditorInvoicesSection(
             },
             dismissButton = {
                 TextButton(onClick = { selectedPaymentDebt = null; paymentAmount = "" }) { Text("إلغاء") }
+            }
+        )
+    }
+
+    pendingInvoiceDelete?.let { invoiceId ->
+        AlertDialog(
+            onDismissRequest = { pendingInvoiceDelete = null },
+            title = { Text("حذف فاتورة مشتريات") },
+            text = { Text("هل تريد حذف هذه الفاتورة وأصنافها؟ لن يُسمح بالحذف إذا وُجد أي تسديد أو حركة مرتبطة بها.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.deleteCreditorInvoice(invoiceId)
+                        pendingInvoiceDelete = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) { Text("حذف الفاتورة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingInvoiceDelete = null }) { Text("إلغاء") }
             }
         )
     }
