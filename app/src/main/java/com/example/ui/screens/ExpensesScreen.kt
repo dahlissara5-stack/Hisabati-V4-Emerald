@@ -1223,7 +1223,7 @@ fun ExpensesScreen(
             // Separate expense streams keep their own archive filters.
             item {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     listOf(
@@ -1239,7 +1239,7 @@ fun ExpensesScreen(
                                 selectedExpenseYM = state.currentYM
                             },
                             label = { Text(label, maxLines = 1) },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
                         )
                     }
                 }
