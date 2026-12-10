@@ -115,52 +115,38 @@ object LedgerCalculator {
         return allocations.takeIf { left == 0L }
     }
 
-    fun orderTotalAfterAdjustment(subtotalCents: Long, adjustmentCents: Long): Long? {
-        if (subtotalCents < 0L || adjustmentCents < -subtotalCents) return null
-        return try { Math.addExact(subtotalCents, adjustmentCents) } catch (_: ArithmeticException) { null }
-    }
+    fun orderTotalAfterAdjustment(subtotalCents: Long, adjustmentCents: Long): Long? =
+        SharedLedgerRules.orderTotalAfterAdjustment(subtotalCents, adjustmentCents)
 
     fun validateAccountTransfer(
         fromAccount: String,
         toAccount: String,
         amountCents: Long,
         availableCents: Long
-    ): String? = when {
-        fromAccount !in setOf("family", "personal", "sewing") ||
-            toAccount !in setOf("family", "personal", "sewing") ->
-            "اختر حساباً صحيحاً للتحويل"
-        fromAccount == toAccount -> "يجب اختيار حسابين مختلفين"
-        amountCents <= 0L -> "أدخل مبلغاً أكبر من الصفر"
-        amountCents > availableCents -> "الرصيد المتاح في الحساب المصدر غير كافٍ"
-        else -> null
-    }
+    ): String? = SharedLedgerRules.validateAccountTransfer(
+        fromAccount, toAccount, amountCents, availableCents
+    )
 
     fun validateManualTransaction(
         accountId: String,
         type: String,
         name: String,
         amountCents: Long
-    ): String? = when {
-        accountId !in setOf("family", "personal", "sewing") ->
-            "اختر حساباً صحيحاً"
-        type !in setOf("in", "out") ->
-            "نوع الحركة غير صحيح"
-        name.isBlank() -> "أدخل بيان الحركة"
-        amountCents <= 0L -> "أدخل مبلغاً أكبر من الصفر"
-        else -> null
-    }
+    ): String? = SharedLedgerRules.validateManualTransaction(
+        accountId, type, name, amountCents
+    )
 
     /** Normalizes the retired personal account alias to the current main account. */
     fun normalizeAccountId(accountId: String): String =
-        if (accountId == "personal") "family" else accountId
+        SharedLedgerRules.normalizeAccountId(accountId)
 
     /** Cash reserved in budget envelopes is not available for new saving or lending. */
     fun unreservedFamilyBalance(familyBalanceCents: Long, reservedEnvelopeCents: Long): Long =
-        (familyBalanceCents - reservedEnvelopeCents.coerceAtLeast(0L)).coerceAtLeast(0L)
+        SharedLedgerRules.unreservedFamilyBalance(familyBalanceCents, reservedEnvelopeCents)
 
     /** Reserved envelope cash remains part of treasury carryover; only actual savings leave it. */
     fun carryForwardAfterMonthClose(familyBalanceCents: Long, savedAmountCents: Long): Long =
-        (familyBalanceCents - savedAmountCents.coerceAtLeast(0L)).coerceAtLeast(0L)
+        SharedLedgerRules.carryForwardAfterMonthClose(familyBalanceCents, savedAmountCents)
 
     /** A linked purchase transaction cannot be removed after its debt has any recorded repayment. */
     fun isTransactionForPaidDebt(tx: TransactionEntity, debt: CreditorDebtEntity?): Boolean =
