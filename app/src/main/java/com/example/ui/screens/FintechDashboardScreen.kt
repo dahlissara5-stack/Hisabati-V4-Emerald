@@ -494,7 +494,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel,
         }
         item {
             Surface(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 0.dp) {
+                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 1.dp,
+                shadowElevation = 3.dp) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("ملخص الشهر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
@@ -536,7 +537,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel,
                 color = dashboardSurface,
                 shape = RoundedCornerShape(16.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
-                tonalElevation = 0.dp
+                tonalElevation = 1.dp,
+                shadowElevation = 3.dp
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
@@ -584,7 +586,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel,
                     color = dashboardSurface,
                     shape = RoundedCornerShape(16.dp),
                     border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
-                    tonalElevation = 0.dp
+                    tonalElevation = 1.dp,
+                shadowElevation = 3.dp
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("تذكير المصروفات الشهرية", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
@@ -613,7 +616,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel,
             val overdueDebtGroups = state.creditorGroups.count { it.hasOverdue && it.remainingCents > 0L }
             val alertsCount = overdueOrders + overdueDebtGroups + state.overdueCustomerCount + state.lowStockMaterialsCount + state.dueTodayOrdersCount
             Surface(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 0.dp) {
+                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 1.dp,
+                shadowElevation = 3.dp) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("التنبيهات والمتابعة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
@@ -671,7 +675,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel,
         item {
             val latestTransactions = state.transactions.sortedByDescending { it.dateISO }.take(5)
             Surface(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 0.dp) {
+                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 1.dp,
+                shadowElevation = 3.dp) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("آخر العمليات", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
@@ -814,7 +819,8 @@ private fun DashboardAction(label: String, icon: ImageVector, modifier: Modifier
             shape = CircleShape,
             color = surface,
             border = androidx.compose.foundation.BorderStroke(1.dp, border),
-            tonalElevation = 0.dp,
+            tonalElevation = 1.dp,
+                shadowElevation = 3.dp,
             shadowElevation = 0.dp
         ) {
             Box(contentAlignment = Alignment.Center) {
