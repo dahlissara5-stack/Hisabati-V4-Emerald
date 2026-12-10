@@ -43,6 +43,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     private val warrantyDao = db.warrantyDao()
     private val monthDao = db.monthRecordDao()
     private val budgetEnvelopeDao = db.budgetEnvelopeDao()
+    private val creditorInvoiceDao = db.creditorInvoiceDao()
+    private val creditorInvoiceItemDao = db.creditorInvoiceItemDao()
 
     private val _selectedTab = MutableStateFlow(MainNavTab.TREASURY)
     private val _reportYM = MutableStateFlow(DateUtils.currentYM())
@@ -122,13 +124,19 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         budgetMovementsFlow
     ) { balances, movements -> balances to movements }
 
+    private val invoiceDataFlow = combine(
+        creditorInvoiceDao.observeAll(),
+        creditorInvoiceItemDao.observeAll()
+    ) { invoices, items -> InvoicePart(invoices, items) }
+
     val uiState: StateFlow<SandooqiUiState> = combine(
         coreBundleFlow,
         sewingBundleFlow,
         extrasFlow,
         uiControlsFlow,
-        budgetStateFlow
-    ) { core, sew, extras, ui, budgetState ->
+        budgetStateFlow,
+        invoiceDataFlow
+    ) { core, sew, extras, ui, budgetState, invoiceData ->
         val budgetBalances = budgetState.first
         val budgetMovements = budgetState.second
         val curYm = DateUtils.currentYM()
@@ -192,6 +200,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             isAppLocked = locked,
             transactions = core.txs,
             debts = core.debts,
+            creditorInvoices = invoiceData.invoices,
+            creditorInvoiceItems = invoiceData.items,
             obligations = core.obls,
             facPlans = core.facs,
             goals = sew.goals,
@@ -2740,7 +2750,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
         return BackupManager.encodeJson(
             SandooqiBackupBundle(
-                version = 4,
+                version = 5,
                 exportedAt = DateUtils.todayISO(),
                 settings = s.settings,
                 transactions = s.transactions,
@@ -2760,7 +2770,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 monthRecords = s.monthRecords.values.toList(),
                 budgetEnvelopeBalances = s.budgetEnvelopeBalances.map { (id, balance) -> BudgetEnvelopeBalanceEntity(id, balance) },
                 budgetEnvelopeMovements = s.budgetEnvelopeMovements,
-                sewingPatterns = patternBackups
+                sewingPatterns = patternBackups,
+                creditorInvoices = s.creditorInvoices,
+                creditorInvoiceItems = s.creditorInvoiceItems
             )
         )
     }
@@ -2876,6 +2888,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 priceDao.clearAll(); priceDao.insertAll(bundle.priceChecks)
                 warrantyDao.clearAll(); warrantyDao.insertAll(bundle.warranties)
                 monthDao.clearAll(); monthDao.insertAll(bundle.monthRecords)
+                // Invoice rows are replaced atomically with the rest of the imported data.
+                creditorInvoiceItemDao.clearAll()
+                creditorInvoiceDao.clearAll()
+                if (bundle.version >= 5) {
+                    creditorInvoiceDao.insertAll(bundle.creditorInvoices)
+                    creditorInvoiceItemDao.insertAll(bundle.creditorInvoiceItems)
+                }
                 // Version 2 backups predate budget-envelope persistence. Preserve current
                 // envelope balances/history when importing those older files.
                 if (bundle.version >= 3) {
@@ -2974,7 +2993,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
             if (resetFamilyMonth) txDao.clearFamilyMonth(ym)
             if (resetSewingAccount) txDao.clearSewingAccount()
-            if (resetHomeDebts) debtDao.clearHomeAndBillDebts()
+            if (resetHomeDebts) {
+                debtDao.clearHomeAndBillDebts()
+                creditorInvoiceItemDao.clearAll()
+                creditorInvoiceDao.clearAll()
+            }
             if (resetSewDebts) debtDao.clearSewingDebts()
             null
         }
@@ -2985,6 +3008,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         db.withTransaction {
             txDao.clearAll()
             debtDao.clearAll()
+            creditorInvoiceItemDao.clearAll()
+            creditorInvoiceDao.clearAll()
             oblDao.clearAll()
             facDao.clearAll()
             goalDao.clearAll()
@@ -3055,6 +3080,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val search: Boolean,
         val monthClose: Boolean,
         val quickAdd: Boolean
+    )
+
+    private data class InvoicePart(
+        val invoices: List<CreditorInvoiceEntity>,
+        val items: List<CreditorInvoiceItemEntity>
     )
 
     private data class UiControlsPart(
