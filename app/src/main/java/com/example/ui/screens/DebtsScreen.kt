@@ -137,7 +137,7 @@ fun DebtsScreen(
     // Bills inputs
     var billName by remember { mutableStateOf("فاتورة كهرباء وغاز") }
     var billNameMenuExpanded by remember { mutableStateOf(false) }
-    val billNameOptions = listOf("فاتورة كهرباء وغاز", "فاتورة إنترنت")
+    val billNameOptions = listOf("فاتورة كهرباء وغاز", "فاتورة ماء", "فاتورة إنترنت", "فاتورة الهاتف", "فاتورة الغاز", "فاتورة الكهرباء")
     var billAmount by remember { mutableStateOf("") }
     var billCreditor by remember { mutableStateOf("") }
     var billPaid by remember { mutableStateOf(true) }
@@ -278,9 +278,16 @@ fun DebtsScreen(
                 fileName = "Hisabati_Debts_${state.currentYM}.pdf",
                 details = buildList {
                         add("تاريخ التقرير: ${DateUtils.todayISO()}")
-                        add("إجمالي أصل الديون المسجلة: ${MoneyFormat.formatDzd(state.debts.sumOf { it.amountCents }, false)}")
-                        add("إجمالي المدفوع من الديون: ${MoneyFormat.formatDzd(totalPaidDebtCents, false)}")
-                        add("إجمالي المتبقي: ${MoneyFormat.formatDzd(state.debts.sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }, false)}")
+                        val payableKinds = setOf("home_debt", "bill_debt", "rent_out", "sew_debt_out")
+                        val receivableKinds = setOf("home_debt_in", "rent_in", "personal_loan", "sew_debt_in")
+                        val payableDebts = state.debts.filter { it.kind in payableKinds }
+                        val receivableDebts = state.debts.filter { it.kind in receivableKinds }
+                        add("الديون التي عليّ — الأصل: ${MoneyFormat.formatDzd(payableDebts.sumOf { it.amountCents }, false)}")
+                        add("الديون التي عليّ — المدفوع: ${MoneyFormat.formatDzd(payableDebts.sumOf { it.paidCents.coerceAtLeast(0L) }, false)}")
+                        add("الديون التي عليّ — المتبقي: ${MoneyFormat.formatDzd(payableDebts.sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }, false)}")
+                        add("المستحقات التي لي — الأصل: ${MoneyFormat.formatDzd(receivableDebts.sumOf { it.amountCents }, false)}")
+                        add("المستحقات التي لي — المحصل: ${MoneyFormat.formatDzd(receivableDebts.sumOf { it.paidCents.coerceAtLeast(0L) }, false)}")
+                        add("المستحقات التي لي — المتبقي: ${MoneyFormat.formatDzd(receivableDebts.sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }, false)}")
                         add("الالتزامات الشهرية غير المسددة: ${MoneyFormat.formatDzd(state.unpaidObligationsCents, false)}")
                         add("")
                         add("سجل الديون والمستحقات")
@@ -1195,9 +1202,9 @@ fun DebtsScreen(
                         ) {
                             OutlinedTextField(
                                 value = billName,
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text("نوع الفاتورة") },
+                                onValueChange = { billName = it },
+                                readOnly = false,
+                                label = { Text("نوع الفاتورة أو اسم مخصص") },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = billNameMenuExpanded) },
                                 singleLine = true,
                                 modifier = Modifier.menuAnchor().fillMaxWidth()
@@ -1212,8 +1219,12 @@ fun DebtsScreen(
                                         onClick = {
                                             billName = option
                                             billNameMenuExpanded = false
-                                            if (billCreditor.isBlank() && option != "فاتورة ماء") {
-                                                billCreditor = if (option == "فاتورة كهرباء وغاز") "سونلغاز" else "اتصالات"
+                                            if (billCreditor.isBlank()) {
+                                                billCreditor = when (option) {
+                                                    "فاتورة كهرباء وغاز", "فاتورة الغاز", "فاتورة الكهرباء" -> "سونلغاز"
+                                                    "فاتورة إنترنت", "فاتورة الهاتف" -> "اتصالات"
+                                                    else -> ""
+                                                }
                                             }
                                         },
                                         trailingIcon = {
@@ -1265,11 +1276,17 @@ fun DebtsScreen(
                         Button(
                             onClick = {
                                 val c = MoneyFormat.parseToCents(billAmount) ?: 0L
-                                val m = billMonths.toIntOrNull() ?: 1
+                                val m = billMonths.toIntOrNull()
                                 val day = billDueDay.toIntOrNull()
-                                if (day != null && day in 1..31 && c > 0L) {
-                                    viewModel.addBillOrObligation(billName, c, billCreditor, DateUtils.todayISO(), billPaid, billRecurring, m, dueDayOfMonth = day)
-                                    billAmount = ""
+                                when {
+                                    billName.isBlank() -> viewModel.showToast("أدخل اسم الفاتورة")
+                                    c <= 0L -> viewModel.showToast("أدخل مبلغاً صحيحاً أكبر من الصفر")
+                                    m == null || m !in 1..120 -> viewModel.showToast("عدد الأشهر يجب أن يكون بين 1 و120")
+                                    day == null || day !in 1..31 -> viewModel.showToast("يوم الاستحقاق يجب أن يكون بين 1 و31")
+                                    else -> {
+                                        viewModel.addBillOrObligation(billName, c, billCreditor, DateUtils.todayISO(), billPaid, billRecurring, m, dueDayOfMonth = day)
+                                        billAmount = ""
+                                    }
                                 }
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -2266,6 +2283,10 @@ private fun CreditorInvoicesSection(
                         state.debts.firstOrNull { it.id == item.debtId }?.paidCents ?: 0L
                     }
                     val remaining = (invoice.totalCents - paid).coerceAtLeast(0L)
+                    val invoiceDebtIdsForDelete = invoiceItems.map { it.debtId }.toSet()
+                    val canDeleteInvoice = invoiceItems.isNotEmpty() &&
+                        invoiceItems.all { item -> state.debts.firstOrNull { it.id == item.debtId }?.paidCents == 0L } &&
+                        state.transactions.none { it.homeDebtId != null && it.homeDebtId in invoiceDebtIdsForDelete }
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
@@ -2281,11 +2302,25 @@ private fun CreditorInvoicesSection(
                                     Text(invoice.creditor, fontWeight = FontWeight.Bold)
                                     Text(invoice.invoiceDateISO, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                Text(
-                                    MoneyFormat.formatDzd(invoice.totalCents, state.settings.privacyMode),
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        MoneyFormat.formatDzd(invoice.totalCents, state.settings.privacyMode),
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    if (canDeleteInvoice) {
+                                        IconButton(
+                                            onClick = {
+                                                requestDelete("الفاتورة غير المسددة لدى ${invoice.creditor}") {
+                                                    viewModel.deleteCreditorInvoice(invoice.id)
+                                                }
+                                            },
+                                            modifier = Modifier.testTag("delete_supplier_invoice_${invoice.id}")
+                                        ) {
+                                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف الفاتورة غير المسددة", tint = MaterialTheme.colorScheme.error)
+                                        }
+                                    }
+                                }
                             }
                             Text(
                                 "المدفوع: ${MoneyFormat.formatDzd(paid, state.settings.privacyMode)}  •  المتبقي: ${MoneyFormat.formatDzd(remaining, state.settings.privacyMode)}",
