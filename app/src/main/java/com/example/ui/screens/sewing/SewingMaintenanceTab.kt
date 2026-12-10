@@ -665,7 +665,7 @@ private fun SewingMaintenanceSection(
                             title = serviceTitle,
                             details = serviceDetails,
                             costCents = (MoneyFormat.parseToCents(serviceCost) ?: 0L).coerceAtLeast(0L),
-                            operatingHoursAtService = oldRecord?.operatingHoursAtService ?: machine?.operatingHours ?: 0.0,
+                            operatingHoursAtService = oldRecord?.operatingHoursAtService ?: machine?.let { currentHours(it) } ?: 0.0,
                             nextDueHours = serviceNextHours.toDoubleOrNull() ?: 0.0,
                             nextDueDateISO = serviceNextDate
                         )
