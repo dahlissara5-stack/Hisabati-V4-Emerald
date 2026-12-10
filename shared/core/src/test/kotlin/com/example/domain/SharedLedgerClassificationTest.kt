@@ -51,7 +51,9 @@ class SharedLedgerClassificationTest {
         assertFalse(SharedLedgerClassification.isDebtRepayment(
             tx(category = "extra", name = "تسديد كراء (المحل) إلى: المالك")
         ))
-        assertFalse(SharedLedgerClassification.isDebtRepayment(
+        // Match the legacy Android rule: the explicit debt_payment category is
+        // accepted before the family-account-only legacy-name checks.
+        assertTrue(SharedLedgerClassification.isDebtRepayment(
             tx(accountId = "sewing", category = "debt_payment")
         ))
         assertFalse(SharedLedgerClassification.isDebtRepayment(
