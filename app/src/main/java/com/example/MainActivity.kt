@@ -252,8 +252,8 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                 // Match Orion's dock behavior: hide on a deliberate upward content scroll,
                 // reveal on downward scroll, and ignore tiny touch jitter.
                 when {
-                    available.y < -8f -> bottomBarVisible = false
-                    available.y > 8f -> bottomBarVisible = true
+                    available.y < -10f -> bottomBarVisible = false
+                    available.y > 10f -> bottomBarVisible = true
                 }
                 return Offset.Zero
             }
