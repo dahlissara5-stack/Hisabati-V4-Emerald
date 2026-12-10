@@ -245,15 +245,15 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     var bottomBarVisible by remember { mutableStateOf(true) }
     val bottomBarScrollConnection = remember {
         object : NestedScrollConnection {
-            override fun onPostScroll(
-                consumed: Offset,
+            override fun onPreScroll(
                 available: Offset,
                 source: NestedScrollSource
             ): Offset {
-                val verticalDelta = consumed.y
-                if (kotlin.math.abs(verticalDelta) > 1.5f) {
-                    // Hide while the content moves down; reveal when it returns up.
-                    bottomBarVisible = verticalDelta > 0f
+                // Match Orion's dock behavior: hide on a deliberate upward content scroll,
+                // reveal on downward scroll, and ignore tiny touch jitter.
+                when {
+                    available.y < -8f -> bottomBarVisible = false
+                    available.y > 8f -> bottomBarVisible = true
                 }
                 return Offset.Zero
             }
@@ -409,7 +409,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                             familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
                             iconStyle = state.settings.iconStyle,
                             language = state.settings.language,
-                            modifier = Modifier.fillMaxWidth(0.94f).padding(vertical = 2.dp)
+                            modifier = Modifier.fillMaxWidth(0.96f).padding(vertical = 2.dp)
                         )
                     }
                     }
