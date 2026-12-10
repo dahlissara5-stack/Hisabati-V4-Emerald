@@ -125,6 +125,8 @@ fun ExpensesScreen(
         }
     }
     var selectedExpenseYM by remember(state.currentYM) { mutableStateOf(state.currentYM) }
+    // Each expense source has its own monthly archive view.
+    var selectedExpenseKind by remember { mutableStateOf("all") }
     var expenseMonthMenuExpanded by remember { mutableStateOf(false) }
     var showMarketArchive by remember { mutableStateOf(false) }
 
@@ -222,20 +224,24 @@ fun ExpensesScreen(
     val archivedMarketItems = remember(state.marketItems, todayISO) {
         state.marketItems.filter { it.dateISO.isNotBlank() && it.dateISO < todayISO }
     }
-    val availableExpenseMonths = remember(state.transactions, state.currentYM) {
+    val availableExpenseMonths = remember(state.transactions, state.currentYM, selectedExpenseKind) {
         (state.transactions
-            .filter { it.category == "shop" || it.category == "fam" || it.category == "bill" }
+            .filter { tx ->
+                tx.category in setOf("shop", "fam", "bill") &&
+                    (selectedExpenseKind == "all" || tx.category == selectedExpenseKind)
+            }
             .map { it.ym } + state.currentYM)
             .distinct()
             .sortedDescending()
     }
 
-    val recentExpenses = remember(state.transactions, selectedExpenseYM, recentSearch) {
+    val recentExpenses = remember(state.transactions, selectedExpenseYM, recentSearch, selectedExpenseKind) {
         val q = recentSearch.trim().lowercase()
-        state.transactions.filter {
-            it.ym == selectedExpenseYM &&
-                (it.category == "shop" || it.category == "fam" || it.category == "bill") &&
-                (q.isEmpty() || it.name.lowercase().contains(q) || it.creditor.lowercase().contains(q) || it.expenseCategory.lowercase().contains(q))
+        state.transactions.filter { tx ->
+            tx.ym == selectedExpenseYM &&
+                tx.category in setOf("shop", "fam", "bill") &&
+                (selectedExpenseKind == "all" || tx.category == selectedExpenseKind) &&
+                (q.isEmpty() || tx.name.lowercase().contains(q) || tx.creditor.lowercase().contains(q) || tx.expenseCategory.lowercase().contains(q))
         }.sortedByDescending { it.createdAt }
     }
 
@@ -1214,9 +1220,51 @@ fun ExpensesScreen(
                 }
             }
 
+            // Separate expense streams keep their own archive filters.
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf(
+                        "all" to "الكل",
+                        "shop" to "المشتريات اليومية",
+                        "fam" to "مصاريف العائلة",
+                        "bill" to "الفواتير"
+                    ).forEach { (kind, label) ->
+                        FilterChip(
+                            selected = selectedExpenseKind == kind,
+                            onClick = {
+                                selectedExpenseKind = kind
+                                selectedExpenseYM = state.currentYM
+                            },
+                            label = { Text(label, maxLines = 1) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+
             // Recent Purchases grouped by day
             item {
-                SectionHeader(title = if (selectedExpenseYM == state.currentYM) "مشتريات ومصاريف الشهر" else "أرشيف المصاريف الشهرية", icon = Icons.Rounded.Receipt)
+                SectionHeader(
+                    title = if (selectedExpenseYM == state.currentYM) {
+                        when (selectedExpenseKind) {
+                            "shop" -> "المشتريات اليومية"
+                            "fam" -> "مصاريف العائلة"
+                            "bill" -> "الفواتير"
+                            else -> "مشتريات ومصاريف الشهر"
+                        }
+                    } else {
+                        when (selectedExpenseKind) {
+                            "shop" -> "أرشيف المشتريات اليومية"
+                            "fam" -> "أرشيف مصاريف العائلة"
+                            "bill" -> "أرشيف الفواتير"
+                            else -> "أرشيف المصاريف الشهرية"
+                        }
+                    },
+                    icon = Icons.Rounded.Receipt
+                )
                 Spacer(Modifier.height(6.dp))
                 Box {
                     OutlinedButton(
