@@ -4,6 +4,8 @@ import com.example.data.backup.BackupManager
 import com.example.data.backup.SandooqiBackupBundle
 import com.example.data.backup.SewingPatternBackup
 import com.example.data.local.CreditorDebtEntity
+import com.example.data.local.CreditorInvoiceEntity
+import com.example.data.local.CreditorInvoiceItemEntity
 import com.example.data.local.MonthRecordEntity
 import com.example.data.local.ObligationEntity
 import com.example.data.local.SandooqiSettings
@@ -751,6 +753,39 @@ class SandooqiDomainUnitTest {
         assertNull(BackupManager.decodeJson(futureBackup))
     }
 
+
+    @Test
+    fun backupManager_roundTripsSupplierInvoicesAndLineItemsInVersionFive() {
+        val invoice = CreditorInvoiceEntity(
+            id = 12L,
+            creditor = "محل النور",
+            invoiceDateISO = "2026-12-03",
+            ym = "2026-12",
+            totalCents = 15_500L,
+            note = "مشتريات بالدين",
+            createdAt = 1_796_000_000_000L
+        )
+        val item = CreditorInvoiceItemEntity(
+            id = 24L,
+            invoiceId = 12L,
+            debtId = 37L,
+            itemName = "قماش",
+            quantity = 2.5,
+            unitPriceCents = 6_200L,
+            totalCents = 15_500L
+        )
+        val encoded = BackupManager.encodeJson(
+            emptyBackupBundle(version = 5).copy(
+                creditorInvoices = listOf(invoice),
+                creditorInvoiceItems = listOf(item)
+            )
+        )
+
+        val decoded = BackupManager.decodeJson(encoded)
+
+        assertEquals(listOf(invoice), decoded?.creditorInvoices)
+        assertEquals(listOf(item), decoded?.creditorInvoiceItems)
+    }
 
     @Test
     fun monthClose_keepsReservedBudgetEnvelopeCashInTreasuryCarryover() {
