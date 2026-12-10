@@ -59,6 +59,8 @@ import com.example.ui.components.StatTile
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.IncomeGreen
+import com.example.data.local.CreditorDebtEntity
+import com.example.ui.viewmodel.CreditorInvoiceLineInput
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 
@@ -564,6 +566,10 @@ fun DebtsScreen(
                             }
                         }
                     }
+                }
+
+                item {
+                    CreditorInvoicesSection(state = state, viewModel = viewModel)
                 }
 
                 // Enhanced Debt Entry Card (له / عليه + Photo + Recent Creditors + Activity)
@@ -1862,6 +1868,317 @@ fun DebtsScreen(
     }
 }
 }
+}
+
+private class InvoiceLineDraft {
+    var itemName by mutableStateOf("")
+    var quantity by mutableStateOf("1")
+    var unitPrice by mutableStateOf("")
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CreditorInvoicesSection(
+    state: SandooqiUiState,
+    viewModel: SandooqiViewModel
+) {
+    var creditor by remember { mutableStateOf("") }
+    var invoiceDate by remember { mutableStateOf(DateUtils.todayISO()) }
+    var activity by remember { mutableStateOf(CatalogDefaults.defaultDebtActivities.first()) }
+    var activityExpanded by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf("") }
+    val lines = remember { mutableStateListOf(InvoiceLineDraft()) }
+    var selectedPaymentDebt by remember { mutableStateOf<CreditorDebtEntity?>(null) }
+    var paymentAmount by remember { mutableStateOf("") }
+
+    fun parsedLines(): List<CreditorInvoiceLineInput> = lines.mapNotNull { line ->
+        val quantityValue = line.quantity.trim().replace(',', '.').toDoubleOrNull()
+        val unitPrice = MoneyFormat.parseToCents(line.unitPrice) ?: 0L
+        if (line.itemName.isBlank() || quantityValue == null || unitPrice <= 0L) null
+        else CreditorInvoiceLineInput(line.itemName.trim(), quantityValue, unitPrice)
+    }
+
+    val previewTotal = lines.sumOf { line ->
+        val quantityValue = line.quantity.trim().replace(',', '.').toDoubleOrNull()
+        val unitPrice = MoneyFormat.parseToCents(line.unitPrice) ?: 0L
+        if (quantityValue == null || !quantityValue.isFinite() || quantityValue <= 0.0 || unitPrice <= 0L) 0L
+        else runCatching {
+            java.math.BigDecimal.valueOf(quantityValue)
+                .multiply(java.math.BigDecimal.valueOf(unitPrice))
+                .setScale(0, java.math.RoundingMode.HALF_UP)
+                .longValueExact()
+        }.getOrDefault(0L)
+    }
+
+    SandooqiCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeader(
+                title = "فواتير مشتريات المحلات بالدين",
+                subtitle = "سجّل عدة أصناف في فاتورة واحدة، والدفع يُخصم عند التسديد فقط",
+                icon = Icons.Rounded.ReceiptLong
+            )
+            OutlinedTextField(
+                value = creditor,
+                onValueChange = { creditor = it },
+                label = { Text("اسم المحل / الدائن") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("invoice_creditor_input")
+            )
+            OutlinedTextField(
+                value = invoiceDate,
+                onValueChange = { invoiceDate = it },
+                label = { Text("تاريخ الفاتورة") },
+                placeholder = { Text("YYYY-MM-DD") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("invoice_date_input")
+            )
+            ExposedDropdownMenuBox(
+                expanded = activityExpanded,
+                onExpandedChange = { activityExpanded = !activityExpanded }
+            ) {
+                OutlinedTextField(
+                    value = activity,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("تصنيف الفاتورة") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = activityExpanded) },
+                    modifier = Modifier.menuAnchor().fillMaxWidth().testTag("invoice_activity_dropdown")
+                )
+                ExposedDropdownMenu(
+                    expanded = activityExpanded,
+                    onDismissRequest = { activityExpanded = false }
+                ) {
+                    CatalogDefaults.defaultDebtActivities.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(option) },
+                            onClick = { activity = option; activityExpanded = false }
+                        )
+                    }
+                }
+            }
+
+            Text("أصناف الفاتورة", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            lines.forEachIndexed { index, line ->
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("الصنف ${index + 1}", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                            if (lines.size > 1) {
+                                IconButton(onClick = { lines.removeAt(index) }) {
+                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف الصنف")
+                                }
+                            }
+                        }
+                        OutlinedTextField(
+                            value = line.itemName,
+                            onValueChange = { line.itemName = it },
+                            label = { Text("اسم الصنف") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("invoice_item_name_$index")
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = line.quantity,
+                                onValueChange = { line.quantity = it },
+                                label = { Text("الكمية") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.weight(0.8f)
+                            )
+                            OutlinedTextField(
+                                value = line.unitPrice,
+                                onValueChange = { line.unitPrice = it },
+                                label = { Text("سعر الوحدة (دج)") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.weight(1.2f)
+                            )
+                        }
+                        val quantityValue = line.quantity.trim().replace(',', '.').toDoubleOrNull()
+                        val unitPrice = MoneyFormat.parseToCents(line.unitPrice) ?: 0L
+                        val lineTotal = if (quantityValue != null && quantityValue.isFinite() && quantityValue > 0.0 && unitPrice > 0L) {
+                            runCatching {
+                                java.math.BigDecimal.valueOf(quantityValue)
+                                    .multiply(java.math.BigDecimal.valueOf(unitPrice))
+                                    .setScale(0, java.math.RoundingMode.HALF_UP)
+                                    .longValueExact()
+                            }.getOrDefault(0L)
+                        } else 0L
+                        Text(
+                            "مجموع الصنف: ${MoneyFormat.formatDzd(lineTotal, state.settings.privacyMode)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+            OutlinedButton(
+                onClick = { lines.add(InvoiceLineDraft()) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Rounded.Add, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text("إضافة صنف آخر")
+            }
+            OutlinedTextField(
+                value = note,
+                onValueChange = { note = it },
+                label = { Text("ملاحظة للفاتورة (اختياري)") },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 1,
+                maxLines = 3
+            )
+            Surface(
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("إجمالي الفاتورة", fontWeight = FontWeight.Bold)
+                    Text(
+                        MoneyFormat.formatDzd(previewTotal, state.settings.privacyMode),
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+            Button(
+                onClick = {
+                    viewModel.addCreditorInvoice(
+                        creditor = creditor,
+                        invoiceDateISO = invoiceDate,
+                        activity = activity,
+                        note = note,
+                        items = parsedLines()
+                    )
+                },
+                enabled = creditor.isNotBlank() && previewTotal > 0L && parsedLines().size == lines.size,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("save_creditor_invoice_button")
+            ) {
+                Icon(Icons.Rounded.Save, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text("حفظ الفاتورة كدين دون خصم من الرصيد")
+            }
+
+            if (state.creditorInvoices.isNotEmpty()) {
+                Divider()
+                Text("سجل فواتير المحلات", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                state.creditorInvoices.forEach { invoice ->
+                    val invoiceItems = state.creditorInvoiceItems.filter { it.invoiceId == invoice.id }
+                    val paid = invoiceItems.sumOf { item ->
+                        state.debts.firstOrNull { it.id == item.debtId }?.paidCents ?: 0L
+                    }
+                    val remaining = (invoice.totalCents - paid).coerceAtLeast(0L)
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(invoice.creditor, fontWeight = FontWeight.Bold)
+                                    Text(invoice.invoiceDateISO, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text(
+                                    MoneyFormat.formatDzd(invoice.totalCents, state.settings.privacyMode),
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            Text(
+                                "المدفوع: ${MoneyFormat.formatDzd(paid, state.settings.privacyMode)}  •  المتبقي: ${MoneyFormat.formatDzd(remaining, state.settings.privacyMode)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            invoiceItems.forEach { invoiceItem ->
+                                val debt = state.debts.firstOrNull { it.id == invoiceItem.debtId }
+                                val itemPaid = debt?.paidCents ?: 0L
+                                val itemRemaining = (invoiceItem.totalCents - itemPaid).coerceAtLeast(0L)
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        "${invoiceItem.itemName} • ${invoiceItem.quantity} × ${MoneyFormat.formatDzd(invoiceItem.unitPriceCents, state.settings.privacyMode)}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Row(
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            "الإجمالي: ${MoneyFormat.formatDzd(invoiceItem.totalCents, state.settings.privacyMode)} • المدفوع: ${MoneyFormat.formatDzd(itemPaid, state.settings.privacyMode)} • الباقي: ${MoneyFormat.formatDzd(itemRemaining, state.settings.privacyMode)}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        if (itemRemaining > 0L && debt != null) {
+                                            TextButton(onClick = {
+                                                selectedPaymentDebt = debt
+                                                paymentAmount = MoneyFormat.formatDzd(itemRemaining, false).replace(" دج", "")
+                                            }) { Text("تسديد") }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    val debtToPay = selectedPaymentDebt
+    if (debtToPay != null) {
+        val remaining = (debtToPay.amountCents - debtToPay.paidCents).coerceAtLeast(0L)
+        AlertDialog(
+            onDismissRequest = { selectedPaymentDebt = null; paymentAmount = "" },
+            title = { Text("تسديد صنف من الفاتورة") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${debtToPay.item} • المتبقي: ${MoneyFormat.formatDzd(remaining, state.settings.privacyMode)}")
+                    OutlinedTextField(
+                        value = paymentAmount,
+                        onValueChange = { paymentAmount = it },
+                        label = { Text("مبلغ التسديد (دج)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                    )
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val cents = MoneyFormat.parseToCents(paymentAmount) ?: 0L
+                    viewModel.payCreditorInvoiceItem(
+                        debtId = debtToPay.id,
+                        paymentCents = cents,
+                        requestId = java.util.UUID.randomUUID().toString()
+                    )
+                    selectedPaymentDebt = null
+                    paymentAmount = ""
+                }, enabled = (MoneyFormat.parseToCents(paymentAmount) ?: 0L) in 1L..remaining) {
+                    Text("تأكيد التسديد")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { selectedPaymentDebt = null; paymentAmount = "" }) { Text("إلغاء") }
+            }
+        )
+    }
 }
 
 @Composable
