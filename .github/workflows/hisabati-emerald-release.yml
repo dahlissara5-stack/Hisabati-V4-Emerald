@@ -9,6 +9,7 @@ on:
       - feature/privacy-blur-final-release
       - feature/bills-subscriptions
       - integration/emerald-consolidated
+      - design/emerald-fusion-v2
       - fix/smart-updater-v2.4
       - main
     tags:
