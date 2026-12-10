@@ -739,12 +739,14 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
-    fun backupManager_acceptsVersionFourAndRejectsUnsupportedVersions() {
-        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 4))
+    fun backupManager_acceptsVersionsFourAndFiveAndRejectsUnsupportedVersions() {
+        val legacySupportedBackup = BackupManager.encodeJson(emptyBackupBundle(version = 4))
+        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 5))
         val unsupportedLegacyBackup = BackupManager.encodeJson(emptyBackupBundle(version = 1))
-        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 5))
+        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 6))
 
-        assertEquals(4, BackupManager.decodeJson(currentBackup)?.version)
+        assertEquals(4, BackupManager.decodeJson(legacySupportedBackup)?.version)
+        assertEquals(5, BackupManager.decodeJson(currentBackup)?.version)
         assertNull(BackupManager.decodeJson(unsupportedLegacyBackup))
         assertNull(BackupManager.decodeJson(futureBackup))
     }
