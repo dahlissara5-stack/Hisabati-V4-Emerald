@@ -399,14 +399,19 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                             }
                         }
                     }
-                    SandooqiBottomNav(
-                        selectedTab = state.selectedTab,
-                        onSelectTab = { viewModel.selectTab(it) },
-                        familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
-                        iconStyle = state.settings.iconStyle,
-                        language = state.settings.language,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 2.dp)
-                    )
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        SandooqiBottomNav(
+                            selectedTab = state.selectedTab,
+                            onSelectTab = { viewModel.selectTab(it) },
+                            familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
+                            iconStyle = state.settings.iconStyle,
+                            language = state.settings.language,
+                            modifier = Modifier.fillMaxWidth(0.90f).padding(vertical = 3.dp)
+                        )
+                    }
                     }
                 }
             }
