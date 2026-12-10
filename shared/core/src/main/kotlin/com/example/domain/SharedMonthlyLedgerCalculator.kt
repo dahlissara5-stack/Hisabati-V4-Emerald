@@ -53,7 +53,7 @@ object SharedMonthlyLedgerCalculator {
             .filter { it.ym < ym && it.isClosed && it.mainAccountMerged }
             .maxOfOrNull { it.ym }
         var personalOpening = if (lastMergedClosedYm == null) settings.personalOpeningCents else 0L
-        val sewingOpening = settings.sewingOpeningCents
+        var sewingOpening = settings.sewingOpeningCents
 
         for (tx in allTransactions) {
             if (tx.ym >= ym || tx.isCreditPurchase ||
