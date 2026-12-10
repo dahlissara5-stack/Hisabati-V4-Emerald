@@ -129,14 +129,20 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         creditorInvoiceItemDao.observeAll()
     ) { invoices, items -> InvoicePart(invoices, items) }
 
+    private val appDataFlow = combine(
+        budgetStateFlow,
+        invoiceDataFlow
+    ) { budgetState, invoiceData -> budgetState to invoiceData }
+
     val uiState: StateFlow<SandooqiUiState> = combine(
         coreBundleFlow,
         sewingBundleFlow,
         extrasFlow,
         uiControlsFlow,
-        budgetStateFlow,
-        invoiceDataFlow
-    ) { core, sew, extras, ui, budgetState, invoiceData ->
+        appDataFlow
+    ) { core, sew, extras, ui, appData ->
+        val budgetState = appData.first
+        val invoiceData = appData.second
         val budgetBalances = budgetState.first
         val budgetMovements = budgetState.second
         val curYm = DateUtils.currentYM()
