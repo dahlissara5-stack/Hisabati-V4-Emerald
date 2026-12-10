@@ -438,7 +438,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                         AppContentSkeleton()
                     } else {
                         when (targetTab) {
-                        MainNavTab.HOME -> FintechDashboardScreen(state = state, viewModel = viewModel)
+                        MainNavTab.HOME -> FintechDashboardScreen(state = state, viewModel = viewModel, profilePhotoPath = profilePhotoPath)
                         MainNavTab.TREASURY -> TreasuryScreen(state = state, viewModel = viewModel)
                         MainNavTab.EXPENSES -> TransactionsHub(state = state, viewModel = viewModel)
                         MainNavTab.DEBTS -> DebtsScreen(state = state, viewModel = viewModel)
