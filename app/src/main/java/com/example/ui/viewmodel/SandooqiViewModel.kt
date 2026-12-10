@@ -942,10 +942,17 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val result = db.withTransaction {
             val invoiceItem = creditorInvoiceItemDao.getByDebtId(debtId)
             val current = debtDao.getById(debtId)
+            val invoice = invoiceItem?.let { creditorInvoiceDao.getById(it.invoiceId) }
             when {
                 invoiceItem == null || current == null -> "بند الفاتورة غير موجود"
+                invoice == null -> "الفاتورة المرتبطة بهذا البند غير موجودة"
+                invoiceItem.debtId != current.id ||
+                    invoiceItem.totalCents != current.amountCents ||
+                    invoice.creditor.trim() != current.creditor.trim() ->
+                    "بيانات بند الفاتورة لا تتطابق مع سجل الدين؛ لم يتم التسديد"
                 current.kind !in setOf("home_debt", "bill_debt") -> "هذا البند ليس دين فاتورة مشتريات"
-                current.amountCents <= 0L || current.paidCents < 0L -> "بيانات مبلغ الدين غير صالحة"
+                current.amountCents <= 0L || current.paidCents < 0L || current.paidCents > current.amountCents ->
+                    "بيانات مبلغ الدين غير صالحة"
                 // The amount fields are authoritative; legacy/imported settled flags can be stale.
                 current.paidCents >= current.amountCents -> "هذا البند مسدد بالكامل"
                 paymentCents > (current.amountCents - current.paidCents) -> "المبلغ أكبر من المتبقي لهذا الصنف"
