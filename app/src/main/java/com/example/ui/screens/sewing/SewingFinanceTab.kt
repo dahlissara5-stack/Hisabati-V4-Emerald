@@ -119,7 +119,7 @@ private fun SewingFinanceDashboardAndCashbox(
     }
 
     val svcProfitTotal = remember(state.sewServices) {
-        state.sewServices.filter { !it.isCancelled }.sumOf { it.priceCents - it.threadCostCents - it.suppliesCostCents }
+        state.sewServices.sumOf { (if (it.isCancelled) 0L else it.priceCents) - it.threadCostCents - it.suppliesCostCents }
     }
     val prjProfitTotal = remember(state.sewProjects) {
         state.sewProjects.sumOf { it.salePriceCents - (it.fabricCostCents + it.suppliesCostCents + it.otherCostCents) }
@@ -164,8 +164,8 @@ private fun SewingFinanceDashboardAndCashbox(
     }
     val yearOrderSales = yearOrders.sumOf { it.totalCents }
     val yearOrderCosts = yearOrders.sumOf { it.materialCostCents }
-    val yearServiceProfit = state.sewServices.filter { !it.isCancelled && it.dateISO.startsWith(reportYear) }
-        .sumOf { it.priceCents - it.threadCostCents - it.suppliesCostCents }
+    val yearServiceProfit = state.sewServices.filter { it.dateISO.startsWith(reportYear) }
+        .sumOf { (if (it.isCancelled) 0L else it.priceCents) - it.threadCostCents - it.suppliesCostCents }
     val yearProjectProfit = state.sewProjects.filter { it.dateISO.startsWith(reportYear) }
         .sumOf { it.salePriceCents - it.fabricCostCents - it.suppliesCostCents - it.otherCostCents }
     val yearTransactions = state.transactions.filter { it.ym.startsWith(reportYear) && it.accountId == "sewing" }
