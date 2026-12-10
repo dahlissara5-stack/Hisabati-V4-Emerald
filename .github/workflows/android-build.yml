@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [ "integration/emerald-consolidated" ]
   push:
-    branches: [ "main", "master", "fix/light-home-dashboard", "feat/machine-hours-quick-add", "design/futuristic-3d-refresh", "feature/bills-subscriptions", "integration/emerald-consolidated", "fix/family-budget-follow-income", "fix/family-budget-available-balance" ]
+    branches: [ "main", "master", "fix/light-home-dashboard", "feat/machine-hours-quick-add", "design/futuristic-3d-refresh", "feature/bills-subscriptions", "integration/emerald-consolidated", "fix/family-budget-follow-income", "fix/family-budget-available-balance", "design/emerald-fusion-v2" ]
 
 permissions:
   contents: read
