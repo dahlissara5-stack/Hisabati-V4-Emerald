@@ -247,7 +247,7 @@ fun SandooqiBottomNav(
     } else {
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
-    val barShape = RoundedCornerShape(29.dp)
+    val barShape = RoundedCornerShape(24.dp)
     val scheme = MaterialTheme.colorScheme
     val shellBrush = Brush.linearGradient(
         listOf(
@@ -261,19 +261,19 @@ fun SandooqiBottomNav(
         contentColor = scheme.onSurface,
         shape = barShape,
         tonalElevation = 5.dp,
-        shadowElevation = 18.dp,
+        shadowElevation = 14.dp,
         border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.24f)),
         modifier = modifier
             .fillMaxWidth()
-            .shadow(18.dp, barShape, clip = false)
+            .shadow(14.dp, barShape, clip = false)
     ) {
         Row(
             modifier = Modifier
                 .background(shellBrush, barShape)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 7.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                .padding(horizontal = 5.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             visibleTabs.forEach { tab ->
@@ -305,11 +305,11 @@ private fun NavPrimaryItem(
     val activeContent = MaterialTheme.colorScheme.onPrimary
     val inactiveContent = MaterialTheme.colorScheme.onSurfaceVariant
     val shape = RoundedCornerShape(21.dp)
-    val iconSize = if (selected) 26.dp else 23.dp
+    val iconSize = if (selected) 24.dp else 21.dp
     Surface(
         onClick = onClick,
         modifier = modifier
-            .height(66.dp)
+            .height(60.dp)
             .testTag("nav_tab_${tab.route}"),
         shape = shape,
         color = if (selected) activeColor else Color.Transparent,
@@ -319,7 +319,7 @@ private fun NavPrimaryItem(
         border = if (selected) BorderStroke(1.dp, activeContent.copy(alpha = 0.24f)) else null
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 6.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 5.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -329,12 +329,12 @@ private fun NavPrimaryItem(
                 tint = if (selected) activeContent else inactiveContent,
                 modifier = Modifier.size(iconSize)
             )
-            Spacer(Modifier.height(3.dp))
+            Spacer(Modifier.height(2.dp))
             Text(
                 text = bottomNavLabel(tab, language),
                 color = if (selected) activeContent else inactiveContent,
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                fontSize = 10.5.sp,
+                fontSize = 10.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
@@ -343,8 +343,8 @@ private fun NavPrimaryItem(
             Spacer(Modifier.height(3.dp))
             Box(
                 Modifier
-                    .width(if (selected) 19.dp else 0.dp)
-                    .height(3.dp)
+                    .width(if (selected) 16.dp else 0.dp)
+                    .height(2.5.dp)
                     .clip(RoundedCornerShape(50))
                     .background(activeContent)
             )
