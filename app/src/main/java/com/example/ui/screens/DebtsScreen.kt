@@ -1898,6 +1898,10 @@ private fun CreditorInvoicesSection(
         else CreditorInvoiceLineInput(line.itemName.trim(), quantityValue, unitPrice)
     }
 
+    val invoiceRecentCreditors = remember(state.debts) {
+        state.debts.map { it.creditor.trim() }.filter { it.isNotEmpty() }.distinct().take(8)
+    }
+
     val previewTotal = lines.sumOf { line ->
         val quantityValue = line.quantity.trim().replace(',', '.').toDoubleOrNull()
         val unitPrice = MoneyFormat.parseToCents(line.unitPrice) ?: 0L
@@ -1924,6 +1928,16 @@ private fun CreditorInvoicesSection(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("invoice_creditor_input")
             )
+            if (invoiceRecentCreditors.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    invoiceRecentCreditors.forEach { recent ->
+                        AssistChip(onClick = { creditor = recent }, label = { Text(recent) })
+                    }
+                }
+            }
             OutlinedTextField(
                 value = invoiceDate,
                 onValueChange = { invoiceDate = it },
