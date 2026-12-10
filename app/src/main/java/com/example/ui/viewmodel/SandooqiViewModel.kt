@@ -2556,6 +2556,32 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم تسجيل خدمة خياطة ${client.trim()}")
     }
 
+    fun cancelSewService(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = sewServiceDao.getById(id)
+            when {
+                current == null -> "الخدمة غير موجودة"
+                current.isCancelled -> "الخدمة ملغاة بالفعل"
+                else -> { sewServiceDao.update(current.copy(isCancelled = true)); null }
+            }
+        }
+        if (result != null) showToast(result)
+        else showToast("تم إلغاء الخدمة مع الاحتفاظ بسجلها وحركاتها المالية")
+    }
+
+    fun restoreSewService(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val current = sewServiceDao.getById(id)
+            when {
+                current == null -> "الخدمة غير موجودة"
+                !current.isCancelled -> "الخدمة غير ملغاة"
+                else -> { sewServiceDao.update(current.copy(isCancelled = false)); null }
+            }
+        }
+        if (result != null) showToast(result)
+        else showToast("تمت استعادة خدمة الخياطة")
+    }
+
     fun deleteSewService(id: Long) = viewModelScope.launch {
         val result = db.withTransaction {
             val current = sewServiceDao.getById(id)
