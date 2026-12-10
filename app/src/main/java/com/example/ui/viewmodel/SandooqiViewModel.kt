@@ -946,7 +946,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 invoiceItem == null || current == null -> "بند الفاتورة غير موجود"
                 current.kind !in setOf("home_debt", "bill_debt") -> "هذا البند ليس دين فاتورة مشتريات"
                 current.amountCents <= 0L || current.paidCents < 0L -> "بيانات مبلغ الدين غير صالحة"
-                current.settled || current.paidCents >= current.amountCents -> "هذا البند مسدد بالكامل"
+                // The amount fields are authoritative; legacy/imported settled flags can be stale.
+                current.paidCents >= current.amountCents -> "هذا البند مسدد بالكامل"
                 paymentCents > (current.amountCents - current.paidCents) -> "المبلغ أكبر من المتبقي لهذا الصنف"
                 else -> {
                     val newPaid = try {
