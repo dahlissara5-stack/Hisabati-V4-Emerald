@@ -44,6 +44,7 @@ jobs:
           gradle-version: "9.3.1"
 
       - name: Run unit tests and build debug APK
+        # Run portable-core parity tests before the Android regression suite.
         run: gradle :shared:core:test :app:testDebugUnitTest :app:assembleDebug --stacktrace
 
       - name: Upload debug APK
