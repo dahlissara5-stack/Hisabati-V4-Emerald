@@ -33,6 +33,12 @@ data class OverdueCustomerSummary(
     val outstandingCents: Long
 )
 
+data class CreditorInvoiceLineInput(
+    val itemName: String,
+    val quantity: Double,
+    val unitPriceCents: Long
+)
+
 data class SandooqiUiState(
     val isInitialLoading: Boolean = true,
     val selectedTab: MainNavTab = MainNavTab.HOME,
