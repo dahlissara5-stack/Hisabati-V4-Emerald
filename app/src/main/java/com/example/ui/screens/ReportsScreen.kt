@@ -117,7 +117,10 @@ fun ReportsScreen(
         monthlySewingOrders.filter { it.isCancelled }
     }
     val monthlySewingServices = remember(state.sewServices, rep.ym) {
-        state.sewServices.filter { it.ym == rep.ym }
+        state.sewServices.filter { it.ym == rep.ym && !it.isCancelled }
+    }
+    val monthlyCancelledSewingServices = remember(state.sewServices, rep.ym) {
+        state.sewServices.filter { it.ym == rep.ym && it.isCancelled }
     }
     val monthlySewingSummary = remember(state.orders, state.sewServices, rep.ym) {
         SewingMonthlyReportCalculator.calculate(rep.ym, state.orders, state.sewServices)
@@ -198,7 +201,14 @@ fun ReportsScreen(
                         }
                     }
                     monthlySewingServices.forEach { service ->
-                        add("خدمة | ${service.dateISO} | ${service.client} | ${service.item} | السعر: ${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض: ${MoneyFormat.formatDzd(service.paidCents, false)}")
+                        add("خدمة نشطة | ${service.dateISO} | ${service.client} | ${service.item} | السعر: ${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض: ${MoneyFormat.formatDzd(service.paidCents, false)}")
+                    }
+                    if (monthlyCancelledSewingServices.isNotEmpty()) {
+                        add("")
+                        add("خدمات الخياطة الملغاة — محفوظة للتوثيق ومستبعدة من مؤشرات الورشة؛ الحركات النقدية الأصلية لم تُحذف ولم يُسجل استرداد تلقائي")
+                        monthlyCancelledSewingServices.forEach { service ->
+                            add("خدمة ملغاة | ${service.dateISO} | ${service.client} | ${service.item} | السعر الأصلي: ${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض المسجل: ${MoneyFormat.formatDzd(service.paidCents, false)}")
+                        }
                     }
                     add("")
                     add("مقارنة آخر ستة أشهر")
