@@ -13,11 +13,11 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.sandooqi.dzappk.emerald"
+    applicationId = "com.aistudio.sandooqi.dzappk.emerald.v2"
     minSdk = 24
     targetSdk = 36
     versionCode = 34
-    versionName = "2.24"
+    versionName = "2.24-V2"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
