@@ -1355,6 +1355,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     fun updateObligationDetails(id: Long, name: String, amountCents: Long, creditor: String, dueDayOfMonth: Int) = viewModelScope.launch {
         if (name.isBlank() || amountCents <= 0L || dueDayOfMonth !in 1..31) { showToast("تحقق من الاسم والمبلغ ويوم الاستحقاق"); return@launch }
         val current = oblDao.getById(id) ?: run { showToast("الفاتورة غير موجودة"); return@launch }
+        if (current.paidMonthsCsv.isNotBlank() && amountCents != current.amountCents) {
+            showToast("لا يمكن تغيير مبلغ فاتورة سُجلت لها دفعات؛ عدّل الاسم أو الجهة أو موعد الاستحقاق فقط للحفاظ على سجلها")
+            return@launch
+        }
         oblDao.update(current.copy(name = name.trim(), amountCents = amountCents, creditor = creditor.trim(), dueDayOfMonth = dueDayOfMonth))
         showToast("تم تحديث بيانات الفاتورة دون المساس بسجل الدفعات")
     }
