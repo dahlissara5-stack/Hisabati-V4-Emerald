@@ -25,3 +25,4 @@ dependencyResolutionManagement {
 rootProject.name = "Sandooqi"
 
 include(":app")
+include(":shared:core")
