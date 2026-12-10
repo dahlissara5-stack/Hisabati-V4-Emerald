@@ -44,8 +44,19 @@ jobs:
           gradle-version: "9.3.1"
 
       - name: Run unit tests and build debug APK
-        # Run portable-core parity tests before the Android regression suite.
-        run: gradle :shared:core:test :app:testDebugUnitTest :app:assembleDebug --stacktrace
+        # Retry transient Maven Central rate limits; do not hide actual build failures.
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if gradle :shared:core:test :app:testDebugUnitTest :app:assembleDebug --stacktrace; then
+              exit 0
+            else
+              status=$?
+              if [ "$attempt" -eq 3 ]; then exit "$status"; fi
+              echo "Gradle attempt $attempt failed; retrying once dependencies may be available (attempt $((attempt + 1)))."
+              sleep $((attempt * 20))
+            fi
+          done
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
