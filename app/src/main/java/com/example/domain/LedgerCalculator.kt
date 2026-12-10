@@ -157,33 +157,18 @@ object LedgerCalculator {
         tx.category == "loan_repayment" || tx.name.startsWith("استرجاع قرض من:")
 
     fun isInternalTransfer(tx: TransactionEntity): Boolean =
-        tx.type == "transfer" || tx.category == "account_transfer" || tx.category == "transfer"
+        SharedLedgerClassification.isInternalTransfer(tx.toLedgerRecord())
 
-    fun transferDirectionFor(tx: TransactionEntity, accountId: String): String {
-        if (!isInternalTransfer(tx)) return ""
-        return when {
-            tx.transferFromAccountId == accountId -> "out"
-            tx.transferToAccountId == accountId -> "in"
-            tx.accountId == accountId && tx.type == "out" -> "out"
-            tx.accountId == accountId && tx.type == "in" -> "in"
-            else -> ""
-        }
-    }
+    fun transferDirectionFor(tx: TransactionEntity, accountId: String): String =
+        SharedLedgerClassification.transferDirectionFor(tx.toLedgerRecord(), accountId)
 
     /**
      * Identifies cash payments that settle an existing family debt rather than a new
      * ordinary expense. Some legacy debt kinds use bill/extra categories, so category
      * alone is not sufficient. Immediate rent payments ("إلى:") remain ordinary expenses.
      */
-    fun isDebtRepayment(tx: TransactionEntity): Boolean {
-        if (tx.type != "out" || isInternalTransfer(tx)) return false
-        if (tx.category == "debt_payment") return true
-        if (tx.accountId != "family") return false
-        return tx.name.startsWith("تسديد فاتورة للمحل:") ||
-            tx.name.startsWith("تسديد كراء للمحل:") ||
-            tx.name.startsWith("تسديد فاتورة (") ||
-            (tx.name.startsWith("تسديد كراء (") && tx.name.contains(" لـ: "))
-    }
+    fun isDebtRepayment(tx: TransactionEntity): Boolean =
+        SharedLedgerClassification.isDebtRepayment(tx.toLedgerRecord())
 
     /**
      * Exact single-source-of-truth monthly ledger across all 3 accounts.
