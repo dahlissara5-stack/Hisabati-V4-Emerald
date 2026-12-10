@@ -10,6 +10,8 @@ import com.example.data.local.MonthRecordEntity
 import com.example.data.local.ObligationEntity
 import com.example.data.local.SandooqiSettings
 import com.example.data.local.TailoringOrderEntity
+import com.example.data.local.SewServiceEntity
+import com.example.domain.SewingMonthlyReportCalculator
 import com.example.data.local.TransactionEntity
 import com.example.domain.CatalogDefaults
 import com.example.domain.LedgerCalculator
@@ -946,4 +948,29 @@ class SandooqiDomainUnitTest {
         assertTrue(!LedgerCalculator.isDebtRepayment(transactions[4]))
     }
 
+
+    @Test
+    fun sewingMonthlyReport_excludesCancelledServiceSalesButKeepsItsRecordedCosts() {
+        val active = SewServiceEntity(
+            client = "زبونة نشطة", item = "فستان",
+            priceCents = 1_000L, threadCostCents = 60L, suppliesCostCents = 40L,
+            paidCents = 500L, dateISO = "2026-12-10", ym = "2026-12"
+        )
+        val cancelled = SewServiceEntity(
+            client = "زبونة ملغاة", item = "قميص",
+            priceCents = 3_000L, threadCostCents = 400L, suppliesCostCents = 300L,
+            paidCents = 1_000L, dateISO = "2026-12-09", ym = "2026-12",
+            isCancelled = true
+        )
+
+        val summary = SewingMonthlyReportCalculator.calculate(
+            "2026-12", emptyList(), listOf(active, cancelled)
+        )
+
+        assertEquals(1, summary.serviceCount)
+        assertEquals(1, summary.uniqueClients)
+        assertEquals(1_000L, summary.salesCents)
+        assertEquals(800L, summary.costsCents)
+        assertEquals(500L, summary.collectedCents)
+    }
 }
