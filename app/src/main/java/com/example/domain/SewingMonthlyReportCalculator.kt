@@ -5,7 +5,7 @@ import com.example.data.local.TailoringOrderEntity
 
 /**
  * Shared monthly workshop figures used by the general report and the sewing dashboard.
- * Cancelled orders are excluded; customer services remain included.
+ * Cancelled orders and customer sewing services are excluded from operating totals.
  */
 data class SewingMonthlyReportSummary(
     val orderCount: Int,
@@ -27,7 +27,7 @@ object SewingMonthlyReportCalculator {
         services: List<SewServiceEntity>
     ): SewingMonthlyReportSummary {
         val monthOrders = orders.filter { !it.isCancelled && it.dateISO.startsWith(ym) }
-        val monthServices = services.filter { it.ym == ym }
+        val monthServices = services.filter { it.ym == ym && !it.isCancelled }
         val clients = (monthOrders.map { it.client.trim() } + monthServices.map { it.client.trim() })
             .filter { it.isNotBlank() }.distinct()
         val sales = monthOrders.sumOf { it.totalCents } + monthServices.sumOf { it.priceCents }
