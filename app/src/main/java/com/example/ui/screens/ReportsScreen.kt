@@ -205,7 +205,7 @@ fun ReportsScreen(
                     }
                     if (monthlyCancelledSewingServices.isNotEmpty()) {
                         add("")
-                        add("خدمات الخياطة الملغاة — محفوظة للتوثيق ومستبعدة من مؤشرات الورشة؛ الحركات النقدية الأصلية لم تُحذف ولم يُسجل استرداد تلقائي")
+                        add("خدمات الخياطة الملغاة — مستبعدة من المبيعات والمقبوضات المستحقة؛ تبقى تكاليفها المسجلة ضمن المصاريف، والحركات النقدية الأصلية محفوظة دون استرداد تلقائي")
                         monthlyCancelledSewingServices.forEach { service ->
                             add("خدمة ملغاة | ${service.dateISO} | ${service.client} | ${service.item} | السعر الأصلي: ${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض المسجل: ${MoneyFormat.formatDzd(service.paidCents, false)}")
                         }
