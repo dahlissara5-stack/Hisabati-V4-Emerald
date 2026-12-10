@@ -78,13 +78,13 @@ fun SandooqiCard(
         )
     }
     // Respect each card's requested outline tint and give list/card groups a clearer edge.
-    val cardBorder = borderColor.copy(alpha = if (lightSurface) 0.34f else 0.46f)
+    val cardBorder = borderColor.copy(alpha = if (lightSurface) 0.42f else 0.52f)
     val cardHighlight = if (lightSurface) paletteSecondary else paletteTertiary
     Surface(
         shape = cardShape,
         color = containerColor,
-        tonalElevation = if (lightSurface) 2.dp else 1.dp,
-        shadowElevation = if (lightSurface) 4.dp else 3.dp,
+        tonalElevation = if (lightSurface) 3.dp else 2.dp,
+        shadowElevation = if (lightSurface) 7.dp else 4.dp,
         border = BorderStroke(1.dp, Brush.linearGradient(listOf(cardBorder, paletteSecondary.copy(alpha = 0.38f), cardHighlight.copy(alpha = 0.58f)))),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -467,7 +467,7 @@ fun StatTile(
         shape = MaterialTheme.shapes.medium,
         color = containerColor,
         tonalElevation = if (lightSurface) 1.dp else 2.dp,
-        shadowElevation = if (lightSurface) 3.dp else 2.dp,
+        shadowElevation = if (lightSurface) 4.dp else 3.dp,
         border = BorderStroke(
             1.dp,
             Brush.linearGradient(
