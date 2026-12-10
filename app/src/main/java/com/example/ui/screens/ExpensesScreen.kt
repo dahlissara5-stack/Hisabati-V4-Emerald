@@ -138,7 +138,17 @@ fun ExpensesScreen(
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
-        if (uri != null) receiptUri = uri.toString()
+        if (uri != null) {
+            try {
+                appContext.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: SecurityException) {
+                // Keep the URI returned by the Photo Picker; temporary access may still work.
+            }
+            receiptUri = uri.toString()
+        }
     }
 
     var pendingCatalogPhotoProduct by remember { mutableStateOf<CatalogProduct?>(null) }
