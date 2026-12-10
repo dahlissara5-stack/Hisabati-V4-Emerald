@@ -1041,7 +1041,7 @@ private fun HomeAccountTile(
                 Modifier.fillMaxSize().background(
                     Brush.linearGradient(
                         colors = if (hero) listOf(
-                            Color(0xFF063D35), Color(0xFF075B50), Color(0xFF123D68)
+                            Color(0xFF063D35), Color(0xFF087A5B), Color(0xFF123D68)
                         ) else listOf(
                             accent.copy(alpha = 0.24f),
                             surface,
@@ -1238,7 +1238,7 @@ private fun HomeDashboardBanner(monthLabel: String) {
         tonalElevation = 5.dp, shadowElevation = 0.dp
     ) {
         Box(Modifier.fillMaxWidth().background(Brush.linearGradient(
-            listOf(Color(0xFF063D35), Color(0xFF075B68), Color(0xFF31245F)),
+            listOf(Color(0xFF063D35), Color(0xFF087A5B), Color(0xFF006BFF)),
             start = Offset(0f, 0f), end = Offset(1050f, 780f)
         ))) {
             Box(Modifier.align(Alignment.TopEnd).offset(x = 34.dp, y = (-45).dp)
