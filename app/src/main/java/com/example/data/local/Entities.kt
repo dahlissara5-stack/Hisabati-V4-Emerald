@@ -28,7 +28,8 @@ data class TransactionEntity(
     val createdAt: Long = System.currentTimeMillis(),
     val sewServiceId: Long? = null,
     val sewProjectId: Long? = null,
-    val idempotencyKey: String? = null
+    val idempotencyKey: String? = null,
+    @ColumnInfo(defaultValue = "''") val receiptUri: String = ""
 )
 
 @Entity(tableName = "creditor_debts")
