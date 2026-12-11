@@ -3173,7 +3173,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     fun updateMeasurement(m: CustomerMeasurementEntity) = viewModelScope.launch {
         if (m.name.isBlank()) return@launch
-        val linked = m.copy(customerId = m.customerId ?: findUniqueSewingCustomerId(m.name, m.phone))
+        val current = measDao.getById(m.id) ?: return@launch
+        val linked = m.copy(
+            customerId = m.customerId ?: current.customerId ?: findUniqueSewingCustomerId(m.name, m.phone)
+        )
         measDao.update(linked)
         showToast("تم تحديث مقاسات ${m.name}")
     }
