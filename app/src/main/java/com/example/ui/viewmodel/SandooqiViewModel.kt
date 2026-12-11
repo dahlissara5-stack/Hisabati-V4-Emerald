@@ -2559,26 +2559,96 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     fun cancelSewService(id: Long) = viewModelScope.launch {
         val result = db.withTransaction {
             val current = sewServiceDao.getById(id)
-            when {
-                current == null -> "الخدمة غير موجودة"
-                current.isCancelled -> "الخدمة ملغاة بالفعل"
-                else -> { sewServiceDao.update(current.copy(isCancelled = true)); null }
+            if (current == null) {
+                "الخدمة غير موجودة" to 0L
+            } else {
+                val linked = txDao.getLinkedTransactionsForSewService(id)
+                val refundPrefix = "sew-service-refund:$id:"
+                val reversalPrefix = "sew-service-refund-reversal:$id:"
+                val refundedSequences = linked.mapNotNull { tx ->
+                    tx.idempotencyKey?.takeIf { it.startsWith(refundPrefix) }
+                        ?.removePrefix(refundPrefix)?.toIntOrNull()
+                }.toSet()
+                val reversedSequences = linked.mapNotNull { tx ->
+                    tx.idempotencyKey?.takeIf { it.startsWith(reversalPrefix) }
+                        ?.removePrefix(reversalPrefix)?.toIntOrNull()
+                }.toSet()
+                val outstandingSequence = (refundedSequences - reversedSequences).maxOrNull()
+                val refundAmount = if (outstandingSequence != null) 0L else current.paidCents.coerceAtLeast(0L)
+                if (refundAmount > 0L) {
+                    val nextSequence = (refundedSequences.maxOrNull() ?: 0) + 1
+                    val inserted = txDao.insertIfNew(TransactionEntity(
+                        ym = DateUtils.currentYM(),
+                        dateISO = DateUtils.todayISO(),
+                        accountId = "sewing",
+                        type = "out",
+                        category = "sew_service_refund",
+                        name = "استرداد خدمة خياطة (${current.client}): ${current.item}",
+                        amountCents = refundAmount,
+                        sewServiceId = id,
+                        idempotencyKey = "$refundPrefix$nextSequence"
+                    ))
+                    if (inserted == -1L) {
+                        return@withTransaction "تعذر تسجيل الاسترداد؛ لم يتم تغيير حالة الخدمة" to 0L
+                    }
+                }
+                if (!current.isCancelled) sewServiceDao.update(current.copy(isCancelled = true))
+                null to refundAmount
             }
         }
-        if (result != null) showToast(result)
-        else showToast("تم إلغاء الخدمة مع الاحتفاظ بسجلها وحركاتها المالية")
+        val error = result.first
+        if (error != null) showToast(error)
+        else if (result.second > 0L) showToast("تم إلغاء الخدمة واسترداد ${privacyMoney(result.second)} من صندوق الخياطة")
+        else showToast("الخدمة ملغاة؛ لا يوجد مبلغ مقبوض جديد لاسترداده")
     }
 
     fun restoreSewService(id: Long) = viewModelScope.launch {
         val result = db.withTransaction {
             val current = sewServiceDao.getById(id)
             when {
-                current == null -> "الخدمة غير موجودة"
-                !current.isCancelled -> "الخدمة غير ملغاة"
-                else -> { sewServiceDao.update(current.copy(isCancelled = false)); null }
+                current == null -> "الخدمة غير موجودة" to 0L
+                !current.isCancelled -> "الخدمة غير ملغاة" to 0L
+                else -> {
+                    val linked = txDao.getLinkedTransactionsForSewService(id)
+                    val refundPrefix = "sew-service-refund:$id:"
+                    val reversalPrefix = "sew-service-refund-reversal:$id:"
+                    val refundBySequence = linked.mapNotNull { tx ->
+                        val sequence = tx.idempotencyKey?.takeIf { it.startsWith(refundPrefix) }
+                            ?.removePrefix(refundPrefix)?.toIntOrNull()
+                        if (sequence != null && tx.type == "out") sequence to tx else null
+                    }.toMap()
+                    val reversedSequences = linked.mapNotNull { tx ->
+                        tx.idempotencyKey?.takeIf { it.startsWith(reversalPrefix) }
+                            ?.removePrefix(reversalPrefix)?.toIntOrNull()
+                    }.toSet()
+                    val outstanding = refundBySequence.keys.filterNot { it in reversedSequences }.maxOrNull()
+                    var restoredAmount = 0L
+                    if (outstanding != null) {
+                        val refund = refundBySequence.getValue(outstanding)
+                        val inserted = txDao.insertIfNew(TransactionEntity(
+                            ym = DateUtils.currentYM(),
+                            dateISO = DateUtils.todayISO(),
+                            accountId = "sewing",
+                            type = "in",
+                            category = "sew_in",
+                            name = "إلغاء استرداد خدمة خياطة (${current.client}): ${current.item}",
+                            amountCents = refund.amountCents,
+                            sewServiceId = id,
+                            idempotencyKey = "$reversalPrefix$outstanding"
+                        ))
+                        if (inserted == -1L) {
+                            return@withTransaction "تعذر عكس الاسترداد؛ بقيت الخدمة ملغاة" to 0L
+                        }
+                        restoredAmount = refund.amountCents
+                    }
+                    sewServiceDao.update(current.copy(isCancelled = false))
+                    null to restoredAmount
+                }
             }
         }
-        if (result != null) showToast(result)
+        val error = result.first
+        if (error != null) showToast(error)
+        else if (result.second > 0L) showToast("تمت استعادة الخدمة وإرجاع ${privacyMoney(result.second)} إلى صندوق الخياطة")
         else showToast("تمت استعادة خدمة الخياطة")
     }
 
