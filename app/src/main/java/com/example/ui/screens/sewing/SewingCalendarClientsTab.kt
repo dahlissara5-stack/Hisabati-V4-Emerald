@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.data.local.CustomerMeasurementEntity
+import com.example.data.local.SewingCustomerEntity
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.EmptyStateCard
@@ -197,6 +198,12 @@ private fun ClientsBookAndServiceSection(
 ) {
     val privacy = state.settings.privacyMode
     val context = LocalContext.current
+    var customerName by remember { mutableStateOf("") }
+    var customerPhone by remember { mutableStateOf("") }
+    var customerAddress by remember { mutableStateOf("") }
+    var customerNotes by remember { mutableStateOf("") }
+    var editingCustomerId by remember { mutableStateOf<Long?>(null) }
+
     var mName by remember { mutableStateOf("") }
     var mPhone by remember { mutableStateOf("") }
     var mGarmentType by remember { mutableStateOf("لباس") }
@@ -289,6 +296,85 @@ private fun ClientsBookAndServiceSection(
             subtitle = "ملفات الزبونات والمقاسات والخدمات السابقة",
             icon = Icons.Rounded.PeopleAlt
         )
+        // Durable customer directory. Legacy records are not auto-merged by name.
+        SandooqiCard {
+            SectionHeader(
+                title = "ملفات الزبونات",
+                subtitle = "سجل دائم لبيانات التواصل والملاحظات",
+                icon = Icons.Rounded.PeopleAlt
+            )
+            OutlinedTextField(
+                value = customerName, onValueChange = { customerName = it },
+                label = { Text("اسم الزبونة") }, singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = customerPhone, onValueChange = { customerPhone = it },
+                label = { Text("رقم الهاتف") }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = customerAddress, onValueChange = { customerAddress = it },
+                label = { Text("العنوان (اختياري)") }, singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = customerNotes, onValueChange = { customerNotes = it },
+                label = { Text("ملاحظات عن الزبونة") }, modifier = Modifier.fillMaxWidth(),
+                minLines = 2
+            )
+            Button(
+                onClick = {
+                    val customer = SewingCustomerEntity(
+                        id = editingCustomerId ?: 0L,
+                        name = customerName, phone = customerPhone,
+                        address = customerAddress, notes = customerNotes
+                    )
+                    if (editingCustomerId == null) viewModel.addSewingCustomer(customer)
+                    else viewModel.updateSewingCustomer(customer)
+                    editingCustomerId = null
+                    customerName = ""; customerPhone = ""; customerAddress = ""; customerNotes = ""
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(if (editingCustomerId == null) "إنشاء ملف زبونة" else "حفظ تعديلات الملف") }
+            if (editingCustomerId != null) {
+                TextButton(onClick = {
+                    editingCustomerId = null
+                    customerName = ""; customerPhone = ""; customerAddress = ""; customerNotes = ""
+                }) { Text("إلغاء التعديل") }
+            }
+            if (state.sewingCustomers.isEmpty()) {
+                Text("لم تُنشأ ملفات زبونات بعد.", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                state.sewingCustomers.forEach { customer ->
+                    Divider()
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(customer.name, fontWeight = FontWeight.Bold)
+                            if (customer.phone.isNotBlank()) Text(customer.phone, style = MaterialTheme.typography.bodySmall)
+                            if (customer.address.isNotBlank()) Text(customer.address, style = MaterialTheme.typography.bodySmall)
+                            if (customer.notes.isNotBlank()) Text(customer.notes, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = {
+                            editingCustomerId = customer.id
+                            customerName = customer.name; customerPhone = customer.phone
+                            customerAddress = customer.address; customerNotes = customer.notes
+                        }) { Icon(Icons.Rounded.Edit, contentDescription = "تعديل ملف الزبونة") }
+                        IconButton(onClick = { viewModel.deleteSewingCustomer(customer.id) }) {
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف ملف الزبونة",
+                                tint = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
+        }
+
         // Measurements Form
         SandooqiCard {
             SectionHeader(
