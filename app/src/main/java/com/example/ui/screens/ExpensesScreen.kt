@@ -132,6 +132,11 @@ fun ExpensesScreen(
 
     var pinExitText by remember { mutableStateOf("") }
     var showExitFamilyDialog by remember { mutableStateOf(false) }
+    var editingExpenseTransaction by remember { mutableStateOf<TransactionEntity?>(null) }
+    var editExpenseName by remember { mutableStateOf("") }
+    var editExpenseAmount by remember { mutableStateOf("") }
+    var editExpenseAccount by remember { mutableStateOf("family") }
+    var editExpenseType by remember { mutableStateOf("out") }
     var pendingDeleteTransaction by remember { mutableStateOf<TransactionEntity?>(null) }
     var pendingDeleteMarketItem by remember { mutableStateOf<MarketItemEntity?>(null) }
     var previewReceiptUri by remember { mutableStateOf<String?>(null) }
@@ -1510,6 +1515,26 @@ fun ExpensesScreen(
                                         maxLines = 2,
                                         softWrap = true
                                     )
+                                    val canEditExpense = !tx.isCreditPurchase && tx.transferId == null &&
+                                        tx.orderId == null && tx.homeDebtId == null &&
+                                        tx.sewServiceId == null && tx.sewProjectId == null &&
+                                        tx.idempotencyKey == null &&
+                                        tx.category !in setOf("sav", "sav_sew", "order_fabric_purchase", "order_refund", "loan_disbursement") &&
+                                        !tx.name.startsWith("شراء مخزون خياطة:") &&
+                                        !tx.name.startsWith("التزام شهري:") &&
+                                        !tx.name.startsWith("قسط خدمات:") &&
+                                        !tx.name.startsWith("قسط فاسيليتي:")
+                                    if (canEditExpense) {
+                                        IconButton(onClick = {
+                                            editingExpenseTransaction = tx
+                                            editExpenseName = tx.name
+                                            editExpenseAmount = MoneyFormat.formatNumberOnly(tx.amountCents)
+                                            editExpenseAccount = if (tx.accountId == "sewing") "sewing" else "family"
+                                            editExpenseType = tx.type
+                                        }) {
+                                            Icon(Icons.Rounded.Edit, contentDescription = "تعديل المصروف")
+                                        }
+                                    }
                                     IconButton(onClick = { pendingDeleteTransaction = tx }) {
                                         Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
                                     }
@@ -2206,6 +2231,45 @@ fun ExpensesScreen(
                 )
             },
             confirmButton = { TextButton(onClick = { previewReceiptUri = null }) { Text("إغلاق") } }
+        )
+    }
+
+    editingExpenseTransaction?.let { transaction ->
+        AlertDialog(
+            onDismissRequest = { editingExpenseTransaction = null },
+            title = { Text("تعديل المصروف") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(value = editExpenseName, onValueChange = { editExpenseName = it },
+                        label = { Text("البيان") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = editExpenseAmount, onValueChange = { editExpenseAmount = it },
+                        label = { Text("المبلغ بالدينار") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth())
+                    Text("الحساب", style = MaterialTheme.typography.labelMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = editExpenseAccount == "family", onClick = { editExpenseAccount = "family" }, label = { Text("الخزينة") })
+                        FilterChip(selected = editExpenseAccount == "sewing", onClick = { editExpenseAccount = "sewing" }, label = { Text("الخياطة") })
+                    }
+                    Text("نوع الحركة", style = MaterialTheme.typography.labelMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = editExpenseType == "out", onClick = { editExpenseType = "out" }, label = { Text("مصروف") })
+                        FilterChip(selected = editExpenseType == "in", onClick = { editExpenseType = "in" }, label = { Text("مدخول") })
+                    }
+                    Text("سيُعاد احتساب الرصيد تلقائياً بعد الحفظ.", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    viewModel.updateStandaloneTransaction(
+                        transaction.id, editExpenseName, MoneyFormat.parseToCents(editExpenseAmount) ?: 0L,
+                        editExpenseAccount, editExpenseType
+                    )
+                    editingExpenseTransaction = null
+                }) { Text("حفظ التعديل") }
+            },
+            dismissButton = { TextButton(onClick = { editingExpenseTransaction = null }) { Text("إلغاء") } }
         )
     }
 
