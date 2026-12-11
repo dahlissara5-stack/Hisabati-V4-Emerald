@@ -123,15 +123,12 @@ object BackupManager {
             val order = orders[orderId] ?: return@all false
             val balanceMatches = order.isCancelled ||
                 debt.amountCents == (order.totalCents - order.paidCents + debt.paidCents).coerceAtLeast(0L)
-            val balanceMatches = order.isCancelled ||
-                debt.amountCents == (order.totalCents - order.paidCents + debt.paidCents).coerceAtLeast(0L)
             debt.kind == "sew_debt_in" &&
                 debt.activity == "خياطة" &&
                 debt.creditor == order.client &&
                 (!order.isCancelled || debt.paidCents >= debt.amountCents) &&
                 debt.amountCents > 0L &&
                 debt.paidCents in 0L..debt.amountCents &&
-                balanceMatches &&
                 balanceMatches
         }
     }
