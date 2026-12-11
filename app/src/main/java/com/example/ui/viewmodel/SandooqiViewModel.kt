@@ -2376,6 +2376,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("تحقق من اسم المادة والكمية والحد الأدنى والتكلفة")
             return@launch
         }
+        if (paymentSource !in setOf("treasury", "sewing", "external")) {
+            showToast("اختر جهة تسجيل مبلغ الشراء")
+            return@launch
+        }
         val totalValue = qty * costPerUnitCents.toDouble()
         if (!totalValue.isFinite() || totalValue > Long.MAX_VALUE.toDouble()) {
             showToast("قيمة المخزون تتجاوز الحد المسموح")
