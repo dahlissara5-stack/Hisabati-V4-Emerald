@@ -45,7 +45,7 @@ private fun WorkshopStockAndProjectsSection(
     var matQty by remember { mutableStateOf("10") }
     var matMin by remember { mutableStateOf("2") }
     var matUnitCost by remember { mutableStateOf("") }
-    var deductTreasury by remember { mutableStateOf(true) }
+    var materialPaymentSource by remember { mutableStateOf("sewing") }
     val materialQuantityDrafts = remember { mutableStateMapOf<Long, String>() }
 
     // Own Project form (مشاريعي الخاصة)
@@ -98,16 +98,23 @@ private fun WorkshopStockAndProjectsSection(
             }
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(value = matMin, onValueChange = { matMin = it }, label = { Text("حد التنبيه للمخزون") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = deductTreasury, onCheckedChange = { deductTreasury = it })
-                Text("خصم التكلفة من خزينة الخياطة", style = MaterialTheme.typography.bodySmall)
+            Text("جهة تسجيل مبلغ الشراء", style = MaterialTheme.typography.labelMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("treasury" to "الخزينة", "sewing" to "حساب الخياطة", "external" to "خارج الحسابات").forEach { (source, label) ->
+                    FilterChip(
+                        selected = materialPaymentSource == source,
+                        onClick = { materialPaymentSource = source },
+                        label = { Text(label, maxLines = 1) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
             Button(
                 onClick = {
                     val q = MoneyFormat.normalizeDigits(matQty).replace(",", ".").toDoubleOrNull() ?: 1.0
                     val minQ = MoneyFormat.normalizeDigits(matMin).replace(",", ".").toDoubleOrNull() ?: 2.0
                     val c = MoneyFormat.parseToCents(matUnitCost) ?: 0L
-                    viewModel.addSewMaterial(matName, matUnit, q, minQ, c, deductTreasury)
+                    viewModel.addSewMaterial(matName, matUnit, q, minQ, c, materialPaymentSource)
                     if (matName.isNotBlank()) { matName = ""; matUnitCost = "" }
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
