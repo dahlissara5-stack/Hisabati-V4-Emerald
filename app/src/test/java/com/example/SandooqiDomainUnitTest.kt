@@ -16,6 +16,8 @@ import com.example.data.local.TransactionEntity
 import com.example.domain.CatalogDefaults
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
+import com.example.domain.SewMaterialUsageCodec
+import com.example.domain.SewMaterialUsageSnapshot
 import com.example.domain.VoiceEntryMode
 import com.example.domain.VoiceParser
 import org.junit.Assert.assertEquals
@@ -757,6 +759,41 @@ class SandooqiDomainUnitTest {
         assertNull(BackupManager.decodeJson(futureBackup))
     }
 
+
+    @Test
+    fun backupManager_validatesConsumedAndReturnedStockInVersionSix() {
+        val usage = listOf(
+            SewMaterialUsageSnapshot(
+                materialId = 5L,
+                quantity = 0.5,
+                unitCostCents = 12_000L,
+                name = "خيط",
+                unit = "بكرة"
+            )
+        )
+        val order = TailoringOrderEntity(
+            id = 1L,
+            client = "زبونة",
+            item = "عباية",
+            totalCents = 50_000L,
+            dateISO = "2026-12-11",
+            stockUsageData = SewMaterialUsageCodec.encode(usage),
+            stockReturnData = SewMaterialUsageCodec.encodeReturns(mapOf(5L to 0.25))
+        )
+        val validBackup = BackupManager.encodeJson(
+            emptyBackupBundle(version = 6).copy(orders = listOf(order))
+        )
+        val invalidBackup = BackupManager.encodeJson(
+            emptyBackupBundle(version = 6).copy(
+                orders = listOf(order.copy(
+                    stockReturnData = SewMaterialUsageCodec.encodeReturns(mapOf(5L to 0.6))
+                ))
+            )
+        )
+
+        assertEquals(6, BackupManager.decodeJson(validBackup)?.version)
+        assertNull(BackupManager.decodeJson(invalidBackup))
+    }
 
     @Test
     fun backupManager_roundTripsSupplierInvoicesAndLineItemsInVersionFive() {
