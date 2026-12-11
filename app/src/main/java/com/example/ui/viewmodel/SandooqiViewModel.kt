@@ -2458,11 +2458,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             return@launch
         }
         var blockedByDeliveryDebt = false
-        val updated = db.withTransaction {
+        db.withTransaction {
             val current = orderDao.getById(order.id) ?: return@withTransaction false
             // Ignore stale UI callbacks: a cancelled order must remain cancelled and archived.
             if (current.isCancelled || current.stage == newStage) return@withTransaction false
-            var blockedByDeliveryDebt = false
             if (current.isDone) {
                 val linkedDebt = debtDao.getByOrderId(current.id)
                 if (linkedDebt != null && linkedDebt.paidCents < linkedDebt.amountCents) {
