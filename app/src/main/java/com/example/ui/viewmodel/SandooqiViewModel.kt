@@ -40,6 +40,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     private val sewProjectDao = db.sewProjectDao()
     private val materialDao = db.sewMaterialDao()
     private val measDao = db.customerMeasurementDao()
+    private val sewingCustomerDao = db.sewingCustomerDao()
     private val sewingPatternDao = db.sewingPatternDao()
     private val marketDao = db.marketItemDao()
     private val priceDao = db.priceCheckDao()
@@ -83,9 +84,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     private val sewingBundleFlow = combine(
         savingsAndSewFlow,
-        sewingPatternDao.observeAll()
-    ) { sewingData, patterns ->
-        sewingData.copy(patterns = patterns)
+        sewingPatternDao.observeAll(),
+        sewingCustomerDao.observeAll()
+    ) { sewingData, patterns, customers ->
+        sewingData.copy(patterns = patterns, customers = customers)
     }
 
     private val sewWorkFlow = combine(
@@ -221,6 +223,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             sewDebts = core.debts.filter { it.kind == "sew_debt_in" || it.kind == "sew_debt_out" },
             sewMaterials = sew.mats,
             measurements = sew.meas,
+            sewingCustomers = sew.customers,
             sewingPatterns = sew.patterns,
             marketItems = extras.market,
             priceChecks = extras.prices,
@@ -3022,6 +3025,55 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast(if (!saved) "تعذر حذف الإكسسوار" else if (found) "تم حذف الإكسسوار" else "الإكسسوار غير موجود")
     }
 
+    fun addSewingCustomer(customer: SewingCustomerEntity) = viewModelScope.launch {
+        val name = customer.name.trim()
+        if (name.isBlank()) {
+            showToast("أدخل اسم الزبونة")
+            return@launch
+        }
+        val now = System.currentTimeMillis()
+        val duplicate = sewingCustomerDao.observeAll().first().any {
+            it.name.trim().equals(name, ignoreCase = true) &&
+                it.phone.filter(Char::isDigit) == customer.phone.filter(Char::isDigit)
+        }
+        if (duplicate) {
+            showToast("هذا الملف موجود بالفعل؛ افتحيه للتعديل")
+            return@launch
+        }
+        sewingCustomerDao.insert(customer.copy(name = name, phone = customer.phone.trim(),
+            address = customer.address.trim(), notes = customer.notes.trim(), createdAt = now, updatedAt = now))
+        showToast("تم إنشاء ملف الزبونة: $name")
+    }
+
+    fun updateSewingCustomer(customer: SewingCustomerEntity) = viewModelScope.launch {
+        val current = sewingCustomerDao.getById(customer.id)
+        if (current == null || customer.name.isBlank()) {
+            showToast("تعذر تحديث ملف الزبونة")
+            return@launch
+        }
+        val duplicate = sewingCustomerDao.observeAll().first().any {
+            it.id != customer.id && it.name.trim().equals(customer.name.trim(), ignoreCase = true) &&
+                it.phone.filter(Char::isDigit) == customer.phone.filter(Char::isDigit)
+        }
+        if (duplicate) {
+            showToast("يوجد ملف آخر بالاسم ورقم الهاتف نفسيهما")
+            return@launch
+        }
+        sewingCustomerDao.update(customer.copy(name = customer.name.trim(), phone = customer.phone.trim(),
+            address = customer.address.trim(), notes = customer.notes.trim(), createdAt = current.createdAt,
+            updatedAt = System.currentTimeMillis()))
+        showToast("تم تحديث ملف الزبونة")
+    }
+
+    fun deleteSewingCustomer(id: Long) = viewModelScope.launch {
+        if (sewingCustomerDao.getById(id) == null) {
+            showToast("ملف الزبونة غير موجود")
+            return@launch
+        }
+        sewingCustomerDao.deleteById(id)
+        showToast("تم حذف ملف الزبونة")
+    }
+
     fun addMeasurement(m: CustomerMeasurementEntity) = viewModelScope.launch {
         if (m.name.isBlank()) return@launch
         measDao.insert(m)
@@ -3615,7 +3667,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
         return BackupManager.encodeJson(
             SandooqiBackupBundle(
-                version = 8,
+                version = 9,
                 exportedAt = DateUtils.todayISO(),
                 settings = s.settings,
                 transactions = s.transactions,
@@ -3637,7 +3689,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 budgetEnvelopeMovements = s.budgetEnvelopeMovements,
                 sewingPatterns = patternBackups,
                 creditorInvoices = s.creditorInvoices,
-                creditorInvoiceItems = s.creditorInvoiceItems
+                creditorInvoiceItems = s.creditorInvoiceItems,
+                sewingCustomers = s.sewingCustomers
             )
         )
     }
@@ -3765,6 +3818,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 if (bundle.version >= 3) {
                     budgetEnvelopeDao.clearAllBalances(); budgetEnvelopeDao.insertAllBalances(bundle.budgetEnvelopeBalances)
                     budgetEnvelopeDao.clearAllMovements(); budgetEnvelopeDao.insertAllMovements(bundle.budgetEnvelopeMovements)
+                }
+                if (bundle.version >= 9) {
+                    sewingCustomerDao.clearAll()
+                    sewingCustomerDao.insertAll(bundle.sewingCustomers)
                 }
                 if (replacePatterns) {
                     sewingPatternDao.clearAll()
@@ -3943,7 +4000,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val orders: List<TailoringOrderEntity>,
         val mats: List<SewMaterialEntity>,
         val meas: List<CustomerMeasurementEntity>,
-        val patterns: List<SewingPatternEntity> = emptyList()
+        val patterns: List<SewingPatternEntity> = emptyList(),
+        val customers: List<SewingCustomerEntity> = emptyList()
     )
 
     private data class ExtrasPart(
