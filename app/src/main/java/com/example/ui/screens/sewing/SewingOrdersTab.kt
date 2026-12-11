@@ -936,6 +936,7 @@ private fun NewOrderBuilderCard(
     var supName by remember { mutableStateOf("خيط") }
     var supCostText by remember { mutableStateOf("") }
     val supplyLines = remember { mutableStateListOf<DraftSupplyLine>() }
+    val stockCostDrafts = remember { mutableStateMapOf<Long, String>() }
 
     // Measurements
     var showMeasurements by remember { mutableStateOf(prefillMeasSummary.isNotBlank()) }
@@ -1321,15 +1322,60 @@ private fun NewOrderBuilderCard(
                 }, modifier = Modifier.fillMaxWidth()) { Text("إضافة المادة") }
             }
             if (state.sewMaterials.isNotEmpty()) {
-                Text("سحب سريع من مخزون الورشة (-1):", style = MaterialTheme.typography.labelSmall)
-                Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    state.sewMaterials.filter { it.qty >= 1.0 }.forEach { mat ->
-                        AssistChip(
-                            onClick = {
-                                supplyLines.add(DraftSupplyLine("${mat.name} (مخزون)", mat.costPerUnitCents, mat.id, 1.0))
+                Text(
+                    "استهلاك من المخزون: أدخل قيمة ما استُهلك من المادة، وسيُحسب مقدارها ويُخصم من الكمية عند حفظ الطلبية.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                state.sewMaterials.forEach { mat ->
+                    var draftCost by remember(mat.id) {
+                        mutableStateOf(stockCostDrafts[mat.id] ?: "")
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("${mat.name} • المتبقي ${mat.qty} ${mat.unit}", style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                "سعر الوحدة ${MoneyFormat.formatDzd(mat.costPerUnitCents)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        OutlinedTextField(
+                            value = draftCost,
+                            onValueChange = {
+                                draftCost = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
+                                stockCostDrafts[mat.id] = draftCost
                             },
-                            label = { Text("${mat.name} (${mat.qty} ${mat.unit})") }
+                            label = { Text("التكلفة دج") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.width(112.dp)
                         )
+                        FilledTonalButton(
+                            enabled = mat.costPerUnitCents > 0L && mat.qty > 0.0,
+                            onClick = {
+                                val cost = MoneyFormat.parseToCents(draftCost) ?: 0L
+                                val qty = if (mat.costPerUnitCents > 0L) {
+                                    cost.toDouble() / mat.costPerUnitCents.toDouble()
+                                } else 0.0
+                                if (cost > 0L && qty.isFinite() && qty > 0.0 && qty <= mat.qty + 1e-6) {
+                                    supplyLines.add(
+                                        DraftSupplyLine(
+                                            "${mat.name} (من المخزون)",
+                                            cost,
+                                            mat.id,
+                                            qty
+                                        )
+                                    )
+                                    draftCost = ""
+                                    stockCostDrafts[mat.id] = ""
+                                }
+                            }
+                        ) { Text("إضافة") }
                     }
                 }
             }
@@ -1521,7 +1567,10 @@ private fun NewOrderBuilderCard(
                     item = item,
                     totalCents = grandTotalCents,
                     depositCents = dep,
-                    materialCostCents = workshopFabricsBuyCostCents + suppliesCostCents,
+                    // Stock-backed supplies are costed from the persisted unit cost in the
+                    // ViewModel transaction; exclude them here to avoid counting them twice.
+                    materialCostCents = workshopFabricsBuyCostCents +
+                        supplyLines.filter { it.stockId == null }.sumOf { it.costCents },
                     laborCents = fabricLaborCents + safePieceLaborCents + flatLaborCents + alkafCents,
                     dueISO = dueISO,
                     fittingISO = fittingISO,
