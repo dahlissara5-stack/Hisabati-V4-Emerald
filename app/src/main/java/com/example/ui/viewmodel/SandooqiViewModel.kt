@@ -2263,6 +2263,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = orderDao.getById(order.id) ?: return@withTransaction false
             val netCollected = (current.paidCents - current.refundedCents).coerceAtLeast(0L)
             if (order.totalCents < netCollected) return@withTransaction false
+            val linkedDeliveryDebt = debtDao.getByOrderId(current.id)
+            if (linkedDeliveryDebt != null && (
+                    order.totalCents != current.totalCents ||
+                        order.client != current.client ||
+                        order.item != current.item
+                )) return@withTransaction false
             orderDao.update(order.copy(
                 paidCents = current.paidCents,
                 refundedCents = current.refundedCents,
@@ -2285,6 +2291,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = orderDao.getById(order.id)
             if (current == null) {
                 "الطلبية غير موجودة"
+            } else if (debtDao.countByOrderId(current.id) > 0) {
+                "لا يمكن حذف طلبية لها دين مرتبط؛ احتفظ بسجل الطلبية حتى لا ينفصل الدين عنها"
             } else if (current.stockUsageData.isNotBlank()) {
                 "لا يمكن حذف طلبية استهلكت مواد من المخزون؛ ألغِ الطلبية وسجّل الكمية التي عادت فعلياً للمخزون للحفاظ على السجل"
             } else if (current.paidCents > 0L || current.refundedCents > 0L || txDao.countLinkedTransactions(current.id) > 0) {
@@ -2311,6 +2319,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 current.isCancelled -> "لا يمكن تحصيل دفعة لطلبية ملغاة"
                 amountCents <= 0L -> "أدخل مبلغاً أكبر من الصفر"
                 requestId.isBlank() -> "تعذر التحقق من معرّف الدفعة؛ أعد فتح نافذة الدفع"
+                debtDao.getByOrderId(current.id) != null -> "لهذه الطلبية دين مسجل؛ سجّل التحصيل من قسم الديون حتى يتحدث رصيد الطلبية"
                 amountCents > LedgerCalculator.orderRemainingCents(current) -> "المبلغ يتجاوز المتبقي للطلبية"
                 else -> {
                     val transactionId = txDao.insertIfNew(TransactionEntity(
@@ -2449,6 +2458,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = orderDao.getById(order.id) ?: return@withTransaction false
             // Ignore stale UI callbacks: a cancelled order must remain cancelled and archived.
             if (current.isCancelled || current.stage == newStage) return@withTransaction false
+            if (current.isDone) {
+                val linkedDebt = debtDao.getByOrderId(current.id)
+                if (linkedDebt != null && linkedDebt.paidCents < linkedDebt.amountCents) {
+                    showToast("لا يمكن إعادة الطلبية إلى الجاري قبل تسديد الدين المرتبط بها")
+                    return@withTransaction false
+                }
+            }
             val event = "${System.currentTimeMillis()}|${newStage.replace("\n", " ").replace("|", " ")}"
             val history = listOf(current.stageHistory.trim(), event)
                 .filter { it.isNotBlank() }
@@ -2487,6 +2503,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             when {
                 current == null -> "الطلبية غير موجودة"
                 current.isCancelled -> "الطلبية ملغاة مسبقاً"
+                debtDao.getByOrderId(current.id)?.let { it.paidCents < it.amountCents } == true ->
+                    "لا يمكن إلغاء طلبية ما زال عليها دين تسليم غير مسدد؛ حصّل الدين أولاً"
                 refundCents < 0L -> "قيمة الاسترداد غير صحيحة"
                 refundCents > LedgerCalculator.orderRefundableCents(current) -> "قيمة الاسترداد تتجاوز صافي المبلغ المحصل"
                 else -> {
