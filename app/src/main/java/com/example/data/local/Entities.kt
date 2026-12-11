@@ -173,7 +173,12 @@ data class SewMaterialEntity(
     val unit: String = "متر",
     val qty: Double = 0.0,
     val minQty: Double = 2.0,
-    val costPerUnitCents: Long = 0L
+    val costPerUnitCents: Long = 0L,
+    @ColumnInfo(defaultValue = "0") val purchaseInitialQty: Double = 0.0,
+    @ColumnInfo(defaultValue = "0") val purchaseUnitCostCents: Long = 0L,
+    @ColumnInfo(defaultValue = "'legacy'") val purchaseSource: String = "legacy",
+    val purchaseTransactionId: Long? = null,
+    @ColumnInfo(defaultValue = "0") val purchaseEditable: Boolean = false
 )
 
 @Entity(tableName = "sewing_patterns")

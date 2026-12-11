@@ -56,9 +56,10 @@ object BackupManager {
     fun decodeJson(raw: String): SandooqiBackupBundle? {
         return try {
             val parsed = adapter.fromJson(raw) ?: return null
-            if (parsed.app != "Sandooqi" || parsed.version !in 2..6) return null
+            if (parsed.app != "Sandooqi" || parsed.version !in 2..7) return null
             if (parsed.version >= 5 && !hasValidCreditorInvoices(parsed)) return null
             if (parsed.version >= 6 && !hasValidStockHistory(parsed)) return null
+            if (parsed.version >= 7 && !hasValidMaterialPurchaseHistory(parsed)) return null
             parsed
         } catch (_: Exception) {
             null
@@ -82,6 +83,35 @@ object BackupManager {
                     consumed != null && quantity <= consumed + 1e-6
                 }
         }
+
+    private fun hasValidMaterialPurchaseHistory(bundle: SandooqiBackupBundle): Boolean {
+        val transactions = bundle.transactions.associateBy { it.id }
+        return bundle.sewMaterials.all { material ->
+            when (material.purchaseSource) {
+                "legacy" -> !material.purchaseEditable && material.purchaseInitialQty == 0.0 &&
+                    material.purchaseTransactionId == null
+                "external", "treasury", "sewing" -> {
+                    val qty = material.purchaseInitialQty
+                    val cost = material.purchaseUnitCostCents
+                    if (!qty.isFinite() || qty <= 0.0 || cost < 0L) return@all false
+                    val totalValue = qty * cost.toDouble()
+                    if (!totalValue.isFinite() || totalValue > Long.MAX_VALUE.toDouble()) return@all false
+                    val total = Math.round(totalValue)
+                    val tx = material.purchaseTransactionId?.let { transactions[it] }
+                    when (material.purchaseSource) {
+                        "external" -> tx == null
+                        else -> if (total == 0L) tx == null else tx != null &&
+                            tx.type == "out" &&
+                            tx.accountId == (if (material.purchaseSource == "sewing") "sewing" else "family") &&
+                            tx.category == (if (material.purchaseSource == "sewing") "sew_out" else "shop") &&
+                            tx.amountCents == total &&
+                            tx.name == "شراء مخزون خياطة: ${material.name}"
+                    }
+                }
+                else -> false
+            }
+        }
+    }
 
     private fun hasValidCreditorInvoices(bundle: SandooqiBackupBundle): Boolean {
         val invoices = bundle.creditorInvoices
