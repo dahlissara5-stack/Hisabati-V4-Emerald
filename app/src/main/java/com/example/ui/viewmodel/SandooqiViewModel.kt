@@ -2167,6 +2167,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             return@launch
         }
         val safeDeposit = depositCents
+        val matchedCustomerId = findUniqueSewingCustomerId(client, phone)
         val today = DateUtils.todayISO()
         val ym = DateUtils.currentYM()
         val stockAndOrderSaved = db.withTransaction {
@@ -2211,6 +2212,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 TailoringOrderEntity(
                     client = client.trim(),
                     phone = phone.trim(),
+                    customerId = matchedCustomerId,
                     item = item.trim(),
                     totalCents = totalCents,
                     paidCents = safeDeposit,
@@ -2412,7 +2414,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     ym = DateUtils.currentYM(),
                     kind = "sew_debt_in",
                     note = "دين متبقٍ عند تسليم الطلبية رقم ${current.id}",
-                    orderId = current.id
+                    orderId = current.id,
+                    customerId = current.customerId
                 ))
                 successMessage = "تم تسليم الطلبية وتسجيل ${privacyMoney(remaining)} ديناً على ${current.client}"
             } else {
@@ -3074,15 +3077,32 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم حذف ملف الزبونة")
     }
 
+    private suspend fun findUniqueSewingCustomerId(name: String, phone: String): Long? {
+        val normalizedName = name.trim().replace(Regex("\\s+"), " ").lowercase()
+        if (normalizedName.isBlank()) return null
+        val sameName = sewingCustomerDao.observeAll().first().filter {
+            it.name.trim().replace(Regex("\\s+"), " ").lowercase() == normalizedName
+        }
+        val digits = phone.filter(Char::isDigit)
+        val matches = if (digits.isNotBlank()) {
+            sameName.filter { it.phone.filter(Char::isDigit) == digits }
+        } else {
+            sameName.takeIf { it.size == 1 }.orEmpty()
+        }
+        return matches.singleOrNull()?.id
+    }
+
     fun addMeasurement(m: CustomerMeasurementEntity) = viewModelScope.launch {
         if (m.name.isBlank()) return@launch
-        measDao.insert(m)
+        val linked = m.copy(customerId = m.customerId ?: findUniqueSewingCustomerId(m.name, m.phone))
+        measDao.insert(linked)
         showToast("تم حفظ مقاسات ${m.name}")
     }
 
     fun updateMeasurement(m: CustomerMeasurementEntity) = viewModelScope.launch {
         if (m.name.isBlank()) return@launch
-        measDao.update(m)
+        val linked = m.copy(customerId = m.customerId ?: findUniqueSewingCustomerId(m.name, m.phone))
+        measDao.update(linked)
         showToast("تم تحديث مقاسات ${m.name}")
     }
 
@@ -3106,10 +3126,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val ym = DateUtils.currentYM()
         val safePaid = min(priceCents, max(0L, paidCents))
         val costs = max(0L, threadCostCents) + max(0L, suppliesCostCents)
+        val matchedCustomerId = findUniqueSewingCustomerId(client, "")
         db.withTransaction {
             val serviceId = sewServiceDao.insert(
                 SewServiceEntity(
                     client = client.trim(),
+                    customerId = matchedCustomerId,
                     item = item.trim(),
                     meters = meters,
                     ratePerMeterCents = ratePerMeterCents,
