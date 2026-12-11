@@ -812,10 +812,12 @@ class SandooqiDomainUnitTest {
         val valid = emptyBackupBundle(version = 8).copy(orders = listOf(order), debts = listOf(debt))
         val missingOrder = valid.copy(debts = listOf(debt.copy(orderId = 99L)))
         val wrongDebtType = valid.copy(debts = listOf(debt.copy(kind = "sew_debt_out")))
+        val duplicateLink = valid.copy(debts = listOf(debt, debt.copy(id = 73L)))
 
         assertEquals(8, BackupManager.decodeJson(BackupManager.encodeJson(valid))?.version)
         assertNull(BackupManager.decodeJson(BackupManager.encodeJson(missingOrder)))
         assertNull(BackupManager.decodeJson(BackupManager.encodeJson(wrongDebtType)))
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(duplicateLink)))
     }
 
     @Test
