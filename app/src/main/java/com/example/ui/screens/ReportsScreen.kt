@@ -99,8 +99,8 @@ fun ReportsScreen(
 
     val categoryTotals = remember(state.transactions, rep.ym) {
         state.transactions.filter {
-            it.ym == rep.ym && it.type == "out" && !LedgerCalculator.isDebtRepayment(it) &&
-                !LedgerCalculator.isInternalTransfer(it)
+            it.ym == rep.ym && it.type == "out" && it.category != "order_refund" &&
+                !LedgerCalculator.isDebtRepayment(it) && !LedgerCalculator.isInternalTransfer(it)
         }.groupBy { it.expenseCategory.ifBlank { it.category } }
             .mapValues { (_, list) -> list.sumOf { it.amountCents } }
             .entries.sortedByDescending { it.value }
@@ -167,6 +167,7 @@ fun ReportsScreen(
                     add("الرصيد المرحّل / الافتتاحي: ${MoneyFormat.formatDzd(combinedOpeningCents, false)}")
                     add("إيرادات الشهر: ${MoneyFormat.formatDzd(rep.combinedIncomeCents, false)}")
                     add("المصاريف العادية المسجلة: ${MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, false)}")
+                    add("المبالغ المستردة للزبائن: ${MoneyFormat.formatDzd(rep.combinedRefundOutCents, false)}")
                     add("تسديد الديون: ${MoneyFormat.formatDzd(debtPaymentsCents, false)}")
                     add("صافي حركة الشهر النقدية: ${MoneyFormat.formatDzd(rep.combinedNetFlowCents, false)}")
                     add("الرصيد الختامي الفعلي: ${MoneyFormat.formatDzd(rep.combinedBalanceCents, false)}")
@@ -438,6 +439,11 @@ fun ReportsScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatTile("المصاريف العادية", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                     StatTile("تسديد الديون", MoneyFormat.formatDzd(debtPaymentsCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatTile("المبالغ المستردة", MoneyFormat.formatDzd(rep.combinedRefundOutCents, privacy), MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("الصرف النقدي", MoneyFormat.formatDzd(rep.combinedOutCashCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
