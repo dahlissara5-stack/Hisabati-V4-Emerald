@@ -2332,7 +2332,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                         stageHistory = listOf(
                             current.stageHistory.trim(),
                             "${System.currentTimeMillis()}|ملغاة",
-                            "${System.currentTimeMillis()}|إرجاع مخزون: ${SewMaterialUsageCodec.encodeReturns(positiveReturns)}"
+                            "${System.currentTimeMillis()}|تم تسجيل إرجاع مواد للمخزون".takeIf { positiveReturns.isNotEmpty() }.orEmpty()
                         ).filter { it.isNotBlank() }.joinToString("\n"),
                         refundedCents = current.refundedCents + refundCents,
                         materialCostCents = (current.materialCostCents - returnedCostCents).coerceAtLeast(0L),
