@@ -1331,6 +1331,10 @@ private fun NewOrderBuilderCard(
                     var draftCost by remember(mat.id) {
                         mutableStateOf(stockCostDrafts[mat.id] ?: "")
                     }
+                    val draftCostCents = MoneyFormat.parseToCents(draftCost) ?: 0L
+                    val draftQty = if (mat.costPerUnitCents > 0L) {
+                        draftCostCents.toDouble() / mat.costPerUnitCents.toDouble()
+                    } else 0.0
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1356,24 +1360,19 @@ private fun NewOrderBuilderCard(
                             modifier = Modifier.width(112.dp)
                         )
                         FilledTonalButton(
-                            enabled = mat.costPerUnitCents > 0L && mat.qty > 0.0,
+                            enabled = draftCostCents > 0L && draftQty.isFinite() &&
+                                draftQty > 0.0 && draftQty <= mat.qty + 1e-6,
                             onClick = {
-                                val cost = MoneyFormat.parseToCents(draftCost) ?: 0L
-                                val qty = if (mat.costPerUnitCents > 0L) {
-                                    cost.toDouble() / mat.costPerUnitCents.toDouble()
-                                } else 0.0
-                                if (cost > 0L && qty.isFinite() && qty > 0.0 && qty <= mat.qty + 1e-6) {
-                                    supplyLines.add(
-                                        DraftSupplyLine(
-                                            "${mat.name} (${qty} ${mat.unit} من المخزون)",
-                                            cost,
-                                            mat.id,
-                                            qty
-                                        )
+                                supplyLines.add(
+                                    DraftSupplyLine(
+                                        "${mat.name} (${draftQty} ${mat.unit} من المخزون)",
+                                        draftCostCents,
+                                        mat.id,
+                                        draftQty
                                     )
-                                    draftCost = ""
-                                    stockCostDrafts[mat.id] = ""
-                                }
+                                )
+                                draftCost = ""
+                                stockCostDrafts[mat.id] = ""
                             }
                         ) { Text("إضافة") }
                     }
