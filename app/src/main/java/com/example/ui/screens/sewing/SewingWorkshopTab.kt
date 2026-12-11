@@ -123,7 +123,7 @@ private fun WorkshopStockAndProjectsSection(
                     ) {
                         Text(mat.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, softWrap = true)
                         Text(
-                            "${mat.qty} ${mat.unit}" + if (low) " • مخزون منخفض!" else "",
+                            "${formatSewStockQuantity(mat.qty)} ${mat.unit}" + if (low) " • مخزون منخفض!" else "",
                             style = MaterialTheme.typography.bodySmall,
                             color = if (low) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -308,3 +308,10 @@ private fun WorkshopStockAndProjectsSection(
         }
     }
 }
+
+
+private fun formatSewStockQuantity(value: Double): String =
+    java.math.BigDecimal.valueOf(value)
+        .setScale(4, java.math.RoundingMode.HALF_UP)
+        .stripTrailingZeros()
+        .toPlainString()
