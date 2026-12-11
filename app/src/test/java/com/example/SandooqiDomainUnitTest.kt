@@ -806,20 +806,22 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
-    fun backupManager_acceptsVersionsFourToEightAndRejectsUnsupportedVersions() {
+    fun backupManager_acceptsVersionsFourToNineAndRejectsUnsupportedVersions() {
         val legacySupportedBackup = BackupManager.encodeJson(emptyBackupBundle(version = 4))
         val previousBackup = BackupManager.encodeJson(emptyBackupBundle(version = 5))
         val stockHistoryBackup = BackupManager.encodeJson(emptyBackupBundle(version = 6))
         val purchaseHistoryBackup = BackupManager.encodeJson(emptyBackupBundle(version = 7))
-        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 8))
+        val deliveryDebtBackup = BackupManager.encodeJson(emptyBackupBundle(version = 8))
+        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 9))
         val unsupportedLegacyBackup = BackupManager.encodeJson(emptyBackupBundle(version = 1))
-        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 9))
+        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 10))
 
         assertEquals(4, BackupManager.decodeJson(legacySupportedBackup)?.version)
         assertEquals(5, BackupManager.decodeJson(previousBackup)?.version)
         assertEquals(6, BackupManager.decodeJson(stockHistoryBackup)?.version)
         assertEquals(7, BackupManager.decodeJson(purchaseHistoryBackup)?.version)
-        assertEquals(8, BackupManager.decodeJson(currentBackup)?.version)
+        assertEquals(8, BackupManager.decodeJson(deliveryDebtBackup)?.version)
+        assertEquals(9, BackupManager.decodeJson(currentBackup)?.version)
         assertNull(BackupManager.decodeJson(unsupportedLegacyBackup))
         assertNull(BackupManager.decodeJson(futureBackup))
     }
