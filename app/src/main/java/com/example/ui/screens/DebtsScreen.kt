@@ -91,6 +91,13 @@ fun DebtsScreen(
     var previewPhotoUri by remember { mutableStateOf<String?>(null) }
     var pendingDeleteLabel by remember { mutableStateOf<String?>(null) }
     var pendingDeleteAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var editingDebt by remember { mutableStateOf<CreditorDebtEntity?>(null) }
+    var editDebtCreditor by remember { mutableStateOf("") }
+    var editDebtItem by remember { mutableStateOf("") }
+    var editDebtAmount by remember { mutableStateOf("") }
+    var editDebtDue by remember { mutableStateOf("") }
+    var editDebtActivity by remember { mutableStateOf("") }
+
 
     fun requestDelete(label: String, action: () -> Unit) {
         pendingDeleteLabel = label
@@ -1138,6 +1145,16 @@ fun DebtsScreen(
                                                         Text(if (d.kind == "personal_loan") "استرجاع القرض" else if (isRec) "تحصيل البند" else "تسديد البند", maxLines = 1)
                                                     }
                                                 }
+                                                IconButton(onClick = {
+                                                    editingDebt = d
+                                                    editDebtCreditor = d.creditor
+                                                    editDebtItem = d.item
+                                                    editDebtAmount = MoneyFormat.formatNumberOnly(d.amountCents)
+                                                    editDebtDue = d.dueDateISO
+                                                    editDebtActivity = d.activity
+                                                }) {
+                                                    Icon(Icons.Rounded.Edit, contentDescription = "تعديل الدين")
+                                                }
                                                 IconButton(onClick = { requestDelete("الدين") { viewModel.deleteDebt(d.id) } }) {
                                                     Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف الدين")
                                                 }
@@ -2068,6 +2085,40 @@ fun DebtsScreen(
             }
         }
     }
+    }
+
+    editingDebt?.let { debt ->
+        AlertDialog(
+            onDismissRequest = { editingDebt = null },
+            title = { Text("تعديل سجل الدين") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = editDebtCreditor, onValueChange = { editDebtCreditor = it }, label = { Text("اسم الطرف") }, singleLine = true)
+                    OutlinedTextField(value = editDebtItem, onValueChange = { editDebtItem = it }, label = { Text("البند") }, singleLine = true)
+                    OutlinedTextField(
+                        value = editDebtAmount, onValueChange = { editDebtAmount = it },
+                        label = { Text("المبلغ بالدينار") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                    )
+                    OutlinedTextField(value = editDebtActivity, onValueChange = { editDebtActivity = it }, label = { Text("النشاط / التصنيف") }, singleLine = true)
+                    OutlinedTextField(value = editDebtDue, onValueChange = { editDebtDue = it }, label = { Text("تاريخ الاستحقاق") }, singleLine = true)
+                    Text("المدفوع سابقاً سيبقى محفوظاً. إذا كان قرضاً، سيُعدّل مبلغ الصرف معه.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    viewModel.updateDebtRecord(
+                        debt.id, editDebtCreditor, editDebtItem,
+                        MoneyFormat.parseToCents(editDebtAmount) ?: 0L,
+                        editDebtDue, editDebtActivity
+                    )
+                    editingDebt = null
+                }) { Text("حفظ التعديل") }
+            },
+            dismissButton = { TextButton(onClick = { editingDebt = null }) { Text("إلغاء") } }
+        )
     }
 
     if (pendingDeleteAction != null) {
