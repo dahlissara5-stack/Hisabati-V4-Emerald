@@ -425,7 +425,7 @@ fun SewingScreen(
     if (payOrder != null) {
         val o = payOrder!!
         AlertDialog(
-            onDismissRequest = { payOrder = null; payOrderRequestId = "";  },
+            onDismissRequest = { payOrder = null; payOrderRequestId = "" },
             title = { Text("تسديد دفعة لطلبية ${o.client}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -436,11 +436,6 @@ fun SewingScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
                     Text(
                         "بعد تسجيل الدفعة، استخدم زر تأكيد التسليم لاختيار تسديد المتبقي أو تسجيله ديناً على الزبون.",
                         style = MaterialTheme.typography.bodySmall,
@@ -457,11 +452,10 @@ fun SewingScreen(
                         viewModel.recordOrderPayment(o, paymentCents, payOrderRequestId)
                         payOrder = null
                         payOrderRequestId = ""
-                        
                     }
                 ) { Text("تسجيل الدفعة") }
             },
-            dismissButton = { TextButton(onClick = { payOrder = null; payOrderRequestId = "";  }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { payOrder = null; payOrderRequestId = "" }) { Text("إلغاء") } }
         )
     }
 
