@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.data.local.SewMaterialEntity
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
@@ -47,6 +48,12 @@ private fun WorkshopStockAndProjectsSection(
     var matUnitCost by remember { mutableStateOf("") }
     var materialPaymentSource by remember { mutableStateOf("sewing") }
     val materialQuantityDrafts = remember { mutableStateMapOf<Long, String>() }
+    var editingMaterial by remember { mutableStateOf<SewMaterialEntity?>(null) }
+    var editMaterialName by remember { mutableStateOf("") }
+    var editMaterialUnit by remember { mutableStateOf("") }
+    var editMaterialQty by remember { mutableStateOf("") }
+    var editMaterialMin by remember { mutableStateOf("") }
+    var editMaterialCost by remember { mutableStateOf("") }
 
     // Own Project form (مشاريعي الخاصة)
     var prjName by remember { mutableStateOf("") }
@@ -172,12 +179,62 @@ private fun WorkshopStockAndProjectsSection(
                                 contentPadding = PaddingValues(horizontal = 9.dp),
                                 modifier = Modifier.weight(1f)
                             ) { Text("إضافة") }
+                            if (mat.purchaseEditable && mat.purchaseSource != "legacy") {
+                                IconButton(onClick = {
+                                    editingMaterial = mat
+                                    editMaterialName = mat.name
+                                    editMaterialUnit = mat.unit
+                                    editMaterialQty = formatSewStockQuantity(mat.purchaseInitialQty)
+                                    editMaterialMin = formatSewStockQuantity(mat.minQty)
+                                    editMaterialCost = MoneyFormat.formatNumberOnly(mat.purchaseUnitCostCents)
+                                }) {
+                                    Icon(Icons.Rounded.Edit, contentDescription = "تعديل شراء المادة")
+                                }
+                            }
                             IconButton(onClick = { viewModel.deleteSewMaterial(mat.id) }) {
                                 Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
                             }
                         }
                     }
                 }
+            }
+            editingMaterial?.let { material ->
+                AlertDialog(
+                    onDismissRequest = { editingMaterial = null },
+                    title = { Text("تعديل شراء المادة") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(value = editMaterialName, onValueChange = { editMaterialName = it },
+                                label = { Text("اسم المادة") }, singleLine = true)
+                            OutlinedTextField(value = editMaterialUnit, onValueChange = { editMaterialUnit = it },
+                                label = { Text("الوحدة") }, singleLine = true)
+                            OutlinedTextField(value = editMaterialQty, onValueChange = { editMaterialQty = it },
+                                label = { Text("الكمية المشتراة") }, singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                            OutlinedTextField(value = editMaterialCost, onValueChange = { editMaterialCost = it },
+                                label = { Text("تكلفة الوحدة بالدينار") }, singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                            OutlinedTextField(value = editMaterialMin, onValueChange = { editMaterialMin = it },
+                                label = { Text("حد التنبيه") }, singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                            Text("يمكن تعديل الشراء قبل استهلاك المادة أو إضافة كمية أخرى. بعد تحريك المخزون يُقفل التعديل لحماية الحسابات.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    },
+                    confirmButton = {
+                        Button(onClick = {
+                            val qty = MoneyFormat.normalizeDigits(editMaterialQty).replace(",", ".").toDoubleOrNull() ?: 0.0
+                            val min = MoneyFormat.normalizeDigits(editMaterialMin).replace(",", ".").toDoubleOrNull() ?: 0.0
+                            val cost = MoneyFormat.parseToCents(editMaterialCost) ?: 0L
+                            viewModel.updateSewMaterialPurchase(material.id, editMaterialName, editMaterialUnit, qty, min, cost)
+                            editingMaterial = null
+                        }) { Text("حفظ التعديل") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { editingMaterial = null }) { Text("إلغاء") }
+                    }
+                )
             }
         }
 
