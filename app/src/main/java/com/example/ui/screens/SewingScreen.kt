@@ -529,7 +529,7 @@ fun SewingScreen(
                 }
             },
             confirmButton = {
-                val ref = MoneyFormat.parseToCents(refundAmtText) ?: 0L
+                val ref = if (refundAmtText.isBlank()) 0L else MoneyFormat.parseToCents(refundAmtText) ?: -1L
                 val parsedReturns = cancelStockUsage.associate { usage ->
                     val qty = MoneyFormat.normalizeDigits(stockReturnDrafts[usage.materialId] ?: "0")
                         .replace(",", ".").toDoubleOrNull() ?: Double.NaN
