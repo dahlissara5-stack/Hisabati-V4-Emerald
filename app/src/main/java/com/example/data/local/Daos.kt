@@ -195,6 +195,30 @@ interface SeasonalBudgetDao {
 }
 
 @Dao
+interface SewingCustomerDao {
+    @Query("SELECT * FROM sewing_customers ORDER BY name COLLATE NOCASE ASC, id ASC")
+    fun observeAll(): Flow<List<SewingCustomerEntity>>
+
+    @Query("SELECT * FROM sewing_customers WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SewingCustomerEntity?
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(item: SewingCustomerEntity): Long
+
+    @Update
+    suspend fun update(item: SewingCustomerEntity)
+
+    @Query("DELETE FROM sewing_customers WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAll(items: List<SewingCustomerEntity>)
+
+    @Query("DELETE FROM sewing_customers")
+    suspend fun clearAll()
+}
+
+@Dao
 interface TailoringOrderDao {
     @Query("SELECT * FROM tailoring_orders ORDER BY isCancelled ASC, isDone ASC, id DESC")
     fun observeAll(): Flow<List<TailoringOrderEntity>>
