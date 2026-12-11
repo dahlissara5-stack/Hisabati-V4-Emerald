@@ -1690,8 +1690,10 @@ private fun WorkerLoadSummary(state: SandooqiUiState) {
 }
 
 
-private fun formatSewStockQuantity(value: Double): String =
-    java.math.BigDecimal.valueOf(value)
+private fun formatSewStockQuantity(value: Double): String {
+    if (!value.isFinite()) return "0"
+    return java.math.BigDecimal.valueOf(value)
         .setScale(4, java.math.RoundingMode.HALF_UP)
         .stripTrailingZeros()
         .toPlainString()
+}
