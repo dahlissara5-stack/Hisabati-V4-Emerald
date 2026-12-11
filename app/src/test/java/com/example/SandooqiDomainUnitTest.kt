@@ -571,6 +571,42 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
+    fun cancelledOrderRefundRemainsCashOutflowButIsNotAnOrdinaryExpense() {
+        val refund = TransactionEntity(
+            ym = "2026-12", dateISO = "2026-12-10", accountId = "sewing",
+            type = "out", category = "order_refund",
+            name = "ردّ دفعة طلبية (ليلى): فستان",
+            amountCents = 20_000L, orderId = 21L
+        )
+        val ordinaryExpense = TransactionEntity(
+            ym = "2026-12", dateISO = "2026-12-10", accountId = "sewing",
+            type = "out", category = "sew_out",
+            name = "لوازم ورشة", amountCents = 5_000L
+        )
+        val cancelledOrder = TailoringOrderEntity(
+            id = 21L, client = "ليلى", item = "فستان",
+            totalCents = 20_000L, paidCents = 20_000L, refundedCents = 20_000L,
+            materialCostCents = 4_000L, dateISO = "2026-12-08", isCancelled = true
+        )
+
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-12", listOf(refund, ordinaryExpense), emptyMap(),
+            SandooqiSettings(sewingOpeningCents = 30_000L)
+        )
+        val workshop = LedgerCalculator.computeWorkshopSummary(listOf(cancelledOrder))
+
+        assertEquals(25_000L, report.sewing.cashOutCents)
+        assertEquals(20_000L, report.sewing.refundOutCents)
+        assertEquals(5_000L, report.sewing.recordedExpenseCents)
+        assertEquals(5_000L, report.combinedRecordedExpenseCents)
+        assertEquals(20_000L, report.combinedRefundOutCents)
+        assertEquals(5_000L, report.sewing.balanceCents)
+        assertEquals(0L, workshop.activeSalesCents)
+        assertEquals(0L, workshop.activeCostsCents)
+        assertEquals(0L, workshop.realizedProfitCents)
+    }
+
+    @Test
     fun orderRefundableCents_capsRefundAtNetCollectedAmountAndTracksRemainingBalance() {
         val partiallyRefunded = TailoringOrderEntity(
             id = 21L, client = "عميل", item = "قميص",
