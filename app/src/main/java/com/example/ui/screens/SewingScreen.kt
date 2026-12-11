@@ -496,7 +496,7 @@ fun SewingScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "أدخل الكمية التي عادت فعلاً إلى المخزون فقط. اترك المستهلك أو التالف صفراً.",
+                            "أدخل الكمية التي عادت فعلاً إلى المخزون فقط. اترك المستهلك أو التالف صفراً. قيمة المرتجع تُخصم من تكلفة الطلبية ولا تُسجل كدخل نقدي.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
