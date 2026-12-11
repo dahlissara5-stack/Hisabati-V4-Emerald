@@ -56,10 +56,11 @@ object BackupManager {
     fun decodeJson(raw: String): SandooqiBackupBundle? {
         return try {
             val parsed = adapter.fromJson(raw) ?: return null
-            if (parsed.app != "Sandooqi" || parsed.version !in 2..7) return null
+            if (parsed.app != "Sandooqi" || parsed.version !in 2..8) return null
             if (parsed.version >= 5 && !hasValidCreditorInvoices(parsed)) return null
             if (parsed.version >= 6 && !hasValidStockHistory(parsed)) return null
             if (parsed.version >= 7 && !hasValidMaterialPurchaseHistory(parsed)) return null
+            if (parsed.version >= 8 && !hasValidOrderDeliveryDebts(parsed)) return null
             parsed
         } catch (_: Exception) {
             null
@@ -110,6 +111,25 @@ object BackupManager {
                 }
                 else -> false
             }
+        }
+    }
+
+    private fun hasValidOrderDeliveryDebts(bundle: SandooqiBackupBundle): Boolean {
+        val orders = bundle.orders.associateBy { it.id }
+        val linkedDebts = bundle.debts.filter { it.orderId != null }
+        if (linkedDebts.mapNotNull { it.orderId }.toSet().size != linkedDebts.size) return false
+        return bundle.debts.all { debt ->
+            val orderId = debt.orderId ?: return@all true
+            val order = orders[orderId] ?: return@all false
+            val balanceMatches = order.isCancelled ||
+                debt.amountCents == (order.totalCents - order.paidCents + debt.paidCents).coerceAtLeast(0L)
+            debt.kind == "sew_debt_in" &&
+                debt.activity == "خياطة" &&
+                debt.creditor == order.client &&
+                (!order.isCancelled || debt.paidCents >= debt.amountCents) &&
+                debt.amountCents > 0L &&
+                debt.paidCents in 0L..debt.amountCents &&
+                balanceMatches
         }
     }
 

@@ -49,7 +49,8 @@ data class CreditorDebtEntity(
     val rentUnit: String = "",
     val settled: Boolean = false,
     val creditorCapCents: Long = 0L,
-    val note: String = ""
+    val note: String = "",
+    val orderId: Long? = null
 )
 
 @Entity(tableName = "obligations")

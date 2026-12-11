@@ -1333,6 +1333,14 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             if (creditorInvoiceItemDao.getByDebtId(id) != null) {
                 return@withTransaction "هذا البند تابع لفاتورة؛ استخدم تعديل الفاتورة كاملة"
             }
+            if (current.orderId != null && (
+                    amountCents != current.amountCents ||
+                        cleanCreditor != current.creditor ||
+                        cleanItem != current.item ||
+                        activity.trim().ifBlank { current.activity } != current.activity
+                )) {
+                return@withTransaction "هذا الدين مرتبط بطلبية؛ عدّل تاريخ الاستحقاق فقط حتى لا يختلف عن حساب الطلبية"
+            }
             if (amountCents < current.paidCents) {
                 return@withTransaction "المبلغ الجديد أقل من المبلغ المسدد؛ لا يمكن اعتماد التعديل"
             }
@@ -1374,6 +1382,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 current == null -> "سجل الدين غير موجود"
                 creditorInvoiceItemDao.getByDebtId(id) != null ->
                     "هذا البند تابع لفاتورة؛ استخدم حذف الفاتورة كاملة حتى لا تختل أصنافها"
+                current.orderId != null ->
+                    "هذا الدين مرتبط بطلبية مسلّمة؛ لا تحذفه من هنا حتى لا ينفصل عن سجل الطلبية"
                 else -> {
                     val linked = txDao.getAll().filter { it.homeDebtId == id }
                     val safeToReverse = if (current.kind == "personal_loan") {
@@ -2253,6 +2263,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = orderDao.getById(order.id) ?: return@withTransaction false
             val netCollected = (current.paidCents - current.refundedCents).coerceAtLeast(0L)
             if (order.totalCents < netCollected) return@withTransaction false
+            val linkedDeliveryDebt = debtDao.getByOrderId(current.id)
+            if (linkedDeliveryDebt != null && (
+                    order.totalCents != current.totalCents ||
+                        order.client != current.client ||
+                        order.item != current.item
+                )) return@withTransaction false
             orderDao.update(order.copy(
                 paidCents = current.paidCents,
                 refundedCents = current.refundedCents,
@@ -2267,7 +2283,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             ))
             true
         }
-        showToast(if (result) "تم تحديث بيانات الطلبية مع الحفاظ على الدفعات وحالة التنفيذ" else "تعذر التحديث: الطلبية غير موجودة أو السعر أقل من صافي المبلغ المحصل")
+        showToast(if (result) "تم تحديث بيانات الطلبية مع الحفاظ على الدفعات وحالة التنفيذ" else "تعذر التحديث: الطلبية غير موجودة أو السعر أقل من صافي المبلغ المحصل أو لها دين تسليم مرتبط")
     }
 
     fun deleteTailoringOrder(order: TailoringOrderEntity) = viewModelScope.launch {
@@ -2275,6 +2291,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = orderDao.getById(order.id)
             if (current == null) {
                 "الطلبية غير موجودة"
+            } else if (debtDao.countByOrderId(current.id) > 0) {
+                "لا يمكن حذف طلبية لها دين مرتبط؛ احتفظ بسجل الطلبية حتى لا ينفصل الدين عنها"
             } else if (current.stockUsageData.isNotBlank()) {
                 "لا يمكن حذف طلبية استهلكت مواد من المخزون؛ ألغِ الطلبية وسجّل الكمية التي عادت فعلياً للمخزون للحفاظ على السجل"
             } else if (current.paidCents > 0L || current.refundedCents > 0L || txDao.countLinkedTransactions(current.id) > 0) {
@@ -2291,8 +2309,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     fun recordOrderPayment(
         order: TailoringOrderEntity,
         amountCents: Long,
-        requestId: String,
-        markDelivered: Boolean = false
+        requestId: String
     ) = viewModelScope.launch {
         val error = db.withTransaction {
             val current = orderDao.getById(order.id)
@@ -2301,6 +2318,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 current.isCancelled -> "لا يمكن تحصيل دفعة لطلبية ملغاة"
                 amountCents <= 0L -> "أدخل مبلغاً أكبر من الصفر"
                 requestId.isBlank() -> "تعذر التحقق من معرّف الدفعة؛ أعد فتح نافذة الدفع"
+                debtDao.getByOrderId(current.id) != null -> "لهذه الطلبية دين مسجل؛ سجّل التحصيل من قسم الديون حتى يتحدث رصيد الطلبية"
                 amountCents > LedgerCalculator.orderRemainingCents(current) -> "المبلغ يتجاوز المتبقي للطلبية"
                 else -> {
                     val transactionId = txDao.insertIfNew(TransactionEntity(
@@ -2313,18 +2331,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     if (transactionId == -1L) {
                         "هذه الدفعة سبق تسجيلها؛ لم يُضف أي مبلغ مرة ثانية"
                     } else {
-                        val nextStage = if (markDelivered) "تم التسليم" else current.stage
-                        val history = if (markDelivered && !current.isDone) {
-                            val event = "${System.currentTimeMillis()}|تم التسليم"
-                            listOf(current.stageHistory.trim(), event)
-                                .filter { it.isNotBlank() }
-                                .joinToString("\n")
-                        } else current.stageHistory
                         orderDao.update(current.copy(
-                            paidCents = current.paidCents + amountCents,
-                            stage = nextStage,
-                            isDone = current.isDone || markDelivered,
-                            stageHistory = history
+                            paidCents = current.paidCents + amountCents
                         ))
                         null
                     }
@@ -2332,24 +2340,131 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
         }
         if (error != null) showToast(error)
-        else if (markDelivered) showToast("تم تسجيل الدفعة وتسليم الطلبية ونقلها إلى الأرشيف")
         else showToast("تم تسجيل دفعة ${privacyMoney(amountCents)}")
     }
 
+    fun completeOrderDelivery(
+        order: TailoringOrderEntity,
+        collectRemaining: Boolean,
+        requestId: String
+    ) = viewModelScope.launch {
+        var failure: String? = null
+        var successMessage = "تم تسليم الطلبية ونقلها إلى الأرشيف"
+        db.withTransaction {
+            val current = orderDao.getById(order.id)
+            if (current == null) {
+                failure = "الطلبية غير موجودة"
+                return@withTransaction
+            }
+            if (current.isCancelled) {
+                failure = "لا يمكن تسليم طلبية ملغاة"
+                return@withTransaction
+            }
+            if (current.isDone) {
+                failure = "هذه الطلبية مسجلة كمسلّمة مسبقاً"
+                return@withTransaction
+            }
+            if (requestId.isBlank()) {
+                failure = "تعذر التحقق من عملية التسليم؛ أعد المحاولة"
+                return@withTransaction
+            }
+
+            val remaining = LedgerCalculator.orderRemainingCents(current)
+            val existingDeliveryDebt = debtDao.getByOrderId(current.id)
+            if (existingDeliveryDebt != null && existingDeliveryDebt.paidCents < existingDeliveryDebt.amountCents) {
+                failure = "يوجد دين سابق غير مسدد مرتبط بهذه الطلبية؛ حصّله أولاً قبل إتمام تسليم جديد"
+                return@withTransaction
+            }
+
+            var nextPaid = current.paidCents
+            if (remaining > 0L && collectRemaining) {
+                val transactionId = txDao.insertIfNew(TransactionEntity(
+                    ym = DateUtils.currentYM(),
+                    dateISO = DateUtils.todayISO(),
+                    accountId = "sewing",
+                    type = "in",
+                    category = "sew_in",
+                    name = "تسديد باقي طلبية (${current.client}): ${current.item}",
+                    amountCents = remaining,
+                    orderId = current.id,
+                    idempotencyKey = "order-delivery:${current.id}:${requestId.trim()}"
+                ))
+                if (transactionId == -1L) {
+                    failure = "سبق تسجيل تسديد هذه الطلبية؛ لم يُضف المبلغ مرة ثانية"
+                    return@withTransaction
+                }
+                nextPaid += remaining
+                successMessage = "تم تسديد المتبقي وتسليم الطلبية"
+            } else if (remaining > 0L) {
+                if (existingDeliveryDebt != null) {
+                    failure = "يوجد دين مرتبط بهذه الطلبية مسبقاً"
+                    return@withTransaction
+                }
+                debtDao.insert(CreditorDebtEntity(
+                    creditor = current.client,
+                    item = "باقي طلبية #${current.id}: ${current.item}",
+                    activity = "خياطة",
+                    amountCents = remaining,
+                    dateISO = DateUtils.todayISO(),
+                    ym = DateUtils.currentYM(),
+                    kind = "sew_debt_in",
+                    note = "دين متبقٍ عند تسليم الطلبية رقم ${current.id}",
+                    orderId = current.id
+                ))
+                successMessage = "تم تسليم الطلبية وتسجيل ${privacyMoney(remaining)} ديناً على ${current.client}"
+            } else {
+                successMessage = "تم تسليم الطلبية؛ وهي مسددة بالكامل"
+            }
+
+            val deliveryLabel = when {
+                remaining <= 0L -> "تم التسليم - مسددة بالكامل"
+                collectRemaining -> "تم التسليم - سُدد المتبقي"
+                else -> "تم التسليم - سُجل المتبقي ديناً"
+            }
+            val event = "${System.currentTimeMillis()}|$deliveryLabel"
+            val history = listOf(current.stageHistory.trim(), event)
+                .filter { it.isNotBlank() }
+                .joinToString("\n")
+            orderDao.update(current.copy(
+                paidCents = nextPaid,
+                stage = "تم التسليم",
+                isDone = true,
+                stageHistory = history
+            ))
+        }
+        if (failure != null) showToast(failure!!)
+        else showToast(successMessage)
+    }
+
     fun updateOrderStage(order: TailoringOrderEntity, newStage: String) = viewModelScope.launch {
-        val done = newStage == "تم التسليم"
+        if (newStage == "تم التسليم") {
+            showToast("استخدم تأكيد التسليم لاختيار التسديد أو تسجيل المتبقي ديناً")
+            return@launch
+        }
+        var blockedByDeliveryDebt = false
         val updated = db.withTransaction {
             val current = orderDao.getById(order.id) ?: return@withTransaction false
             // Ignore stale UI callbacks: a cancelled order must remain cancelled and archived.
             if (current.isCancelled || current.stage == newStage) return@withTransaction false
+            if (current.isDone) {
+                val linkedDebt = debtDao.getByOrderId(current.id)
+                if (linkedDebt != null && linkedDebt.paidCents < linkedDebt.amountCents) {
+                    blockedByDeliveryDebt = true
+                    return@withTransaction false
+                }
+            }
             val event = "${System.currentTimeMillis()}|${newStage.replace("\n", " ").replace("|", " ")}"
             val history = listOf(current.stageHistory.trim(), event)
                 .filter { it.isNotBlank() }
                 .joinToString("\n")
-            orderDao.update(current.copy(stage = newStage, isDone = done, stageHistory = history))
+            orderDao.update(current.copy(stage = newStage, isDone = false, stageHistory = history))
             true
         }
-        if (updated && done) showToast("تم تسليم الطلبية ونقلها إلى الأرشيف")
+        if (blockedByDeliveryDebt) {
+            showToast("لا يمكن إعادة الطلبية إلى الجاري قبل تسديد الدين المرتبط بها")
+        } else if (updated) {
+            showToast("تم تحديث مرحلة الطلبية")
+        }
     }
 
     fun assignOrderWorker(order: TailoringOrderEntity, workerName: String) = viewModelScope.launch {
@@ -2380,6 +2495,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             when {
                 current == null -> "الطلبية غير موجودة"
                 current.isCancelled -> "الطلبية ملغاة مسبقاً"
+                debtDao.getByOrderId(current.id)?.let { it.paidCents < it.amountCents } == true ->
+                    "لا يمكن إلغاء طلبية ما زال عليها دين تسليم غير مسدد؛ حصّل الدين أولاً"
                 refundCents < 0L -> "قيمة الاسترداد غير صحيحة"
                 refundCents > LedgerCalculator.orderRefundableCents(current) -> "قيمة الاسترداد تتجاوز صافي المبلغ المحصل"
                 else -> {
@@ -3273,17 +3390,29 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 current.kind != "sew_debt_in" && current.kind != "sew_debt_out" -> "نوع الدين غير صحيح"
                 else -> {
                     val isIn = current.kind == "sew_debt_in"
+                    val linkedOrder = current.orderId?.let { orderDao.getById(it) }
+                    if (current.orderId != null && (
+                            linkedOrder == null || linkedOrder.isCancelled ||
+                                amountCents > LedgerCalculator.orderRemainingCents(linkedOrder)
+                        )) {
+                        return@withTransaction "تعذر مطابقة المبلغ مع الطلبية المرتبطة؛ لم يتم تسجيل التحصيل"
+                    }
                     val transactionId = txDao.insertIfNew(TransactionEntity(
                         ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
                         type = if (isIn) "in" else "out", category = if (isIn) "sew_in" else "sew_out",
                         name = (if (isIn) "تحصيل دفعة دين من " else "تسديد دفعة دين إلى ") + current.creditor,
                         amountCents = amountCents, creditor = current.creditor,
+                        orderId = current.orderId,
                         idempotencyKey = requestId.trim()
                     ))
                     if (transactionId == -1L) {
                         "هذه الدفعة سبق تسجيلها؛ لم يُضف أي مبلغ مرة ثانية"
                     } else {
-                        debtDao.update(current.copy(paidCents = current.paidCents + amountCents, settled = current.paidCents + amountCents >= current.amountCents))
+                        val nextPaid = current.paidCents + amountCents
+                        debtDao.update(current.copy(paidCents = nextPaid, settled = nextPaid >= current.amountCents))
+                        if (linkedOrder != null) {
+                            orderDao.update(linkedOrder.copy(paidCents = linkedOrder.paidCents + amountCents))
+                        }
                         null
                     }
                 }
@@ -3486,7 +3615,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
         return BackupManager.encodeJson(
             SandooqiBackupBundle(
-                version = 7,
+                version = 8,
                 exportedAt = DateUtils.todayISO(),
                 settings = s.settings,
                 transactions = s.transactions,
@@ -3722,6 +3851,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 if (hasLinkedFinancialState) {
                     return@withTransaction "تعذر تصفير حساب الخياطة: توجد دفعات مرتبطة بطلبيات أو خدمات أو مشاريع أو ديون؛ احتفظ بتطابق السجلات"
                 }
+            }
+            if (resetSewDebts && debtDao.getAll().any { it.orderId != null }) {
+                return@withTransaction "تعذر تصفير ديون الخياطة: توجد ديون تسليم مرتبطة بطلبيات؛ احتفظ بتطابق الدين ورصيد الطلبية"
             }
             // Complete every safety check before the first write. A normal return from
             // Room.withTransaction commits, so returning an error after a reset write

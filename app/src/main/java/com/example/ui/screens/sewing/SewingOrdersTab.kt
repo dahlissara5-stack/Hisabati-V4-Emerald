@@ -49,6 +49,7 @@ import kotlin.math.max
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 import kotlin.math.roundToLong
 
 data class DraftFabricLine(
@@ -361,6 +362,7 @@ private fun OrderListControls(
                     var workerDialogOpen by remember(order.id) { mutableStateOf(false) }
                     var workerDraft by remember(order.id) { mutableStateOf(order.assignedWorker) }
                     var markDeliveredDialogOpen by remember(order.id) { mutableStateOf(false) }
+                    var collectRemainingAtDelivery by remember(order.id) { mutableStateOf(true) }
                     var restoreOrderDialogOpen by remember(order.id) { mutableStateOf(false) }
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(vertical = 10.dp),
@@ -556,7 +558,7 @@ private fun OrderListControls(
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            CatalogDefaults.sewingStages.forEach { st ->
+                            CatalogDefaults.sewingStages.filter { it != "تم التسليم" }.forEach { st ->
                                 FilterChip(
                                     selected = order.stage == st,
                                     onClick = { viewModel.updateOrderStage(order, st) },
@@ -637,12 +639,53 @@ private fun OrderListControls(
                             AlertDialog(
                                 onDismissRequest = { markDeliveredDialogOpen = false },
                                 title = { Text("تأكيد تسليم الطلبية") },
-                                text = { Text("هل تم تسليم هذه الطلبية فعلاً؟ ستُنقل إلى الأرشيف ويمكن مراجعة سجل مراحلها لاحقاً.") },
+                                text = {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Text("هل استلم الزبون طلبيته؟")
+                                        Text("المتبقي على الزبون: ${MoneyFormat.formatDzd(rem, state.settings.privacyMode)}", fontWeight = FontWeight.Bold)
+                                        if (rem > 0L) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth().clickable { collectRemainingAtDelivery = true },
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                RadioButton(
+                                                    selected = collectRemainingAtDelivery,
+                                                    onClick = { collectRemainingAtDelivery = true }
+                                                )
+                                                Text("تسديد المبلغ المتبقي الآن")
+                                            }
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth().clickable { collectRemainingAtDelivery = false },
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                RadioButton(
+                                                    selected = !collectRemainingAtDelivery,
+                                                    onClick = { collectRemainingAtDelivery = false }
+                                                )
+                                                Text("تسجيل المبلغ المتبقي ديناً على الزبون")
+                                            }
+                                        } else {
+                                            Text("الطلبية مسددة بالكامل؛ سيتم نقلها إلى الأرشيف.")
+                                        }
+                                    }
+                                },
                                 confirmButton = {
                                     TextButton(onClick = {
-                                        viewModel.updateOrderStage(order, "تم التسليم")
+                                        viewModel.completeOrderDelivery(
+                                            order = order,
+                                            collectRemaining = collectRemainingAtDelivery,
+                                            requestId = UUID.randomUUID().toString()
+                                        )
                                         markDeliveredDialogOpen = false
-                                    }) { Text("تأكيد التسليم") }
+                                    }) {
+                                        Text(
+                                            when {
+                                                rem <= 0L -> "تأكيد التسليم"
+                                                collectRemainingAtDelivery -> "تسديد وتسليم"
+                                                else -> "تسجيل الدين والتسليم"
+                                            }
+                                        )
+                                    }
                                 },
                                 dismissButton = {
                                     TextButton(onClick = { markDeliveredDialogOpen = false }) { Text("رجوع") }
