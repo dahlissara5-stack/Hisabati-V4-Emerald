@@ -60,6 +60,7 @@ import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.IncomeGreen
 import com.example.data.local.CreditorDebtEntity
+import com.example.data.local.TransactionEntity
 import com.example.ui.viewmodel.CreditorInvoiceLineInput
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -79,6 +80,7 @@ fun DebtsScreen(
     var payAmountText by remember { mutableStateOf("") }
     var selectedInvoicePaymentDebt by remember { mutableStateOf<CreditorDebtEntity?>(null) }
     var invoicePaymentAmount by remember { mutableStateOf("") }
+    var selectedPaymentOperation by remember { mutableStateOf<List<TransactionEntity>?>(null) }
     var previewPhotoUri by remember { mutableStateOf<String?>(null) }
     var pendingDeleteLabel by remember { mutableStateOf<String?>(null) }
     var pendingDeleteAction by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -1015,9 +1017,70 @@ fun DebtsScreen(
                                         }
                                     }
 
+                                    val groupDebtIds = group.debts.map { it.id }.toSet()
+                                    val creditorPaymentOperations = if (isRec) emptyList() else state.transactions
+                                        .filter { tx ->
+                                            val key = tx.idempotencyKey.orEmpty()
+                                            (key.startsWith("creditor-payment:") || key.startsWith("single-debt-payment:")) &&
+                                                (tx.creditor.trim().equals(group.creditor.trim(), ignoreCase = true) ||
+                                                    tx.homeDebtId in groupDebtIds)
+                                        }
+                                        .groupBy { tx ->
+                                            val key = tx.idempotencyKey.orEmpty()
+                                            when {
+                                                key.startsWith("creditor-payment:") -> key.split(":").take(2).joinToString(":")
+                                                key.startsWith("single-debt-payment:") -> key
+                                                else -> "transaction:${tx.id}"
+                                            }
+                                        }
+                                        .values
+                                        .map { it.sortedBy { tx -> tx.id } }
+                                        .sortedByDescending { operation -> operation.maxOfOrNull { it.createdAt } ?: 0L }
+
+                                    if (creditorPaymentOperations.isNotEmpty()) {
+                                        Spacer(Modifier.height(12.dp))
+                                        Text(
+                                            "سجل عمليات التسديد",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        creditorPaymentOperations.forEach { operation ->
+                                            val operationAmount = operation.sumOf { it.amountCents }
+                                            val operationDate = operation.maxOfOrNull { it.dateISO }.orEmpty()
+                                            Surface(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(top = 6.dp)
+                                                    .clickable { selectedPaymentOperation = operation },
+                                                shape = RoundedCornerShape(12.dp),
+                                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth().padding(11.dp),
+                                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Column(modifier = Modifier.weight(1f)) {
+                                                        Text("عملية تسديد", fontWeight = FontWeight.Bold)
+                                                        Text(operationDate, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                        Text("${operation.size} بند مرتبط", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                    }
+                                                    Text(
+                                                        MoneyFormat.formatDzd(operationAmount, privacy),
+                                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                                        color = IncomeGreen,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
+                                                    Icon(Icons.Rounded.ChevronLeft, contentDescription = "تفاصيل العملية")
+                                                }
+                                            }
+                                        }
+                                    }
+
                                     // Keep supplier invoice details inside the creditor's debt card,
                                     // not only in the separate invoice register below.
-                                    val groupDebtIds = group.debts.map { it.id }.toSet()
                                     val groupInvoices = if (isRec) emptyList() else state.creditorInvoices.filter { invoice ->
                                         invoice.creditor.trim().equals(group.creditor.trim(), ignoreCase = true) &&
                                             state.creditorInvoiceItems.any { it.invoiceId == invoice.id && it.debtId in groupDebtIds }
@@ -1916,6 +1979,66 @@ fun DebtsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showAddActivityDialog = false }) { Text("إلغاء") }
+            }
+        )
+    }
+
+    if (selectedPaymentOperation != null) {
+        val operation = selectedPaymentOperation!!
+        val operationAmount = operation.sumOf { it.amountCents }
+        AlertDialog(
+            onDismissRequest = { selectedPaymentOperation = null },
+            title = { Text("تفاصيل عملية التسديد") },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 430.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text("التاريخ: ${operation.maxOfOrNull { it.dateISO }.orEmpty()}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        "مبلغ العملية: ${MoneyFormat.formatDzd(operationAmount, privacy)}",
+                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                        color = IncomeGreen,
+                        fontWeight = FontWeight.Bold
+                    )
+                    HorizontalDivider()
+                    operation.forEach { tx ->
+                        val debt = tx.homeDebtId?.let { debtId -> state.debts.firstOrNull { it.id == debtId } }
+                        val invoiceLine = debt?.let { linkedDebt ->
+                            state.creditorInvoiceItems.firstOrNull { it.debtId == linkedDebt.id }
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                                invoiceLine?.itemName ?: debt?.item ?: tx.name,
+                                fontWeight = FontWeight.Bold
+                            )
+                            if (invoiceLine != null) {
+                                Text(
+                                    "${invoiceLine.quantity} × ${MoneyFormat.formatDzd(invoiceLine.unitPriceCents, privacy)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Text(
+                                "المبلغ المسدد لهذا البند: ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
+                                modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                color = IncomeGreen,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                            if (debt == null) {
+                                Text(
+                                    "هذه دفعة قديمة لم يُربط سجلها ببند محدد، لذلك لا يمكن تحديد المواد الخاصة بها بدقة.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        if (tx != operation.lastOrNull()) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { selectedPaymentOperation = null }) { Text("إغلاق") }
             }
         )
     }
