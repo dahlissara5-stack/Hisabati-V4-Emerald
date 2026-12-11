@@ -37,6 +37,7 @@ import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.domain.SewingPieceLine
 import com.example.domain.SewingPiecePricing
+import com.example.domain.SewMaterialUsageCodec
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SandooqiCard
@@ -520,6 +521,30 @@ private fun OrderListControls(
                     }
                     if (order.suppliesSummary.isNotBlank()) {
                         Text("تفاصيل اللوازم: ${order.suppliesSummary}", modifier = Modifier.fillMaxWidth().padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, softWrap = true)
+                    }
+                    if (order.isCancelled && order.stockUsageData.isNotBlank()) {
+                        val usageById = remember(order.id, order.stockUsageData) {
+                            SewMaterialUsageCodec.decode(order.stockUsageData).associateBy { it.materialId }
+                        }
+                        val returnedStock = remember(order.id, order.stockReturnData) {
+                            SewMaterialUsageCodec.decodeReturns(order.stockReturnData)
+                        }
+                        val returnSummary = if (returnedStock.isEmpty()) {
+                            "لم تُسجل مواد مرتجعة"
+                        } else {
+                            returnedStock.entries.joinToString(" • ") { (id, quantity) ->
+                                val snapshot = usageById[id]
+                                "${snapshot?.name ?: "مادة"}: ${formatSewStockQuantity(quantity)} ${snapshot?.unit.orEmpty()}"
+                            }
+                        }
+                        Text(
+                            "إرجاع المخزون: $returnSummary",
+                            modifier = Modifier.fillMaxWidth().padding(top = 3.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 4,
+                            softWrap = true
+                        )
                     }
                     if (order.measurementsSummary.isNotBlank()) {
                         Text("مقاسات التفصيل: ${order.measurementsSummary}", modifier = Modifier.fillMaxWidth().padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, softWrap = true)
