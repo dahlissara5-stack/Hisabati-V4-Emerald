@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -1023,7 +1024,7 @@ fun DebtsScreen(
                                             val key = tx.idempotencyKey.orEmpty()
                                             (key.startsWith("creditor-payment:") || key.startsWith("single-debt-payment:")) &&
                                                 (tx.creditor.trim().equals(group.creditor.trim(), ignoreCase = true) ||
-                                                    tx.homeDebtId in groupDebtIds)
+                                                    tx.homeDebtId?.let { it in groupDebtIds } == true)
                                         }
                                         .groupBy { tx ->
                                             val key = tx.idempotencyKey.orEmpty()
