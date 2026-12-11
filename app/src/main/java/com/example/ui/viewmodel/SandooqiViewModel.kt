@@ -3088,6 +3088,60 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم حذف ملف الزبونة")
     }
 
+    fun linkUnambiguousLegacySewingHistory(customerId: Long) = viewModelScope.launch {
+        val linkedCounts = db.withTransaction {
+            val customer = sewingCustomerDao.getById(customerId) ?: return@withTransaction null
+            val normalize: (String) -> String = { it.trim().replace(Regex("\\s+"), " ").lowercase() }
+            val allCustomers = sewingCustomerDao.observeAll().first()
+            val sameNameProfiles = allCustomers.filter { normalize(it.name) == normalize(customer.name) }
+            val uniqueName = sameNameProfiles.singleOrNull()?.id == customerId
+            val customerPhone = customer.phone.filter(Char::isDigit)
+            var ordersLinked = 0
+            var servicesLinked = 0
+            var measurementsLinked = 0
+            var debtsLinked = 0
+
+            orderDao.getAll().filter { order ->
+                order.customerId == null && normalize(order.client) == normalize(customer.name) &&
+                    customerPhone.isNotBlank() && order.phone.filter(Char::isDigit) == customerPhone
+            }.forEach { order ->
+                orderDao.update(order.copy(customerId = customerId))
+                ordersLinked++
+            }
+
+            measDao.getAll().filter { measurement ->
+                measurement.customerId == null && normalize(measurement.name) == normalize(customer.name) &&
+                    customerPhone.isNotBlank() && measurement.phone.filter(Char::isDigit) == customerPhone
+            }.forEach { measurement ->
+                measDao.update(measurement.copy(customerId = customerId))
+                measurementsLinked++
+            }
+
+            if (uniqueName) {
+                sewServiceDao.getAll().filter {
+                    it.customerId == null && normalize(it.client) == normalize(customer.name)
+                }.forEach { service ->
+                    sewServiceDao.update(service.copy(customerId = customerId))
+                    servicesLinked++
+                }
+            }
+
+            val linkedOrderIds = orderDao.getAll().filter { it.customerId == customerId }.map { it.id }.toSet()
+            debtDao.getAll().filter {
+                it.customerId == null && it.kind == "sew_debt_in" && it.orderId != null && it.orderId in linkedOrderIds
+            }.forEach { debt ->
+                debtDao.update(debt.copy(customerId = customerId))
+                debtsLinked++
+            }
+            intArrayOf(ordersLinked, servicesLinked, measurementsLinked, debtsLinked)
+        }
+        if (linkedCounts == null) {
+            showToast("ملف الزبونة غير موجود")
+        } else {
+            showToast("تم ربط السجلات المؤكدة: ${linkedCounts[0]} طلبيات، ${linkedCounts[1]} خدمات، ${linkedCounts[2]} مقاسات، ${linkedCounts[3]} ديون")
+        }
+    }
+
     private suspend fun findUniqueSewingCustomerId(name: String, phone: String): Long? {
         val normalizedName = name.trim().replace(Regex("\\s+"), " ").lowercase()
         if (normalizedName.isBlank()) return null
