@@ -50,7 +50,8 @@ data class CreditorDebtEntity(
     val settled: Boolean = false,
     val creditorCapCents: Long = 0L,
     val note: String = "",
-    val orderId: Long? = null
+    val orderId: Long? = null,
+    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null
 )
 
 @Entity(tableName = "obligations")
@@ -137,6 +138,7 @@ data class TailoringOrderEntity(
     val isDone: Boolean = false,
     val isCancelled: Boolean = false,
     val note: String = "",
+    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null,
     // Append-only timestamped production-stage events: epochMillis|stage, one per line.
     val stageHistory: String = "",
     val assignedWorker: String = "",
@@ -159,7 +161,8 @@ data class SewServiceEntity(
     val paidCents: Long = 0L,
     val dateISO: String,
     val ym: String,
-    @ColumnInfo(defaultValue = "0") val isCancelled: Boolean = false
+    @ColumnInfo(defaultValue = "0") val isCancelled: Boolean = false,
+    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null
 )
 
 @Entity(tableName = "sew_projects")
@@ -216,7 +219,8 @@ data class CustomerMeasurementEntity(
     val hip: String = "",
     val sleeve: String = "",
     val note: String = "",
-    val modelImageUris: String = ""
+    val modelImageUris: String = "",
+    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null
 )
 
 @Entity(tableName = "market_items")
