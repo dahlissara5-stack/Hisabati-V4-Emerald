@@ -1341,7 +1341,7 @@ private fun NewOrderBuilderCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("${mat.name} • المتبقي ${mat.qty} ${mat.unit}", style = MaterialTheme.typography.bodySmall)
+                            Text("${mat.name} • المتبقي ${formatSewStockQuantity(mat.qty)} ${mat.unit}", style = MaterialTheme.typography.bodySmall)
                             Text(
                                 "سعر الوحدة ${MoneyFormat.formatDzd(mat.costPerUnitCents)}",
                                 style = MaterialTheme.typography.labelSmall,
@@ -1375,6 +1375,13 @@ private fun NewOrderBuilderCard(
                                 stockCostDrafts[mat.id] = ""
                             }
                         ) { Text("إضافة") }
+                    }
+                    if (draftCostCents > 0L && draftQty.isFinite()) {
+                        Text(
+                            "سيُخصم ${formatSewStockQuantity(draftQty)} ${mat.unit} من المخزون مقابل ${MoneyFormat.formatDzd(draftCostCents)}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
                 }
             }
@@ -1650,3 +1657,10 @@ private fun WorkerLoadSummary(state: SandooqiUiState) {
         }
     }
 }
+
+
+private fun formatSewStockQuantity(value: Double): String =
+    java.math.BigDecimal.valueOf(value)
+        .setScale(4, java.math.RoundingMode.HALF_UP)
+        .stripTrailingZeros()
+        .toPlainString()
