@@ -70,6 +70,9 @@ interface CreditorDebtDao {
     @Query("SELECT * FROM creditor_debts WHERE orderId = :orderId LIMIT 1")
     suspend fun getByOrderId(orderId: Long): CreditorDebtEntity?
 
+    @Query("SELECT * FROM creditor_debts WHERE customerId = :customerId ORDER BY dateISO DESC, id DESC")
+    suspend fun getByCustomerId(customerId: Long): List<CreditorDebtEntity>
+
     @Query("SELECT COUNT(*) FROM creditor_debts WHERE orderId = :orderId")
     suspend fun countByOrderId(orderId: Long): Int
 
@@ -226,6 +229,9 @@ interface TailoringOrderDao {
     @Query("SELECT * FROM tailoring_orders WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): TailoringOrderEntity?
 
+    @Query("SELECT * FROM tailoring_orders WHERE customerId = :customerId ORDER BY dateISO DESC, id DESC")
+    suspend fun getByCustomerId(customerId: Long): List<TailoringOrderEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: TailoringOrderEntity): Long
 
@@ -249,6 +255,9 @@ interface SewServiceDao {
 
     @Query("SELECT * FROM sew_services WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): SewServiceEntity?
+
+    @Query("SELECT * FROM sew_services WHERE customerId = :customerId ORDER BY dateISO DESC, id DESC")
+    suspend fun getByCustomerId(customerId: Long): List<SewServiceEntity>
 
     @Query("SELECT COUNT(*) FROM transactions WHERE sewServiceId IS NULL AND dateISO = :dateISO AND ym = :ym AND (name = :incomeName OR name = :expenseName)")
     suspend fun countLegacyLinkedTransactions(dateISO: String, ym: String, incomeName: String, expenseName: String): Int
@@ -354,6 +363,9 @@ interface SewingPatternDao {
 interface CustomerMeasurementDao {
     @Query("SELECT * FROM customer_measurements ORDER BY name ASC")
     fun observeAll(): Flow<List<CustomerMeasurementEntity>>
+
+    @Query("SELECT * FROM customer_measurements WHERE customerId = :customerId ORDER BY garmentType ASC, id DESC")
+    suspend fun getByCustomerId(customerId: Long): List<CustomerMeasurementEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: CustomerMeasurementEntity): Long
