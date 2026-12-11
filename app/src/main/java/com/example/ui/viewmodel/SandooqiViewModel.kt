@@ -577,8 +577,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         transactionId: Long,
         name: String,
         amountCents: Long,
-        accountId: String,
-        type: String
+        accountId: String
     ) = viewModelScope.launch {
         if (!financialMutationMutex.tryLock()) {
             showToast("هناك عملية مالية قيد التنفيذ، انتظر لحظة")
@@ -586,11 +585,6 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
         try {
             val normalizedAccount = if (accountId == "personal") "family" else accountId
-            val validation = LedgerCalculator.validateManualTransaction(normalizedAccount, type, name, amountCents)
-            if (validation != null) {
-                showToast(validation)
-                return@launch
-            }
             val error = db.withTransaction {
                 val current = txDao.getById(transactionId)
                 when {
@@ -610,13 +604,15 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     budgetEnvelopeDao.countMovementsForTransaction(current.id) > 0 ->
                         "هذه الحركة مرتبطة بتنظيم الميزانية؛ عدّلها من قسم الميزانية"
                     else -> {
-                        txDao.insert(current.copy(
-                            accountId = normalizedAccount,
-                            type = type,
-                            name = name.trim(),
-                            amountCents = amountCents
-                        ))
-                        null
+                        val validation = LedgerCalculator.validateManualTransaction(normalizedAccount, current.type, name, amountCents)
+                        if (validation != null) validation else {
+                            txDao.insert(current.copy(
+                                accountId = normalizedAccount,
+                                name = name.trim(),
+                                amountCents = amountCents
+                            ))
+                            null
+                        }
                     }
                 }
             }
