@@ -1322,26 +1322,71 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun updateDebtRecord(
+        id: Long, creditor: String, item: String, amountCents: Long,
+        dueDateISO: String, activity: String
+    ) = viewModelScope.launch {
+        val cleanCreditor = creditor.trim()
+        val cleanItem = item.trim()
+        if (cleanCreditor.isBlank() || cleanItem.isBlank() || amountCents <= 0L) {
+            showToast("أدخل اسم الطرف والبند ومبلغاً أكبر من الصفر")
+            return@launch
+        }
+        val result = db.withTransaction {
+            val current = debtDao.getById(id) ?: return@withTransaction "سجل الدين غير موجود"
+            if (creditorInvoiceItemDao.getByDebtId(id) != null) {
+                return@withTransaction "هذا البند تابع لفاتورة؛ استخدم تعديل الفاتورة كاملة"
+            }
+            if (amountCents < current.paidCents) {
+                return@withTransaction "المبلغ الجديد أقل من المبلغ المسدد؛ لا يمكن اعتماد التعديل"
+            }
+            if (current.kind == "personal_loan" && amountCents != current.amountCents) {
+                val disbursement = txDao.getAll().filter {
+                    it.homeDebtId == id && it.category == "loan_disbursement"
+                }
+                if (disbursement.size != 1) {
+                    return@withTransaction "تعذر مطابقة حركة صرف القرض؛ لم يتم تعديل أي مبلغ"
+                }
+                val delta = amountCents - current.amountCents
+                if (delta > 0L) {
+                    val report = LedgerCalculator.computeMonthlyReport(
+                        DateUtils.currentYM(), txDao.getAll(),
+                        monthDao.getAll().associateBy { it.ym }, prefs.settingsFlow.first()
+                    )
+                    val available = unreservedFamilyBalance(report.family.balanceCents)
+                    if (delta > available) {
+                        return@withTransaction "الرصيد المتاح غير كافٍ لزيادة القرض؛ المتاح " + privacyMoney(available)
+                    }
+                }
+                txDao.insert(disbursement.single().copy(amountCents = amountCents))
+            }
+            debtDao.update(current.copy(
+                creditor = cleanCreditor, item = cleanItem,
+                activity = activity.trim().ifBlank { current.activity },
+                amountCents = amountCents, dueDateISO = dueDateISO
+            ))
+            null
+        }
+        if (result != null) showToast(result)
+        else showToast("تم تعديل سجل الدين وتحديث الرصيد المرتبط به")
+    }
+
     fun deleteDebt(id: Long) = viewModelScope.launch {
         val result = db.withTransaction {
             val current = debtDao.getById(id)
             when {
                 current == null -> "سجل الدين غير موجود"
-                creditorInvoiceItemDao.getByDebtId(id) != null -> "لا يمكن حذف صنف مرتبط بفاتورة؛ استخدم حذف الفاتورة كاملة إذا لم يُسدد أي بند منها"
-                current.kind == "personal_loan" && current.paidCents > 0L -> "لا يمكن حذف قرض استُرجع منه مبلغ؛ احتفظ بسجله لمتابعة الرصيد المتبقي"
-                current.paidCents > 0L -> "لا يمكن حذف دين سُدّد منه مبلغ؛ احتفظ بسجله حتى لا تضيع متابعة المدفوعات"
-                current.kind == "personal_loan" -> {
-                    txDao.getAll().filter { it.homeDebtId == id }.forEach { txDao.deleteById(it.id) }
-                    debtDao.deleteById(id)
-                    null
-                }
+                creditorInvoiceItemDao.getByDebtId(id) != null ->
+                    "هذا البند تابع لفاتورة؛ استخدم حذف الفاتورة كاملة حتى لا تختل أصنافها"
                 else -> {
+                    txDao.getAll().filter { it.homeDebtId == id }.forEach { txDao.deleteById(it.id) }
                     debtDao.deleteById(id)
                     null
                 }
             }
         }
-        if (result != null) showToast(result) else showToast("تم حذف سجل الدين")
+        if (result != null) showToast(result)
+        else showToast("تم حذف الدين وحركاته المرتبطة وإرجاع الرصيد إلى ما كان عليه")
     }
 
     fun addRentRecord(unit: String, party: String, amountCents: Long, isReceivable: Boolean, immediateTreasury: Boolean, dueISO: String) = viewModelScope.launch {
