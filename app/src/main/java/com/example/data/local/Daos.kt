@@ -485,6 +485,9 @@ interface CreditorInvoiceDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(invoice: CreditorInvoiceEntity): Long
 
+    @Update
+    suspend fun update(invoice: CreditorInvoiceEntity)
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertAll(invoices: List<CreditorInvoiceEntity>)
 

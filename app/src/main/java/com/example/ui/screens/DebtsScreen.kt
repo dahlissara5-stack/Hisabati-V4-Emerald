@@ -80,6 +80,12 @@ fun DebtsScreen(
     var payingRequestId by remember { mutableStateOf("") }
     var payAmountText by remember { mutableStateOf("") }
     var selectedInvoicePaymentDebt by remember { mutableStateOf<CreditorDebtEntity?>(null) }
+    var expandedCreditorInvoiceId by remember { mutableStateOf<Long?>(null) }
+    var editingCreditorInvoiceId by remember { mutableStateOf<Long?>(null) }
+    var editInvoiceCreditor by remember { mutableStateOf("") }
+    var editInvoiceDate by remember { mutableStateOf("") }
+    var editInvoiceActivity by remember { mutableStateOf("") }
+    val editInvoiceLines = remember { mutableStateListOf<InvoiceLineDraft>() }
     var invoicePaymentAmount by remember { mutableStateOf("") }
     var selectedPaymentOperation by remember { mutableStateOf<List<TransactionEntity>?>(null) }
     var previewPhotoUri by remember { mutableStateOf<String?>(null) }
@@ -1215,7 +1221,7 @@ fun DebtsScreen(
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary
                                         )
-                                        groupInvoices.forEach { invoice ->
+                                        groupInvoices.forEachIndexed { invoiceIndex, invoice ->
                                             // Keep every line visible while any line in this invoice remains open.
                                             // Fully paid lines must not disappear from the invoice breakdown.
                                             val invoiceItems = state.creditorInvoiceItems.filter {
@@ -1231,18 +1237,65 @@ fun DebtsScreen(
                                                     modifier = Modifier.fillMaxWidth().padding(10.dp),
                                                     verticalArrangement = Arrangement.spacedBy(7.dp)
                                                 ) {
+                                                    val invoiceDebtIds = invoiceItems.map { it.debtId }.toSet()
+                                                    val canManageInvoice = invoiceItems.isNotEmpty() &&
+                                                        invoiceItems.all { item -> state.debts.firstOrNull { it.id == item.debtId }?.paidCents == 0L } &&
+                                                        state.transactions.none { it.homeDebtId != null && it.homeDebtId in invoiceDebtIds }
+                                                    val isInvoiceExpanded = expandedCreditorInvoiceId == invoice.id
                                                     Row(
-                                                        modifier = Modifier.fillMaxWidth(),
+                                                        modifier = Modifier.fillMaxWidth().clickable {
+                                                            expandedCreditorInvoiceId = if (isInvoiceExpanded) null else invoice.id
+                                                        },
                                                         horizontalArrangement = Arrangement.SpaceBetween,
                                                         verticalAlignment = Alignment.CenterVertically
                                                     ) {
-                                                        Text("فاتورة ${invoice.invoiceDateISO}", fontWeight = FontWeight.Bold)
+                                                        Column(modifier = Modifier.weight(1f)) {
+                                                            Text("فاتورة ${invoiceIndex + 1}", fontWeight = FontWeight.Bold)
+                                                            Text(invoice.invoiceDateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                        }
                                                         Text(
-                                                            "الأصل: ${MoneyFormat.formatDzd(invoice.totalCents, privacy)}",
+                                                            MoneyFormat.formatDzd(invoice.totalCents, privacy),
                                                             fontWeight = FontWeight.Bold,
                                                             color = MaterialTheme.colorScheme.primary
                                                         )
+                                                        Icon(
+                                                            if (isInvoiceExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                                            contentDescription = if (isInvoiceExpanded) "إخفاء التفاصيل" else "عرض التفاصيل"
+                                                        )
                                                     }
+                                                    if (canManageInvoice) {
+                                                        Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                                                            TextButton(onClick = {
+                                                                editingCreditorInvoiceId = invoice.id
+                                                                editInvoiceCreditor = invoice.creditor
+                                                                editInvoiceDate = invoice.invoiceDateISO
+                                                                editInvoiceActivity = invoiceItems.firstOrNull()?.let { item ->
+                                                                    state.debts.firstOrNull { it.id == item.debtId }?.activity
+                                                                } ?: CatalogDefaults.defaultDebtActivities.first()
+                                                                editInvoiceLines.clear()
+                                                                invoiceItems.forEach { item ->
+                                                                    editInvoiceLines.add(InvoiceLineDraft().apply {
+                                                                        itemName = item.itemName
+                                                                        quantity = item.quantity.toString()
+                                                                        unitPrice = MoneyFormat.formatNumberOnly(item.unitPriceCents)
+                                                                    })
+                                                                }
+                                                            }, modifier = Modifier.testTag("edit_supplier_invoice_${invoice.id}")) {
+                                                                Icon(Icons.Rounded.Edit, contentDescription = null)
+                                                                Text("تعديل")
+                                                            }
+                                                            TextButton(
+                                                                onClick = { requestDelete("فاتورة ${invoiceIndex + 1}") { viewModel.deleteCreditorInvoice(invoice.id) } },
+                                                                modifier = Modifier.testTag("delete_supplier_invoice_${invoice.id}")
+                                                            ) {
+                                                                Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                                                                Text("حذف", color = MaterialTheme.colorScheme.error)
+                                                            }
+                                                        }
+                                                    } else {
+                                                        Text("لا يمكن التعديل أو الحذف بعد بدء التسديد", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                    }
+                                                    if (isInvoiceExpanded) {
                                                     invoiceItems.forEach { invoiceItem ->
                                                         val invoiceDebt = state.debts.firstOrNull { it.id == invoiceItem.debtId }
                                                         val itemPaid = invoiceDebt?.paidCents ?: 0L
@@ -1281,6 +1334,7 @@ fun DebtsScreen(
                                                         if (invoiceItem != invoiceItems.lastOrNull()) {
                                                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                                         }
+                                                    }
                                                     }
                                                 }
                                             }
@@ -2039,6 +2093,64 @@ fun DebtsScreen(
                     pendingDeleteAction = null
                     pendingDeleteLabel = null
                 }) { Text("إلغاء") }
+            }
+        )
+    }
+
+    editingCreditorInvoiceId?.let { invoiceId ->
+        AlertDialog(
+            onDismissRequest = { editingCreditorInvoiceId = null; editInvoiceLines.clear() },
+            title = { Text("تعديل الفاتورة") },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(value = editInvoiceCreditor, onValueChange = { editInvoiceCreditor = it }, label = { Text("اسم المحل") }, singleLine = true)
+                    OutlinedTextField(value = editInvoiceDate, onValueChange = { editInvoiceDate = it }, label = { Text("التاريخ (YYYY-MM-DD)") }, singleLine = true)
+                    OutlinedTextField(value = editInvoiceActivity, onValueChange = { editInvoiceActivity = it }, label = { Text("التصنيف") }, singleLine = true)
+                    Text("المواد", fontWeight = FontWeight.Bold)
+                    editInvoiceLines.forEachIndexed { index, line ->
+                        Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)) {
+                            Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text("المادة ${index + 1}", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                                    if (editInvoiceLines.size > 1) IconButton(onClick = { editInvoiceLines.removeAt(index) }) {
+                                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف المادة")
+                                    }
+                                }
+                                OutlinedTextField(value = line.itemName, onValueChange = { line.itemName = it }, label = { Text("اسم المادة") }, singleLine = true)
+                                OutlinedTextField(value = line.quantity, onValueChange = { line.quantity = it }, label = { Text("الكمية") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                                OutlinedTextField(value = line.unitPrice, onValueChange = { line.unitPrice = it }, label = { Text("سعر الوحدة (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                            }
+                        }
+                    }
+                    OutlinedButton(onClick = { editInvoiceLines.add(InvoiceLineDraft()) }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Rounded.Add, contentDescription = null)
+                        Text("إضافة مادة")
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val parsed = editInvoiceLines.mapNotNull { line ->
+                        val quantity = line.quantity.trim().replace(',', '.').toDoubleOrNull()
+                        val unitPrice = MoneyFormat.parseToCents(line.unitPrice) ?: 0L
+                        if (line.itemName.isBlank() || quantity == null || !quantity.isFinite() || quantity <= 0.0 || unitPrice <= 0L) null
+                        else CreditorInvoiceLineInput(line.itemName.trim(), quantity, unitPrice)
+                    }
+                    if (parsed.size == editInvoiceLines.size && parsed.isNotEmpty()) {
+                        viewModel.updateCreditorInvoice(invoiceId, editInvoiceCreditor, editInvoiceDate, editInvoiceActivity, parsed)
+                        editingCreditorInvoiceId = null
+                        editInvoiceLines.clear()
+                    }
+                }, enabled = editInvoiceCreditor.isNotBlank() && editInvoiceDate.isNotBlank() &&
+                    editInvoiceActivity.isNotBlank() && editInvoiceLines.isNotEmpty() &&
+                    editInvoiceLines.all { it.itemName.isNotBlank() && (it.quantity.trim().replace(',', '.').toDoubleOrNull() ?: 0.0) > 0.0 && (MoneyFormat.parseToCents(it.unitPrice) ?: 0L) > 0L }
+                ) { Text("حفظ التعديل") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingCreditorInvoiceId = null; editInvoiceLines.clear() }) { Text("إلغاء") }
             }
         )
     }
