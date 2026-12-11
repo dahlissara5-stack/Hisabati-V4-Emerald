@@ -573,6 +573,59 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun updateStandaloneTransaction(
+        transactionId: Long,
+        name: String,
+        amountCents: Long,
+        accountId: String,
+        type: String
+    ) = viewModelScope.launch {
+        if (!financialMutationMutex.tryLock()) {
+            showToast("هناك عملية مالية قيد التنفيذ، انتظر لحظة")
+            return@launch
+        }
+        try {
+            val normalizedAccount = if (accountId == "personal") "family" else accountId
+            val validation = LedgerCalculator.validateManualTransaction(normalizedAccount, type, name, amountCents)
+            if (validation != null) {
+                showToast(validation)
+                return@launch
+            }
+            val error = db.withTransaction {
+                val current = txDao.getById(transactionId)
+                when {
+                    current == null -> "الحركة غير موجودة أو تم تعديلها مسبقاً"
+                    LedgerCalculator.isInternalTransfer(current) || current.transferId != null ->
+                        "عدّل التحويل من شاشة التحويلات حتى يبقى طرفاه متطابقين"
+                    current.orderId != null || current.homeDebtId != null ||
+                        current.sewServiceId != null || current.sewProjectId != null ->
+                        "هذه الحركة مرتبطة بسجل آخر؛ عدّلها من القسم الأصلي"
+                    current.isCreditPurchase || current.idempotencyKey != null ||
+                        current.category in setOf("sav", "sav_sew", "order_fabric_purchase", "order_refund", "loan_disbursement") ||
+                        current.name.startsWith("شراء مخزون خياطة:") ||
+                        current.name.startsWith("التزام شهري:") ||
+                        current.name.startsWith("قسط خدمات:") ||
+                        current.name.startsWith("قسط فاسيليتي:") ->
+                        "هذه حركة مرتبطة بمخزون أو التزام أو عملية خاصة؛ عدّلها من قسمها الأصلي"
+                    budgetEnvelopeDao.countMovementsForTransaction(current.id) > 0 ->
+                        "هذه الحركة مرتبطة بتنظيم الميزانية؛ عدّلها من قسم الميزانية"
+                    else -> {
+                        txDao.insert(current.copy(
+                            accountId = normalizedAccount,
+                            type = type,
+                            name = name.trim(),
+                            amountCents = amountCents
+                        ))
+                        null
+                    }
+                }
+            }
+            showToast(error ?: "تم تعديل الحركة وتحديث الرصيد تلقائياً")
+        } finally {
+            financialMutationMutex.unlock()
+        }
+    }
+
     fun deleteTransaction(tx: TransactionEntity) = viewModelScope.launch {
         val error = db.withTransaction {
             val current = txDao.getById(tx.id)
