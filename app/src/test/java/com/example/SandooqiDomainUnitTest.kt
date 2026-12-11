@@ -12,6 +12,7 @@ import com.example.data.local.SandooqiSettings
 import com.example.data.local.TailoringOrderEntity
 import com.example.data.local.SewServiceEntity
 import com.example.data.local.SewMaterialEntity
+import com.example.data.local.SewingCustomerEntity
 import com.example.domain.SewingMonthlyReportCalculator
 import com.example.data.local.TransactionEntity
 import com.example.domain.CatalogDefaults
@@ -682,7 +683,8 @@ class SandooqiDomainUnitTest {
         marketItems = emptyList(),
         priceChecks = emptyList(),
         warranties = emptyList(),
-        monthRecords = emptyList()
+        monthRecords = emptyList(),
+        sewingCustomers = emptyList()
     )
 
     @Test
@@ -713,6 +715,28 @@ class SandooqiDomainUnitTest {
 
         assertEquals(12_000L, report.family.balanceCents)
         assertEquals(8_000L, report.family.recordedExpenseCents)
+    }
+
+    @Test
+    fun backupManager_roundTripsDurableSewingCustomerProfilesInVersionNine() {
+        val customer = SewingCustomerEntity(
+            id = 7L, name = "سارة", phone = "0550000000",
+            address = "الأغواط", notes = "تفضل التواصل مساءً",
+            createdAt = 100L, updatedAt = 200L
+        )
+        val bundle = emptyBackupBundle(version = 9).copy(sewingCustomers = listOf(customer))
+        val decoded = BackupManager.decodeJson(BackupManager.encodeJson(bundle))
+        assertEquals(listOf(customer), decoded?.sewingCustomers)
+    }
+
+    @Test
+    fun backupManager_rejectsDuplicateSewingCustomerIds() {
+        val first = SewingCustomerEntity(id = 1L, name = "سارة")
+        val second = SewingCustomerEntity(id = 1L, name = "ليلى")
+        val decoded = BackupManager.decodeJson(
+            BackupManager.encodeJson(emptyBackupBundle(version = 9).copy(sewingCustomers = listOf(first, second)))
+        )
+        assertNull(decoded)
     }
 
     @Test
