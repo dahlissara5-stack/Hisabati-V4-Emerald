@@ -2059,6 +2059,21 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
             if (!stockIsAvailable) return@withTransaction false
 
+            // Value stock consumed at the persisted acquisition cost. This is an order cost,
+            // not a cash transaction: the cash left the treasury when the material was bought.
+            val stockConsumptionCostValue = normalizedDeductions.entries.sumOf { (materialId, usedQty) ->
+                val material = currentMaterials[materialId] ?: return@withTransaction false
+                usedQty * material.costPerUnitCents.toDouble()
+            }
+            if (!stockConsumptionCostValue.isFinite() ||
+                stockConsumptionCostValue > Long.MAX_VALUE.toDouble()
+            ) return@withTransaction false
+            val stockConsumptionCostCents = Math.round(stockConsumptionCostValue)
+            if (materialCostCents > Long.MAX_VALUE - stockConsumptionCostCents) {
+                return@withTransaction false
+            }
+            val completeMaterialCostCents = materialCostCents + stockConsumptionCostCents
+
             val orderId = orderDao.insert(
                 TailoringOrderEntity(
                     client = client.trim(),
@@ -2066,7 +2081,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     item = item.trim(),
                     totalCents = totalCents,
                     paidCents = safeDeposit,
-                    materialCostCents = max(0L, materialCostCents),
+                    materialCostCents = max(0L, completeMaterialCostCents),
                     laborCents = max(0L, laborCents),
                     adjustmentCents = adjustmentCents,
                     dueDateISO = dueISO,
@@ -2105,7 +2120,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             true
         }
         if (!stockAndOrderSaved) {
-            showToast("الكمية المطلوبة من المخزون لم تعد متوفرة. حدّث المخزون ثم أعد تسجيل الطلبية")
+            showToast("الكمية المطلوبة أو تكلفة المخزون غير صالحة. حدّث المخزون وراجع القيم ثم أعد تسجيل الطلبية")
             return@launch
         }
         showToast("تم تسجيل طلبية ${client.trim()}")
