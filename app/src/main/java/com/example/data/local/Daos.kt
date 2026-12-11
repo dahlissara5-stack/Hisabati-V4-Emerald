@@ -67,6 +67,12 @@ interface CreditorDebtDao {
     @Query("SELECT * FROM creditor_debts WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): CreditorDebtEntity?
 
+    @Query("SELECT * FROM creditor_debts WHERE orderId = :orderId LIMIT 1")
+    suspend fun getByOrderId(orderId: Long): CreditorDebtEntity?
+
+    @Query("SELECT COUNT(*) FROM creditor_debts WHERE orderId = :orderId")
+    suspend fun countByOrderId(orderId: Long): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: CreditorDebtEntity): Long
 
