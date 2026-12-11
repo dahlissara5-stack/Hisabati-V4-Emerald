@@ -68,7 +68,6 @@ fun SewingScreen(
     var payOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
     var payOrderAmt by remember { mutableStateOf("") }
     var payOrderRequestId by remember { mutableStateOf("") }
-    var markDeliveredAfterPayment by remember { mutableStateOf(false) }
     var cancelOrderTarget by remember { mutableStateOf<TailoringOrderEntity?>(null) }
     var refundAmtText by remember { mutableStateOf("") }
     var stockReturnDrafts by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
@@ -373,7 +372,7 @@ fun SewingScreen(
                     payOrder = order
                     payOrderAmt = MoneyFormat.formatNumberOnly(LedgerCalculator.orderRemainingCents(order))
                     payOrderRequestId = java.util.UUID.randomUUID().toString()
-                    markDeliveredAfterPayment = false
+                    
                 },
                 onCancelOrder = { order ->
                     cancelOrderTarget = order
@@ -412,7 +411,7 @@ fun SewingScreen(
                     payOrder = order
                     payOrderAmt = MoneyFormat.formatNumberOnly(LedgerCalculator.orderRemainingCents(order))
                     payOrderRequestId = java.util.UUID.randomUUID().toString()
-                    markDeliveredAfterPayment = false
+                    
                 },
                 onPaySewDebt = { debt ->
                     paySewDebtTarget = debt
@@ -426,7 +425,7 @@ fun SewingScreen(
     if (payOrder != null) {
         val o = payOrder!!
         AlertDialog(
-            onDismissRequest = { payOrder = null; payOrderRequestId = ""; markDeliveredAfterPayment = false },
+            onDismissRequest = { payOrder = null; payOrderRequestId = "";  },
             title = { Text("تسديد دفعة لطلبية ${o.client}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -442,18 +441,11 @@ fun SewingScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(
-                            checked = markDeliveredAfterPayment,
-                            onCheckedChange = { markDeliveredAfterPayment = it }
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("تم التسليم ونقل الطلبية إلى الأرشيف", fontWeight = FontWeight.SemiBold)
-                            Text(
-                                "فعّل هذا الخيار إذا استلم الزبون الطلبية فعلياً",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
+                    Text(
+                        "بعد تسجيل الدفعة، استخدم زر تأكيد التسليم لاختيار تسديد المتبقي أو تسجيله ديناً على الزبون.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             },
             confirmButton = {
@@ -462,14 +454,14 @@ fun SewingScreen(
                 Button(
                     enabled = paymentCents > 0L && paymentCents <= remainingCents,
                     onClick = {
-                        viewModel.recordOrderPayment(o, paymentCents, payOrderRequestId, markDeliveredAfterPayment)
+                        viewModel.recordOrderPayment(o, paymentCents, payOrderRequestId)
                         payOrder = null
                         payOrderRequestId = ""
-                        markDeliveredAfterPayment = false
+                        
                     }
                 ) { Text("تسجيل الدفعة") }
             },
-            dismissButton = { TextButton(onClick = { payOrder = null; payOrderRequestId = ""; markDeliveredAfterPayment = false }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { payOrder = null; payOrderRequestId = "";  }) { Text("إلغاء") } }
         )
     }
 
