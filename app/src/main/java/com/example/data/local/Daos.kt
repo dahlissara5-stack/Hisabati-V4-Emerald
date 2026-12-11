@@ -37,6 +37,9 @@ interface TransactionDao {
     @Query("SELECT COUNT(*) FROM transactions WHERE orderId = :orderId")
     suspend fun countLinkedTransactions(orderId: Long): Int
 
+    @Query("SELECT * FROM transactions WHERE sewServiceId = :serviceId ORDER BY id ASC")
+    suspend fun getLinkedTransactionsForSewService(serviceId: Long): List<TransactionEntity>
+
     @Query("DELETE FROM transactions WHERE orderId = :orderId")
     suspend fun deleteByOrderId(orderId: Long): Int
 
@@ -223,8 +226,6 @@ interface SewServiceDao {
     @Query("SELECT COUNT(*) FROM transactions WHERE sewServiceId = :serviceId")
     suspend fun countLinkedTransactions(serviceId: Long): Int
 
-    @Query("SELECT * FROM transactions WHERE sewServiceId = :serviceId ORDER BY id ASC")
-    suspend fun getLinkedTransactionsForSewService(serviceId: Long): List<TransactionEntity>
 
     @Query("DELETE FROM transactions WHERE sewServiceId = :serviceId")
     suspend fun deleteLinkedTransactions(serviceId: Long): Int
