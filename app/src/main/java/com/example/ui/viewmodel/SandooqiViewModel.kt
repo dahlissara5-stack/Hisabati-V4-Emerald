@@ -2371,7 +2371,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم حذف سجل الباترون من المكتبة")
     }
 
-    fun addSewMaterial(name: String, unit: String, qty: Double, minQty: Double, costPerUnitCents: Long, deductFromTreasury: Boolean) = viewModelScope.launch {
+    fun addSewMaterial(name: String, unit: String, qty: Double, minQty: Double, costPerUnitCents: Long, paymentSource: String) = viewModelScope.launch {
         if (name.isBlank() || !qty.isFinite() || qty <= 0.0 || !minQty.isFinite() || minQty < 0.0 || costPerUnitCents < 0L) {
             showToast("تحقق من اسم المادة والكمية والحد الأدنى والتكلفة")
             return@launch
@@ -2387,10 +2387,19 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 name = name.trim(), unit = unit, qty = qty, minQty = minQty,
                 costPerUnitCents = costPerUnitCents
             ))
-            if (deductFromTreasury && total > 0L) {
+            if (paymentSource != "external" && total > 0L) {
+                val accountId = when (paymentSource) {
+                    "treasury" -> "family"
+                    "sewing" -> "sewing"
+                    else -> {
+                        showToast("اختر جهة تسجيل مبلغ الشراء")
+                        return@withTransaction
+                    }
+                }
                 txDao.insert(TransactionEntity(
-                    ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
-                    type = "out", category = "sew_out", name = "شراء مخزون خياطة: ${name.trim()}",
+                    ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = accountId,
+                    type = "out", category = if (accountId == "sewing") "sew_out" else "shop",
+                    name = "شراء مخزون خياطة: ${name.trim()}",
                     amountCents = total
                 ))
             }
