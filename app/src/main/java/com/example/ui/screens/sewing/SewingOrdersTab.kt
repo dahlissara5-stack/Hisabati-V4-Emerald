@@ -1365,7 +1365,7 @@ private fun NewOrderBuilderCard(
                                 if (cost > 0L && qty.isFinite() && qty > 0.0 && qty <= mat.qty + 1e-6) {
                                     supplyLines.add(
                                         DraftSupplyLine(
-                                            "${mat.name} (من المخزون)",
+                                            "${mat.name} (${qty} ${mat.unit} من المخزون)",
                                             cost,
                                             mat.id,
                                             qty
@@ -1543,8 +1543,10 @@ private fun NewOrderBuilderCard(
             enabled = adjustmentValid && depositValid && client.isNotBlank() && item.isNotBlank() && grandTotalCents > 0L,
             onClick = {
                 val dep = enteredDepositCents
-                val fabricUsageText = fabricStockUses.joinToString(" | ") {
-                    "${it.name}: مستخدم ${it.usedMeters}م، هدر ${it.wasteMeters}م، إجمالي مخصوم ${it.totalMeters}م"
+                val fabricUsageText = fabricStockUses.joinToString(" | ") { use ->
+                    val unitCost = state.sewMaterials.firstOrNull { it.id == use.stockId }?.costPerUnitCents ?: 0L
+                    val usageCost = Math.round(use.totalMeters * unitCost.toDouble()).coerceAtLeast(0L)
+                    "${use.name}: مستخدم ${use.usedMeters}م، هدر ${use.wasteMeters}م، إجمالي مخصوم ${use.totalMeters}م، تكلفة ${MoneyFormat.formatNumberOnly(usageCost)} دج"
                 }
                 val fabText = (fabricLines.map { "${it.name} (${it.meters}م)" } + fabricUsageText.takeIf { it.isNotBlank() }).filterNotNull().joinToString(" | ")
                 val supText = supplyLines.joinToString(" | ") { "${it.name} (${MoneyFormat.formatNumberOnly(sOrZero(it.costCents))} دج)" }
