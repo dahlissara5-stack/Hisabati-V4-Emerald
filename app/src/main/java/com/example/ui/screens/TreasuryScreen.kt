@@ -69,7 +69,6 @@ fun TreasuryScreen(
     var editTransactionName by remember { mutableStateOf("") }
     var editTransactionAmount by remember { mutableStateOf("") }
     var editTransactionAccount by remember { mutableStateOf("family") }
-    var editTransactionType by remember { mutableStateOf("in") }
     var confirmSalaryOverwrite by remember { mutableStateOf(false) }
     var pendingSalary1 by remember { mutableStateOf(0L) }
     var pendingSalary2 by remember { mutableStateOf(0L) }
@@ -743,7 +742,6 @@ fun TreasuryScreen(
                                     editTransactionName = tx.name
                                     editTransactionAmount = MoneyFormat.formatNumberOnly(tx.amountCents)
                                     editTransactionAccount = if (tx.accountId == "sewing") "sewing" else "family"
-                                    editTransactionType = tx.type
                                 }) {
                                     Icon(Icons.Rounded.Edit, contentDescription = "تعديل العملية")
                                 }
@@ -796,19 +794,6 @@ fun TreasuryScreen(
                             label = { Text("الخياطة") }
                         )
                     }
-                    Text("نوع الحركة", style = MaterialTheme.typography.labelMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = editTransactionType == "in",
-                            onClick = { editTransactionType = "in" },
-                            label = { Text("مدخول") }
-                        )
-                        FilterChip(
-                            selected = editTransactionType == "out",
-                            onClick = { editTransactionType = "out" },
-                            label = { Text("مصروف") }
-                        )
-                    }
                     Text(
                         "سيُعاد احتساب رصيد الحساب بعد حفظ التعديل.",
                         style = MaterialTheme.typography.bodySmall,
@@ -821,7 +806,7 @@ fun TreasuryScreen(
                     val amount = MoneyFormat.parseToCents(editTransactionAmount) ?: 0L
                     viewModel.updateStandaloneTransaction(
                         transaction.id, editTransactionName, amount,
-                        editTransactionAccount, editTransactionType
+                        editTransactionAccount
                     )
                     editingTransaction = null
                 }) { Text("حفظ التعديل") }
