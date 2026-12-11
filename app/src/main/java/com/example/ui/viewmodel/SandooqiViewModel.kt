@@ -2074,6 +2074,18 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
             val completeMaterialCostCents = materialCostCents + stockConsumptionCostCents
 
+            val stockUsageData = SewMaterialUsageCodec.encode(
+                normalizedDeductions.mapNotNull { (materialId, usedQty) ->
+                    val material = currentMaterials[materialId] ?: return@mapNotNull null
+                    SewMaterialUsageSnapshot(
+                        materialId = materialId,
+                        quantity = usedQty,
+                        unitCostCents = material.costPerUnitCents,
+                        name = material.name,
+                        unit = material.unit
+                    )
+                }
+            )
             val orderId = orderDao.insert(
                 TailoringOrderEntity(
                     client = client.trim(),
@@ -2091,6 +2103,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     fabricsSummary = fabricsSummary,
                     suppliesSummary = suppliesSummary,
                     pieceLinesJson = pieceLinesJson,
+                    stockUsageData = stockUsageData,
                     measurementsSummary = measurementsSummary,
                     stageHistory = "${System.currentTimeMillis()}|جديدة"
                 )
@@ -2245,7 +2258,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun cancelOrder(order: TailoringOrderEntity, refundCents: Long) = viewModelScope.launch {
+    fun cancelOrder(
+        order: TailoringOrderEntity,
+        refundCents: Long,
+        returnedStock: Map<Long, Double> = emptyMap()
+    ) = viewModelScope.launch {
         val error = db.withTransaction {
             val current = orderDao.getById(order.id)
             when {
@@ -2254,10 +2271,58 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 refundCents < 0L -> "قيمة الاسترداد غير صحيحة"
                 refundCents > LedgerCalculator.orderRefundableCents(current) -> "قيمة الاسترداد تتجاوز صافي المبلغ المحصل"
                 else -> {
+                    val usageById = SewMaterialUsageCodec.decode(current.stockUsageData)
+                        .associateBy { it.materialId }
+                    val invalidReturn = returnedStock.any { (materialId, quantity) ->
+                        val used = usageById[materialId]?.quantity
+                        !quantity.isFinite() || quantity < 0.0 ||
+                            used == null || quantity > used + 1e-6
+                    }
+                    if (invalidReturn) {
+                        return@withTransaction "كمية المادة المرتجعة غير صحيحة أو تتجاوز ما استُهلك في الطلبية"
+                    }
+
+                    val positiveReturns = returnedStock.filterValues { it > 0.0 }
+                    val stockUpdates = positiveReturns.map { (materialId, quantity) ->
+                        val snapshot = usageById[materialId]
+                            ?: return@withTransaction "تعذر العثور على سجل المادة المستهلكة"
+                        val existing = materialDao.getById(materialId)
+                        val nextQty = (existing?.qty ?: 0.0) + quantity
+                        if (!nextQty.isFinite()) {
+                            return@withTransaction "كمية المخزون بعد الإرجاع تتجاوز الحد المسموح"
+                        }
+                        Triple(snapshot, existing, nextQty)
+                    }
+
+                    // Restore only the quantity the user confirms was physically returned.
+                    // If the old stock row was deleted after being exhausted, recreate it
+                    // from the order snapshot so the returned material is not lost.
+                    stockUpdates.forEach { (snapshot, existing, nextQty) ->
+                        if (existing == null) {
+                            materialDao.insert(
+                                SewMaterialEntity(
+                                    name = snapshot.name,
+                                    unit = snapshot.unit,
+                                    qty = nextQty,
+                                    minQty = 0.0,
+                                    costPerUnitCents = snapshot.unitCostCents
+                                )
+                            )
+                        } else {
+                            materialDao.update(existing.copy(qty = nextQty))
+                        }
+                    }
+
                     orderDao.update(current.copy(
-                        isCancelled = true, stage = "ملغاة",
-                        stageHistory = listOf(current.stageHistory.trim(), "${System.currentTimeMillis()}|ملغاة").filter { it.isNotBlank() }.joinToString("\n"),
-                        refundedCents = current.refundedCents + refundCents
+                        isCancelled = true,
+                        stage = "ملغاة",
+                        stageHistory = listOf(
+                            current.stageHistory.trim(),
+                            "${System.currentTimeMillis()}|ملغاة",
+                            "${System.currentTimeMillis()}|إرجاع مخزون: ${SewMaterialUsageCodec.encodeReturns(positiveReturns)}"
+                        ).filter { it.isNotBlank() }.joinToString("\n"),
+                        refundedCents = current.refundedCents + refundCents,
+                        stockReturnData = SewMaterialUsageCodec.encodeReturns(positiveReturns)
                     ))
                     if (refundCents > 0L) txDao.insert(TransactionEntity(
                         ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
@@ -2269,7 +2334,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 }
             }
         }
-        if (error != null) showToast(error) else showToast("تم إلغاء الطلبية وتسجيل الاسترداد")
+        if (error != null) showToast(error) else showToast("تم إلغاء الطلبية وتسجيل الاسترداد وإرجاع المواد المحددة للمخزون")
     }
 
     fun addSewingPattern(name: String, uri: String, mimeType: String) = viewModelScope.launch {
