@@ -122,7 +122,7 @@ object BackupManager {
             debt.kind == "sew_debt_in" &&
                 debt.activity == "خياطة" &&
                 debt.creditor == order.client &&
-                !order.isCancelled &&
+                (!order.isCancelled || debt.paidCents >= debt.amountCents) &&
                 debt.amountCents > 0L &&
                 debt.paidCents in 0L..debt.amountCents
         }
