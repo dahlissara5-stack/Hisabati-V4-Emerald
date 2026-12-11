@@ -116,6 +116,8 @@ object BackupManager {
 
     private fun hasValidOrderDeliveryDebts(bundle: SandooqiBackupBundle): Boolean {
         val orders = bundle.orders.associateBy { it.id }
+        val linkedDebts = bundle.debts.filter { it.orderId != null }
+        if (linkedDebts.mapNotNull { it.orderId }.toSet().size != linkedDebts.size) return false
         return bundle.debts.all { debt ->
             val orderId = debt.orderId ?: return@all true
             val order = orders[orderId] ?: return@all false
