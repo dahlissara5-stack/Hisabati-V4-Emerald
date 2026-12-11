@@ -55,7 +55,7 @@ object BackupManager {
     fun decodeJson(raw: String): SandooqiBackupBundle? {
         return try {
             val parsed = adapter.fromJson(raw) ?: return null
-            if (parsed.app != "Sandooqi" || parsed.version !in 2..5) return null
+            if (parsed.app != "Sandooqi" || parsed.version !in 2..6) return null
             if (parsed.version >= 5 && !hasValidCreditorInvoices(parsed)) return null
             parsed
         } catch (_: Exception) {
