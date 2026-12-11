@@ -777,6 +777,7 @@ class SandooqiDomainUnitTest {
             item = "عباية",
             totalCents = 50_000L,
             dateISO = "2026-12-11",
+            isCancelled = true,
             stockUsageData = SewMaterialUsageCodec.encode(usage),
             stockReturnData = SewMaterialUsageCodec.encodeReturns(mapOf(5L to 0.25))
         )
