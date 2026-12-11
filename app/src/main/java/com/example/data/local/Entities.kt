@@ -138,14 +138,14 @@ data class TailoringOrderEntity(
     val isDone: Boolean = false,
     val isCancelled: Boolean = false,
     val note: String = "",
-    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null,
     // Append-only timestamped production-stage events: epochMillis|stage, one per line.
     val stageHistory: String = "",
     val assignedWorker: String = "",
     @ColumnInfo(defaultValue = "''") val pieceLinesJson: String = "",
     // Snapshots of stock items consumed by this order, plus quantities actually returned on cancellation.
     @ColumnInfo(defaultValue = "''") val stockUsageData: String = "",
-    @ColumnInfo(defaultValue = "''") val stockReturnData: String = ""
+    @ColumnInfo(defaultValue = "''") val stockReturnData: String = "",
+    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null
 )
 
 @Entity(tableName = "sew_services", indices = [Index("customerId")])
