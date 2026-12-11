@@ -4,6 +4,7 @@ import com.example.data.backup.BackupManager
 import com.example.data.backup.SandooqiBackupBundle
 import com.example.data.backup.SewingPatternBackup
 import com.example.data.local.CreditorDebtEntity
+import com.example.data.local.CustomerMeasurementEntity
 import com.example.data.local.CreditorInvoiceEntity
 import com.example.data.local.CreditorInvoiceItemEntity
 import com.example.data.local.MonthRecordEntity
