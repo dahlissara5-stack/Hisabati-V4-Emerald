@@ -226,6 +226,9 @@ interface TailoringOrderDao {
     @Query("SELECT * FROM tailoring_orders ORDER BY isCancelled ASC, isDone ASC, id DESC")
     fun observeAll(): Flow<List<TailoringOrderEntity>>
 
+    @Query("SELECT * FROM tailoring_orders")
+    suspend fun getAll(): List<TailoringOrderEntity>
+
     @Query("SELECT * FROM tailoring_orders WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): TailoringOrderEntity?
 
@@ -252,6 +255,9 @@ interface TailoringOrderDao {
 interface SewServiceDao {
     @Query("SELECT * FROM sew_services ORDER BY dateISO DESC, id DESC")
     fun observeAll(): Flow<List<SewServiceEntity>>
+
+    @Query("SELECT * FROM sew_services")
+    suspend fun getAll(): List<SewServiceEntity>
 
     @Query("SELECT * FROM sew_services WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): SewServiceEntity?
@@ -363,6 +369,9 @@ interface SewingPatternDao {
 interface CustomerMeasurementDao {
     @Query("SELECT * FROM customer_measurements ORDER BY name ASC")
     fun observeAll(): Flow<List<CustomerMeasurementEntity>>
+
+    @Query("SELECT * FROM customer_measurements")
+    suspend fun getAll(): List<CustomerMeasurementEntity>
 
     @Query("SELECT * FROM customer_measurements WHERE customerId = :customerId ORDER BY garmentType ASC, id DESC")
     suspend fun getByCustomerId(customerId: Long): List<CustomerMeasurementEntity>
