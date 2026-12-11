@@ -1333,8 +1333,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             if (creditorInvoiceItemDao.getByDebtId(id) != null) {
                 return@withTransaction "هذا البند تابع لفاتورة؛ استخدم تعديل الفاتورة كاملة"
             }
-            if (current.orderId != null && amountCents != current.amountCents) {
-                return@withTransaction "هذا الدين مرتبط بطلبية؛ لا تغيّر مبلغه من سجل الديون حتى لا يختلف عن حساب الطلبية"
+            if (current.orderId != null && (
+                    amountCents != current.amountCents ||
+                        cleanCreditor != current.creditor ||
+                        cleanItem != current.item ||
+                        activity.trim().ifBlank { current.activity } != current.activity
+                )) {
+                return@withTransaction "هذا الدين مرتبط بطلبية؛ عدّل تاريخ الاستحقاق فقط حتى لا يختلف عن حساب الطلبية"
             }
             if (amountCents < current.paidCents) {
                 return@withTransaction "المبلغ الجديد أقل من المبلغ المسدد؛ لا يمكن اعتماد التعديل"
