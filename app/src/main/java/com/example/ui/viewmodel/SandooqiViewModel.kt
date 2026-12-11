@@ -1379,9 +1379,23 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 creditorInvoiceItemDao.getByDebtId(id) != null ->
                     "هذا البند تابع لفاتورة؛ استخدم حذف الفاتورة كاملة حتى لا تختل أصنافها"
                 else -> {
-                    txDao.getAll().filter { it.homeDebtId == id }.forEach { txDao.deleteById(it.id) }
-                    debtDao.deleteById(id)
-                    null
+                    val linked = txDao.getAll().filter { it.homeDebtId == id }
+                    val safeToReverse = if (current.kind == "personal_loan") {
+                        val disbursements = linked.filter { it.category == "loan_disbursement" }
+                        val repayments = linked.filter { it.category == "loan_repayment" }.sumOf { it.amountCents }
+                        disbursements.size == 1 &&
+                            disbursements.single().amountCents == current.amountCents &&
+                            repayments == current.paidCents
+                    } else {
+                        linked.sumOf { it.amountCents } == current.paidCents
+                    }
+                    if (!safeToReverse) {
+                        "تعذر مطابقة جميع الحركات المالية مع هذا الدين؛ لم نحذف شيئاً حتى لا يتغير الرصيد خطأً"
+                    } else {
+                        linked.forEach { txDao.deleteById(it.id) }
+                        debtDao.deleteById(id)
+                        null
+                    }
                 }
             }
         }
