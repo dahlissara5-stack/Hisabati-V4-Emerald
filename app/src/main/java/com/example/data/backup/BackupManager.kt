@@ -63,7 +63,7 @@ object BackupManager {
             if (parsed.version >= 7 && !hasValidMaterialPurchaseHistory(parsed)) return null
             if (parsed.version >= 8 && !hasValidOrderDeliveryDebts(parsed)) return null
             if (parsed.version >= 9 && !hasValidSewingCustomers(parsed)) return null
-            if (parsed.version >= 10 && !hasValidCustomerLinks(parsed)) return null
+            if (!hasValidCustomerLinks(parsed)) return null
             parsed
         } catch (_: Exception) {
             null
