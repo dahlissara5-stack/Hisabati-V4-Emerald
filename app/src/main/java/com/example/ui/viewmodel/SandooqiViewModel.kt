@@ -2283,6 +2283,15 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     }
 
                     val positiveReturns = returnedStock.filterValues { it > 0.0 }
+                    val returnedCostValue = positiveReturns.entries.sumOf { (materialId, quantity) ->
+                        val snapshot = usageById[materialId]
+                            ?: return@withTransaction "تعذر العثور على سجل المادة المستهلكة"
+                        quantity * snapshot.unitCostCents.toDouble()
+                    }
+                    if (!returnedCostValue.isFinite() || returnedCostValue > Long.MAX_VALUE.toDouble()) {
+                        return@withTransaction "قيمة المواد المرتجعة تتجاوز الحد المسموح"
+                    }
+                    val returnedCostCents = Math.round(returnedCostValue)
                     val stockUpdates = positiveReturns.map { (materialId, quantity) ->
                         val snapshot = usageById[materialId]
                             ?: return@withTransaction "تعذر العثور على سجل المادة المستهلكة"
@@ -2322,6 +2331,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                             "${System.currentTimeMillis()}|إرجاع مخزون: ${SewMaterialUsageCodec.encodeReturns(positiveReturns)}"
                         ).filter { it.isNotBlank() }.joinToString("\n"),
                         refundedCents = current.refundedCents + refundCents,
+                        materialCostCents = (current.materialCostCents - returnedCostCents).coerceAtLeast(0L),
                         stockReturnData = SewMaterialUsageCodec.encodeReturns(positiveReturns)
                     ))
                     if (refundCents > 0L) txDao.insert(TransactionEntity(
