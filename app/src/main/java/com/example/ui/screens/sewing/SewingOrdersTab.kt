@@ -1377,10 +1377,16 @@ private fun NewOrderBuilderCard(
                         ) { Text("إضافة") }
                     }
                     if (draftCostCents > 0L && draftQty.isFinite()) {
+                        val enoughStock = draftQty > 0.0 && draftQty <= mat.qty + 1e-6
                         Text(
-                            "سيُخصم ${formatSewStockQuantity(draftQty)} ${mat.unit} من المخزون مقابل ${MoneyFormat.formatDzd(draftCostCents)}",
+                            text = if (enoughStock) {
+                                "سيُخصم ${formatSewStockQuantity(draftQty)} ${mat.unit} من المخزون مقابل ${MoneyFormat.formatDzd(draftCostCents)}"
+                            } else {
+                                "الكمية المطلوبة أكبر من المتوفر في المخزون"
+                            },
+                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
+                            color = if (enoughStock) MaterialTheme.colorScheme.primary else ExpenseRed
                         )
                     }
                 }
