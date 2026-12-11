@@ -376,6 +376,9 @@ interface CustomerMeasurementDao {
     @Query("SELECT * FROM customer_measurements WHERE customerId = :customerId ORDER BY garmentType ASC, id DESC")
     suspend fun getByCustomerId(customerId: Long): List<CustomerMeasurementEntity>
 
+    @Query("SELECT * FROM customer_measurements WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): CustomerMeasurementEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: CustomerMeasurementEntity): Long
 
