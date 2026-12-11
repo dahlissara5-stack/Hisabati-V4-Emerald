@@ -3142,7 +3142,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    private suspend fun findUniqueSewingCustomerId(name: String, phone: String): Long? {
+    private suspend fun findUniqueSewingCustomerId(
+        name: String,
+        phone: String,
+        allowUniqueNameOnly: Boolean = false
+    ): Long? {
         val normalizedName = name.trim().replace(Regex("\\s+"), " ").lowercase()
         if (normalizedName.isBlank()) return null
         val sameName = sewingCustomerDao.observeAll().first().filter {
@@ -3151,8 +3155,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val digits = phone.filter(Char::isDigit)
         val matches = if (digits.isNotBlank()) {
             sameName.filter { it.phone.filter(Char::isDigit) == digits }
-        } else {
+        } else if (allowUniqueNameOnly) {
             sameName.takeIf { it.size == 1 }.orEmpty()
+        } else {
+            sameName.filter { it.phone.filter(Char::isDigit).isBlank() }
+                .takeIf { it.size == 1 }.orEmpty()
         }
         return matches.singleOrNull()?.id
     }
@@ -3191,7 +3198,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val ym = DateUtils.currentYM()
         val safePaid = min(priceCents, max(0L, paidCents))
         val costs = max(0L, threadCostCents) + max(0L, suppliesCostCents)
-        val matchedCustomerId = findUniqueSewingCustomerId(client, "")
+        val matchedCustomerId = findUniqueSewingCustomerId(client, "", allowUniqueNameOnly = true)
         db.withTransaction {
             val serviceId = sewServiceDao.insert(
                 SewServiceEntity(
