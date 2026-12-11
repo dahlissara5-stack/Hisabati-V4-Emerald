@@ -242,6 +242,7 @@ private fun ClientsBookAndServiceSection(
     var svcSupplies by remember { mutableStateOf("") }
     var svcPaid by remember { mutableStateOf("") }
     var pendingCancelServiceId by remember { mutableStateOf<Long?>(null) }
+    var pendingLinkCustomerId by remember { mutableStateOf<Long?>(null) }
 
     val metersVal = MoneyFormat.normalizeDigits(svcMeters).replace(",", ".").toDoubleOrNull() ?: 0.0
     val rateCents = MoneyFormat.parseToCents(svcRate) ?: 0L
@@ -395,6 +396,10 @@ private fun ClientsBookAndServiceSection(
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text("السجل المرتبط بهذا الملف فقط", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                 Text("الطلبيات: ${linkedOrders.size} • الخدمات: ${linkedServices.size} • مجموعات المقاسات: ${linkedMeasurements.size} • الديون: ${linkedDebts.size}", style = MaterialTheme.typography.bodySmall)
+                                OutlinedButton(
+                                    onClick = { pendingLinkCustomerId = customer.id },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text("مراجعة وربط السجلات القديمة المطابقة") }
                                 linkedOrders.forEach { order ->
                                     Text("طلبية #${order.id} — ${order.item} • ${order.stage}${if (order.isCancelled) " (ملغاة)" else ""}", style = MaterialTheme.typography.bodySmall)
                                 }
@@ -866,6 +871,26 @@ private fun ClientsBookAndServiceSection(
             }
         }
     }
+    val customerPendingLink = state.sewingCustomers.firstOrNull { it.id == pendingLinkCustomerId }
+    if (customerPendingLink != null) {
+        AlertDialog(
+            onDismissRequest = { pendingLinkCustomerId = null },
+            title = { Text("مراجعة ربط السجلات القديمة") },
+            text = {
+                Text("سيتم ربط الطلبيات ومجموعات المقاسات التي تطابق الاسم ورقم الهاتف المسجلين معاً. الخدمات القديمة تُربط فقط إذا كان الاسم فريداً بين ملفات الزبونات، والديون تُربط فقط إذا كانت مرتبطة بطلبية تم التحقق منها. لن تُربط السجلات الملتبسة.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.linkUnambiguousLegacySewingHistory(customerPendingLink.id)
+                    pendingLinkCustomerId = null
+                }) { Text("تأكيد الربط") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingLinkCustomerId = null }) { Text("إلغاء") }
+            }
+        )
+    }
+
     val servicePendingCancellation = state.sewServices.firstOrNull { it.id == pendingCancelServiceId }
     if (servicePendingCancellation != null) {
         AlertDialog(
