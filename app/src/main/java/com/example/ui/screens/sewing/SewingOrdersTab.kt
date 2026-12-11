@@ -1130,6 +1130,21 @@ private fun NewOrderBuilderCard(
                 }
             }
         }
+        if (state.sewingCustomers.isNotEmpty()) {
+            Text("اختيار من ملفات الزبونات:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                state.sewingCustomers.take(20).forEach { customer ->
+                    AssistChip(
+                        onClick = {
+                            client = customer.name
+                            phone = customer.phone
+                        },
+                        label = { Text(customer.name, maxLines = 1) },
+                        leadingIcon = { Icon(Icons.Rounded.Badge, contentDescription = null) }
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(6.dp))
         OutlinedTextField(value = item, onValueChange = { item = it }, label = { Text("نوع اللباس / الموديل (قندورة، قفطان...)") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("sewing_item_input"))
         Spacer(Modifier.height(6.dp))
