@@ -65,6 +65,10 @@ fun TreasuryScreen(
     var manualType by remember { mutableStateOf("in") }
     var manualName by remember { mutableStateOf("") }
     var manualAmt by remember { mutableStateOf("") }
+    var editingTransaction by remember { mutableStateOf<com.example.data.local.TransactionEntity?>(null) }
+    var editTransactionName by remember { mutableStateOf("") }
+    var editTransactionAmount by remember { mutableStateOf("") }
+    var editTransactionAccount by remember { mutableStateOf("family") }
     var confirmSalaryOverwrite by remember { mutableStateOf(false) }
     var pendingSalary1 by remember { mutableStateOf(0L) }
     var pendingSalary2 by remember { mutableStateOf(0L) }
@@ -724,6 +728,24 @@ fun TreasuryScreen(
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis
                             )
+                            val canEditStandalone = !isTransfer && !isCredit &&
+                                tx.transferId == null && tx.orderId == null && tx.homeDebtId == null &&
+                                tx.sewServiceId == null && tx.sewProjectId == null && tx.idempotencyKey == null &&
+                                tx.category !in setOf("sav", "sav_sew", "order_fabric_purchase", "order_refund", "loan_disbursement") &&
+                                !tx.name.startsWith("شراء مخزون خياطة:") &&
+                                !tx.name.startsWith("التزام شهري:") &&
+                                !tx.name.startsWith("قسط خدمات:") &&
+                                !tx.name.startsWith("قسط فاسيليتي:")
+                            if (canEditStandalone) {
+                                IconButton(onClick = {
+                                    editingTransaction = tx
+                                    editTransactionName = tx.name
+                                    editTransactionAmount = MoneyFormat.formatNumberOnly(tx.amountCents)
+                                    editTransactionAccount = if (tx.accountId == "sewing") "sewing" else "family"
+                                }) {
+                                    Icon(Icons.Rounded.Edit, contentDescription = "تعديل العملية")
+                                }
+                            }
                             IconButton(onClick = { viewModel.deleteTransaction(tx) }) {
                                 Icon(
                                     imageVector = Icons.Rounded.DeleteOutline,
@@ -736,6 +758,63 @@ fun TreasuryScreen(
                 }
             }
         }
+    }
+
+    editingTransaction?.let { transaction ->
+        AlertDialog(
+            onDismissRequest = { editingTransaction = null },
+            title = { Text("تعديل الحركة المالية") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = editTransactionName,
+                        onValueChange = { editTransactionName = it },
+                        label = { Text("البيان") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = editTransactionAmount,
+                        onValueChange = { editTransactionAmount = it },
+                        label = { Text("المبلغ بالدينار") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text("الحساب", style = MaterialTheme.typography.labelMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = editTransactionAccount == "family",
+                            onClick = { editTransactionAccount = "family" },
+                            label = { Text("الخزينة") }
+                        )
+                        FilterChip(
+                            selected = editTransactionAccount == "sewing",
+                            onClick = { editTransactionAccount = "sewing" },
+                            label = { Text("الخياطة") }
+                        )
+                    }
+                    Text(
+                        "سيُعاد احتساب رصيد الحساب بعد حفظ التعديل.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val amount = MoneyFormat.parseToCents(editTransactionAmount) ?: 0L
+                    viewModel.updateStandaloneTransaction(
+                        transaction.id, editTransactionName, amount,
+                        editTransactionAccount
+                    )
+                    editingTransaction = null
+                }) { Text("حفظ التعديل") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingTransaction = null }) { Text("إلغاء") }
+            }
+        )
     }
 
     if (confirmSalaryOverwrite) {
