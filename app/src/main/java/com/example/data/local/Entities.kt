@@ -32,7 +32,7 @@ data class TransactionEntity(
     @ColumnInfo(defaultValue = "''") val receiptUri: String = ""
 )
 
-@Entity(tableName = "creditor_debts")
+@Entity(tableName = "creditor_debts", indices = [Index("customerId")])
 data class CreditorDebtEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val creditor: String,
@@ -114,7 +114,7 @@ data class SewingCustomerEntity(
     val updatedAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "tailoring_orders")
+@Entity(tableName = "tailoring_orders", indices = [Index("customerId")])
 data class TailoringOrderEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val client: String,
@@ -148,7 +148,7 @@ data class TailoringOrderEntity(
     @ColumnInfo(defaultValue = "''") val stockReturnData: String = ""
 )
 
-@Entity(tableName = "sew_services")
+@Entity(tableName = "sew_services", indices = [Index("customerId")])
 data class SewServiceEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val client: String,
@@ -205,7 +205,7 @@ data class SewingPatternEntity(
     val addedAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "customer_measurements")
+@Entity(tableName = "customer_measurements", indices = [Index("customerId")])
 data class CustomerMeasurementEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
