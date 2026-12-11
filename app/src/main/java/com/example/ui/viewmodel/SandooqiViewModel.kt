@@ -2283,7 +2283,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             ))
             true
         }
-        showToast(if (result) "تم تحديث بيانات الطلبية مع الحفاظ على الدفعات وحالة التنفيذ" else "تعذر التحديث: الطلبية غير موجودة أو السعر أقل من صافي المبلغ المحصل")
+        showToast(if (result) "تم تحديث بيانات الطلبية مع الحفاظ على الدفعات وحالة التنفيذ" else "تعذر التحديث: الطلبية غير موجودة أو السعر أقل من صافي المبلغ المحصل أو لها دين تسليم مرتبط")
     }
 
     fun deleteTailoringOrder(order: TailoringOrderEntity) = viewModelScope.launch {
@@ -2312,6 +2312,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         requestId: String,
         markDelivered: Boolean = false
     ) = viewModelScope.launch {
+        if (markDelivered) {
+            showToast("استخدم تأكيد التسليم لاختيار تسديد المتبقي أو تسجيله ديناً")
+            return@launch
+        }
         val error = db.withTransaction {
             val current = orderDao.getById(order.id)
             when {
@@ -2453,15 +2457,16 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("استخدم تأكيد التسليم لاختيار التسديد أو تسجيل المتبقي ديناً")
             return@launch
         }
-        val done = false
+        var blockedByDeliveryDebt = false
         val updated = db.withTransaction {
             val current = orderDao.getById(order.id) ?: return@withTransaction false
             // Ignore stale UI callbacks: a cancelled order must remain cancelled and archived.
             if (current.isCancelled || current.stage == newStage) return@withTransaction false
+            var blockedByDeliveryDebt = false
             if (current.isDone) {
                 val linkedDebt = debtDao.getByOrderId(current.id)
                 if (linkedDebt != null && linkedDebt.paidCents < linkedDebt.amountCents) {
-                    showToast("لا يمكن إعادة الطلبية إلى الجاري قبل تسديد الدين المرتبط بها")
+                    blockedByDeliveryDebt = true
                     return@withTransaction false
                 }
             }
@@ -2469,10 +2474,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val history = listOf(current.stageHistory.trim(), event)
                 .filter { it.isNotBlank() }
                 .joinToString("\n")
-            orderDao.update(current.copy(stage = newStage, isDone = done, stageHistory = history))
+            orderDao.update(current.copy(stage = newStage, isDone = false, stageHistory = history))
             true
         }
-        if (updated && done) showToast("تم تسليم الطلبية ونقلها إلى الأرشيف")
+        if (blockedByDeliveryDebt) showToast("لا يمكن إعادة الطلبية إلى الجاري قبل تسديد الدين المرتبط بها")
     }
 
     fun assignOrderWorker(order: TailoringOrderEntity, workerName: String) = viewModelScope.launch {
