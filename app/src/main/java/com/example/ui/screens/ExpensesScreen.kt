@@ -136,7 +136,6 @@ fun ExpensesScreen(
     var editExpenseName by remember { mutableStateOf("") }
     var editExpenseAmount by remember { mutableStateOf("") }
     var editExpenseAccount by remember { mutableStateOf("family") }
-    var editExpenseType by remember { mutableStateOf("out") }
     var pendingDeleteTransaction by remember { mutableStateOf<TransactionEntity?>(null) }
     var pendingDeleteMarketItem by remember { mutableStateOf<MarketItemEntity?>(null) }
     var previewReceiptUri by remember { mutableStateOf<String?>(null) }
@@ -1530,7 +1529,6 @@ fun ExpensesScreen(
                                             editExpenseName = tx.name
                                             editExpenseAmount = MoneyFormat.formatNumberOnly(tx.amountCents)
                                             editExpenseAccount = if (tx.accountId == "sewing") "sewing" else "family"
-                                            editExpenseType = tx.type
                                         }) {
                                             Icon(Icons.Rounded.Edit, contentDescription = "تعديل المصروف")
                                         }
@@ -2251,11 +2249,6 @@ fun ExpensesScreen(
                         FilterChip(selected = editExpenseAccount == "family", onClick = { editExpenseAccount = "family" }, label = { Text("الخزينة") })
                         FilterChip(selected = editExpenseAccount == "sewing", onClick = { editExpenseAccount = "sewing" }, label = { Text("الخياطة") })
                     }
-                    Text("نوع الحركة", style = MaterialTheme.typography.labelMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = editExpenseType == "out", onClick = { editExpenseType = "out" }, label = { Text("مصروف") })
-                        FilterChip(selected = editExpenseType == "in", onClick = { editExpenseType = "in" }, label = { Text("مدخول") })
-                    }
                     Text("سيُعاد احتساب الرصيد تلقائياً بعد الحفظ.", style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -2264,7 +2257,7 @@ fun ExpensesScreen(
                 Button(onClick = {
                     viewModel.updateStandaloneTransaction(
                         transaction.id, editExpenseName, MoneyFormat.parseToCents(editExpenseAmount) ?: 0L,
-                        editExpenseAccount, editExpenseType
+                        editExpenseAccount
                     )
                     editingExpenseTransaction = null
                 }) { Text("حفظ التعديل") }
