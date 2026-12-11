@@ -2309,13 +2309,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     fun recordOrderPayment(
         order: TailoringOrderEntity,
         amountCents: Long,
-        requestId: String,
-        markDelivered: Boolean = false
+        requestId: String
     ) = viewModelScope.launch {
-        if (markDelivered) {
-            showToast("استخدم تأكيد التسليم لاختيار تسديد المتبقي أو تسجيله ديناً")
-            return@launch
-        }
         val error = db.withTransaction {
             val current = orderDao.getById(order.id)
             when {
@@ -2336,18 +2331,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     if (transactionId == -1L) {
                         "هذه الدفعة سبق تسجيلها؛ لم يُضف أي مبلغ مرة ثانية"
                     } else {
-                        val nextStage = if (markDelivered) "تم التسليم" else current.stage
-                        val history = if (markDelivered && !current.isDone) {
-                            val event = "${System.currentTimeMillis()}|تم التسليم"
-                            listOf(current.stageHistory.trim(), event)
-                                .filter { it.isNotBlank() }
-                                .joinToString("\n")
-                        } else current.stageHistory
                         orderDao.update(current.copy(
-                            paidCents = current.paidCents + amountCents,
-                            stage = nextStage,
-                            isDone = current.isDone || markDelivered,
-                            stageHistory = history
+                            paidCents = current.paidCents + amountCents
                         ))
                         null
                     }
@@ -2355,7 +2340,6 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
         }
         if (error != null) showToast(error)
-        else if (markDelivered) showToast("تم تسجيل الدفعة وتسليم الطلبية ونقلها إلى الأرشيف")
         else showToast("تم تسجيل دفعة ${privacyMoney(amountCents)}")
     }
 
