@@ -102,6 +102,17 @@ data class SeasonalBudgetEntity(
     val targetYM: String
 )
 
+@Entity(tableName = "sewing_customers", indices = [Index("name"), Index("phone")])
+data class SewingCustomerEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val phone: String = "",
+    val address: String = "",
+    val notes: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
 @Entity(tableName = "tailoring_orders")
 data class TailoringOrderEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
