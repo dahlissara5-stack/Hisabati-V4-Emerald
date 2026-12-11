@@ -16,6 +16,8 @@ import com.example.data.local.TransactionEntity
 import com.example.domain.CatalogDefaults
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
+import com.example.domain.SewMaterialUsageCodec
+import com.example.domain.SewMaterialUsageSnapshot
 import com.example.domain.VoiceEntryMode
 import com.example.domain.VoiceParser
 import org.junit.Assert.assertEquals
@@ -743,18 +745,56 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
-    fun backupManager_acceptsVersionsFourAndFiveAndRejectsUnsupportedVersions() {
+    fun backupManager_acceptsVersionsFourFiveAndSixAndRejectsUnsupportedVersions() {
         val legacySupportedBackup = BackupManager.encodeJson(emptyBackupBundle(version = 4))
-        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 5))
+        val previousBackup = BackupManager.encodeJson(emptyBackupBundle(version = 5))
+        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 6))
         val unsupportedLegacyBackup = BackupManager.encodeJson(emptyBackupBundle(version = 1))
-        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 6))
+        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 7))
 
         assertEquals(4, BackupManager.decodeJson(legacySupportedBackup)?.version)
-        assertEquals(5, BackupManager.decodeJson(currentBackup)?.version)
+        assertEquals(5, BackupManager.decodeJson(previousBackup)?.version)
+        assertEquals(6, BackupManager.decodeJson(currentBackup)?.version)
         assertNull(BackupManager.decodeJson(unsupportedLegacyBackup))
         assertNull(BackupManager.decodeJson(futureBackup))
     }
 
+
+    @Test
+    fun backupManager_validatesConsumedAndReturnedStockInVersionSix() {
+        val usage = listOf(
+            SewMaterialUsageSnapshot(
+                materialId = 5L,
+                quantity = 0.5,
+                unitCostCents = 12_000L,
+                name = "خيط",
+                unit = "بكرة"
+            )
+        )
+        val order = TailoringOrderEntity(
+            id = 1L,
+            client = "زبونة",
+            item = "عباية",
+            totalCents = 50_000L,
+            dateISO = "2026-12-11",
+            isCancelled = true,
+            stockUsageData = SewMaterialUsageCodec.encode(usage),
+            stockReturnData = SewMaterialUsageCodec.encodeReturns(mapOf(5L to 0.25))
+        )
+        val validBackup = BackupManager.encodeJson(
+            emptyBackupBundle(version = 6).copy(orders = listOf(order))
+        )
+        val invalidBackup = BackupManager.encodeJson(
+            emptyBackupBundle(version = 6).copy(
+                orders = listOf(order.copy(
+                    stockReturnData = SewMaterialUsageCodec.encodeReturns(mapOf(5L to 0.6))
+                ))
+            )
+        )
+
+        assertEquals(6, BackupManager.decodeJson(validBackup)?.version)
+        assertNull(BackupManager.decodeJson(invalidBackup))
+    }
 
     @Test
     fun backupManager_roundTripsSupplierInvoicesAndLineItemsInVersionFive() {

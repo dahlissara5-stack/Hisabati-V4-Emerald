@@ -3,6 +3,7 @@ package com.example.data.backup
 import com.example.data.local.*
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
+import com.example.domain.SewMaterialUsageCodec
 import com.squareup.moshi.JsonClass
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
@@ -55,13 +56,32 @@ object BackupManager {
     fun decodeJson(raw: String): SandooqiBackupBundle? {
         return try {
             val parsed = adapter.fromJson(raw) ?: return null
-            if (parsed.app != "Sandooqi" || parsed.version !in 2..5) return null
+            if (parsed.app != "Sandooqi" || parsed.version !in 2..6) return null
             if (parsed.version >= 5 && !hasValidCreditorInvoices(parsed)) return null
+            if (parsed.version >= 6 && !hasValidStockHistory(parsed)) return null
             parsed
         } catch (_: Exception) {
             null
         }
     }
+
+    private fun hasValidStockHistory(bundle: SandooqiBackupBundle): Boolean =
+        bundle.orders.all { order ->
+            val usageLines = order.stockUsageData.lineSequence().filter { it.isNotBlank() }.count()
+            val usage = SewMaterialUsageCodec.decode(order.stockUsageData)
+            val returnLines = order.stockReturnData.lineSequence().filter { it.isNotBlank() }.count()
+            val returned = SewMaterialUsageCodec.decodeReturns(order.stockReturnData)
+            val usageById = usage.associateBy { it.materialId }
+            usage.size == usageLines &&
+                usage.map { it.materialId }.toSet().size == usage.size &&
+                usage.all { it.name.isNotBlank() && it.unit.isNotBlank() } &&
+                returned.size == returnLines &&
+                (returned.isEmpty() || order.isCancelled) &&
+                returned.all { (id, quantity) ->
+                    val consumed = usageById[id]?.quantity
+                    consumed != null && quantity <= consumed + 1e-6
+                }
+        }
 
     private fun hasValidCreditorInvoices(bundle: SandooqiBackupBundle): Boolean {
         val invoices = bundle.creditorInvoices

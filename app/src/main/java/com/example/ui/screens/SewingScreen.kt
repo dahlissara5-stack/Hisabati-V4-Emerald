@@ -33,6 +33,7 @@ import com.example.data.local.TailoringOrderEntity
 import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
+import com.example.domain.SewMaterialUsageCodec
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.PhotographicScreenBanner
@@ -70,6 +71,10 @@ fun SewingScreen(
     var markDeliveredAfterPayment by remember { mutableStateOf(false) }
     var cancelOrderTarget by remember { mutableStateOf<TailoringOrderEntity?>(null) }
     var refundAmtText by remember { mutableStateOf("") }
+    var stockReturnDrafts by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
+    val cancelStockUsage = remember(cancelOrderTarget?.id, cancelOrderTarget?.stockUsageData) {
+        SewMaterialUsageCodec.decode(cancelOrderTarget?.stockUsageData.orEmpty())
+    }
 
     var paySewDebtTarget by remember { mutableStateOf<CreditorDebtEntity?>(null) }
     var paySewDebtAmt by remember { mutableStateOf("") }
@@ -373,6 +378,8 @@ fun SewingScreen(
                 onCancelOrder = { order ->
                     cancelOrderTarget = order
                     refundAmtText = MoneyFormat.formatNumberOnly((order.paidCents - order.refundedCents).coerceAtLeast(0L))
+                    stockReturnDrafts = SewMaterialUsageCodec.decode(order.stockUsageData)
+                        .associate { it.materialId to "0" }
                 }
             )
 
@@ -481,19 +488,74 @@ fun SewingScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     )
+                    if (cancelStockUsage.isNotEmpty()) {
+                        Divider()
+                        Text(
+                            "المواد التي استُهلكت في هذه الطلبية",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "أدخل الكمية التي عادت فعلاً إلى المخزون فقط. اترك المستهلك أو التالف صفراً. قيمة المرتجع تُخصم من تكلفة الطلبية ولا تُسجل كدخل نقدي.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        cancelStockUsage.forEach { usage ->
+                            val returnText = stockReturnDrafts[usage.materialId] ?: "0"
+                            val returnQty = MoneyFormat.normalizeDigits(returnText)
+                                .replace(",", ".").toDoubleOrNull()
+                            val validReturn = returnQty != null && returnQty.isFinite() &&
+                                returnQty >= 0.0 && returnQty <= usage.quantity + 1e-6
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    "${usage.name}: استُهلك ${usage.quantity} ${usage.unit}",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                OutlinedTextField(
+                                    value = returnText,
+                                    onValueChange = { raw ->
+                                        stockReturnDrafts = stockReturnDrafts +
+                                            (usage.materialId to raw.filter { it.isDigit() || it == '.' || it == ',' })
+                                    },
+                                    label = { Text("الكمية المرتجعة (حد أقصى ${usage.quantity})") },
+                                    singleLine = true,
+                                    isError = !validReturn,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
                 }
             },
             confirmButton = {
+                val ref = if (refundAmtText.isBlank()) 0L else MoneyFormat.parseToCents(refundAmtText) ?: -1L
+                val parsedReturns = cancelStockUsage.associate { usage ->
+                    val qty = MoneyFormat.normalizeDigits(stockReturnDrafts[usage.materialId] ?: "0")
+                        .replace(",", ".").toDoubleOrNull() ?: Double.NaN
+                    usage.materialId to qty
+                }
+                val validReturns = parsedReturns.all { (materialId, quantity) ->
+                    val used = cancelStockUsage.firstOrNull { it.materialId == materialId }?.quantity ?: 0.0
+                    quantity.isFinite() && quantity >= 0.0 && quantity <= used + 1e-6
+                }
+                val refundable = LedgerCalculator.orderRefundableCents(o)
                 Button(
+                    enabled = ref >= 0L && ref <= refundable && validReturns,
                     colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
                     onClick = {
-                        val ref = MoneyFormat.parseToCents(refundAmtText) ?: 0L
-                        viewModel.cancelOrder(o, ref)
+                        viewModel.cancelOrder(o, ref, parsedReturns.filterValues { it > 0.0 })
                         cancelOrderTarget = null
+                        stockReturnDrafts = emptyMap()
                     }
                 ) { Text("تأكيد الإلغاء") }
             },
-            dismissButton = { TextButton(onClick = { cancelOrderTarget = null }) { Text("تراجع") } }
+            dismissButton = {
+                TextButton(onClick = {
+                    cancelOrderTarget = null
+                    stockReturnDrafts = emptyMap()
+                }) { Text("تراجع") }
+            }
         )
     }
 

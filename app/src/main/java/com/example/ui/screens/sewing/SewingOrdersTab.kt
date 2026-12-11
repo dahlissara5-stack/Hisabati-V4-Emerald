@@ -37,6 +37,7 @@ import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.domain.SewingPieceLine
 import com.example.domain.SewingPiecePricing
+import com.example.domain.SewMaterialUsageCodec
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SandooqiCard
@@ -521,6 +522,30 @@ private fun OrderListControls(
                     if (order.suppliesSummary.isNotBlank()) {
                         Text("تفاصيل اللوازم: ${order.suppliesSummary}", modifier = Modifier.fillMaxWidth().padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, softWrap = true)
                     }
+                    if (order.isCancelled && order.stockUsageData.isNotBlank()) {
+                        val usageById = remember(order.id, order.stockUsageData) {
+                            SewMaterialUsageCodec.decode(order.stockUsageData).associateBy { it.materialId }
+                        }
+                        val returnedStock = remember(order.id, order.stockReturnData) {
+                            SewMaterialUsageCodec.decodeReturns(order.stockReturnData)
+                        }
+                        val returnSummary = if (returnedStock.isEmpty()) {
+                            "لم تُسجل مواد مرتجعة"
+                        } else {
+                            returnedStock.entries.joinToString(" • ") { (id, quantity) ->
+                                val snapshot = usageById[id]
+                                "${snapshot?.name ?: "مادة"}: ${formatSewStockQuantity(quantity)} ${snapshot?.unit.orEmpty()}"
+                            }
+                        }
+                        Text(
+                            "إرجاع المخزون: $returnSummary",
+                            modifier = Modifier.fillMaxWidth().padding(top = 3.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 4,
+                            softWrap = true
+                        )
+                    }
                     if (order.measurementsSummary.isNotBlank()) {
                         Text("مقاسات التفصيل: ${order.measurementsSummary}", modifier = Modifier.fillMaxWidth().padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, softWrap = true)
                     }
@@ -936,6 +961,7 @@ private fun NewOrderBuilderCard(
     var supName by remember { mutableStateOf("خيط") }
     var supCostText by remember { mutableStateOf("") }
     val supplyLines = remember { mutableStateListOf<DraftSupplyLine>() }
+    val stockCostDrafts = remember { mutableStateMapOf<Long, String>() }
 
     // Measurements
     var showMeasurements by remember { mutableStateOf(prefillMeasSummary.isNotBlank()) }
@@ -1321,14 +1347,71 @@ private fun NewOrderBuilderCard(
                 }, modifier = Modifier.fillMaxWidth()) { Text("إضافة المادة") }
             }
             if (state.sewMaterials.isNotEmpty()) {
-                Text("سحب سريع من مخزون الورشة (-1):", style = MaterialTheme.typography.labelSmall)
-                Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    state.sewMaterials.filter { it.qty >= 1.0 }.forEach { mat ->
-                        AssistChip(
-                            onClick = {
-                                supplyLines.add(DraftSupplyLine("${mat.name} (مخزون)", mat.costPerUnitCents, mat.id, 1.0))
+                Text(
+                    "استهلاك من المخزون: أدخل قيمة ما استُهلك من المادة، وسيُحسب مقدارها ويُخصم من الكمية عند حفظ الطلبية.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                state.sewMaterials.forEach { mat ->
+                    var draftCost by remember(mat.id) {
+                        mutableStateOf(stockCostDrafts[mat.id] ?: "")
+                    }
+                    val draftCostCents = MoneyFormat.parseToCents(draftCost) ?: 0L
+                    val draftQty = if (mat.costPerUnitCents > 0L) {
+                        draftCostCents.toDouble() / mat.costPerUnitCents.toDouble()
+                    } else 0.0
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("${mat.name} • المتبقي ${formatSewStockQuantity(mat.qty)} ${mat.unit}", style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                "سعر الوحدة ${MoneyFormat.formatDzd(mat.costPerUnitCents)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        OutlinedTextField(
+                            value = draftCost,
+                            onValueChange = {
+                                draftCost = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
+                                stockCostDrafts[mat.id] = draftCost
                             },
-                            label = { Text("${mat.name} (${mat.qty} ${mat.unit})") }
+                            label = { Text("التكلفة دج") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.width(112.dp)
+                        )
+                        FilledTonalButton(
+                            enabled = draftCostCents > 0L && draftQty.isFinite() &&
+                                draftQty > 0.0 && draftQty <= mat.qty + 1e-6,
+                            onClick = {
+                                supplyLines.add(
+                                    DraftSupplyLine(
+                                        "${mat.name} (${draftQty} ${mat.unit} من المخزون)",
+                                        draftCostCents,
+                                        mat.id,
+                                        draftQty
+                                    )
+                                )
+                                draftCost = ""
+                                stockCostDrafts[mat.id] = ""
+                            }
+                        ) { Text("إضافة") }
+                    }
+                    if (draftCostCents > 0L && draftQty.isFinite()) {
+                        val enoughStock = draftQty > 0.0 && draftQty <= mat.qty + 1e-6
+                        Text(
+                            text = if (enoughStock) {
+                                "سيُخصم ${formatSewStockQuantity(draftQty)} ${mat.unit} من المخزون مقابل ${MoneyFormat.formatDzd(draftCostCents)}"
+                            } else {
+                                "الكمية المطلوبة أكبر من المتوفر في المخزون"
+                            },
+                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (enoughStock) MaterialTheme.colorScheme.primary else ExpenseRed
                         )
                     }
                 }
@@ -1497,8 +1580,10 @@ private fun NewOrderBuilderCard(
             enabled = adjustmentValid && depositValid && client.isNotBlank() && item.isNotBlank() && grandTotalCents > 0L,
             onClick = {
                 val dep = enteredDepositCents
-                val fabricUsageText = fabricStockUses.joinToString(" | ") {
-                    "${it.name}: مستخدم ${it.usedMeters}م، هدر ${it.wasteMeters}م، إجمالي مخصوم ${it.totalMeters}م"
+                val fabricUsageText = fabricStockUses.joinToString(" | ") { use ->
+                    val unitCost = state.sewMaterials.firstOrNull { it.id == use.stockId }?.costPerUnitCents ?: 0L
+                    val usageCost = Math.round(use.totalMeters * unitCost.toDouble()).coerceAtLeast(0L)
+                    "${use.name}: مستخدم ${use.usedMeters}م، هدر ${use.wasteMeters}م، إجمالي مخصوم ${use.totalMeters}م، تكلفة ${MoneyFormat.formatNumberOnly(usageCost)} دج"
                 }
                 val fabText = (fabricLines.map { "${it.name} (${it.meters}م)" } + fabricUsageText.takeIf { it.isNotBlank() }).filterNotNull().joinToString(" | ")
                 val supText = supplyLines.joinToString(" | ") { "${it.name} (${MoneyFormat.formatNumberOnly(sOrZero(it.costCents))} دج)" }
@@ -1521,7 +1606,10 @@ private fun NewOrderBuilderCard(
                     item = item,
                     totalCents = grandTotalCents,
                     depositCents = dep,
-                    materialCostCents = workshopFabricsBuyCostCents + suppliesCostCents,
+                    // Stock-backed supplies are costed from the persisted unit cost in the
+                    // ViewModel transaction; exclude them here to avoid counting them twice.
+                    materialCostCents = workshopFabricsBuyCostCents +
+                        supplyLines.filter { it.stockId == null }.sumOf { it.costCents },
                     laborCents = fabricLaborCents + safePieceLaborCents + flatLaborCents + alkafCents,
                     dueISO = dueISO,
                     fittingISO = fittingISO,
@@ -1599,4 +1687,13 @@ private fun WorkerLoadSummary(state: SandooqiUiState) {
             }
         }
     }
+}
+
+
+private fun formatSewStockQuantity(value: Double): String {
+    if (!value.isFinite()) return "0"
+    return java.math.BigDecimal.valueOf(value)
+        .setScale(4, java.math.RoundingMode.HALF_UP)
+        .stripTrailingZeros()
+        .toPlainString()
 }

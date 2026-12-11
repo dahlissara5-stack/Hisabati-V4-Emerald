@@ -2059,6 +2059,33 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
             if (!stockIsAvailable) return@withTransaction false
 
+            // Value stock consumed at the persisted acquisition cost. This is an order cost,
+            // not a cash transaction: the cash left the treasury when the material was bought.
+            val stockConsumptionCostValue = normalizedDeductions.entries.sumOf { (materialId, usedQty) ->
+                val material = currentMaterials[materialId] ?: return@withTransaction false
+                usedQty * material.costPerUnitCents.toDouble()
+            }
+            if (!stockConsumptionCostValue.isFinite() ||
+                stockConsumptionCostValue > Long.MAX_VALUE.toDouble()
+            ) return@withTransaction false
+            val stockConsumptionCostCents = Math.round(stockConsumptionCostValue)
+            if (materialCostCents > Long.MAX_VALUE - stockConsumptionCostCents) {
+                return@withTransaction false
+            }
+            val completeMaterialCostCents = materialCostCents + stockConsumptionCostCents
+
+            val stockUsageData = SewMaterialUsageCodec.encode(
+                normalizedDeductions.mapNotNull { (materialId, usedQty) ->
+                    val material = currentMaterials[materialId] ?: return@mapNotNull null
+                    SewMaterialUsageSnapshot(
+                        materialId = materialId,
+                        quantity = usedQty,
+                        unitCostCents = material.costPerUnitCents,
+                        name = material.name,
+                        unit = material.unit
+                    )
+                }
+            )
             val orderId = orderDao.insert(
                 TailoringOrderEntity(
                     client = client.trim(),
@@ -2066,7 +2093,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     item = item.trim(),
                     totalCents = totalCents,
                     paidCents = safeDeposit,
-                    materialCostCents = max(0L, materialCostCents),
+                    materialCostCents = max(0L, completeMaterialCostCents),
                     laborCents = max(0L, laborCents),
                     adjustmentCents = adjustmentCents,
                     dueDateISO = dueISO,
@@ -2076,6 +2103,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     fabricsSummary = fabricsSummary,
                     suppliesSummary = suppliesSummary,
                     pieceLinesJson = pieceLinesJson,
+                    stockUsageData = stockUsageData,
                     measurementsSummary = measurementsSummary,
                     stageHistory = "${System.currentTimeMillis()}|جديدة"
                 )
@@ -2105,7 +2133,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             true
         }
         if (!stockAndOrderSaved) {
-            showToast("الكمية المطلوبة من المخزون لم تعد متوفرة. حدّث المخزون ثم أعد تسجيل الطلبية")
+            showToast("الكمية المطلوبة أو تكلفة المخزون غير صالحة. حدّث المخزون وراجع القيم ثم أعد تسجيل الطلبية")
             return@launch
         }
         showToast("تم تسجيل طلبية ${client.trim()}")
@@ -2125,7 +2153,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 isCancelled = current.isCancelled,
                 checklistMask = current.checklistMask,
                 stageHistory = current.stageHistory,
-                assignedWorker = current.assignedWorker
+                assignedWorker = current.assignedWorker,
+                stockUsageData = current.stockUsageData,
+                stockReturnData = current.stockReturnData
             ))
             true
         }
@@ -2137,6 +2167,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = orderDao.getById(order.id)
             if (current == null) {
                 "الطلبية غير موجودة"
+            } else if (current.stockUsageData.isNotBlank()) {
+                "لا يمكن حذف طلبية استهلكت مواد من المخزون؛ ألغِ الطلبية وسجّل الكمية التي عادت فعلياً للمخزون للحفاظ على السجل"
             } else if (current.paidCents > 0L || current.refundedCents > 0L || txDao.countLinkedTransactions(current.id) > 0) {
                 "لا يمكن حذف طلبية لها دفعات أو استردادات؛ ألغِ الطلبية واحتفظ بسجلها المالي"
             } else {
@@ -2230,7 +2262,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun cancelOrder(order: TailoringOrderEntity, refundCents: Long) = viewModelScope.launch {
+    fun cancelOrder(
+        order: TailoringOrderEntity,
+        refundCents: Long,
+        returnedStock: Map<Long, Double> = emptyMap()
+    ) = viewModelScope.launch {
         val error = db.withTransaction {
             val current = orderDao.getById(order.id)
             when {
@@ -2239,10 +2275,68 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 refundCents < 0L -> "قيمة الاسترداد غير صحيحة"
                 refundCents > LedgerCalculator.orderRefundableCents(current) -> "قيمة الاسترداد تتجاوز صافي المبلغ المحصل"
                 else -> {
+                    val usageById = SewMaterialUsageCodec.decode(current.stockUsageData)
+                        .associateBy { it.materialId }
+                    val invalidReturn = returnedStock.any { (materialId, quantity) ->
+                        val used = usageById[materialId]?.quantity
+                        !quantity.isFinite() || quantity < 0.0 ||
+                            used == null || quantity > used + 1e-6
+                    }
+                    if (invalidReturn) {
+                        return@withTransaction "كمية المادة المرتجعة غير صحيحة أو تتجاوز ما استُهلك في الطلبية"
+                    }
+
+                    val positiveReturns = returnedStock.filterValues { it > 0.0 }
+                    val returnedCostValue = positiveReturns.entries.sumOf { (materialId, quantity) ->
+                        val snapshot = usageById[materialId]
+                            ?: return@withTransaction "تعذر العثور على سجل المادة المستهلكة"
+                        quantity * snapshot.unitCostCents.toDouble()
+                    }
+                    if (!returnedCostValue.isFinite() || returnedCostValue > Long.MAX_VALUE.toDouble()) {
+                        return@withTransaction "قيمة المواد المرتجعة تتجاوز الحد المسموح"
+                    }
+                    val returnedCostCents = Math.round(returnedCostValue)
+                    val stockUpdates = positiveReturns.map { (materialId, quantity) ->
+                        val snapshot = usageById[materialId]
+                            ?: return@withTransaction "تعذر العثور على سجل المادة المستهلكة"
+                        val existing = materialDao.getById(materialId)
+                        val nextQty = (existing?.qty ?: 0.0) + quantity
+                        if (!nextQty.isFinite()) {
+                            return@withTransaction "كمية المخزون بعد الإرجاع تتجاوز الحد المسموح"
+                        }
+                        Triple(snapshot, existing, nextQty)
+                    }
+
+                    // Restore only the quantity the user confirms was physically returned.
+                    // If the old stock row was deleted after being exhausted, recreate it
+                    // from the order snapshot so the returned material is not lost.
+                    stockUpdates.forEach { (snapshot, existing, nextQty) ->
+                        if (existing == null) {
+                            materialDao.insert(
+                                SewMaterialEntity(
+                                    name = snapshot.name,
+                                    unit = snapshot.unit,
+                                    qty = nextQty,
+                                    minQty = 0.0,
+                                    costPerUnitCents = snapshot.unitCostCents
+                                )
+                            )
+                        } else {
+                            materialDao.update(existing.copy(qty = nextQty))
+                        }
+                    }
+
                     orderDao.update(current.copy(
-                        isCancelled = true, stage = "ملغاة",
-                        stageHistory = listOf(current.stageHistory.trim(), "${System.currentTimeMillis()}|ملغاة").filter { it.isNotBlank() }.joinToString("\n"),
-                        refundedCents = current.refundedCents + refundCents
+                        isCancelled = true,
+                        stage = "ملغاة",
+                        stageHistory = listOf(
+                            current.stageHistory.trim(),
+                            "${System.currentTimeMillis()}|ملغاة",
+                            "${System.currentTimeMillis()}|تم تسجيل إرجاع مواد للمخزون".takeIf { positiveReturns.isNotEmpty() }.orEmpty()
+                        ).filter { it.isNotBlank() }.joinToString("\n"),
+                        refundedCents = current.refundedCents + refundCents,
+                        materialCostCents = (current.materialCostCents - returnedCostCents).coerceAtLeast(0L),
+                        stockReturnData = SewMaterialUsageCodec.encodeReturns(positiveReturns)
                     ))
                     if (refundCents > 0L) txDao.insert(TransactionEntity(
                         ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = "sewing",
@@ -2254,7 +2348,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 }
             }
         }
-        if (error != null) showToast(error) else showToast("تم إلغاء الطلبية وتسجيل الاسترداد")
+        if (error != null) showToast(error) else showToast("تم إلغاء الطلبية وتسجيل الاسترداد وإرجاع المواد المحددة للمخزون")
     }
 
     fun addSewingPattern(name: String, uri: String, mimeType: String) = viewModelScope.launch {
@@ -3149,7 +3243,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
         return BackupManager.encodeJson(
             SandooqiBackupBundle(
-                version = 5,
+                version = 6,
                 exportedAt = DateUtils.todayISO(),
                 settings = s.settings,
                 transactions = s.transactions,
