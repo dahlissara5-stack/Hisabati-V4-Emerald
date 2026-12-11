@@ -76,6 +76,7 @@ object BackupManager {
                 usage.map { it.materialId }.toSet().size == usage.size &&
                 usage.all { it.name.isNotBlank() && it.unit.isNotBlank() } &&
                 returned.size == returnLines &&
+                (returned.isEmpty() || order.isCancelled) &&
                 returned.all { (id, quantity) ->
                     val consumed = usageById[id]?.quantity
                     consumed != null && quantity <= consumed + 1e-6
