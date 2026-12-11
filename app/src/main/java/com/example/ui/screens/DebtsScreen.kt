@@ -796,18 +796,20 @@ fun DebtsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            OutlinedButton(
-                                onClick = {
-                                    debtPhotoPicker.launch(
-                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                    )
-                                },
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier.heightIn(min = 52.dp).testTag("debt_photo_picker_button")
-                            ) {
-                                Icon(Icons.Rounded.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("صورة ورقة الكريدي", maxLines = 1)
+                            if (debtIsReceivable || debtIsLoan) {
+                                OutlinedButton(
+                                    onClick = {
+                                        debtPhotoPicker.launch(
+                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                        )
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.heightIn(min = 52.dp).testTag("debt_photo_picker_button")
+                                ) {
+                                    Icon(Icons.Rounded.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("صورة ورقة الكريدي", maxLines = 1)
+                                }
                             }
                             OutlinedTextField(
                                 value = debtDue,
@@ -818,7 +820,7 @@ fun DebtsScreen(
                                 modifier = Modifier.weight(1f).testTag("debt_due_input")
                             )
                         }
-                        if (debtPhotoUri.isNotBlank()) {
+                        if ((debtIsReceivable || debtIsLoan) && debtPhotoUri.isNotBlank()) {
                             Spacer(Modifier.height(8.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
