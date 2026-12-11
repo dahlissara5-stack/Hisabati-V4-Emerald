@@ -3069,8 +3069,19 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun deleteSewingCustomer(id: Long) = viewModelScope.launch {
-        if (sewingCustomerDao.getById(id) == null) {
+        val customer = sewingCustomerDao.getById(id)
+        if (customer == null) {
             showToast("ملف الزبونة غير موجود")
+            return@launch
+        }
+        val hasHistory = db.withTransaction {
+            orderDao.getByCustomerId(id).isNotEmpty() ||
+                sewServiceDao.getByCustomerId(id).isNotEmpty() ||
+                measDao.getByCustomerId(id).isNotEmpty() ||
+                debtDao.getByCustomerId(id).isNotEmpty()
+        }
+        if (hasHistory) {
+            showToast("لا يمكن حذف الملف لأنه مرتبط بطلبيات أو مقاسات أو خدمات أو ديون؛ احتفظي بالسجل التاريخي")
             return@launch
         }
         sewingCustomerDao.deleteById(id)
