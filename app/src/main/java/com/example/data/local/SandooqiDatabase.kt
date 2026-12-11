@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
         CreditorInvoiceEntity::class,
         CreditorInvoiceItemEntity::class
     ],
-    version = 23,
+    version = 24,
     exportSchema = false
 )
 abstract class SandooqiDatabase : RoomDatabase() {
@@ -254,6 +254,14 @@ abstract class SandooqiDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_23_24 = object : Migration(23, 24) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Add optional stock-usage and actual-return snapshots without rewriting existing orders.
+                db.execSQL("ALTER TABLE tailoring_orders ADD COLUMN stockUsageData TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE tailoring_orders ADD COLUMN stockReturnData TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun getInstance(context: Context): SandooqiDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -265,7 +273,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
                 appContext,
                 SandooqiDatabase::class.java,
                 "sandooqi_local.db"
-            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23).addCallback(object : Callback() {
+            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24).addCallback(object : Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
                     CoroutineScope(Dispatchers.IO).launch {
