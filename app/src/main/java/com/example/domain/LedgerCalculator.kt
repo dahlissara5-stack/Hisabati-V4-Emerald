@@ -14,6 +14,7 @@ data class AccountCashSummary(
     val openingCents: Long,
     val externalIncomeCents: Long, // salary + other external income
     val cashOutCents: Long,        // cash outflows (non-transfer)
+    val refundOutCents: Long,      // customer refunds: cash outflow, not an ordinary expense
     val transferInCents: Long,
     val transferOutCents: Long,
     val recordedExpenseCents: Long // includes credit purchases & excludes double counting settlements
@@ -44,6 +45,9 @@ data class MonthlyCashReport(
 
     val combinedRecordedExpenseCents: Long
         get() = family.recordedExpenseCents + sewing.recordedExpenseCents
+
+    val combinedRefundOutCents: Long
+        get() = family.refundOutCents + sewing.refundOutCents
 
     val combinedNetFlowCents: Long
         get() = combinedIncomeCents - combinedOutCashCents
@@ -287,6 +291,7 @@ object LedgerCalculator {
             var tOut = 0L
             var creditPurchases = 0L
             var debtPayments = 0L
+            var refundOut = 0L
 
             for (tx in monthTx) {
                 if (tx.accountId != accountId) continue
@@ -308,16 +313,22 @@ object LedgerCalculator {
                     if (isDebtRepayment(tx)) {
                         debtPayments += tx.amountCents
                     }
+                    if (tx.category == "order_refund") {
+                        refundOut += tx.amountCents
+                    }
                 }
             }
 
-            val recordedExpense = max(0L, cashOut - debtPayments + creditPurchases)
+            // Refunds reduce the customer's net proceeds; they remain in cashOut for
+            // the real balance, but must not inflate ordinary operating expenses.
+            val recordedExpense = max(0L, cashOut - debtPayments - refundOut + creditPurchases)
             return AccountCashSummary(
                 accountId = accountId,
                 title = title,
                 openingCents = opening,
                 externalIncomeCents = extIn,
                 cashOutCents = cashOut,
+                refundOutCents = refundOut,
                 transferInCents = tIn,
                 transferOutCents = tOut,
                 recordedExpenseCents = recordedExpense
@@ -332,6 +343,7 @@ object LedgerCalculator {
             openingCents = familyRaw.openingCents + personalRaw.openingCents,
             externalIncomeCents = familyRaw.externalIncomeCents + personalRaw.externalIncomeCents,
             cashOutCents = familyRaw.cashOutCents + personalRaw.cashOutCents,
+            refundOutCents = familyRaw.refundOutCents + personalRaw.refundOutCents,
             transferInCents = familyRaw.transferInCents + personalRaw.transferInCents,
             transferOutCents = familyRaw.transferOutCents + personalRaw.transferOutCents,
             recordedExpenseCents = familyRaw.recordedExpenseCents + personalRaw.recordedExpenseCents
