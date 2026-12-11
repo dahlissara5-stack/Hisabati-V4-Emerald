@@ -2442,7 +2442,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             return@launch
         }
         var blockedByDeliveryDebt = false
-        db.withTransaction {
+        val updated = db.withTransaction {
             val current = orderDao.getById(order.id) ?: return@withTransaction false
             // Ignore stale UI callbacks: a cancelled order must remain cancelled and archived.
             if (current.isCancelled || current.stage == newStage) return@withTransaction false
@@ -2460,7 +2460,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             orderDao.update(current.copy(stage = newStage, isDone = false, stageHistory = history))
             true
         }
-        if (blockedByDeliveryDebt) showToast("لا يمكن إعادة الطلبية إلى الجاري قبل تسديد الدين المرتبط بها")
+        if (blockedByDeliveryDebt) {
+            showToast("لا يمكن إعادة الطلبية إلى الجاري قبل تسديد الدين المرتبط بها")
+        } else if (updated) {
+            showToast("تم تحديث مرحلة الطلبية")
+        }
     }
 
     fun assignOrderWorker(order: TailoringOrderEntity, workerName: String) = viewModelScope.launch {
