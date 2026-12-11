@@ -11,6 +11,7 @@ import com.example.data.local.ObligationEntity
 import com.example.data.local.SandooqiSettings
 import com.example.data.local.TailoringOrderEntity
 import com.example.data.local.SewServiceEntity
+import com.example.data.local.SewMaterialEntity
 import com.example.domain.SewingMonthlyReportCalculator
 import com.example.data.local.TransactionEntity
 import com.example.domain.CatalogDefaults
@@ -761,6 +762,37 @@ class SandooqiDomainUnitTest {
         assertNull(BackupManager.decodeJson(futureBackup))
     }
 
+
+    @Test
+    fun backupManager_validatesMaterialPurchaseSourceAndLinkedPaymentInVersionSeven() {
+        val material = SewMaterialEntity(
+            id = 11L, name = "خيط", unit = "بكرة", qty = 5.0, minQty = 1.0,
+            costPerUnitCents = 12_000L, purchaseInitialQty = 5.0,
+            purchaseUnitCostCents = 12_000L, purchaseSource = "treasury",
+            purchaseTransactionId = 91L, purchaseEditable = true
+        )
+        val payment = TransactionEntity(
+            id = 91L, ym = "2026-12", dateISO = "2026-12-11",
+            accountId = "family", type = "out", category = "shop",
+            name = "شراء مخزون خياطة: خيط", amountCents = 60_000L
+        )
+        val valid = emptyBackupBundle(version = 7).copy(
+            sewMaterials = listOf(material), transactions = listOf(payment)
+        )
+        val mismatchedPayment = valid.copy(
+            transactions = listOf(payment.copy(amountCents = 59_000L))
+        )
+        val externalPurchase = valid.copy(
+            sewMaterials = listOf(material.copy(
+                purchaseSource = "external", purchaseTransactionId = null
+            )),
+            transactions = emptyList()
+        )
+
+        assertEquals(7, BackupManager.decodeJson(BackupManager.encodeJson(valid))?.version)
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(mismatchedPayment)))
+        assertEquals(7, BackupManager.decodeJson(BackupManager.encodeJson(externalPurchase))?.version)
+    }
 
     @Test
     fun backupManager_validatesConsumedAndReturnedStockInVersionSix() {
