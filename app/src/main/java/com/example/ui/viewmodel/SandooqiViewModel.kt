@@ -1056,70 +1056,47 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     Pair("تغيرت بيانات الدين؛ أعد المحاولة", 0L)
                 } else {
                     val applied = allocations.sumOf { it.amountCents }
-                    // Keep invoice settlements individually linked to their invoice debt line.
-                    // Legacy grouped debts retain their existing grouped-payment behavior.
-                    val invoiceDebtIds = creditorInvoiceItemDao.getAll().map { it.debtId }.toSet()
-                    val legacyAllocations = allocations.filterNot { it.debtId in invoiceDebtIds }
-                    val invoiceAllocations = allocations.filter { it.debtId in invoiceDebtIds }
-                    val legacyPaymentTransactions = legacyAllocations.groupBy { allocation ->
-                        latestDebts.first { it.id == allocation.debtId }.kind
-                    }.map { (kind, parts) ->
-                        val partAmount = parts.sumOf { it.amountCents }
-                        when {
-                            kind == "personal_loan" -> TransactionEntity(
-                                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                                accountId = "family", type = "transfer", category = "loan_repayment",
-                                name = "استرجاع قرض من: $creditor", amountCents = partAmount,
-                                creditor = creditor,
-                                transferFromAccountId = "external", transferToAccountId = "family",
-                                idempotencyKey = "creditor-payment:$requestId:$kind"
-                            )
-                            isReceivable -> TransactionEntity(
-                                ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                                accountId = "family", type = "in", category = "extra",
-                                name = "تحصيل مستحق من: $creditor",
-                                amountCents = partAmount, creditor = creditor,
-                                idempotencyKey = "creditor-payment:$requestId:$kind"
-                            )
-                            else -> {
-                                val category = when (kind) {
-                                    "rent_out" -> "extra"
-                                    "bill_debt" -> "bill"
-                                    else -> "debt_payment"
-                                }
-                                val label = when (kind) {
-                                    "rent_out" -> "تسديد كراء للمحل: $creditor"
-                                    "bill_debt" -> "تسديد فاتورة للمحل: $creditor"
-                                    else -> "تسديد دين مشتريات للمحل: $creditor"
-                                }
-                                TransactionEntity(
-                                    ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                                    accountId = "family", type = "out", category = category,
-                                    name = label, amountCents = partAmount, creditor = creditor,
-                                    idempotencyKey = "creditor-payment:$requestId:$kind"
-                                )
-                            }
-                        }
-                    }
-                    val invoicePaymentTransactions = invoiceAllocations.map { allocation ->
+                    // Store one linked movement per allocated debt line. The shared request
+                    // key lets the UI display the whole payment as one operation and list its items.
+                    val paymentTransactions = allocations.map { allocation ->
                         val debt = latestDebts.first { it.id == allocation.debtId }
+                        val isLoanDebt = debt.kind == "personal_loan"
+                        val isReceivableDebt = debt.kind == "home_debt_in" || debt.kind == "rent_in"
                         val isBill = debt.kind == "bill_debt"
+                        val isRent = debt.kind == "rent_out"
+                        val type = when {
+                            isLoanDebt -> "transfer"
+                            isReceivableDebt -> "in"
+                            else -> "out"
+                        }
+                        val category = when {
+                            isLoanDebt -> "loan_repayment"
+                            isReceivableDebt || isRent -> "extra"
+                            isBill -> "bill"
+                            else -> "debt_payment"
+                        }
+                        val label = when {
+                            isLoanDebt -> "استرجاع دفعة قرض (${debt.item}) من: ${debt.creditor}"
+                            isReceivableDebt -> "تحصيل دفعة (${debt.item}) من: ${debt.creditor}"
+                            isRent -> "تسديد كراء (${debt.item}) للمحل: ${debt.creditor}"
+                            isBill -> "تسديد فاتورة (${debt.item}) لـ: ${debt.creditor}"
+                            else -> "تسديد دين مشتريات (${debt.item}) لـ: ${debt.creditor}"
+                        }
                         TransactionEntity(
-                            ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
-                            accountId = "family", type = "out",
-                            category = if (isBill) "bill" else "debt_payment",
-                            name = if (isBill) {
-                                "تسديد فاتورة (${debt.item}) لـ: ${debt.creditor}"
-                            } else {
-                                "تسديد دين مشتريات (${debt.item}) لـ: ${debt.creditor}"
-                            },
+                            ym = DateUtils.currentYM(),
+                            dateISO = DateUtils.todayISO(),
+                            accountId = "family",
+                            type = type,
+                            category = category,
+                            name = label,
                             amountCents = allocation.amountCents,
                             creditor = debt.creditor,
                             homeDebtId = debt.id,
-                            idempotencyKey = "creditor-payment:$requestId:invoice:${debt.id}"
+                            transferFromAccountId = if (isLoanDebt) "external" else null,
+                            transferToAccountId = if (isLoanDebt) "family" else null,
+                            idempotencyKey = "creditor-payment:$requestId:debt:${debt.id}"
                         )
                     }
-                    val paymentTransactions = legacyPaymentTransactions + invoicePaymentTransactions
                     val insertedIds = paymentTransactions.map { txDao.insertIfNew(it) }
                     if (insertedIds.any { it == -1L }) {
                         // Roll back every newly inserted movement if any part of this grouped request already exists.
