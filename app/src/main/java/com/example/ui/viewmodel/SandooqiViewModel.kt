@@ -3848,6 +3848,9 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     return@withTransaction "تعذر تصفير حساب الخياطة: توجد دفعات مرتبطة بطلبيات أو خدمات أو مشاريع أو ديون؛ احتفظ بتطابق السجلات"
                 }
             }
+            if (resetSewDebts && debtDao.getAll().any { it.orderId != null }) {
+                return@withTransaction "تعذر تصفير ديون الخياطة: توجد ديون تسليم مرتبطة بطلبيات؛ احتفظ بتطابق الدين ورصيد الطلبية"
+            }
             // Complete every safety check before the first write. A normal return from
             // Room.withTransaction commits, so returning an error after a reset write
             // would otherwise leave a partially applied selective reset.
