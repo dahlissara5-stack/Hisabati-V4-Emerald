@@ -362,6 +362,16 @@ private fun ClientsBookAndServiceSection(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         IconButton(onClick = {
+                            val key = "customer:${customer.id}"
+                            expandedProfiles = if (key in expandedProfiles) expandedProfiles - key else expandedProfiles + key
+                        }) {
+                            val key = "customer:${customer.id}"
+                            Icon(
+                                if (key in expandedProfiles) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                contentDescription = "سجل الزبونة"
+                            )
+                        }
+                        IconButton(onClick = {
                             editingCustomerId = customer.id
                             customerName = customer.name; customerPhone = customer.phone
                             customerAddress = customer.address; customerNotes = customer.notes
@@ -369,6 +379,39 @@ private fun ClientsBookAndServiceSection(
                         IconButton(onClick = { viewModel.deleteSewingCustomer(customer.id) }) {
                             Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف ملف الزبونة",
                                 tint = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                    val customerKey = "customer:${customer.id}"
+                    if (customerKey in expandedProfiles) {
+                        val linkedOrders = state.orders.filter { it.customerId == customer.id }.sortedByDescending { it.dateISO }
+                        val linkedServices = state.sewServices.filter { it.customerId == customer.id }.sortedByDescending { it.dateISO }
+                        val linkedMeasurements = state.measurements.filter { it.customerId == customer.id }
+                        val linkedDebts = state.sewDebts.filter { it.customerId == customer.id }
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                        ) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("السجل المرتبط بهذا الملف فقط", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Text("الطلبيات: ${linkedOrders.size} • الخدمات: ${linkedServices.size} • مجموعات المقاسات: ${linkedMeasurements.size} • الديون: ${linkedDebts.size}", style = MaterialTheme.typography.bodySmall)
+                                linkedOrders.forEach { order ->
+                                    Text("طلبية #${order.id} — ${order.item} • ${order.stage}${if (order.isCancelled) " (ملغاة)" else ""}", style = MaterialTheme.typography.bodySmall)
+                                }
+                                linkedServices.forEach { service ->
+                                    Text("خدمة — ${service.item} • ${service.dateISO}", style = MaterialTheme.typography.bodySmall)
+                                }
+                                linkedMeasurements.forEach { measurement ->
+                                    Text("مقاسات — ${measurement.garmentType}", style = MaterialTheme.typography.bodySmall)
+                                }
+                                linkedDebts.forEach { debt ->
+                                    val remaining = (debt.amountCents - debt.paidCents).coerceAtLeast(0L)
+                                    Text("دين — ${debt.item}: متبقٍ ${MoneyFormat.formatDzd(remaining, privacy)}", style = MaterialTheme.typography.bodySmall, color = if (remaining > 0L) ExpenseRed else IncomeGreen)
+                                }
+                                if (linkedOrders.isEmpty() && linkedServices.isEmpty() && linkedMeasurements.isEmpty() && linkedDebts.isEmpty()) {
+                                    Text("لا توجد سجلات مرتبطة بعد. السجلات القديمة غير المرتبطة تبقى في سجلها ولا تُنسب لهذا الملف تلقائياً.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
                         }
                     }
                 }
