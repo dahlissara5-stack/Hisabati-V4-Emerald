@@ -2236,7 +2236,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
             for ((matId, usedQty) in normalizedDeductions) {
                 val mat = currentMaterials[matId] ?: continue
-                materialDao.update(mat.copy(qty = (mat.qty - usedQty).coerceAtLeast(0.0)))
+                materialDao.update(mat.copy(qty = (mat.qty - usedQty).coerceAtLeast(0.0), purchaseEditable = false))
             }
             true
         }
@@ -2479,44 +2479,131 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast("تم حذف سجل الباترون من المكتبة")
     }
 
+    private fun materialPurchaseTotal(qty: Double, unitCostCents: Long): Long? {
+        if (!qty.isFinite() || qty <= 0.0 || unitCostCents < 0L) return null
+        val value = qty * unitCostCents.toDouble()
+        if (!value.isFinite() || value > Long.MAX_VALUE.toDouble()) return null
+        return Math.round(value)
+    }
+
+    private fun materialPurchaseAccount(source: String): String =
+        if (source == "sewing") "sewing" else "family"
+
+    private fun materialPurchaseCategory(source: String): String =
+        if (source == "sewing") "sew_out" else "shop"
+
+    private suspend fun availableForMaterialPurchase(source: String, addBackCents: Long = 0L): Long {
+        val report = LedgerCalculator.computeMonthlyReport(
+            DateUtils.currentYM(), txDao.getAll(),
+            monthDao.getAll().associateBy { it.ym }, prefs.settingsFlow.first()
+        )
+        return if (source == "treasury") {
+            unreservedFamilyBalance(Math.addExact(report.family.balanceCents, addBackCents))
+        } else {
+            Math.addExact(report.sewing.balanceCents, addBackCents)
+        }
+    }
+
     fun addSewMaterial(name: String, unit: String, qty: Double, minQty: Double, costPerUnitCents: Long, paymentSource: String) = viewModelScope.launch {
-        if (name.isBlank() || !qty.isFinite() || qty <= 0.0 || !minQty.isFinite() || minQty < 0.0 || costPerUnitCents < 0L) {
-            showToast("تحقق من اسم المادة والكمية والحد الأدنى والتكلفة")
+        val total = materialPurchaseTotal(qty, costPerUnitCents)
+        if (name.isBlank() || total == null || !minQty.isFinite() || minQty < 0.0 ||
+            paymentSource !in setOf("treasury", "sewing", "external")
+        ) {
+            showToast("تحقق من اسم المادة والكمية والحد الأدنى والتكلفة ومصدر الشراء")
             return@launch
         }
-        if (paymentSource !in setOf("treasury", "sewing", "external")) {
-            showToast("اختر جهة تسجيل مبلغ الشراء")
-            return@launch
-        }
-        val totalValue = qty * costPerUnitCents.toDouble()
-        if (!totalValue.isFinite() || totalValue > Long.MAX_VALUE.toDouble()) {
-            showToast("قيمة المخزون تتجاوز الحد المسموح")
-            return@launch
-        }
-        val total = Math.round(totalValue)
-        db.withTransaction {
-            materialDao.insert(SewMaterialEntity(
-                name = name.trim(), unit = unit, qty = qty, minQty = minQty,
-                costPerUnitCents = costPerUnitCents
-            ))
+        val error = db.withTransaction {
             if (paymentSource != "external" && total > 0L) {
-                val accountId = when (paymentSource) {
-                    "treasury" -> "family"
-                    "sewing" -> "sewing"
-                    else -> {
-                        showToast("اختر جهة تسجيل مبلغ الشراء")
-                        return@withTransaction
-                    }
-                }
+                val available = availableForMaterialPurchase(paymentSource)
+                if (total > available) return@withTransaction "الرصيد غير كافٍ لتسجيل شراء هذه المادة"
+            }
+            val id = materialDao.insert(SewMaterialEntity(
+                name = name.trim(), unit = unit, qty = qty, minQty = minQty,
+                costPerUnitCents = costPerUnitCents,
+                purchaseInitialQty = qty,
+                purchaseUnitCostCents = costPerUnitCents,
+                purchaseSource = paymentSource,
+                purchaseEditable = true
+            ))
+            val transactionId = if (paymentSource != "external" && total > 0L) {
                 txDao.insert(TransactionEntity(
-                    ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(), accountId = accountId,
-                    type = "out", category = if (accountId == "sewing") "sew_out" else "shop",
+                    ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                    accountId = materialPurchaseAccount(paymentSource),
+                    type = "out", category = materialPurchaseCategory(paymentSource),
                     name = "شراء مخزون خياطة: ${name.trim()}",
                     amountCents = total
                 ))
-            }
+            } else null
+            val saved = materialDao.getById(id) ?: return@withTransaction "تعذر حفظ المادة"
+            materialDao.update(saved.copy(purchaseTransactionId = transactionId))
+            null
         }
-        showToast("تمت إضافة ${name.trim()} للمخزون")
+        showToast(error ?: "تمت إضافة ${name.trim()} للمخزون وتسجيل مصدر الشراء")
+    }
+
+    fun updateSewMaterialPurchase(
+        id: Long, name: String, unit: String, qty: Double, minQty: Double, costPerUnitCents: Long
+    ) = viewModelScope.launch {
+        val total = materialPurchaseTotal(qty, costPerUnitCents)
+        if (name.isBlank() || total == null || !minQty.isFinite() || minQty < 0.0) {
+            showToast("تحقق من بيانات المادة والكمية والتكلفة")
+            return@launch
+        }
+        val error = db.withTransaction {
+            val current = materialDao.getById(id) ?: return@withTransaction "المادة غير موجودة"
+            if (current.purchaseSource !in setOf("treasury", "sewing", "external") ||
+                !current.purchaseEditable ||
+                kotlin.math.abs(current.qty - current.purchaseInitialQty) > 1e-6
+            ) return@withTransaction "لا يمكن تعديل شراء قديم أو مادة تحرك مخزونها؛ بقي السجل محمياً"
+            val oldTotal = materialPurchaseTotal(current.purchaseInitialQty, current.purchaseUnitCostCents)
+                ?: return@withTransaction "بيانات الشراء الأصلية غير صالحة"
+            val source = current.purchaseSource
+            var oldTransaction = current.purchaseTransactionId?.let { txDao.getById(it) }
+            if (source == "external") {
+                if (current.purchaseTransactionId != null) return@withTransaction "مصدر الشراء الخارجي لا يجب أن يرتبط بحركة خزينة"
+            } else if (oldTotal > 0L) {
+                val expectedAccount = materialPurchaseAccount(source)
+                val expectedCategory = materialPurchaseCategory(source)
+                if (oldTransaction == null || oldTransaction.type != "out" ||
+                    oldTransaction.accountId != expectedAccount || oldTransaction.category != expectedCategory ||
+                    oldTransaction.amountCents != oldTotal ||
+                    oldTransaction.name != "شراء مخزون خياطة: ${current.name}"
+                ) return@withTransaction "تعذر مطابقة حركة دفع الشراء؛ لم يتم تعديل أي بيانات"
+            } else if (oldTransaction != null) {
+                return@withTransaction "حركة الشراء الأصلية غير متطابقة؛ لم يتم تعديل أي بيانات"
+            }
+            if (source != "external" && total > oldTotal) {
+                val available = availableForMaterialPurchase(source, oldTotal)
+                if (total > available) return@withTransaction "الرصيد المتاح غير كافٍ لزيادة قيمة الشراء"
+            }
+            val newTransactionId = if (source == "external") null else when {
+                total == 0L -> {
+                    oldTransaction?.let { txDao.deleteById(it.id) }
+                    null
+                }
+                oldTransaction != null -> {
+                    txDao.insert(oldTransaction.copy(
+                        name = "شراء مخزون خياطة: ${name.trim()}",
+                        amountCents = total
+                    ))
+                    oldTransaction.id
+                }
+                else -> txDao.insert(TransactionEntity(
+                    ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                    accountId = materialPurchaseAccount(source), type = "out",
+                    category = materialPurchaseCategory(source),
+                    name = "شراء مخزون خياطة: ${name.trim()}", amountCents = total
+                ))
+            }
+            materialDao.update(current.copy(
+                name = name.trim(), unit = unit, qty = qty, minQty = minQty,
+                costPerUnitCents = costPerUnitCents,
+                purchaseInitialQty = qty, purchaseUnitCostCents = costPerUnitCents,
+                purchaseTransactionId = newTransactionId
+            ))
+            null
+        }
+        showToast(error ?: "تم تعديل شراء المادة وتحديث رصيد الحساب المرتبط")
     }
 
     fun consumeSewMaterial(mat: SewMaterialEntity, usedQty: Double) = viewModelScope.launch {
@@ -2524,7 +2611,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("أدخل كمية استهلاك صحيحة")
             return@launch
         }
-        val changed = materialDao.changeQuantity(mat.id, -usedQty) == 1
+        val changed = db.withTransaction {
+            if (materialDao.changeQuantity(mat.id, -usedQty) != 1) return@withTransaction false
+            materialDao.getById(mat.id)?.let { materialDao.update(it.copy(purchaseEditable = false)) }
+            true
+        }
         showToast(if (changed) "تم تحديث كمية المخزون" else "الكمية المطلوبة غير متوفرة أو تغير رصيد المخزون")
     }
 
@@ -2533,7 +2624,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             showToast("أدخل كمية إضافة صحيحة")
             return@launch
         }
-        val changed = materialDao.changeQuantity(mat.id, addQty) == 1
+        val changed = db.withTransaction {
+            if (materialDao.changeQuantity(mat.id, addQty) != 1) return@withTransaction false
+            materialDao.getById(mat.id)?.let { materialDao.update(it.copy(purchaseEditable = false)) }
+            true
+        }
         showToast(if (changed) "تمت إضافة الكمية إلى المخزون" else "تعذر تحديث سجل المادة")
     }
 
@@ -2542,13 +2637,40 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = materialDao.getById(id)
             when {
                 current == null -> "المادة غير موجودة"
-                current.qty > 0.0 -> "لا يمكن حذف مادة ما زالت لها كمية في المخزون؛ استهلكها أو صحح كميتها أولاً"
-                else -> { materialDao.deleteById(id); null }
+                current.purchaseSource == "legacy" && current.qty > 0.0 ->
+                    "لا يمكن حذف مادة قديمة ما زالت لها كمية في المخزون"
+                current.purchaseSource == "legacy" -> {
+                    materialDao.deleteById(id)
+                    null
+                }
+                !current.purchaseEditable ||
+                    kotlin.math.abs(current.qty - current.purchaseInitialQty) > 1e-6 ->
+                    "لا يمكن حذف شراء استُهلك أو تحرك مخزونه؛ حُفظ السجل حتى لا يختل الرصيد"
+                else -> {
+                    val oldTotal = materialPurchaseTotal(current.purchaseInitialQty, current.purchaseUnitCostCents)
+                        ?: return@withTransaction "بيانات الشراء الأصلية غير صالحة"
+                    val tx = current.purchaseTransactionId?.let { txDao.getById(it) }
+                    if (current.purchaseSource == "external") {
+                        if (current.purchaseTransactionId != null) return@withTransaction "مصدر الشراء الخارجي غير متطابق"
+                    } else if (oldTotal > 0L) {
+                        if (tx == null || tx.type != "out" ||
+                            tx.accountId != materialPurchaseAccount(current.purchaseSource) ||
+                            tx.category != materialPurchaseCategory(current.purchaseSource) ||
+                            tx.amountCents != oldTotal ||
+                            tx.name != "شراء مخزون خياطة: ${current.name}"
+                        ) return@withTransaction "تعذر مطابقة حركة الدفع؛ لم يتم حذف المادة أو تغيير الرصيد"
+                    } else if (tx != null) {
+                        return@withTransaction "حركة الشراء الأصلية غير متطابقة"
+                    }
+                    tx?.let { txDao.deleteById(it.id) }
+                    materialDao.deleteById(id)
+                    null
+                }
             }
         }
-        if (result != null) showToast(result) else showToast("تم حذف سجل المادة الفارغ")
+        if (result != null) showToast(result)
+        else showToast("تم حذف المادة وعكس مبلغ شرائها من الحساب الأصلي")
     }
-
 
     fun addSewingMachine(machine: SewingMachine) = viewModelScope.launch {
         if (machine.name.isBlank()) {
@@ -3364,7 +3486,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
         return BackupManager.encodeJson(
             SandooqiBackupBundle(
-                version = 6,
+                version = 7,
                 exportedAt = DateUtils.todayISO(),
                 settings = s.settings,
                 transactions = s.transactions,
