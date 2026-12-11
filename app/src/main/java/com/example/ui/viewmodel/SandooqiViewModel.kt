@@ -2167,6 +2167,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val current = orderDao.getById(order.id)
             if (current == null) {
                 "الطلبية غير موجودة"
+            } else if (current.stockUsageData.isNotBlank()) {
+                "لا يمكن حذف طلبية استهلكت مواد من المخزون؛ ألغِ الطلبية وسجّل الكمية التي عادت فعلياً للمخزون للحفاظ على السجل"
             } else if (current.paidCents > 0L || current.refundedCents > 0L || txDao.countLinkedTransactions(current.id) > 0) {
                 "لا يمكن حذف طلبية لها دفعات أو استردادات؛ ألغِ الطلبية واحتفظ بسجلها المالي"
             } else {
