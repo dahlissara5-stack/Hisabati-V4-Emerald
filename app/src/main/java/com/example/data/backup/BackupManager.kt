@@ -132,8 +132,7 @@ object BackupManager {
         return bundle.debts.all { debt ->
             val customerId = debt.customerId ?: return@all true
             if (customerId !in customerIds) return@all false
-            val linkedOrder = debt.orderId?.let(ordersById::get)
-            linkedOrder == null || linkedOrder.customerId == null || linkedOrder.customerId == customerId
+            debt.orderId?.let { orderId -> ordersById[orderId]?.customerId == customerId } ?: true
         }
     }
 
