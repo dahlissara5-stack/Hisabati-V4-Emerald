@@ -2283,6 +2283,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 checklistMask = current.checklistMask,
                 stageHistory = current.stageHistory,
                 assignedWorker = current.assignedWorker,
+                customerId = current.customerId,
                 stockUsageData = current.stockUsageData,
                 stockReturnData = current.stockReturnData
             ))
