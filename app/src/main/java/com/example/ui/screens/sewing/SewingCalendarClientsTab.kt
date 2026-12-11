@@ -742,7 +742,7 @@ private fun ClientsBookAndServiceSection(
         AlertDialog(
             onDismissRequest = { pendingCancelServiceId = null },
             title = { Text("تأكيد إلغاء خدمة الخياطة") },
-            text = { Text("هل تريد إلغاء خدمة ${servicePendingCancellation.client} — ${servicePendingCancellation.item}؟ سيبقى السجل محفوظاً، ولن تُحذف حركات القبض والمصاريف من الصندوق ولن يُسجّل استرداد تلقائي.") },
+            text = { Text("هل تريد إلغاء خدمة ${servicePendingCancellation.client} — ${servicePendingCancellation.item}؟ سيبقى السجل محفوظاً، وسيُسترد من صندوق الخياطة المبلغ المقبوض فقط (${MoneyFormat.formatDzd(servicePendingCancellation.paidCents, privacy)})، دون خصم أي مبلغ لم تقبضه.") },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.cancelSewService(servicePendingCancellation.id)
