@@ -57,12 +57,13 @@ object BackupManager {
     fun decodeJson(raw: String): SandooqiBackupBundle? {
         return try {
             val parsed = adapter.fromJson(raw) ?: return null
-            if (parsed.app != "Sandooqi" || parsed.version !in 2..9) return null
+            if (parsed.app != "Sandooqi" || parsed.version !in 2..10) return null
             if (parsed.version >= 5 && !hasValidCreditorInvoices(parsed)) return null
             if (parsed.version >= 6 && !hasValidStockHistory(parsed)) return null
             if (parsed.version >= 7 && !hasValidMaterialPurchaseHistory(parsed)) return null
             if (parsed.version >= 8 && !hasValidOrderDeliveryDebts(parsed)) return null
             if (parsed.version >= 9 && !hasValidSewingCustomers(parsed)) return null
+            if (parsed.version >= 10 && !hasValidCustomerLinks(parsed)) return null
             parsed
         } catch (_: Exception) {
             null
@@ -120,6 +121,20 @@ object BackupManager {
         val customers = bundle.sewingCustomers
         return customers.all { it.id > 0L && it.name.isNotBlank() } &&
             customers.map { it.id }.toSet().size == customers.size
+    }
+
+    private fun hasValidCustomerLinks(bundle: SandooqiBackupBundle): Boolean {
+        val customerIds = bundle.sewingCustomers.map { it.id }.toSet()
+        if (bundle.orders.any { it.customerId != null && it.customerId !in customerIds }) return false
+        if (bundle.sewServices.any { it.customerId != null && it.customerId !in customerIds }) return false
+        if (bundle.measurements.any { it.customerId != null && it.customerId !in customerIds }) return false
+        val ordersById = bundle.orders.associateBy { it.id }
+        return bundle.debts.all { debt ->
+            val customerId = debt.customerId ?: return@all true
+            if (customerId !in customerIds) return@all false
+            val linkedOrder = debt.orderId?.let(ordersById::get)
+            linkedOrder == null || linkedOrder.customerId == null || linkedOrder.customerId == customerId
+        }
     }
 
     private fun hasValidOrderDeliveryDebts(bundle: SandooqiBackupBundle): Boolean {
