@@ -746,18 +746,20 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
-    fun backupManager_acceptsVersionsFourFiveSixAndSevenAndRejectsUnsupportedVersions() {
+    fun backupManager_acceptsVersionsFourToEightAndRejectsUnsupportedVersions() {
         val legacySupportedBackup = BackupManager.encodeJson(emptyBackupBundle(version = 4))
         val previousBackup = BackupManager.encodeJson(emptyBackupBundle(version = 5))
         val stockHistoryBackup = BackupManager.encodeJson(emptyBackupBundle(version = 6))
-        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 7))
+        val purchaseHistoryBackup = BackupManager.encodeJson(emptyBackupBundle(version = 7))
+        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 8))
         val unsupportedLegacyBackup = BackupManager.encodeJson(emptyBackupBundle(version = 1))
-        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 8))
+        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 9))
 
         assertEquals(4, BackupManager.decodeJson(legacySupportedBackup)?.version)
         assertEquals(5, BackupManager.decodeJson(previousBackup)?.version)
         assertEquals(6, BackupManager.decodeJson(stockHistoryBackup)?.version)
-        assertEquals(7, BackupManager.decodeJson(currentBackup)?.version)
+        assertEquals(7, BackupManager.decodeJson(purchaseHistoryBackup)?.version)
+        assertEquals(8, BackupManager.decodeJson(currentBackup)?.version)
         assertNull(BackupManager.decodeJson(unsupportedLegacyBackup))
         assertNull(BackupManager.decodeJson(futureBackup))
     }
@@ -792,6 +794,28 @@ class SandooqiDomainUnitTest {
         assertEquals(7, BackupManager.decodeJson(BackupManager.encodeJson(valid))?.version)
         assertNull(BackupManager.decodeJson(BackupManager.encodeJson(mismatchedPayment)))
         assertEquals(7, BackupManager.decodeJson(BackupManager.encodeJson(externalPurchase))?.version)
+    }
+
+    @Test
+    fun backupManager_validatesOrderDeliveryDebtLinkInVersionEight() {
+        val order = TailoringOrderEntity(
+            id = 41L, client = "زبون", item = "قميص",
+            totalCents = 5_000L, paidCents = 2_000L,
+            dateISO = "2026-12-11", stage = "تم التسليم", isDone = true
+        )
+        val debt = CreditorDebtEntity(
+            id = 72L, creditor = "زبون", item = "باقي طلبية #41: قميص",
+            activity = "خياطة", amountCents = 3_000L,
+            dateISO = "2026-12-11", ym = "2026-12",
+            kind = "sew_debt_in", orderId = 41L
+        )
+        val valid = emptyBackupBundle(version = 8).copy(orders = listOf(order), debts = listOf(debt))
+        val missingOrder = valid.copy(debts = listOf(debt.copy(orderId = 99L)))
+        val wrongDebtType = valid.copy(debts = listOf(debt.copy(kind = "sew_debt_out")))
+
+        assertEquals(8, BackupManager.decodeJson(BackupManager.encodeJson(valid))?.version)
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(missingOrder)))
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(wrongDebtType)))
     }
 
     @Test
