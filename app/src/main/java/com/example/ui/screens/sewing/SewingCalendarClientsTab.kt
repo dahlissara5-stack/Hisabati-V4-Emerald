@@ -206,6 +206,7 @@ private fun ClientsBookAndServiceSection(
     var customerAddress by remember { mutableStateOf("") }
     var customerNotes by remember { mutableStateOf("") }
     var editingCustomerId by remember { mutableStateOf<Long?>(null) }
+    var pendingDeleteCustomerId by remember { mutableStateOf<Long?>(null) }
 
     var mName by remember { mutableStateOf("") }
     var mPhone by remember { mutableStateOf("") }
@@ -381,7 +382,7 @@ private fun ClientsBookAndServiceSection(
                             customerName = customer.name; customerPhone = customer.phone
                             customerAddress = customer.address; customerNotes = customer.notes
                         }, icon = Icons.Rounded.Edit, contentDescription = "تعديل ملف الزبونة")
-                        RecordActionIconButton(onClick = { viewModel.deleteSewingCustomer(customer.id) },
+                        RecordActionIconButton(onClick = { pendingDeleteCustomerId = customer.id },
                             icon = Icons.Rounded.DeleteOutline, contentDescription = "حذف ملف الزبونة", destructive = true)
                     }
                     val customerKey = "customer:${customer.id}"
@@ -1024,6 +1025,23 @@ private fun ClientsBookAndServiceSection(
         )
     }
 
+    val customerPendingDeletion = state.sewingCustomers.firstOrNull { it.id == pendingDeleteCustomerId }
+    if (customerPendingDeletion != null) {
+        AlertDialog(
+            onDismissRequest = { pendingDeleteCustomerId = null },
+            title = { Text("تأكيد حذف ملف الزبونة") },
+            text = {
+                Text("هل تريد حذف ملف ${customerPendingDeletion.name}؟ لن يُحذف أي سجل تاريخي، وسيُرفض الحذف تلقائياً إذا كان الملف مرتبطاً بطلبيات أو مقاسات أو خدمات أو ديون.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteSewingCustomer(customerPendingDeletion.id)
+                    pendingDeleteCustomerId = null
+                }) { Text("حذف الملف", color = ExpenseRed) }
+            },
+            dismissButton = { TextButton(onClick = { pendingDeleteCustomerId = null }) { Text("إلغاء") } }
+        )
+    }
     val servicePendingCancellation = state.sewServices.firstOrNull { it.id == pendingCancelServiceId }
     if (servicePendingCancellation != null) {
         AlertDialog(
