@@ -353,14 +353,14 @@ fun DebtsScreen(
                                 accentColor = ExpenseRed,
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.weight(1f)
-                            , privacyMode = privacy)
+                            , privacyMode = privacy, compact = true)
                             StatTile(
                                 label = "مستحقات وكراء (له)",
                                 value = MoneyFormat.formatDzd(state.openRentReceivablesCents, privacy),
                                 accentColor = IncomeGreen,
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.weight(1f)
-                            , privacyMode = privacy)
+                            , privacyMode = privacy, compact = true)
                         }
                         StatTile(
                             label = "قروض أقرضتها للآخرين",
@@ -368,7 +368,7 @@ fun DebtsScreen(
                             accentColor = MaterialTheme.colorScheme.primary,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth(),
-                            privacyMode = privacy
+                            privacyMode = privacy, compact = true
                         )
                         StatTile(
                             label = "كراء للدفع (عليه)",
@@ -376,14 +376,14 @@ fun DebtsScreen(
                             accentColor = GoldAccent,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth()
-                        , privacyMode = privacy)
+                        , privacyMode = privacy, compact = true)
                         StatTile(
                             label = "إجمالي المبلغ المسدّد من الديون",
                             value = MoneyFormat.formatDzd(totalPaidDebtCents, privacy),
                             accentColor = IncomeGreen,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth(),
-                            privacyMode = privacy
+                            privacyMode = privacy, compact = true
                         )
                     }
                 }
@@ -1008,7 +1008,7 @@ fun DebtsScreen(
                             "${if (isRec) "in" else "out"}_${if (group.debts.all { it.kind == "personal_loan" }) "loan" else "debt"}_${group.creditor}"
                         }
                     ) { (group, isRec) ->
-                        var expanded by remember { mutableStateOf(true) }
+                        var expanded by remember { mutableStateOf(false) }
                         val accentColor = if (isRec) IncomeGreen else ExpenseRed
                         val activityTag = group.debts.firstOrNull()?.activity?.takeIf { it.isNotBlank() } ?: "عام"
                         SandooqiCard {
