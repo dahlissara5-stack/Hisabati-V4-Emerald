@@ -144,9 +144,14 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     }.distinct()
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(dashboardBackground),
+        modifier = Modifier.fillMaxSize().background(
+            Brush.linearGradient(
+                if (isDarkDashboard) listOf(Color(0xFF071321), Color(0xFF101A35), Color(0xFF17152F), Color(0xFF081A25))
+                else listOf(Color(0xFFF2F0FF), Color(0xFFEAF4FF), Color(0xFFF5F0FF), Color(0xFFEAF8F5))
+            )
+        ),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             LiquidGlassPanel(
@@ -777,14 +782,14 @@ private fun DashboardGlassCard(
     val backgroundColor = MaterialTheme.colorScheme.background
     val dark = (backgroundColor.red * 0.2126f + backgroundColor.green * 0.7152f + backgroundColor.blue * 0.0722f) < 0.5f
     val glassColors = if (dark) {
-        listOf(Color(0xC91A2945), Color(0xB9142038), Color(0xD0182D49))
+        listOf(Color(0xE6112944), Color(0xD91A2850), Color(0xE6123544))
     } else {
-        listOf(Color(0xDDFBFCFF), Color(0xCDE8EEFF), Color(0xDDF7F1FF))
+        listOf(Color(0xEFFFFFFF), Color(0xDCEAF2FF), Color(0xE8F2ECFF))
     }
     val edgeColors = if (dark) {
-        listOf(Color(0x8057D7FF), Color(0x665F8BFF), Color(0x8065E6C2))
+        listOf(Color(0xCC69DFFF), Color(0x997C78FF), Color(0xCC55E8C0))
     } else {
-        listOf(Color(0xBFFFFFFF), Color(0x9960A5FA), Color(0x997C6BFA))
+        listOf(Color(0xF2FFFFFF), Color(0xCC60A5FA), Color(0xCC9A7BFF))
     }
     val glassBorder = androidx.compose.foundation.BorderStroke(
         1.dp,
@@ -792,17 +797,21 @@ private fun DashboardGlassCard(
     )
     val panelContent: @Composable () -> Unit = {
         Box(
-            Modifier
-                .fillMaxWidth()
-                .background(Brush.linearGradient(glassColors))
+            Modifier.fillMaxWidth().clip(shape).background(Brush.linearGradient(glassColors))
         ) {
             Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(Brush.horizontalGradient(edgeColors))
+                Modifier.align(Alignment.TopEnd).size(156.dp).offset(x = 38.dp, y = (-62).dp)
+                    .blur(34.dp)
+                    .background(Brush.radialGradient(listOf(edgeColors[0].copy(alpha = if (dark) 0.38f else 0.30f), Color.Transparent)), CircleShape)
+            )
+            Box(
+                Modifier.align(Alignment.BottomStart).size(128.dp).offset(x = (-44).dp, y = 54.dp)
+                    .blur(30.dp)
+                    .background(Brush.radialGradient(listOf(edgeColors[2].copy(alpha = if (dark) 0.30f else 0.22f), Color.Transparent)), CircleShape)
             )
             content()
+            Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(0.88f).height(1.5.dp).background(Brush.horizontalGradient(edgeColors)))
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.72f).height(1.dp).background(Brush.horizontalGradient(edgeColors.map { it.copy(alpha = 0.42f) })))
         }
     }
     if (onClick == null) {
