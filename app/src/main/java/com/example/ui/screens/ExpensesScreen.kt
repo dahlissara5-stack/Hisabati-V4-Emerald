@@ -398,7 +398,7 @@ fun ExpensesScreen(
                     else listOf(Color(0xFFF2F0FF), Color(0xFFEAF4FF), Color(0xFFF5F0FF), Color(0xFFEAF8F5))
                 )),
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 136.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
         item {
             SectionPdfExportButton(
@@ -1459,7 +1459,7 @@ fun ExpensesScreen(
                         ) {
                         SandooqiCard {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -1474,8 +1474,8 @@ fun ExpensesScreen(
                                             contentDescription = tx.name,
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier
-                                                .size(44.dp)
-                                                .clip(RoundedCornerShape(10.dp))
+                                                .size(36.dp)
+                                                .clip(RoundedCornerShape(9.dp))
                                                 .clickable { previewReceiptUri = linkedPhoto }
                                         )
                                     } else {
@@ -1484,8 +1484,8 @@ fun ExpensesScreen(
                                             contentDescription = tx.name,
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier
-                                                .size(44.dp)
-                                                .clip(RoundedCornerShape(10.dp))
+                                                .size(36.dp)
+                                                .clip(RoundedCornerShape(9.dp))
                                         )
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
@@ -1508,7 +1508,7 @@ fun ExpensesScreen(
                                             imageVector = Icons.Rounded.ArrowUpward,
                                             contentDescription = "مصروف",
                                             tint = ExpenseRed,
-                                            modifier = Modifier.padding(7.dp).size(17.dp)
+                                            modifier = Modifier.padding(5.dp).size(14.dp)
                                         )
                                     }
                                     Text(
@@ -1518,8 +1518,8 @@ fun ExpensesScreen(
                                         fontWeight = FontWeight.Bold,
                                         color = ExpenseRed,
                                         textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                                        maxLines = 2,
-                                        softWrap = true
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                     val canEditExpense = !tx.isCreditPurchase && tx.transferId == null &&
                                         tx.orderId == null && tx.homeDebtId == null &&
@@ -2081,8 +2081,8 @@ fun ExpensesScreen(
                 ) {
                 SandooqiCard {
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        modifier = Modifier.fillMaxWidth().padding(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -2095,8 +2095,8 @@ fun ExpensesScreen(
                             )
                             Box(
                                 modifier = Modifier
-                                    .size(64.dp)
-                                    .clip(RoundedCornerShape(15.dp))
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(11.dp))
                                     .background(MaterialTheme.colorScheme.surfaceVariant),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -2153,8 +2153,8 @@ fun ExpensesScreen(
                             ) {
                                 Text(
                                     item.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
                                     color = if (item.isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
@@ -2168,7 +2168,7 @@ fun ExpensesScreen(
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = if (item.isDone) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                                     )
                                 }
                             }
@@ -2185,7 +2185,7 @@ fun ExpensesScreen(
                             ) {
                                 Text(
                                     "الكمية: ${item.quantity} ${item.unit}",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -2206,7 +2206,7 @@ fun ExpensesScreen(
                                 )
                                 Text(
                                     MoneyFormat.formatDzd(itemEstimate, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                     fontWeight = FontWeight.ExtraBold,
                                     color = MaterialTheme.colorScheme.primary
                                 )
