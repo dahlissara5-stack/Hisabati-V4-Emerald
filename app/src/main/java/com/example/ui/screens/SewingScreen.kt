@@ -34,6 +34,7 @@ import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.domain.SewMaterialUsageCodec
+import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.PhotographicScreenBanner
@@ -99,7 +100,7 @@ fun SewingScreen(
 
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Button(onClick = { showOrderForm = true }, shape = RoundedCornerShape(12.dp)) {
+                SandooqiActionButton(onClick = { showOrderForm = true }) {
                     Icon(Icons.Rounded.Add, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text("طلبية جديدة")
