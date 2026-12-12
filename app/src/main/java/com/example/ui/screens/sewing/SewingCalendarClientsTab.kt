@@ -419,47 +419,47 @@ private fun ClientsBookAndServiceSection(
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text("السجل المرتبط بهذا الملف فقط", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                 SectionPdfExportButton(
-                                    title = "كشف حساب الزبونة: \${customer.name}",
-                                    fileName = "كشف_حساب_زبونة_\${customer.id}.pdf",
+                                    title = "كشف حساب الزبونة: ${customer.name}",
+                                    fileName = "كشف_حساب_زبونة_${customer.id}.pdf",
                                     iconOnly = false,
                                     modifier = Modifier.fillMaxWidth(),
                                     details = buildList {
-                                        add("اسم الزبونة: \${customer.name}")
-                                        if (customer.phone.isNotBlank()) add("الهاتف: \${customer.phone}")
-                                        if (customer.address.isNotBlank()) add("العنوان: \${customer.address}")
-                                        if (customer.notes.isNotBlank()) add("ملاحظات: \${customer.notes}")
+                                        add("اسم الزبونة: ${customer.name}")
+                                        if (customer.phone.isNotBlank()) add("الهاتف: ${customer.phone}")
+                                        if (customer.address.isNotBlank()) add("العنوان: ${customer.address}")
+                                        if (customer.notes.isNotBlank()) add("ملاحظات: ${customer.notes}")
                                         add("")
                                         add("ملخص الحساب")
-                                        add("عدد الطلبيات: \${linkedOrders.size}")
-                                        add("قيمة الطلبيات النشطة: \${MoneyFormat.formatDzd(ordersTotalCents, false)}")
-                                        add("المتبقي على الطلبيات: \${MoneyFormat.formatDzd(ordersRemainingCents, false)}")
-                                        add("قيمة الخدمات النشطة: \${MoneyFormat.formatDzd(servicesTotalCents, false)}")
-                                        add("المتبقي على الخدمات: \${MoneyFormat.formatDzd(servicesRemainingCents, false)}")
-                                        add("الديون غير المسددة: \${MoneyFormat.formatDzd(customerDebtRemainingCents, false)}")
+                                        add("عدد الطلبيات: ${linkedOrders.size}")
+                                        add("قيمة الطلبيات النشطة: ${MoneyFormat.formatDzd(ordersTotalCents, false)}")
+                                        add("المتبقي على الطلبيات: ${MoneyFormat.formatDzd(ordersRemainingCents, false)}")
+                                        add("قيمة الخدمات النشطة: ${MoneyFormat.formatDzd(servicesTotalCents, false)}")
+                                        add("المتبقي على الخدمات: ${MoneyFormat.formatDzd(servicesRemainingCents, false)}")
+                                        add("الديون غير المسددة: ${MoneyFormat.formatDzd(customerDebtRemainingCents, false)}")
                                         add("")
                                         add("تفاصيل الطلبيات")
                                         linkedOrders.forEach { order ->
-                                            add("طلبية #\${order.id} | \${order.dateISO} | \${order.item} | المرحلة: \${order.stage} | الحالة: \${if (order.isCancelled) "ملغاة" else if (order.isDone) "مكتملة" else "جارية"} | الإجمالي: \${MoneyFormat.formatDzd(order.totalCents, false)} | المقبوض: \${MoneyFormat.formatDzd(order.paidCents, false)} | المسترد: \${MoneyFormat.formatDzd(order.refundedCents, false)} | المتبقي: \${MoneyFormat.formatDzd(LedgerCalculator.orderRemainingCents(order).coerceAtLeast(0L), false)}")
+                                            add("طلبية #${order.id} | ${order.dateISO} | ${order.item} | المرحلة: ${order.stage} | الحالة: ${if (order.isCancelled) "ملغاة" else if (order.isDone) "مكتملة" else "جارية"} | الإجمالي: ${MoneyFormat.formatDzd(order.totalCents, false)} | المقبوض: ${MoneyFormat.formatDzd(order.paidCents, false)} | المسترد: ${MoneyFormat.formatDzd(order.refundedCents, false)} | المتبقي: ${MoneyFormat.formatDzd(LedgerCalculator.orderRemainingCents(order).coerceAtLeast(0L), false)}")
                                         }
                                         add("")
                                         add("تفاصيل الخدمات")
                                         linkedServices.forEach { service ->
-                                            add("خدمة | \${service.dateISO} | \${service.item} | الأمتار: \${service.meters} | السعر: \${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض: \${MoneyFormat.formatDzd(service.paidCents, false)} | الخيط: \${MoneyFormat.formatDzd(service.threadCostCents, false)} | اللوازم: \${MoneyFormat.formatDzd(service.suppliesCostCents, false)} | الحالة: \${if (service.isCancelled) "ملغاة" else "نشطة"}")
+                                            add("خدمة | ${service.dateISO} | ${service.item} | الأمتار: ${service.meters} | السعر: ${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض: ${MoneyFormat.formatDzd(service.paidCents, false)} | الخيط: ${MoneyFormat.formatDzd(service.threadCostCents, false)} | اللوازم: ${MoneyFormat.formatDzd(service.suppliesCostCents, false)} | الحالة: ${if (service.isCancelled) "ملغاة" else "نشطة"}")
                                         }
                                         add("")
                                         add("الديون")
                                         linkedDebts.forEach { debt ->
-                                            add("دين | \${debt.item} | الأصل: \${MoneyFormat.formatDzd(debt.amountCents, false)} | المسدد: \${MoneyFormat.formatDzd(debt.paidCents, false)} | المتبقي: \${MoneyFormat.formatDzd((debt.amountCents - debt.paidCents).coerceAtLeast(0L), false)} | النوع: \${debt.kind}")
+                                            add("دين | ${debt.item} | الأصل: ${MoneyFormat.formatDzd(debt.amountCents, false)} | المسدد: ${MoneyFormat.formatDzd(debt.paidCents, false)} | المتبقي: ${MoneyFormat.formatDzd((debt.amountCents - debt.paidCents).coerceAtLeast(0L), false)} | النوع: ${debt.kind}")
                                         }
                                         add("")
                                         add("المقاسات المحفوظة")
                                         linkedMeasurements.forEach { measurement ->
-                                            add("مقاسات \${measurement.garmentType} | الطول: \${measurement.len} | العرض: \${measurement.width} | الكتف: \${measurement.shoulder} | الصدر: \${measurement.chest} | الخصر: \${measurement.waist} | الأرداف: \${measurement.hip} | الكم: \${measurement.sleeve}")
+                                            add("مقاسات ${measurement.garmentType} | الطول: ${measurement.len} | العرض: ${measurement.width} | الكتف: ${measurement.shoulder} | الصدر: ${measurement.chest} | الخصر: ${measurement.waist} | الأرداف: ${measurement.hip} | الكم: ${measurement.sleeve}")
                                         }
                                         add("")
                                         add("الحركات المالية المرتبطة")
                                         linkedFinancialMovements.forEach { movement ->
-                                            add("\${movement.dateISO} | \${movement.name} | \${movement.type} | \${MoneyFormat.formatDzd(movement.amountCents, false)} | \${movement.note}")
+                                            add("${movement.dateISO} | ${movement.name} | ${movement.type} | ${MoneyFormat.formatDzd(movement.amountCents, false)} | ${movement.note}")
                                         }
                                         add("")
                                         add("هذا الكشف يجمع السجلات المرتبطة صراحةً بملف الزبونة فقط، ولا يضم السجلات القديمة غير المرتبطة.")
