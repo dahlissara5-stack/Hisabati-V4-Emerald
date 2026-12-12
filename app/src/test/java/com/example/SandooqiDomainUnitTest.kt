@@ -764,6 +764,28 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
+    fun backupManager_rejectsDebtLinkedToDifferentCustomerThanItsOrder() {
+        val firstCustomer = SewingCustomerEntity(id = 7L, name = "سارة")
+        val secondCustomer = SewingCustomerEntity(id = 8L, name = "ليلى")
+        val order = TailoringOrderEntity(
+            id = 12L, client = "سارة", item = "قفطان",
+            totalCents = 20_000L, dateISO = "2026-12-01", customerId = 7L
+        )
+        val mismatchedDebt = CreditorDebtEntity(
+            id = 5L, creditor = "سارة", item = "باقي طلبية #12",
+            activity = "خياطة", amountCents = 20_000L, paidCents = 0L,
+            dateISO = "2026-12-01", ym = "2026-12",
+            kind = "sew_debt_in", orderId = 12L, customerId = 8L
+        )
+        val invalid = emptyBackupBundle(version = 10).copy(
+            sewingCustomers = listOf(firstCustomer, secondCustomer),
+            orders = listOf(order), debts = listOf(mismatchedDebt)
+        )
+
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(invalid)))
+    }
+
+    @Test
     fun backupManager_missingVersionDefaultsToLegacyVersionTwo() {
         val jsonWithoutVersion = BackupManager.encodeJson(emptyBackupBundle())
             .replace(Regex("""(?m)^\s*"version"\s*:\s*3,\s*\n"""), "")
