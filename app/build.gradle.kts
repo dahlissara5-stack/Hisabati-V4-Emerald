@@ -52,8 +52,6 @@ android {
     create("secondRelease") {
       initWith(getByName("release"))
       applicationIdSuffix = ".second"
-      versionCode = 42
-      versionName = "2.32"
       resValue("string", "app_name", "حساباتي 2")
       matchingFallbacks += listOf("release")
     }
