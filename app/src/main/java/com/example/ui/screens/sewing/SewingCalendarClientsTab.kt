@@ -234,6 +234,7 @@ private fun ClientsBookAndServiceSection(
     var editingMeasurementId by remember { mutableStateOf<Long?>(null) }
     var clientSuggestionsDismissed by remember { mutableStateOf(false) }
     var expandedProfiles by remember { mutableStateOf(setOf<String>()) }
+    var expandedFinancialHistory by remember { mutableStateOf(setOf<Long>()) }
 
     var svcClient by remember { mutableStateOf("") }
     var svcItem by remember { mutableStateOf("") }
@@ -452,23 +453,49 @@ private fun ClientsBookAndServiceSection(
                                 }
                                 if (linkedFinancialMovements.isNotEmpty()) {
                                     Divider()
-                                    Text("آخر الحركات المالية المرتبطة", fontWeight = FontWeight.Bold)
-                                    linkedFinancialMovements.take(8).forEach { movement ->
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Column(Modifier.weight(1f)) {
-                                                Text(movement.name, style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                                                Text(movement.dateISO, style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    val showAllMovements = customer.id in expandedFinancialHistory
+                                    Text(
+                                        "الحركات المالية المرتبطة (\${linkedFinancialMovements.size})",
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    linkedFinancialMovements
+                                        .let { if (showAllMovements) it else it.take(8) }
+                                        .forEach { movement ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Column(Modifier.weight(1f)) {
+                                                    Text(movement.name, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                                                    Text(
+                                                        movement.dateISO,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                                Text(
+                                                    "\${if (movement.type == "in") "+" else if (movement.type == "out") "−" else ""}\${MoneyFormat.formatDzd(movement.amountCents, privacy)}",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (movement.type == "in") IncomeGreen else if (movement.type == "out") ExpenseRed else MaterialTheme.colorScheme.onSurface
+                                                )
                                             }
+                                        }
+                                    if (linkedFinancialMovements.size > 8) {
+                                        TextButton(
+                                            onClick = {
+                                                expandedFinancialHistory = if (showAllMovements) {
+                                                    expandedFinancialHistory - customer.id
+                                                } else {
+                                                    expandedFinancialHistory + customer.id
+                                                }
+                                            },
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
                                             Text(
-                                                "${if (movement.type == "in") "+" else if (movement.type == "out") "−" else ""}${MoneyFormat.formatDzd(movement.amountCents, privacy)}",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = if (movement.type == "in") IncomeGreen else if (movement.type == "out") ExpenseRed else MaterialTheme.colorScheme.onSurface
+                                                if (showAllMovements) "عرض آخر 8 حركات فقط"
+                                                else "عرض جميع الحركات (\${linkedFinancialMovements.size})"
                                             )
                                         }
                                     }
