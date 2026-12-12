@@ -30,6 +30,7 @@ import com.example.data.local.CustomerMeasurementEntity
 import com.example.data.local.SewingCustomerEntity
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
+import com.example.domain.LedgerCalculator
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SandooqiCard
@@ -388,6 +389,17 @@ private fun ClientsBookAndServiceSection(
                         val linkedServices = state.sewServices.filter { it.customerId == customer.id }.sortedByDescending { it.dateISO }
                         val linkedMeasurements = state.measurements.filter { it.customerId == customer.id }
                         val linkedDebts = state.sewDebts.filter { it.customerId == customer.id }
+                        val activeCustomerOrders = linkedOrders.filter { !it.isCancelled }
+                        val activeCustomerServices = linkedServices.filter { !it.isCancelled }
+                        val ordersTotalCents = activeCustomerOrders.sumOf { it.totalCents.coerceAtLeast(0L) }
+                        val ordersRemainingCents = activeCustomerOrders.sumOf { LedgerCalculator.orderRemainingCents(it).coerceAtLeast(0L) }
+                        val servicesTotalCents = activeCustomerServices.sumOf { it.priceCents.coerceAtLeast(0L) }
+                        val servicesRemainingCents = activeCustomerServices.sumOf {
+                            (it.priceCents - it.paidCents).coerceAtLeast(0L)
+                        }
+                        val customerDebtRemainingCents = linkedDebts
+                            .filter { it.kind == "sew_debt_in" }
+                            .sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }
                         Surface(
                             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                             shape = RoundedCornerShape(12.dp),
@@ -396,6 +408,22 @@ private fun ClientsBookAndServiceSection(
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text("السجل المرتبط بهذا الملف فقط", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                 Text("الطلبيات: ${linkedOrders.size} • الخدمات: ${linkedServices.size} • مجموعات المقاسات: ${linkedMeasurements.size} • الديون: ${linkedDebts.size}", style = MaterialTheme.typography.bodySmall)
+                                Text(
+                                    "قيمة الطلبيات النشطة: ${MoneyFormat.formatDzd(ordersTotalCents, privacy)} • المتبقي: ${MoneyFormat.formatDzd(ordersRemainingCents, privacy)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    "قيمة الخدمات النشطة: ${MoneyFormat.formatDzd(servicesTotalCents, privacy)} • المتبقي: ${MoneyFormat.formatDzd(servicesRemainingCents, privacy)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    "الديون غير المسددة المرتبطة: ${MoneyFormat.formatDzd(customerDebtRemainingCents, privacy)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (customerDebtRemainingCents > 0L) ExpenseRed else IncomeGreen,
+                                    fontWeight = FontWeight.Bold
+                                )
                                 OutlinedButton(
                                     onClick = { pendingLinkCustomerId = customer.id },
                                     modifier = Modifier.fillMaxWidth()
