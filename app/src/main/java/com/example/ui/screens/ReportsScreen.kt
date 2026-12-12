@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SandooqiActionButton
+
 import com.example.ui.components.SectionPdfExportButton
 
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -467,7 +469,7 @@ fun ReportsScreen(
                     StatTile("صافي حركة الشهر", MoneyFormat.formatDzd(rep.combinedNetFlowCents, privacy), if (net >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                 }
                 Spacer(Modifier.height(10.dp))
-                OutlinedButton(
+                SandooqiActionButton(
                     onClick = { csvLauncher.launch("Sandooqi_Report_${rep.ym}.csv") },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("export_csv_button")
                 ) {
