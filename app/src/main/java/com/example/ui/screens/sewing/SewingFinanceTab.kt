@@ -25,6 +25,7 @@ import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.domain.SewingMonthlyReportCalculator
+import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SectionHeader
@@ -511,7 +512,7 @@ private fun SewingFinanceDashboardAndCashbox(
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(value = meterNote, onValueChange = { meterNote = it }, label = { Text("الوصف") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(4.dp))
-            Button(
+            SandooqiActionButton(
                 onClick = {
                     val m = MoneyFormat.normalizeDigits(meterCount).replace(",", ".").toDoubleOrNull() ?: 0.0
                     val r = MoneyFormat.parseToCents(meterRate) ?: 0L
@@ -610,7 +611,7 @@ private fun SewingFinanceDashboardAndCashbox(
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(value = dDue, onValueChange = { dDue = it }, label = { Text("الاستحقاق") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(6.dp))
-            Button(
+            SandooqiActionButton(
                 onClick = {
                     val c = MoneyFormat.parseToCents(dAmt) ?: 0L
                     viewModel.addSewDebt(dIsReceivable, dName, c, dDue)
