@@ -257,16 +257,35 @@ fun SandooqiBottomNav(
         val itemWidth = ((maxWidth - 16.dp - labelExtraWidth - 8.dp) / visibleTabs.size)
             .coerceIn(34.dp, 48.dp)
         Surface(
-            color = scheme.surfaceVariant.copy(alpha = 0.97f),
+            color = scheme.surface.copy(alpha = 0.58f),
             contentColor = scheme.onSurface,
-            shape = CircleShape,
-            tonalElevation = 3.dp,
-            shadowElevation = 12.dp,
-            border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.72f)),
-            modifier = Modifier.shadow(12.dp, CircleShape, clip = false)
+            shape = RoundedCornerShape(30.dp),
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+            border = BorderStroke(
+                1.dp,
+                Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.78f),
+                        HotBlue.copy(alpha = 0.34f),
+                        VividViolet.copy(alpha = 0.30f),
+                        Color.White.copy(alpha = 0.16f)
+                    )
+                )
+            ),
+            modifier = Modifier.shadow(24.dp, RoundedCornerShape(30.dp), clip = false)
         ) {
             Row(
                 modifier = Modifier
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                Color.White.copy(alpha = if (scheme.background.luminance() < 0.35f) 0.10f else 0.62f),
+                                HotBlue.copy(alpha = if (scheme.background.luminance() < 0.35f) 0.08f else 0.035f),
+                                VividViolet.copy(alpha = if (scheme.background.luminance() < 0.35f) 0.07f else 0.025f)
+                            )
+                        )
+                    )
                     .padding(horizontal = 4.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -308,10 +327,20 @@ private fun NavPrimaryItem(
             .width(itemWidth + if (selected) labelExtraWidth else 0.dp)
             .height(48.dp)
             .testTag("nav_tab_${tab.route}"),
-        shape = CircleShape,
-        color = if (selected) scheme.secondaryContainer else Color.Transparent,
-        contentColor = if (selected) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
-        tonalElevation = if (selected) 1.dp else 0.dp
+        shape = RoundedCornerShape(20.dp),
+        color = if (selected) scheme.primary.copy(alpha = 0.18f) else Color.Transparent,
+        contentColor = if (selected) scheme.primary else scheme.onSurfaceVariant,
+        border = if (selected) BorderStroke(
+            1.dp,
+            Brush.linearGradient(
+                listOf(
+                    Color.White.copy(alpha = 0.72f),
+                    HotBlue.copy(alpha = 0.52f),
+                    VividViolet.copy(alpha = 0.42f)
+                )
+            )
+        ) else null,
+        tonalElevation = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -323,7 +352,7 @@ private fun NavPrimaryItem(
             Icon(
                 imageVector = tabIcon(tab, selected, iconStyle),
                 contentDescription = label,
-                tint = if (selected) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+                tint = if (selected) scheme.primary else scheme.onSurfaceVariant,
                 modifier = Modifier.size(22.dp)
             )
             androidx.compose.animation.AnimatedVisibility(
@@ -340,8 +369,8 @@ private fun NavPrimaryItem(
                 Text(
                     text = label,
                     modifier = Modifier.padding(start = 6.dp),
-                    color = scheme.onSecondaryContainer,
-                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.primary,
+                    fontWeight = FontWeight.Bold,
                     fontSize = 10.sp,
                     maxLines = 1,
                     softWrap = false,
