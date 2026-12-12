@@ -1241,11 +1241,14 @@ private fun HomeDashboardBanner(monthLabel: String) {
             listOf(Color(0xFF063D35), Color(0xFF075B68), Color(0xFF31245F)),
             start = Offset(0f, 0f), end = Offset(1050f, 780f)
         ))) {
-            Box(Modifier.align(Alignment.TopEnd).offset(x = 34.dp, y = (-45).dp)
-                .size(190.dp).clip(CircleShape).background(blue.copy(alpha = 0.18f))
-                .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape))
-            Box(Modifier.align(Alignment.BottomStart).offset(x = (-42).dp, y = 54.dp)
-                .size(150.dp).clip(CircleShape).background(emerald.copy(alpha = 0.18f)))
+            // Decorative glow circles are overlays and must not determine the banner height.
+            Box(Modifier.matchParentSize()) {
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 34.dp, y = (-45).dp)
+                    .size(190.dp).clip(CircleShape).background(blue.copy(alpha = 0.18f))
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape))
+                Box(Modifier.align(Alignment.BottomStart).offset(x = (-42).dp, y = 54.dp)
+                    .size(150.dp).clip(CircleShape).background(emerald.copy(alpha = 0.18f)))
+            }
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 19.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
