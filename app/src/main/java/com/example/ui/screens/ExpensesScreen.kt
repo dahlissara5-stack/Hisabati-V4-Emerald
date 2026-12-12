@@ -1212,7 +1212,7 @@ fun ExpensesScreen(
                         }
                     }
                     Spacer(Modifier.height(10.dp))
-                    Button(
+                    SandooqiActionButton(
                         onClick = {
                             val qty = MoneyFormat.normalizeDigits(qtyText).replace(",", ".").toDoubleOrNull()
                             val unitCents = MoneyFormat.parseToCents(unitPriceText) ?: 0L
@@ -1889,7 +1889,7 @@ fun ExpensesScreen(
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
+                        SandooqiActionButton(
                             onClick = {
                                 val q = MoneyFormat.normalizeDigits(marketQty).replace(",", ".").toDoubleOrNull() ?: 1.0
                                 val p = MoneyFormat.parseToCents(marketPrice) ?: 0L
