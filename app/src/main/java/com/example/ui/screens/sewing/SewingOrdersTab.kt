@@ -41,6 +41,7 @@ import com.example.domain.SewingPiecePricing
 import com.example.domain.SewMaterialUsageCodec
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.FintechScreenHeader
+import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.RecordActionIconButton
@@ -108,7 +109,7 @@ fun LazyListScope.sewingOrdersItems(
                     icon = Icons.Rounded.ReceiptLong,
                     modifier = Modifier.weight(1f)
                 )
-                Button(
+                SandooqiActionButton(
                     onClick = { onToggleOrderForm(!showOrderForm) },
                     modifier = Modifier.testTag("sew_new_order_toggle")
                 ) {
@@ -1342,7 +1343,7 @@ private fun NewOrderBuilderCard(
             val draftPiecePrice = MoneyFormat.parseToCents(pieceUnitPriceText) ?: 0L
             val draftPieceLine = SewingPieceLine(pieceName.trim(), draftPieceQuantity, draftPiecePrice)
             val draftPieceTotal = SewingPiecePricing.lineTotalCents(draftPieceLine)
-            Button(
+            SandooqiActionButton(
                 onClick = {
                     if (draftPieceTotal != null) {
                         pieceLines.add(draftPieceLine)
@@ -1722,7 +1723,7 @@ private fun NewOrderBuilderCard(
             }
         }
         Spacer(Modifier.height(10.dp))
-        Button(
+        SandooqiActionButton(
             enabled = adjustmentValid && depositValid && client.isNotBlank() && item.isNotBlank() && grandTotalCents > 0L,
             onClick = {
                 val dep = enteredDepositCents
