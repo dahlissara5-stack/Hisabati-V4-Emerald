@@ -36,7 +36,6 @@ class SewingCustomerLinkIntegrityTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         app = ApplicationProvider.getApplicationContext()
         app.deleteDatabase("sandooqi_local.db")
-        resetDatabaseSingleton()
         db = SandooqiDatabase.getInstance(app)
         viewModel = SandooqiViewModel(app)
     }
@@ -44,14 +43,7 @@ class SewingCustomerLinkIntegrityTest {
     @After
     fun tearDown() {
         db.close()
-        resetDatabaseSingleton()
         Dispatchers.resetMain()
-    }
-
-    private fun resetDatabaseSingleton() {
-        val instance = SandooqiDatabase::class.java.getDeclaredField("INSTANCE")
-        instance.isAccessible = true
-        instance.set(null, null)
     }
 
     @Test
