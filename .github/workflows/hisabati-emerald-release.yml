@@ -117,11 +117,10 @@ jobs:
           tag_name: ${{ steps.release_meta.outputs.tag }}
           target_commitish: ${{ github.sha }}
           name: Hisabati V4 Emerald ${{ steps.release_meta.outputs.tag }}
-          # GitHub returns release assets newest-first. Upload App2 first so the
-          # original APK is the first asset for older updater builds that pick index 0.
+          # Keep the original app first: legacy updater builds select the first APK.
           files: |
-            app/build/outputs/apk/secondRelease/ZZZ-Hisabati-V4-Emerald-App2-Release.apk
             app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk
+            app/build/outputs/apk/secondRelease/ZZZ-Hisabati-V4-Emerald-App2-Release.apk
           draft: false
           prerelease: false
 
