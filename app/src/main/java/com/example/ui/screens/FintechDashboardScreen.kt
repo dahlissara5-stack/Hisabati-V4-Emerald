@@ -799,19 +799,23 @@ private fun DashboardGlassCard(
         Box(
             Modifier.fillMaxWidth().clip(shape).background(Brush.linearGradient(glassColors))
         ) {
-            Box(
-                Modifier.align(Alignment.TopEnd).size(156.dp).offset(x = 38.dp, y = (-62).dp)
-                    .blur(34.dp)
-                    .background(Brush.radialGradient(listOf(edgeColors[0].copy(alpha = if (dark) 0.38f else 0.30f), Color.Transparent)), CircleShape)
-            )
-            Box(
-                Modifier.align(Alignment.BottomStart).size(128.dp).offset(x = (-44).dp, y = 54.dp)
-                    .blur(30.dp)
-                    .background(Brush.radialGradient(listOf(edgeColors[2].copy(alpha = if (dark) 0.30f else 0.22f), Color.Transparent)), CircleShape)
-            )
+            // Decorative glass effects must not set the card's intrinsic height.
+            // Match-parent overlays keep sizing driven by the actual dashboard content.
+            Box(Modifier.matchParentSize()) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).size(156.dp).offset(x = 38.dp, y = (-62).dp)
+                        .blur(34.dp)
+                        .background(Brush.radialGradient(listOf(edgeColors[0].copy(alpha = if (dark) 0.38f else 0.30f), Color.Transparent)), CircleShape)
+                )
+                Box(
+                    Modifier.align(Alignment.BottomStart).size(128.dp).offset(x = (-44).dp, y = 54.dp)
+                        .blur(30.dp)
+                        .background(Brush.radialGradient(listOf(edgeColors[2].copy(alpha = if (dark) 0.30f else 0.22f), Color.Transparent)), CircleShape)
+                )
+                Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(0.88f).height(1.5.dp).background(Brush.horizontalGradient(edgeColors)))
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.72f).height(1.dp).background(Brush.horizontalGradient(edgeColors.map { it.copy(alpha = 0.42f) })))
+            }
             content()
-            Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(0.88f).height(1.5.dp).background(Brush.horizontalGradient(edgeColors)))
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.72f).height(1.dp).background(Brush.horizontalGradient(edgeColors.map { it.copy(alpha = 0.42f) })))
         }
     }
     if (onClick == null) {
