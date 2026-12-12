@@ -43,6 +43,7 @@ import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.components.RecordActionIconButton
 import com.example.ui.theme.*
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -755,15 +756,9 @@ private fun OrderListControls(
                                 },
                                 modifier = Modifier
                             ) { Text("وصل") }
-                            IconButton(onClick = { pendingEditOrder = order }) {
-                                Icon(Icons.Rounded.Edit, contentDescription = "تعديل الطلبية", tint = MaterialTheme.colorScheme.primary)
-                            }
-                            IconButton(onClick = { onCancelOrder(order) }) {
-                                Icon(Icons.Rounded.Cancel, contentDescription = "إلغاء الطلبية", tint = ExpenseRed)
-                            }
-                            IconButton(onClick = { pendingDeleteOrder = order }) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف الطلبية")
-                            }
+                            RecordActionIconButton(onClick = { pendingEditOrder = order }, icon = Icons.Rounded.Edit, contentDescription = "تعديل الطلبية")
+                            RecordActionIconButton(onClick = { onCancelOrder(order) }, icon = Icons.Rounded.Cancel, contentDescription = "إلغاء الطلبية", destructive = true)
+                            RecordActionIconButton(onClick = { pendingDeleteOrder = order }, icon = Icons.Rounded.DeleteOutline, contentDescription = "حذف الطلبية", destructive = true)
                         }
                     } else {
                         if (order.isDone && !order.isCancelled) {
