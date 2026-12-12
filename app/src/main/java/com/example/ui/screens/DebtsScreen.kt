@@ -353,16 +353,15 @@ fun DebtsScreen(
                                 icon = Icons.Rounded.TrendingUp,
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.fillMaxWidth()
-                            , privacyMode = privacy, compact = true)
+                            , privacyMode = privacy, compact = false)
                             StatTile(
                                 label = "مستحقات وكراء (له)",
                                 value = MoneyFormat.formatDzd(state.openRentReceivablesCents, privacy),
                                 accentColor = IncomeGreen,
                                 icon = Icons.Rounded.AccountBalanceWallet,
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                modifier = Modifier.weight(1f)
-                            , privacyMode = privacy, compact = true)
-                        }
+                                modifier = Modifier.fillMaxWidth()
+                            , privacyMode = privacy, compact = false)
                         StatTile(
                             label = "قروض أقرضتها للآخرين",
                             value = MoneyFormat.formatDzd(personalLoansOutstandingCents, privacy),
@@ -370,7 +369,7 @@ fun DebtsScreen(
                             icon = Icons.Rounded.Handshake,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth(),
-                            privacyMode = privacy, compact = true
+                            privacyMode = privacy, compact = false
                         )
                         StatTile(
                             label = "كراء للدفع (عليه)",
@@ -387,7 +386,7 @@ fun DebtsScreen(
                             icon = Icons.Rounded.CheckCircle,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth(),
-                            privacyMode = privacy, compact = true
+                            privacyMode = privacy, compact = false
                         )
                     }
                 }
