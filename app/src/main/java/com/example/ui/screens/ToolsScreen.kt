@@ -709,7 +709,7 @@ private fun ToolsSectionTab(
     val shape = RoundedCornerShape(22.dp)
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 88.dp),
+        modifier = modifier.heightIn(min = 76.dp),
         shape = shape,
         color = if (selected) accent.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
         border = androidx.compose.foundation.BorderStroke(
@@ -734,7 +734,7 @@ private fun ToolsSectionTab(
                         shape
                     ) else Modifier
                 )
-                .padding(horizontal = 11.dp, vertical = 12.dp),
+                .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
@@ -742,14 +742,14 @@ private fun ToolsSectionTab(
                 shape = RoundedCornerShape(14.dp),
                 color = if (selected) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.20f)
                     else accent.copy(alpha = 0.13f),
-                modifier = Modifier.size(40.dp)
+                modifier = Modifier.size(36.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
                         tint = if (selected) androidx.compose.ui.graphics.Color.White else accent,
-                        modifier = Modifier.size(23.dp)
+                        modifier = Modifier.size(21.dp)
                     )
                 }
             }
