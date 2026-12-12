@@ -840,3 +840,38 @@ fun RecordActionIconButton(
         )
     }
 }
+
+
+/**
+ * Shared primary action treatment for important screen-level actions.
+ * Keeps action labels and behavior owned by each feature screen.
+ */
+@Composable
+fun SandooqiActionButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    destructive: Boolean = false,
+    content: @Composable RowScope.() -> Unit
+) {
+    val actionColor = if (destructive) ExpenseRed else MaterialTheme.colorScheme.primary
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.heightIn(min = 48.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = actionColor,
+            contentColor = Color.White,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 4.dp,
+            pressedElevation = 1.dp,
+            disabledElevation = 0.dp
+        ),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 11.dp),
+        content = content
+    )
+}

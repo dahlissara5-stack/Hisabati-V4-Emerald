@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SandooqiActionButton
+
 import com.example.ui.components.SectionPdfExportButton
 import com.example.ui.components.RecordActionIconButton
 
@@ -509,7 +511,7 @@ fun DebtsScreen(
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                 }
-                                Button(
+                                SandooqiActionButton(
                                     onClick = {
                                         val c = MoneyFormat.parseToCents(rentAmount) ?: 0L
                                         viewModel.addRentRecord(rentUnit, rentParty, c, rentIsReceivable, rentImmediate, rentDue)
@@ -2631,7 +2633,7 @@ private fun CreditorInvoicesSection(
                     )
                 }
             }
-            Button(
+            SandooqiActionButton(
                 onClick = {
                     viewModel.addCreditorInvoice(
                         creditor = creditor,

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SectionPdfExportButton
 import com.example.ui.components.FinanceAreaSwitcher
 import com.example.ui.components.RecordActionIconButton
@@ -255,10 +256,8 @@ fun TreasuryScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                OutlinedButton(
+                SandooqiActionButton(
                     onClick = { viewModel.setMonthCloseDialog(true) },
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -267,12 +266,12 @@ fun TreasuryScreen(
                     Icon(
                         imageVector = Icons.Rounded.EventAvailable,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.onPrimary
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = "إغلاق الشهر وترحيل الفائض",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -382,7 +381,7 @@ fun TreasuryScreen(
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                Button(
+                SandooqiActionButton(
                     onClick = {
                         val c1 = MoneyFormat.parseToCents(s1Text) ?: 0L
                         val c2 = MoneyFormat.parseToCents(s2Text) ?: 0L
