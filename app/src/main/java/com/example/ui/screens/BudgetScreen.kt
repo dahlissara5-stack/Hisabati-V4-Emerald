@@ -236,9 +236,9 @@ fun BudgetScreen(
                 Spacer(Modifier.height(12.dp))
 
                 // Compact, color-coded budget overview
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
                     @Composable
                     fun SummaryTile(
@@ -250,30 +250,41 @@ fun BudgetScreen(
                         privacyMode: Boolean = false
                     ) {
                         Surface(
-                            modifier = modifier,
-                            shape = MaterialTheme.shapes.medium,
-                            color = accent.copy(alpha = 0.09f),
-                            tonalElevation = 1.dp,
-                            shadowElevation = 2.dp,
-                            border = BorderStroke(1.dp, accent.copy(alpha = 0.30f))
+                            modifier = modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(20.dp),
+                            color = accent.copy(alpha = if (darkFinance) 0.13f else 0.075f),
+                            tonalElevation = 3.dp,
+                            shadowElevation = 5.dp,
+                            border = BorderStroke(1.dp, accent.copy(alpha = 0.34f))
                         ) {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 6.dp),
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Surface(
-                                    shape = MaterialTheme.shapes.small,
-                                    color = accent.copy(alpha = 0.16f),
-                                    tonalElevation = 1.dp,
-                                    shadowElevation = 2.dp,
-                                    modifier = Modifier.size(26.dp)
+                                    shape = RoundedCornerShape(15.dp),
+                                    color = accent.copy(alpha = 0.17f),
+                                    border = BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(15.dp))
+                                        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(25.dp))
                                     }
                                 }
-                                Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                                Text(value, modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 2, softWrap = true)
+                                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        value,
+                                        modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier,
+                                        style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = accent,
+                                        maxLines = 2,
+                                        softWrap = true
+                                    )
+                                }
+                                Icon(Icons.Rounded.ChevronLeft, contentDescription = null, tint = accent.copy(alpha = 0.55f), modifier = Modifier.size(20.dp))
                             }
                         }
                     }
@@ -282,14 +293,14 @@ fun BudgetScreen(
                         value = MoneyFormat.formatDzd(effectiveBudgetTotalCents, privacy),
                         icon = Icons.Rounded.AccountBalanceWallet,
                         accent = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     , privacyMode = privacy)
                     SummaryTile(
                         title = "المخصص فعلياً",
                         value = MoneyFormat.formatDzd(allocatedSumCents, privacy),
                         icon = Icons.Rounded.PieChart,
                         accent = GoldAccent,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     , privacyMode = privacy)
                     SummaryTile(
                         title = "المتاح فعلياً",
