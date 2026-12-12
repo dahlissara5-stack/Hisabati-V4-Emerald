@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -223,8 +224,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     Brush.linearGradient(listOf(Color(0xFF13C98A).copy(alpha = 0.62f), Color(0xFF168BFF).copy(alpha = 0.42f), dashboardBorder))
                 ),
                 tonalElevation = 2.dp,
-                shadowElevation = 7.dp,
-                onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
+                shadowElevation = 7.dp
             ) {
                 Column(
                     Modifier
@@ -815,8 +815,8 @@ private fun DashboardGlassCard(
             modifier = modifier,
             color = Color.Transparent,
             shape = shape,
-            border = glassBorder,
-            tonalElevation = 0.dp,
+            border = border ?: glassBorder,
+            tonalElevation = tonalElevation,
             shadowElevation = shadowElevation
         ) { panelContent() }
     } else {
@@ -825,8 +825,8 @@ private fun DashboardGlassCard(
             modifier = modifier,
             color = Color.Transparent,
             shape = shape,
-            border = glassBorder,
-            tonalElevation = 0.dp,
+            border = border ?: glassBorder,
+            tonalElevation = tonalElevation,
             shadowElevation = shadowElevation
         ) { panelContent() }
     }
