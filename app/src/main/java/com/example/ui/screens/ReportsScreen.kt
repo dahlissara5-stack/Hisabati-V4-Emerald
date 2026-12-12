@@ -458,7 +458,7 @@ fun ReportsScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    CompactCompactStatTile("الرصيد المرحّل", MoneyFormat.formatDzd(combinedOpeningCents, privacy), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    CompactStatTile("الرصيد المرحّل", MoneyFormat.formatDzd(combinedOpeningCents, privacy), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                     CompactStatTile("إيرادات الشهر", MoneyFormat.formatDzd(rep.combinedIncomeCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                 }
                 Spacer(Modifier.height(8.dp))
