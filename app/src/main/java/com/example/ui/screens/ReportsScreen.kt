@@ -546,6 +546,51 @@ fun ReportsScreen(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
+                if (monthlyActiveSewingOrders.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    SectionHeader(
+                        title = "تفصيل طلبيات الشهر",
+                        subtitle = "قيمة كل طلبية وتكلفة المواد والمبلغ المتبقي",
+                        icon = Icons.Rounded.ReceiptLong
+                    )
+                    monthlyActiveSewingOrders.sortedByDescending { it.dateISO }.forEach { order ->
+                        val orderNetPaid = (order.paidCents - order.refundedCents).coerceAtLeast(0L)
+                        val orderRemaining = LedgerCalculator.orderRemainingCents(order)
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                "#${order.id} • ${order.client} — ${order.item}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "التاريخ: ${order.dateISO} • الحالة: ${order.stage}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("السعر: ${MoneyFormat.formatDzd(order.totalCents, privacy)}", style = MaterialTheme.typography.labelSmall)
+                                Text("المواد: ${MoneyFormat.formatDzd(order.materialCostCents, privacy)}", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("المقبوض الصافي: ${MoneyFormat.formatDzd(orderNetPaid, privacy)}", style = MaterialTheme.typography.labelSmall, color = IncomeGreen)
+                                Text("المتبقي: ${MoneyFormat.formatDzd(orderRemaining, privacy)}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        if (order != monthlyActiveSewingOrders.sortedByDescending { it.dateISO }.last()) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        }
+                    }
+                }
             }
         }
 
