@@ -29,7 +29,7 @@ import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SectionHeader
-import com.example.ui.components.StatTile
+import com.example.ui.components.StatTile as CompactStatTile
 import com.example.ui.theme.AlexandriaDisplayFontFamily
 import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
@@ -199,7 +199,7 @@ private fun SewingFinanceDashboardAndCashbox(
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FintechScreenHeader(
             title = "مالية الورشة والخزينة",
             subtitle = "المقبوضات والمستحقات والأرباح وحركة صندوق الخياطة",
@@ -388,7 +388,7 @@ private fun SewingFinanceDashboardAndCashbox(
             SectionHeader(title = "ملخص الخدمات والمشاريع", icon = Icons.Rounded.Assessment)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("هامش الخدمات المسجل", MoneyFormat.formatDzd(svcProfitTotal, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
+                CompactStatTile("هامش الخدمات المسجل", MoneyFormat.formatDzd(svcProfitTotal, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
                 StatTile("هامش المشاريع المسجل", MoneyFormat.formatDzd(prjProfitTotal, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
             }
             Spacer(Modifier.height(6.dp))
