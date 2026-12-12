@@ -211,43 +211,40 @@ fun SewingScreen(
                         }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.22f))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         CompactStatTile(
                             "طلبات جارية",
                             state.workshopSummary.openOrdersCount.toString(),
                             MaterialTheme.colorScheme.primary,
                             MaterialTheme.colorScheme.surface,
-                            Modifier.weight(1f)
-                        , compact = true)
+                            Modifier.fillMaxWidth(),
+                            icon = Icons.Rounded.Assignment
+                        )
                         CompactStatTile(
                             "تسليم اليوم",
                             state.dueTodayOrdersCount.toString(),
                             MaterialTheme.colorScheme.tertiary,
                             MaterialTheme.colorScheme.surface,
-                            Modifier.weight(1f)
-                        , compact = true)
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                            Modifier.fillMaxWidth(),
+                            icon = Icons.Rounded.Today
+                        )
                         CompactStatTile(
                             "طلبات متأخرة",
                             lateCount.toString(),
                             if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary,
                             MaterialTheme.colorScheme.surface,
-                            Modifier.weight(1f)
-                        , compact = true)
+                            Modifier.fillMaxWidth(),
+                            icon = Icons.Rounded.WarningAmber
+                        )
                         CompactStatTile(
                             "ذمم الزبائن",
                             MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy),
                             MaterialTheme.colorScheme.secondary,
                             MaterialTheme.colorScheme.surface,
-                            Modifier.weight(1f)
-                        , privacyMode = privacy, compact = true)
+                            Modifier.fillMaxWidth(),
+                            icon = Icons.Rounded.AccountBalanceWallet,
+                            privacyMode = privacy
+                        )
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
