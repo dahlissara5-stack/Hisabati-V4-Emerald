@@ -36,6 +36,7 @@ import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.SectionPdfExportButton
+import com.example.ui.components.RecordActionIconButton
 import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
@@ -375,15 +376,13 @@ private fun ClientsBookAndServiceSection(
                                 contentDescription = "سجل الزبونة"
                             )
                         }
-                        IconButton(onClick = {
+                        RecordActionIconButton(onClick = {
                             editingCustomerId = customer.id
                             customerName = customer.name; customerPhone = customer.phone
                             customerAddress = customer.address; customerNotes = customer.notes
-                        }) { Icon(Icons.Rounded.Edit, contentDescription = "تعديل ملف الزبونة") }
-                        IconButton(onClick = { viewModel.deleteSewingCustomer(customer.id) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف ملف الزبونة",
-                                tint = MaterialTheme.colorScheme.error)
-                        }
+                        }, icon = Icons.Rounded.Edit, contentDescription = "تعديل ملف الزبونة")
+                        RecordActionIconButton(onClick = { viewModel.deleteSewingCustomer(customer.id) },
+                            icon = Icons.Rounded.DeleteOutline, contentDescription = "حذف ملف الزبونة", destructive = true)
                     }
                     val customerKey = "customer:${customer.id}"
                     if (customerKey in expandedProfiles) {
@@ -812,16 +811,15 @@ private fun ClientsBookAndServiceSection(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 TextButton(onClick = { onStartOrderForClient(m.name, m.phone, summary) }) { Text("استخدام في طلبية") }
-                                IconButton(onClick = {
+                                RecordActionIconButton(onClick = {
                                     editingMeasurementId = m.id; mName = m.name; mPhone = m.phone
                                     mGarmentType = m.garmentType; mLen = m.len; mWidth = m.width; mSh = m.shoulder
                                     mChest = m.chest; mWaist = m.waist; mHip = m.hip
                                     mSleeve = m.sleeve; mNote = m.note
                                     mModelImages = m.modelImageUris.split("\\n").filter { it.isNotBlank() }
-                                }) { Icon(Icons.Rounded.Edit, contentDescription = "تعديل المقاسات") }
-                                IconButton(onClick = { viewModel.deleteMeasurement(m.id) }) {
-                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
-                                }
+                                }, icon = Icons.Rounded.Edit, contentDescription = "تعديل المقاسات")
+                                RecordActionIconButton(onClick = { viewModel.deleteMeasurement(m.id) },
+                                    icon = Icons.Rounded.DeleteOutline, contentDescription = "حذف المقاسات", destructive = true)
                             }
                         }
                     }
