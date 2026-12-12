@@ -258,7 +258,6 @@ fun TreasuryScreen(
                 Spacer(Modifier.height(12.dp))
                 SandooqiActionButton(
                     onClick = { viewModel.setMonthCloseDialog(true) },
-                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -267,12 +266,12 @@ fun TreasuryScreen(
                     Icon(
                         imageVector = Icons.Rounded.EventAvailable,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.onPrimary
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = "إغلاق الشهر وترحيل الفائض",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold
                     )
                 }
