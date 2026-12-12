@@ -79,18 +79,22 @@ fun SandooqiCard(
         Box(
             modifier = Modifier.fillMaxWidth().clip(cardShape).background(cardBrush)
         ) {
-            Box(
-                Modifier.align(Alignment.TopEnd).size(142.dp).offset(x = 38.dp, y = (-58).dp).blur(32.dp)
-                    .background(Brush.radialGradient(listOf(cardHighlight.copy(alpha = if (lightSurface) 0.24f else 0.34f), Color.Transparent)), CircleShape)
-            )
-            Box(
-                Modifier.align(Alignment.BottomStart).size(112.dp).offset(x = (-42).dp, y = 52.dp).blur(28.dp)
-                    .background(Brush.radialGradient(listOf(palettePrimary.copy(alpha = if (lightSurface) 0.14f else 0.26f), Color.Transparent)), CircleShape)
-            )
-            Box(
-                Modifier.align(Alignment.TopCenter).fillMaxWidth(0.82f).height(1.5.dp)
-                    .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (lightSurface) 0.96f else 0.58f), cardHighlight.copy(alpha = 0.52f), Color.Transparent)))
-            )
+            // Decorative glass glows must not participate in intrinsic measurement.
+            // Otherwise their 142dp/112dp sizes force short transaction cards to become tall.
+            Box(Modifier.matchParentSize()) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).size(142.dp).offset(x = 38.dp, y = (-58).dp).blur(32.dp)
+                        .background(Brush.radialGradient(listOf(cardHighlight.copy(alpha = if (lightSurface) 0.24f else 0.34f), Color.Transparent)), CircleShape)
+                )
+                Box(
+                    Modifier.align(Alignment.BottomStart).size(112.dp).offset(x = (-42).dp, y = 52.dp).blur(28.dp)
+                        .background(Brush.radialGradient(listOf(palettePrimary.copy(alpha = if (lightSurface) 0.14f else 0.26f), Color.Transparent)), CircleShape)
+                )
+                Box(
+                    Modifier.align(Alignment.TopCenter).fillMaxWidth(0.82f).height(1.5.dp)
+                        .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (lightSurface) 0.96f else 0.58f), cardHighlight.copy(alpha = 0.52f), Color.Transparent)))
+                )
+            }
             Column(
                 modifier = Modifier.fillMaxWidth().animateContentSize(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)),
                 content = content
