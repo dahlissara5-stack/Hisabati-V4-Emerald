@@ -11,6 +11,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import com.example.ui.components.MoneyText
+import com.example.ui.components.SandooqiActionButton
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -580,7 +581,12 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                Button(onClick = { pendingMonthlyObligation.value = obligation }) {
+                                SandooqiActionButton(
+                                    onClick = { pendingMonthlyObligation.value = obligation },
+                                    modifier = Modifier.widthIn(min = 132.dp)
+                                ) {
+                                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(6.dp))
                                     Text("تسجيل المصروف")
                                 }
                             }
@@ -744,14 +750,20 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.payObligationMonth(
-                        obligation,
-                        state.currentYM,
-                        "home-monthly-${obligation.id}-${state.currentYM}"
-                    )
-                    pendingMonthlyObligation.value = null
-                }) { Text("نعم، سجّل المصروف") }
+                SandooqiActionButton(
+                    onClick = {
+                        viewModel.payObligationMonth(
+                            obligation,
+                            state.currentYM,
+                            "home-monthly-${obligation.id}-${state.currentYM}"
+                        )
+                        pendingMonthlyObligation.value = null
+                    }
+                ) {
+                    Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("نعم، سجّل المصروف")
+                }
             },
             dismissButton = {
                 TextButton(onClick = { pendingMonthlyObligation.value = null }) { Text("لاحقاً") }
