@@ -1,7 +1,6 @@
 package com.example
 
 import android.app.Application
-import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.local.CreditorDebtEntity
 import com.example.data.local.CustomerMeasurementEntity
@@ -47,7 +46,6 @@ class SewingCustomerLinkIntegrityTest {
 
     @After
     fun tearDown() {
-        viewModel.clearForTest()
         db.close()
         Dispatchers.resetMain()
     }
