@@ -61,9 +61,15 @@ fun SandooqiCard(
     val palettePrimary = MaterialTheme.colorScheme.primary
     val paletteSecondary = MaterialTheme.colorScheme.secondary
     val paletteTertiary = MaterialTheme.colorScheme.tertiary
-    val glassBase = if (lightSurface) Color(0xF5FFFFFF) else containerColor.copy(alpha = 0.84f)
+    val glassBase = if (lightSurface) Color(0xEFFFFFFF) else containerColor.copy(alpha = 0.82f)
     val cardBrush = Brush.linearGradient(
-        listOf(glassBase, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (lightSurface) 0.62f else 0.72f), containerColor.copy(alpha = if (lightSurface) 0.88f else 0.92f))
+        colors = listOf(
+            glassBase,
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (lightSurface) 0.48f else 0.62f),
+            containerColor.copy(alpha = if (lightSurface) 0.84f else 0.90f)
+        ),
+        start = Offset.Zero,
+        end = Offset.Infinite
     )
     // Respect each card's requested outline tint and give list/card groups a clearer edge.
     val cardBorder = borderColor.copy(alpha = if (lightSurface) 0.34f else 0.46f)
@@ -72,7 +78,7 @@ fun SandooqiCard(
         shape = cardShape,
         color = Color.Transparent,
         tonalElevation = 0.dp,
-        shadowElevation = if (lightSurface) 4.dp else 3.dp,
+        shadowElevation = if (lightSurface) 7.dp else 6.dp,
         border = BorderStroke(1.dp, Brush.linearGradient(listOf(cardBorder, paletteSecondary.copy(alpha = 0.38f), cardHighlight.copy(alpha = 0.58f)))),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -90,9 +96,19 @@ fun SandooqiCard(
                     Modifier.align(Alignment.BottomStart).size(112.dp).offset(x = (-42).dp, y = 52.dp).blur(28.dp)
                         .background(Brush.radialGradient(listOf(palettePrimary.copy(alpha = if (lightSurface) 0.14f else 0.26f), Color.Transparent)), CircleShape)
                 )
+                // A restrained specular rim makes the surface read as glass without
+                // adding height or changing the width of any existing content row.
                 Box(
-                    Modifier.align(Alignment.TopCenter).fillMaxWidth(0.82f).height(1.5.dp)
-                        .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (lightSurface) 0.96f else 0.58f), cardHighlight.copy(alpha = 0.52f), Color.Transparent)))
+                    Modifier.align(Alignment.TopCenter).fillMaxWidth(0.86f).height(1.5.dp)
+                        .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (lightSurface) 0.98f else 0.72f), cardHighlight.copy(alpha = 0.58f), Color.Transparent)))
+                )
+                Box(
+                    Modifier.align(Alignment.CenterStart).fillMaxHeight(0.72f).width(1.dp)
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (lightSurface) 0.48f else 0.24f), Color.Transparent)))
+                )
+                Box(
+                    Modifier.align(Alignment.BottomEnd).fillMaxWidth(0.58f).height(1.dp)
+                        .background(Brush.horizontalGradient(listOf(Color.Transparent, paletteSecondary.copy(alpha = if (lightSurface) 0.20f else 0.30f), Color.Transparent)))
                 )
             }
             Column(
