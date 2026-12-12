@@ -214,6 +214,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         }
         item {
             DashboardGlassCard(
+                onClick = { viewModel.selectTab(MainNavTab.TREASURY) },
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.Transparent,
                 shape = MaterialTheme.shapes.large,
@@ -970,7 +971,7 @@ private fun DashboardExpenseDonut(
         animationSpec = tween(900, easing = FastOutSlowInEasing),
         label = "dashboard_expense_reveal"
     )
-    Surface(
+    DashboardGlassCard(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(22.dp),
