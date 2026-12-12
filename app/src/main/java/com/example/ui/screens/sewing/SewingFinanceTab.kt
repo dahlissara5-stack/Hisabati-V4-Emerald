@@ -388,7 +388,7 @@ private fun SewingFinanceDashboardAndCashbox(
             SectionHeader(title = "ملخص الخدمات والمشاريع", icon = Icons.Rounded.Assessment)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CompactCompactStatTile("هامش الخدمات المسجل", MoneyFormat.formatDzd(svcProfitTotal, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
+                CompactStatTile("هامش الخدمات المسجل", MoneyFormat.formatDzd(svcProfitTotal, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
                 CompactStatTile("هامش المشاريع المسجل", MoneyFormat.formatDzd(prjProfitTotal, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
             }
             Spacer(Modifier.height(6.dp))
