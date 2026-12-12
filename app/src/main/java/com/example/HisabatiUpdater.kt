@@ -61,10 +61,18 @@ object HisabatiUpdater {
                     return@withContext null
                 }
                 val assets = release.optJSONArray("assets") ?: error("ملف التحديث غير مرفق")
+                // Never choose the first APK: releases contain both independent applications.
+                // Select only the APK whose identity matches the currently installed package.
+                val expectedAssetName = if (BuildConfig.APPLICATION_ID.endsWith(".second")) {
+                    "Hisabati-V4-Emerald-App2-Release.apk"
+                } else {
+                    "Hisabati-V4-Emerald-Release.apk"
+                }
                 var selectedUpdate: AvailableAppUpdate? = null
                 for (i in 0 until assets.length()) {
                     val asset = assets.optJSONObject(i) ?: continue
                     val name = asset.optString("name")
+                    if (name != expectedAssetName) continue
                     val url = asset.optString("browser_download_url")
                     if (name.endsWith(".apk", ignoreCase = true) && url.startsWith("https://")) {
                         val digest = asset.optString("digest")
@@ -118,6 +126,12 @@ object HisabatiUpdater {
                     )
                 ) {
                     error("فشل التحقق من سلامة التحديث (SHA-256). لن يتم تثبيت الملف.")
+                }
+                // A valid checksum is not enough: the APK must update this exact installed app.
+                val archiveInfo = context.packageManager.getPackageArchiveInfo(temp.absolutePath, 0)
+                    ?: error("ملف APK غير صالح")
+                if (archiveInfo.packageName != context.packageName) {
+                    error("ملف التحديث لا يخص هذا التطبيق. تم إيقاف التثبيت لحماية بياناتك.")
                 }
                 if (output.exists() && !output.delete()) {
                     error("تعذر استبدال ملف التحديث السابق")
