@@ -3116,25 +3116,35 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val sameNameProfiles = allCustomers.filter { normalize(it.name) == normalize(customer.name) }
             val uniqueName = sameNameProfiles.singleOrNull()?.id == customerId
             val customerPhone = customer.phone.filter(Char::isDigit)
+            // A legacy order/measurement can be linked only when the combined name+phone
+            // identity belongs to exactly one profile. Duplicate profiles must remain unlinked.
+            val sameIdentityProfiles = allCustomers.filter {
+                normalize(it.name) == normalize(customer.name) &&
+                    customerPhone.isNotBlank() &&
+                    it.phone.filter(Char::isDigit) == customerPhone
+            }
+            val uniqueIdentity = sameIdentityProfiles.singleOrNull()?.id == customerId
             var ordersLinked = 0
             var servicesLinked = 0
             var measurementsLinked = 0
             var debtsLinked = 0
 
-            orderDao.getAll().filter { order ->
-                order.customerId == null && normalize(order.client) == normalize(customer.name) &&
-                    customerPhone.isNotBlank() && order.phone.filter(Char::isDigit) == customerPhone
-            }.forEach { order ->
-                orderDao.update(order.copy(customerId = customerId))
-                ordersLinked++
-            }
+            if (uniqueIdentity) {
+                orderDao.getAll().filter { order ->
+                    order.customerId == null && normalize(order.client) == normalize(customer.name) &&
+                        order.phone.filter(Char::isDigit) == customerPhone
+                }.forEach { order ->
+                    orderDao.update(order.copy(customerId = customerId))
+                    ordersLinked++
+                }
 
-            measDao.getAll().filter { measurement ->
-                measurement.customerId == null && normalize(measurement.name) == normalize(customer.name) &&
-                    customerPhone.isNotBlank() && measurement.phone.filter(Char::isDigit) == customerPhone
-            }.forEach { measurement ->
-                measDao.update(measurement.copy(customerId = customerId))
-                measurementsLinked++
+                measDao.getAll().filter { measurement ->
+                    measurement.customerId == null && normalize(measurement.name) == normalize(customer.name) &&
+                        measurement.phone.filter(Char::isDigit) == customerPhone
+                }.forEach { measurement ->
+                    measDao.update(measurement.copy(customerId = customerId))
+                    measurementsLinked++
+                }
             }
 
             if (uniqueName) {
