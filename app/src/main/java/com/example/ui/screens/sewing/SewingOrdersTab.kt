@@ -248,6 +248,7 @@ private fun OrderListControls(
     var statusFilter by remember { mutableStateOf("all") } // all, open, today, done, cancelled, late
     var sortBy by remember { mutableStateOf("due") } // due, new, old
     var pendingDeleteOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
+    var pendingEditOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
 
     val filteredOrders = remember(state.orders, search, statusFilter, sortBy, today) {
         val q = search.trim().lowercase()
@@ -753,6 +754,9 @@ private fun OrderListControls(
                                 },
                                 modifier = Modifier
                             ) { Text("وصل") }
+                            IconButton(onClick = { pendingEditOrder = order }) {
+                                Icon(Icons.Rounded.Edit, contentDescription = "تعديل الطلبية", tint = MaterialTheme.colorScheme.primary)
+                            }
                             IconButton(onClick = { onCancelOrder(order) }) {
                                 Icon(Icons.Rounded.Cancel, contentDescription = "إلغاء الطلبية", tint = ExpenseRed)
                             }
@@ -826,6 +830,7 @@ private fun OrderListControls(
                             }
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            TextButton(onClick = { pendingEditOrder = order }) { Text("تعديل البيانات") }
                             TextButton(onClick = { pendingDeleteOrder = order }) { Text("حذف من الدفتر") }
                         }
                     }
@@ -834,6 +839,16 @@ private fun OrderListControls(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.72f))
                 }
             }
+        }
+        pendingEditOrder?.let { orderToEdit ->
+            EditTailoringOrderDialog(
+                order = orderToEdit,
+                onDismiss = { pendingEditOrder = null },
+                onSave = { updated ->
+                    viewModel.updateTailoringOrder(updated)
+                    pendingEditOrder = null
+                }
+            )
         }
         pendingDeleteOrder?.let { orderToDelete ->
             AlertDialog(
@@ -860,6 +875,71 @@ private fun OrderListControls(
             )
         }
     }
+}
+
+
+@Composable
+private fun EditTailoringOrderDialog(
+    order: TailoringOrderEntity,
+    onDismiss: () -> Unit,
+    onSave: (TailoringOrderEntity) -> Unit
+) {
+    var client by remember(order.id) { mutableStateOf(order.client) }
+    var phone by remember(order.id) { mutableStateOf(order.phone) }
+    var item by remember(order.id) { mutableStateOf(order.item) }
+    var totalText by remember(order.id) { mutableStateOf(MoneyFormat.formatNumberOnly(order.totalCents)) }
+    var dueDate by remember(order.id) { mutableStateOf(order.dueDateISO) }
+    var fittingDate by remember(order.id) { mutableStateOf(order.fittingDateISO) }
+    var note by remember(order.id) { mutableStateOf(order.note) }
+    val totalCents = MoneyFormat.parseToCents(totalText)
+    val netCollected = (order.paidCents - order.refundedCents).coerceAtLeast(0L)
+    val valid = client.isNotBlank() && item.isNotBlank() &&
+        totalCents != null && totalCents > 0L && totalCents >= netCollected
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("تعديل الطلبية #${order.id}") },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(client, { client = it }, label = { Text("اسم الزبونة") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(phone, { phone = it }, label = { Text("رقم الهاتف") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+                OutlinedTextField(item, { item = it }, label = { Text("الموديل / نوع الطلبية") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(totalText, { totalText = it }, label = { Text("السعر الإجمالي (دج)") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                OutlinedTextField(dueDate, { dueDate = it }, label = { Text("موعد التسليم (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(fittingDate, { fittingDate = it }, label = { Text("موعد البروفة (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(note, { note = it }, label = { Text("ملاحظات") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                Text(
+                    "سيتم الحفاظ على الدفعات والاستردادات والمخزون ومرحلة التنفيذ. لا يمكن خفض السعر عن صافي المبلغ المحصّل.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (totalCents != null && totalCents < netCollected) {
+                    Text("السعر الجديد أقل من صافي المبلغ المحصّل: ${MoneyFormat.formatDzd(netCollected)}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                enabled = valid,
+                onClick = {
+                    onSave(order.copy(
+                        client = client.trim(),
+                        phone = phone.trim(),
+                        item = item.trim(),
+                        totalCents = totalCents ?: order.totalCents,
+                        dueDateISO = dueDate.trim(),
+                        fittingDateISO = fittingDate.trim(),
+                        note = note.trim()
+                    ))
+                },
+                modifier = Modifier.testTag("save_sewing_order_edit_button")
+            ) { Text("حفظ التعديلات") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
+    )
 }
 
 @Composable
