@@ -213,7 +213,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
-            Surface(
+            DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.Transparent,
                 shape = MaterialTheme.shapes.large,
@@ -402,7 +402,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
-            Surface(
+            DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
                 shape = MaterialTheme.shapes.medium,
@@ -508,7 +508,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
-            Surface(
+            DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
                 shape = RoundedCornerShape(16.dp),
@@ -681,7 +681,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         }
         item {
             val workshop = state.workshopSummary
-            Surface(
+            DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
                 shape = MaterialTheme.shapes.medium,
@@ -705,7 +705,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
-            Surface(
+            DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
                 shape = MaterialTheme.shapes.medium,
@@ -769,6 +769,69 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
 }
 
 @Composable
+private fun DashboardGlassCard(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surface,
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(22.dp),
+    border: androidx.compose.foundation.BorderStroke? = null,
+    tonalElevation: androidx.compose.ui.unit.Dp = 0.dp,
+    shadowElevation: androidx.compose.ui.unit.Dp = 10.dp,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit
+) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val glassColors = if (dark) {
+        listOf(Color(0xC91A2945), Color(0xB9142038), Color(0xD0182D49))
+    } else {
+        listOf(Color(0xDDFBFCFF), Color(0xCDE8EEFF), Color(0xDDF7F1FF))
+    }
+    val edgeColors = if (dark) {
+        listOf(Color(0x8057D7FF), Color(0x665F8BFF), Color(0x8065E6C2))
+    } else {
+        listOf(Color(0xBFFFFFFF), Color(0x9960A5FA), Color(0x997C6BFA))
+    }
+    val glassBorder = androidx.compose.foundation.BorderStroke(
+        1.dp,
+        Brush.linearGradient(edgeColors)
+    )
+    val panelContent: @Composable () -> Unit = {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .background(Brush.linearGradient(glassColors))
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(Brush.horizontalGradient(edgeColors))
+            )
+            content()
+        }
+    }
+    if (onClick == null) {
+        Surface(
+            modifier = modifier,
+            color = Color.Transparent,
+            shape = shape,
+            border = glassBorder,
+            tonalElevation = 0.dp,
+            shadowElevation = shadowElevation
+        ) { panelContent() }
+    } else {
+        Surface(
+            onClick = onClick,
+            modifier = modifier,
+            color = Color.Transparent,
+            shape = shape,
+            border = glassBorder,
+            tonalElevation = 0.dp,
+            shadowElevation = shadowElevation
+        ) { panelContent() }
+    }
+}
+
+@Composable
 private fun AccountBalanceLine(title: String, amount: Long, icon: ImageVector, tint: Color, privacy: Boolean) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Surface(shape = RoundedCornerShape(10.dp), color = tint.copy(alpha = 0.12f), modifier = Modifier.size(38.dp)) {
@@ -825,7 +888,7 @@ private fun DashboardStat(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Surface(
+    DashboardGlassCard(
         onClick = onClick,
         modifier = modifier,
         color = surface,
@@ -983,7 +1046,7 @@ private fun DashboardSmartAdvisor(insights: List<String>, privacy: Boolean) {
             }
         }
     }
-    Surface(
+    DashboardGlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
