@@ -61,49 +61,38 @@ fun SandooqiCard(
     val palettePrimary = MaterialTheme.colorScheme.primary
     val paletteSecondary = MaterialTheme.colorScheme.secondary
     val paletteTertiary = MaterialTheme.colorScheme.tertiary
-    val cardBrush = if (lightSurface) {
-        Brush.linearGradient(
-            listOf(
-                containerColor,
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f),
-                containerColor
-            )
-        )
-    } else {
-        Brush.linearGradient(
-            listOf(
-                containerColor,
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f),
-                containerColor
-            )
-        )
-    }
+    val glassBase = if (lightSurface) Color(0xF5FFFFFF) else containerColor.copy(alpha = 0.84f)
+    val cardBrush = Brush.linearGradient(
+        listOf(glassBase, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (lightSurface) 0.62f else 0.72f), containerColor.copy(alpha = if (lightSurface) 0.88f else 0.92f))
+    )
     // Respect each card's requested outline tint and give list/card groups a clearer edge.
     val cardBorder = borderColor.copy(alpha = if (lightSurface) 0.34f else 0.46f)
     val cardHighlight = if (lightSurface) paletteSecondary else paletteTertiary
     Surface(
         shape = cardShape,
-        color = containerColor,
-        tonalElevation = if (lightSurface) 2.dp else 1.dp,
+        color = Color.Transparent,
+        tonalElevation = 0.dp,
         shadowElevation = if (lightSurface) 4.dp else 3.dp,
         border = BorderStroke(1.dp, Brush.linearGradient(listOf(cardBorder, paletteSecondary.copy(alpha = 0.38f), cardHighlight.copy(alpha = 0.58f)))),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(cardBrush)
+            modifier = Modifier.fillMaxWidth().clip(cardShape).background(cardBrush)
         ) {
             Box(
-                Modifier.align(Alignment.TopEnd).padding(end = 14.dp, top = 0.dp)
-                    .fillMaxWidth(0.28f).height(2.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(Brush.horizontalGradient(listOf(Color.Transparent, cardHighlight.copy(alpha = 0.62f))))
+                Modifier.align(Alignment.TopEnd).size(142.dp).offset(x = 38.dp, y = (-58).dp).blur(32.dp)
+                    .background(Brush.radialGradient(listOf(cardHighlight.copy(alpha = if (lightSurface) 0.24f else 0.34f), Color.Transparent)), CircleShape)
+            )
+            Box(
+                Modifier.align(Alignment.BottomStart).size(112.dp).offset(x = (-42).dp, y = 52.dp).blur(28.dp)
+                    .background(Brush.radialGradient(listOf(palettePrimary.copy(alpha = if (lightSurface) 0.14f else 0.26f), Color.Transparent)), CircleShape)
+            )
+            Box(
+                Modifier.align(Alignment.TopCenter).fillMaxWidth(0.82f).height(1.5.dp)
+                    .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (lightSurface) 0.96f else 0.58f), cardHighlight.copy(alpha = 0.52f), Color.Transparent)))
             )
             Column(
-                modifier = Modifier.fillMaxWidth().animateContentSize(
-                    animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)
-                ),
+                modifier = Modifier.fillMaxWidth().animateContentSize(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)),
                 content = content
             )
         }
