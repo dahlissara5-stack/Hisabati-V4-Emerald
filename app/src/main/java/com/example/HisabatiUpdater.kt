@@ -64,7 +64,7 @@ object HisabatiUpdater {
                 // Never choose the first APK: releases contain both independent applications.
                 // Select only the APK whose identity matches the currently installed package.
                 val expectedAssetName = if (BuildConfig.APPLICATION_ID.endsWith(".second")) {
-                    "Hisabati-V4-Emerald-App2-Release.apk"
+                    "ZZZ-Hisabati-V4-Emerald-App2-Release.apk"
                 } else {
                     "Hisabati-V4-Emerald-Release.apk"
                 }
