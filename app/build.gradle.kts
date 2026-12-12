@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.sandooqi.dzappk.emerald"
     minSdk = 24
     targetSdk = 36
-    versionCode = 41
-    versionName = "2.31"
+    versionCode = 42
+    versionName = "2.32"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -48,6 +48,14 @@ android {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("release")
+    }
+    secondRelease {
+      initWith(getByName("release"))
+      applicationIdSuffix = ".second"
+      versionCode = 42
+      versionName = "2.32"
+      resValue("string", "app_name", "حساباتي 2")
+      matchingFallbacks += listOf("release")
     }
     debug {
       applicationIdSuffix = ".test"
