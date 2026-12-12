@@ -233,8 +233,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                                 dashboardGradient
                             )
                         )
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
                         Modifier.fillMaxWidth(),
@@ -905,7 +905,7 @@ private fun DashboardStat(
         tonalElevation = 2.dp,
         shadowElevation = 5.dp
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(
                 Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50))
                     .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.55f), accent, MaterialTheme.colorScheme.tertiary)))
@@ -913,14 +913,14 @@ private fun DashboardStat(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
+                        .size(34.dp)
                         .shadow(7.dp, RoundedCornerShape(13.dp), ambientColor = accent.copy(alpha = 0.18f), spotColor = accent.copy(alpha = 0.28f))
                         .clip(RoundedCornerShape(13.dp))
                         .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.34f), accent.copy(alpha = 0.12f), MaterialTheme.colorScheme.surface)))
                         .then(Modifier),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
                 }
                 Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 2, softWrap = true)
             }
