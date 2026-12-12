@@ -458,23 +458,23 @@ fun ReportsScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    CompactStatTile("الرصيد المرحّل", MoneyFormat.formatDzd(combinedOpeningCents, privacy), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
-                    StatTile("إيرادات الشهر", MoneyFormat.formatDzd(rep.combinedIncomeCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    CompactCompactStatTile("الرصيد المرحّل", MoneyFormat.formatDzd(combinedOpeningCents, privacy), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    CompactStatTile("إيرادات الشهر", MoneyFormat.formatDzd(rep.combinedIncomeCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatTile("المصاريف العادية", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
-                    StatTile("تسديد الديون", MoneyFormat.formatDzd(debtPaymentsCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    CompactStatTile("المصاريف العادية", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    CompactStatTile("تسديد الديون", MoneyFormat.formatDzd(debtPaymentsCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatTile("المبالغ المستردة", MoneyFormat.formatDzd(rep.combinedRefundOutCents, privacy), MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
-                    StatTile("الصرف النقدي", MoneyFormat.formatDzd(rep.combinedOutCashCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    CompactStatTile("المبالغ المستردة", MoneyFormat.formatDzd(rep.combinedRefundOutCents, privacy), MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    CompactStatTile("الصرف النقدي", MoneyFormat.formatDzd(rep.combinedOutCashCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatTile("الرصيد الختامي", MoneyFormat.formatDzd(rep.combinedBalanceCents, privacy), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
-                    StatTile("صافي حركة الشهر", MoneyFormat.formatDzd(rep.combinedNetFlowCents, privacy), if (net >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    CompactStatTile("الرصيد الختامي", MoneyFormat.formatDzd(rep.combinedBalanceCents, privacy), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    CompactStatTile("صافي حركة الشهر", MoneyFormat.formatDzd(rep.combinedNetFlowCents, privacy), if (net >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                 }
                 Spacer(Modifier.height(10.dp))
                 SandooqiActionButton(
@@ -498,14 +498,14 @@ fun ReportsScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatTile(
+                    CompactStatTile(
                         "عدد الطلبيات غير الملغاة",
                         monthlyActiveSewingOrders.size.toString(),
                         MaterialTheme.colorScheme.primary,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
                     )
-                    StatTile(
+                    CompactStatTile(
                         "المبيعات",
                         MoneyFormat.formatDzd(sewingSalesCents, privacy),
                         IncomeGreen,
@@ -515,14 +515,14 @@ fun ReportsScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatTile(
+                    CompactStatTile(
                         "المبالغ المقبوضة",
                         MoneyFormat.formatDzd(sewingCollectedCents, privacy),
                         IncomeGreen,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
                     , privacyMode = privacy)
-                    StatTile(
+                    CompactStatTile(
                         "المواد واللوازم المسجلة",
                         MoneyFormat.formatDzd(sewingCostsCents, privacy),
                         ExpenseRed,
@@ -532,14 +532,14 @@ fun ReportsScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatTile(
+                    CompactStatTile(
                         "المحصّل بعد التكاليف المسجلة",
                         MoneyFormat.formatDzd(sewingRealizedNetCents, privacy),
                         if (sewingRealizedNetCents >= 0L) IncomeGreen else ExpenseRed,
                         MaterialTheme.colorScheme.surface,
                         Modifier.weight(1f)
                     , privacyMode = privacy)
-                    StatTile(
+                    CompactStatTile(
                         "المبيعات بعد التكاليف المسجلة",
                         MoneyFormat.formatDzd(sewingExpectedNetCents, privacy),
                         if (sewingExpectedNetCents >= 0L) IncomeGreen else ExpenseRed,
