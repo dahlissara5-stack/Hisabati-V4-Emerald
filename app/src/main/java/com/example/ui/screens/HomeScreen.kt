@@ -210,17 +210,16 @@ fun HomeScreen(
                     subtitle = "وصول سريع بتصميم ثلاثي الأبعاد",
                     icon = Icons.Rounded.Apps
                 )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HomeFeatureTile("الخياطة", Icons.Rounded.ContentCut, VividViolet, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.SEWING) }
-                    HomeFeatureTile("الخزينة", Icons.Rounded.AccountBalanceWallet, EmeraldBright, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.TREASURY) }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HomeFeatureTile("المعاملات", Icons.Rounded.SwapHoriz, HotBlue, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
-                    HomeFeatureTile("مصروف العائلة", Icons.Rounded.Groups, VividCoral, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HomeFeatureTile("التقارير", Icons.Rounded.BarChart, VividGold, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.REPORTS) }
-                    HomeFeatureTile("تنظيم الميزانية", Icons.Rounded.Savings, VividTeal, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.BUDGET) }
+                Column(
+                    Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    HomeFeatureTile("الخياطة", Icons.Rounded.ContentCut, VividViolet, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.SEWING) }
+                    HomeFeatureTile("الخزينة", Icons.Rounded.AccountBalanceWallet, EmeraldBright, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.TREASURY) }
+                    HomeFeatureTile("المعاملات", Icons.Rounded.SwapHoriz, HotBlue, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    HomeFeatureTile("مصروف العائلة", Icons.Rounded.Groups, VividCoral, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    HomeFeatureTile("التقارير", Icons.Rounded.BarChart, VividGold, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.REPORTS) }
+                    HomeFeatureTile("تنظيم الميزانية", Icons.Rounded.Savings, VividTeal, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.BUDGET) }
                 }
             }
         }
@@ -1291,7 +1290,7 @@ private fun HomeFeatureTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val tileShape = RoundedCornerShape(25.dp)
+    val tileShape = RoundedCornerShape(23.dp)
     val subtitle = when (label) {
         "الخياطة" -> "إدارة الورشة والطلبات"
         "الخزينة" -> "الأرصدة والحسابات"
@@ -1303,42 +1302,95 @@ private fun HomeFeatureTile(
     }
     val lightSurface = MaterialTheme.colorScheme.background.red > 0.5f
     Surface(
-        modifier = modifier.heightIn(min = 148.dp)
-            .shadow(if (lightSurface) 12.dp else 8.dp, tileShape, clip = false)
-            .clip(tileShape).clickable(onClick = onClick),
+        modifier = modifier
+            .heightIn(min = 88.dp)
+            .shadow(if (lightSurface) 11.dp else 8.dp, tileShape, clip = false)
+            .clip(tileShape)
+            .clickable(onClick = onClick),
         shape = tileShape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.2.dp, accent.copy(alpha = if (lightSurface) 0.48f else 0.58f)),
-        tonalElevation = 4.dp,
+        color = Color.Transparent,
+        border = BorderStroke(
+            1.2.dp,
+            Brush.linearGradient(
+                listOf(
+                    Color.White.copy(alpha = if (lightSurface) 0.92f else 0.34f),
+                    accent.copy(alpha = if (lightSurface) 0.58f else 0.72f),
+                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.42f)
+                )
+            )
+        ),
+        tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
-        Box {
-            Box(Modifier.fillMaxSize().background(Brush.linearGradient(
-                listOf(accent.copy(alpha = if (lightSurface) 0.25f else 0.30f),
-                    MaterialTheme.colorScheme.surface,
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f)),
-                start = Offset(0f, 0f), end = Offset(540f, 660f)
-            )))
-            Box(Modifier.align(Alignment.TopEnd).offset(x = 22.dp, y = (-25).dp)
-                .size(104.dp).clip(CircleShape).background(accent.copy(alpha = 0.14f))
-                .border(1.dp, accent.copy(alpha = 0.20f), CircleShape))
-            Box(Modifier.align(Alignment.BottomStart).offset(x = (-26).dp, y = 30.dp)
-                .size(70.dp).clip(CircleShape).background(accent.copy(alpha = 0.10f)))
-            Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 13.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                DimensionalGlyph(icon = icon, contentDescription = label, tint = accent, modifier = Modifier.size(62.dp))
-                Text(label, color = MaterialTheme.colorScheme.onSurface,
-                    fontFamily = AlexandriaDisplayFontFamily, fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.sp, maxLines = 1)
-                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall, fontSize = 9.sp,
-                    maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                Box(Modifier.width(42.dp).height(3.dp).clip(RoundedCornerShape(50))
-                    .background(Brush.horizontalGradient(listOf(accent, accent.copy(alpha = 0.22f)))))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clip(tileShape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            accent.copy(alpha = if (lightSurface) 0.22f else 0.28f),
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (lightSurface) 0.72f else 0.58f)
+                        ),
+                        start = Offset.Zero,
+                        end = Offset(900f, 260f)
+                    )
+                )
+        ) {
+            // Decorative blooms remain in a match-parent overlay and cannot set tile height.
+            Box(Modifier.matchParentSize()) {
+                Box(
+                    Modifier.align(Alignment.CenterEnd).offset(x = 30.dp).size(116.dp)
+                        .clip(CircleShape)
+                        .background(accent.copy(alpha = if (lightSurface) 0.10f else 0.16f))
+                )
+                Box(
+                    Modifier.align(Alignment.BottomStart).offset(x = (-30).dp, y = 34.dp)
+                        .size(72.dp).clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.09f))
+                )
+                Box(
+                    Modifier.align(Alignment.TopCenter).fillMaxWidth(0.88f).height(1.2.dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color.Transparent, Color.White.copy(alpha = if (lightSurface) 0.92f else 0.42f), accent.copy(alpha = 0.46f), Color.Transparent)
+                            )
+                        )
+                )
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).align(Alignment.TopCenter)
-                .background(Color.White.copy(alpha = if (lightSurface) 0.82f else 0.16f)))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                DimensionalGlyph(icon = icon, contentDescription = label, tint = accent, modifier = Modifier.size(54.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        label,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontFamily = AlexandriaDisplayFontFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 15.sp,
+                        maxLines = 1
+                    )
+                    Text(
+                        subtitle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontSize = 11.sp,
+                        maxLines = 1
+                    )
+                }
+                Box(
+                    Modifier.size(30.dp).clip(CircleShape)
+                        .background(accent.copy(alpha = 0.12f))
+                        .border(1.dp, accent.copy(alpha = 0.30f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("‹", color = accent, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }
