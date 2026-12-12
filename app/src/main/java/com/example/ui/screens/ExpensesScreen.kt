@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.components.SectionPdfExportButton
+import com.example.ui.components.RecordActionIconButton
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -1524,18 +1525,23 @@ fun ExpensesScreen(
                                         !tx.name.startsWith("قسط خدمات:") &&
                                         !tx.name.startsWith("قسط فاسيليتي:")
                                     if (canEditExpense) {
-                                        IconButton(onClick = {
-                                            editingExpenseTransaction = tx
-                                            editExpenseName = tx.name
-                                            editExpenseAmount = MoneyFormat.formatNumberOnly(tx.amountCents)
-                                            editExpenseAccount = if (tx.accountId == "sewing") "sewing" else "family"
-                                        }) {
-                                            Icon(Icons.Rounded.Edit, contentDescription = "تعديل المصروف")
-                                        }
+                                        RecordActionIconButton(
+                                            onClick = {
+                                                editingExpenseTransaction = tx
+                                                editExpenseName = tx.name
+                                                editExpenseAmount = MoneyFormat.formatNumberOnly(tx.amountCents)
+                                                editExpenseAccount = if (tx.accountId == "sewing") "sewing" else "family"
+                                            },
+                                            icon = Icons.Rounded.Edit,
+                                            contentDescription = "تعديل المصروف"
+                                        )
                                     }
-                                    IconButton(onClick = { pendingDeleteTransaction = tx }) {
-                                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
-                                    }
+                                    RecordActionIconButton(
+                                        onClick = { pendingDeleteTransaction = tx },
+                                        icon = Icons.Rounded.DeleteOutline,
+                                        contentDescription = "حذف المصروف",
+                                        destructive = true
+                                    )
                                 }
                             }
                         }
