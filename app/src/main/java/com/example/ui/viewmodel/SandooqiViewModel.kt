@@ -2398,6 +2398,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
             var nextPaid = current.paidCents
             if (remaining > 0L && collectRemaining) {
+                if (existingDeliveryDebt != null) {
+                    failure = "يوجد دين مرتبط بهذه الطلبية؛ سجّل تحصيله من قسم الديون لتحديث رصيد الطلبية دون تكرار"
+                    return@withTransaction
+                }
                 val transactionId = txDao.insertIfNew(TransactionEntity(
                     ym = DateUtils.currentYM(),
                     dateISO = DateUtils.todayISO(),
@@ -2416,29 +2420,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 nextPaid += remaining
                 successMessage = "تم تسديد المتبقي وتسليم الطلبية"
             } else if (remaining > 0L) {
-                if (collectRemaining) {
-                    if (existingDeliveryDebt != null) {
-                        failure = "يوجد دين مرتبط بهذه الطلبية؛ سجّل تحصيله من قسم الديون لتحديث رصيد الطلبية دون تكرار"
-                        return@withTransaction
-                    }
-                    val transactionId = txDao.insertIfNew(TransactionEntity(
-                        ym = DateUtils.currentYM(),
-                        dateISO = DateUtils.todayISO(),
-                        accountId = "sewing",
-                        type = "in",
-                        category = "sew_in",
-                        name = "تسديد باقي طلبية (${current.client}): ${current.item}",
-                        amountCents = remaining,
-                        orderId = current.id,
-                        idempotencyKey = "order-delivery:${current.id}:${requestId.trim()}"
-                    ))
-                    if (transactionId == -1L) {
-                        failure = "سبق تسجيل تسديد هذه الطلبية؛ لم يُضف المبلغ مرة ثانية"
-                        return@withTransaction
-                    }
-                    nextPaid += remaining
-                    successMessage = "تم تسديد المتبقي وتسليم الطلبية"
-                } else if (existingDeliveryDebt != null) {
+                if (existingDeliveryDebt != null) {
                     successMessage = "تم تسليم الطلبية مع الإبقاء على الدين المسجل مسبقاً"
                 } else {
                     debtDao.insert(CreditorDebtEntity(
