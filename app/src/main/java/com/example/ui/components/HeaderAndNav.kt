@@ -286,7 +286,7 @@ fun SandooqiBottomNav(
                             )
                         )
                     )
-                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -353,7 +353,7 @@ private fun NavPrimaryItem(
                 imageVector = tabIcon(tab, selected, iconStyle),
                 contentDescription = label,
                 tint = if (selected) scheme.primary else scheme.onSurfaceVariant,
-                modifier = Modifier.size(if (selected) 23.dp else 21.dp)
+                modifier = Modifier.size(22.dp)
             )
             androidx.compose.animation.AnimatedVisibility(
                 visible = selected,
