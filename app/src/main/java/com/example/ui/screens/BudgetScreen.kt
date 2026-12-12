@@ -717,13 +717,13 @@ fun BudgetScreen(
                         shape = RoundedCornerShape(24.dp),
                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.09f),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)),
-                        modifier = Modifier.size(88.dp)
+                        modifier = Modifier.size(72.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             CircularProgressIndicator(
                                 progress = { animatedGoalPct },
-                                modifier = Modifier.size(70.dp),
-                                strokeWidth = 7.dp,
+                                modifier = Modifier.size(58.dp),
+                                strokeWidth = 6.dp,
                                 color = MaterialTheme.colorScheme.tertiary,
                                 trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f)
                             )
@@ -732,7 +732,7 @@ fun BudgetScreen(
                                     Icons.Rounded.Savings,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(18.dp)
                                 )
                                 Text(
                                     "${(pct * 100).toInt()}%",
