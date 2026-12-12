@@ -871,23 +871,36 @@ private fun AccountBalanceCard(
         balanceText.length > 17 -> 18.sp
         balanceText.length > 14 -> 20.sp
         balanceText.length > 11 -> 23.sp
-        else -> 27.sp
+        else -> 29.sp
     }
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(testTag),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp,
-        shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.42f))
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+        tonalElevation = 3.dp,
+        shadowElevation = 8.dp,
+        border = BorderStroke(
+            1.dp,
+            Brush.linearGradient(
+                listOf(
+                    accentColor.copy(alpha = 0.78f),
+                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.34f),
+                    accentColor.copy(alpha = 0.22f)
+                )
+            )
+        )
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Box(
-                Modifier.fillMaxWidth().height(4.dp).background(accentColor, RoundedCornerShape(50))
+                Modifier.fillMaxWidth().height(5.dp).background(
+                    Brush.horizontalGradient(
+                        listOf(accentColor, MaterialTheme.colorScheme.tertiary, accentColor.copy(alpha = 0.45f))
+                    ),
+                    RoundedCornerShape(50)
+                )
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -895,58 +908,72 @@ private fun AccountBalanceCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    modifier = Modifier.size(44.dp),
-                    shape = MaterialTheme.shapes.medium,
-                    color = accentColor.copy(alpha = 0.12f),
-                    tonalElevation = 1.dp,
-                    shadowElevation = 1.dp,
-                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.26f))
+                    modifier = Modifier.size(50.dp),
+                    shape = RoundedCornerShape(17.dp),
+                    color = accentColor.copy(alpha = 0.13f),
+                    tonalElevation = 2.dp,
+                    shadowElevation = 3.dp,
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.32f))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = accountIcon,
                             contentDescription = summary.title,
                             tint = accentColor,
-                            modifier = Modifier.size(21.dp)
+                            modifier = Modifier.size(25.dp)
                         )
                     }
                 }
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Text(
                         summary.title,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(accountIcon, contentDescription = null, tint = accentColor, modifier = Modifier.size(17.dp))
-                        Spacer(Modifier.width(5.dp))
-                        Text(
-                            "حساب مالي مستقل",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Text(
+                        "حساب مالي مستقل",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
+                Icon(
+                    Icons.Rounded.AccountBalanceWallet,
+                    contentDescription = null,
+                    tint = accentColor.copy(alpha = 0.72f),
+                    modifier = Modifier.size(23.dp)
+                )
             }
-            Text(
-                text = balanceText,
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontSize = balanceFontSize,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontFamily = com.example.ui.theme.AlexandriaDisplayFontFamily,
-                    fontFeatureSettings = "tnum"
-                ),
-                color = if (isNegative) ExpenseRed else accentColor,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().then(if (privacyMode) Modifier.blur(7.dp) else Modifier)
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    "الرصيد الحالي",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = balanceText,
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = balanceFontSize,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontFamily = com.example.ui.theme.AlexandriaDisplayFontFamily,
+                        fontFeatureSettings = "tnum"
+                    ),
+                    color = if (isNegative) ExpenseRed else accentColor,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().then(if (privacyMode) Modifier.blur(7.dp) else Modifier)
+                )
+            }
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.28f))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -955,22 +982,21 @@ private fun AccountBalanceCard(
             ) {
                 Surface(
                     modifier = Modifier.weight(1f),
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp,
-                    shadowElevation = 2.dp,
-                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.18f))
+                    shape = RoundedCornerShape(16.dp),
+                    color = IncomeGreen.copy(alpha = 0.09f),
+                    border = BorderStroke(1.dp, IncomeGreen.copy(alpha = 0.24f))
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         Text("دخل", color = IncomeGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         Text(
                             MoneyFormat.formatDzd(summary.totalInDisplayCents, privacyMode),
                             modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier,
                             color = IncomeGreen,
-                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 11.sp, lineHeight = 13.sp, fontFeatureSettings = "tnum"),
+                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 12.sp, lineHeight = 15.sp, fontFeatureSettings = "tnum"),
                             fontWeight = FontWeight.ExtraBold,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             maxLines = 2,
@@ -980,22 +1006,21 @@ private fun AccountBalanceCard(
                 }
                 Surface(
                     modifier = Modifier.weight(1f),
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp,
-                    shadowElevation = 2.dp,
-                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.18f))
+                    shape = RoundedCornerShape(16.dp),
+                    color = ExpenseRed.copy(alpha = 0.08f),
+                    border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.22f))
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         Text("خروج", color = ExpenseRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         Text(
                             MoneyFormat.formatDzd(summary.totalOutDisplayCents, privacyMode),
                             modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier,
                             color = ExpenseRed,
-                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 11.sp, lineHeight = 13.sp, fontFeatureSettings = "tnum"),
+                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 12.sp, lineHeight = 15.sp, fontFeatureSettings = "tnum"),
                             fontWeight = FontWeight.ExtraBold,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             maxLines = 2,
@@ -1003,7 +1028,6 @@ private fun AccountBalanceCard(
                         )
                     }
                 }
-
             }
         }
     }
