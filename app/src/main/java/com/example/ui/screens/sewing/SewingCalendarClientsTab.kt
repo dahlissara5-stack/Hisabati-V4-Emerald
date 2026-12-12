@@ -389,6 +389,15 @@ private fun ClientsBookAndServiceSection(
                         val linkedServices = state.sewServices.filter { it.customerId == customer.id }.sortedByDescending { it.dateISO }
                         val linkedMeasurements = state.measurements.filter { it.customerId == customer.id }
                         val linkedDebts = state.sewDebts.filter { it.customerId == customer.id }
+                        val linkedOrderIds = linkedOrders.map { it.id }.toSet()
+                        val linkedServiceIds = linkedServices.map { it.id }.toSet()
+                        val linkedFinancialMovements = state.transactions
+                            .filter {
+                                it.accountId == "sewing" &&
+                                    ((it.orderId != null && it.orderId in linkedOrderIds) ||
+                                        (it.sewServiceId != null && it.sewServiceId in linkedServiceIds))
+                            }
+                            .sortedByDescending { it.createdAt }
                         val activeCustomerOrders = linkedOrders.filter { !it.isCancelled }
                         val activeCustomerServices = linkedServices.filter { !it.isCancelled }
                         val ordersTotalCents = activeCustomerOrders.sumOf { it.totalCents.coerceAtLeast(0L) }
@@ -440,6 +449,29 @@ private fun ClientsBookAndServiceSection(
                                 linkedDebts.forEach { debt ->
                                     val remaining = (debt.amountCents - debt.paidCents).coerceAtLeast(0L)
                                     Text("دين — ${debt.item}: متبقٍ ${MoneyFormat.formatDzd(remaining, privacy)}", style = MaterialTheme.typography.bodySmall, color = if (remaining > 0L) ExpenseRed else IncomeGreen)
+                                }
+                                if (linkedFinancialMovements.isNotEmpty()) {
+                                    Divider()
+                                    Text("آخر الحركات المالية المرتبطة", fontWeight = FontWeight.Bold)
+                                    linkedFinancialMovements.take(8).forEach { movement ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text(movement.name, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                                                Text(movement.dateISO, style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
+                                            Text(
+                                                "${if (movement.type == "in") "+" else if (movement.type == "out") "−" else ""}${MoneyFormat.formatDzd(movement.amountCents, privacy)}",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (movement.type == "in") IncomeGreen else if (movement.type == "out") ExpenseRed else MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                    }
                                 }
                                 if (linkedOrders.isEmpty() && linkedServices.isEmpty() && linkedMeasurements.isEmpty() && linkedDebts.isEmpty()) {
                                     Text("لا توجد سجلات مرتبطة بعد. السجلات القديمة غير المرتبطة تبقى في سجلها ولا تُنسب لهذا الملف تلقائياً.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
