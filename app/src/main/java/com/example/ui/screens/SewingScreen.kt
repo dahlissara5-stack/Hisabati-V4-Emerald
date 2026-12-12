@@ -38,7 +38,7 @@ import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.PhotographicScreenBanner
-import com.example.ui.components.StatTile
+import com.example.ui.components.StatTile as CompactStatTile
 import com.example.ui.screens.sewing.sewingCalendarItems
 import com.example.ui.screens.sewing.sewingClientsItems
 import com.example.ui.screens.sewing.sewingFinanceItems
@@ -95,7 +95,7 @@ fun SewingScreen(
             )
         )),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 136.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         item {
             FintechScreenHeader(
@@ -163,7 +163,7 @@ fun SewingScreen(
         // Sandooqi Workshop Hero Summary Strip
         item {
             SandooqiCard(containerColor = SewingAccentSoft.copy(alpha = 0.5f)) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -215,39 +215,39 @@ fun SewingScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        StatTile(
+                        CompactStatTile(
                             "طلبات جارية",
                             state.workshopSummary.openOrdersCount.toString(),
                             MaterialTheme.colorScheme.primary,
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
-                        )
-                        StatTile(
+                        , compact = true)
+                        CompactStatTile(
                             "تسليم اليوم",
                             state.dueTodayOrdersCount.toString(),
                             MaterialTheme.colorScheme.tertiary,
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
-                        )
+                        , compact = true)
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        StatTile(
+                        CompactStatTile(
                             "طلبات متأخرة",
                             lateCount.toString(),
                             if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary,
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
-                        )
-                        StatTile(
+                        , compact = true)
+                        CompactStatTile(
                             "ذمم الزبائن",
                             MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy),
                             MaterialTheme.colorScheme.secondary,
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
-                        , privacyMode = privacy)
+                        , privacyMode = privacy, compact = true)
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),

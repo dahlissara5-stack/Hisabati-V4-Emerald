@@ -877,9 +877,9 @@ private fun AccountBalanceCard(
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.42f))
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(9.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Box(
                 Modifier.fillMaxWidth().height(4.dp).background(accentColor, RoundedCornerShape(50))
@@ -890,7 +890,7 @@ private fun AccountBalanceCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    modifier = Modifier.size(56.dp),
+                    modifier = Modifier.size(44.dp),
                     shape = MaterialTheme.shapes.medium,
                     color = accentColor.copy(alpha = 0.12f),
                     tonalElevation = 1.dp,
@@ -902,7 +902,7 @@ private fun AccountBalanceCard(
                             imageVector = accountIcon,
                             contentDescription = summary.title,
                             tint = accentColor,
-                            modifier = Modifier.size(25.dp)
+                            modifier = Modifier.size(21.dp)
                         )
                     }
                 }
@@ -1155,9 +1155,9 @@ private fun BudgetReserveMetric(
         border = BorderStroke(1.dp, accent.copy(alpha = 0.20f))
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 7.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Text(
                 title,
@@ -1196,7 +1196,7 @@ private fun FamilyBalanceAuditCard(
             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                modifier = Modifier.fillMaxWidth().padding(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text("الرصيد الحالي للحساب الرئيسي", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -1219,7 +1219,7 @@ private fun FamilyBalanceAuditCard(
         )
         rows.forEachIndexed { index, (label, amount) ->
             Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {

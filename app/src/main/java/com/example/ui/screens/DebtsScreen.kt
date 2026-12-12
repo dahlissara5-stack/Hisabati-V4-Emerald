@@ -353,14 +353,14 @@ fun DebtsScreen(
                                 accentColor = ExpenseRed,
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.weight(1f)
-                            , privacyMode = privacy)
+                            , privacyMode = privacy, compact = true)
                             StatTile(
                                 label = "مستحقات وكراء (له)",
                                 value = MoneyFormat.formatDzd(state.openRentReceivablesCents, privacy),
                                 accentColor = IncomeGreen,
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.weight(1f)
-                            , privacyMode = privacy)
+                            , privacyMode = privacy, compact = true)
                         }
                         StatTile(
                             label = "قروض أقرضتها للآخرين",
@@ -368,7 +368,7 @@ fun DebtsScreen(
                             accentColor = MaterialTheme.colorScheme.primary,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth(),
-                            privacyMode = privacy
+                            privacyMode = privacy, compact = true
                         )
                         StatTile(
                             label = "كراء للدفع (عليه)",
@@ -376,14 +376,14 @@ fun DebtsScreen(
                             accentColor = GoldAccent,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth()
-                        , privacyMode = privacy)
+                        , privacyMode = privacy, compact = true)
                         StatTile(
                             label = "إجمالي المبلغ المسدّد من الديون",
                             value = MoneyFormat.formatDzd(totalPaidDebtCents, privacy),
                             accentColor = IncomeGreen,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth(),
-                            privacyMode = privacy
+                            privacyMode = privacy, compact = true
                         )
                     }
                 }
@@ -1008,7 +1008,7 @@ fun DebtsScreen(
                             "${if (isRec) "in" else "out"}_${if (group.debts.all { it.kind == "personal_loan" }) "loan" else "debt"}_${group.creditor}"
                         }
                     ) { (group, isRec) ->
-                        var expanded by remember { mutableStateOf(true) }
+                        var expanded by remember { mutableStateOf(false) }
                         val accentColor = if (isRec) IncomeGreen else ExpenseRed
                         val activityTag = group.debts.firstOrNull()?.activity?.takeIf { it.isNotBlank() } ?: "عام"
                         SandooqiCard {
@@ -1076,6 +1076,24 @@ fun DebtsScreen(
                                             Text("الأصلي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             Text(MoneyFormat.formatDzd(group.totalAmountCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                                         }
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.Center,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            if (expanded) "إخفاء التفاصيل" else "عرض التفاصيل",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Icon(
+                                            imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp)
+                                        )
                                     }
                                 }
                             }

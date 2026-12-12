@@ -29,7 +29,7 @@ import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SectionHeader
-import com.example.ui.components.StatTile
+import com.example.ui.components.StatTile as CompactStatTile
 import com.example.ui.theme.AlexandriaDisplayFontFamily
 import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
@@ -199,7 +199,7 @@ private fun SewingFinanceDashboardAndCashbox(
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FintechScreenHeader(
             title = "مالية الورشة والخزينة",
             subtitle = "المقبوضات والمستحقات والأرباح وحركة صندوق الخياطة",
@@ -388,13 +388,13 @@ private fun SewingFinanceDashboardAndCashbox(
             SectionHeader(title = "ملخص الخدمات والمشاريع", icon = Icons.Rounded.Assessment)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("هامش الخدمات المسجل", MoneyFormat.formatDzd(svcProfitTotal, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
-                StatTile("هامش المشاريع المسجل", MoneyFormat.formatDzd(prjProfitTotal, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
+                CompactStatTile("هامش الخدمات المسجل", MoneyFormat.formatDzd(svcProfitTotal, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy, compact = true)
+                CompactStatTile("هامش المشاريع المسجل", MoneyFormat.formatDzd(prjProfitTotal, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy, compact = true)
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("الخدمات + المحقق", MoneyFormat.formatDzd(svcProfitTotal + prjRealizedProfit, privacy), EmeraldMain, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), Modifier.weight(1f), privacyMode = privacy)
-                StatTile("المشاريع الخاصة", "${state.sewProjects.size}", MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f))
+                CompactStatTile("الخدمات + المحقق", MoneyFormat.formatDzd(svcProfitTotal + prjRealizedProfit, privacy), EmeraldMain, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), Modifier.weight(1f), privacyMode = privacy, compact = true)
+                CompactStatTile("المشاريع الخاصة", "${state.sewProjects.size}", MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), compact = true)
             }
         }
 
@@ -414,17 +414,17 @@ private fun SewingFinanceDashboardAndCashbox(
             )
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("مبيعات الورشة", MoneyFormat.formatDzd(monthWorkshopSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
-                StatTile("التكاليف المسجلة", MoneyFormat.formatDzd(monthWorkshopCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
+                CompactStatTile("مبيعات الورشة", MoneyFormat.formatDzd(monthWorkshopSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy, compact = true)
+                CompactStatTile("التكاليف المسجلة", MoneyFormat.formatDzd(monthWorkshopCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy, compact = true)
             }
             Spacer(Modifier.height(6.dp))
-            StatTile(
+            CompactStatTile(
                 "الفارق بعد التكاليف المسجلة",
                 MoneyFormat.formatDzd(monthWorkshopProfit, privacy),
                 if (monthWorkshopProfit >= 0L) IncomeGreen else ExpenseRed,
                 MaterialTheme.colorScheme.surfaceVariant,
                 Modifier.fillMaxWidth()
-            , privacyMode = privacy)
+            , privacyMode = privacy, compact = true)
             Spacer(Modifier.height(4.dp))
             Text(
                 "يشمل مبيعات وتكاليف الطلبيات وخدمات الخياطة. المقبوض الصافي المسجل: ${MoneyFormat.formatDzd(monthWorkshopCollected, privacy)}.",
@@ -462,23 +462,23 @@ private fun SewingFinanceDashboardAndCashbox(
             )
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatTile("مبيعات الطلبيات", MoneyFormat.formatDzd(yearOrderSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
-                StatTile("تكلفة مواد الطلبيات", MoneyFormat.formatDzd(yearOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
+                CompactStatTile("مبيعات الطلبيات", MoneyFormat.formatDzd(yearOrderSales, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy, compact = true)
+                CompactStatTile("تكلفة مواد الطلبيات", MoneyFormat.formatDzd(yearOrderCosts, privacy), ExpenseRed, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy, compact = true)
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatTile("فرق الخدمات المسجل", MoneyFormat.formatDzd(yearServiceProfit, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
-                StatTile("فرق المشاريع المسجل", MoneyFormat.formatDzd(yearProjectProfit, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy)
+                CompactStatTile("فرق الخدمات المسجل", MoneyFormat.formatDzd(yearServiceProfit, privacy), EmeraldMain, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy, compact = true)
+                CompactStatTile("فرق المشاريع المسجل", MoneyFormat.formatDzd(yearProjectProfit, privacy), IncomeGreen, MaterialTheme.colorScheme.surfaceVariant, Modifier.weight(1f), privacyMode = privacy, compact = true)
             }
             Spacer(Modifier.height(6.dp))
             val yearCombinedProfit = yearOrderSales - yearOrderCosts + yearServiceProfit + yearProjectProfit
-            StatTile(
+            CompactStatTile(
                 "الفارق بعد التكاليف المسجلة",
                 MoneyFormat.formatDzd(yearCombinedProfit, privacy),
                 if (yearCombinedProfit >= 0L) IncomeGreen else ExpenseRed,
                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
                 Modifier.fillMaxWidth()
-            , privacyMode = privacy)
+            , privacyMode = privacy, compact = true)
             Spacer(Modifier.height(6.dp))
             Text(
                 "حركة الصندوق خلال السنة: وارد ${MoneyFormat.formatDzd(yearCashIn, privacy)} • صادر ${MoneyFormat.formatDzd(yearCashOut, privacy)} • الصافي ${MoneyFormat.formatDzd(yearCashIn - yearCashOut, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,

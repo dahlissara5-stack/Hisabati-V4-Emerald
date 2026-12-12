@@ -450,7 +450,8 @@ fun StatTile(
     containerColor: Color,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    privacyMode: Boolean = false
+    privacyMode: Boolean = false,
+    compact: Boolean = false
 ) {
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
@@ -473,7 +474,7 @@ fun StatTile(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 10.dp),
+                .padding(horizontal = 8.dp, vertical = if (compact) 6.dp else 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -487,7 +488,7 @@ fun StatTile(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp)
             ) {
                 Text(
                     text = label,
@@ -512,7 +513,7 @@ fun StatTile(
                             style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                             fontWeight = FontWeight.ExtraBold,
                             color = accentColor,
-                            maxLines = 3,
+                            maxLines = if (compact) 2 else 3,
                             softWrap = true
                         )
                     }

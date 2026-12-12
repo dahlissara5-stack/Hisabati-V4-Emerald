@@ -258,22 +258,22 @@ fun BudgetScreen(
                             border = BorderStroke(1.dp, accent.copy(alpha = 0.30f))
                         ) {
                             Column(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 6.dp),
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Surface(
                                     shape = MaterialTheme.shapes.small,
                                     color = accent.copy(alpha = 0.16f),
                                     tonalElevation = 1.dp,
                                     shadowElevation = 2.dp,
-                                    modifier = Modifier.size(30.dp)
+                                    modifier = Modifier.size(26.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
+                                        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(15.dp))
                                     }
                                 }
                                 Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                                Text(value, modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 3, softWrap = true)
+                                Text(value, modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 2, softWrap = true)
                             }
                         }
                     }
@@ -717,13 +717,13 @@ fun BudgetScreen(
                         shape = RoundedCornerShape(24.dp),
                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.09f),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)),
-                        modifier = Modifier.size(88.dp)
+                        modifier = Modifier.size(72.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             CircularProgressIndicator(
                                 progress = { animatedGoalPct },
-                                modifier = Modifier.size(70.dp),
-                                strokeWidth = 7.dp,
+                                modifier = Modifier.size(58.dp),
+                                strokeWidth = 6.dp,
                                 color = MaterialTheme.colorScheme.tertiary,
                                 trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f)
                             )
@@ -732,7 +732,7 @@ fun BudgetScreen(
                                     Icons.Rounded.Savings,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(18.dp)
                                 )
                                 Text(
                                     "${(pct * 100).toInt()}%",
