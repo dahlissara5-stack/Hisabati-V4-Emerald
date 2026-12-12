@@ -6,6 +6,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -42,6 +43,7 @@ import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.components.RecordActionIconButton
 import com.example.ui.theme.*
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -248,6 +250,7 @@ private fun OrderListControls(
     var statusFilter by remember { mutableStateOf("all") } // all, open, today, done, cancelled, late
     var sortBy by remember { mutableStateOf("due") } // due, new, old
     var pendingDeleteOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
+    var pendingEditOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
 
     val filteredOrders = remember(state.orders, search, statusFilter, sortBy, today) {
         val q = search.trim().lowercase()
@@ -753,12 +756,9 @@ private fun OrderListControls(
                                 },
                                 modifier = Modifier
                             ) { Text("وصل") }
-                            IconButton(onClick = { onCancelOrder(order) }) {
-                                Icon(Icons.Rounded.Cancel, contentDescription = "إلغاء الطلبية", tint = ExpenseRed)
-                            }
-                            IconButton(onClick = { pendingDeleteOrder = order }) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف الطلبية")
-                            }
+                            RecordActionIconButton(onClick = { pendingEditOrder = order }, icon = Icons.Rounded.Edit, contentDescription = "تعديل الطلبية")
+                            RecordActionIconButton(onClick = { onCancelOrder(order) }, icon = Icons.Rounded.Cancel, contentDescription = "إلغاء الطلبية", destructive = true)
+                            RecordActionIconButton(onClick = { pendingDeleteOrder = order }, icon = Icons.Rounded.DeleteOutline, contentDescription = "حذف الطلبية", destructive = true)
                         }
                     } else {
                         if (order.isDone && !order.isCancelled) {
@@ -826,6 +826,7 @@ private fun OrderListControls(
                             }
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            TextButton(onClick = { pendingEditOrder = order }) { Text("تعديل البيانات") }
                             TextButton(onClick = { pendingDeleteOrder = order }) { Text("حذف من الدفتر") }
                         }
                     }
@@ -834,6 +835,16 @@ private fun OrderListControls(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.72f))
                 }
             }
+        }
+        pendingEditOrder?.let { orderToEdit ->
+            EditTailoringOrderDialog(
+                order = orderToEdit,
+                onDismiss = { pendingEditOrder = null },
+                onSave = { updated ->
+                    viewModel.updateTailoringOrder(updated)
+                    pendingEditOrder = null
+                }
+            )
         }
         pendingDeleteOrder?.let { orderToDelete ->
             AlertDialog(
@@ -860,6 +871,71 @@ private fun OrderListControls(
             )
         }
     }
+}
+
+
+@Composable
+private fun EditTailoringOrderDialog(
+    order: TailoringOrderEntity,
+    onDismiss: () -> Unit,
+    onSave: (TailoringOrderEntity) -> Unit
+) {
+    var client by remember(order.id) { mutableStateOf(order.client) }
+    var phone by remember(order.id) { mutableStateOf(order.phone) }
+    var item by remember(order.id) { mutableStateOf(order.item) }
+    var totalText by remember(order.id) { mutableStateOf(MoneyFormat.formatNumberOnly(order.totalCents)) }
+    var dueDate by remember(order.id) { mutableStateOf(order.dueDateISO) }
+    var fittingDate by remember(order.id) { mutableStateOf(order.fittingDateISO) }
+    var note by remember(order.id) { mutableStateOf(order.note) }
+    val totalCents = MoneyFormat.parseToCents(totalText)
+    val netCollected = (order.paidCents - order.refundedCents).coerceAtLeast(0L)
+    val valid = client.isNotBlank() && item.isNotBlank() &&
+        totalCents != null && totalCents > 0L && totalCents >= netCollected
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("تعديل الطلبية #${order.id}") },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(client, { client = it }, label = { Text("اسم الزبونة") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(phone, { phone = it }, label = { Text("رقم الهاتف") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+                OutlinedTextField(item, { item = it }, label = { Text("الموديل / نوع الطلبية") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(totalText, { totalText = it }, label = { Text("السعر الإجمالي (دج)") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                OutlinedTextField(dueDate, { dueDate = it }, label = { Text("موعد التسليم (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(fittingDate, { fittingDate = it }, label = { Text("موعد البروفة (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(note, { note = it }, label = { Text("ملاحظات") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                Text(
+                    "سيتم الحفاظ على الدفعات والاستردادات والمخزون ومرحلة التنفيذ. لا يمكن خفض السعر عن صافي المبلغ المحصّل.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (totalCents != null && totalCents < netCollected) {
+                    Text("السعر الجديد أقل من صافي المبلغ المحصّل: ${MoneyFormat.formatDzd(netCollected)}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                enabled = valid,
+                onClick = {
+                    onSave(order.copy(
+                        client = client.trim(),
+                        phone = phone.trim(),
+                        item = item.trim(),
+                        totalCents = totalCents ?: order.totalCents,
+                        dueDateISO = dueDate.trim(),
+                        fittingDateISO = fittingDate.trim(),
+                        note = note.trim()
+                    ))
+                },
+                modifier = Modifier.testTag("save_sewing_order_edit_button")
+            ) { Text("حفظ التعديلات") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
+    )
 }
 
 @Composable
@@ -975,6 +1051,7 @@ private fun NewOrderBuilderCard(
     var alkafText by remember { mutableStateOf("0") }
     var adjustmentText by remember { mutableStateOf("0") }
     var depositText by remember { mutableStateOf("0") }
+    var registerRemainingAsDebt by remember { mutableStateOf(false) }
 
     // Fabrics editor
     var showFabrics by remember { mutableStateOf(false) }
@@ -1126,6 +1203,21 @@ private fun NewOrderBuilderCard(
                         onClick = { client = knownName; if (knownPhone.isNotBlank()) phone = knownPhone },
                         label = { Text(knownName, maxLines = 1) },
                         leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) }
+                    )
+                }
+            }
+        }
+        if (state.sewingCustomers.isNotEmpty()) {
+            Text("اختيار من ملفات الزبونات:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                state.sewingCustomers.take(20).forEach { customer ->
+                    AssistChip(
+                        onClick = {
+                            client = customer.name
+                            phone = customer.phone
+                        },
+                        label = { Text(customer.name, maxLines = 1) },
+                        leadingIcon = { Icon(Icons.Rounded.Badge, contentDescription = null) }
                     )
                 }
             }
@@ -1590,7 +1682,18 @@ private fun NewOrderBuilderCard(
             OutlinedTextField(value = flatLaborText, onValueChange = { flatLaborText = it }, label = { Text("أتعاب بدون أمتار") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag("sewing_total_input"))
             OutlinedTextField(value = alkafText, onValueChange = { alkafText = it }, label = { Text("الكف (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = adjustmentText, onValueChange = { adjustmentText = it }, label = { Text("خصم / زيادة (+/- دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = depositText, onValueChange = { depositText = it }, label = { Text("العربون (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = depositText, onValueChange = { depositText = it }, label = { Text("الدفعة / العربون (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Checkbox(checked = registerRemainingAsDebt, onCheckedChange = { registerRemainingAsDebt = it })
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("تسجيل المبلغ المتبقي ديناً", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "المتبقي: ${MoneyFormat.formatDzd((grandTotalCents - enteredDepositCents).coerceAtLeast(0L))} — يمكنك ترك الدفعة صفراً وتسجيل كامل السعر ديناً.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(8.dp))
         Surface(
@@ -1649,6 +1752,7 @@ private fun NewOrderBuilderCard(
                     item = item,
                     totalCents = grandTotalCents,
                     depositCents = dep,
+                    registerRemainingAsDebt = registerRemainingAsDebt,
                     // Stock-backed supplies are costed from the persisted unit cost in the
                     // ViewModel transaction; exclude them here to avoid counting them twice.
                     materialCostCents = workshopFabricsBuyCostCents +

@@ -132,6 +132,22 @@ fun ReportsScreen(
     val sewingRealizedNetCents = monthlySewingSummary.realizedNetCents
     val sewingExpectedNetCents = monthlySewingSummary.expectedNetCents
 
+    // Daily and weekly workshop snapshots use order/service creation dates and exclude cancellations.
+    val todaySewingISO = DateUtils.todayISO()
+    val currentWeekSewingDates = remember(todaySewingISO) { DateUtils.weekDatesISO(0).map { it.first }.toSet() }
+    val dailySewingOrders = remember(state.orders, todaySewingISO) {
+        state.orders.filter { it.dateISO == todaySewingISO && !it.isCancelled }
+    }
+    val weeklySewingOrders = remember(state.orders, currentWeekSewingDates) {
+        state.orders.filter { it.dateISO in currentWeekSewingDates && !it.isCancelled }
+    }
+    val dailySewingServices = remember(state.sewServices, todaySewingISO) {
+        state.sewServices.filter { it.dateISO == todaySewingISO && !it.isCancelled }
+    }
+    val weeklySewingServices = remember(state.sewServices, currentWeekSewingDates) {
+        state.sewServices.filter { it.dateISO in currentWeekSewingDates && !it.isCancelled }
+    }
+
     // Family debt repayments are separated from ordinary expenses using the same
     // classifier as the ledger. Sewing-account repayments remain outside this family total.
     val debtPaymentsCents = remember(state.transactions, rep.ym) {
@@ -543,6 +559,94 @@ fun ReportsScreen(
                 }
                 Text(
                     "المحصّل بعد التكاليف المسجلة = المقبوضات بعد الاسترداد − المواد واللوازم المسجلة، والمبيعات بعد التكاليف المسجلة = المبيعات − المواد واللوازم. لا تُطرح أجرة الخياطة المسجلة في الطلبية لأنها سعر خدمة للزبون وليست تكلفة ورشة. هذه المؤشرات لا تمثل صافي الربح قبل تسجيل أجور العمل والكهرباء واستهلاك الماكينات والصيانة. تُستبعد الطلبيات الملغاة من ملخص الورشة؛ أما التقرير العام فيعرض القبض والاسترداد في الشهر الذي سُجلت فيه كل حركة، لذلك قد تختلف أرقام الشهرين عند إلغاء طلبية أو رد دفعة لاحقاً.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                if (monthlyActiveSewingOrders.isNotEmpty()) {
+                    val orderedSewingOrders = monthlyActiveSewingOrders.sortedByDescending { it.dateISO }
+                    Spacer(Modifier.height(10.dp))
+                    SectionHeader(
+                        title = "تفصيل طلبيات الشهر",
+                        subtitle = "قيمة كل طلبية وتكلفة المواد والمبلغ المتبقي",
+                        icon = Icons.Rounded.ReceiptLong
+                    )
+                    orderedSewingOrders.forEachIndexed { orderIndex, order ->
+                        val orderNetPaid = (order.paidCents - order.refundedCents).coerceAtLeast(0L)
+                        val orderRemaining = LedgerCalculator.orderRemainingCents(order)
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                "#${order.id} • ${order.client} — ${order.item}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "التاريخ: ${order.dateISO} • الحالة: ${order.stage}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("السعر: ${MoneyFormat.formatDzd(order.totalCents, privacy)}", style = MaterialTheme.typography.labelSmall)
+                                Text("المواد: ${MoneyFormat.formatDzd(order.materialCostCents, privacy)}", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("المقبوض الصافي: ${MoneyFormat.formatDzd(orderNetPaid, privacy)}", style = MaterialTheme.typography.labelSmall, color = IncomeGreen)
+                                Text("المتبقي: ${MoneyFormat.formatDzd(orderRemaining, privacy)}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        if (orderIndex < orderedSewingOrders.lastIndex) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            SandooqiCard {
+                SectionHeader(
+                    title = "ملخص الخياطة اليومي والأسبوعي",
+                    subtitle = "الطلبيات والخدمات المسجلة حسب تاريخ إنشائها، مع استبعاد الملغى",
+                    icon = Icons.Rounded.Today
+                )
+                val dailyOrderSales = dailySewingOrders.sumOf { it.totalCents }
+                val dailyOrderCollected = dailySewingOrders.sumOf { (it.paidCents - it.refundedCents).coerceAtLeast(0L) }
+                val dailyOrderMaterials = dailySewingOrders.sumOf { it.materialCostCents }
+                val weeklyOrderSales = weeklySewingOrders.sumOf { it.totalCents }
+                val weeklyOrderCollected = weeklySewingOrders.sumOf { (it.paidCents - it.refundedCents).coerceAtLeast(0L) }
+                val weeklyOrderMaterials = weeklySewingOrders.sumOf { it.materialCostCents }
+                val dailyServiceSales = dailySewingServices.sumOf { it.priceCents }
+                val dailyServiceCollected = dailySewingServices.sumOf { it.paidCents }
+                val weeklyServiceSales = weeklySewingServices.sumOf { it.priceCents }
+                val weeklyServiceCollected = weeklySewingServices.sumOf { it.paidCents }
+
+                Text("اليوم • ${todaySewingISO}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text("${dailySewingOrders.size} طلبيات • ${dailySewingServices.size} خدمات", style = MaterialTheme.typography.bodySmall)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("المبيعات: ${MoneyFormat.formatDzd(dailyOrderSales + dailyServiceSales, privacy)}", style = MaterialTheme.typography.bodySmall)
+                    Text("المقبوض: ${MoneyFormat.formatDzd(dailyOrderCollected + dailyServiceCollected, privacy)}", style = MaterialTheme.typography.bodySmall, color = IncomeGreen)
+                }
+                Text("تكلفة مواد الطلبيات: ${MoneyFormat.formatDzd(dailyOrderMaterials, privacy)}", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
+                HorizontalDivider(Modifier.padding(vertical = 9.dp))
+                val weekRangeLabel = DateUtils.weekDatesISO(0).let { "${it.first().first} — ${it.last().first}" }
+                Text("هذا الأسبوع • ${weekRangeLabel}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text("${weeklySewingOrders.size} طلبيات • ${weeklySewingServices.size} خدمات", style = MaterialTheme.typography.bodySmall)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("المبيعات: ${MoneyFormat.formatDzd(weeklyOrderSales + weeklyServiceSales, privacy)}", style = MaterialTheme.typography.bodySmall)
+                    Text("المقبوض: ${MoneyFormat.formatDzd(weeklyOrderCollected + weeklyServiceCollected, privacy)}", style = MaterialTheme.typography.bodySmall, color = IncomeGreen)
+                }
+                Text("تكلفة مواد الطلبيات: ${MoneyFormat.formatDzd(weeklyOrderMaterials, privacy)}", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
+                Text(
+                    "الأرقام مبنية على تاريخ تسجيل الطلبية أو الخدمة، ولا تعني بالضرورة تاريخ قبض الدفعات. راجع تقرير الحركات لمعرفة التدفقات النقدية حسب يوم تسجيلها.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

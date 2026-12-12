@@ -32,7 +32,7 @@ data class TransactionEntity(
     @ColumnInfo(defaultValue = "''") val receiptUri: String = ""
 )
 
-@Entity(tableName = "creditor_debts")
+@Entity(tableName = "creditor_debts", indices = [Index("customerId")])
 data class CreditorDebtEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val creditor: String,
@@ -50,7 +50,8 @@ data class CreditorDebtEntity(
     val settled: Boolean = false,
     val creditorCapCents: Long = 0L,
     val note: String = "",
-    val orderId: Long? = null
+    val orderId: Long? = null,
+    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null
 )
 
 @Entity(tableName = "obligations")
@@ -102,7 +103,18 @@ data class SeasonalBudgetEntity(
     val targetYM: String
 )
 
-@Entity(tableName = "tailoring_orders")
+@Entity(tableName = "sewing_customers", indices = [Index("name"), Index("phone")])
+data class SewingCustomerEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val phone: String = "",
+    val address: String = "",
+    val notes: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "tailoring_orders", indices = [Index("customerId")])
 data class TailoringOrderEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val client: String,
@@ -132,10 +144,11 @@ data class TailoringOrderEntity(
     @ColumnInfo(defaultValue = "''") val pieceLinesJson: String = "",
     // Snapshots of stock items consumed by this order, plus quantities actually returned on cancellation.
     @ColumnInfo(defaultValue = "''") val stockUsageData: String = "",
-    @ColumnInfo(defaultValue = "''") val stockReturnData: String = ""
+    @ColumnInfo(defaultValue = "''") val stockReturnData: String = "",
+    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null
 )
 
-@Entity(tableName = "sew_services")
+@Entity(tableName = "sew_services", indices = [Index("customerId")])
 data class SewServiceEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val client: String,
@@ -148,7 +161,8 @@ data class SewServiceEntity(
     val paidCents: Long = 0L,
     val dateISO: String,
     val ym: String,
-    @ColumnInfo(defaultValue = "0") val isCancelled: Boolean = false
+    @ColumnInfo(defaultValue = "0") val isCancelled: Boolean = false,
+    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null
 )
 
 @Entity(tableName = "sew_projects")
@@ -191,7 +205,7 @@ data class SewingPatternEntity(
     val addedAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "customer_measurements")
+@Entity(tableName = "customer_measurements", indices = [Index("customerId")])
 data class CustomerMeasurementEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -205,7 +219,8 @@ data class CustomerMeasurementEntity(
     val hip: String = "",
     val sleeve: String = "",
     val note: String = "",
-    val modelImageUris: String = ""
+    val modelImageUris: String = "",
+    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null
 )
 
 @Entity(tableName = "market_items")

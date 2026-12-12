@@ -41,7 +41,8 @@ data class SandooqiBackupBundle(
     val budgetEnvelopeMovements: List<BudgetEnvelopeMovementEntity> = emptyList(),
     val sewingPatterns: List<SewingPatternBackup> = emptyList(),
     val creditorInvoices: List<CreditorInvoiceEntity> = emptyList(),
-    val creditorInvoiceItems: List<CreditorInvoiceItemEntity> = emptyList()
+    val creditorInvoiceItems: List<CreditorInvoiceItemEntity> = emptyList(),
+    val sewingCustomers: List<SewingCustomerEntity> = emptyList()
 )
 
 object BackupManager {
@@ -56,11 +57,13 @@ object BackupManager {
     fun decodeJson(raw: String): SandooqiBackupBundle? {
         return try {
             val parsed = adapter.fromJson(raw) ?: return null
-            if (parsed.app != "Sandooqi" || parsed.version !in 2..8) return null
+            if (parsed.app != "Sandooqi" || parsed.version !in 2..10) return null
             if (parsed.version >= 5 && !hasValidCreditorInvoices(parsed)) return null
             if (parsed.version >= 6 && !hasValidStockHistory(parsed)) return null
             if (parsed.version >= 7 && !hasValidMaterialPurchaseHistory(parsed)) return null
             if (parsed.version >= 8 && !hasValidOrderDeliveryDebts(parsed)) return null
+            if (parsed.version >= 9 && !hasValidSewingCustomers(parsed)) return null
+            if (!hasValidCustomerLinks(parsed)) return null
             parsed
         } catch (_: Exception) {
             null
@@ -111,6 +114,25 @@ object BackupManager {
                 }
                 else -> false
             }
+        }
+    }
+
+    private fun hasValidSewingCustomers(bundle: SandooqiBackupBundle): Boolean {
+        val customers = bundle.sewingCustomers
+        return customers.all { it.id > 0L && it.name.isNotBlank() } &&
+            customers.map { it.id }.toSet().size == customers.size
+    }
+
+    private fun hasValidCustomerLinks(bundle: SandooqiBackupBundle): Boolean {
+        val customerIds = bundle.sewingCustomers.map { it.id }.toSet()
+        if (bundle.orders.any { it.customerId != null && it.customerId !in customerIds }) return false
+        if (bundle.sewServices.any { it.customerId != null && it.customerId !in customerIds }) return false
+        if (bundle.measurements.any { it.customerId != null && it.customerId !in customerIds }) return false
+        val ordersById = bundle.orders.associateBy { it.id }
+        return bundle.debts.all { debt ->
+            val customerId = debt.customerId ?: return@all true
+            if (customerId !in customerIds) return@all false
+            debt.orderId?.let { orderId -> ordersById[orderId]?.customerId == customerId } ?: true
         }
     }
 

@@ -27,12 +27,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.data.local.CustomerMeasurementEntity
+import com.example.data.local.SewingCustomerEntity
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
+import com.example.domain.LedgerCalculator
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.components.SectionPdfExportButton
+import com.example.ui.components.RecordActionIconButton
 import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
@@ -197,6 +201,13 @@ private fun ClientsBookAndServiceSection(
 ) {
     val privacy = state.settings.privacyMode
     val context = LocalContext.current
+    var customerName by remember { mutableStateOf("") }
+    var customerPhone by remember { mutableStateOf("") }
+    var customerAddress by remember { mutableStateOf("") }
+    var customerNotes by remember { mutableStateOf("") }
+    var editingCustomerId by remember { mutableStateOf<Long?>(null) }
+    var pendingDeleteCustomerId by remember { mutableStateOf<Long?>(null) }
+
     var mName by remember { mutableStateOf("") }
     var mPhone by remember { mutableStateOf("") }
     var mGarmentType by remember { mutableStateOf("لباس") }
@@ -226,6 +237,7 @@ private fun ClientsBookAndServiceSection(
     var editingMeasurementId by remember { mutableStateOf<Long?>(null) }
     var clientSuggestionsDismissed by remember { mutableStateOf(false) }
     var expandedProfiles by remember { mutableStateOf(setOf<String>()) }
+    var expandedFinancialHistory by remember { mutableStateOf(setOf<Long>()) }
 
     var svcClient by remember { mutableStateOf("") }
     var svcItem by remember { mutableStateOf("") }
@@ -235,6 +247,8 @@ private fun ClientsBookAndServiceSection(
     var svcSupplies by remember { mutableStateOf("") }
     var svcPaid by remember { mutableStateOf("") }
     var pendingCancelServiceId by remember { mutableStateOf<Long?>(null) }
+    var pendingDeleteServiceId by remember { mutableStateOf<Long?>(null) }
+    var pendingLinkCustomerId by remember { mutableStateOf<Long?>(null) }
 
     val metersVal = MoneyFormat.normalizeDigits(svcMeters).replace(",", ".").toDoubleOrNull() ?: 0.0
     val rateCents = MoneyFormat.parseToCents(svcRate) ?: 0L
@@ -289,6 +303,262 @@ private fun ClientsBookAndServiceSection(
             subtitle = "ملفات الزبونات والمقاسات والخدمات السابقة",
             icon = Icons.Rounded.PeopleAlt
         )
+        // Durable customer directory. Legacy records are not auto-merged by name.
+        SandooqiCard {
+            SectionHeader(
+                title = "ملفات الزبونات",
+                subtitle = "سجل دائم لبيانات التواصل والملاحظات",
+                icon = Icons.Rounded.PeopleAlt
+            )
+            OutlinedTextField(
+                value = customerName, onValueChange = { customerName = it },
+                label = { Text("اسم الزبونة") }, singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = customerPhone, onValueChange = { customerPhone = it },
+                label = { Text("رقم الهاتف") }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = customerAddress, onValueChange = { customerAddress = it },
+                label = { Text("العنوان (اختياري)") }, singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = customerNotes, onValueChange = { customerNotes = it },
+                label = { Text("ملاحظات عن الزبونة") }, modifier = Modifier.fillMaxWidth(),
+                minLines = 2
+            )
+            Button(
+                onClick = {
+                    val customer = SewingCustomerEntity(
+                        id = editingCustomerId ?: 0L,
+                        name = customerName, phone = customerPhone,
+                        address = customerAddress, notes = customerNotes
+                    )
+                    if (editingCustomerId == null) viewModel.addSewingCustomer(customer)
+                    else viewModel.updateSewingCustomer(customer)
+                    editingCustomerId = null
+                    customerName = ""; customerPhone = ""; customerAddress = ""; customerNotes = ""
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(if (editingCustomerId == null) "إنشاء ملف زبونة" else "حفظ تعديلات الملف") }
+            if (editingCustomerId != null) {
+                TextButton(onClick = {
+                    editingCustomerId = null
+                    customerName = ""; customerPhone = ""; customerAddress = ""; customerNotes = ""
+                }) { Text("إلغاء التعديل") }
+            }
+            if (state.sewingCustomers.isEmpty()) {
+                Text("لم تُنشأ ملفات زبونات بعد.", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                state.sewingCustomers.forEach { customer ->
+                    Divider()
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(customer.name, fontWeight = FontWeight.Bold)
+                            if (customer.phone.isNotBlank()) Text(customer.phone, style = MaterialTheme.typography.bodySmall)
+                            if (customer.address.isNotBlank()) Text(customer.address, style = MaterialTheme.typography.bodySmall)
+                            if (customer.notes.isNotBlank()) Text(customer.notes, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = {
+                            val key = "customer:${customer.id}"
+                            expandedProfiles = if (key in expandedProfiles) expandedProfiles - key else expandedProfiles + key
+                        }) {
+                            val key = "customer:${customer.id}"
+                            Icon(
+                                if (key in expandedProfiles) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                contentDescription = "سجل الزبونة"
+                            )
+                        }
+                        RecordActionIconButton(onClick = {
+                            editingCustomerId = customer.id
+                            customerName = customer.name; customerPhone = customer.phone
+                            customerAddress = customer.address; customerNotes = customer.notes
+                        }, icon = Icons.Rounded.Edit, contentDescription = "تعديل ملف الزبونة")
+                        RecordActionIconButton(onClick = { pendingDeleteCustomerId = customer.id },
+                            icon = Icons.Rounded.DeleteOutline, contentDescription = "حذف ملف الزبونة", destructive = true)
+                    }
+                    val customerKey = "customer:${customer.id}"
+                    if (customerKey in expandedProfiles) {
+                        val linkedOrders = state.orders.filter { it.customerId == customer.id }.sortedByDescending { it.dateISO }
+                        val linkedServices = state.sewServices.filter { it.customerId == customer.id }.sortedByDescending { it.dateISO }
+                        val linkedMeasurements = state.measurements.filter { it.customerId == customer.id }
+                        val linkedDebts = state.sewDebts.filter { it.customerId == customer.id }
+                        val linkedOrderIds = linkedOrders.map { it.id }.toSet()
+                        val linkedServiceIds = linkedServices.map { it.id }.toSet()
+                        val linkedFinancialMovements = state.transactions
+                            .filter {
+                                it.accountId == "sewing" &&
+                                    ((it.orderId != null && it.orderId in linkedOrderIds) ||
+                                        (it.sewServiceId != null && it.sewServiceId in linkedServiceIds))
+                            }
+                            .sortedByDescending { it.createdAt }
+                        val activeCustomerOrders = linkedOrders.filter { !it.isCancelled }
+                        val activeCustomerServices = linkedServices.filter { !it.isCancelled }
+                        val ordersTotalCents = activeCustomerOrders.sumOf { it.totalCents.coerceAtLeast(0L) }
+                        val ordersRemainingCents = activeCustomerOrders.sumOf { LedgerCalculator.orderRemainingCents(it).coerceAtLeast(0L) }
+                        val servicesTotalCents = activeCustomerServices.sumOf { it.priceCents.coerceAtLeast(0L) }
+                        val servicesRemainingCents = activeCustomerServices.sumOf {
+                            (it.priceCents - it.paidCents).coerceAtLeast(0L)
+                        }
+                        val customerDebtRemainingCents = linkedDebts
+                            .filter { it.kind == "sew_debt_in" }
+                            .sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                        ) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("السجل المرتبط بهذا الملف فقط", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                SectionPdfExportButton(
+                                    title = "كشف حساب الزبونة: ${customer.name}",
+                                    fileName = "كشف_حساب_زبونة_${customer.id}.pdf",
+                                    iconOnly = false,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    details = buildList {
+                                        add("اسم الزبونة: ${customer.name}")
+                                        if (customer.phone.isNotBlank()) add("الهاتف: ${customer.phone}")
+                                        if (customer.address.isNotBlank()) add("العنوان: ${customer.address}")
+                                        if (customer.notes.isNotBlank()) add("ملاحظات: ${customer.notes}")
+                                        add("")
+                                        add("ملخص الحساب")
+                                        add("عدد الطلبيات: ${linkedOrders.size}")
+                                        add("قيمة الطلبيات النشطة: ${MoneyFormat.formatDzd(ordersTotalCents, privacy)}")
+                                        add("المتبقي على الطلبيات: ${MoneyFormat.formatDzd(ordersRemainingCents, privacy)}")
+                                        add("قيمة الخدمات النشطة: ${MoneyFormat.formatDzd(servicesTotalCents, privacy)}")
+                                        add("المتبقي على الخدمات: ${MoneyFormat.formatDzd(servicesRemainingCents, privacy)}")
+                                        add("الديون غير المسددة: ${MoneyFormat.formatDzd(customerDebtRemainingCents, privacy)}")
+                                        add("")
+                                        add("تفاصيل الطلبيات")
+                                        linkedOrders.forEach { order ->
+                                            add("طلبية #${order.id} | ${order.dateISO} | ${order.item} | المرحلة: ${order.stage} | الحالة: ${if (order.isCancelled) "ملغاة" else if (order.isDone) "مكتملة" else "جارية"} | الإجمالي: ${MoneyFormat.formatDzd(order.totalCents, privacy)} | المقبوض: ${MoneyFormat.formatDzd(order.paidCents, privacy)} | المسترد: ${MoneyFormat.formatDzd(order.refundedCents, privacy)} | المتبقي: ${MoneyFormat.formatDzd(LedgerCalculator.orderRemainingCents(order).coerceAtLeast(0L), privacy)}")
+                                        }
+                                        add("")
+                                        add("تفاصيل الخدمات")
+                                        linkedServices.forEach { service ->
+                                            add("خدمة | ${service.dateISO} | ${service.item} | الأمتار: ${service.meters} | السعر: ${MoneyFormat.formatDzd(service.priceCents, privacy)} | المقبوض: ${MoneyFormat.formatDzd(service.paidCents, privacy)} | الخيط: ${MoneyFormat.formatDzd(service.threadCostCents, privacy)} | اللوازم: ${MoneyFormat.formatDzd(service.suppliesCostCents, privacy)} | الحالة: ${if (service.isCancelled) "ملغاة" else "نشطة"}")
+                                        }
+                                        add("")
+                                        add("الديون")
+                                        linkedDebts.forEach { debt ->
+                                            add("دين | ${debt.item} | الأصل: ${MoneyFormat.formatDzd(debt.amountCents, privacy)} | المسدد: ${MoneyFormat.formatDzd(debt.paidCents, privacy)} | المتبقي: ${MoneyFormat.formatDzd((debt.amountCents - debt.paidCents).coerceAtLeast(0L), privacy)} | النوع: ${debt.kind}")
+                                        }
+                                        add("")
+                                        add("المقاسات المحفوظة")
+                                        linkedMeasurements.forEach { measurement ->
+                                            add("مقاسات ${measurement.garmentType} | الطول: ${measurement.len} | العرض: ${measurement.width} | الكتف: ${measurement.shoulder} | الصدر: ${measurement.chest} | الخصر: ${measurement.waist} | الأرداف: ${measurement.hip} | الكم: ${measurement.sleeve}")
+                                        }
+                                        add("")
+                                        add("الحركات المالية المرتبطة")
+                                        linkedFinancialMovements.forEach { movement ->
+                                            add("${movement.dateISO} | ${movement.name} | ${movement.type} | ${MoneyFormat.formatDzd(movement.amountCents, privacy)} | ${movement.note}")
+                                        }
+                                        add("")
+                                        add("هذا الكشف يجمع السجلات المرتبطة صراحةً بملف الزبونة فقط، ولا يضم السجلات القديمة غير المرتبطة.")
+                                    }
+                                )
+                                Text("الطلبيات: ${linkedOrders.size} • الخدمات: ${linkedServices.size} • مجموعات المقاسات: ${linkedMeasurements.size} • الديون: ${linkedDebts.size}", style = MaterialTheme.typography.bodySmall)
+                                Text(
+                                    "قيمة الطلبيات النشطة: ${MoneyFormat.formatDzd(ordersTotalCents, privacy)} • المتبقي: ${MoneyFormat.formatDzd(ordersRemainingCents, privacy)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    "قيمة الخدمات النشطة: ${MoneyFormat.formatDzd(servicesTotalCents, privacy)} • المتبقي: ${MoneyFormat.formatDzd(servicesRemainingCents, privacy)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    "الديون غير المسددة المرتبطة: ${MoneyFormat.formatDzd(customerDebtRemainingCents, privacy)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (customerDebtRemainingCents > 0L) ExpenseRed else IncomeGreen,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                OutlinedButton(
+                                    onClick = { pendingLinkCustomerId = customer.id },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text("مراجعة وربط السجلات القديمة المطابقة") }
+                                linkedOrders.forEach { order ->
+                                    Text("طلبية #${order.id} — ${order.item} • ${order.stage}${if (order.isCancelled) " (ملغاة)" else ""}", style = MaterialTheme.typography.bodySmall)
+                                }
+                                linkedServices.forEach { service ->
+                                    Text("خدمة — ${service.item} • ${service.dateISO}", style = MaterialTheme.typography.bodySmall)
+                                }
+                                linkedMeasurements.forEach { measurement ->
+                                    Text("مقاسات — ${measurement.garmentType}", style = MaterialTheme.typography.bodySmall)
+                                }
+                                linkedDebts.forEach { debt ->
+                                    val remaining = (debt.amountCents - debt.paidCents).coerceAtLeast(0L)
+                                    Text("دين — ${debt.item}: متبقٍ ${MoneyFormat.formatDzd(remaining, privacy)}", style = MaterialTheme.typography.bodySmall, color = if (remaining > 0L) ExpenseRed else IncomeGreen)
+                                }
+                                if (linkedFinancialMovements.isNotEmpty()) {
+                                    Divider()
+                                    val showAllMovements = customer.id in expandedFinancialHistory
+                                    Text(
+                                        "الحركات المالية المرتبطة (${linkedFinancialMovements.size})",
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    linkedFinancialMovements
+                                        .let { if (showAllMovements) it else it.take(8) }
+                                        .forEach { movement ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Column(Modifier.weight(1f)) {
+                                                    Text(movement.name, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                                                    Text(
+                                                        movement.dateISO,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                                Text(
+                                                    "${if (movement.type == "in") "+" else if (movement.type == "out") "−" else ""}${MoneyFormat.formatDzd(movement.amountCents, privacy)}",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (movement.type == "in") IncomeGreen else if (movement.type == "out") ExpenseRed else MaterialTheme.colorScheme.onSurface
+                                                )
+                                            }
+                                        }
+                                    if (linkedFinancialMovements.size > 8) {
+                                        TextButton(
+                                            onClick = {
+                                                expandedFinancialHistory = if (showAllMovements) {
+                                                    expandedFinancialHistory - customer.id
+                                                } else {
+                                                    expandedFinancialHistory + customer.id
+                                                }
+                                            },
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Text(
+                                                if (showAllMovements) "عرض آخر 8 حركات فقط"
+                                                else "عرض جميع الحركات (${linkedFinancialMovements.size})"
+                                            )
+                                        }
+                                    }
+                                }
+                                if (linkedOrders.isEmpty() && linkedServices.isEmpty() && linkedMeasurements.isEmpty() && linkedDebts.isEmpty()) {
+                                    Text("لا توجد سجلات مرتبطة بعد. السجلات القديمة غير المرتبطة تبقى في سجلها ولا تُنسب لهذا الملف تلقائياً.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Measurements Form
         SandooqiCard {
             SectionHeader(
@@ -543,16 +813,15 @@ private fun ClientsBookAndServiceSection(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 TextButton(onClick = { onStartOrderForClient(m.name, m.phone, summary) }) { Text("استخدام في طلبية") }
-                                IconButton(onClick = {
+                                RecordActionIconButton(onClick = {
                                     editingMeasurementId = m.id; mName = m.name; mPhone = m.phone
                                     mGarmentType = m.garmentType; mLen = m.len; mWidth = m.width; mSh = m.shoulder
                                     mChest = m.chest; mWaist = m.waist; mHip = m.hip
                                     mSleeve = m.sleeve; mNote = m.note
                                     mModelImages = m.modelImageUris.split("\\n").filter { it.isNotBlank() }
-                                }) { Icon(Icons.Rounded.Edit, contentDescription = "تعديل المقاسات") }
-                                IconButton(onClick = { viewModel.deleteMeasurement(m.id) }) {
-                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
-                                }
+                                }, icon = Icons.Rounded.Edit, contentDescription = "تعديل المقاسات")
+                                RecordActionIconButton(onClick = { viewModel.deleteMeasurement(m.id) },
+                                    icon = Icons.Rounded.DeleteOutline, contentDescription = "حذف المقاسات", destructive = true)
                             }
                         }
                     }
@@ -727,15 +996,77 @@ private fun ClientsBookAndServiceSection(
                             if (svc.isCancelled) Text("ملغاة — محفوظة في السجل", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
                             Text("الثمن: ${MoneyFormat.formatDzd(svc.priceCents, privacy)} • الربح: ${MoneyFormat.formatDzd(profit, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, color = if (svc.isCancelled) MaterialTheme.colorScheme.onSurfaceVariant else IncomeGreen)
                         }
-                        if (svc.isCancelled) {
-                            TextButton(onClick = { viewModel.restoreSewService(svc.id) }) { Text("استعادة") }
-                        } else {
-                            TextButton(onClick = { pendingCancelServiceId = svc.id }) { Text("إلغاء الخدمة", color = ExpenseRed) }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (svc.isCancelled) {
+                                TextButton(onClick = { viewModel.restoreSewService(svc.id) }) { Text("استعادة") }
+                            } else {
+                                TextButton(onClick = { pendingCancelServiceId = svc.id }) { Text("إلغاء الخدمة", color = ExpenseRed) }
+                            }
+                            RecordActionIconButton(
+                                onClick = { pendingDeleteServiceId = svc.id },
+                                icon = Icons.Rounded.DeleteOutline,
+                                contentDescription = "حذف سجل الخدمة",
+                                destructive = true
+                            )
                         }
                     }
                 }
             }
         }
+    }
+    val customerPendingLink = state.sewingCustomers.firstOrNull { it.id == pendingLinkCustomerId }
+    if (customerPendingLink != null) {
+        AlertDialog(
+            onDismissRequest = { pendingLinkCustomerId = null },
+            title = { Text("مراجعة ربط السجلات القديمة") },
+            text = {
+                Text("سيتم ربط الطلبيات ومجموعات المقاسات التي تطابق الاسم ورقم الهاتف المسجلين معاً. الخدمات القديمة تُربط فقط إذا كان الاسم فريداً بين ملفات الزبونات، والديون تُربط فقط إذا كانت مرتبطة بطلبية تم التحقق منها. لن تُربط السجلات الملتبسة.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.linkUnambiguousLegacySewingHistory(customerPendingLink.id)
+                    pendingLinkCustomerId = null
+                }) { Text("تأكيد الربط") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingLinkCustomerId = null }) { Text("إلغاء") }
+            }
+        )
+    }
+
+    val customerPendingDeletion = state.sewingCustomers.firstOrNull { it.id == pendingDeleteCustomerId }
+    if (customerPendingDeletion != null) {
+        AlertDialog(
+            onDismissRequest = { pendingDeleteCustomerId = null },
+            title = { Text("تأكيد حذف ملف الزبونة") },
+            text = {
+                Text("هل تريد حذف ملف ${customerPendingDeletion.name}؟ لن يُحذف أي سجل تاريخي، وسيُرفض الحذف تلقائياً إذا كان الملف مرتبطاً بطلبيات أو مقاسات أو خدمات أو ديون.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteSewingCustomer(customerPendingDeletion.id)
+                    pendingDeleteCustomerId = null
+                }) { Text("حذف الملف", color = ExpenseRed) }
+            },
+            dismissButton = { TextButton(onClick = { pendingDeleteCustomerId = null }) { Text("إلغاء") } }
+        )
+    }
+    val servicePendingDeletion = state.sewServices.firstOrNull { it.id == pendingDeleteServiceId }
+    if (servicePendingDeletion != null) {
+        AlertDialog(
+            onDismissRequest = { pendingDeleteServiceId = null },
+            title = { Text("تأكيد حذف سجل الخدمة") },
+            text = {
+                Text("هل تريد حذف خدمة ${servicePendingDeletion.client} — ${servicePendingDeletion.item}؟ سيُرفض الحذف تلقائياً إذا كانت لها دفعات أو حركات مالية مرتبطة، للحفاظ على السجل المالي.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteSewService(servicePendingDeletion.id)
+                    pendingDeleteServiceId = null
+                }) { Text("حذف السجل", color = ExpenseRed) }
+            },
+            dismissButton = { TextButton(onClick = { pendingDeleteServiceId = null }) { Text("إلغاء") } }
+        )
     }
     val servicePendingCancellation = state.sewServices.firstOrNull { it.id == pendingCancelServiceId }
     if (servicePendingCancellation != null) {

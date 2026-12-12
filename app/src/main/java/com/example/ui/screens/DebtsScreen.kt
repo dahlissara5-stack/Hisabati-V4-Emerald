@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.components.SectionPdfExportButton
+import com.example.ui.components.RecordActionIconButton
 
 import android.content.Intent
 import android.net.Uri
@@ -1145,19 +1146,24 @@ fun DebtsScreen(
                                                         Text(if (d.kind == "personal_loan") "استرجاع القرض" else if (isRec) "تحصيل البند" else "تسديد البند", maxLines = 1)
                                                     }
                                                 }
-                                                IconButton(onClick = {
-                                                    editingDebt = d
-                                                    editDebtCreditor = d.creditor
-                                                    editDebtItem = d.item
-                                                    editDebtAmount = MoneyFormat.formatNumberOnly(d.amountCents)
-                                                    editDebtDue = d.dueDateISO
-                                                    editDebtActivity = d.activity
-                                                }) {
-                                                    Icon(Icons.Rounded.Edit, contentDescription = "تعديل الدين")
-                                                }
-                                                IconButton(onClick = { requestDelete("الدين") { viewModel.deleteDebt(d.id) } }) {
-                                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف الدين")
-                                                }
+                                                RecordActionIconButton(
+                                                    onClick = {
+                                                        editingDebt = d
+                                                        editDebtCreditor = d.creditor
+                                                        editDebtItem = d.item
+                                                        editDebtAmount = MoneyFormat.formatNumberOnly(d.amountCents)
+                                                        editDebtDue = d.dueDateISO
+                                                        editDebtActivity = d.activity
+                                                    },
+                                                    icon = Icons.Rounded.Edit,
+                                                    contentDescription = "تعديل الدين"
+                                                )
+                                                RecordActionIconButton(
+                                                    onClick = { requestDelete("الدين") { viewModel.deleteDebt(d.id) } },
+                                                    icon = Icons.Rounded.DeleteOutline,
+                                                    contentDescription = "حذف الدين",
+                                                    destructive = true
+                                                )
                                             }
                                         }
                                     }

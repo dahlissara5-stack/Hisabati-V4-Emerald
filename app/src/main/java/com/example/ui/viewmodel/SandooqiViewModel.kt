@@ -40,6 +40,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     private val sewProjectDao = db.sewProjectDao()
     private val materialDao = db.sewMaterialDao()
     private val measDao = db.customerMeasurementDao()
+    private val sewingCustomerDao = db.sewingCustomerDao()
     private val sewingPatternDao = db.sewingPatternDao()
     private val marketDao = db.marketItemDao()
     private val priceDao = db.priceCheckDao()
@@ -83,9 +84,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
     private val sewingBundleFlow = combine(
         savingsAndSewFlow,
-        sewingPatternDao.observeAll()
-    ) { sewingData, patterns ->
-        sewingData.copy(patterns = patterns)
+        sewingPatternDao.observeAll(),
+        sewingCustomerDao.observeAll()
+    ) { sewingData, patterns, customers ->
+        sewingData.copy(patterns = patterns, customers = customers)
     }
 
     private val sewWorkFlow = combine(
@@ -221,6 +223,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             sewDebts = core.debts.filter { it.kind == "sew_debt_in" || it.kind == "sew_debt_out" },
             sewMaterials = sew.mats,
             measurements = sew.meas,
+            sewingCustomers = sew.customers,
             sewingPatterns = sew.patterns,
             marketItems = extras.market,
             priceChecks = extras.prices,
@@ -2135,6 +2138,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         workshopFabricBuyCents: Long = 0L,
         stockDeductions: List<Pair<Long, Double>> = emptyList(),
         pieceLinesJson: String = "",
+        registerRemainingAsDebt: Boolean = false,
         onSaved: (() -> Unit)? = null
     ) = viewModelScope.launch {
         if (client.isBlank() || item.isBlank() || totalCents <= 0L) {
@@ -2164,6 +2168,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             return@launch
         }
         val safeDeposit = depositCents
+        val matchedCustomerId = findUniqueSewingCustomerId(client, phone)
         val today = DateUtils.todayISO()
         val ym = DateUtils.currentYM()
         val stockAndOrderSaved = db.withTransaction {
@@ -2208,6 +2213,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 TailoringOrderEntity(
                     client = client.trim(),
                     phone = phone.trim(),
+                    customerId = matchedCustomerId,
                     item = item.trim(),
                     totalCents = totalCents,
                     paidCents = safeDeposit,
@@ -2232,6 +2238,23 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                         ym = ym, dateISO = today, accountId = "sewing", type = "in",
                         category = "sew_in", name = "عربون طلبية (${client.trim()}): ${item.trim()}",
                         amountCents = safeDeposit, orderId = orderId
+                    )
+                )
+            }
+            val remainingAsDebt = (totalCents - safeDeposit).coerceAtLeast(0L)
+            if (registerRemainingAsDebt && remainingAsDebt > 0L) {
+                debtDao.insert(
+                    CreditorDebtEntity(
+                        creditor = client.trim(),
+                        item = "مبلغ طلبية #$orderId: ${item.trim()}",
+                        activity = "خياطة",
+                        amountCents = remainingAsDebt,
+                        dateISO = today,
+                        ym = ym,
+                        kind = "sew_debt_in",
+                        note = "دين مسجل عند إنشاء الطلبية رقم $orderId",
+                        orderId = orderId,
+                        customerId = matchedCustomerId
                     )
                 )
             }
@@ -2278,6 +2301,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 checklistMask = current.checklistMask,
                 stageHistory = current.stageHistory,
                 assignedWorker = current.assignedWorker,
+                customerId = current.customerId,
                 stockUsageData = current.stockUsageData,
                 stockReturnData = current.stockReturnData
             ))
@@ -2371,13 +2395,13 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
             val remaining = LedgerCalculator.orderRemainingCents(current)
             val existingDeliveryDebt = debtDao.getByOrderId(current.id)
-            if (existingDeliveryDebt != null && existingDeliveryDebt.paidCents < existingDeliveryDebt.amountCents) {
-                failure = "يوجد دين سابق غير مسدد مرتبط بهذه الطلبية؛ حصّله أولاً قبل إتمام تسليم جديد"
-                return@withTransaction
-            }
 
             var nextPaid = current.paidCents
             if (remaining > 0L && collectRemaining) {
+                if (existingDeliveryDebt != null) {
+                    failure = "يوجد دين مرتبط بهذه الطلبية؛ سجّل تحصيله من قسم الديون لتحديث رصيد الطلبية دون تكرار"
+                    return@withTransaction
+                }
                 val transactionId = txDao.insertIfNew(TransactionEntity(
                     ym = DateUtils.currentYM(),
                     dateISO = DateUtils.todayISO(),
@@ -2397,21 +2421,22 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 successMessage = "تم تسديد المتبقي وتسليم الطلبية"
             } else if (remaining > 0L) {
                 if (existingDeliveryDebt != null) {
-                    failure = "يوجد دين مرتبط بهذه الطلبية مسبقاً"
-                    return@withTransaction
+                    successMessage = "تم تسليم الطلبية مع الإبقاء على الدين المسجل مسبقاً"
+                } else {
+                    debtDao.insert(CreditorDebtEntity(
+                        creditor = current.client,
+                        item = "باقي طلبية #${current.id}: ${current.item}",
+                        activity = "خياطة",
+                        amountCents = remaining,
+                        dateISO = DateUtils.todayISO(),
+                        ym = DateUtils.currentYM(),
+                        kind = "sew_debt_in",
+                        note = "دين متبقٍ عند تسليم الطلبية رقم ${current.id}",
+                        orderId = current.id,
+                        customerId = current.customerId
+                    ))
+                    successMessage = "تم تسليم الطلبية وتسجيل ${privacyMoney(remaining)} ديناً على ${current.client}"
                 }
-                debtDao.insert(CreditorDebtEntity(
-                    creditor = current.client,
-                    item = "باقي طلبية #${current.id}: ${current.item}",
-                    activity = "خياطة",
-                    amountCents = remaining,
-                    dateISO = DateUtils.todayISO(),
-                    ym = DateUtils.currentYM(),
-                    kind = "sew_debt_in",
-                    note = "دين متبقٍ عند تسليم الطلبية رقم ${current.id}",
-                    orderId = current.id
-                ))
-                successMessage = "تم تسليم الطلبية وتسجيل ${privacyMoney(remaining)} ديناً على ${current.client}"
             } else {
                 successMessage = "تم تسليم الطلبية؛ وهي مسددة بالكامل"
             }
@@ -2419,6 +2444,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val deliveryLabel = when {
                 remaining <= 0L -> "تم التسليم - مسددة بالكامل"
                 collectRemaining -> "تم التسليم - سُدد المتبقي"
+                existingDeliveryDebt != null -> "تم التسليم - الدين مسجل"
                 else -> "تم التسليم - سُجل المتبقي ديناً"
             }
             val event = "${System.currentTimeMillis()}|$deliveryLabel"
@@ -3022,15 +3048,166 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         showToast(if (!saved) "تعذر حذف الإكسسوار" else if (found) "تم حذف الإكسسوار" else "الإكسسوار غير موجود")
     }
 
+    fun addSewingCustomer(customer: SewingCustomerEntity) = viewModelScope.launch {
+        val name = customer.name.trim()
+        if (name.isBlank()) {
+            showToast("أدخل اسم الزبونة")
+            return@launch
+        }
+        val now = System.currentTimeMillis()
+        val duplicate = sewingCustomerDao.observeAll().first().any {
+            it.name.trim().equals(name, ignoreCase = true) &&
+                it.phone.filter(Char::isDigit) == customer.phone.filter(Char::isDigit)
+        }
+        if (duplicate) {
+            showToast("هذا الملف موجود بالفعل؛ افتحيه للتعديل")
+            return@launch
+        }
+        sewingCustomerDao.insert(customer.copy(name = name, phone = customer.phone.trim(),
+            address = customer.address.trim(), notes = customer.notes.trim(), createdAt = now, updatedAt = now))
+        showToast("تم إنشاء ملف الزبونة: $name")
+    }
+
+    fun updateSewingCustomer(customer: SewingCustomerEntity) = viewModelScope.launch {
+        val current = sewingCustomerDao.getById(customer.id)
+        if (current == null || customer.name.isBlank()) {
+            showToast("تعذر تحديث ملف الزبونة")
+            return@launch
+        }
+        val duplicate = sewingCustomerDao.observeAll().first().any {
+            it.id != customer.id && it.name.trim().equals(customer.name.trim(), ignoreCase = true) &&
+                it.phone.filter(Char::isDigit) == customer.phone.filter(Char::isDigit)
+        }
+        if (duplicate) {
+            showToast("يوجد ملف آخر بالاسم ورقم الهاتف نفسيهما")
+            return@launch
+        }
+        sewingCustomerDao.update(customer.copy(name = customer.name.trim(), phone = customer.phone.trim(),
+            address = customer.address.trim(), notes = customer.notes.trim(), createdAt = current.createdAt,
+            updatedAt = System.currentTimeMillis()))
+        showToast("تم تحديث ملف الزبونة")
+    }
+
+    fun deleteSewingCustomer(id: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            if (sewingCustomerDao.getById(id) == null) {
+                "ملف الزبونة غير موجود"
+            } else {
+                val hasHistory = orderDao.getByCustomerId(id).isNotEmpty() ||
+                    sewServiceDao.getByCustomerId(id).isNotEmpty() ||
+                    measDao.getByCustomerId(id).isNotEmpty() ||
+                    debtDao.getByCustomerId(id).isNotEmpty()
+                if (hasHistory) {
+                    "لا يمكن حذف الملف لأنه مرتبط بطلبيات أو مقاسات أو خدمات أو ديون؛ احتفظي بالسجل التاريخي"
+                } else {
+                    sewingCustomerDao.deleteById(id)
+                    null
+                }
+            }
+        }
+        showToast(result ?: "تم حذف ملف الزبونة")
+    }
+
+    fun linkUnambiguousLegacySewingHistory(customerId: Long) = viewModelScope.launch {
+        val linkedCounts = db.withTransaction {
+            val customer = sewingCustomerDao.getById(customerId) ?: return@withTransaction null
+            val normalize: (String) -> String = { it.trim().replace(Regex("\\s+"), " ").lowercase() }
+            val allCustomers = sewingCustomerDao.observeAll().first()
+            val sameNameProfiles = allCustomers.filter { normalize(it.name) == normalize(customer.name) }
+            val uniqueName = sameNameProfiles.singleOrNull()?.id == customerId
+            val customerPhone = customer.phone.filter(Char::isDigit)
+            // A legacy order/measurement can be linked only when the combined name+phone
+            // identity belongs to exactly one profile. Duplicate profiles must remain unlinked.
+            val sameIdentityProfiles = allCustomers.filter {
+                normalize(it.name) == normalize(customer.name) &&
+                    customerPhone.isNotBlank() &&
+                    it.phone.filter(Char::isDigit) == customerPhone
+            }
+            val uniqueIdentity = sameIdentityProfiles.singleOrNull()?.id == customerId
+            var ordersLinked = 0
+            var servicesLinked = 0
+            var measurementsLinked = 0
+            var debtsLinked = 0
+
+            if (uniqueIdentity) {
+                orderDao.getAll().filter { order ->
+                    order.customerId == null && normalize(order.client) == normalize(customer.name) &&
+                        order.phone.filter(Char::isDigit) == customerPhone
+                }.forEach { order ->
+                    orderDao.update(order.copy(customerId = customerId))
+                    ordersLinked++
+                }
+
+                measDao.getAll().filter { measurement ->
+                    measurement.customerId == null && normalize(measurement.name) == normalize(customer.name) &&
+                        measurement.phone.filter(Char::isDigit) == customerPhone
+                }.forEach { measurement ->
+                    measDao.update(measurement.copy(customerId = customerId))
+                    measurementsLinked++
+                }
+            }
+
+            if (uniqueName) {
+                sewServiceDao.getAll().filter {
+                    it.customerId == null && normalize(it.client) == normalize(customer.name)
+                }.forEach { service ->
+                    sewServiceDao.update(service.copy(customerId = customerId))
+                    servicesLinked++
+                }
+            }
+
+            val linkedOrderIds = orderDao.getAll().filter { it.customerId == customerId }.map { it.id }.toSet()
+            debtDao.getAll().filter {
+                it.customerId == null && it.kind == "sew_debt_in" && it.orderId != null && it.orderId in linkedOrderIds
+            }.forEach { debt ->
+                debtDao.update(debt.copy(customerId = customerId))
+                debtsLinked++
+            }
+            intArrayOf(ordersLinked, servicesLinked, measurementsLinked, debtsLinked)
+        }
+        if (linkedCounts == null) {
+            showToast("ملف الزبونة غير موجود")
+        } else {
+            showToast("تم ربط السجلات المؤكدة: ${linkedCounts[0]} طلبيات، ${linkedCounts[1]} خدمات، ${linkedCounts[2]} مقاسات، ${linkedCounts[3]} ديون")
+        }
+    }
+
+    private suspend fun findUniqueSewingCustomerId(
+        name: String,
+        phone: String,
+        allowUniqueNameOnly: Boolean = false
+    ): Long? {
+        val normalizedName = name.trim().replace(Regex("\\s+"), " ").lowercase()
+        if (normalizedName.isBlank()) return null
+        val sameName = sewingCustomerDao.observeAll().first().filter {
+            it.name.trim().replace(Regex("\\s+"), " ").lowercase() == normalizedName
+        }
+        val digits = phone.filter(Char::isDigit)
+        val matches = if (digits.isNotBlank()) {
+            sameName.filter { it.phone.filter(Char::isDigit) == digits }
+        } else if (allowUniqueNameOnly) {
+            sameName.takeIf { it.size == 1 }.orEmpty()
+        } else {
+            sameName.filter { it.phone.filter(Char::isDigit).isBlank() }
+                .takeIf { it.size == 1 }.orEmpty()
+        }
+        return matches.singleOrNull()?.id
+    }
+
     fun addMeasurement(m: CustomerMeasurementEntity) = viewModelScope.launch {
         if (m.name.isBlank()) return@launch
-        measDao.insert(m)
+        val linked = m.copy(customerId = m.customerId ?: findUniqueSewingCustomerId(m.name, m.phone))
+        measDao.insert(linked)
         showToast("تم حفظ مقاسات ${m.name}")
     }
 
     fun updateMeasurement(m: CustomerMeasurementEntity) = viewModelScope.launch {
         if (m.name.isBlank()) return@launch
-        measDao.update(m)
+        val current = measDao.getById(m.id) ?: return@launch
+        val linked = m.copy(
+            customerId = m.customerId ?: current.customerId ?: findUniqueSewingCustomerId(m.name, m.phone)
+        )
+        measDao.update(linked)
         showToast("تم تحديث مقاسات ${m.name}")
     }
 
@@ -3054,10 +3231,12 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val ym = DateUtils.currentYM()
         val safePaid = min(priceCents, max(0L, paidCents))
         val costs = max(0L, threadCostCents) + max(0L, suppliesCostCents)
+        val matchedCustomerId = findUniqueSewingCustomerId(client, "", allowUniqueNameOnly = true)
         db.withTransaction {
             val serviceId = sewServiceDao.insert(
                 SewServiceEntity(
                     client = client.trim(),
+                    customerId = matchedCustomerId,
                     item = item.trim(),
                     meters = meters,
                     ratePerMeterCents = ratePerMeterCents,
@@ -3615,7 +3794,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         }
         return BackupManager.encodeJson(
             SandooqiBackupBundle(
-                version = 8,
+                version = 10,
                 exportedAt = DateUtils.todayISO(),
                 settings = s.settings,
                 transactions = s.transactions,
@@ -3637,7 +3816,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 budgetEnvelopeMovements = s.budgetEnvelopeMovements,
                 sewingPatterns = patternBackups,
                 creditorInvoices = s.creditorInvoices,
-                creditorInvoiceItems = s.creditorInvoiceItems
+                creditorInvoiceItems = s.creditorInvoiceItems,
+                sewingCustomers = s.sewingCustomers
             )
         )
     }
@@ -3765,6 +3945,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 if (bundle.version >= 3) {
                     budgetEnvelopeDao.clearAllBalances(); budgetEnvelopeDao.insertAllBalances(bundle.budgetEnvelopeBalances)
                     budgetEnvelopeDao.clearAllMovements(); budgetEnvelopeDao.insertAllMovements(bundle.budgetEnvelopeMovements)
+                }
+                if (bundle.version >= 9) {
+                    sewingCustomerDao.clearAll()
+                    sewingCustomerDao.insertAll(bundle.sewingCustomers)
                 }
                 if (replacePatterns) {
                     sewingPatternDao.clearAll()
@@ -3943,7 +4127,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val orders: List<TailoringOrderEntity>,
         val mats: List<SewMaterialEntity>,
         val meas: List<CustomerMeasurementEntity>,
-        val patterns: List<SewingPatternEntity> = emptyList()
+        val patterns: List<SewingPatternEntity> = emptyList(),
+        val customers: List<SewingCustomerEntity> = emptyList()
     )
 
     private data class ExtrasPart(

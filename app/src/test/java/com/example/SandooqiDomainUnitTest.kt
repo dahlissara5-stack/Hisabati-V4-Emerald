@@ -4,6 +4,7 @@ import com.example.data.backup.BackupManager
 import com.example.data.backup.SandooqiBackupBundle
 import com.example.data.backup.SewingPatternBackup
 import com.example.data.local.CreditorDebtEntity
+import com.example.data.local.CustomerMeasurementEntity
 import com.example.data.local.CreditorInvoiceEntity
 import com.example.data.local.CreditorInvoiceItemEntity
 import com.example.data.local.MonthRecordEntity
@@ -12,6 +13,7 @@ import com.example.data.local.SandooqiSettings
 import com.example.data.local.TailoringOrderEntity
 import com.example.data.local.SewServiceEntity
 import com.example.data.local.SewMaterialEntity
+import com.example.data.local.SewingCustomerEntity
 import com.example.domain.SewingMonthlyReportCalculator
 import com.example.data.local.TransactionEntity
 import com.example.domain.CatalogDefaults
@@ -682,7 +684,8 @@ class SandooqiDomainUnitTest {
         marketItems = emptyList(),
         priceChecks = emptyList(),
         warranties = emptyList(),
-        monthRecords = emptyList()
+        monthRecords = emptyList(),
+        sewingCustomers = emptyList()
     )
 
     @Test
@@ -713,6 +716,73 @@ class SandooqiDomainUnitTest {
 
         assertEquals(12_000L, report.family.balanceCents)
         assertEquals(8_000L, report.family.recordedExpenseCents)
+    }
+
+    @Test
+    fun backupManager_roundTripsDurableSewingCustomerProfilesInVersionNine() {
+        val customer = SewingCustomerEntity(
+            id = 7L, name = "سارة", phone = "0550000000",
+            address = "الأغواط", notes = "تفضل التواصل مساءً",
+            createdAt = 100L, updatedAt = 200L
+        )
+        val bundle = emptyBackupBundle(version = 9).copy(sewingCustomers = listOf(customer))
+        val decoded = BackupManager.decodeJson(BackupManager.encodeJson(bundle))
+        assertEquals(listOf(customer), decoded?.sewingCustomers)
+    }
+
+    @Test
+    fun backupManager_rejectsDuplicateSewingCustomerIds() {
+        val first = SewingCustomerEntity(id = 1L, name = "سارة")
+        val second = SewingCustomerEntity(id = 1L, name = "ليلى")
+        val decoded = BackupManager.decodeJson(
+            BackupManager.encodeJson(emptyBackupBundle(version = 9).copy(sewingCustomers = listOf(first, second)))
+        )
+        assertNull(decoded)
+    }
+
+    @Test
+    fun backupManager_validatesCustomerLinksInVersionTen() {
+        val customer = SewingCustomerEntity(id = 7L, name = "سارة")
+        val order = TailoringOrderEntity(
+            id = 12L, client = "سارة", item = "قفطان",
+            totalCents = 20_000L, dateISO = "2026-12-01", customerId = 7L
+        )
+        val measurement = CustomerMeasurementEntity(
+            id = 3L, name = "سارة", customerId = 7L
+        )
+        val service = SewServiceEntity(
+            id = 4L, client = "سارة", item = "تقصير",
+            dateISO = "2026-12-01", ym = "2026-12", customerId = 7L
+        )
+        val valid = emptyBackupBundle(version = 10).copy(
+            sewingCustomers = listOf(customer), orders = listOf(order),
+            measurements = listOf(measurement), sewServices = listOf(service)
+        )
+        assertEquals(10, BackupManager.decodeJson(BackupManager.encodeJson(valid))?.version)
+        val invalid = valid.copy(orders = listOf(order.copy(customerId = 99L)))
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(invalid)))
+    }
+
+    @Test
+    fun backupManager_rejectsDebtLinkedToDifferentCustomerThanItsOrder() {
+        val firstCustomer = SewingCustomerEntity(id = 7L, name = "سارة")
+        val secondCustomer = SewingCustomerEntity(id = 8L, name = "ليلى")
+        val order = TailoringOrderEntity(
+            id = 12L, client = "سارة", item = "قفطان",
+            totalCents = 20_000L, dateISO = "2026-12-01", customerId = 7L
+        )
+        val mismatchedDebt = CreditorDebtEntity(
+            id = 5L, creditor = "سارة", item = "باقي طلبية #12",
+            activity = "خياطة", amountCents = 20_000L, paidCents = 0L,
+            dateISO = "2026-12-01", ym = "2026-12",
+            kind = "sew_debt_in", orderId = 12L, customerId = 8L
+        )
+        val invalid = emptyBackupBundle(version = 10).copy(
+            sewingCustomers = listOf(firstCustomer, secondCustomer),
+            orders = listOf(order), debts = listOf(mismatchedDebt)
+        )
+
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(invalid)))
     }
 
     @Test
@@ -782,20 +852,24 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
-    fun backupManager_acceptsVersionsFourToEightAndRejectsUnsupportedVersions() {
+    fun backupManager_acceptsVersionsFourToTenAndRejectsUnsupportedVersions() {
         val legacySupportedBackup = BackupManager.encodeJson(emptyBackupBundle(version = 4))
         val previousBackup = BackupManager.encodeJson(emptyBackupBundle(version = 5))
         val stockHistoryBackup = BackupManager.encodeJson(emptyBackupBundle(version = 6))
         val purchaseHistoryBackup = BackupManager.encodeJson(emptyBackupBundle(version = 7))
-        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 8))
+        val deliveryDebtBackup = BackupManager.encodeJson(emptyBackupBundle(version = 8))
+        val customerDirectoryBackup = BackupManager.encodeJson(emptyBackupBundle(version = 9))
+        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 10))
         val unsupportedLegacyBackup = BackupManager.encodeJson(emptyBackupBundle(version = 1))
-        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 9))
+        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 11))
 
         assertEquals(4, BackupManager.decodeJson(legacySupportedBackup)?.version)
         assertEquals(5, BackupManager.decodeJson(previousBackup)?.version)
         assertEquals(6, BackupManager.decodeJson(stockHistoryBackup)?.version)
         assertEquals(7, BackupManager.decodeJson(purchaseHistoryBackup)?.version)
-        assertEquals(8, BackupManager.decodeJson(currentBackup)?.version)
+        assertEquals(8, BackupManager.decodeJson(deliveryDebtBackup)?.version)
+        assertEquals(9, BackupManager.decodeJson(customerDirectoryBackup)?.version)
+        assertEquals(10, BackupManager.decodeJson(currentBackup)?.version)
         assertNull(BackupManager.decodeJson(unsupportedLegacyBackup))
         assertNull(BackupManager.decodeJson(futureBackup))
     }

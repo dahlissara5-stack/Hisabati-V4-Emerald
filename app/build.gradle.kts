@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.sandooqi.dzappk.emerald"
     minSdk = 24
     targetSdk = 36
-    versionCode = 41
-    versionName = "2.31"
+    versionCode = 42
+    versionName = "2.32"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -49,6 +49,12 @@ android {
       // AI Studio.
       signingConfig = signingConfigs.getByName("release")
     }
+    create("secondRelease") {
+      initWith(getByName("release"))
+      applicationIdSuffix = ".second"
+      resValue("string", "app_name", "حساباتي 2")
+      matchingFallbacks += listOf("release")
+    }
     debug {
       applicationIdSuffix = ".test"
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
@@ -63,6 +69,7 @@ android {
   buildFeatures {
     compose = true
     buildConfig = true
+    resValues = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {
