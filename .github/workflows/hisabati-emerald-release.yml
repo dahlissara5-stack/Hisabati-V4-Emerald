@@ -76,7 +76,7 @@ jobs:
           if [ "$APK" != "$TARGET" ]; then mv "$APK" "$TARGET"; fi
           test -s "$TARGET"
           SECOND_SOURCE="app/build/outputs/apk/secondRelease/app-secondRelease.apk"
-          SECOND_TARGET="app/build/outputs/apk/secondRelease/Hisabati-V4-Emerald-App2-Release.apk"
+          SECOND_TARGET="app/build/outputs/apk/secondRelease/ZZZ-Hisabati-V4-Emerald-App2-Release.apk"
           test -s "$SECOND_SOURCE" || { echo "Second app APK was not produced"; exit 1; }
           if [ "$SECOND_SOURCE" != "$SECOND_TARGET" ]; then mv "$SECOND_SOURCE" "$SECOND_TARGET"; fi
           test -s "$SECOND_TARGET"
@@ -87,7 +87,7 @@ jobs:
           name: Hisabati-Emerald-Release-APK
           path: |
             app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk
-            app/build/outputs/apk/secondRelease/Hisabati-V4-Emerald-App2-Release.apk
+            app/build/outputs/apk/secondRelease/ZZZ-Hisabati-V4-Emerald-App2-Release.apk
           if-no-files-found: error
 
       - name: Determine whether this version needs an official release
@@ -120,7 +120,7 @@ jobs:
           # GitHub returns release assets newest-first. Upload App2 first so the
           # original APK is the first asset for older updater builds that pick index 0.
           files: |
-            app/build/outputs/apk/secondRelease/Hisabati-V4-Emerald-App2-Release.apk
+            app/build/outputs/apk/secondRelease/ZZZ-Hisabati-V4-Emerald-App2-Release.apk
             app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk
           draft: false
           prerelease: false
