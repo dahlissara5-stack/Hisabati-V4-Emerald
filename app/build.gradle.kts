@@ -18,6 +18,7 @@ android {
     targetSdk = 36
     versionCode = 42
     versionName = "2.32"
+    manifestPlaceholders["appLabel"] = "حساباتي"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -52,7 +53,7 @@ android {
     create("secondRelease") {
       initWith(getByName("release"))
       applicationIdSuffix = ".second"
-      resValue("string", "app_name", "حساباتي 2")
+      manifestPlaceholders["appLabel"] = "حساباتي 2"
       matchingFallbacks += listOf("release")
     }
     debug {
