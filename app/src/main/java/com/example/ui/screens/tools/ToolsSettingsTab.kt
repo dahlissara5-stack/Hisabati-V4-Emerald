@@ -103,6 +103,105 @@ fun LazyListScope.toolsSettingsTab(
     // Private GitHub release updater
     item { PrivateReleaseUpdaterCard() }
 
+    // Settings control-center overview: a clear visual entry point for the groups below.
+    item {
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                Brush.linearGradient(
+                    listOf(ElectricBlue.copy(alpha = 0.72f), MaterialTheme.colorScheme.tertiary.copy(alpha = 0.58f), IncomeGreen.copy(alpha = 0.48f))
+                )
+            ),
+            shadowElevation = 10.dp
+        ) {
+            Box(
+                modifier = Modifier
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f),
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
+                            )
+                        )
+                    )
+                    .padding(18.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Surface(
+                            shape = RoundedCornerShape(17.dp),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                        ) {
+                            Icon(
+                                Icons.Rounded.Tune,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(11.dp).size(27.dp)
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                "مركز التحكم والتخصيص",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                            Text(
+                                "إعدادات حساباتي وأمان بياناتك ومظهر التطبيق في مكان واحد",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)) {
+                            Text(
+                                "V${BuildConfig.VERSION_NAME}",
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+                        SettingsOverviewPill(
+                            icon = Icons.Rounded.Fingerprint,
+                            label = if (biometricAvailable) "البصمة متاحة" else "البصمة غير متاحة",
+                            accent = if (biometricAvailable) IncomeGreen else GoldAccent,
+                            modifier = Modifier.weight(1f)
+                        )
+                        SettingsOverviewPill(
+                            icon = Icons.Rounded.Language,
+                            label = when (state.settings.language) { "fr" -> "Français"; "en" -> "English"; else -> "العربية" },
+                            accent = ElectricBlue,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(15.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Rounded.Storage, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
+                            Text(
+                                storageSummaryText,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
     // Private profile image: stored only in noBackupFilesDir on this device.
     item {
         SandooqiCard {
@@ -1007,6 +1106,31 @@ fun LazyListScope.toolsSettingsTab(
                 Spacer(Modifier.width(6.dp))
                 Text(settingsLanguageText(state.settings.language, "reset_all"))
             }
+        }
+    }
+}
+
+
+@Composable
+private fun SettingsOverviewPill(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    accent: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = accent.copy(alpha = 0.12f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.30f))
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
+            Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
