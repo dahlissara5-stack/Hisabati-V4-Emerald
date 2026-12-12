@@ -33,6 +33,7 @@ import com.example.domain.MoneyFormat
 import com.example.domain.LedgerCalculator
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.FintechScreenHeader
+import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.SectionPdfExportButton
@@ -331,7 +332,7 @@ private fun ClientsBookAndServiceSection(
                 label = { Text("ملاحظات عن الزبونة") }, modifier = Modifier.fillMaxWidth(),
                 minLines = 2
             )
-            Button(
+            SandooqiActionButton(
                 onClick = {
                     val customer = SewingCustomerEntity(
                         id = editingCustomerId ?: 0L,
@@ -701,7 +702,7 @@ private fun ClientsBookAndServiceSection(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Button(
+            SandooqiActionButton(
                 onClick = {
                     val measurement = CustomerMeasurementEntity(
                         id = editingMeasurementId ?: 0L,
@@ -969,7 +970,7 @@ private fun ClientsBookAndServiceSection(
                 color = if (svcExpectedProfit >= 0L) IncomeGreen else ExpenseRed
             )
             Spacer(Modifier.height(8.dp))
-            Button(
+            SandooqiActionButton(
                 onClick = {
                     val paidCents = MoneyFormat.parseToCents(svcPaid) ?: svcPriceCents
                     val thr = MoneyFormat.parseToCents(svcThread) ?: 0L
