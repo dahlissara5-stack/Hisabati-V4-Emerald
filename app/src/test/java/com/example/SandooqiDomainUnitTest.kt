@@ -4,14 +4,23 @@ import com.example.data.backup.BackupManager
 import com.example.data.backup.SandooqiBackupBundle
 import com.example.data.backup.SewingPatternBackup
 import com.example.data.local.CreditorDebtEntity
+import com.example.data.local.CustomerMeasurementEntity
+import com.example.data.local.CreditorInvoiceEntity
+import com.example.data.local.CreditorInvoiceItemEntity
 import com.example.data.local.MonthRecordEntity
 import com.example.data.local.ObligationEntity
 import com.example.data.local.SandooqiSettings
 import com.example.data.local.TailoringOrderEntity
+import com.example.data.local.SewServiceEntity
+import com.example.data.local.SewMaterialEntity
+import com.example.data.local.SewingCustomerEntity
+import com.example.domain.SewingMonthlyReportCalculator
 import com.example.data.local.TransactionEntity
 import com.example.domain.CatalogDefaults
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
+import com.example.domain.SewMaterialUsageCodec
+import com.example.domain.SewMaterialUsageSnapshot
 import com.example.domain.VoiceEntryMode
 import com.example.domain.VoiceParser
 import org.junit.Assert.assertEquals
@@ -20,6 +29,78 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SandooqiDomainUnitTest {
+
+    @Test
+    fun personalLoanRepaymentsAreRecognizedAndProtectedFromGeneralLedgerDeletion() {
+        val repayment = TransactionEntity(
+            ym = "2026-12", dateISO = "2026-12-07", accountId = "family",
+            type = "transfer", category = "loan_repayment",
+            name = "استرجاع قرض من: أحمد", amountCents = 100_000L,
+            transferFromAccountId = "external", transferToAccountId = "family"
+        )
+        val legacyNamedRepayment = repayment.copy(category = "transfer")
+        val disbursement = repayment.copy(
+            category = "loan_disbursement",
+            name = "قرض إلى: أحمد",
+            transferFromAccountId = "family",
+            transferToAccountId = "external"
+        )
+        val ordinaryIncome = repayment.copy(
+            type = "in", category = "extra", name = "دخل إضافي",
+            transferFromAccountId = null, transferToAccountId = null
+        )
+
+        assertTrue(LedgerCalculator.isPersonalLoanRepayment(repayment))
+        assertTrue(LedgerCalculator.isPersonalLoanRepayment(legacyNamedRepayment))
+        assertTrue(!LedgerCalculator.isPersonalLoanRepayment(disbursement))
+        assertTrue(!LedgerCalculator.isPersonalLoanRepayment(ordinaryIncome))
+    }
+
+    @Test
+    fun personalLoanDisbursementAndRepaymentChangeCashOnlyNotIncomeOrExpenses() {
+        val loan = CreditorDebtEntity(
+            creditor = "أحمد", item = "قرض شخصي", activity = "قرض شخصي",
+            amountCents = 300_000L, dateISO = "2026-12-07", ym = "2026-12",
+            kind = "personal_loan"
+        )
+        val disbursement = TransactionEntity(
+            ym = "2026-12", dateISO = "2026-12-07", accountId = "family",
+            type = "transfer", category = "loan_disbursement", name = "قرض إلى: أحمد",
+            amountCents = 300_000L, transferFromAccountId = "family",
+            transferToAccountId = "external"
+        )
+        val repayment = TransactionEntity(
+            ym = "2026-12", dateISO = "2026-12-07", accountId = "family",
+            type = "transfer", category = "loan_repayment", name = "استرجاع قرض من: أحمد",
+            amountCents = 100_000L, transferFromAccountId = "external",
+            transferToAccountId = "family"
+        )
+
+        val afterLoan = LedgerCalculator.computeMonthlyReport(
+            "2026-12", listOf(disbursement), emptyMap(), SandooqiSettings()
+        ).family
+        assertEquals(-300_000L, afterLoan.balanceCents)
+        assertEquals(0L, afterLoan.externalIncomeCents)
+        assertEquals(0L, afterLoan.recordedExpenseCents)
+
+        val afterPartialRepayment = LedgerCalculator.computeMonthlyReport(
+            "2026-12", listOf(disbursement, repayment), emptyMap(), SandooqiSettings()
+        ).family
+        assertEquals(-200_000L, afterPartialRepayment.balanceCents)
+        assertEquals(0L, afterPartialRepayment.externalIncomeCents)
+        assertEquals(0L, afterPartialRepayment.recordedExpenseCents)
+
+        val otherReceivable = loan.copy(id = 2L, item = "مبلغ آخر مستحق", kind = "home_debt_in")
+        val groups = LedgerCalculator.groupReceivableDebts(listOf(loan, otherReceivable), "2026-12-07")
+        assertEquals("القرض والمستحق الآخر يجب أن يظهرا كسجلين منفصلين", 2, groups.size)
+        val loanGroup = groups.single { it.debts.all { debt -> debt.kind == "personal_loan" } }
+        assertEquals(300_000L, loanGroup.remainingCents)
+        assertEquals(100_000L, LedgerCalculator.planCreditorPayment(
+            listOf(loan, otherReceivable), "أحمد", 100_000L,
+            isReceivable = true, isPersonalLoan = true
+        )?.sumOf { it.amountCents })
+    }
+
 
     @Test
     fun ledgerCalculator_combinesLegacyPersonalIntoMainAndKeepsSewingSeparate() {
@@ -492,6 +573,42 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
+    fun cancelledOrderRefundRemainsCashOutflowButIsNotAnOrdinaryExpense() {
+        val refund = TransactionEntity(
+            ym = "2026-12", dateISO = "2026-12-10", accountId = "sewing",
+            type = "out", category = "order_refund",
+            name = "ردّ دفعة طلبية (ليلى): فستان",
+            amountCents = 20_000L, orderId = 21L
+        )
+        val ordinaryExpense = TransactionEntity(
+            ym = "2026-12", dateISO = "2026-12-10", accountId = "sewing",
+            type = "out", category = "sew_out",
+            name = "لوازم ورشة", amountCents = 5_000L
+        )
+        val cancelledOrder = TailoringOrderEntity(
+            id = 21L, client = "ليلى", item = "فستان",
+            totalCents = 20_000L, paidCents = 20_000L, refundedCents = 20_000L,
+            materialCostCents = 4_000L, dateISO = "2026-12-08", isCancelled = true
+        )
+
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-12", listOf(refund, ordinaryExpense), emptyMap(),
+            SandooqiSettings(sewingOpeningCents = 30_000L)
+        )
+        val workshop = LedgerCalculator.computeWorkshopSummary(listOf(cancelledOrder))
+
+        assertEquals(25_000L, report.sewing.cashOutCents)
+        assertEquals(20_000L, report.sewing.refundOutCents)
+        assertEquals(5_000L, report.sewing.recordedExpenseCents)
+        assertEquals(5_000L, report.combinedRecordedExpenseCents)
+        assertEquals(20_000L, report.combinedRefundOutCents)
+        assertEquals(5_000L, report.sewing.balanceCents)
+        assertEquals(0L, workshop.activeSalesCents)
+        assertEquals(0L, workshop.activeCostsCents)
+        assertEquals(0L, workshop.realizedProfitCents)
+    }
+
+    @Test
     fun orderRefundableCents_capsRefundAtNetCollectedAmountAndTracksRemainingBalance() {
         val partiallyRefunded = TailoringOrderEntity(
             id = 21L, client = "عميل", item = "قميص",
@@ -567,7 +684,8 @@ class SandooqiDomainUnitTest {
         marketItems = emptyList(),
         priceChecks = emptyList(),
         warranties = emptyList(),
-        monthRecords = emptyList()
+        monthRecords = emptyList(),
+        sewingCustomers = emptyList()
     )
 
     @Test
@@ -598,6 +716,73 @@ class SandooqiDomainUnitTest {
 
         assertEquals(12_000L, report.family.balanceCents)
         assertEquals(8_000L, report.family.recordedExpenseCents)
+    }
+
+    @Test
+    fun backupManager_roundTripsDurableSewingCustomerProfilesInVersionNine() {
+        val customer = SewingCustomerEntity(
+            id = 7L, name = "سارة", phone = "0550000000",
+            address = "الأغواط", notes = "تفضل التواصل مساءً",
+            createdAt = 100L, updatedAt = 200L
+        )
+        val bundle = emptyBackupBundle(version = 9).copy(sewingCustomers = listOf(customer))
+        val decoded = BackupManager.decodeJson(BackupManager.encodeJson(bundle))
+        assertEquals(listOf(customer), decoded?.sewingCustomers)
+    }
+
+    @Test
+    fun backupManager_rejectsDuplicateSewingCustomerIds() {
+        val first = SewingCustomerEntity(id = 1L, name = "سارة")
+        val second = SewingCustomerEntity(id = 1L, name = "ليلى")
+        val decoded = BackupManager.decodeJson(
+            BackupManager.encodeJson(emptyBackupBundle(version = 9).copy(sewingCustomers = listOf(first, second)))
+        )
+        assertNull(decoded)
+    }
+
+    @Test
+    fun backupManager_validatesCustomerLinksInVersionTen() {
+        val customer = SewingCustomerEntity(id = 7L, name = "سارة")
+        val order = TailoringOrderEntity(
+            id = 12L, client = "سارة", item = "قفطان",
+            totalCents = 20_000L, dateISO = "2026-12-01", customerId = 7L
+        )
+        val measurement = CustomerMeasurementEntity(
+            id = 3L, name = "سارة", customerId = 7L
+        )
+        val service = SewServiceEntity(
+            id = 4L, client = "سارة", item = "تقصير",
+            dateISO = "2026-12-01", ym = "2026-12", customerId = 7L
+        )
+        val valid = emptyBackupBundle(version = 10).copy(
+            sewingCustomers = listOf(customer), orders = listOf(order),
+            measurements = listOf(measurement), sewServices = listOf(service)
+        )
+        assertEquals(10, BackupManager.decodeJson(BackupManager.encodeJson(valid))?.version)
+        val invalid = valid.copy(orders = listOf(order.copy(customerId = 99L)))
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(invalid)))
+    }
+
+    @Test
+    fun backupManager_rejectsDebtLinkedToDifferentCustomerThanItsOrder() {
+        val firstCustomer = SewingCustomerEntity(id = 7L, name = "سارة")
+        val secondCustomer = SewingCustomerEntity(id = 8L, name = "ليلى")
+        val order = TailoringOrderEntity(
+            id = 12L, client = "سارة", item = "قفطان",
+            totalCents = 20_000L, dateISO = "2026-12-01", customerId = 7L
+        )
+        val mismatchedDebt = CreditorDebtEntity(
+            id = 5L, creditor = "سارة", item = "باقي طلبية #12",
+            activity = "خياطة", amountCents = 20_000L, paidCents = 0L,
+            dateISO = "2026-12-01", ym = "2026-12",
+            kind = "sew_debt_in", orderId = 12L, customerId = 8L
+        )
+        val invalid = emptyBackupBundle(version = 10).copy(
+            sewingCustomers = listOf(firstCustomer, secondCustomer),
+            orders = listOf(order), debts = listOf(mismatchedDebt)
+        )
+
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(invalid)))
     }
 
     @Test
@@ -667,14 +852,337 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
-    fun backupManager_acceptsVersionFourAndRejectsUnsupportedVersions() {
-        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 4))
+    fun backupManager_acceptsVersionsFourToTenAndRejectsUnsupportedVersions() {
+        val legacySupportedBackup = BackupManager.encodeJson(emptyBackupBundle(version = 4))
+        val previousBackup = BackupManager.encodeJson(emptyBackupBundle(version = 5))
+        val stockHistoryBackup = BackupManager.encodeJson(emptyBackupBundle(version = 6))
+        val purchaseHistoryBackup = BackupManager.encodeJson(emptyBackupBundle(version = 7))
+        val deliveryDebtBackup = BackupManager.encodeJson(emptyBackupBundle(version = 8))
+        val customerDirectoryBackup = BackupManager.encodeJson(emptyBackupBundle(version = 9))
+        val currentBackup = BackupManager.encodeJson(emptyBackupBundle(version = 10))
         val unsupportedLegacyBackup = BackupManager.encodeJson(emptyBackupBundle(version = 1))
-        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 5))
+        val futureBackup = BackupManager.encodeJson(emptyBackupBundle(version = 11))
 
-        assertEquals(4, BackupManager.decodeJson(currentBackup)?.version)
+        assertEquals(4, BackupManager.decodeJson(legacySupportedBackup)?.version)
+        assertEquals(5, BackupManager.decodeJson(previousBackup)?.version)
+        assertEquals(6, BackupManager.decodeJson(stockHistoryBackup)?.version)
+        assertEquals(7, BackupManager.decodeJson(purchaseHistoryBackup)?.version)
+        assertEquals(8, BackupManager.decodeJson(deliveryDebtBackup)?.version)
+        assertEquals(9, BackupManager.decodeJson(customerDirectoryBackup)?.version)
+        assertEquals(10, BackupManager.decodeJson(currentBackup)?.version)
         assertNull(BackupManager.decodeJson(unsupportedLegacyBackup))
         assertNull(BackupManager.decodeJson(futureBackup))
     }
 
+
+    @Test
+    fun backupManager_validatesMaterialPurchaseSourceAndLinkedPaymentInVersionSeven() {
+        val material = SewMaterialEntity(
+            id = 11L, name = "خيط", unit = "بكرة", qty = 5.0, minQty = 1.0,
+            costPerUnitCents = 12_000L, purchaseInitialQty = 5.0,
+            purchaseUnitCostCents = 12_000L, purchaseSource = "treasury",
+            purchaseTransactionId = 91L, purchaseEditable = true
+        )
+        val payment = TransactionEntity(
+            id = 91L, ym = "2026-12", dateISO = "2026-12-11",
+            accountId = "family", type = "out", category = "shop",
+            name = "شراء مخزون خياطة: خيط", amountCents = 60_000L
+        )
+        val valid = emptyBackupBundle(version = 7).copy(
+            sewMaterials = listOf(material), transactions = listOf(payment)
+        )
+        val mismatchedPayment = valid.copy(
+            transactions = listOf(payment.copy(amountCents = 59_000L))
+        )
+        val externalPurchase = valid.copy(
+            sewMaterials = listOf(material.copy(
+                purchaseSource = "external", purchaseTransactionId = null
+            )),
+            transactions = emptyList()
+        )
+
+        assertEquals(7, BackupManager.decodeJson(BackupManager.encodeJson(valid))?.version)
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(mismatchedPayment)))
+        assertEquals(7, BackupManager.decodeJson(BackupManager.encodeJson(externalPurchase))?.version)
+    }
+
+    @Test
+    fun backupManager_validatesOrderDeliveryDebtLinkInVersionEight() {
+        val order = TailoringOrderEntity(
+            id = 41L, client = "زبون", item = "قميص",
+            totalCents = 5_000L, paidCents = 2_000L,
+            dateISO = "2026-12-11", stage = "تم التسليم", isDone = true
+        )
+        val debt = CreditorDebtEntity(
+            id = 72L, creditor = "زبون", item = "باقي طلبية #41: قميص",
+            activity = "خياطة", amountCents = 3_000L,
+            dateISO = "2026-12-11", ym = "2026-12",
+            kind = "sew_debt_in", orderId = 41L
+        )
+        val valid = emptyBackupBundle(version = 8).copy(orders = listOf(order), debts = listOf(debt))
+        val missingOrder = valid.copy(debts = listOf(debt.copy(orderId = 99L)))
+        val wrongDebtType = valid.copy(debts = listOf(debt.copy(kind = "sew_debt_out")))
+        val mismatchedBalance = valid.copy(debts = listOf(debt.copy(amountCents = 2_500L)))
+        val duplicateLink = valid.copy(debts = listOf(debt, debt.copy(id = 73L)))
+
+        assertEquals(8, BackupManager.decodeJson(BackupManager.encodeJson(valid))?.version)
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(missingOrder)))
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(wrongDebtType)))
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(mismatchedBalance)))
+        assertNull(BackupManager.decodeJson(BackupManager.encodeJson(duplicateLink)))
+    }
+
+    @Test
+    fun backupManager_validatesConsumedAndReturnedStockInVersionSix() {
+        val usage = listOf(
+            SewMaterialUsageSnapshot(
+                materialId = 5L,
+                quantity = 0.5,
+                unitCostCents = 12_000L,
+                name = "خيط",
+                unit = "بكرة"
+            )
+        )
+        val order = TailoringOrderEntity(
+            id = 1L,
+            client = "زبونة",
+            item = "عباية",
+            totalCents = 50_000L,
+            dateISO = "2026-12-11",
+            isCancelled = true,
+            stockUsageData = SewMaterialUsageCodec.encode(usage),
+            stockReturnData = SewMaterialUsageCodec.encodeReturns(mapOf(5L to 0.25))
+        )
+        val validBackup = BackupManager.encodeJson(
+            emptyBackupBundle(version = 6).copy(orders = listOf(order))
+        )
+        val invalidBackup = BackupManager.encodeJson(
+            emptyBackupBundle(version = 6).copy(
+                orders = listOf(order.copy(
+                    stockReturnData = SewMaterialUsageCodec.encodeReturns(mapOf(5L to 0.6))
+                ))
+            )
+        )
+
+        assertEquals(6, BackupManager.decodeJson(validBackup)?.version)
+        assertNull(BackupManager.decodeJson(invalidBackup))
+    }
+
+    @Test
+    fun backupManager_roundTripsSupplierInvoicesAndLineItemsInVersionFive() {
+        val invoice = CreditorInvoiceEntity(
+            id = 12L,
+            creditor = "محل النور",
+            invoiceDateISO = "2026-12-03",
+            ym = "2026-12",
+            totalCents = 15_500L,
+            note = "مشتريات بالدين",
+            createdAt = 1_796_000_000_000L
+        )
+        val item = CreditorInvoiceItemEntity(
+            id = 24L,
+            invoiceId = 12L,
+            debtId = 37L,
+            itemName = "قماش",
+            quantity = 2.5,
+            unitPriceCents = 6_200L,
+            totalCents = 15_500L
+        )
+        val debt = CreditorDebtEntity(
+            id = 37L,
+            creditor = "محل النور",
+            item = "قماش",
+            amountCents = 15_500L,
+            paidCents = 0L,
+            dateISO = "2026-12-03",
+            ym = "2026-12",
+            kind = "home_debt"
+        )
+        val bundle = emptyBackupBundle(version = 5).copy(
+            debts = listOf(debt),
+            creditorInvoices = listOf(invoice),
+            creditorInvoiceItems = listOf(item)
+        )
+        val encoded = BackupManager.encodeJson(bundle)
+
+        val decoded = BackupManager.decodeJson(encoded)
+
+        assertEquals(listOf(invoice), decoded?.creditorInvoices)
+        assertEquals(listOf(item), decoded?.creditorInvoiceItems)
+        assertEquals(listOf(debt), decoded?.debts)
+
+        val inconsistent = BackupManager.encodeJson(
+            bundle.copy(debts = listOf(debt.copy(amountCents = 15_499L)))
+        )
+        assertNull(BackupManager.decodeJson(inconsistent))
+    }
+
+    @Test
+    fun monthClose_keepsReservedBudgetEnvelopeCashInTreasuryCarryover() {
+        val familyCash = 10_000L
+        val reservedEnvelopes = 3_000L
+        val actualSavings = 1_000L
+
+        assertEquals(
+            7_000L,
+            LedgerCalculator.unreservedFamilyBalance(familyCash, reservedEnvelopes)
+        )
+        // Saving is limited to unreserved cash, but the reserved 3,000 remains
+        // physically in the treasury and must not disappear from next month's cash.
+        assertEquals(
+            9_000L,
+            LedgerCalculator.carryForwardAfterMonthClose(familyCash, actualSavings)
+        )
+    }
+
+    @Test
+    fun legacyPersonalTransferAlias_isNormalizedOnBothTransferRows() {
+        assertEquals("family", LedgerCalculator.normalizeAccountId("personal"))
+        assertEquals("sewing", LedgerCalculator.normalizeAccountId("sewing"))
+
+        val from = LedgerCalculator.normalizeAccountId("sewing")
+        val to = LedgerCalculator.normalizeAccountId("personal")
+        val transferRows = listOf(
+            TransactionEntity(
+                id = 1L, ym = "2026-12", dateISO = "2026-12-07",
+                accountId = from, type = "transfer", category = "account_transfer",
+                name = "تحويل", amountCents = 1_000L,
+                transferFromAccountId = from, transferToAccountId = to
+            ),
+            TransactionEntity(
+                id = 2L, ym = "2026-12", dateISO = "2026-12-07",
+                accountId = to, type = "transfer", category = "account_transfer",
+                name = "تحويل", amountCents = 1_000L,
+                transferFromAccountId = from, transferToAccountId = to
+            )
+        )
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-12", transferRows, emptyMap(),
+            SandooqiSettings(sewingOpeningCents = 5_000L)
+        )
+
+        assertEquals(1_000L, report.family.transferInCents)
+        assertEquals(1_000L, report.sewing.transferOutCents)
+        assertEquals(1_000L, report.family.balanceCents)
+        assertEquals(4_000L, report.sewing.balanceCents)
+    }
+
+    @Test
+    fun linkedDebtTransaction_isProtectedOnlyAfterDebtHasBeenPartiallyPaid() {
+        val debt = CreditorDebtEntity(
+            id = 77L, creditor = "المحل", item = "مشتريات",
+            amountCents = 5_000L, paidCents = 1_000L,
+            dateISO = "2026-12-01", ym = "2026-12", kind = "home_debt"
+        )
+        val linkedPayment = TransactionEntity(
+            id = 8L, ym = "2026-12", dateISO = "2026-12-07",
+            accountId = "family", type = "out", category = "debt_payment",
+            name = "تسديد دين مشتريات", amountCents = 4_000L,
+            homeDebtId = debt.id
+        )
+
+        assertTrue(LedgerCalculator.isTransactionForPaidDebt(linkedPayment, debt))
+        assertTrue(!LedgerCalculator.isTransactionForPaidDebt(linkedPayment, debt.copy(paidCents = 0L)))
+        assertTrue(!LedgerCalculator.isTransactionForPaidDebt(linkedPayment.copy(homeDebtId = null), debt))
+    }
+
+
+    @Test
+    fun debtSummariesUseOutstandingBalanceWhenSettledFlagIsStale() {
+        val staleDebt = CreditorDebtEntity(
+            creditor = "محل المواد", item = "فاتورة مشتريات",
+            amountCents = 10_000L, paidCents = 4_000L,
+            dueDateISO = "2026-12-15", dateISO = "2026-12-01",
+            ym = "2026-12", kind = "home_debt", settled = true
+        )
+
+        val groups = LedgerCalculator.groupCreditorDebts(
+            listOf(staleDebt), "2026-12-01"
+        )
+        assertEquals(1, groups.size)
+        assertEquals(10_000L, groups.single().totalAmountCents)
+        assertEquals(4_000L, groups.single().paidCents)
+        assertEquals(6_000L, groups.single().remainingCents)
+
+        val forecast = LedgerCalculator.computeFamilyCashForecast(
+            currentBalanceCents = 20_000L,
+            debts = listOf(staleDebt),
+            obligations = emptyList(),
+            todayISO = "2026-12-01",
+            days = 30
+        )
+        assertEquals(6_000L, forecast.scheduledOutflowsCents)
+        assertEquals(14_000L, forecast.projectedBalanceCents)
+    }
+
+    @Test
+    fun ledgerCalculator_separatesLegacyBillAndRentDebtRepaymentsFromOrdinaryExpenses() {
+        val month = MonthRecordEntity(ym = "2026-12", salary1Cents = 5_000L)
+        val transactions = listOf(
+            TransactionEntity(
+                id = 1L, ym = "2026-12", dateISO = "2026-12-01",
+                accountId = "family", type = "out", category = "debt_payment",
+                name = "تسديد دين مشتريات للمحل: البقال", amountCents = 100L
+            ),
+            TransactionEntity(
+                id = 2L, ym = "2026-12", dateISO = "2026-12-02",
+                accountId = "family", type = "out", category = "bill",
+                name = "تسديد فاتورة (الكهرباء) لـ: المحل", amountCents = 200L
+            ),
+            TransactionEntity(
+                id = 3L, ym = "2026-12", dateISO = "2026-12-03",
+                accountId = "family", type = "out", category = "extra",
+                name = "تسديد كراء (المحل) لـ: المالك", amountCents = 300L
+            ),
+            TransactionEntity(
+                id = 4L, ym = "2026-12", dateISO = "2026-12-04",
+                accountId = "family", type = "out", category = "extra",
+                name = "تسديد كراء (المحل) إلى: المالك", amountCents = 400L
+            ),
+            TransactionEntity(
+                id = 5L, ym = "2026-12", dateISO = "2026-12-05",
+                accountId = "family", type = "out", category = "bill",
+                name = "فاتورة عادية", amountCents = 500L
+            )
+        )
+
+        val report = LedgerCalculator.computeMonthlyReport(
+            "2026-12", transactions, mapOf("2026-12" to month), SandooqiSettings()
+        )
+        val familyDebtPayments = transactions
+            .filter { it.accountId == "family" && LedgerCalculator.isDebtRepayment(it) }
+            .sumOf { it.amountCents }
+
+        assertEquals(1_500L, report.family.cashOutCents)
+        assertEquals(900L, report.family.recordedExpenseCents)
+        assertEquals(600L, familyDebtPayments)
+        assertTrue(!LedgerCalculator.isDebtRepayment(transactions[3]))
+        assertTrue(!LedgerCalculator.isDebtRepayment(transactions[4]))
+    }
+
+
+    @Test
+    fun sewingMonthlyReport_excludesCancelledServiceSalesButKeepsItsRecordedCosts() {
+        val active = SewServiceEntity(
+            client = "زبونة نشطة", item = "فستان",
+            priceCents = 1_000L, threadCostCents = 60L, suppliesCostCents = 40L,
+            paidCents = 500L, dateISO = "2026-12-10", ym = "2026-12"
+        )
+        val cancelled = SewServiceEntity(
+            client = "زبونة ملغاة", item = "قميص",
+            priceCents = 3_000L, threadCostCents = 400L, suppliesCostCents = 300L,
+            paidCents = 1_000L, dateISO = "2026-12-09", ym = "2026-12",
+            isCancelled = true
+        )
+
+        val summary = SewingMonthlyReportCalculator.calculate(
+            "2026-12", emptyList(), listOf(active, cancelled)
+        )
+
+        assertEquals(1, summary.serviceCount)
+        assertEquals(1, summary.uniqueClients)
+        assertEquals(1_000L, summary.salesCents)
+        assertEquals(800L, summary.costsCents)
+        assertEquals(500L, summary.collectedCents)
+    }
 }

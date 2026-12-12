@@ -14,6 +14,7 @@ data class AccountCashSummary(
     val openingCents: Long,
     val externalIncomeCents: Long, // salary + other external income
     val cashOutCents: Long,        // cash outflows (non-transfer)
+    val refundOutCents: Long,      // customer refunds: cash outflow, not an ordinary expense
     val transferInCents: Long,
     val transferOutCents: Long,
     val recordedExpenseCents: Long // includes credit purchases & excludes double counting settlements
@@ -44,6 +45,9 @@ data class MonthlyCashReport(
 
     val combinedRecordedExpenseCents: Long
         get() = family.recordedExpenseCents + sewing.recordedExpenseCents
+
+    val combinedRefundOutCents: Long
+        get() = family.refundOutCents + sewing.refundOutCents
 
     val combinedNetFlowCents: Long
         get() = combinedIncomeCents - combinedOutCashCents
@@ -89,10 +93,15 @@ object LedgerCalculator {
         debts: List<CreditorDebtEntity>,
         creditor: String,
         paymentCents: Long,
-        isReceivable: Boolean
+        isReceivable: Boolean,
+        isPersonalLoan: Boolean = false
     ): List<DebtPaymentAllocation>? {
         if (creditor.isBlank() || paymentCents <= 0L) return null
-        val kinds = if (isReceivable) setOf("home_debt_in", "rent_in") else setOf("home_debt", "bill_debt", "rent_out")
+        val kinds = when {
+            isPersonalLoan -> setOf("personal_loan")
+            isReceivable -> setOf("home_debt_in", "rent_in")
+            else -> setOf("home_debt", "bill_debt", "rent_out")
+        }
         val open = debts.filter {
             it.creditor.trim().ifEmpty { "تاجر / محل" } == creditor.trim() &&
                 it.kind in kinds && it.amountCents > it.paidCents
@@ -145,6 +154,26 @@ object LedgerCalculator {
         else -> null
     }
 
+    /** Normalizes the retired personal account alias to the current main account. */
+    fun normalizeAccountId(accountId: String): String =
+        if (accountId == "personal") "family" else accountId
+
+    /** Cash reserved in budget envelopes is not available for new saving or lending. */
+    fun unreservedFamilyBalance(familyBalanceCents: Long, reservedEnvelopeCents: Long): Long =
+        (familyBalanceCents - reservedEnvelopeCents.coerceAtLeast(0L)).coerceAtLeast(0L)
+
+    /** Reserved envelope cash remains part of treasury carryover; only actual savings leave it. */
+    fun carryForwardAfterMonthClose(familyBalanceCents: Long, savedAmountCents: Long): Long =
+        (familyBalanceCents - savedAmountCents.coerceAtLeast(0L)).coerceAtLeast(0L)
+
+    /** A linked purchase transaction cannot be removed after its debt has any recorded repayment. */
+    fun isTransactionForPaidDebt(tx: TransactionEntity, debt: CreditorDebtEntity?): Boolean =
+        debt != null && tx.homeDebtId == debt.id && debt.paidCents > 0L
+
+    /** Identifies a returned personal-loan transfer that must stay linked to its debt record. */
+    fun isPersonalLoanRepayment(tx: TransactionEntity): Boolean =
+        tx.category == "loan_repayment" || tx.name.startsWith("استرجاع قرض من:")
+
     fun isInternalTransfer(tx: TransactionEntity): Boolean =
         tx.type == "transfer" || tx.category == "account_transfer" || tx.category == "transfer"
 
@@ -160,12 +189,27 @@ object LedgerCalculator {
     }
 
     /**
+     * Identifies cash payments that settle an existing family debt rather than a new
+     * ordinary expense. Some legacy debt kinds use bill/extra categories, so category
+     * alone is not sufficient. Immediate rent payments ("إلى:") remain ordinary expenses.
+     */
+    fun isDebtRepayment(tx: TransactionEntity): Boolean {
+        if (tx.type != "out" || isInternalTransfer(tx)) return false
+        if (tx.category == "debt_payment") return true
+        if (tx.accountId != "family") return false
+        return tx.name.startsWith("تسديد فاتورة للمحل:") ||
+            tx.name.startsWith("تسديد كراء للمحل:") ||
+            tx.name.startsWith("تسديد فاتورة (") ||
+            (tx.name.startsWith("تسديد كراء (") && tx.name.contains(" لـ: "))
+    }
+
+    /**
      * Exact single-source-of-truth monthly ledger across all 3 accounts.
      * Fixes:
      * 1) Family account chains prior month closing balance automatically if previous month wasn't manually closed,
      *    or respects explicit MonthRecord.carryoverInCents when closed.
      * 2) Credit purchases (isCreditPurchase = true) count toward recordedExpenseCents without draining cash until paid;
-     *    debt payments (category = "debt_payment") drain cash without double-counting the original purchase expense.
+     *    recognized debt repayments drain cash without being counted as ordinary expenses.
      */
     fun computeMonthlyReport(
         ym: String,
@@ -247,6 +291,7 @@ object LedgerCalculator {
             var tOut = 0L
             var creditPurchases = 0L
             var debtPayments = 0L
+            var refundOut = 0L
 
             for (tx in monthTx) {
                 if (tx.accountId != accountId) continue
@@ -265,19 +310,25 @@ object LedgerCalculator {
                     extIn += tx.amountCents
                 } else if (tx.type == "out") {
                     cashOut += tx.amountCents
-                    if (tx.category == "debt_payment") {
+                    if (isDebtRepayment(tx)) {
                         debtPayments += tx.amountCents
+                    }
+                    if (tx.category == "order_refund") {
+                        refundOut += tx.amountCents
                     }
                 }
             }
 
-            val recordedExpense = max(0L, cashOut - debtPayments + creditPurchases)
+            // Refunds reduce the customer's net proceeds; they remain in cashOut for
+            // the real balance, but must not inflate ordinary operating expenses.
+            val recordedExpense = max(0L, cashOut - debtPayments - refundOut + creditPurchases)
             return AccountCashSummary(
                 accountId = accountId,
                 title = title,
                 openingCents = opening,
                 externalIncomeCents = extIn,
                 cashOutCents = cashOut,
+                refundOutCents = refundOut,
                 transferInCents = tIn,
                 transferOutCents = tOut,
                 recordedExpenseCents = recordedExpense
@@ -292,6 +343,7 @@ object LedgerCalculator {
             openingCents = familyRaw.openingCents + personalRaw.openingCents,
             externalIncomeCents = familyRaw.externalIncomeCents + personalRaw.externalIncomeCents,
             cashOutCents = familyRaw.cashOutCents + personalRaw.cashOutCents,
+            refundOutCents = familyRaw.refundOutCents + personalRaw.refundOutCents,
             transferInCents = familyRaw.transferInCents + personalRaw.transferInCents,
             transferOutCents = familyRaw.transferOutCents + personalRaw.transferOutCents,
             recordedExpenseCents = familyRaw.recordedExpenseCents + personalRaw.recordedExpenseCents
@@ -334,7 +386,8 @@ object LedgerCalculator {
     }
 
     fun groupReceivableDebts(debts: List<CreditorDebtEntity>, todayISO: String): List<CreditorGroupSummary> {
-        return groupDebtsByKind(debts, setOf("home_debt_in", "rent_in"), todayISO)
+        return groupDebtsByKind(debts, setOf("home_debt_in", "rent_in"), todayISO) +
+            groupDebtsByKind(debts, setOf("personal_loan"), todayISO)
     }
 
     private fun groupDebtsByKind(
@@ -343,7 +396,7 @@ object LedgerCalculator {
         todayISO: String
     ): List<CreditorGroupSummary> {
         // Fully paid debts stay in the archive, not in active creditor groups.
-        return debts.filter { it.kind in kinds && !it.settled && it.amountCents > it.paidCents }
+        return debts.filter { it.kind in kinds && it.amountCents > it.paidCents }
             .groupBy { it.creditor.trim().ifEmpty { "تاجر / محل" } }
             .map { (creditor, list) ->
                 val total = list.sumOf { it.amountCents }
@@ -380,7 +433,7 @@ object LedgerCalculator {
         require(days >= 0)
         val endISO = shiftDateISO(todayISO, days)
         val datedDebts = debts.filter {
-            !it.settled && it.dueDateISO.isNotBlank() &&
+            it.dueDateISO.isNotBlank() &&
                 it.dueDateISO <= endISO && it.amountCents > it.paidCents
         }
         val outgoing = datedDebts.filter { it.kind in setOf("home_debt", "bill_debt", "rent_out") }

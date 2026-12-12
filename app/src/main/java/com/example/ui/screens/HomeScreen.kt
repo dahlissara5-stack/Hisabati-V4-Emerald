@@ -4,8 +4,12 @@ import com.example.ui.components.SectionPdfExportButton
 import com.example.ui.components.DimensionalGlyph
 import coil.compose.AsyncImage
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -23,7 +27,11 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -31,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
@@ -57,6 +66,7 @@ import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.delay
 
 @Composable
 fun HomeScreen(
@@ -91,8 +101,20 @@ fun HomeScreen(
             .sumOf { it.amountCents }
     }
 
-    val expenseGroups = state.transactions.filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.category != "debt_payment" }.groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }.map { (name, items) -> name to items.sumOf { it.amountCents } }.sortedByDescending { it.second }
-    val expenseBreakdown = if (expenseGroups.size > 6) expenseGroups.take(5) + ("أخرى" to expenseGroups.drop(5).sumOf { it.second }) else expenseGroups
+    // Match the dashboard's combined recorded-expense total: main/personal + sewing.
+    // Internal transfers and debt settlements are excluded; credit purchases remain included.
+    val expenseGroups = state.transactions
+        .filter {
+            it.ym == state.currentYM &&
+                it.accountId in setOf("family", "personal", "sewing") &&
+                it.type == "out" &&
+                it.category != "debt_payment" &&
+                !LedgerCalculator.isInternalTransfer(it)
+        }
+        .groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }
+        .map { (name, items) -> name to items.sumOf { it.amountCents } }
+        .sortedByDescending { it.second }
+    val expenseBreakdown = expenseGroups
     val currentMonthParts = state.currentYM.split("-")
     val previousMonthKey = if (currentMonthParts.size == 2) {
         val year = currentMonthParts[0].toIntOrNull()
@@ -170,6 +192,15 @@ fun HomeScreen(
                     ) { viewModel.selectTab(MainNavTab.DEBTS) }
                 }
             }
+        }
+
+        item {
+            ExpenseDonutCard(
+                breakdown = expenseBreakdown,
+                totalCents = rep.combinedRecordedExpenseCents,
+                privacy = privacy,
+                onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
+            )
         }
 
         item {
@@ -400,6 +431,38 @@ fun HomeScreen(
                     expenseGroups.isNotEmpty() -> "أعلى بند إنفاق هذا الشهر هو ${expenseGroups.first().first} بقيمة ${MoneyFormat.formatDzd(expenseGroups.first().second, privacy)}."
                     else -> "ابدأ بتسجيل العمليات بانتظام حتى تصبح التوقعات والتوصيات أكثر دقة."
                 }
+                val advisorInsights = buildList {
+                    add(leadingInsight)
+                    if (unusualCategoryIncreases.isNotEmpty()) {
+                        add("راجع بند ${unusualCategoryIncreases.first().first}؛ فقد ارتفع إنفاقه مقارنة بالفترة نفسها من الشهر الماضي.")
+                    }
+                    if (expenseChangePct != null && previousPeriodExpenses > 0L) {
+                        add(
+                            if (expenseChangePct > 0) "المصروفات أعلى بنسبة $expenseChangePct% من الفترة نفسها الشهر الماضي؛ راجع المشتريات القادمة."
+                            else if (expenseChangePct < 0) "المصروفات أقل بنسبة ${kotlin.math.abs(expenseChangePct)}% من الفترة نفسها الشهر الماضي؛ حافظ على هذا التوازن."
+                            else "المصروفات مساوية للفترة نفسها الشهر الماضي؛ واصل متابعة البنود الرئيسية."
+                        )
+                    }
+                    if (state.billSpikes.isNotEmpty()) {
+                        val spike = state.billSpikes.first()
+                        add("فاتورة ${spike.name} أعلى بنسبة ${spike.increasePct}%؛ تحقق من سبب الزيادة.")
+                    }
+                    if (overdueOrders > 0) {
+                        add("تابع $overdueOrders طلبيات متأخرة وحدّث مواعيد تسليمها.")
+                    }
+                    if (state.lowStockMaterialsCount > 0) {
+                        add("راجع مخزون الخياطة؛ هناك ${state.lowStockMaterialsCount} مواد عند الحد الأدنى.")
+                    }
+                }.distinct()
+                var insightIndex by remember(advisorInsights) { mutableIntStateOf(0) }
+                LaunchedEffect(advisorInsights) {
+                    if (advisorInsights.size > 1) {
+                        while (true) {
+                            delay(6500)
+                            insightIndex = (insightIndex + 1) % advisorInsights.size
+                        }
+                    }
+                }
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
@@ -420,12 +483,17 @@ fun HomeScreen(
                                 fontWeight = FontWeight.ExtraBold
                             )
                         }
-                        Text(
-                            text = leadingInsight,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier
-                        )
+                        Crossfade(
+                            targetState = advisorInsights[insightIndex.coerceIn(advisorInsights.indices)],
+                            label = "advisor-insight-transition"
+                        ) { insight ->
+                            Text(
+                                text = insight,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                            )
+                        }
                         Text(
                             text = "توصية مبنية على البيانات المسجلة داخل التطبيق، وليست نصيحة مالية مضمونة.",
                             style = MaterialTheme.typography.labelSmall,
@@ -636,9 +704,6 @@ fun HomeScreen(
             }
         }
 
-        item {
-            ExpenseDonutCard(expenseBreakdown, spentSoFar, privacy)
-        }
         // Three account balances with distinct, accessible visual identities.
         item {
             SandooqiCard {
@@ -1034,27 +1099,28 @@ private fun HomeAccountTile(
                             )
                         }
                     }
-                    Box(
-                        Modifier.size(if (hero) 58.dp else 46.dp)
-                            .shadow(7.dp, RoundedCornerShape(18.dp), clip = false)
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        (if (hero) EmeraldBright else accent).copy(alpha = 0.96f),
-                                        (if (hero) ElectricBlue else accent).copy(alpha = 0.70f)
+                    if (hero) {
+                        BalanceEnergyOrb(Modifier.size(68.dp))
+                    } else {
+                        Box(
+                            Modifier.size(46.dp)
+                                .shadow(7.dp, RoundedCornerShape(18.dp), clip = false)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(accent.copy(alpha = 0.96f), accent.copy(alpha = 0.70f))
                                     )
                                 )
+                                .border(1.dp, Color.White.copy(alpha = 0.48f), RoundedCornerShape(18.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = label,
+                                tint = Color.White,
+                                modifier = Modifier.size(25.dp)
                             )
-                            .border(1.dp, Color.White.copy(alpha = 0.48f), RoundedCornerShape(18.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = label,
-                            tint = Color.White,
-                            modifier = Modifier.size(if (hero) 31.dp else 25.dp)
-                        )
+                        }
                     }
                 }
                 MoneyText(
@@ -1110,6 +1176,54 @@ private fun HomeAccountTile(
                     .background(Color.White.copy(alpha = if (hero) 0.30f else 0.68f))
             )
         }
+    }
+}
+
+@Composable
+private fun BalanceEnergyOrb(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "balance-energy-orb")
+    val pulse by transition.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "balance-energy-orb-pulse"
+    )
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize()
+                .graphicsLayer { scaleX = pulse; scaleY = pulse }
+                .shadow(12.dp, CircleShape, clip = false)
+                .clip(CircleShape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color(0xFF6AF0C2), Color(0xFF2788FF), Color(0xFF7657E8))
+                    )
+                )
+                .border(1.5.dp, Color.White.copy(alpha = 0.72f), CircleShape)
+        )
+        Box(
+            Modifier.fillMaxSize(0.72f)
+                .clip(CircleShape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color.White.copy(alpha = 0.38f), Color.Transparent, Color(0xFF092B4B).copy(alpha = 0.38f))
+                    )
+                )
+                .border(1.dp, Color.White.copy(alpha = 0.40f), CircleShape)
+        )
+        Icon(
+            Icons.Rounded.AccountBalanceWallet,
+            contentDescription = "الثروة الإجمالية",
+            tint = Color.White,
+            modifier = Modifier.size(31.dp)
+        )
+        Box(
+            Modifier.align(Alignment.TopStart).padding(9.dp).size(9.dp)
+                .clip(CircleShape).background(Color.White.copy(alpha = 0.78f))
+        )
     }
 }
 
@@ -1553,16 +1667,32 @@ private fun ShortcutChip(
 private fun ExpenseDonutCard(
     breakdown: List<Pair<String, Long>>,
     totalCents: Long,
-    privacy: Boolean
+    privacy: Boolean,
+    onClick: () -> Unit
 ) {
     val colors = listOf(
         MaterialTheme.colorScheme.primary, GoldAccent, MaterialTheme.colorScheme.tertiary,
         ExpenseRed, SewingAccent, IncomeGreen
     )
+    val chartTransition = rememberInfiniteTransition(label = "expense-donut-energy")
+    val pulse by chartTransition.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1900, easing = FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "expense-donut-pulse"
+    )
+    val reveal by animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = tween(durationMillis = 900, easing = FastOutSlowInEasing),
+        label = "expense-donut-reveal"
+    )
     SandooqiCard {
         SectionHeader(
             title = "توزيع مصروفات الشهر",
-            subtitle = "حسب فئات المصروفات العائلية",
+            subtitle = "تفصيل مصروفات الحساب الرئيسي والخياطة حسب التصنيف",
             icon = Icons.Rounded.PieChart
         )
         Spacer(Modifier.height(14.dp))
@@ -1584,15 +1714,26 @@ private fun ExpenseDonutCard(
                 ) {
                     Canvas(Modifier.fillMaxSize()) {
                         var angle = -90f
+                        val strokeWidth = 17.dp.toPx() * pulse
                         breakdown.forEachIndexed { i, entry ->
                             val sweep = entry.second.toFloat() / totalCents.toFloat() * 360f
                             if (sweep > 0f) {
                                 drawArc(
-                                    color = colors[i % colors.size],
+                                    color = colors[i % colors.size].copy(alpha = 0.16f),
                                     startAngle = angle,
                                     sweepAngle = sweep,
                                     useCenter = false,
-                                    style = Stroke(width = 17.dp.toPx())
+                                    style = Stroke(width = strokeWidth + 9.dp.toPx())
+                                )
+                                drawArc(
+                                    color = colors[i % colors.size],
+                                    startAngle = angle,
+                                    sweepAngle = sweep * reveal,
+                                    useCenter = false,
+                                    style = Stroke(
+                                        width = strokeWidth,
+                                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                    )
                                 )
                             }
                             angle += sweep
@@ -1666,7 +1807,14 @@ private fun ExpenseDonutCard(
             }
         }
 
-
+        TextButton(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("عرض جميع المصاريف والعمليات")
+            Spacer(Modifier.width(6.dp))
+            Icon(Icons.Rounded.ChevronLeft, contentDescription = null)
+        }
     }
 }
 @Composable

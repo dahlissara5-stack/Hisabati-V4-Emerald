@@ -6,6 +6,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -35,10 +36,15 @@ import com.example.domain.CatalogDefaults
 import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
+import com.example.domain.SewingPieceLine
+import com.example.domain.SewingPiecePricing
+import com.example.domain.SewMaterialUsageCodec
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.FintechScreenHeader
+import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.components.RecordActionIconButton
 import com.example.ui.theme.*
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -46,6 +52,7 @@ import kotlin.math.max
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 import kotlin.math.roundToLong
 
 data class DraftFabricLine(
@@ -102,7 +109,7 @@ fun LazyListScope.sewingOrdersItems(
                     icon = Icons.Rounded.ReceiptLong,
                     modifier = Modifier.weight(1f)
                 )
-                Button(
+                SandooqiActionButton(
                     onClick = { onToggleOrderForm(!showOrderForm) },
                     modifier = Modifier.testTag("sew_new_order_toggle")
                 ) {
@@ -244,6 +251,7 @@ private fun OrderListControls(
     var statusFilter by remember { mutableStateOf("all") } // all, open, today, done, cancelled, late
     var sortBy by remember { mutableStateOf("due") } // due, new, old
     var pendingDeleteOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
+    var pendingEditOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
 
     val filteredOrders = remember(state.orders, search, statusFilter, sortBy, today) {
         val q = search.trim().lowercase()
@@ -358,6 +366,7 @@ private fun OrderListControls(
                     var workerDialogOpen by remember(order.id) { mutableStateOf(false) }
                     var workerDraft by remember(order.id) { mutableStateOf(order.assignedWorker) }
                     var markDeliveredDialogOpen by remember(order.id) { mutableStateOf(false) }
+                    var collectRemainingAtDelivery by remember(order.id) { mutableStateOf(true) }
                     var restoreOrderDialogOpen by remember(order.id) { mutableStateOf(false) }
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(vertical = 10.dp),
@@ -504,11 +513,44 @@ private fun OrderListControls(
                         softWrap = true,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Start
                     )
+                    val savedPieceLines = remember(order.id, order.pieceLinesJson) { SewingPiecePricing.decode(order.pieceLinesJson) }
+                    if (savedPieceLines.isNotEmpty()) {
+                        Column(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("تفاصيل الأعمال بالقطعة:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            savedPieceLines.forEach { line ->
+                                Text("${line.name}: ${line.quantity} × ${MoneyFormat.formatDzd(line.unitPriceCents, privacy)} = ${MoneyFormat.formatDzd(SewingPiecePricing.lineTotalCents(line) ?: 0L, privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
                     if (order.fabricsSummary.isNotBlank()) {
                         Text("تفاصيل الأقمشة: ${order.fabricsSummary}", modifier = Modifier.fillMaxWidth().padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, softWrap = true)
                     }
                     if (order.suppliesSummary.isNotBlank()) {
                         Text("تفاصيل اللوازم: ${order.suppliesSummary}", modifier = Modifier.fillMaxWidth().padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, softWrap = true)
+                    }
+                    if (order.isCancelled && order.stockUsageData.isNotBlank()) {
+                        val usageById = remember(order.id, order.stockUsageData) {
+                            SewMaterialUsageCodec.decode(order.stockUsageData).associateBy { it.materialId }
+                        }
+                        val returnedStock = remember(order.id, order.stockReturnData) {
+                            SewMaterialUsageCodec.decodeReturns(order.stockReturnData)
+                        }
+                        val returnSummary = if (returnedStock.isEmpty()) {
+                            "لم تُسجل مواد مرتجعة"
+                        } else {
+                            returnedStock.entries.joinToString(" • ") { (id, quantity) ->
+                                val snapshot = usageById[id]
+                                "${snapshot?.name ?: "مادة"}: ${formatSewStockQuantity(quantity)} ${snapshot?.unit.orEmpty()}"
+                            }
+                        }
+                        Text(
+                            "إرجاع المخزون: $returnSummary",
+                            modifier = Modifier.fillMaxWidth().padding(top = 3.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 4,
+                            softWrap = true
+                        )
                     }
                     if (order.measurementsSummary.isNotBlank()) {
                         Text("مقاسات التفصيل: ${order.measurementsSummary}", modifier = Modifier.fillMaxWidth().padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, softWrap = true)
@@ -520,7 +562,7 @@ private fun OrderListControls(
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            CatalogDefaults.sewingStages.forEach { st ->
+                            CatalogDefaults.sewingStages.filter { it != "تم التسليم" }.forEach { st ->
                                 FilterChip(
                                     selected = order.stage == st,
                                     onClick = { viewModel.updateOrderStage(order, st) },
@@ -601,12 +643,53 @@ private fun OrderListControls(
                             AlertDialog(
                                 onDismissRequest = { markDeliveredDialogOpen = false },
                                 title = { Text("تأكيد تسليم الطلبية") },
-                                text = { Text("هل تم تسليم هذه الطلبية فعلاً؟ ستُنقل إلى الأرشيف ويمكن مراجعة سجل مراحلها لاحقاً.") },
+                                text = {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Text("هل استلم الزبون طلبيته؟")
+                                        Text("المتبقي على الزبون: ${MoneyFormat.formatDzd(rem, state.settings.privacyMode)}", fontWeight = FontWeight.Bold)
+                                        if (rem > 0L) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth().clickable { collectRemainingAtDelivery = true },
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                RadioButton(
+                                                    selected = collectRemainingAtDelivery,
+                                                    onClick = { collectRemainingAtDelivery = true }
+                                                )
+                                                Text("تسديد المبلغ المتبقي الآن")
+                                            }
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth().clickable { collectRemainingAtDelivery = false },
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                RadioButton(
+                                                    selected = !collectRemainingAtDelivery,
+                                                    onClick = { collectRemainingAtDelivery = false }
+                                                )
+                                                Text("تسجيل المبلغ المتبقي ديناً على الزبون")
+                                            }
+                                        } else {
+                                            Text("الطلبية مسددة بالكامل؛ سيتم نقلها إلى الأرشيف.")
+                                        }
+                                    }
+                                },
                                 confirmButton = {
                                     TextButton(onClick = {
-                                        viewModel.updateOrderStage(order, "تم التسليم")
+                                        viewModel.completeOrderDelivery(
+                                            order = order,
+                                            collectRemaining = collectRemainingAtDelivery,
+                                            requestId = UUID.randomUUID().toString()
+                                        )
                                         markDeliveredDialogOpen = false
-                                    }) { Text("تأكيد التسليم") }
+                                    }) {
+                                        Text(
+                                            when {
+                                                rem <= 0L -> "تأكيد التسليم"
+                                                collectRemainingAtDelivery -> "تسديد وتسليم"
+                                                else -> "تسجيل الدين والتسليم"
+                                            }
+                                        )
+                                    }
                                 },
                                 dismissButton = {
                                     TextButton(onClick = { markDeliveredDialogOpen = false }) { Text("رجوع") }
@@ -674,12 +757,9 @@ private fun OrderListControls(
                                 },
                                 modifier = Modifier
                             ) { Text("وصل") }
-                            IconButton(onClick = { onCancelOrder(order) }) {
-                                Icon(Icons.Rounded.Cancel, contentDescription = "إلغاء الطلبية", tint = ExpenseRed)
-                            }
-                            IconButton(onClick = { pendingDeleteOrder = order }) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف الطلبية")
-                            }
+                            RecordActionIconButton(onClick = { pendingEditOrder = order }, icon = Icons.Rounded.Edit, contentDescription = "تعديل الطلبية")
+                            RecordActionIconButton(onClick = { onCancelOrder(order) }, icon = Icons.Rounded.Cancel, contentDescription = "إلغاء الطلبية", destructive = true)
+                            RecordActionIconButton(onClick = { pendingDeleteOrder = order }, icon = Icons.Rounded.DeleteOutline, contentDescription = "حذف الطلبية", destructive = true)
                         }
                     } else {
                         if (order.isDone && !order.isCancelled) {
@@ -747,6 +827,7 @@ private fun OrderListControls(
                             }
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            TextButton(onClick = { pendingEditOrder = order }) { Text("تعديل البيانات") }
                             TextButton(onClick = { pendingDeleteOrder = order }) { Text("حذف من الدفتر") }
                         }
                     }
@@ -755,6 +836,16 @@ private fun OrderListControls(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.72f))
                 }
             }
+        }
+        pendingEditOrder?.let { orderToEdit ->
+            EditTailoringOrderDialog(
+                order = orderToEdit,
+                onDismiss = { pendingEditOrder = null },
+                onSave = { updated ->
+                    viewModel.updateTailoringOrder(updated)
+                    pendingEditOrder = null
+                }
+            )
         }
         pendingDeleteOrder?.let { orderToDelete ->
             AlertDialog(
@@ -781,6 +872,71 @@ private fun OrderListControls(
             )
         }
     }
+}
+
+
+@Composable
+private fun EditTailoringOrderDialog(
+    order: TailoringOrderEntity,
+    onDismiss: () -> Unit,
+    onSave: (TailoringOrderEntity) -> Unit
+) {
+    var client by remember(order.id) { mutableStateOf(order.client) }
+    var phone by remember(order.id) { mutableStateOf(order.phone) }
+    var item by remember(order.id) { mutableStateOf(order.item) }
+    var totalText by remember(order.id) { mutableStateOf(MoneyFormat.formatNumberOnly(order.totalCents)) }
+    var dueDate by remember(order.id) { mutableStateOf(order.dueDateISO) }
+    var fittingDate by remember(order.id) { mutableStateOf(order.fittingDateISO) }
+    var note by remember(order.id) { mutableStateOf(order.note) }
+    val totalCents = MoneyFormat.parseToCents(totalText)
+    val netCollected = (order.paidCents - order.refundedCents).coerceAtLeast(0L)
+    val valid = client.isNotBlank() && item.isNotBlank() &&
+        totalCents != null && totalCents > 0L && totalCents >= netCollected
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("تعديل الطلبية #${order.id}") },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(client, { client = it }, label = { Text("اسم الزبونة") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(phone, { phone = it }, label = { Text("رقم الهاتف") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+                OutlinedTextField(item, { item = it }, label = { Text("الموديل / نوع الطلبية") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(totalText, { totalText = it }, label = { Text("السعر الإجمالي (دج)") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                OutlinedTextField(dueDate, { dueDate = it }, label = { Text("موعد التسليم (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(fittingDate, { fittingDate = it }, label = { Text("موعد البروفة (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(note, { note = it }, label = { Text("ملاحظات") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                Text(
+                    "سيتم الحفاظ على الدفعات والاستردادات والمخزون ومرحلة التنفيذ. لا يمكن خفض السعر عن صافي المبلغ المحصّل.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (totalCents != null && totalCents < netCollected) {
+                    Text("السعر الجديد أقل من صافي المبلغ المحصّل: ${MoneyFormat.formatDzd(netCollected)}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                enabled = valid,
+                onClick = {
+                    onSave(order.copy(
+                        client = client.trim(),
+                        phone = phone.trim(),
+                        item = item.trim(),
+                        totalCents = totalCents ?: order.totalCents,
+                        dueDateISO = dueDate.trim(),
+                        fittingDateISO = fittingDate.trim(),
+                        note = note.trim()
+                    ))
+                },
+                modifier = Modifier.testTag("save_sewing_order_edit_button")
+            ) { Text("حفظ التعديلات") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
+    )
 }
 
 @Composable
@@ -896,6 +1052,7 @@ private fun NewOrderBuilderCard(
     var alkafText by remember { mutableStateOf("0") }
     var adjustmentText by remember { mutableStateOf("0") }
     var depositText by remember { mutableStateOf("0") }
+    var registerRemainingAsDebt by remember { mutableStateOf(false) }
 
     // Fabrics editor
     var showFabrics by remember { mutableStateOf(false) }
@@ -906,6 +1063,13 @@ private fun NewOrderBuilderCard(
     var fabLaborRateText by remember { mutableStateOf("") }
     var fabBuyRateText by remember { mutableStateOf("") }
     val fabricLines = remember { mutableStateListOf<DraftFabricLine>() }
+
+    // Piece-priced work lines are independent from meter-priced fabric/labor lines.
+    var showPieceWork by remember { mutableStateOf(false) }
+    var pieceName by remember { mutableStateOf("") }
+    var pieceQuantityText by remember { mutableStateOf("1") }
+    var pieceUnitPriceText by remember { mutableStateOf("") }
+    val pieceLines = remember { mutableStateListOf<SewingPieceLine>() }
 
     // Fabric consumption from workshop meter stock (separate from customer-owned fabric).
     var selectedFabricStockId by remember { mutableStateOf<Long?>(null) }
@@ -918,6 +1082,7 @@ private fun NewOrderBuilderCard(
     var supName by remember { mutableStateOf("خيط") }
     var supCostText by remember { mutableStateOf("") }
     val supplyLines = remember { mutableStateListOf<DraftSupplyLine>() }
+    val stockCostDrafts = remember { mutableStateMapOf<Long, String>() }
 
     // Measurements
     var showMeasurements by remember { mutableStateOf(prefillMeasSummary.isNotBlank()) }
@@ -946,16 +1111,19 @@ private fun NewOrderBuilderCard(
 
     val totalMeters = fabricLines.sumOf { it.meters }
     val fabricLaborCents = fabricLines.sumOf { it.lineLaborCents }
+    val pieceLaborCents = SewingPiecePricing.totalCents(pieceLines)
+    val safePieceLaborCents = pieceLaborCents ?: 0L
+    val piecePricingValid = pieceLaborCents != null
     val workshopFabricsPriceCents = fabricLines.sumOf { it.customerFabricPriceCents }
     val workshopFabricsBuyCostCents = fabricLines.sumOf { it.workshopBuyCostCents }
     val suppliesCostCents = supplyLines.sumOf { it.costCents }
     val flatLaborCents = MoneyFormat.parseToCents(flatLaborText) ?: 0L
     val alkafCents = MoneyFormat.parseToCents(alkafText) ?: 0L
     val adjustmentCents = MoneyFormat.parseToCents(adjustmentText) ?: 0L
-    val preAdjustmentCents = fabricLaborCents + flatLaborCents + alkafCents + workshopFabricsPriceCents + suppliesCostCents
+    val preAdjustmentCents = fabricLaborCents + safePieceLaborCents + flatLaborCents + alkafCents + workshopFabricsPriceCents + suppliesCostCents
     val pricingInputsValid = listOf(
-        fabricLaborCents, flatLaborCents, alkafCents, workshopFabricsPriceCents, suppliesCostCents
-    ).all { it >= 0L }
+        fabricLaborCents, safePieceLaborCents, flatLaborCents, alkafCents, workshopFabricsPriceCents, suppliesCostCents
+    ).all { it >= 0L } && piecePricingValid
     // A negative adjustment is a discount; it may never exceed the pre-discount subtotal.
     val calculatedOrderTotal = if (pricingInputsValid) {
         LedgerCalculator.orderTotalAfterAdjustment(preAdjustmentCents, adjustmentCents)
@@ -982,7 +1150,7 @@ private fun NewOrderBuilderCard(
         estUtilities >= 0L && estMachineWear >= 0L && estExtra >= 0L &&
         estWastagePct.isFinite() && estWastagePct >= 0.0 &&
         estProfitPct.isFinite() && estProfitPct >= 0.0 &&
-        fabricLines.all { it.source == fabSource }
+        fabricLines.all { it.source == fabSource } && piecePricingValid
     val estSuggestedCents = if (estimatorInputsValid) Math.round(estBaseCost * (1.0 + estProfitPct / 100.0)) else 0L
 
     val knownClients = remember(state.orders, state.measurements, state.sewServices) {
@@ -1036,6 +1204,21 @@ private fun NewOrderBuilderCard(
                         onClick = { client = knownName; if (knownPhone.isNotBlank()) phone = knownPhone },
                         label = { Text(knownName, maxLines = 1) },
                         leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) }
+                    )
+                }
+            }
+        }
+        if (state.sewingCustomers.isNotEmpty()) {
+            Text("اختيار من ملفات الزبونات:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                state.sewingCustomers.take(20).forEach { customer ->
+                    AssistChip(
+                        onClick = {
+                            client = customer.name
+                            phone = customer.phone
+                        },
+                        label = { Text(customer.name, maxLines = 1) },
+                        leadingIcon = { Icon(Icons.Rounded.Badge, contentDescription = null) }
                     )
                 }
             }
@@ -1139,6 +1322,43 @@ private fun NewOrderBuilderCard(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("${f.name} (${f.meters} م) — ${if (f.source == "workshop") "الورشة" else "الزبونة"}", style = MaterialTheme.typography.bodySmall)
                     IconButton(onClick = { fabricLines.removeAt(idx) }) { Icon(Icons.Rounded.Close, contentDescription = "إزالة") }
+                }
+            }
+        }
+
+        // Piece-priced work, such as items made and charged per piece.
+        Spacer(Modifier.height(8.dp))
+        FilledTonalButton(onClick = { showPieceWork = !showPieceWork }, modifier = Modifier.fillMaxWidth()) {
+            Text("أعمال تُحسب بالقطعة (${pieceLines.size}) — ${MoneyFormat.formatDzd(safePieceLaborCents)}")
+        }
+        if (showPieceWork) {
+            Spacer(Modifier.height(6.dp))
+            Text("أضف كل عمل يُحاسب بعدد القطع، حتى لو احتوت الطلبية نفسها على أعمال بالمتر.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(value = pieceName, onValueChange = { pieceName = it }, label = { Text("اسم العمل / القطعة") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(value = pieceQuantityText, onValueChange = { pieceQuantityText = it }, label = { Text("عدد القطع") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
+                OutlinedTextField(value = pieceUnitPriceText, onValueChange = { pieceUnitPriceText = it }, label = { Text("سعر القطعة (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+            }
+            val draftPieceQuantity = MoneyFormat.normalizeDigits(pieceQuantityText).toIntOrNull() ?: 0
+            val draftPiecePrice = MoneyFormat.parseToCents(pieceUnitPriceText) ?: 0L
+            val draftPieceLine = SewingPieceLine(pieceName.trim(), draftPieceQuantity, draftPiecePrice)
+            val draftPieceTotal = SewingPiecePricing.lineTotalCents(draftPieceLine)
+            SandooqiActionButton(
+                onClick = {
+                    if (draftPieceTotal != null) {
+                        pieceLines.add(draftPieceLine)
+                        pieceName = ""
+                        pieceQuantityText = "1"
+                        pieceUnitPriceText = ""
+                    }
+                },
+                enabled = draftPieceTotal != null,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("+ إضافة العمل بالقطعة") }
+            pieceLines.forEachIndexed { index, line ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("${line.name}: ${line.quantity} × ${MoneyFormat.formatDzd(line.unitPriceCents)} = ${MoneyFormat.formatDzd(SewingPiecePricing.lineTotalCents(line) ?: 0L)}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    IconButton(onClick = { pieceLines.removeAt(index) }) { Icon(Icons.Rounded.Close, contentDescription = "إزالة العمل") }
                 }
             }
         }
@@ -1263,14 +1483,71 @@ private fun NewOrderBuilderCard(
                 }, modifier = Modifier.fillMaxWidth()) { Text("إضافة المادة") }
             }
             if (state.sewMaterials.isNotEmpty()) {
-                Text("سحب سريع من مخزون الورشة (-1):", style = MaterialTheme.typography.labelSmall)
-                Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    state.sewMaterials.filter { it.qty >= 1.0 }.forEach { mat ->
-                        AssistChip(
-                            onClick = {
-                                supplyLines.add(DraftSupplyLine("${mat.name} (مخزون)", mat.costPerUnitCents, mat.id, 1.0))
+                Text(
+                    "استهلاك من المخزون: أدخل قيمة ما استُهلك من المادة، وسيُحسب مقدارها ويُخصم من الكمية عند حفظ الطلبية.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                state.sewMaterials.forEach { mat ->
+                    var draftCost by remember(mat.id) {
+                        mutableStateOf(stockCostDrafts[mat.id] ?: "")
+                    }
+                    val draftCostCents = MoneyFormat.parseToCents(draftCost) ?: 0L
+                    val draftQty = if (mat.costPerUnitCents > 0L) {
+                        draftCostCents.toDouble() / mat.costPerUnitCents.toDouble()
+                    } else 0.0
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("${mat.name} • المتبقي ${formatSewStockQuantity(mat.qty)} ${mat.unit}", style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                "سعر الوحدة ${MoneyFormat.formatDzd(mat.costPerUnitCents)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        OutlinedTextField(
+                            value = draftCost,
+                            onValueChange = {
+                                draftCost = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
+                                stockCostDrafts[mat.id] = draftCost
                             },
-                            label = { Text("${mat.name} (${mat.qty} ${mat.unit})") }
+                            label = { Text("التكلفة دج") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.width(112.dp)
+                        )
+                        FilledTonalButton(
+                            enabled = draftCostCents > 0L && draftQty.isFinite() &&
+                                draftQty > 0.0 && draftQty <= mat.qty + 1e-6,
+                            onClick = {
+                                supplyLines.add(
+                                    DraftSupplyLine(
+                                        "${mat.name} (${draftQty} ${mat.unit} من المخزون)",
+                                        draftCostCents,
+                                        mat.id,
+                                        draftQty
+                                    )
+                                )
+                                draftCost = ""
+                                stockCostDrafts[mat.id] = ""
+                            }
+                        ) { Text("إضافة") }
+                    }
+                    if (draftCostCents > 0L && draftQty.isFinite()) {
+                        val enoughStock = draftQty > 0.0 && draftQty <= mat.qty + 1e-6
+                        Text(
+                            text = if (enoughStock) {
+                                "سيُخصم ${formatSewStockQuantity(draftQty)} ${mat.unit} من المخزون مقابل ${MoneyFormat.formatDzd(draftCostCents)}"
+                            } else {
+                                "الكمية المطلوبة أكبر من المتوفر في المخزون"
+                            },
+                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (enoughStock) MaterialTheme.colorScheme.primary else ExpenseRed
                         )
                     }
                 }
@@ -1389,7 +1666,7 @@ private fun NewOrderBuilderCard(
                 TextButton(
                     enabled = estimatorInputsValid && estSuggestedCents > 0L,
                     onClick = {
-                        val alreadyCharged = fabricLaborCents + workshopFabricsPriceCents + suppliesCostCents + alkafCents + adjustmentCents
+                        val alreadyCharged = fabricLaborCents + safePieceLaborCents + workshopFabricsPriceCents + suppliesCostCents + alkafCents + adjustmentCents
                         val remainingSuggestedPrice = (estSuggestedCents - alreadyCharged).coerceAtLeast(0L)
                         flatLaborText = MoneyFormat.formatNumberOnly(remainingSuggestedPrice)
                     }
@@ -1406,7 +1683,18 @@ private fun NewOrderBuilderCard(
             OutlinedTextField(value = flatLaborText, onValueChange = { flatLaborText = it }, label = { Text("أتعاب بدون أمتار") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag("sewing_total_input"))
             OutlinedTextField(value = alkafText, onValueChange = { alkafText = it }, label = { Text("الكف (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = adjustmentText, onValueChange = { adjustmentText = it }, label = { Text("خصم / زيادة (+/- دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = depositText, onValueChange = { depositText = it }, label = { Text("العربون (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = depositText, onValueChange = { depositText = it }, label = { Text("الدفعة / العربون (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Checkbox(checked = registerRemainingAsDebt, onCheckedChange = { registerRemainingAsDebt = it })
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("تسجيل المبلغ المتبقي ديناً", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "المتبقي: ${MoneyFormat.formatDzd((grandTotalCents - enteredDepositCents).coerceAtLeast(0L))} — يمكنك ترك الدفعة صفراً وتسجيل كامل السعر ديناً.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(8.dp))
         Surface(
@@ -1427,7 +1715,7 @@ private fun NewOrderBuilderCard(
                 }
                 Text("المجموع النهائي للطلبية: ${MoneyFormat.formatDzd(grandTotalCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleMedium, color = EmeraldMain)
                 Text(
-                    "أجرة الخياطة: ${MoneyFormat.formatDzd(fabricLaborCents + flatLaborCents + alkafCents)} (منها الكف ${MoneyFormat.formatDzd(alkafCents)}) • قماش الورشة: ${MoneyFormat.formatDzd(workshopFabricsPriceCents)} • لوازم: ${MoneyFormat.formatDzd(suppliesCostCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                    "أجرة الخياطة بالمتر: ${MoneyFormat.formatDzd(fabricLaborCents)} • أجرة الأعمال بالقطعة: ${MoneyFormat.formatDzd(safePieceLaborCents)} • الأتعاب الأخرى: ${MoneyFormat.formatDzd(flatLaborCents + alkafCents)} • قماش الورشة: ${MoneyFormat.formatDzd(workshopFabricsPriceCents)} • لوازم: ${MoneyFormat.formatDzd(suppliesCostCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.bodySmall
                 )
                 if (!adjustmentValid) Text("الخصم أكبر من المجموع أو توجد قيمة سالبة غير صالحة", color = ExpenseRed, style = MaterialTheme.typography.bodySmall)
@@ -1435,12 +1723,14 @@ private fun NewOrderBuilderCard(
             }
         }
         Spacer(Modifier.height(10.dp))
-        Button(
+        SandooqiActionButton(
             enabled = adjustmentValid && depositValid && client.isNotBlank() && item.isNotBlank() && grandTotalCents > 0L,
             onClick = {
                 val dep = enteredDepositCents
-                val fabricUsageText = fabricStockUses.joinToString(" | ") {
-                    "${it.name}: مستخدم ${it.usedMeters}م، هدر ${it.wasteMeters}م، إجمالي مخصوم ${it.totalMeters}م"
+                val fabricUsageText = fabricStockUses.joinToString(" | ") { use ->
+                    val unitCost = state.sewMaterials.firstOrNull { it.id == use.stockId }?.costPerUnitCents ?: 0L
+                    val usageCost = Math.round(use.totalMeters * unitCost.toDouble()).coerceAtLeast(0L)
+                    "${use.name}: مستخدم ${use.usedMeters}م، هدر ${use.wasteMeters}م، إجمالي مخصوم ${use.totalMeters}م، تكلفة ${MoneyFormat.formatNumberOnly(usageCost)} دج"
                 }
                 val fabText = (fabricLines.map { "${it.name} (${it.meters}م)" } + fabricUsageText.takeIf { it.isNotBlank() }).filterNotNull().joinToString(" | ")
                 val supText = supplyLines.joinToString(" | ") { "${it.name} (${MoneyFormat.formatNumberOnly(sOrZero(it.costCents))} دج)" }
@@ -1463,8 +1753,12 @@ private fun NewOrderBuilderCard(
                     item = item,
                     totalCents = grandTotalCents,
                     depositCents = dep,
-                    materialCostCents = workshopFabricsBuyCostCents + suppliesCostCents,
-                    laborCents = fabricLaborCents + flatLaborCents + alkafCents,
+                    registerRemainingAsDebt = registerRemainingAsDebt,
+                    // Stock-backed supplies are costed from the persisted unit cost in the
+                    // ViewModel transaction; exclude them here to avoid counting them twice.
+                    materialCostCents = workshopFabricsBuyCostCents +
+                        supplyLines.filter { it.stockId == null }.sumOf { it.costCents },
+                    laborCents = fabricLaborCents + safePieceLaborCents + flatLaborCents + alkafCents,
                     dueISO = dueISO,
                     fittingISO = fittingISO,
                     fabricsSummary = fabText,
@@ -1474,6 +1768,7 @@ private fun NewOrderBuilderCard(
                     suppliesSummary = supText,
                     workshopFabricBuyCents = workshopFabricsBuyCostCents,
                     stockDeductions = stockDeductions,
+                    pieceLinesJson = SewingPiecePricing.encode(pieceLines),
                     onSaved = onSaved
                 )
             },
@@ -1540,4 +1835,13 @@ private fun WorkerLoadSummary(state: SandooqiUiState) {
             }
         }
     }
+}
+
+
+private fun formatSewStockQuantity(value: Double): String {
+    if (!value.isFinite()) return "0"
+    return java.math.BigDecimal.valueOf(value)
+        .setScale(4, java.math.RoundingMode.HALF_UP)
+        .stripTrailingZeros()
+        .toPlainString()
 }

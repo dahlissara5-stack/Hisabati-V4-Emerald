@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
         FacPlanEntity::class,
         SavingsGoalEntity::class,
         SeasonalBudgetEntity::class,
+        SewingCustomerEntity::class,
         TailoringOrderEntity::class,
         SewServiceEntity::class,
         SewProjectEntity::class,
@@ -30,9 +31,11 @@ import kotlinx.coroutines.launch
         MonthRecordEntity::class,
         BudgetEnvelopeBalanceEntity::class,
         BudgetEnvelopeMovementEntity::class,
-        SewingPatternEntity::class
+        SewingPatternEntity::class,
+        CreditorInvoiceEntity::class,
+        CreditorInvoiceItemEntity::class
     ],
-    version = 17,
+    version = 28,
     exportSchema = false
 )
 abstract class SandooqiDatabase : RoomDatabase() {
@@ -42,6 +45,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
     abstract fun facPlanDao(): FacPlanDao
     abstract fun savingsGoalDao(): SavingsGoalDao
     abstract fun seasonalBudgetDao(): SeasonalBudgetDao
+    abstract fun sewingCustomerDao(): SewingCustomerDao
     abstract fun tailoringOrderDao(): TailoringOrderDao
     abstract fun sewServiceDao(): SewServiceDao
     abstract fun sewProjectDao(): SewProjectDao
@@ -53,6 +57,8 @@ abstract class SandooqiDatabase : RoomDatabase() {
     abstract fun monthRecordDao(): MonthRecordDao
     abstract fun budgetEnvelopeDao(): BudgetEnvelopeDao
     abstract fun sewingPatternDao(): SewingPatternDao
+    abstract fun creditorInvoiceDao(): CreditorInvoiceDao
+    abstract fun creditorInvoiceItemDao(): CreditorInvoiceItemDao
 
     companion object {
         @Volatile
@@ -167,6 +173,140 @@ abstract class SandooqiDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_17_18 = object : Migration(17, 18) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                fun hasColumn(table: String, column: String): Boolean {
+                    db.query("PRAGMA table_info($table)").use { cursor ->
+                        val nameIndex = cursor.getColumnIndex("name")
+                        while (cursor.moveToNext()) {
+                            if (nameIndex >= 0 && cursor.getString(nameIndex) == column) return true
+                        }
+                    }
+                    return false
+                }
+
+                // Add the daily-list date without dropping or rewriting any market item.
+                if (!hasColumn("market_items", "dateISO")) {
+                    db.execSQL("ALTER TABLE market_items ADD COLUMN dateISO TEXT NOT NULL DEFAULT ''")
+                }
+                db.execSQL("UPDATE market_items SET dateISO = date('now', 'localtime') WHERE dateISO = ''")
+
+                // Keep schema compatibility with installations that already contain these fields.
+                if (!hasColumn("obligations", "dueDayOfMonth")) {
+                    db.execSQL("ALTER TABLE obligations ADD COLUMN dueDayOfMonth INTEGER NOT NULL DEFAULT 1")
+                }
+                if (!hasColumn("obligations", "isPaused")) {
+                    db.execSQL("ALTER TABLE obligations ADD COLUMN isPaused INTEGER NOT NULL DEFAULT 0")
+                }
+                if (!hasColumn("obligations", "pausedAtYM")) {
+                    db.execSQL("ALTER TABLE obligations ADD COLUMN pausedAtYM TEXT NOT NULL DEFAULT ''")
+                }
+                if (!hasColumn("obligations", "suspendedMonthsCsv")) {
+                    db.execSQL("ALTER TABLE obligations ADD COLUMN suspendedMonthsCsv TEXT NOT NULL DEFAULT ''")
+                }
+            }
+        }
+
+        private val MIGRATION_18_19 = object : Migration(18, 19) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                var hasColumn = false
+                db.query("PRAGMA table_info(month_records)").use { cursor ->
+                    val nameIndex = cursor.getColumnIndex("name")
+                    while (cursor.moveToNext()) {
+                        if (nameIndex >= 0 && cursor.getString(nameIndex) == "mainAccountMerged") {
+                            hasColumn = true
+                            break
+                        }
+                    }
+                }
+                if (!hasColumn) {
+                    db.execSQL("ALTER TABLE month_records ADD COLUMN mainAccountMerged INTEGER NOT NULL DEFAULT 0")
+                }
+            }
+        }
+
+        private val MIGRATION_19_20 = object : Migration(19, 20) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Add invoice containers and line metadata without altering any legacy debt rows.
+                db.execSQL("CREATE TABLE IF NOT EXISTS creditor_invoices (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, creditor TEXT NOT NULL, invoiceDateISO TEXT NOT NULL, ym TEXT NOT NULL, totalCents INTEGER NOT NULL, note TEXT NOT NULL, createdAt INTEGER NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS creditor_invoice_items (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, invoiceId INTEGER NOT NULL, debtId INTEGER NOT NULL, itemName TEXT NOT NULL, quantity REAL NOT NULL, unitPriceCents INTEGER NOT NULL, totalCents INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_creditor_invoice_items_invoiceId ON creditor_invoice_items(invoiceId)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_creditor_invoice_items_debtId ON creditor_invoice_items(debtId)")
+            }
+        }
+
+        private val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Persist receipt-photo references on expense transactions; existing rows remain blank.
+                db.execSQL("ALTER TABLE transactions ADD COLUMN receiptUri TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        private val MIGRATION_21_22 = object : Migration(21, 22) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Store optional piece-priced work lines; legacy orders remain unchanged.
+                db.execSQL("ALTER TABLE tailoring_orders ADD COLUMN pieceLinesJson TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        private val MIGRATION_22_23 = object : Migration(22, 23) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Preserve existing sewing services and their ledger movements; add an operational cancellation flag.
+                db.execSQL("ALTER TABLE sew_services ADD COLUMN isCancelled INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        private val MIGRATION_23_24 = object : Migration(23, 24) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Add optional stock-usage and actual-return snapshots without rewriting existing orders.
+                db.execSQL("ALTER TABLE tailoring_orders ADD COLUMN stockUsageData TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE tailoring_orders ADD COLUMN stockReturnData TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        private val MIGRATION_24_25 = object : Migration(24, 25) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Purchase provenance is optional; legacy stock remains explicitly non-editable.
+                db.execSQL("ALTER TABLE sew_materials ADD COLUMN purchaseInitialQty REAL NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE sew_materials ADD COLUMN purchaseUnitCostCents INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE sew_materials ADD COLUMN purchaseSource TEXT NOT NULL DEFAULT 'legacy'")
+                db.execSQL("ALTER TABLE sew_materials ADD COLUMN purchaseTransactionId INTEGER")
+                db.execSQL("ALTER TABLE sew_materials ADD COLUMN purchaseEditable INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        private val MIGRATION_25_26 = object : Migration(25, 26) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Link an unpaid delivery balance to its exact tailoring order.
+                db.execSQL("ALTER TABLE creditor_debts ADD COLUMN orderId INTEGER")
+            }
+        }
+
+        private val MIGRATION_26_27 = object : Migration(26, 27) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Create a durable customer directory without guessing links from legacy names.
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS sewing_customers (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, address TEXT NOT NULL, notes TEXT NOT NULL, createdAt INTEGER NOT NULL, updatedAt INTEGER NOT NULL)"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_sewing_customers_name ON sewing_customers(name)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_sewing_customers_phone ON sewing_customers(phone)")
+            }
+        }
+
+        private val MIGRATION_27_28 = object : Migration(27, 28) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Optional links preserve legacy records; no name-based auto-linking is performed.
+                db.execSQL("ALTER TABLE tailoring_orders ADD COLUMN customerId INTEGER DEFAULT NULL")
+                db.execSQL("ALTER TABLE sew_services ADD COLUMN customerId INTEGER DEFAULT NULL")
+                db.execSQL("ALTER TABLE customer_measurements ADD COLUMN customerId INTEGER DEFAULT NULL")
+                db.execSQL("ALTER TABLE creditor_debts ADD COLUMN customerId INTEGER DEFAULT NULL")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_tailoring_orders_customerId ON tailoring_orders(customerId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_sew_services_customerId ON sew_services(customerId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_customer_measurements_customerId ON customer_measurements(customerId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_creditor_debts_customerId ON creditor_debts(customerId)")
+            }
+        }
+
         fun getInstance(context: Context): SandooqiDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -178,7 +318,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
                 appContext,
                 SandooqiDatabase::class.java,
                 "sandooqi_local.db"
-            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17).addCallback(object : Callback() {
+            ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28).addCallback(object : Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
                     CoroutineScope(Dispatchers.IO).launch {

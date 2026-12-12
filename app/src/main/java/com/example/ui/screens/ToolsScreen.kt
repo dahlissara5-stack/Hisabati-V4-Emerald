@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.components.SectionPdfExportButton
+import com.example.ui.components.SandooqiActionButton
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -42,7 +43,10 @@ import com.example.ui.viewmodel.SandooqiViewModel
 @Composable
 fun ToolsScreen(
     state: SandooqiUiState,
-    viewModel: SandooqiViewModel
+    viewModel: SandooqiViewModel,
+    profilePhotoPath: String? = null,
+    onPickProfilePhoto: () -> Unit = {},
+    onRemoveProfilePhoto: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val privacy = state.settings.privacyMode
@@ -120,6 +124,7 @@ fun ToolsScreen(
     var showResetConfirm by remember { mutableStateOf(false) }
     var showImportConfirm by remember { mutableStateOf(false) }
     var pendingBackupRaw by remember { mutableStateOf<String?>(null) }
+    var pendingDriveExportRaw by remember { mutableStateOf<String?>(null) }
     var importBackupSettings by remember { mutableStateOf(false) }
     val backupScope = rememberCoroutineScope()
     val googleDriveService = remember { GoogleDriveBackupService() }
@@ -283,6 +288,49 @@ fun ToolsScreen(
         }
     }
 
+    val exportGoogleDriveBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        val raw = pendingDriveExportRaw
+        pendingDriveExportRaw = null
+        if (uri != null && raw != null) {
+            backupScope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(uri)?.use {
+                            it.write(raw.toByteArray(Charsets.UTF_8))
+                        } ?: throw IllegalStateException("تعذر فتح ملف الحفظ")
+                    }
+                    viewModel.showToast("تم تصدير النسخة السحابية إلى الهاتف بنجاح")
+                } catch (error: Exception) {
+                    viewModel.showToast("تعذر حفظ النسخة السحابية: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                }
+            }
+        }
+    }
+
+    val exportGoogleDriveBackup: (GoogleDriveBackupService.RemoteBackup) -> Unit = { backup ->
+        requestGoogleDriveAccess { token ->
+            backupScope.launch {
+                try {
+                    val raw = googleDriveService.downloadBackup(token, backup.id)
+                    if (viewModel.isValidJsonBackup(raw)) {
+                        pendingDriveExportRaw = raw
+                        exportGoogleDriveBackupLauncher.launch(
+                            backup.name.ifBlank { "Hisabati_V4_Backup.json" }
+                        )
+                    } else {
+                        viewModel.showToast("النسخة الموجودة على Google Drive غير صالحة")
+                    }
+                } catch (error: Exception) {
+                    viewModel.showToast("تعذر تنزيل النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                } finally {
+                    googleDriveBusy = false
+                }
+            }
+        }
+    }
+
     val importJsonLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -440,6 +488,9 @@ fun ToolsScreen(
                 viewModel = viewModel,
                 storageSummaryText = storageSummaryText,
                 biometricAvailable = biometricAvailable,
+                profilePhotoPath = profilePhotoPath,
+                onPickProfilePhoto = onPickProfilePhoto,
+                onRemoveProfilePhoto = onRemoveProfilePhoto,
                 newMember = newMember,
                 onNewMemberChange = { newMember = it },
                 selectedFamilyModeMember = selectedFamilyModeMember,
@@ -484,6 +535,7 @@ fun ToolsScreen(
                 onUploadGoogleDriveBackup = uploadBackupToGoogleDrive,
                 onRefreshGoogleDriveBackups = refreshGoogleDriveBackups,
                 onRestoreGoogleDriveBackup = restoreGoogleDriveBackup,
+                onExportGoogleDriveBackup = exportGoogleDriveBackup,
                 onRequestSelectiveReset = { showSelectiveResetConfirm = true },
                 onRequestFullReset = { showResetConfirm = true }
             )
@@ -546,15 +598,19 @@ fun ToolsScreen(
                 }
             },
             confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
+                SandooqiActionButton(
+                    destructive = true,
                     onClick = {
                         pendingBackupRaw?.let { viewModel.importJsonBackup(it, importBackupSettings) }
                         pendingBackupRaw = null
                         importBackupSettings = false
                         showImportConfirm = false
                     }
-                ) { Text("استبدال البيانات والاستعادة") }
+                ) {
+                    Icon(Icons.Rounded.Restore, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("استبدال البيانات والاستعادة")
+                }
             },
             dismissButton = {
                 TextButton(onClick = { showImportConfirm = false; pendingBackupRaw = null; importBackupSettings = false }) { Text("إلغاء") }
@@ -568,8 +624,8 @@ fun ToolsScreen(
             title = { Text("تصفير الأقسام المحددة؟") },
             text = { Text("سيتم تصفير الأقسام التي اخترتها فقط مع الحفاظ على باقي بيانات التطبيق.") },
             confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
+                SandooqiActionButton(
+                    destructive = true,
                     onClick = {
                         viewModel.selectiveReset(
                             resetSalary = resetSalary,
@@ -585,7 +641,11 @@ fun ToolsScreen(
                         resetSewDebts = false
                         showSelectiveResetConfirm = false
                     }
-                ) { Text("نعم، صفّر المحدد") }
+                ) {
+                    Icon(Icons.Rounded.DeleteSweep, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("نعم، صفّر المحدد")
+                }
             },
             dismissButton = { TextButton(onClick = { showSelectiveResetConfirm = false }) { Text("إلغاء") } }
         )
@@ -597,13 +657,17 @@ fun ToolsScreen(
             title = { Text("تصفير جميع البيانات؟") },
             text = { Text("سيتم حذف جميع المعاملات والديون والطلبيات. يُنصح بتصدير نسخة احتياطية أولاً.") },
             confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
+                SandooqiActionButton(
+                    destructive = true,
                     onClick = {
                         viewModel.resetAllData()
                         showResetConfirm = false
                     }
-                ) { Text("نعم، صفّر البيانات") }
+                ) {
+                    Icon(Icons.Rounded.DeleteForever, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("نعم، صفّر البيانات")
+                }
             },
             dismissButton = { TextButton(onClick = { showResetConfirm = false }) { Text("إلغاء") } }
         )

@@ -5,7 +5,7 @@ import com.example.data.local.TailoringOrderEntity
 
 /**
  * Shared monthly workshop figures used by the general report and the sewing dashboard.
- * Cancelled orders are excluded; customer services remain included.
+ * Cancelled orders and customer sewing services are excluded from operating totals.
  */
 data class SewingMonthlyReportSummary(
     val orderCount: Int,
@@ -28,18 +28,20 @@ object SewingMonthlyReportCalculator {
     ): SewingMonthlyReportSummary {
         val monthOrders = orders.filter { !it.isCancelled && it.dateISO.startsWith(ym) }
         val monthServices = services.filter { it.ym == ym }
-        val clients = (monthOrders.map { it.client.trim() } + monthServices.map { it.client.trim() })
+        val activeServices = monthServices.filter { !it.isCancelled }
+        val clients = (monthOrders.map { it.client.trim() } + activeServices.map { it.client.trim() })
             .filter { it.isNotBlank() }.distinct()
-        val sales = monthOrders.sumOf { it.totalCents } + monthServices.sumOf { it.priceCents }
+        val sales = monthOrders.sumOf { it.totalCents } + activeServices.sumOf { it.priceCents }
+        // Recorded materials remain real costs even when the service is cancelled.
         val costs = monthOrders.sumOf { it.materialCostCents } +
             monthServices.sumOf { it.threadCostCents + it.suppliesCostCents }
         val collected = monthOrders.sumOf {
             (it.paidCents - it.refundedCents).coerceAtLeast(0L)
-        } + monthServices.sumOf { it.paidCents.coerceAtLeast(0L) }
+        } + activeServices.sumOf { it.paidCents.coerceAtLeast(0L) }
 
         return SewingMonthlyReportSummary(
             orderCount = monthOrders.size,
-            serviceCount = monthServices.size,
+            serviceCount = activeServices.size,
             uniqueClients = clients.size,
             salesCents = sales,
             costsCents = costs,

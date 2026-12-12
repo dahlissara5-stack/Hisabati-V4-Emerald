@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SandooqiActionButton
+
 import com.example.ui.components.SectionPdfExportButton
 
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -99,7 +101,8 @@ fun ReportsScreen(
 
     val categoryTotals = remember(state.transactions, rep.ym) {
         state.transactions.filter {
-            it.ym == rep.ym && it.type == "out" && !LedgerCalculator.isInternalTransfer(it)
+            it.ym == rep.ym && it.type == "out" && it.category != "order_refund" &&
+                !LedgerCalculator.isDebtRepayment(it) && !LedgerCalculator.isInternalTransfer(it)
         }.groupBy { it.expenseCategory.ifBlank { it.category } }
             .mapValues { (_, list) -> list.sumOf { it.amountCents } }
             .entries.sortedByDescending { it.value }
@@ -116,7 +119,10 @@ fun ReportsScreen(
         monthlySewingOrders.filter { it.isCancelled }
     }
     val monthlySewingServices = remember(state.sewServices, rep.ym) {
-        state.sewServices.filter { it.ym == rep.ym }
+        state.sewServices.filter { it.ym == rep.ym && !it.isCancelled }
+    }
+    val monthlyCancelledSewingServices = remember(state.sewServices, rep.ym) {
+        state.sewServices.filter { it.ym == rep.ym && it.isCancelled }
     }
     val monthlySewingSummary = remember(state.orders, state.sewServices, rep.ym) {
         SewingMonthlyReportCalculator.calculate(rep.ym, state.orders, state.sewServices)
@@ -127,6 +133,43 @@ fun ReportsScreen(
     val sewingReceivablesCents = monthlySewingSummary.receivablesCents
     val sewingRealizedNetCents = monthlySewingSummary.realizedNetCents
     val sewingExpectedNetCents = monthlySewingSummary.expectedNetCents
+
+    // Daily and weekly workshop snapshots use order/service creation dates and exclude cancellations.
+    val todaySewingISO = DateUtils.todayISO()
+    val currentWeekSewingDates = remember(todaySewingISO) { DateUtils.weekDatesISO(0).map { it.first }.toSet() }
+    val dailySewingOrders = remember(state.orders, todaySewingISO) {
+        state.orders.filter { it.dateISO == todaySewingISO && !it.isCancelled }
+    }
+    val weeklySewingOrders = remember(state.orders, currentWeekSewingDates) {
+        state.orders.filter { it.dateISO in currentWeekSewingDates && !it.isCancelled }
+    }
+    val dailySewingServices = remember(state.sewServices, todaySewingISO) {
+        state.sewServices.filter { it.dateISO == todaySewingISO && !it.isCancelled }
+    }
+    val weeklySewingServices = remember(state.sewServices, currentWeekSewingDates) {
+        state.sewServices.filter { it.dateISO in currentWeekSewingDates && !it.isCancelled }
+    }
+
+    // Family debt repayments are separated from ordinary expenses using the same
+    // classifier as the ledger. Sewing-account repayments remain outside this family total.
+    val debtPaymentsCents = remember(state.transactions, rep.ym) {
+        state.transactions.filter { tx ->
+            tx.ym == rep.ym &&
+                tx.accountId in setOf("family", "personal") &&
+                LedgerCalculator.isDebtRepayment(tx)
+        }.sumOf { it.amountCents }
+    }
+    val combinedOpeningCents = rep.family.openingCents + rep.sewing.openingCents
+    // Read-only provenance details for the opening balance. This intentionally does not
+    // alter ledger calculations or any stored financial data.
+    val familyBaseOpeningCents = rep.family.openingCents - rep.personal.openingCents
+    val explicitCarryoverCents = state.monthRecords[rep.ym]?.carryoverInCents
+    val previousYm = DateUtils.shiftYM(rep.ym, -1)
+    val previousMonthRecord = state.monthRecords[previousYm]
+    val priorFamilyMonths = remember(state.transactions, state.monthRecords, rep.ym) {
+        (state.transactions.filter { it.ym < rep.ym && it.accountId == "family" }.map { it.ym } +
+            state.monthRecords.keys.filter { it < rep.ym }).distinct().sorted()
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -139,11 +182,13 @@ fun ReportsScreen(
                 fileName = "Hisabati_Report_${state.currentYM}.pdf",
                 details = buildList {
                     add("الفترة: ${DateUtils.formatYM(rep.ym)}")
-                    add("إجمالي الرصيد: ${MoneyFormat.formatDzd(rep.combinedBalanceCents, false)}")
-                    add("المداخيل: ${MoneyFormat.formatDzd(rep.combinedIncomeCents, false)}")
-                    add("المصروف النقدي: ${MoneyFormat.formatDzd(rep.combinedOutCashCents, false)}")
-                    add("المصروف المسجل: ${MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, false)}")
-                    add("صافي التدفق: ${MoneyFormat.formatDzd(rep.combinedNetFlowCents, false)}")
+                    add("الرصيد المرحّل / الافتتاحي: ${MoneyFormat.formatDzd(combinedOpeningCents, false)}")
+                    add("إيرادات الشهر: ${MoneyFormat.formatDzd(rep.combinedIncomeCents, false)}")
+                    add("المصاريف العادية المسجلة: ${MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, false)}")
+                    add("المبالغ المستردة للزبائن: ${MoneyFormat.formatDzd(rep.combinedRefundOutCents, false)}")
+                    add("تسديد الديون: ${MoneyFormat.formatDzd(debtPaymentsCents, false)}")
+                    add("صافي حركة الشهر النقدية: ${MoneyFormat.formatDzd(rep.combinedNetFlowCents, false)}")
+                    add("الرصيد الختامي الفعلي: ${MoneyFormat.formatDzd(rep.combinedBalanceCents, false)}")
                     add("")
                     add("توزيع المصاريف حسب الفئة")
                     categoryTotals.forEach { (category, amount) ->
@@ -175,7 +220,14 @@ fun ReportsScreen(
                         }
                     }
                     monthlySewingServices.forEach { service ->
-                        add("خدمة | ${service.dateISO} | ${service.client} | ${service.item} | السعر: ${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض: ${MoneyFormat.formatDzd(service.paidCents, false)}")
+                        add("خدمة نشطة | ${service.dateISO} | ${service.client} | ${service.item} | السعر: ${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض: ${MoneyFormat.formatDzd(service.paidCents, false)}")
+                    }
+                    if (monthlyCancelledSewingServices.isNotEmpty()) {
+                        add("")
+                        add("خدمات الخياطة الملغاة — مستبعدة من المبيعات والمقبوضات المستحقة؛ تبقى تكاليفها المسجلة ضمن المصاريف، والحركات النقدية الأصلية محفوظة دون استرداد تلقائي")
+                        monthlyCancelledSewingServices.forEach { service ->
+                            add("خدمة ملغاة | ${service.dateISO} | ${service.client} | ${service.item} | السعر الأصلي: ${MoneyFormat.formatDzd(service.priceCents, false)} | المقبوض المسجل: ${MoneyFormat.formatDzd(service.paidCents, false)}")
+                        }
                     }
                     add("")
                     add("مقارنة آخر ستة أشهر")
@@ -201,6 +253,135 @@ fun ReportsScreen(
                 onPreviousMonth = { viewModel.selectReportMonth(DateUtils.shiftYM(rep.ym, -1)) },
                 onNextMonth = { viewModel.selectReportMonth(DateUtils.shiftYM(rep.ym, 1)) }
             )
+        }
+
+        item {
+            var showCarryoverDetails by remember(rep.ym) { mutableStateOf(false) }
+            SandooqiCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    SectionHeader(
+                        title = "مصدر الرصيد المرحّل",
+                        subtitle = "فحص تشخيصي للقراءة فقط — لا يغيّر أي بيانات",
+                        icon = Icons.Rounded.ManageSearch
+                    )
+                    IconButton(onClick = { showCarryoverDetails = !showCarryoverDetails }) {
+                        Icon(
+                            if (showCarryoverDetails) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                            contentDescription = if (showCarryoverDetails) "إخفاء التفاصيل" else "عرض التفاصيل"
+                        )
+                    }
+                }
+                Text(
+                    "إجمالي الرصيد الافتتاحي: ${MoneyFormat.formatDzd(combinedOpeningCents, privacy)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "رصيد العائلة: ${MoneyFormat.formatDzd(familyBaseOpeningCents, privacy)}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    "الرصيد الشخصي القديم المدمج: ${MoneyFormat.formatDzd(rep.personal.openingCents, privacy)}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    "رصيد الخياطة الافتتاحي: ${MoneyFormat.formatDzd(rep.sewing.openingCents, privacy)}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                if (showCarryoverDetails) {
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    if (explicitCarryoverCents != null) {
+                        Text(
+                            "طريقة رصيد العائلة: قيمة محفوظة مباشرة في سجل ${DateUtils.formatYM(rep.ym)}.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "القيمة المحفوظة: ${MoneyFormat.formatDzd(explicitCarryoverCents, privacy)}",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        val previousClosed = previousMonthRecord?.isClosed == true
+                        val previousMatches = previousClosed &&
+                            previousMonthRecord?.carriedForwardCents == explicitCarryoverCents
+                        Text(
+                            when {
+                                previousMatches -> "تطابق مع رصيد الإغلاق المحفوظ لشهر ${DateUtils.formatYM(previousYm)}."
+                                previousClosed -> "سجل الشهر السابق مغلق، لكن رصيد إغلاقه لا يطابق القيمة الحالية."
+                                else -> "لا يوجد سجل إغلاق مطابق للشهر السابق؛ قد تكون القيمة محفوظة من استيراد نسخة أو سجل سابق."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        Text(
+                            "طريقة رصيد العائلة: محسوب آلياً من السجلات السابقة، ولا توجد قيمة مرحّلة صريحة في سجل هذا الشهر.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "سجل الأشهر السابقة للعائلة",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (priorFamilyMonths.isEmpty()) {
+                        Text("لا توجد معاملات أو سجلات عائلية أقدم من هذا الشهر.")
+                    } else {
+                        priorFamilyMonths.forEach { month ->
+                            val record = state.monthRecords[month]
+                            val monthTransactions = state.transactions.filter {
+                                it.ym == month && it.accountId == "family"
+                            }
+                            val cashIn = monthTransactions.filter {
+                                it.type == "in" && !LedgerCalculator.isInternalTransfer(it) && !it.isCreditPurchase
+                            }.sumOf { it.amountCents }
+                            val cashOut = monthTransactions.filter {
+                                it.type == "out" && !LedgerCalculator.isInternalTransfer(it) && !it.isCreditPurchase
+                            }.sumOf { it.amountCents }
+                            val transferIn = monthTransactions.filter {
+                                LedgerCalculator.transferDirectionFor(it, "family") == "in"
+                            }.sumOf { it.amountCents }
+                            val transferOut = monthTransactions.filter {
+                                LedgerCalculator.transferDirectionFor(it, "family") == "out"
+                            }.sumOf { it.amountCents }
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)
+                            ) {
+                                Text(
+                                    DateUtils.formatYM(month),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    "رواتب: ${MoneyFormat.formatDzd((record?.salary1Cents ?: 0L) + (record?.salary2Cents ?: 0L), privacy)} | وارد: ${MoneyFormat.formatDzd(cashIn, privacy)} | صادر: ${MoneyFormat.formatDzd(cashOut, privacy)}",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    "تحويلات داخلة: ${MoneyFormat.formatDzd(transferIn, privacy)} | خارجة: ${MoneyFormat.formatDzd(transferOut, privacy)}",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    "ترحيل محفوظ: ${record?.carryoverInCents?.let { MoneyFormat.formatDzd(it, privacy) } ?: "غير موجود"} | مغلق: ${if (record?.isClosed == true) "نعم" else "لا"} | رصيد الإغلاق: ${record?.carriedForwardCents?.let { MoneyFormat.formatDzd(it, privacy) } ?: "—"}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            HorizontalDivider()
+                        }
+                    }
+                    Text(
+                        "ملاحظة: هذه التفاصيل تعرض ما هو محفوظ حالياً فقط. لا يمكنها إثبات ما إذا كانت القيمة قد أُدخلت يدوياً أو وصلت عبر نسخة احتياطية إذا لم يحتفظ التطبيق بمصدر الإنشاء.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
 
         // Surplus / Deficit Banner + Export CSV
@@ -269,11 +450,26 @@ fun ReportsScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatTile("المداخيل", MoneyFormat.formatDzd(rep.combinedIncomeCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
-                    StatTile("المصروف المسجل", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("الرصيد المرحّل", MoneyFormat.formatDzd(combinedOpeningCents, privacy), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("إيرادات الشهر", MoneyFormat.formatDzd(rep.combinedIncomeCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatTile("المصاريف العادية", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("تسديد الديون", MoneyFormat.formatDzd(debtPaymentsCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatTile("المبالغ المستردة", MoneyFormat.formatDzd(rep.combinedRefundOutCents, privacy), MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("الصرف النقدي", MoneyFormat.formatDzd(rep.combinedOutCashCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatTile("الرصيد الختامي", MoneyFormat.formatDzd(rep.combinedBalanceCents, privacy), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
+                    StatTile("صافي حركة الشهر", MoneyFormat.formatDzd(rep.combinedNetFlowCents, privacy), if (net >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.weight(1f), privacyMode = privacy)
                 }
                 Spacer(Modifier.height(10.dp))
-                OutlinedButton(
+                SandooqiActionButton(
                     onClick = { csvLauncher.launch("Sandooqi_Report_${rep.ym}.csv") },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("export_csv_button")
                 ) {
@@ -365,6 +561,94 @@ fun ReportsScreen(
                 }
                 Text(
                     "المحصّل بعد التكاليف المسجلة = المقبوضات بعد الاسترداد − المواد واللوازم المسجلة، والمبيعات بعد التكاليف المسجلة = المبيعات − المواد واللوازم. لا تُطرح أجرة الخياطة المسجلة في الطلبية لأنها سعر خدمة للزبون وليست تكلفة ورشة. هذه المؤشرات لا تمثل صافي الربح قبل تسجيل أجور العمل والكهرباء واستهلاك الماكينات والصيانة. تُستبعد الطلبيات الملغاة من ملخص الورشة؛ أما التقرير العام فيعرض القبض والاسترداد في الشهر الذي سُجلت فيه كل حركة، لذلك قد تختلف أرقام الشهرين عند إلغاء طلبية أو رد دفعة لاحقاً.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                if (monthlyActiveSewingOrders.isNotEmpty()) {
+                    val orderedSewingOrders = monthlyActiveSewingOrders.sortedByDescending { it.dateISO }
+                    Spacer(Modifier.height(10.dp))
+                    SectionHeader(
+                        title = "تفصيل طلبيات الشهر",
+                        subtitle = "قيمة كل طلبية وتكلفة المواد والمبلغ المتبقي",
+                        icon = Icons.Rounded.ReceiptLong
+                    )
+                    orderedSewingOrders.forEachIndexed { orderIndex, order ->
+                        val orderNetPaid = (order.paidCents - order.refundedCents).coerceAtLeast(0L)
+                        val orderRemaining = LedgerCalculator.orderRemainingCents(order)
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                "#${order.id} • ${order.client} — ${order.item}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "التاريخ: ${order.dateISO} • الحالة: ${order.stage}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("السعر: ${MoneyFormat.formatDzd(order.totalCents, privacy)}", style = MaterialTheme.typography.labelSmall)
+                                Text("المواد: ${MoneyFormat.formatDzd(order.materialCostCents, privacy)}", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("المقبوض الصافي: ${MoneyFormat.formatDzd(orderNetPaid, privacy)}", style = MaterialTheme.typography.labelSmall, color = IncomeGreen)
+                                Text("المتبقي: ${MoneyFormat.formatDzd(orderRemaining, privacy)}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        if (orderIndex < orderedSewingOrders.lastIndex) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            SandooqiCard {
+                SectionHeader(
+                    title = "ملخص الخياطة اليومي والأسبوعي",
+                    subtitle = "الطلبيات والخدمات المسجلة حسب تاريخ إنشائها، مع استبعاد الملغى",
+                    icon = Icons.Rounded.Today
+                )
+                val dailyOrderSales = dailySewingOrders.sumOf { it.totalCents }
+                val dailyOrderCollected = dailySewingOrders.sumOf { (it.paidCents - it.refundedCents).coerceAtLeast(0L) }
+                val dailyOrderMaterials = dailySewingOrders.sumOf { it.materialCostCents }
+                val weeklyOrderSales = weeklySewingOrders.sumOf { it.totalCents }
+                val weeklyOrderCollected = weeklySewingOrders.sumOf { (it.paidCents - it.refundedCents).coerceAtLeast(0L) }
+                val weeklyOrderMaterials = weeklySewingOrders.sumOf { it.materialCostCents }
+                val dailyServiceSales = dailySewingServices.sumOf { it.priceCents }
+                val dailyServiceCollected = dailySewingServices.sumOf { it.paidCents }
+                val weeklyServiceSales = weeklySewingServices.sumOf { it.priceCents }
+                val weeklyServiceCollected = weeklySewingServices.sumOf { it.paidCents }
+
+                Text("اليوم • ${todaySewingISO}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text("${dailySewingOrders.size} طلبيات • ${dailySewingServices.size} خدمات", style = MaterialTheme.typography.bodySmall)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("المبيعات: ${MoneyFormat.formatDzd(dailyOrderSales + dailyServiceSales, privacy)}", style = MaterialTheme.typography.bodySmall)
+                    Text("المقبوض: ${MoneyFormat.formatDzd(dailyOrderCollected + dailyServiceCollected, privacy)}", style = MaterialTheme.typography.bodySmall, color = IncomeGreen)
+                }
+                Text("تكلفة مواد الطلبيات: ${MoneyFormat.formatDzd(dailyOrderMaterials, privacy)}", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
+                HorizontalDivider(Modifier.padding(vertical = 9.dp))
+                val weekRangeLabel = DateUtils.weekDatesISO(0).let { "${it.first().first} — ${it.last().first}" }
+                Text("هذا الأسبوع • ${weekRangeLabel}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text("${weeklySewingOrders.size} طلبيات • ${weeklySewingServices.size} خدمات", style = MaterialTheme.typography.bodySmall)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("المبيعات: ${MoneyFormat.formatDzd(weeklyOrderSales + weeklyServiceSales, privacy)}", style = MaterialTheme.typography.bodySmall)
+                    Text("المقبوض: ${MoneyFormat.formatDzd(weeklyOrderCollected + weeklyServiceCollected, privacy)}", style = MaterialTheme.typography.bodySmall, color = IncomeGreen)
+                }
+                Text("تكلفة مواد الطلبيات: ${MoneyFormat.formatDzd(weeklyOrderMaterials, privacy)}", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
+                Text(
+                    "الأرقام مبنية على تاريخ تسجيل الطلبية أو الخدمة، ولا تعني بالضرورة تاريخ قبض الدفعات. راجع تقرير الحركات لمعرفة التدفقات النقدية حسب يوم تسجيلها.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

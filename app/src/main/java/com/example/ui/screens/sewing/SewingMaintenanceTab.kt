@@ -1,6 +1,7 @@
 package com.example.ui.screens.sewing
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
+import com.example.domain.SewingMachineRuntimeCalculator
 
 import android.content.Intent
 import android.net.Uri
@@ -24,6 +25,9 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
+import android.text.format.DateFormat
+import java.util.Date
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.unit.dp
@@ -31,6 +35,7 @@ import com.example.domain.SewingMachine
 import com.example.domain.SewingMachineAccessory
 import com.example.domain.SewingMaintenanceRecord
 import com.example.ui.components.SandooqiCard
+import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -52,16 +57,31 @@ private fun SewingMaintenanceSection(
     val privacy = state.settings.privacyMode
     val machines = state.settings.sewingMachines
     val maintenanceTodayISO = DateUtils.todayISO()
+    var timerNow by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(machines.any { it.isOperating }) {
+        if (machines.any { it.isOperating }) {
+            while (true) {
+                timerNow = System.currentTimeMillis()
+                delay(1000L)
+            }
+        }
+    }
+    fun currentHours(machine: SewingMachine): Double =
+        SewingMachineRuntimeCalculator.currentHours(
+            machine.operatingHours,
+            machine.operatingStartedAtEpochMillis,
+            timerNow
+        )
     val dueMaintenanceCount = machines.count { machine ->
-        machine.operatingHours >= machine.nextMaintenanceHours ||
+        currentHours(machine) >= machine.nextMaintenanceHours ||
             (machine.nextMaintenanceDateISO.isNotBlank() &&
                 DateUtils.daysBetweenISO(maintenanceTodayISO, machine.nextMaintenanceDateISO)?.let { it <= 0 } == true)
     }
     val soonMaintenanceCount = machines.count { machine ->
-        val remaining = machine.nextMaintenanceHours - machine.operatingHours
+        val remaining = machine.nextMaintenanceHours - currentHours(machine)
         val warningLimit = (machine.maintenanceIntervalHours * 0.1).coerceAtMost(50.0)
         val daysLeft = if (machine.nextMaintenanceDateISO.isNotBlank()) DateUtils.daysBetweenISO(maintenanceTodayISO, machine.nextMaintenanceDateISO) else null
-        val dueByHours = machine.operatingHours >= machine.nextMaintenanceHours
+        val dueByHours = currentHours(machine) >= machine.nextMaintenanceHours
         val dueByDate = daysLeft?.let { it <= 0 } == true
         !dueByHours && !dueByDate && ((remaining > 0.0 && warningLimit > 0.0 && remaining <= warningLimit) || (daysLeft != null && daysLeft in 1..7))
     }
@@ -139,7 +159,7 @@ private fun SewingMaintenanceSection(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Button(
+            SandooqiActionButton(
                 onClick = {
                     draft = SewingMachine(0L, "")
                     machineOperatingHoursInput = "0.0"
@@ -162,11 +182,20 @@ private fun SewingMaintenanceSection(
 
         machines.forEach { machine ->
             SandooqiCard {
+                val displayedHours = currentHours(machine)
+                val elapsedSeconds = if (machine.isOperating) {
+                    ((timerNow - machine.operatingStartedAtEpochMillis).coerceAtLeast(0L) / 1000L)
+                } else 0L
+                val sessionClock = "%02d:%02d:%02d".format(
+                    elapsedSeconds / 3600L,
+                    (elapsedSeconds % 3600L) / 60L,
+                    elapsedSeconds % 60L
+                )
                 val dateDue = DateUtils.daysBetweenISO(DateUtils.todayISO(), machine.nextMaintenanceDateISO)?.let { it <= 0 } == true
-                val remainingHours = machine.nextMaintenanceHours - machine.operatingHours
+                val remainingHours = machine.nextMaintenanceHours - displayedHours
                 val warningLimit = (machine.maintenanceIntervalHours * 0.1).coerceAtMost(50.0)
                 val daysUntilDue = if (machine.nextMaintenanceDateISO.isNotBlank()) DateUtils.daysBetweenISO(DateUtils.todayISO(), machine.nextMaintenanceDateISO) else null
-                val maintenanceDue = machine.operatingHours >= machine.nextMaintenanceHours || dateDue
+                val maintenanceDue = displayedHours >= machine.nextMaintenanceHours || dateDue
                 val maintenanceSoon = !maintenanceDue && (
                     (remainingHours > 0.0 && warningLimit > 0.0 && remainingHours <= warningLimit) ||
                     (daysUntilDue != null && daysUntilDue in 1..7)
@@ -182,7 +211,7 @@ private fun SewingMaintenanceSection(
                     else -> MaterialTheme.colorScheme.secondaryContainer
                 }
                 val hoursProgress = if (machine.nextMaintenanceHours > 0.0) {
-                    (machine.operatingHours / machine.nextMaintenanceHours).toFloat().coerceIn(0f, 1f)
+                    (displayedHours / machine.nextMaintenanceHours).toFloat().coerceIn(0f, 1f)
                 } else 0f
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -210,7 +239,7 @@ private fun SewingMaintenanceSection(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "${machine.operatingHours.toInt()} / ${machine.nextMaintenanceHours.toInt()} ساعة",
+                                "${displayedHours.toInt()} / ${machine.nextMaintenanceHours.toInt()} ساعة",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (maintenanceDue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.ExtraBold
@@ -272,20 +301,62 @@ private fun SewingMaintenanceSection(
                 Text("تاريخ الشراء: ${machine.purchaseDateISO.ifBlank { "غير مسجل" }}")
                 Text(if (machine.condition == "new") "الحالة: جديدة" else "الحالة: قديمة")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = {
+                    OutlinedButton(enabled = !machine.isOperating, onClick = {
                         draft = machine
                         machineOperatingHoursInput = machine.operatingHours.toString()
                         machineMaintenanceIntervalInput = machine.maintenanceIntervalHours.toString()
                         showForm = true
                     }) { Text("تعديل البيانات") }
-                    OutlinedButton(onClick = {
+                    OutlinedButton(enabled = !machine.isOperating, onClick = {
                         deleteMachineId = machine.id
                     }) { Text("حذف الماكينة") }
+                }
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = if (machine.isOperating) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            if (machine.isOperating) "الماكينة قيد التشغيل" else "عداد التشغيل التلقائي",
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (machine.isOperating) {
+                            Text("مدة الجلسة الحالية: $sessionClock", style = MaterialTheme.typography.titleMedium)
+                            Text("إجمالي الساعات مع الجلسة: %.2f ساعة".format(displayedHours))
+                            SandooqiActionButton(
+                                onClick = { viewModel.stopSewingMachine(machine.id) },
+                                modifier = Modifier.fillMaxWidth(),
+                                destructive = true
+                            ) { Text("إيقاف التشغيل وحفظ الساعات") }
+                        } else {
+                            Text("ابدأ العداد عند تشغيل الماكينة، وسيتوقف عند الضغط على إيقاف")
+                            SandooqiActionButton(onClick = { viewModel.startSewingMachine(machine.id) }, modifier = Modifier.fillMaxWidth()) {
+                                Text("بدء التشغيل")
+                            }
+                        }
+                    }
+                }
+                if (machine.operatingSessions.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("سجل جلسات التشغيل", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        machine.operatingSessions.takeLast(5).asReversed().forEach { session ->
+                            Text(
+                                "من ${DateFormat.format("yyyy/MM/dd HH:mm", Date(session.startedAtEpochMillis))} إلى ${DateFormat.format("yyyy/MM/dd HH:mm", Date(session.stoppedAtEpochMillis))} • %.2f ساعة".format(session.durationHours),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (machine.operatingSessions.size > 5) {
+                            Text("آخر 5 جلسات من أصل ${machine.operatingSessions.size}", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
                 }
                 OutlinedTextField(
                     value = hoursDrafts[machine.id] ?: machine.operatingHours.toString(),
                     onValueChange = { hoursDrafts[machine.id] = it },
-                    label = { Text("تحديث ساعات التشغيل") },
+                    label = { Text("تعديل يدوي لتصحيح العداد") },
+                    enabled = !machine.isOperating,
                     singleLine = true,
                     isError = hoursDrafts[machine.id]?.let { raw ->
                         raw.toDoubleOrNull()?.let { !it.isFinite() || it < 0.0 } ?: true
@@ -301,7 +372,7 @@ private fun SewingMaintenanceSection(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    TextButton(onClick = {
+                    TextButton(enabled = !machine.isOperating, onClick = {
                         val hours = hoursDrafts[machine.id]?.toDoubleOrNull()
                         if (hours != null && hours.isFinite() && hours >= 0.0) {
                             viewModel.updateSewingMachineHours(machine.id, hours)
@@ -310,7 +381,7 @@ private fun SewingMaintenanceSection(
                     }) {
                         Text("حفظ الساعات")
                     }
-                    OutlinedButton(onClick = {
+                    OutlinedButton(enabled = !machine.isOperating, onClick = {
                         val currentHours = hoursDrafts[machine.id]?.toDoubleOrNull() ?: machine.operatingHours
                         if (currentHours.isFinite() && currentHours >= 0.0) {
                             val updatedHours = currentHours + 1.0
@@ -321,7 +392,7 @@ private fun SewingMaintenanceSection(
                     }) {
                         Text("+ ساعة")
                     }
-                    OutlinedButton(onClick = {
+                    OutlinedButton(enabled = !machine.isOperating, onClick = {
                         val currentHours = hoursDrafts[machine.id]?.toDoubleOrNull() ?: machine.operatingHours
                         if (currentHours.isFinite() && currentHours >= 0.0) {
                             val updatedHours = currentHours + 5.0
@@ -333,15 +404,15 @@ private fun SewingMaintenanceSection(
                         Text("+ 5 ساعات")
                     }
                 }
-                Text("ساعات التشغيل: ${machine.operatingHours}")
+                Text("ساعات التشغيل: %.2f".format(displayedHours))
                 Text("الصيانة القادمة عند: ${machine.nextMaintenanceHours} ساعة")
-                if (!dateDue && machine.operatingHours < machine.nextMaintenanceHours && remainingHours > 0.0 && warningLimit > 0.0 && remainingHours <= warningLimit) {
+                if (!dateDue && displayedHours < machine.nextMaintenanceHours && remainingHours > 0.0 && warningLimit > 0.0 && remainingHours <= warningLimit) {
                     Text("اقترب موعد الصيانة • متبقي ${remainingHours} ساعة", color = MaterialTheme.colorScheme.tertiary)
                 }
                 if (daysUntilDue != null && daysUntilDue in 1..7) {
                     Text("الصيانة قريبة • متبقي ${daysUntilDue} أيام", color = MaterialTheme.colorScheme.tertiary)
                 }
-                if (machine.operatingHours >= machine.nextMaintenanceHours || dateDue) {
+                if (displayedHours >= machine.nextMaintenanceHours || dateDue) {
                     Text(
                         "حان موعد الصيانة",
                         color = MaterialTheme.colorScheme.error
@@ -595,7 +666,7 @@ private fun SewingMaintenanceSection(
                             title = serviceTitle,
                             details = serviceDetails,
                             costCents = (MoneyFormat.parseToCents(serviceCost) ?: 0L).coerceAtLeast(0L),
-                            operatingHoursAtService = oldRecord?.operatingHoursAtService ?: machine?.operatingHours ?: 0.0,
+                            operatingHoursAtService = oldRecord?.operatingHoursAtService ?: machine?.let { currentHours(it) } ?: 0.0,
                             nextDueHours = serviceNextHours.toDoubleOrNull() ?: 0.0,
                             nextDueDateISO = serviceNextDate
                         )

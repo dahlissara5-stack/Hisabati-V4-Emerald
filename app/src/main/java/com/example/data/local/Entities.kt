@@ -28,10 +28,11 @@ data class TransactionEntity(
     val createdAt: Long = System.currentTimeMillis(),
     val sewServiceId: Long? = null,
     val sewProjectId: Long? = null,
-    val idempotencyKey: String? = null
+    val idempotencyKey: String? = null,
+    @ColumnInfo(defaultValue = "''") val receiptUri: String = ""
 )
 
-@Entity(tableName = "creditor_debts")
+@Entity(tableName = "creditor_debts", indices = [Index("customerId")])
 data class CreditorDebtEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val creditor: String,
@@ -48,7 +49,9 @@ data class CreditorDebtEntity(
     val rentUnit: String = "",
     val settled: Boolean = false,
     val creditorCapCents: Long = 0L,
-    val note: String = ""
+    val note: String = "",
+    val orderId: Long? = null,
+    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null
 )
 
 @Entity(tableName = "obligations")
@@ -61,10 +64,10 @@ data class ObligationEntity(
     val paidMonthsCsv: String = "", // comma separated yyyy-MM
     val isRecurringBill: Boolean = false,
     val photoUri: String = "",
-    val dueDayOfMonth: Int = 1,
-    val isPaused: Boolean = false,
-    val pausedAtYM: String = "",
-    val suspendedMonthsCsv: String = ""
+    @ColumnInfo(defaultValue = "1") val dueDayOfMonth: Int = 1,
+    @ColumnInfo(defaultValue = "0") val isPaused: Boolean = false,
+    @ColumnInfo(defaultValue = "''") val pausedAtYM: String = "",
+    @ColumnInfo(defaultValue = "''") val suspendedMonthsCsv: String = ""
 )
 
 @Entity(tableName = "fac_plans")
@@ -100,7 +103,18 @@ data class SeasonalBudgetEntity(
     val targetYM: String
 )
 
-@Entity(tableName = "tailoring_orders")
+@Entity(tableName = "sewing_customers", indices = [Index("name"), Index("phone")])
+data class SewingCustomerEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val phone: String = "",
+    val address: String = "",
+    val notes: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "tailoring_orders", indices = [Index("customerId")])
 data class TailoringOrderEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val client: String,
@@ -126,10 +140,15 @@ data class TailoringOrderEntity(
     val note: String = "",
     // Append-only timestamped production-stage events: epochMillis|stage, one per line.
     val stageHistory: String = "",
-    val assignedWorker: String = ""
+    val assignedWorker: String = "",
+    @ColumnInfo(defaultValue = "''") val pieceLinesJson: String = "",
+    // Snapshots of stock items consumed by this order, plus quantities actually returned on cancellation.
+    @ColumnInfo(defaultValue = "''") val stockUsageData: String = "",
+    @ColumnInfo(defaultValue = "''") val stockReturnData: String = "",
+    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null
 )
 
-@Entity(tableName = "sew_services")
+@Entity(tableName = "sew_services", indices = [Index("customerId")])
 data class SewServiceEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val client: String,
@@ -141,7 +160,9 @@ data class SewServiceEntity(
     val suppliesCostCents: Long = 0L,
     val paidCents: Long = 0L,
     val dateISO: String,
-    val ym: String
+    val ym: String,
+    @ColumnInfo(defaultValue = "0") val isCancelled: Boolean = false,
+    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null
 )
 
 @Entity(tableName = "sew_projects")
@@ -167,7 +188,12 @@ data class SewMaterialEntity(
     val unit: String = "متر",
     val qty: Double = 0.0,
     val minQty: Double = 2.0,
-    val costPerUnitCents: Long = 0L
+    val costPerUnitCents: Long = 0L,
+    @ColumnInfo(defaultValue = "0") val purchaseInitialQty: Double = 0.0,
+    @ColumnInfo(defaultValue = "0") val purchaseUnitCostCents: Long = 0L,
+    @ColumnInfo(defaultValue = "'legacy'") val purchaseSource: String = "legacy",
+    val purchaseTransactionId: Long? = null,
+    @ColumnInfo(defaultValue = "0") val purchaseEditable: Boolean = false
 )
 
 @Entity(tableName = "sewing_patterns")
@@ -179,7 +205,7 @@ data class SewingPatternEntity(
     val addedAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "customer_measurements")
+@Entity(tableName = "customer_measurements", indices = [Index("customerId")])
 data class CustomerMeasurementEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -193,7 +219,8 @@ data class CustomerMeasurementEntity(
     val hip: String = "",
     val sleeve: String = "",
     val note: String = "",
-    val modelImageUris: String = ""
+    val modelImageUris: String = "",
+    @ColumnInfo(defaultValue = "NULL") val customerId: Long? = null
 )
 
 @Entity(tableName = "market_items")
@@ -206,7 +233,8 @@ data class MarketItemEntity(
     val isDone: Boolean = false,
     val category: String = "مواد غذائية",
     val imageUri: String = "",
-    val categoryKey: String = ""
+    val categoryKey: String = "",
+    @ColumnInfo(defaultValue = "''") val dateISO: String = ""
 )
 
 @Entity(tableName = "price_checks")
@@ -261,4 +289,32 @@ data class BudgetEnvelopeMovementEntity(
     val dateISO: String,
     val note: String = "",
     val transactionId: Long? = null
+)
+
+// A supplier invoice groups multiple independently payable debt lines.
+// Legacy creditor_debts remain untouched; invoiceId is represented by the
+// invoice-item relation so old debt records require no schema rewrite.
+@Entity(tableName = "creditor_invoices")
+data class CreditorInvoiceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val creditor: String,
+    val invoiceDateISO: String,
+    val ym: String,
+    val totalCents: Long,
+    val note: String = "",
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "creditor_invoice_items",
+    indices = [Index("invoiceId"), Index(value = ["debtId"], unique = true)]
+)
+data class CreditorInvoiceItemEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val invoiceId: Long,
+    val debtId: Long,
+    val itemName: String,
+    val quantity: Double,
+    val unitPriceCents: Long,
+    val totalCents: Long
 )

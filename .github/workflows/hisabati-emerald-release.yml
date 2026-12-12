@@ -8,11 +8,19 @@ on:
       - feature/hisabati-v5-emerald-vision
       - feature/privacy-blur-final-release
       - feature/bills-subscriptions
+      - feature/comprehensive-sewing-workshop
+      - integration/emerald-consolidated
+      - fix/smart-updater-v2.4
       - main
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - integration/emerald-consolidated
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -58,13 +66,62 @@ jobs:
         env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle :app:assembleRelease
+        run: gradle :app:assembleRelease :app:assembleSecondRelease
+
+      - name: Name APK for the in-app smart updater
+        run: |
+          TARGET="app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk"
+          APK="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+          test -n "$APK" || { echo "Release APK was not produced"; exit 1; }
+          if [ "$APK" != "$TARGET" ]; then mv "$APK" "$TARGET"; fi
+          test -s "$TARGET"
+          SECOND_SOURCE="app/build/outputs/apk/secondRelease/app-secondRelease.apk"
+          SECOND_TARGET="app/build/outputs/apk/secondRelease/ZZZ-Hisabati-V4-Emerald-App2-Release.apk"
+          test -s "$SECOND_SOURCE" || { echo "Second app APK was not produced"; exit 1; }
+          if [ "$SECOND_SOURCE" != "$SECOND_TARGET" ]; then mv "$SECOND_SOURCE" "$SECOND_TARGET"; fi
+          test -s "$SECOND_TARGET"
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
           name: Hisabati-Emerald-Release-APK
-          path: app/build/outputs/apk/release/*.apk
+          path: |
+            app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk
+            app/build/outputs/apk/secondRelease/ZZZ-Hisabati-V4-Emerald-App2-Release.apk
           if-no-files-found: error
+
+      - name: Determine whether this version needs an official release
+        id: release_meta
+        if: github.event_name == 'push' && github.ref == 'refs/heads/integration/emerald-consolidated'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          test -n "$VERSION_NAME" || { echo "Could not read app versionName"; exit 1; }
+          TAG="v$VERSION_NAME"
+          STATUS="$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$TAG")"
+          if [ "$STATUS" = "404" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif [ "$STATUS" = "200" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "GitHub release lookup failed with HTTP $STATUS"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Publish official GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/integration/emerald-consolidated' && steps.release_meta.outputs.publish == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Hisabati V4 Emerald ${{ steps.release_meta.outputs.tag }}
+          # Keep the original app first: legacy updater builds select the first APK.
+          files: |
+            app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk
+            app/build/outputs/apk/secondRelease/ZZZ-Hisabati-V4-Emerald-App2-Release.apk
+          draft: false
+          prerelease: false
 
 # Ensure latest sewing UI layout is included in release validation

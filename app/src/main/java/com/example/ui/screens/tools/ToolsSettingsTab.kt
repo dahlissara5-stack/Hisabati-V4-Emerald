@@ -1,15 +1,20 @@
 package com.example.ui.screens.tools
 
+import com.example.BuildConfig
+
 import com.example.data.backup.GoogleDriveBackupService
 import coil.compose.AsyncImage
+import java.io.File
 import androidx.compose.ui.layout.ContentScale
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -29,6 +34,7 @@ import com.example.domain.CatalogDefaults
 import com.example.domain.CatalogProduct
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
+import com.example.ui.screens.tools.PrivateReleaseUpdaterCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.ExpenseRed
@@ -43,6 +49,9 @@ fun LazyListScope.toolsSettingsTab(
     viewModel: SandooqiViewModel,
     storageSummaryText: String,
     biometricAvailable: Boolean,
+    profilePhotoPath: String?,
+    onPickProfilePhoto: () -> Unit,
+    onRemoveProfilePhoto: () -> Unit,
     newMember: String,
     onNewMemberChange: (String) -> Unit,
     selectedFamilyModeMember: String,
@@ -87,9 +96,86 @@ fun LazyListScope.toolsSettingsTab(
     onUploadGoogleDriveBackup: () -> Unit,
     onRefreshGoogleDriveBackups: () -> Unit,
     onRestoreGoogleDriveBackup: (String) -> Unit,
+    onExportGoogleDriveBackup: (GoogleDriveBackupService.RemoteBackup) -> Unit,
     onRequestSelectiveReset: () -> Unit,
     onRequestFullReset: () -> Unit
 ) {
+    // Private GitHub release updater
+    item { PrivateReleaseUpdaterCard() }
+
+    // Private profile image: stored only in noBackupFilesDir on this device.
+    item {
+        SandooqiCard {
+            SectionHeader(
+                title = "الصورة الشخصية",
+                subtitle = "تظهر أعلى الصفحة الرئيسية، وتبقى محفوظة على هذا الهاتف فقط.",
+                icon = Icons.Rounded.AccountCircle
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(76.dp)
+                        .clip(CircleShape)
+                        .border(2.dp, Brush.linearGradient(listOf(com.example.ui.theme.EmeraldMain, ElectricBlue)), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (!profilePhotoPath.isNullOrBlank() && File(profilePhotoPath).isFile) {
+                        AsyncImage(
+                            model = File(profilePhotoPath),
+                            contentDescription = "الصورة الشخصية",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().clip(CircleShape)
+                        )
+                    } else {
+                        Icon(
+                            Icons.Rounded.AccountCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(42.dp)
+                        )
+                    }
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Text(
+                        if (profilePhotoPath.isNullOrBlank()) "لم تختر صورة شخصية بعد" else "صورتك الشخصية محفوظة محلياً",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = onPickProfilePhoto,
+                            modifier = Modifier.weight(1f).testTag("settings_pick_profile_photo")
+                        ) {
+                            Icon(Icons.Rounded.AddAPhoto, contentDescription = null)
+                            Spacer(Modifier.width(5.dp))
+                            Text(if (profilePhotoPath.isNullOrBlank()) "اختيار صورة" else "تغيير")
+                        }
+                        OutlinedButton(
+                            onClick = onRemoveProfilePhoto,
+                            enabled = !profilePhotoPath.isNullOrBlank(),
+                            modifier = Modifier.testTag("settings_remove_profile_photo")
+                        ) {
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = null)
+                            Text("إزالة")
+                        }
+                    }
+                }
+            }
+            Text(
+                "لا تُرفع الصورة إلى GitHub أو Google Drive، ولا تدخل ضمن النسخ الاحتياطية. حذف التطبيق أو تغيير الهاتف لا ينقلها تلقائياً.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+
     // 1. Family Members & Restricted Entry Mode
     item {
         SandooqiCard {
@@ -478,32 +564,57 @@ fun LazyListScope.toolsSettingsTab(
             Spacer(Modifier.height(8.dp))
             Text(settingsLanguageText(state.settings.language, "palette_label"), style = MaterialTheme.typography.labelMedium)
             Spacer(Modifier.height(6.dp))
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                SandooqiPalettes.all.forEach { palette ->
-                    FilterChip(
-                        selected = state.settings.themeStyle == palette.key,
-                        onClick = { viewModel.setThemeStyle(palette.key) },
-                        label = { Text(palette.label, maxLines = 1) },
-                        leadingIcon = {
-                            Box(
-                                modifier = Modifier
-                                    .size(13.dp)
-                                    .clip(RoundedCornerShape(50))
-                                    .background(
-                                        Brush.horizontalGradient(
-                                            listOf(
-                                                palette.lightPrimary,
-                                                palette.lightSecondary
-                                            )
-                                        )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SandooqiPalettes.all.chunked(2).forEach { paletteRow ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        paletteRow.forEach { palette ->
+                            val selected = state.settings.themeStyle == palette.key
+                            Surface(
+                                onClick = { viewModel.setThemeStyle(palette.key) },
+                                modifier = Modifier.weight(1f).testTag("theme_palette_${palette.key}"),
+                                shape = RoundedCornerShape(15.dp),
+                                color = if (selected) palette.lightContainer.copy(alpha = 0.72f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                tonalElevation = if (selected) 2.dp else 0.dp,
+                                shadowElevation = if (selected) 3.dp else 1.dp,
+                                border = androidx.compose.foundation.BorderStroke(
+                                    if (selected) 2.dp else 1.dp,
+                                    if (selected) palette.lightPrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.42f)
+                                )
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(width = 38.dp, height = 34.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(Brush.horizontalGradient(listOf(palette.lightPrimary, palette.lightSecondary)))
                                     )
-                            )
-                        },
-                        modifier = Modifier.testTag("theme_palette_${palette.key}")
-                    )
+                                    Text(
+                                        text = palette.label,
+                                        modifier = Modifier.weight(1f),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+                                        maxLines = 2
+                                    )
+                                    if (selected) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.CheckCircle,
+                                            contentDescription = settingsLanguageText(state.settings.language, "selected"),
+                                            tint = palette.lightPrimary,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (paletteRow.size == 1) Spacer(Modifier.weight(1f))
+                    }
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -781,13 +892,84 @@ fun LazyListScope.toolsSettingsTab(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            TextButton(
-                                onClick = { onRestoreGoogleDriveBackup(backup.id) },
-                                enabled = !googleDriveBusy
-                            ) { Text("استعادة") }
+                            Column(horizontalAlignment = Alignment.End) {
+                                TextButton(
+                                    onClick = { onExportGoogleDriveBackup(backup) },
+                                    enabled = !googleDriveBusy
+                                ) { Text("تصدير إلى الهاتف") }
+                                TextButton(
+                                    onClick = { onRestoreGoogleDriveBackup(backup.id) },
+                                    enabled = !googleDriveBusy
+                                ) { Text("استعادة") }
+                            }
                         }
                     }
                     Spacer(Modifier.height(6.dp))
+                }
+            }
+        }
+    }
+
+    // About the app: reuse the same private profile photo without uploading or duplicating it.
+    item {
+        SandooqiCard {
+            SectionHeader(
+                title = "حول التطبيق",
+                subtitle = "حساباتي V4 Emerald",
+                icon = Icons.Rounded.Info
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(68.dp)
+                        .clip(CircleShape)
+                        .border(
+                            2.dp,
+                            Brush.linearGradient(listOf(com.example.ui.theme.EmeraldMain, ElectricBlue)),
+                            CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (!profilePhotoPath.isNullOrBlank() && File(profilePhotoPath).isFile) {
+                        AsyncImage(
+                            model = File(profilePhotoPath),
+                            contentDescription = "صورتك في حول التطبيق",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().clip(CircleShape)
+                        )
+                    } else {
+                        Icon(
+                            Icons.Rounded.AccountCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(40.dp)
+                        )
+                    }
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        "حساباتي V4 Emerald",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "إدارة مالية وعملية واضحة لحساباتك ومشترياتك وورشتك.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        "الإصدار ${BuildConfig.VERSION_NAME}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }

@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
 import com.example.ui.components.SectionPdfExportButton
+import com.example.ui.components.RecordActionIconButton
+import com.example.ui.components.SandooqiActionButton
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -29,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -115,16 +118,44 @@ fun ExpensesScreen(
         mutableStateOf(MoneyFormat.formatNumberOnly(state.settings.marketBudgetCents))
     }
     var recentSearch by remember { mutableStateOf("") }
+    var currentDayISO by remember { mutableStateOf(DateUtils.todayISO()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val latestDay = DateUtils.todayISO()
+            if (latestDay != currentDayISO) currentDayISO = latestDay
+            delay(60_000)
+        }
+    }
+    var selectedExpenseYM by remember(state.currentYM) { mutableStateOf(state.currentYM) }
+    // Each expense source has its own monthly archive view.
+    var selectedExpenseKind by remember { mutableStateOf("all") }
+    var expenseMonthMenuExpanded by remember { mutableStateOf(false) }
+    var showMarketArchive by remember { mutableStateOf(false) }
 
     var pinExitText by remember { mutableStateOf("") }
     var showExitFamilyDialog by remember { mutableStateOf(false) }
+    var editingExpenseTransaction by remember { mutableStateOf<TransactionEntity?>(null) }
+    var editExpenseName by remember { mutableStateOf("") }
+    var editExpenseAmount by remember { mutableStateOf("") }
+    var editExpenseAccount by remember { mutableStateOf("family") }
     var pendingDeleteTransaction by remember { mutableStateOf<TransactionEntity?>(null) }
     var pendingDeleteMarketItem by remember { mutableStateOf<MarketItemEntity?>(null) }
+    var previewReceiptUri by remember { mutableStateOf<String?>(null) }
 
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
-        if (uri != null) receiptUri = uri.toString()
+        if (uri != null) {
+            try {
+                appContext.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: SecurityException) {
+                // Keep the URI returned by the Photo Picker; temporary access may still work.
+            }
+            receiptUri = uri.toString()
+        }
     }
 
     var pendingCatalogPhotoProduct by remember { mutableStateOf<CatalogProduct?>(null) }
@@ -203,19 +234,70 @@ fun ExpensesScreen(
         }
     }
 
-    val recentExpenses = remember(state.transactions, state.currentYM, recentSearch) {
+    val todayISO = currentDayISO
+    val todayMarketItems = remember(state.marketItems, todayISO) {
+        state.marketItems.filter { it.dateISO.isBlank() || it.dateISO == todayISO }
+    }
+    val archivedMarketItems = remember(state.marketItems, todayISO) {
+        state.marketItems.filter { it.dateISO.isNotBlank() && it.dateISO < todayISO }
+    }
+    // Include only genuine outgoing expense entries. The "extra" category also
+    // contains incoming collections, so those must never appear in this archive.
+    fun isExpenseArchiveEntry(tx: TransactionEntity): Boolean =
+        tx.category in setOf("shop", "fam", "bill") ||
+            (tx.category == "extra" && tx.type == "out")
+
+    fun matchesExpenseArchiveKind(tx: TransactionEntity, kind: String): Boolean =
+        when (kind) {
+            "all" -> isExpenseArchiveEntry(tx)
+            "extra" -> tx.category == "extra" && tx.type == "out"
+            else -> tx.category == kind && tx.category in setOf("shop", "fam", "bill")
+        }
+
+    val availableExpenseMonths = remember(state.transactions, state.currentYM, selectedExpenseKind) {
+        (state.transactions
+            .filter { tx -> matchesExpenseArchiveKind(tx, selectedExpenseKind) }
+            .map { it.ym } + state.currentYM)
+            .distinct()
+            .sortedDescending()
+    }
+
+    val recentExpenses = remember(state.transactions, selectedExpenseYM, recentSearch, selectedExpenseKind) {
         val q = recentSearch.trim().lowercase()
-        state.transactions.filter {
-            it.ym == state.currentYM &&
-                (it.category == "shop" || it.category == "fam" || it.category == "bill") &&
-                (q.isEmpty() || it.name.lowercase().contains(q) || it.creditor.lowercase().contains(q) || it.expenseCategory.lowercase().contains(q))
+        state.transactions.filter { tx ->
+            tx.ym == selectedExpenseYM &&
+                matchesExpenseArchiveKind(tx, selectedExpenseKind) &&
+                (q.isEmpty() || tx.name.lowercase().contains(q) || tx.creditor.lowercase().contains(q) || tx.expenseCategory.lowercase().contains(q))
         }.sortedByDescending { it.createdAt }
     }
 
     val monthSpent = state.currentReport.family.recordedExpenseCents
-    val monthBudget = state.settings.monthlyFamilyBudgetCents.takeIf { it > 0L }
-        ?: state.currentReport.family.externalIncomeCents
-    val progress = if (monthBudget > 0L) min(1f, monthSpent.toFloat() / monthBudget.toFloat()) else 0f
+    // The unified family account already includes its carried opening balance,
+    // current income, transfers, and every real cash outflow (including old-debt
+    // settlements). Use its ledger balance as the actual available cash.
+    val monthBudget = state.currentReport.family.externalIncomeCents
+    // Keep the percentage aligned with the displayed live cash balance:
+    // include opening carryover and incoming transfers in available resources,
+    // and count every real cash outflow (including debt payments and transfers out).
+    val monthCashResources = state.currentReport.family.openingCents +
+        monthBudget + state.currentReport.family.transferInCents
+    val monthCashConsumed = state.currentReport.family.cashOutCents +
+        state.currentReport.family.transferOutCents
+    val monthDebtPayments = state.transactions
+        .filter {
+            it.ym == state.currentYM &&
+                it.accountId in setOf("family", "personal") &&
+                it.type == "out" &&
+                it.category == "debt_payment" &&
+                !it.isCreditPurchase
+        }
+        .sumOf { it.amountCents }
+    val monthAvailable = state.currentReport.family.balanceCents
+    // Progress measures the share of total cash resources already consumed,
+    // so it agrees with the remaining family cash shown in this card.
+    val progress = if (monthCashResources > 0L) {
+        (monthCashConsumed.toDouble() / monthCashResources.toDouble()).toFloat().coerceIn(0f, 1f)
+    } else if (monthAvailable <= 0L && monthCashConsumed > 0L) 1f else 0f
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
         animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
@@ -280,7 +362,7 @@ fun ExpensesScreen(
             FilterChip(
                 selected = subTab == 1,
                 onClick = { subTab = 1 },
-                label = { Text("قائمة السوق (${state.marketItems.count { !it.isDone }})", fontWeight = FontWeight.Bold) },
+                label = { Text("قائمة السوق (${todayMarketItems.count { !it.isDone }})", fontWeight = FontWeight.Bold) },
                 leadingIcon = {
                     Icon(
                         Icons.Rounded.Checklist,
@@ -316,11 +398,11 @@ fun ExpensesScreen(
         item {
             SectionPdfExportButton(
                 title = "المصاريف وقائمة السوق",
-                fileName = "Hisabati_Expenses_${state.currentYM}.pdf",
+                fileName = "Hisabati_Expenses_${selectedExpenseYM}.pdf",
                 details = buildList {
-                        add("الفترة: ${DateUtils.formatYM(state.currentYM)}")
-                        val expenses = state.transactions.filter { it.ym == state.currentYM && it.type == "out" && !it.isCreditPurchase }
-                        val creditPurchases = state.transactions.filter { it.ym == state.currentYM && it.isCreditPurchase }
+                        add("الفترة: ${DateUtils.formatYM(selectedExpenseYM)}")
+                        val expenses = state.transactions.filter { it.ym == selectedExpenseYM && it.type == "out" && !it.isCreditPurchase }
+                        val creditPurchases = state.transactions.filter { it.ym == selectedExpenseYM && it.isCreditPurchase }
                         add("عدد المصروفات النقدية: ${expenses.size}")
                         add("إجمالي المصروفات النقدية: ${MoneyFormat.formatDzd(expenses.sumOf { it.amountCents }, false)}")
                         add("عدد المشتريات الآجلة: ${creditPurchases.size}")
@@ -331,9 +413,9 @@ fun ExpensesScreen(
                             add("${tx.dateISO} | ${tx.name} | ${tx.expenseCategory.ifBlank { tx.category }} | ${tx.accountId} | ${MoneyFormat.formatDzd(tx.amountCents, false)} | ${tx.note}")
                         }
                         add("")
-                        add("قائمة المشتريات")
-                        add("عدد العناصر: ${state.marketItems.size} | المكتمل: ${state.marketItems.count { it.isDone }} | المتبقي: ${state.marketItems.count { !it.isDone }}")
-                        state.marketItems.forEach { item ->
+                        add("قائمة مشتريات اليوم")
+                        add("عدد العناصر: ${todayMarketItems.size} | المكتمل: ${todayMarketItems.count { it.isDone }} | المتبقي: ${todayMarketItems.count { !it.isDone }}")
+                        todayMarketItems.forEach { item ->
                             add("${if (item.isDone) "مكتمل" else "متبقي"} | ${item.name} | الكمية: ${item.quantity} ${item.unit} | سعر الوحدة: ${MoneyFormat.formatDzd(item.unitPriceCents, false)} | الفئة: ${item.category}")
                         }
                     },
@@ -406,6 +488,13 @@ fun ExpensesScreen(
                                             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
                                                 Text("المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 Text(MoneyFormat.formatDzd(monthSpent, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = ExpenseRed)
+                                                Spacer(Modifier.height(4.dp))
+                                                Text(
+                                                    "تسديد الديون القديمة: ${MoneyFormat.formatDzd(monthDebtPayments, privacy)}",
+                                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
                                             }
                                         }
                                         Surface(
@@ -415,8 +504,31 @@ fun ExpensesScreen(
                                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
                                         ) {
                                             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
-                                                Text("الميزانية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                Text(MoneyFormat.formatDzd(monthBudget, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                                Text("الميزانية المتاحة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Text(
+                                                    MoneyFormat.formatDzd(monthAvailable, privacy),
+                                                    modifier = (if (privacy) Modifier.blur(7.dp) else Modifier).testTag("family_budget_available_amount"),
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (monthAvailable < 0L) ExpenseRed else MaterialTheme.colorScheme.primary
+                                                )
+                                            }
+                                        }
+                                        Surface(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.06f),
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f))
+                                        ) {
+                                            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
+                                                Text("إجمالي الموارد النقدية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Text(
+                                                    MoneyFormat.formatDzd(monthCashResources, privacy),
+                                                    modifier = (if (privacy) Modifier.blur(7.dp) else Modifier).testTag("family_budget_original_income_amount"),
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.tertiary
+                                                )
                                             }
                                         }
                                     }
@@ -436,13 +548,14 @@ fun ExpensesScreen(
                                     }
                                     Text(
                                         text = when {
-                                            monthBudget <= 0L -> "لم تُحدد ميزانية شهرية بعد"
-                                            progress >= 1f -> "تم بلوغ الميزانية الشهرية"
-                                            progress >= 0.9f -> "تنبيه: اقتربت من الحد الشهري"
-                                            else -> "المتبقي: ${MoneyFormat.formatDzd((monthBudget - monthSpent).coerceAtLeast(0L), privacy)}"
+                                            monthAvailable < 0L -> "الرصيد النقدي الفعلي بالسالب بمقدار: ${MoneyFormat.formatDzd(-monthAvailable, privacy)}"
+                                            monthCashResources <= 0L -> "لا توجد موارد نقدية متاحة لهذا الشهر"
+                                            monthAvailable == 0L -> "لا يوجد رصيد نقدي متاح حالياً"
+                                            progress >= 0.9f -> "تنبيه: اقتربت من استهلاك ميزانية المصروفات الشهرية"
+                                            else -> "الرصيد النقدي المتاح الآن: ${MoneyFormat.formatDzd(monthAvailable, privacy)}"
                                         }, modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = if (monthAvailable < 0L || progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -514,7 +627,7 @@ fun ExpensesScreen(
                             val catDrawable = categoryKeyToDrawable(key)
                             val categoryPhoto = when (key) {
                                 "veg" -> "https://images.unsplash.com/photo-1771659753573-e8498a262168?auto=format&fit=crop&fm=jpg&q=80&w=1400"
-                                "gasdrinks", "stilldrinks", "menwear", "womenwear", "kidswear" -> CatalogDefaults.products.firstOrNull {
+                                "gasdrinks", "stilldrinks", "menwear", "womenwear", "kidswear", "grains", "flour" -> CatalogDefaults.products.firstOrNull {
                                     it.categoryKey == key && it.imageUri.isNotBlank()
                                 }?.imageUri.orEmpty()
                                 else -> ""
@@ -522,8 +635,11 @@ fun ExpensesScreen(
                             Surface(
                                 shape = MaterialTheme.shapes.medium,
                                 tonalElevation = 1.dp,
-                                shadowElevation = if (isSelected) 2.dp else 1.dp,
-                                border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+                                shadowElevation = if (isSelected) 9.dp else 3.dp,
+                                border = if (isSelected) BorderStroke(
+                                    2.dp,
+                                    Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF)))
+                                ) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                                 modifier = Modifier
                                     .width(106.dp)
                                     .height(74.dp)
@@ -570,6 +686,21 @@ fun ExpensesScreen(
                                                 )
                                             )
                                     )
+                                    if (isSelected) {
+                                        Surface(
+                                            modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+                                            shape = RoundedCornerShape(50),
+                                            color = Color(0xFF00C8FF).copy(alpha = 0.92f),
+                                            shadowElevation = 5.dp
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.AutoAwesome,
+                                                contentDescription = "القسم المحدد",
+                                                tint = Color.White,
+                                                modifier = Modifier.padding(4.dp).size(12.dp)
+                                            )
+                                        }
+                                    }
                                     Text(
                                         text = displayLabel,
                                         color = Color.White,
@@ -598,13 +729,14 @@ fun ExpensesScreen(
                         Surface(
                             shape = MaterialTheme.shapes.large,
                             tonalElevation = 1.dp,
-                            shadowElevation = 2.dp,
+                            shadowElevation = 8.dp,
+                            border = BorderStroke(1.5.dp, Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF)))),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(104.dp)
                         ) {
                             Box(modifier = Modifier.fillMaxSize()) {
-                                val selectedCategoryPhoto = if (selectedCatKey == "gasdrinks" || selectedCatKey == "stilldrinks") {
+                                val selectedCategoryPhoto = if (selectedCatKey in setOf("gasdrinks", "stilldrinks", "grains", "flour")) {
                                     CatalogDefaults.products.firstOrNull {
                                         it.categoryKey == selectedCatKey && it.imageUri.isNotBlank()
                                     }?.imageUri.orEmpty()
@@ -705,7 +837,11 @@ fun ExpensesScreen(
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
                                     color = if (isChosen) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                                    border = if (isChosen) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+                                    shadowElevation = if (isChosen) 9.dp else 2.dp,
+                                    border = if (isChosen) BorderStroke(
+                                        2.dp,
+                                        Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF)))
+                                    ) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                                     modifier = Modifier
                                         .weight(1f)
                                         .clickable {
@@ -721,7 +857,15 @@ fun ExpensesScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Box(modifier = Modifier.size(52.dp)) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(52.dp)
+                                                .background(
+                                                    Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF))),
+                                                    RoundedCornerShape(12.dp)
+                                                )
+                                                .padding(1.5.dp)
+                                        ) {
                                             val context = LocalContext.current
                                             val productImage = prod.imageUri.takeIf {
                                                 it.isNotBlank() && it.trim() !in duplicateCatalogImageUris
@@ -1069,7 +1213,7 @@ fun ExpensesScreen(
                         }
                     }
                     Spacer(Modifier.height(10.dp))
-                    Button(
+                    SandooqiActionButton(
                         onClick = {
                             val qty = MoneyFormat.normalizeDigits(qtyText).replace(",", ".").toDoubleOrNull()
                             val unitCents = MoneyFormat.parseToCents(unitPriceText) ?: 0L
@@ -1112,9 +1256,81 @@ fun ExpensesScreen(
                 }
             }
 
+            // Separate expense streams keep their own archive filters.
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf(
+                        "all" to "الكل",
+                        "shop" to "المشتريات اليومية",
+                        "fam" to "مصاريف العائلة",
+                        "bill" to "الفواتير",
+                        "extra" to "مصروفات أخرى"
+                    ).forEach { (kind, label) ->
+                        FilterChip(
+                            selected = selectedExpenseKind == kind,
+                            onClick = {
+                                selectedExpenseKind = kind
+                                selectedExpenseYM = state.currentYM
+                            },
+                            label = { Text(label, maxLines = 1) },
+                            modifier = Modifier
+                        )
+                    }
+                }
+            }
+
             // Recent Purchases grouped by day
             item {
-                SectionHeader(title = "مشتريات ومصاريف الشهر", icon = Icons.Rounded.Receipt)
+                SectionHeader(
+                    title = if (selectedExpenseYM == state.currentYM) {
+                        when (selectedExpenseKind) {
+                            "shop" -> "المشتريات اليومية"
+                            "fam" -> "مصاريف العائلة"
+                            "bill" -> "الفواتير"
+                            "extra" -> "مصروفات أخرى"
+                            else -> "مشتريات ومصاريف الشهر"
+                        }
+                    } else {
+                        when (selectedExpenseKind) {
+                            "shop" -> "أرشيف المشتريات اليومية"
+                            "fam" -> "أرشيف مصاريف العائلة"
+                            "bill" -> "أرشيف الفواتير"
+                            "extra" -> "أرشيف المصروفات الأخرى"
+                            else -> "أرشيف المصاريف الشهرية"
+                        }
+                    },
+                    icon = Icons.Rounded.Receipt
+                )
+                Spacer(Modifier.height(6.dp))
+                Box {
+                    OutlinedButton(
+                        onClick = { expenseMonthMenuExpanded = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Rounded.CalendarMonth, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (selectedExpenseYM == state.currentYM) "الشهر الحالي: ${DateUtils.formatYM(selectedExpenseYM)}" else "أرشيف: ${DateUtils.formatYM(selectedExpenseYM)}")
+                        Spacer(Modifier.weight(1f))
+                        Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
+                    }
+                    DropdownMenu(
+                        expanded = expenseMonthMenuExpanded,
+                        onDismissRequest = { expenseMonthMenuExpanded = false }
+                    ) {
+                        availableExpenseMonths.forEach { ym ->
+                            DropdownMenuItem(
+                                text = { Text(if (ym == state.currentYM) "الشهر الحالي • ${DateUtils.formatYM(ym)}" else DateUtils.formatYM(ym)) },
+                                onClick = {
+                                    selectedExpenseYM = ym
+                                    expenseMonthMenuExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(
                     value = recentSearch,
@@ -1138,8 +1354,8 @@ fun ExpensesScreen(
             if (recentExpenses.isEmpty()) {
                 item {
                     EmptyStateCard(
-                        title = "لم تسجل أي مصاريف هذا الشهر",
-                        description = "استخدم الأزرار السريعة أو الكتالوج لتسجيل مشترياتك.",
+                        title = if (selectedExpenseYM == state.currentYM) "لم تسجل أي مصاريف هذا الشهر" else "لا توجد مصاريف محفوظة لهذا الشهر",
+                        description = if (selectedExpenseYM == state.currentYM) "استخدم الأزرار السريعة أو الكتالوج لتسجيل مشترياتك." else "يمكنك اختيار شهر آخر من القائمة لعرض أرشيفه.",
                         icon = Icons.Rounded.ShoppingBasket
                     )
                 }
@@ -1202,7 +1418,7 @@ fun ExpensesScreen(
                             }
                         }
                         items(hourList.sortedByDescending { it.createdAt }, key = { it.id }) { tx ->
-                        val linkedPhoto = tx.homeDebtId?.let { debtsById[it]?.photoUri }.orEmpty()
+                        val linkedPhoto = tx.receiptUri.ifBlank { tx.homeDebtId?.let { debtsById[it]?.photoUri }.orEmpty() }
                         val fallbackCatDrawable = expenseCategoryToDrawable(tx.expenseCategory, tx.name)
                         val expenseSwipeState = rememberSwipeToDismissBoxState(
                             confirmValueChange = { dismissValue ->
@@ -1255,6 +1471,7 @@ fun ExpensesScreen(
                                             modifier = Modifier
                                                 .size(44.dp)
                                                 .clip(RoundedCornerShape(10.dp))
+                                                .clickable { previewReceiptUri = linkedPhoto }
                                         )
                                     } else {
                                         Image(
@@ -1299,9 +1516,33 @@ fun ExpensesScreen(
                                         maxLines = 2,
                                         softWrap = true
                                     )
-                                    IconButton(onClick = { pendingDeleteTransaction = tx }) {
-                                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
+                                    val canEditExpense = !tx.isCreditPurchase && tx.transferId == null &&
+                                        tx.orderId == null && tx.homeDebtId == null &&
+                                        tx.sewServiceId == null && tx.sewProjectId == null &&
+                                        tx.idempotencyKey == null &&
+                                        tx.category !in setOf("sav", "sav_sew", "order_fabric_purchase", "order_refund", "loan_disbursement") &&
+                                        !tx.name.startsWith("شراء مخزون خياطة:") &&
+                                        !tx.name.startsWith("التزام شهري:") &&
+                                        !tx.name.startsWith("قسط خدمات:") &&
+                                        !tx.name.startsWith("قسط فاسيليتي:")
+                                    if (canEditExpense) {
+                                        RecordActionIconButton(
+                                            onClick = {
+                                                editingExpenseTransaction = tx
+                                                editExpenseName = tx.name
+                                                editExpenseAmount = MoneyFormat.formatNumberOnly(tx.amountCents)
+                                                editExpenseAccount = if (tx.accountId == "sewing") "sewing" else "family"
+                                            },
+                                            icon = Icons.Rounded.Edit,
+                                            contentDescription = "تعديل المصروف"
+                                        )
                                     }
+                                    RecordActionIconButton(
+                                        onClick = { pendingDeleteTransaction = tx },
+                                        icon = Icons.Rounded.DeleteOutline,
+                                        contentDescription = "حذف المصروف",
+                                        destructive = true
+                                    )
                                 }
                             }
                         }
@@ -1312,19 +1553,19 @@ fun ExpensesScreen(
             }
         } else {
             // Market Shopping List Sub-tab
-            val estimatedTotal = state.marketItems.filter { !it.isDone }.sumOf {
+            val estimatedTotal = todayMarketItems.filter { !it.isDone }.sumOf {
                 Math.round(it.quantity * it.unitPriceCents)
             }
-            val totalMarketCost = state.marketItems.sumOf {
+            val totalMarketCost = todayMarketItems.sumOf {
                 Math.round(it.quantity * it.unitPriceCents)
             }
-            val completedMarketCost = state.marketItems.filter { it.isDone }.sumOf {
+            val completedMarketCost = todayMarketItems.filter { it.isDone }.sumOf {
                 Math.round(it.quantity * it.unitPriceCents)
             }
-            val completedMarketCount = state.marketItems.count { it.isDone }
-            val pendingMarketCount = state.marketItems.size - completedMarketCount
-            val marketCompletion = if (state.marketItems.isEmpty()) 0f
-                else completedMarketCount.toFloat() / state.marketItems.size.toFloat()
+            val completedMarketCount = todayMarketItems.count { it.isDone }
+            val pendingMarketCount = todayMarketItems.size - completedMarketCount
+            val marketCompletion = if (todayMarketItems.isEmpty()) 0f
+                else completedMarketCount.toFloat() / todayMarketItems.size.toFloat()
             item {
                 SandooqiCard {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1347,8 +1588,8 @@ fun ExpensesScreen(
                                     softWrap = true
                                 )
                                 Text(
-                                    if (state.marketItems.isEmpty()) "أضف مشترياتك وابدأ المتابعة"
-                                    else "أُنجز ${completedMarketCount} من ${state.marketItems.size} أغراض",
+                                    if (todayMarketItems.isEmpty()) "أضف مشترياتك وابدأ المتابعة"
+                                    else "أُنجز ${completedMarketCount} من ${todayMarketItems.size} أغراض",
                                     modifier = Modifier.fillMaxWidth(),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1649,7 +1890,7 @@ fun ExpensesScreen(
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
+                        SandooqiActionButton(
                             onClick = {
                                 val q = MoneyFormat.normalizeDigits(marketQty).replace(",", ".").toDoubleOrNull() ?: 1.0
                                 val p = MoneyFormat.parseToCents(marketPrice) ?: 0L
@@ -1672,9 +1913,9 @@ fun ExpensesScreen(
                             modifier = Modifier.weight(1f)
                         ) { Text("إضافة للقائمة") }
                         OutlinedButton(
-                            onClick = { viewModel.clearDoneMarket() },
+                            onClick = { showMarketArchive = !showMarketArchive },
                             modifier = Modifier.weight(1f)
-                        ) { Text("مسح المكتمل") }
+                        ) { Text(if (showMarketArchive) "إخفاء الأرشيف" else "أرشيف المشتريات") }
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1694,7 +1935,68 @@ fun ExpensesScreen(
                     }
                 }
             }
-            items(state.marketItems, key = { it.id }) { item ->
+            if (showMarketArchive) {
+                val archivedGroups = archivedMarketItems.groupBy { it.dateISO }.toSortedMap(compareByDescending { it })
+                if (archivedGroups.isEmpty()) {
+                    item {
+                        EmptyStateCard(
+                            title = "لا توجد قوائم مشتريات مؤرشفة بعد",
+                            description = "ستظهر هنا قائمة كل يوم سابق تلقائياً عند الانتقال إلى يوم جديد.",
+                            icon = Icons.Rounded.Inventory2
+                        )
+                    }
+                } else {
+                    archivedGroups.forEach { (archiveDate, archivedDayItems) ->
+                        item(key = "market_archive_$archiveDate") {
+                            SandooqiCard {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(
+                                        "قائمة يوم ${DateUtils.formatDayHeader(archiveDate)}",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        "${archivedDayItems.size} عناصر • مكتمل: ${archivedDayItems.count { it.isDone }} • متبقٍ: ${archivedDayItems.count { !it.isDone }}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    archivedDayItems.forEach { archivedItem ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(archivedItem.name, fontWeight = FontWeight.SemiBold)
+                                                Text(
+                                                    "${archivedItem.quantity} ${archivedItem.unit} • ${archivedItem.category} • ${if (archivedItem.isDone) "تم الشراء" else "لم يُشترَ"}",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            Text(
+                                                MoneyFormat.formatDzd(Math.round(archivedItem.quantity * archivedItem.unitPriceCents), privacy),
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        "إجمالي القائمة: ${MoneyFormat.formatDzd(archivedDayItems.sumOf { Math.round(it.quantity * it.unitPriceCents) }, privacy)}",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            items(todayMarketItems, key = { it.id }) { item ->
                 val normalizedMarketName = item.name.trim()
                 val matchingMarketProducts = allProducts.filter {
                     it.name.trim().equals(normalizedMarketName, ignoreCase = true)
@@ -1921,6 +2223,56 @@ fun ExpensesScreen(
         }
     }
 
+    previewReceiptUri?.let { receiptUriToPreview ->
+        AlertDialog(
+            onDismissRequest = { previewReceiptUri = null },
+            title = { Text("صورة وصل المصروف") },
+            text = {
+                AsyncImage(
+                    model = receiptUriToPreview,
+                    contentDescription = "صورة وصل المصروف",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(12.dp))
+                )
+            },
+            confirmButton = { TextButton(onClick = { previewReceiptUri = null }) { Text("إغلاق") } }
+        )
+    }
+
+    editingExpenseTransaction?.let { transaction ->
+        AlertDialog(
+            onDismissRequest = { editingExpenseTransaction = null },
+            title = { Text("تعديل المصروف") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(value = editExpenseName, onValueChange = { editExpenseName = it },
+                        label = { Text("البيان") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = editExpenseAmount, onValueChange = { editExpenseAmount = it },
+                        label = { Text("المبلغ بالدينار") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth())
+                    Text("الحساب", style = MaterialTheme.typography.labelMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = editExpenseAccount == "family", onClick = { editExpenseAccount = "family" }, label = { Text("الخزينة") })
+                        FilterChip(selected = editExpenseAccount == "sewing", onClick = { editExpenseAccount = "sewing" }, label = { Text("الخياطة") })
+                    }
+                    Text("سيُعاد احتساب الرصيد تلقائياً بعد الحفظ.", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    viewModel.updateStandaloneTransaction(
+                        transaction.id, editExpenseName, MoneyFormat.parseToCents(editExpenseAmount) ?: 0L,
+                        editExpenseAccount
+                    )
+                    editingExpenseTransaction = null
+                }) { Text("حفظ التعديل") }
+            },
+            dismissButton = { TextButton(onClick = { editingExpenseTransaction = null }) { Text("إلغاء") } }
+        )
+    }
+
     pendingDeleteTransaction?.let { transaction ->
         AlertDialog(
             onDismissRequest = { pendingDeleteTransaction = null },
@@ -2026,7 +2378,7 @@ private fun mapProductCategoryToExpenseCategory(categoryKey: String, categoryLab
     "wmeat", "rmeat", "fish" -> "لحوم وأسماك"
     "spices" -> "توابل وبهارات"
     "menwear", "womenwear", "kidswear" -> "ملابس"
-    "food" -> "مواد غذائية"
+    "food", "grains", "flour" -> "مواد غذائية"
     else -> categoryLabel
 }
 
@@ -2038,13 +2390,13 @@ private fun catalogCategoryLabel(key: String, language: String, fallback: String
         "veg" to "Légumes", "fruit" to "Fruits", "wmeat" to "Viandes blanches",
         "rmeat" to "Viandes rouges", "fish" to "Poissons", "spices" to "Épices",
         "food" to "Produits alimentaires", "gasdrinks" to "Boissons gazeuses",
-        "stilldrinks" to "Boissons non gazeuses", "cleaning" to "Produits d’entretien", "menwear" to "Vêtements hommes",
+        "stilldrinks" to "Boissons non gazeuses", "grains" to "Céréales et légumineuses", "flour" to "Farine et semoule", "cleaning" to "Produits d’entretien", "menwear" to "Vêtements hommes",
         "womenwear" to "Vêtements femmes", "kidswear" to "Vêtements enfants"
     ) else mapOf(
         "veg" to "Vegetables", "fruit" to "Fruits", "wmeat" to "White meat",
         "rmeat" to "Red meat", "fish" to "Fish", "spices" to "Spices",
         "food" to "Groceries", "gasdrinks" to "Soft drinks",
-        "stilldrinks" to "Non-carbonated drinks", "cleaning" to "Cleaning products", "menwear" to "Men’s clothing",
+        "stilldrinks" to "Non-carbonated drinks", "grains" to "Grains & legumes", "flour" to "Flour & semolina", "cleaning" to "Cleaning products", "menwear" to "Men’s clothing",
         "womenwear" to "Women’s clothing", "kidswear" to "Children’s clothing"
     )
     return labels[key] ?: fallback

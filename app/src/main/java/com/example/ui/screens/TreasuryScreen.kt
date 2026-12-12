@@ -1,7 +1,9 @@
 package com.example.ui.screens
 
+import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SectionPdfExportButton
 import com.example.ui.components.FinanceAreaSwitcher
+import com.example.ui.components.RecordActionIconButton
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
@@ -65,6 +67,10 @@ fun TreasuryScreen(
     var manualType by remember { mutableStateOf("in") }
     var manualName by remember { mutableStateOf("") }
     var manualAmt by remember { mutableStateOf("") }
+    var editingTransaction by remember { mutableStateOf<com.example.data.local.TransactionEntity?>(null) }
+    var editTransactionName by remember { mutableStateOf("") }
+    var editTransactionAmount by remember { mutableStateOf("") }
+    var editTransactionAccount by remember { mutableStateOf("family") }
     var confirmSalaryOverwrite by remember { mutableStateOf(false) }
     var pendingSalary1 by remember { mutableStateOf(0L) }
     var pendingSalary2 by remember { mutableStateOf(0L) }
@@ -250,10 +256,8 @@ fun TreasuryScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                OutlinedButton(
+                SandooqiActionButton(
                     onClick = { viewModel.setMonthCloseDialog(true) },
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -262,12 +266,12 @@ fun TreasuryScreen(
                     Icon(
                         imageVector = Icons.Rounded.EventAvailable,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.onPrimary
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = "إغلاق الشهر وترحيل الفائض",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -377,7 +381,7 @@ fun TreasuryScreen(
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                Button(
+                SandooqiActionButton(
                     onClick = {
                         val c1 = MoneyFormat.parseToCents(s1Text) ?: 0L
                         val c2 = MoneyFormat.parseToCents(s2Text) ?: 0L
@@ -724,18 +728,94 @@ fun TreasuryScreen(
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            IconButton(onClick = { viewModel.deleteTransaction(tx) }) {
-                                Icon(
-                                    imageVector = Icons.Rounded.DeleteOutline,
-                                    contentDescription = "حذف العملية",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            val canEditStandalone = !isTransfer && !isCredit &&
+                                tx.transferId == null && tx.orderId == null && tx.homeDebtId == null &&
+                                tx.sewServiceId == null && tx.sewProjectId == null && tx.idempotencyKey == null &&
+                                tx.category !in setOf("sav", "sav_sew", "order_fabric_purchase", "order_refund", "loan_disbursement") &&
+                                !tx.name.startsWith("شراء مخزون خياطة:") &&
+                                !tx.name.startsWith("التزام شهري:") &&
+                                !tx.name.startsWith("قسط خدمات:") &&
+                                !tx.name.startsWith("قسط فاسيليتي:")
+                            if (canEditStandalone) {
+                                RecordActionIconButton(
+                                    onClick = {
+                                        editingTransaction = tx
+                                        editTransactionName = tx.name
+                                        editTransactionAmount = MoneyFormat.formatNumberOnly(tx.amountCents)
+                                        editTransactionAccount = if (tx.accountId == "sewing") "sewing" else "family"
+                                    },
+                                    icon = Icons.Rounded.Edit,
+                                    contentDescription = "تعديل العملية"
                                 )
                             }
+                            RecordActionIconButton(
+                                onClick = { viewModel.deleteTransaction(tx) },
+                                icon = Icons.Rounded.DeleteOutline,
+                                contentDescription = "حذف العملية",
+                                destructive = true
+                            )
                         }
                     }
                 }
             }
         }
+    }
+
+    editingTransaction?.let { transaction ->
+        AlertDialog(
+            onDismissRequest = { editingTransaction = null },
+            title = { Text("تعديل الحركة المالية") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = editTransactionName,
+                        onValueChange = { editTransactionName = it },
+                        label = { Text("البيان") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = editTransactionAmount,
+                        onValueChange = { editTransactionAmount = it },
+                        label = { Text("المبلغ بالدينار") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text("الحساب", style = MaterialTheme.typography.labelMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = editTransactionAccount == "family",
+                            onClick = { editTransactionAccount = "family" },
+                            label = { Text("الخزينة") }
+                        )
+                        FilterChip(
+                            selected = editTransactionAccount == "sewing",
+                            onClick = { editTransactionAccount = "sewing" },
+                            label = { Text("الخياطة") }
+                        )
+                    }
+                    Text(
+                        "سيُعاد احتساب رصيد الحساب بعد حفظ التعديل.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val amount = MoneyFormat.parseToCents(editTransactionAmount) ?: 0L
+                    viewModel.updateStandaloneTransaction(
+                        transaction.id, editTransactionName, amount,
+                        editTransactionAccount
+                    )
+                    editingTransaction = null
+                }) { Text("حفظ التعديل") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingTransaction = null }) { Text("إلغاء") }
+            }
+        )
     }
 
     if (confirmSalaryOverwrite) {

@@ -1,11 +1,24 @@
 package com.example
 
 import android.os.Bundle
+import android.net.Uri
+import java.io.File
+import java.io.FileOutputStream
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.fragment.app.FragmentActivity
@@ -23,6 +36,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -55,6 +70,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -107,7 +123,10 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            SandooqiApp()
+            Box(modifier = Modifier.fillMaxSize()) {
+                SandooqiApp()
+                AppUpdatePromptHost()
+            }
         }
     }
 }
@@ -116,6 +135,64 @@ class MainActivity : FragmentActivity() {
 fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val profilePhotoFile = remember(context) { File(context.noBackupFilesDir, "profile_photo.img") }
+    var profilePhotoPath by remember(profilePhotoFile) {
+        mutableStateOf(profilePhotoFile.takeIf { it.exists() && it.length() > 0L }?.absolutePath)
+    }
+    val profilePhotoScope = rememberCoroutineScope()
+    val removeProfilePhoto = {
+        if (profilePhotoFile.exists() && !profilePhotoFile.delete()) {
+            viewModel.showToast("تعذر إزالة الصورة الشخصية؛ حاول مرة أخرى")
+        } else {
+            profilePhotoPath = null
+            viewModel.showToast("تمت إزالة الصورة الشخصية من هذا الهاتف")
+        }
+    }
+    val profilePhotoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            profilePhotoScope.launch {
+                val savedPath = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val tempFile = File(context.noBackupFilesDir, "profile_photo.tmp")
+                        val previousFile = File(context.noBackupFilesDir, "profile_photo.previous")
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            FileOutputStream(tempFile).use { output -> input.copyTo(output) }
+                        } ?: error("تعذر فتح الصورة")
+                        val newLength = tempFile.length()
+                        if (newLength <= 0L) error("الصورة فارغة")
+                        if (previousFile.exists()) previousFile.delete()
+                        val hadPrevious = profilePhotoFile.exists()
+                        if (hadPrevious && !profilePhotoFile.renameTo(previousFile)) {
+                            error("تعذر تأمين الصورة الحالية قبل استبدالها")
+                        }
+                        try {
+                            if (!tempFile.renameTo(profilePhotoFile)) {
+                                tempFile.copyTo(profilePhotoFile, overwrite = true)
+                                tempFile.delete()
+                            }
+                            check(profilePhotoFile.isFile && profilePhotoFile.length() == newLength) {
+                                "تعذر التحقق من الصورة الجديدة"
+                            }
+                            previousFile.delete()
+                        } catch (error: Exception) {
+                            profilePhotoFile.delete()
+                            if (hadPrevious && previousFile.exists()) previousFile.renameTo(profilePhotoFile)
+                            throw error
+                        }
+                        profilePhotoFile.absolutePath
+                    }
+                }
+                savedPath.onSuccess {
+                    profilePhotoPath = it
+                    viewModel.showToast("تم حفظ صورتك على هذا الهاتف فقط")
+                }.onFailure {
+                    viewModel.showToast("تعذر حفظ الصورة، حاول اختيار صورة أخرى")
+                }
+            }
+        }
+    }
     val welcomePreferences = remember(context) {
         context.getSharedPreferences("hisabati_ui", 0)
     }
@@ -165,6 +242,28 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         }
     } else null
     val snackbarHostState = remember { SnackbarHostState() }
+    var bottomBarVisible by remember { mutableStateOf(true) }
+    val bottomBarScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(
+                available: Offset,
+                source: NestedScrollSource
+            ): Offset {
+                // Match Orion's dock behavior: hide on a deliberate upward content scroll,
+                // reveal on downward scroll, and ignore tiny touch jitter.
+                when {
+                    available.y < -10f -> bottomBarVisible = false
+                    available.y > 10f -> bottomBarVisible = true
+                }
+                return Offset.Zero
+            }
+        }
+    }
+
+    LaunchedEffect(state.selectedTab) {
+        bottomBarVisible = true
+    }
+
 
     LaunchedEffect(state.toastMessage) {
         val msg = state.toastMessage
@@ -215,6 +314,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         Scaffold(
             modifier = Modifier
                 .fillMaxSize()
+                .nestedScroll(bottomBarScrollConnection)
                 // Observe completed taps without consuming events from child controls.
                 .pointerInput(state.settings.soundEnabled) {
                     if (state.settings.soundEnabled) {
@@ -239,16 +339,41 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     SandooqiTopHeader(
                         privacyMode = state.settings.privacyMode,
                         onTogglePrivacy = { viewModel.togglePrivacyMode() },
+                        darkMode = state.settings.darkMode,
+                        onToggleDarkMode = { viewModel.toggleDarkMode() },
                         onOpenNotifications = {
                             val count = state.dueTodayOrdersCount + state.lowStockMaterialsCount + state.billSpikes.size
                             viewModel.showToast(if (count == 0) "لا توجد تنبيهات جديدة" else "لديك $count تنبيهات: تسليمات اليوم والمخزون والفواتير")
                         },
-                        onOpenProfile = { viewModel.selectTab(MainNavTab.TOOLS) }
+                        onOpenProfile = { viewModel.selectTab(MainNavTab.TOOLS) },
+                        profilePhotoPath = profilePhotoPath,
+                        onPickProfilePhoto = {
+                            profilePhotoPicker.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        }
                     )
                 }
             },
             bottomBar = {
-                Column {
+                AnimatedVisibility(
+                    // Keep navigation available while modal workflows are open.
+                    visible = bottomBarVisible ||
+                        state.showVoiceDialog ||
+                        state.showSearchDialog ||
+                        state.showMonthCloseDialog ||
+                        state.showQuickAddSheet,
+                    enter = fadeIn(tween(180)) + androidx.compose.animation.slideInVertically(
+                        animationSpec = tween(220, easing = FastOutSlowInEasing),
+                        initialOffsetY = { it }
+                    ),
+                    exit = fadeOut(tween(140)) + slideOutVertically(
+                        animationSpec = tween(180, easing = FastOutSlowInEasing),
+                        targetOffsetY = { it }
+                    ),
+                    label = "smart_bottom_navigation"
+                ) {
+                    Column {
                     if (state.selectedTab == MainNavTab.SEWING && !state.settings.familyEntryOnlyMode) {
                         Surface(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp),
@@ -274,14 +399,20 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                             }
                         }
                     }
-                    SandooqiBottomNav(
-                        selectedTab = state.selectedTab,
-                        onSelectTab = { viewModel.selectTab(it) },
-                        familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
-                        iconStyle = state.settings.iconStyle,
-                        language = state.settings.language,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        SandooqiBottomNav(
+                            selectedTab = state.selectedTab,
+                            onSelectTab = { viewModel.selectTab(it) },
+                            familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
+                            iconStyle = state.settings.iconStyle,
+                            language = state.settings.language,
+                            modifier = Modifier.fillMaxWidth(0.96f).padding(vertical = 2.dp)
+                        )
+                    }
+                    }
                 }
             }
         ) { innerPadding ->
@@ -314,7 +445,17 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                         MainNavTab.BUDGET -> BudgetScreen(state = state, viewModel = viewModel)
                         MainNavTab.SEWING -> SewingScreen(state = state, viewModel = viewModel)
                         MainNavTab.REPORTS -> ReportsScreen(state = state, viewModel = viewModel)
-                            MainNavTab.TOOLS -> ToolsScreen(state = state, viewModel = viewModel)
+                            MainNavTab.TOOLS -> ToolsScreen(
+                                state = state,
+                                viewModel = viewModel,
+                                profilePhotoPath = profilePhotoPath,
+                                onPickProfilePhoto = {
+                                    profilePhotoPicker.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                    )
+                                },
+                                onRemoveProfilePhoto = removeProfilePhoto
+                            )
                         }
                     }
                 }
