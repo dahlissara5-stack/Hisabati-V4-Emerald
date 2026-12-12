@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.components.SectionPdfExportButton
+import com.example.ui.components.SandooqiActionButton
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -597,15 +598,19 @@ fun ToolsScreen(
                 }
             },
             confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
+                SandooqiActionButton(
+                    destructive = true,
                     onClick = {
                         pendingBackupRaw?.let { viewModel.importJsonBackup(it, importBackupSettings) }
                         pendingBackupRaw = null
                         importBackupSettings = false
                         showImportConfirm = false
                     }
-                ) { Text("استبدال البيانات والاستعادة") }
+                ) {
+                    Icon(Icons.Rounded.Restore, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("استبدال البيانات والاستعادة")
+                }
             },
             dismissButton = {
                 TextButton(onClick = { showImportConfirm = false; pendingBackupRaw = null; importBackupSettings = false }) { Text("إلغاء") }
@@ -619,8 +624,8 @@ fun ToolsScreen(
             title = { Text("تصفير الأقسام المحددة؟") },
             text = { Text("سيتم تصفير الأقسام التي اخترتها فقط مع الحفاظ على باقي بيانات التطبيق.") },
             confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
+                SandooqiActionButton(
+                    destructive = true,
                     onClick = {
                         viewModel.selectiveReset(
                             resetSalary = resetSalary,
@@ -636,7 +641,11 @@ fun ToolsScreen(
                         resetSewDebts = false
                         showSelectiveResetConfirm = false
                     }
-                ) { Text("نعم، صفّر المحدد") }
+                ) {
+                    Icon(Icons.Rounded.DeleteSweep, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("نعم، صفّر المحدد")
+                }
             },
             dismissButton = { TextButton(onClick = { showSelectiveResetConfirm = false }) { Text("إلغاء") } }
         )
@@ -648,13 +657,17 @@ fun ToolsScreen(
             title = { Text("تصفير جميع البيانات؟") },
             text = { Text("سيتم حذف جميع المعاملات والديون والطلبيات. يُنصح بتصدير نسخة احتياطية أولاً.") },
             confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
+                SandooqiActionButton(
+                    destructive = true,
                     onClick = {
                         viewModel.resetAllData()
                         showResetConfirm = false
                     }
-                ) { Text("نعم، صفّر البيانات") }
+                ) {
+                    Icon(Icons.Rounded.DeleteForever, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("نعم، صفّر البيانات")
+                }
             },
             dismissButton = { TextButton(onClick = { showResetConfirm = false }) { Text("إلغاء") } }
         )
