@@ -36,10 +36,7 @@ class SewingCustomerLinkIntegrityTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         app = ApplicationProvider.getApplicationContext()
         app.deleteDatabase("sandooqi_local.db")
-        val companion = SandooqiDatabase::class.java.getDeclaredField("Companion").get(null)
-        val instance = companion.javaClass.getDeclaredField("INSTANCE")
-        instance.isAccessible = true
-        instance.set(companion, null)
+        resetDatabaseSingleton()
         db = SandooqiDatabase.getInstance(app)
         viewModel = SandooqiViewModel(app)
     }
@@ -47,7 +44,14 @@ class SewingCustomerLinkIntegrityTest {
     @After
     fun tearDown() {
         db.close()
+        resetDatabaseSingleton()
         Dispatchers.resetMain()
+    }
+
+    private fun resetDatabaseSingleton() {
+        val instance = SandooqiDatabase::class.java.getDeclaredField("INSTANCE")
+        instance.isAccessible = true
+        instance.set(null, null)
     }
 
     @Test
