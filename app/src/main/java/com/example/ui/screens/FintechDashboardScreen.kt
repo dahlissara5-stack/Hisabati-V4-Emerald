@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import com.example.ui.components.MoneyText
 import com.example.ui.components.SandooqiActionButton
+import com.example.ui.components.LiquidGlassPanel
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -148,17 +149,11 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(
-                        Brush.linearGradient(
-                            dashboardGradient
-                        )
-                    )
-                    .padding(horizontal = 20.dp, vertical = 17.dp)
+            LiquidGlassPanel(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp)
             ) {
+                Box(Modifier.padding(horizontal = 20.dp, vertical = 17.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
