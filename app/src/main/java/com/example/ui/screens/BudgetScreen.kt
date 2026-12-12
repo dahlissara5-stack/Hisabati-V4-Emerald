@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import com.example.ui.components.SectionPdfExportButton
 import com.example.ui.components.FinanceAreaSwitcher
+import com.example.ui.components.RecordActionIconButton
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -754,9 +755,8 @@ fun BudgetScreen(
                         )
                     }
                     if (state.goals.size > 1 && goal.savedCents == 0L) {
-                        IconButton(onClick = { viewModel.deleteGoal(goal) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف", tint = MaterialTheme.colorScheme.error)
-                        }
+                        RecordActionIconButton(onClick = { viewModel.deleteGoal(goal) },
+                            icon = Icons.Rounded.DeleteOutline, contentDescription = "حذف هدف الادخار", destructive = true)
                     }
                 }
                 Spacer(Modifier.height(12.dp))
