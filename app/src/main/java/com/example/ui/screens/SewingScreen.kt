@@ -221,14 +221,14 @@ fun SewingScreen(
                             MaterialTheme.colorScheme.primary,
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
-                        )
+                        , compact = true)
                         CompactStatTile(
                             "تسليم اليوم",
                             state.dueTodayOrdersCount.toString(),
                             MaterialTheme.colorScheme.tertiary,
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
-                        )
+                        , compact = true)
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -240,14 +240,14 @@ fun SewingScreen(
                             if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary,
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
-                        )
+                        , compact = true)
                         CompactStatTile(
                             "ذمم الزبائن",
                             MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy),
                             MaterialTheme.colorScheme.secondary,
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
-                        , privacyMode = privacy)
+                        , privacyMode = privacy, compact = true)
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
