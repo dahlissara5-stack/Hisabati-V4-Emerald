@@ -38,7 +38,7 @@ import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.PhotographicScreenBanner
-import com.example.ui.components.StatTile
+import com.example.ui.components.StatTile as CompactStatTile
 import com.example.ui.screens.sewing.sewingCalendarItems
 import com.example.ui.screens.sewing.sewingClientsItems
 import com.example.ui.screens.sewing.sewingFinanceItems
@@ -95,7 +95,7 @@ fun SewingScreen(
             )
         )),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 136.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         item {
             FintechScreenHeader(
@@ -163,7 +163,7 @@ fun SewingScreen(
         // Sandooqi Workshop Hero Summary Strip
         item {
             SandooqiCard(containerColor = SewingAccentSoft.copy(alpha = 0.5f)) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -215,7 +215,7 @@ fun SewingScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        StatTile(
+                        CompactStatTile(
                             "طلبات جارية",
                             state.workshopSummary.openOrdersCount.toString(),
                             MaterialTheme.colorScheme.primary,
