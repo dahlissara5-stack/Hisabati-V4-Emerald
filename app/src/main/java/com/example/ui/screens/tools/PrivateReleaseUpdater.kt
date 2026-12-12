@@ -59,7 +59,6 @@ import javax.crypto.spec.GCMParameterSpec
 
 private const val RELEASE_API =
     "https://api.github.com/repos/dahlissara5-stack/Hisabati-V4-Emerald/releases/latest"
-private const val APK_ASSET_NAME = "Hisabati-V4-Emerald-Release.apk"
 
 internal data class PrivateRelease(
     val tag: String,
@@ -342,11 +341,16 @@ internal object PrivateReleaseClient {
             }
             val json = JSONObject(response.body?.string() ?: error("استجابة GitHub فارغة."))
             val assets = json.optJSONArray("assets") ?: error("الإصدار لا يحتوي على ملفات.")
+            val expectedAssetName = if (BuildConfig.APPLICATION_ID.endsWith(".second")) {
+                "Hisabati-V4-Emerald-App2-Release.apk"
+            } else {
+                "Hisabati-V4-Emerald-Release.apk"
+            }
             var apk: JSONObject? = null
             for (index in 0 until assets.length()) {
                 val candidate = assets.optJSONObject(index) ?: continue
                 val assetName = candidate.optString("name")
-                if (assetName.endsWith(".apk", ignoreCase = true)) {
+                if (assetName.equals(expectedAssetName, ignoreCase = true)) {
                     apk = candidate
                     break
                 }
@@ -377,7 +381,12 @@ internal object PrivateReleaseClient {
             .get()
             .build()
         val folder = File(context.cacheDir, "updates").apply { mkdirs() }
-        val destination = File(folder, APK_ASSET_NAME)
+        val assetName = if (BuildConfig.APPLICATION_ID.endsWith(".second")) {
+            "Hisabati-V4-Emerald-App2-Release.apk"
+        } else {
+            "Hisabati-V4-Emerald-Release.apk"
+        }
+        val destination = File(folder, assetName)
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
                 throw IllegalStateException("فشل تنزيل ملف APK من GitHub (HTTP ${response.code}).")
