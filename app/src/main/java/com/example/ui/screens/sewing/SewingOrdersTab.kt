@@ -975,6 +975,7 @@ private fun NewOrderBuilderCard(
     var alkafText by remember { mutableStateOf("0") }
     var adjustmentText by remember { mutableStateOf("0") }
     var depositText by remember { mutableStateOf("0") }
+    var registerRemainingAsDebt by remember { mutableStateOf(false) }
 
     // Fabrics editor
     var showFabrics by remember { mutableStateOf(false) }
@@ -1605,7 +1606,18 @@ private fun NewOrderBuilderCard(
             OutlinedTextField(value = flatLaborText, onValueChange = { flatLaborText = it }, label = { Text("أتعاب بدون أمتار") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag("sewing_total_input"))
             OutlinedTextField(value = alkafText, onValueChange = { alkafText = it }, label = { Text("الكف (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = adjustmentText, onValueChange = { adjustmentText = it }, label = { Text("خصم / زيادة (+/- دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = depositText, onValueChange = { depositText = it }, label = { Text("العربون (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = depositText, onValueChange = { depositText = it }, label = { Text("الدفعة / العربون (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Checkbox(checked = registerRemainingAsDebt, onCheckedChange = { registerRemainingAsDebt = it })
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("تسجيل المبلغ المتبقي ديناً", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "المتبقي: ${MoneyFormat.formatDzd((grandTotalCents - enteredDepositCents).coerceAtLeast(0L))} — يمكنك ترك الدفعة صفراً وتسجيل كامل السعر ديناً.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(8.dp))
         Surface(
@@ -1664,6 +1676,7 @@ private fun NewOrderBuilderCard(
                     item = item,
                     totalCents = grandTotalCents,
                     depositCents = dep,
+                    registerRemainingAsDebt = registerRemainingAsDebt,
                     // Stock-backed supplies are costed from the persisted unit cost in the
                     // ViewModel transaction; exclude them here to avoid counting them twice.
                     materialCostCents = workshopFabricsBuyCostCents +
