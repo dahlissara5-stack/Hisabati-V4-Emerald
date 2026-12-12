@@ -35,6 +35,7 @@ import com.example.domain.SewingMachine
 import com.example.domain.SewingMachineAccessory
 import com.example.domain.SewingMaintenanceRecord
 import com.example.ui.components.SandooqiCard
+import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -158,7 +159,7 @@ private fun SewingMaintenanceSection(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Button(
+            SandooqiActionButton(
                 onClick = {
                     draft = SewingMachine(0L, "")
                     machineOperatingHoursInput = "0.0"
@@ -323,14 +324,14 @@ private fun SewingMaintenanceSection(
                         if (machine.isOperating) {
                             Text("مدة الجلسة الحالية: $sessionClock", style = MaterialTheme.typography.titleMedium)
                             Text("إجمالي الساعات مع الجلسة: %.2f ساعة".format(displayedHours))
-                            Button(
+                            SandooqiActionButton(
                                 onClick = { viewModel.stopSewingMachine(machine.id) },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                                destructive = true
                             ) { Text("إيقاف التشغيل وحفظ الساعات") }
                         } else {
                             Text("ابدأ العداد عند تشغيل الماكينة، وسيتوقف عند الضغط على إيقاف")
-                            Button(onClick = { viewModel.startSewingMachine(machine.id) }, modifier = Modifier.fillMaxWidth()) {
+                            SandooqiActionButton(onClick = { viewModel.startSewingMachine(machine.id) }, modifier = Modifier.fillMaxWidth()) {
                                 Text("بدء التشغيل")
                             }
                         }
