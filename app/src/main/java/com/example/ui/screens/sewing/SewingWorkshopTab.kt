@@ -14,6 +14,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.data.local.SewMaterialEntity
 import com.example.domain.MoneyFormat
+import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.FintechScreenHeader
@@ -116,7 +117,7 @@ private fun WorkshopStockAndProjectsSection(
                     )
                 }
             }
-            Button(
+            SandooqiActionButton(
                 onClick = {
                     val q = MoneyFormat.normalizeDigits(matQty).replace(",", ".").toDoubleOrNull() ?: 1.0
                     val minQ = MoneyFormat.normalizeDigits(matMin).replace(",", ".").toDoubleOrNull() ?: 2.0
@@ -275,7 +276,7 @@ private fun WorkshopStockAndProjectsSection(
                 color = if (expectedPrjProfit >= 0L) IncomeGreen else ExpenseRed
             )
             Spacer(Modifier.height(8.dp))
-            Button(
+            SandooqiActionButton(
                 onClick = {
                     val sup = MoneyFormat.parseToCents(prjSupplies) ?: 0L
                     val oth = MoneyFormat.parseToCents(prjOther) ?: 0L
