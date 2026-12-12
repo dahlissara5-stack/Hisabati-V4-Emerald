@@ -49,7 +49,7 @@ android {
       // AI Studio.
       signingConfig = signingConfigs.getByName("release")
     }
-    secondRelease {
+    create("secondRelease") {
       initWith(getByName("release"))
       applicationIdSuffix = ".second"
       versionCode = 42
