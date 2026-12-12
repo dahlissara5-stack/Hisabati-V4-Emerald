@@ -2138,6 +2138,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         workshopFabricBuyCents: Long = 0L,
         stockDeductions: List<Pair<Long, Double>> = emptyList(),
         pieceLinesJson: String = "",
+        registerRemainingAsDebt: Boolean = false,
         onSaved: (() -> Unit)? = null
     ) = viewModelScope.launch {
         if (client.isBlank() || item.isBlank() || totalCents <= 0L) {
@@ -2237,6 +2238,23 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                         ym = ym, dateISO = today, accountId = "sewing", type = "in",
                         category = "sew_in", name = "عربون طلبية (${client.trim()}): ${item.trim()}",
                         amountCents = safeDeposit, orderId = orderId
+                    )
+                )
+            }
+            val remainingAsDebt = (totalCents - safeDeposit).coerceAtLeast(0L)
+            if (registerRemainingAsDebt && remainingAsDebt > 0L) {
+                debtDao.insert(
+                    CreditorDebtEntity(
+                        creditor = client.trim(),
+                        item = "مبلغ طلبية #$orderId: ${item.trim()}",
+                        activity = "خياطة",
+                        amountCents = remainingAsDebt,
+                        dateISO = today,
+                        ym = ym,
+                        kind = "sew_debt_in",
+                        note = "دين مسجل عند إنشاء الطلبية رقم $orderId",
+                        orderId = orderId,
+                        customerId = matchedCustomerId
                     )
                 )
             }
@@ -2377,10 +2395,6 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
 
             val remaining = LedgerCalculator.orderRemainingCents(current)
             val existingDeliveryDebt = debtDao.getByOrderId(current.id)
-            if (existingDeliveryDebt != null && existingDeliveryDebt.paidCents < existingDeliveryDebt.amountCents) {
-                failure = "يوجد دين سابق غير مسدد مرتبط بهذه الطلبية؛ حصّله أولاً قبل إتمام تسليم جديد"
-                return@withTransaction
-            }
 
             var nextPaid = current.paidCents
             if (remaining > 0L && collectRemaining) {
@@ -2402,23 +2416,45 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 nextPaid += remaining
                 successMessage = "تم تسديد المتبقي وتسليم الطلبية"
             } else if (remaining > 0L) {
-                if (existingDeliveryDebt != null) {
-                    failure = "يوجد دين مرتبط بهذه الطلبية مسبقاً"
-                    return@withTransaction
+                if (collectRemaining) {
+                    if (existingDeliveryDebt != null) {
+                        failure = "يوجد دين مرتبط بهذه الطلبية؛ سجّل تحصيله من قسم الديون لتحديث رصيد الطلبية دون تكرار"
+                        return@withTransaction
+                    }
+                    val transactionId = txDao.insertIfNew(TransactionEntity(
+                        ym = DateUtils.currentYM(),
+                        dateISO = DateUtils.todayISO(),
+                        accountId = "sewing",
+                        type = "in",
+                        category = "sew_in",
+                        name = "تسديد باقي طلبية (${current.client}): ${current.item}",
+                        amountCents = remaining,
+                        orderId = current.id,
+                        idempotencyKey = "order-delivery:${current.id}:${requestId.trim()}"
+                    ))
+                    if (transactionId == -1L) {
+                        failure = "سبق تسجيل تسديد هذه الطلبية؛ لم يُضف المبلغ مرة ثانية"
+                        return@withTransaction
+                    }
+                    nextPaid += remaining
+                    successMessage = "تم تسديد المتبقي وتسليم الطلبية"
+                } else if (existingDeliveryDebt != null) {
+                    successMessage = "تم تسليم الطلبية مع الإبقاء على الدين المسجل مسبقاً"
+                } else {
+                    debtDao.insert(CreditorDebtEntity(
+                        creditor = current.client,
+                        item = "باقي طلبية #${current.id}: ${current.item}",
+                        activity = "خياطة",
+                        amountCents = remaining,
+                        dateISO = DateUtils.todayISO(),
+                        ym = DateUtils.currentYM(),
+                        kind = "sew_debt_in",
+                        note = "دين متبقٍ عند تسليم الطلبية رقم ${current.id}",
+                        orderId = current.id,
+                        customerId = current.customerId
+                    ))
+                    successMessage = "تم تسليم الطلبية وتسجيل ${privacyMoney(remaining)} ديناً على ${current.client}"
                 }
-                debtDao.insert(CreditorDebtEntity(
-                    creditor = current.client,
-                    item = "باقي طلبية #${current.id}: ${current.item}",
-                    activity = "خياطة",
-                    amountCents = remaining,
-                    dateISO = DateUtils.todayISO(),
-                    ym = DateUtils.currentYM(),
-                    kind = "sew_debt_in",
-                    note = "دين متبقٍ عند تسليم الطلبية رقم ${current.id}",
-                    orderId = current.id,
-                    customerId = current.customerId
-                ))
-                successMessage = "تم تسليم الطلبية وتسجيل ${privacyMoney(remaining)} ديناً على ${current.client}"
             } else {
                 successMessage = "تم تسليم الطلبية؛ وهي مسددة بالكامل"
             }
@@ -2426,6 +2462,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             val deliveryLabel = when {
                 remaining <= 0L -> "تم التسليم - مسددة بالكامل"
                 collectRemaining -> "تم التسليم - سُدد المتبقي"
+                existingDeliveryDebt != null -> "تم التسليم - الدين مسجل"
                 else -> "تم التسليم - سُجل المتبقي ديناً"
             }
             val event = "${System.currentTimeMillis()}|$deliveryLabel"
