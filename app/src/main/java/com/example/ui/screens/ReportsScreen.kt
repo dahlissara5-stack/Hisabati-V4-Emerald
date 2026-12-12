@@ -548,13 +548,14 @@ fun ReportsScreen(
                 )
 
                 if (monthlyActiveSewingOrders.isNotEmpty()) {
+                    val orderedSewingOrders = monthlyActiveSewingOrders.sortedByDescending { it.dateISO }
                     Spacer(Modifier.height(10.dp))
                     SectionHeader(
                         title = "تفصيل طلبيات الشهر",
                         subtitle = "قيمة كل طلبية وتكلفة المواد والمبلغ المتبقي",
                         icon = Icons.Rounded.ReceiptLong
                     )
-                    monthlyActiveSewingOrders.sortedByDescending { it.dateISO }.forEach { order ->
+                    orderedSewingOrders.forEachIndexed { orderIndex, order ->
                         val orderNetPaid = (order.paidCents - order.refundedCents).coerceAtLeast(0L)
                         val orderRemaining = LedgerCalculator.orderRemainingCents(order)
                         Column(
@@ -586,7 +587,7 @@ fun ReportsScreen(
                                 Text("المتبقي: ${MoneyFormat.formatDzd(orderRemaining, privacy)}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             }
                         }
-                        if (order != monthlyActiveSewingOrders.sortedByDescending { it.dateISO }.last()) {
+                        if (orderIndex < orderedSewingOrders.lastIndex) {
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         }
                     }
