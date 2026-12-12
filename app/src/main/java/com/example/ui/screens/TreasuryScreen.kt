@@ -674,13 +674,12 @@ fun TreasuryScreen(
                 }
                 val prefix = if (isIn) "+" else "-"
                 SandooqiCard {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Row(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
@@ -704,37 +703,43 @@ fun TreasuryScreen(
                                     },
                                     contentDescription = null,
                                     tint = movementColor,
-                                    modifier = Modifier.padding(10.dp).size(20.dp)
+                                    modifier = Modifier.padding(9.dp).size(20.dp)
                                 )
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     tx.name,
                                     style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = "${tx.dateISO} • ${accountLabel(tx.accountId)}" + if (isCredit) " • دين" else "",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
                         Row(
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
                                 text = "$prefix${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
                                 color = amtColor,
-                                modifier = Modifier.widthIn(max = 116.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier),
-                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp, fontFeatureSettings = "tnum"),
-                                fontWeight = FontWeight.Bold,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                                modifier = Modifier.widthIn(max = 180.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier),
+                                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                fontWeight = FontWeight.ExtraBold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Start,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis
                             )
+                            Spacer(Modifier.weight(1f))
                             val canEditStandalone = !isTransfer && !isCredit &&
                                 tx.transferId == null && tx.orderId == null && tx.homeDebtId == null &&
                                 tx.sewServiceId == null && tx.sewProjectId == null && tx.idempotencyKey == null &&
