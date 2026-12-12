@@ -432,11 +432,20 @@ fun ExpensesScreen(
                     // Unified Monthly Budget Progress Bar
                     item {
                         Surface(
-                            shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, (if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.30f)),
-                            tonalElevation = 1.dp,
-                            shadowElevation = 2.dp,
+                            shape = RoundedCornerShape(26.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                            border = BorderStroke(
+                                1.dp,
+                                Brush.linearGradient(
+                                    listOf(
+                                        (if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.62f),
+                                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.32f),
+                                        IncomeGreen.copy(alpha = 0.24f)
+                                    )
+                                )
+                            ),
+                            tonalElevation = 3.dp,
+                            shadowElevation = 8.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Box {
@@ -454,10 +463,11 @@ fun ExpensesScreen(
                                 Column(
                                     Modifier.fillMaxWidth()
                                         .background(Brush.verticalGradient(listOf(
-                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-                                            MaterialTheme.colorScheme.surface
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.13f),
+                                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.045f),
+                                            MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
                                         )))
-                                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                                        .padding(horizontal = 18.dp, vertical = 18.dp),
                                     verticalArrangement = Arrangement.spacedBy(11.dp)
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
