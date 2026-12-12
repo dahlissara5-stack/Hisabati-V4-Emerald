@@ -402,38 +402,58 @@ fun ToolsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        MaterialTheme.colorScheme.surface,
-                        RoundedCornerShape(15.dp)
+                        brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+                            )
+                        ),
+                        shape = RoundedCornerShape(24.dp)
                     )
-                    .padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(7.dp)
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     ToolsSectionTab(
-                        title = "المحاكي والسريع 🤔",
+                        title = "المحاكي والسريع",
+                        subtitle = "اختبر الشراء وأنشئ اختصاراتك",
+                        icon = Icons.Rounded.Calculate,
                         selected = subTab == 1,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_1"),
                         accent = MaterialTheme.colorScheme.primary,
                         onClick = { subTab = 1 }
                     )
                     ToolsSectionTab(
-                        title = "التحليلات 📊",
+                        title = "التحليلات",
+                        subtitle = "السيولة والادخار والالتزامات",
+                        icon = Icons.Rounded.Analytics,
                         selected = subTab == 0,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_0"),
                         accent = MaterialTheme.colorScheme.tertiary,
                         onClick = { subTab = 0 }
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     ToolsSectionTab(
-                        title = "الإعدادات والأمان ⚙️",
+                        title = "الإعدادات والأمان",
+                        subtitle = "الحماية والنسخ والتخصيص",
+                        icon = Icons.Rounded.Settings,
                         selected = subTab == 2,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_2"),
-                        accent = MaterialTheme.colorScheme.tertiary,
+                        accent = com.example.ui.theme.IncomeGreen,
                         onClick = { subTab = 2 }
                     )
                     ToolsSectionTab(
-                        title = "الحسابات والضمانات 👥",
+                        title = "الحسابات والضمانات",
+                        subtitle = "الأرصدة والأجهزة",
+                        icon = Icons.Rounded.Groups,
                         selected = subTab == 3,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_3"),
                         accent = MaterialTheme.colorScheme.secondary,
@@ -441,7 +461,9 @@ fun ToolsScreen(
                     )
                 }
                 ToolsSectionTab(
-                    title = "التقارير والإحصائيات 📊",
+                    title = "التقارير والإحصائيات",
+                    subtitle = "عرض التقارير المالية والتفصيلية",
+                    icon = Icons.Rounded.Assessment,
                     selected = subTab == 4,
                     modifier = Modifier.fillMaxWidth().testTag("tools_subtab_reports"),
                     accent = MaterialTheme.colorScheme.primary,
@@ -677,51 +699,87 @@ fun ToolsScreen(
 @Composable
 private fun ToolsSectionTab(
     title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     selected: Boolean,
     modifier: Modifier = Modifier,
     accent: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(50)
+    val shape = RoundedCornerShape(22.dp)
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 64.dp),
+        modifier = modifier.heightIn(min = 88.dp),
         shape = shape,
-        color = if (selected) accent.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
+        color = if (selected) accent.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
         border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            if (selected) accent.copy(alpha = 0.88f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.72f)
+            if (selected) 1.6.dp else 1.dp,
+            if (selected) accent.copy(alpha = 0.96f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.38f)
         ),
-        tonalElevation = if (selected) 3.dp else 0.dp,
-        shadowElevation = if (selected) 5.dp else 1.dp
+        tonalElevation = if (selected) 5.dp else 1.dp,
+        shadowElevation = if (selected) 8.dp else 2.dp
     ) {
-        Box(
-            Modifier
+        Row(
+            modifier = Modifier
                 .fillMaxSize()
                 .then(
                     if (selected) Modifier.background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
                             listOf(
-                                accent,
-                                accent.copy(alpha = 0.78f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.88f)
+                                accent.copy(alpha = 0.94f),
+                                accent.copy(alpha = 0.76f),
+                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.82f)
                             )
                         ),
                         shape
                     ) else Modifier
                 )
-                .padding(horizontal = 8.dp),
-            contentAlignment = Alignment.Center
+                .padding(horizontal = 11.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-            Text(
-                text = title,
-                color = if (selected) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.ExtraBold else androidx.compose.ui.text.font.FontWeight.SemiBold,
-                maxLines = 2,
-                softWrap = true,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = if (selected) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.20f)
+                    else accent.copy(alpha = 0.13f),
+                modifier = Modifier.size(40.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = if (selected) androidx.compose.ui.graphics.Color.White else accent,
+                        modifier = Modifier.size(23.dp)
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Text(
+                    text = title,
+                    color = if (selected) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    maxLines = 2
+                )
+                Text(
+                    text = subtitle,
+                    color = if (selected) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.86f)
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 2
+                )
+            }
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Rounded.CheckCircle,
+                    contentDescription = "القسم المحدد",
+                    tint = androidx.compose.ui.graphics.Color.White,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }
