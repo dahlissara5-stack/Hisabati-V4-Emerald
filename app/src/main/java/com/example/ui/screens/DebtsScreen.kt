@@ -340,24 +340,25 @@ fun DebtsScreen(
 
                 when (targetSubTab) {
             0 -> {
-                // Top 3 Summary Tiles
+                // Wide liquid-glass debt summary cards
                 item {
                     val personalLoansOutstandingCents = state.debts
                         .filter { it.kind == "personal_loan" && !it.settled }
                         .sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                             StatTile(
                                 label = "ديون مفتوحة (عليه)",
                                 value = MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents, privacy),
                                 accentColor = ExpenseRed,
+                                icon = Icons.Rounded.TrendingUp,
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.fillMaxWidth()
                             , privacyMode = privacy, compact = true)
                             StatTile(
                                 label = "مستحقات وكراء (له)",
                                 value = MoneyFormat.formatDzd(state.openRentReceivablesCents, privacy),
                                 accentColor = IncomeGreen,
+                                icon = Icons.Rounded.AccountBalanceWallet,
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.weight(1f)
                             , privacyMode = privacy, compact = true)
@@ -366,6 +367,7 @@ fun DebtsScreen(
                             label = "قروض أقرضتها للآخرين",
                             value = MoneyFormat.formatDzd(personalLoansOutstandingCents, privacy),
                             accentColor = MaterialTheme.colorScheme.primary,
+                            icon = Icons.Rounded.Handshake,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth(),
                             privacyMode = privacy, compact = true
@@ -374,13 +376,15 @@ fun DebtsScreen(
                             label = "كراء للدفع (عليه)",
                             value = MoneyFormat.formatDzd(openRentPayablesCents, privacy),
                             accentColor = GoldAccent,
+                            icon = Icons.Rounded.HomeWork,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth()
-                        , privacyMode = privacy, compact = true)
+                        , privacyMode = privacy, compact = false)
                         StatTile(
                             label = "إجمالي المبلغ المسدّد من الديون",
                             value = MoneyFormat.formatDzd(totalPaidDebtCents, privacy),
                             accentColor = IncomeGreen,
+                            icon = Icons.Rounded.CheckCircle,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth(),
                             privacyMode = privacy, compact = true
