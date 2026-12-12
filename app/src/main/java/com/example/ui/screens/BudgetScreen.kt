@@ -258,22 +258,22 @@ fun BudgetScreen(
                             border = BorderStroke(1.dp, accent.copy(alpha = 0.30f))
                         ) {
                             Column(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 6.dp),
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Surface(
                                     shape = MaterialTheme.shapes.small,
                                     color = accent.copy(alpha = 0.16f),
                                     tonalElevation = 1.dp,
                                     shadowElevation = 2.dp,
-                                    modifier = Modifier.size(30.dp)
+                                    modifier = Modifier.size(26.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
+                                        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(15.dp))
                                     }
                                 }
                                 Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                                Text(value, modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 3, softWrap = true)
+                                Text(value, modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 2, softWrap = true)
                             }
                         }
                     }
