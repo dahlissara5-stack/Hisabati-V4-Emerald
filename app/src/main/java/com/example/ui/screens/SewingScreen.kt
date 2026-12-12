@@ -215,7 +215,7 @@ fun SewingScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        CompactCompactStatTile(
+                        CompactStatTile(
                             "طلبات جارية",
                             state.workshopSummary.openOrdersCount.toString(),
                             MaterialTheme.colorScheme.primary,
