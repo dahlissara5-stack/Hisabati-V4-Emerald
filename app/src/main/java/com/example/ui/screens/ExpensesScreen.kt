@@ -1458,13 +1458,12 @@ fun ExpensesScreen(
                             }
                         ) {
                         SandooqiCard {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Row(
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
@@ -1489,16 +1488,27 @@ fun ExpensesScreen(
                                         )
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(tx.name, style = MaterialTheme.typography.titleSmall)
+                                        Text(
+                                            tx.name,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
                                         Text(
                                             text = tx.expenseCategory.ifBlank { tx.category } +
                                                 if (tx.isCreditPurchase) " • دين" else " • نقداً",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = if (tx.isCreditPurchase) GoldAccent else MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = if (tx.isCreditPurchase) GoldAccent else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                 }
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
                                     Surface(
                                         shape = RoundedCornerShape(50),
                                         color = ExpenseRed.copy(alpha = 0.13f),
@@ -1513,14 +1523,16 @@ fun ExpensesScreen(
                                     }
                                     Text(
                                         "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
-                                        modifier = Modifier.widthIn(max = 128.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier),
+                                        modifier = Modifier.widthIn(max = 180.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                                         style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.ExtraBold,
                                         color = ExpenseRed,
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Start,
                                         maxLines = 1,
-                                        softWrap = false
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
                                     )
+                                    Spacer(Modifier.weight(1f))
                                     val canEditExpense = !tx.isCreditPurchase && tx.transferId == null &&
                                         tx.orderId == null && tx.homeDebtId == null &&
                                         tx.sewServiceId == null && tx.sewProjectId == null &&
