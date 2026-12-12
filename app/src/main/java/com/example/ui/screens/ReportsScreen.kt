@@ -134,7 +134,7 @@ fun ReportsScreen(
 
     // Daily and weekly workshop snapshots use order/service creation dates and exclude cancellations.
     val todaySewingISO = DateUtils.todayISO()
-    val currentWeekSewingDates = remember { DateUtils.weekDatesISO(0).map { it.first }.toSet() }
+    val currentWeekSewingDates = remember(todaySewingISO) { DateUtils.weekDatesISO(0).map { it.first }.toSet() }
     val dailySewingOrders = remember(state.orders, todaySewingISO) {
         state.orders.filter { it.dateISO == todaySewingISO && !it.isCancelled }
     }
