@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import com.example.ui.components.SectionPdfExportButton
 import com.example.ui.components.FinanceAreaSwitcher
+import com.example.ui.components.RecordActionIconButton
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
@@ -737,22 +738,23 @@ fun TreasuryScreen(
                                 !tx.name.startsWith("قسط خدمات:") &&
                                 !tx.name.startsWith("قسط فاسيليتي:")
                             if (canEditStandalone) {
-                                IconButton(onClick = {
-                                    editingTransaction = tx
-                                    editTransactionName = tx.name
-                                    editTransactionAmount = MoneyFormat.formatNumberOnly(tx.amountCents)
-                                    editTransactionAccount = if (tx.accountId == "sewing") "sewing" else "family"
-                                }) {
-                                    Icon(Icons.Rounded.Edit, contentDescription = "تعديل العملية")
-                                }
-                            }
-                            IconButton(onClick = { viewModel.deleteTransaction(tx) }) {
-                                Icon(
-                                    imageVector = Icons.Rounded.DeleteOutline,
-                                    contentDescription = "حذف العملية",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                RecordActionIconButton(
+                                    onClick = {
+                                        editingTransaction = tx
+                                        editTransactionName = tx.name
+                                        editTransactionAmount = MoneyFormat.formatNumberOnly(tx.amountCents)
+                                        editTransactionAccount = if (tx.accountId == "sewing") "sewing" else "family"
+                                    },
+                                    icon = Icons.Rounded.Edit,
+                                    contentDescription = "تعديل العملية"
                                 )
                             }
+                            RecordActionIconButton(
+                                onClick = { viewModel.deleteTransaction(tx) },
+                                icon = Icons.Rounded.DeleteOutline,
+                                contentDescription = "حذف العملية",
+                                destructive = true
+                            )
                         }
                     }
                 }
