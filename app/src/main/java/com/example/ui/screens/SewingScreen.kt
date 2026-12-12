@@ -215,14 +215,14 @@ fun SewingScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        CompactStatTile(
+                        CompactCompactStatTile(
                             "طلبات جارية",
                             state.workshopSummary.openOrdersCount.toString(),
                             MaterialTheme.colorScheme.primary,
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
                         )
-                        StatTile(
+                        CompactStatTile(
                             "تسليم اليوم",
                             state.dueTodayOrdersCount.toString(),
                             MaterialTheme.colorScheme.tertiary,
@@ -234,14 +234,14 @@ fun SewingScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        StatTile(
+                        CompactStatTile(
                             "طلبات متأخرة",
                             lateCount.toString(),
                             if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary,
                             MaterialTheme.colorScheme.surface,
                             Modifier.weight(1f)
                         )
-                        StatTile(
+                        CompactStatTile(
                             "ذمم الزبائن",
                             MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy),
                             MaterialTheme.colorScheme.secondary,
