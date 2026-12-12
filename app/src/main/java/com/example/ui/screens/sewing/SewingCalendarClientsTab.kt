@@ -455,7 +455,7 @@ private fun ClientsBookAndServiceSection(
                                     Divider()
                                     val showAllMovements = customer.id in expandedFinancialHistory
                                     Text(
-                                        "الحركات المالية المرتبطة (\${linkedFinancialMovements.size})",
+                                        "الحركات المالية المرتبطة (${linkedFinancialMovements.size})",
                                         fontWeight = FontWeight.Bold
                                     )
                                     linkedFinancialMovements
@@ -475,7 +475,7 @@ private fun ClientsBookAndServiceSection(
                                                     )
                                                 }
                                                 Text(
-                                                    "\${if (movement.type == "in") "+" else if (movement.type == "out") "−" else ""}\${MoneyFormat.formatDzd(movement.amountCents, privacy)}",
+                                                    "${if (movement.type == "in") "+" else if (movement.type == "out") "−" else ""}${MoneyFormat.formatDzd(movement.amountCents, privacy)}",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     fontWeight = FontWeight.Bold,
                                                     color = if (movement.type == "in") IncomeGreen else if (movement.type == "out") ExpenseRed else MaterialTheme.colorScheme.onSurface
@@ -495,7 +495,7 @@ private fun ClientsBookAndServiceSection(
                                         ) {
                                             Text(
                                                 if (showAllMovements) "عرض آخر 8 حركات فقط"
-                                                else "عرض جميع الحركات (\${linkedFinancialMovements.size})"
+                                                else "عرض جميع الحركات (${linkedFinancialMovements.size})"
                                             )
                                         }
                                     }
