@@ -3089,23 +3089,23 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun deleteSewingCustomer(id: Long) = viewModelScope.launch {
-        val customer = sewingCustomerDao.getById(id)
-        if (customer == null) {
-            showToast("ملف الزبونة غير موجود")
-            return@launch
+        val result = db.withTransaction {
+            if (sewingCustomerDao.getById(id) == null) {
+                "ملف الزبونة غير موجود"
+            } else {
+                val hasHistory = orderDao.getByCustomerId(id).isNotEmpty() ||
+                    sewServiceDao.getByCustomerId(id).isNotEmpty() ||
+                    measDao.getByCustomerId(id).isNotEmpty() ||
+                    debtDao.getByCustomerId(id).isNotEmpty()
+                if (hasHistory) {
+                    "لا يمكن حذف الملف لأنه مرتبط بطلبيات أو مقاسات أو خدمات أو ديون؛ احتفظي بالسجل التاريخي"
+                } else {
+                    sewingCustomerDao.deleteById(id)
+                    null
+                }
+            }
         }
-        val hasHistory = db.withTransaction {
-            orderDao.getByCustomerId(id).isNotEmpty() ||
-                sewServiceDao.getByCustomerId(id).isNotEmpty() ||
-                measDao.getByCustomerId(id).isNotEmpty() ||
-                debtDao.getByCustomerId(id).isNotEmpty()
-        }
-        if (hasHistory) {
-            showToast("لا يمكن حذف الملف لأنه مرتبط بطلبيات أو مقاسات أو خدمات أو ديون؛ احتفظي بالسجل التاريخي")
-            return@launch
-        }
-        sewingCustomerDao.deleteById(id)
-        showToast("تم حذف ملف الزبونة")
+        showToast(result ?: "تم حذف ملف الزبونة")
     }
 
     fun linkUnambiguousLegacySewingHistory(customerId: Long) = viewModelScope.launch {
