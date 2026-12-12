@@ -209,6 +209,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         .align(Alignment.BottomEnd)
                         .size(76.dp)
                 )
+                }
             }
         }
         item {
