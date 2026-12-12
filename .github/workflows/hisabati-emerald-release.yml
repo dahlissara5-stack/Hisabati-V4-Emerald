@@ -8,6 +8,7 @@ on:
       - feature/hisabati-v5-emerald-vision
       - feature/privacy-blur-final-release
       - feature/bills-subscriptions
+      - feature/comprehensive-sewing-workshop
       - integration/emerald-consolidated
       - fix/smart-updater-v2.4
       - main
@@ -65,7 +66,7 @@ jobs:
         env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle :app:assembleRelease
+        run: gradle :app:assembleRelease :app:assembleSecondRelease
 
       - name: Name APK for the in-app smart updater
         run: |
@@ -74,12 +75,19 @@ jobs:
           test -n "$APK" || { echo "Release APK was not produced"; exit 1; }
           if [ "$APK" != "$TARGET" ]; then mv "$APK" "$TARGET"; fi
           test -s "$TARGET"
+          SECOND_SOURCE="app/build/outputs/apk/secondRelease/app-secondRelease.apk"
+          SECOND_TARGET="app/build/outputs/apk/secondRelease/Hisabati-V4-Emerald-App2-Release.apk"
+          test -s "$SECOND_SOURCE" || { echo "Second app APK was not produced"; exit 1; }
+          if [ "$SECOND_SOURCE" != "$SECOND_TARGET" ]; then mv "$SECOND_SOURCE" "$SECOND_TARGET"; fi
+          test -s "$SECOND_TARGET"
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
           name: Hisabati-Emerald-Release-APK
-          path: app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk
+          path: |
+            app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk
+            app/build/outputs/apk/secondRelease/Hisabati-V4-Emerald-App2-Release.apk
           if-no-files-found: error
 
       - name: Determine whether this version needs an official release
@@ -109,7 +117,9 @@ jobs:
           tag_name: ${{ steps.release_meta.outputs.tag }}
           target_commitish: ${{ github.sha }}
           name: Hisabati V4 Emerald ${{ steps.release_meta.outputs.tag }}
-          files: app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk
+          files: |
+            app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk
+            app/build/outputs/apk/secondRelease/Hisabati-V4-Emerald-App2-Release.apk
           draft: false
           prerelease: false
 
