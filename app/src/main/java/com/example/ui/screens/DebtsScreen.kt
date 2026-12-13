@@ -217,14 +217,7 @@ fun DebtsScreen(
         state.debts.map { it.creditor.trim() }.filter { it.isNotEmpty() }.distinct().take(6)
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(Brush.linearGradient(
-            colors = listOf(
-                MaterialTheme.colorScheme.surface,
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.08f),
-                MaterialTheme.colorScheme.surface
-            )
-        ))) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         com.example.ui.components.FintechScreenHeader(
             title = "الديون والالتزامات",
             subtitle = "إدارة المستحقات والمدفوعات بوضوح",
