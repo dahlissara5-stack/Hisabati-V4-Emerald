@@ -85,6 +85,7 @@ fun DebtsScreen(
     var payingRequestId by remember { mutableStateOf("") }
     var payAmountText by remember { mutableStateOf("") }
     var selectedInvoicePaymentDebt by remember { mutableStateOf<CreditorDebtEntity?>(null) }
+    var selectedDebtPaymentHistory by remember { mutableStateOf<CreditorDebtEntity?>(null) }
     var expandedCreditorInvoiceId by remember { mutableStateOf<Long?>(null) }
     var editingCreditorInvoiceId by remember { mutableStateOf<Long?>(null) }
     var editInvoiceCreditor by remember { mutableStateOf("") }
@@ -1293,6 +1294,9 @@ fun DebtsScreen(
                                                                 horizontalArrangement = Arrangement.End,
                                                                 verticalAlignment = Alignment.CenterVertically
                                                             ) {
+                                                                TextButton(
+                                                                    onClick = { selectedDebtPaymentHistory = invoiceDebt }
+                                                                ) { Text("سجل التسديدات") }
                                                                 if (itemRemaining > 0L) {
                                                                     TextButton(
                                                                         onClick = {
@@ -2490,6 +2494,72 @@ fun DebtsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showAddActivityDialog = false }) { Text("إلغاء") }
+            }
+        )
+    }
+
+    if (selectedDebtPaymentHistory != null) {
+        val debt = selectedDebtPaymentHistory!!
+        val payments = state.transactions
+            .filter { it.homeDebtId == debt.id }
+            .sortedWith(compareByDescending<TransactionEntity> { it.dateISO }.thenByDescending { it.id })
+        val remaining = (debt.amountCents - debt.paidCents).coerceAtLeast(0L)
+        AlertDialog(
+            onDismissRequest = { selectedDebtPaymentHistory = null },
+            title = { Text("سجل تسديدات: ${debt.item}") },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text(debt.creditor, fontWeight = FontWeight.Bold)
+                    Text("المبلغ الأصلي: ${MoneyFormat.formatDzd(debt.amountCents, privacy)}")
+                    Text(
+                        "إجمالي المسدد: ${MoneyFormat.formatDzd(debt.paidCents, privacy)}",
+                        color = IncomeGreen,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "المتبقي: ${MoneyFormat.formatDzd(remaining, privacy)}",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    HorizontalDivider()
+                    if (payments.isEmpty()) {
+                        Text(
+                            "لا توجد دفعات مسجلة لهذا البند حتى الآن.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        Text("الدفعات (${payments.size})", fontWeight = FontWeight.Bold)
+                        payments.forEach { payment ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(payment.dateISO, style = MaterialTheme.typography.bodyMedium)
+                                    if (payment.note.isNotBlank()) {
+                                        Text(payment.note, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                                Text(
+                                    MoneyFormat.formatDzd(payment.amountCents, privacy),
+                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                    color = IncomeGreen,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            if (payment != payments.lastOrNull()) {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { selectedDebtPaymentHistory = null }) { Text("إغلاق") }
             }
         )
     }
