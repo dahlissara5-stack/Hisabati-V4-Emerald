@@ -988,14 +988,17 @@ fun ExpensesScreen(
                         modifier = Modifier.fillMaxWidth().testTag("expense_item_input")
                     )
                     Spacer(Modifier.height(8.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         OutlinedTextField(
                             value = qtyText,
                             onValueChange = { qtyText = it },
                             label = { Text("الكمية") },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.weight(1f)
                         )
                         OutlinedTextField(
                             value = unitPriceText,
@@ -1003,18 +1006,18 @@ fun ExpensesScreen(
                             label = { Text("سعر الوحدة (دج)") },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.fillMaxWidth().testTag("expense_price_input")
+                            modifier = Modifier.weight(1f).testTag("expense_price_input")
                         )
                     }
                     Spacer(Modifier.height(8.dp))
-                    Column(
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         ExposedDropdownMenuBox(
                             expanded = unitMenuExpanded,
                             onExpandedChange = { unitMenuExpanded = !unitMenuExpanded },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.weight(1f)
                         ) {
                             OutlinedTextField(
                                 value = selectedUnit,
@@ -1040,7 +1043,7 @@ fun ExpensesScreen(
                         ExposedDropdownMenuBox(
                             expanded = categoryMenuExpanded,
                             onExpandedChange = { categoryMenuExpanded = !categoryMenuExpanded },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.weight(1f)
                         ) {
                             OutlinedTextField(
                                 value = expenseCategory,
