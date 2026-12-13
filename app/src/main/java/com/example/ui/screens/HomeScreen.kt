@@ -208,7 +208,7 @@ fun HomeScreen(
                     icon = Icons.Rounded.Apps
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    HomeFeatureTile("المصاريف", Icons.Rounded.Wallet, ExpenseRed, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    HomeFeatureTile("المصاريف", Icons.Rounded.ReceiptLong, ExpenseRed, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
                     HomeFeatureTile("الخزينة", Icons.Rounded.AccountBalanceWallet, EmeraldBright, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.TREASURY) }
                     HomeFeatureTile("الديون", Icons.Rounded.ReceiptLong, GoldAccent, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.DEBTS) }
                 }
@@ -984,37 +984,46 @@ private fun HomeAccountTile(
         formattedLength > 11 -> if (hero) 29.sp else 19.sp
         else -> if (hero) 34.sp else 22.sp
     }
-    val shape = RoundedCornerShape(if (hero) 22.dp else 18.dp)
+    val shape = RoundedCornerShape(if (hero) 26.dp else 18.dp)
     Surface(
         modifier = modifier
-            .heightIn(min = if (hero) 184.dp else 138.dp)
+            .heightIn(min = if (hero) 194.dp else 138.dp)
             .clip(shape)
             .clickable(onClick = onClick),
         shape = shape,
-        color = if (hero) Color(0xFF102D49) else MaterialTheme.colorScheme.surface,
+        color = if (hero) Color.Transparent else MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, if (hero) Color(0xFF168BFF) else accent.copy(alpha = 0.55f)),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(if (hero) 18.dp else 13.dp),
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    if (hero) Brush.linearGradient(
+                        listOf(Color(0xFF0754D8), Color(0xFF172B91), Color(0xFF06A987))
+                    ) else Brush.linearGradient(
+                        listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surface)
+                    )
+                )
+                .padding(if (hero) 20.dp else 13.dp),
             verticalArrangement = Arrangement.spacedBy(if (hero) 12.dp else 9.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(if (hero) 42.dp else 36.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (hero) Color(0xFF168BFF) else accent.copy(alpha = 0.13f)),
+                    Modifier.size(if (hero) 48.dp else 36.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (hero) Color.White.copy(alpha = 0.18f) else accent.copy(alpha = 0.13f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icon, contentDescription = label, tint = if (hero) Color.White else accent, modifier = Modifier.size(if (hero) 24.dp else 21.dp))
+                    Icon(icon, contentDescription = label, tint = if (hero) Color.White else accent, modifier = Modifier.size(if (hero) 27.dp else 21.dp))
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(label, color = if (hero) Color.White else MaterialTheme.colorScheme.onSurface, fontFamily = AlexandriaDisplayFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = if (hero) 16.sp else 13.sp)
-                    if (hero) Text("أرصدة الحسابات والمدخرات", color = Color(0xFFB8D8F5), style = MaterialTheme.typography.labelSmall)
+                    Text(label, color = if (hero) Color.White else MaterialTheme.colorScheme.onSurface, fontFamily = AlexandriaDisplayFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = if (hero) 18.sp else 13.sp)
+                    if (hero) Text("رصيد الحسابات والمدخرات", color = Color(0xFFD6E7FF), style = MaterialTheme.typography.labelSmall)
                 }
-                if (hero) Icon(Icons.Rounded.ChevronLeft, contentDescription = null, tint = Color(0xFF9BCBFF))
+                if (hero) Icon(Icons.Rounded.ChevronLeft, contentDescription = null, tint = Color.White)
             }
             MoneyText(
                 cents = amount,
@@ -1029,13 +1038,13 @@ private fun HomeAccountTile(
             )
             if (hero) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B4264)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("أرصدة الحسابات", color = Color(0xFFB8D8F5), style = MaterialTheme.typography.labelSmall)
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(13.dp)).background(Color.White.copy(alpha = 0.13f)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("أرصدة الحسابات", color = Color(0xFFD6E7FF), style = MaterialTheme.typography.labelSmall)
                         MoneyText(accountBalance ?: amount, privacy, color = Color.White, style = MaterialTheme.typography.labelLarge)
                     }
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B4264)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("إجمالي المدخرات", color = Color(0xFF8FE7D0), style = MaterialTheme.typography.labelSmall)
-                        MoneyText(savingsAmount ?: 0L, privacy, color = Color(0xFF8FE7D0), style = MaterialTheme.typography.labelLarge)
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(13.dp)).background(Color.White.copy(alpha = 0.13f)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("إجمالي المدخرات", color = Color(0xFFB9FFE8), style = MaterialTheme.typography.labelSmall)
+                        MoneyText(savingsAmount ?: 0L, privacy, color = Color(0xFFB9FFE8), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -1058,30 +1067,33 @@ private fun HomeDashboardBanner(monthLabel: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        color = Color(0xFF102D49),
-        border = BorderStroke(1.dp, Color(0xFF168BFF))
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, Color(0xFFB9C8FF))
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
+            Modifier
+                .fillMaxWidth()
+                .background(Brush.horizontalGradient(listOf(Color(0xFFEAF0FF), Color(0xFFF6F0FF), Color(0xFFE6FFF5))))
+                .padding(horizontal = 16.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFF8FE7D0), modifier = Modifier.size(17.dp))
-                    Text("حساباتي V4 Emerald", color = Color(0xFF8FE7D0), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                }
-                Text("لوحة التحكم", color = Color.White, fontFamily = AlexandriaDisplayFontFamily, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                Text("نظرة واضحة على أموالك وأعمالك", color = Color(0xFFB8D8F5), style = MaterialTheme.typography.bodySmall)
-                Surface(shape = RoundedCornerShape(9.dp), color = Color(0xFF1B4264)) {
-                    Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Color(0xFF8FE7D0), modifier = Modifier.size(14.dp))
-                        Text(monthLabel, color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                    }
-                }
+            Box(
+                Modifier.size(48.dp).clip(RoundedCornerShape(15.dp))
+                    .background(Brush.linearGradient(listOf(Color(0xFF087BFF), Color(0xFF06A987)))),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
             }
-            Box(Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF168BFF)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = Color.White, modifier = Modifier.size(34.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("حساباتي", color = Color(0xFF14235F), fontFamily = AlexandriaDisplayFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
+                Text("V4 Emerald  •  لوحة التحكم", color = Color(0xFF087B68), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+            }
+            Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFF172B91)) {
+                Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+                    Text(monthLabel, color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
