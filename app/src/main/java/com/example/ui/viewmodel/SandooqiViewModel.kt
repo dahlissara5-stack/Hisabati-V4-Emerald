@@ -1091,6 +1091,38 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         if (result != null) showToast(result) else showToast("تم تعديل الفاتورة وأصنافها بنجاح")
     }
 
+    fun deleteCreditorInvoiceItem(debtId: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val invoiceItem = creditorInvoiceItemDao.getByDebtId(debtId)
+                ?: return@withTransaction "بند الفاتورة غير موجود"
+            val invoice = creditorInvoiceDao.getById(invoiceItem.invoiceId)
+                ?: return@withTransaction "الفاتورة المرتبطة بالبند غير موجودة"
+            val debt = debtDao.getById(debtId)
+                ?: return@withTransaction "سجل الدين المرتبط بالبند غير موجود"
+            when {
+                debt.paidCents > 0L ->
+                    "لا يمكن حذف بند سُدد منه مبلغ؛ احتفظ بسجل التسديدات"
+                txDao.getAll().any { it.homeDebtId == debtId } ->
+                    "توجد حركة مالية مرتبطة بهذا البند؛ لا يمكن حذفه حفاظاً على سجل الخزينة"
+                else -> {
+                    creditorInvoiceItemDao.deleteByDebtId(debtId)
+                    debtDao.deleteById(debtId)
+                    val remainingItems = creditorInvoiceItemDao.getForInvoice(invoice.id)
+                    if (remainingItems.isEmpty()) {
+                        creditorInvoiceDao.deleteById(invoice.id)
+                    } else {
+                        creditorInvoiceDao.update(
+                            invoice.copy(totalCents = remainingItems.sumOf { it.totalCents })
+                        )
+                    }
+                    null
+                }
+            }
+        }
+        if (result != null) showToast(result)
+        else showToast("تم حذف بند الدين وتحديث إجمالي فاتورة المحل")
+    }
+
     fun deleteCreditorInvoice(invoiceId: Long) = viewModelScope.launch {
         val result = db.withTransaction {
             val invoice = creditorInvoiceDao.getById(invoiceId)
