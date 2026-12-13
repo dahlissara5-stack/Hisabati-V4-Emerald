@@ -1273,9 +1273,6 @@ fun DebtsScreen(
                                                 ) {
                                                     Column(modifier = Modifier.weight(1f)) {
                                                         Text("فاتورة ${invoice.invoiceDateISO}", fontWeight = FontWeight.Bold)
-                                                        if (invoice.activity.isNotBlank()) {
-                                                            Text(invoice.activity, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                        }
                                                     }
                                                     Text(
                                                         MoneyFormat.formatDzd(invoice.totalCents, privacy),
@@ -1313,8 +1310,8 @@ fun DebtsScreen(
                                                         if (itemRemaining > 0L && invoiceDebt != null) {
                                                             TextButton(
                                                                 onClick = {
-                                                                    selectedPaymentDebt = invoiceDebt
-                                                                    paymentAmount = MoneyFormat.formatNumberOnly(itemRemaining)
+                                                                    selectedInvoicePaymentDebt = invoiceDebt
+                                                                    invoicePaymentAmount = MoneyFormat.formatNumberOnly(itemRemaining)
                                                                 },
                                                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                                                             ) { Text("تسديد") }
