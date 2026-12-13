@@ -151,49 +151,47 @@ fun HomeScreen(
     }.sortedByDescending { it.second - it.third }.take(3)
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
             HomeDashboardBanner(monthLabel = DateUtils.formatYM(state.currentYM))
         }
-        // Main balance receives a full-width hero tile; expenses and debts stay one tap away.
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                HomeAccountTile(
-                    label = "الثروة الإجمالية",
-                    amount = totalWealthCents,
-                    accountBalance = accountBalancesCents,
-                    savingsAmount = state.totalSavingsCents,
+            HomeAccountTile(
+                label = "الثروة الإجمالية",
+                amount = totalWealthCents,
+                accountBalance = accountBalancesCents,
+                savingsAmount = state.totalSavingsCents,
+                privacy = privacy,
+                accent = IncomeGreen,
+                icon = Icons.Rounded.AccountBalanceWallet,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 194.dp)
+            ) { viewModel.selectTab(MainNavTab.TREASURY) }
+        }
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                HomeMetricCard(
+                    label = "المداخيل",
+                    amount = rep.family.externalIncomeCents,
                     privacy = privacy,
                     accent = IncomeGreen,
-                    icon = Icons.Rounded.AccountBalanceWallet,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 174.dp)
-                ) { viewModel.selectTab(MainNavTab.TREASURY) }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    HomeAccountTile(
-                        label = "المصروفات",
-                        amount = rep.combinedRecordedExpenseCents,
-                        privacy = privacy,
-                        accent = ExpenseRed,
-                        icon = Icons.Rounded.TrendingDown,
-                        modifier = Modifier.weight(1f).heightIn(min = 146.dp)
-                    ) { viewModel.selectTab(MainNavTab.EXPENSES) }
-                    HomeAccountTile(
-                        label = "الديون",
-                        amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
-                        privacy = privacy,
-                        accent = GoldAccent,
-                        icon = Icons.Rounded.ReceiptLong,
-                        modifier = Modifier.weight(1f).heightIn(min = 146.dp)
-                    ) { viewModel.selectTab(MainNavTab.DEBTS) }
-                }
+                    icon = Icons.Rounded.TrendingUp,
+                    modifier = Modifier.weight(1f)
+                )
+                HomeMetricCard(
+                    label = "المصاريف",
+                    amount = rep.combinedRecordedExpenseCents,
+                    privacy = privacy,
+                    accent = ExpenseRed,
+                    icon = Icons.Rounded.TrendingDown,
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
-
         item {
             ExpenseDonutCard(
                 breakdown = expenseBreakdown,
@@ -202,56 +200,26 @@ fun HomeScreen(
                 onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
             )
         }
-
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeader(
-                    title = "الأقسام الرئيسية",
-                    subtitle = "وصول سريع إلى أهم الأقسام",
+                    title = "الوصول السريع",
+                    subtitle = "أهم أقسام حساباتي",
                     icon = Icons.Rounded.Apps
                 )
-                Column(
-                    Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    HomeFeatureTile("الخياطة", Icons.Rounded.ContentCut, VividViolet, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.SEWING) }
-                    HomeFeatureTile("الخزينة", Icons.Rounded.AccountBalanceWallet, EmeraldBright, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.TREASURY) }
-                    HomeFeatureTile("المعاملات", Icons.Rounded.SwapHoriz, HotBlue, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.EXPENSES) }
-                    HomeFeatureTile("مصروف العائلة", Icons.Rounded.Groups, VividCoral, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.EXPENSES) }
-                    HomeFeatureTile("التقارير", Icons.Rounded.BarChart, VividGold, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.REPORTS) }
-                    HomeFeatureTile("تنظيم الميزانية", Icons.Rounded.Savings, VividTeal, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.BUDGET) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    HomeFeatureTile("المصاريف", Icons.Rounded.Wallet, ExpenseRed, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    HomeFeatureTile("الخزينة", Icons.Rounded.AccountBalanceWallet, EmeraldBright, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.TREASURY) }
+                    HomeFeatureTile("الديون", Icons.Rounded.ReceiptLong, GoldAccent, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.DEBTS) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    HomeFeatureTile("الخياطة", Icons.Rounded.ContentCut, VividViolet, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.SEWING) }
+                    HomeFeatureTile("التقارير", Icons.Rounded.BarChart, HotBlue, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.REPORTS) }
+                    HomeFeatureTile("الميزانية", Icons.Rounded.Savings, VividTeal, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.BUDGET) }
                 }
             }
         }
 
-        item {
-            SectionHeader(
-                title = "حركة العائلة هذا الشهر",
-                subtitle = "ملخص الإيرادات والمصروفات المسجلة",
-                icon = Icons.Rounded.Insights
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(11.dp)
-            ) {
-                HomeMetricCard(
-                    label = "إيرادات العائلة",
-                    amount = rep.family.externalIncomeCents,
-                    privacy = privacy,
-                    accent = IncomeGreen,
-                    icon = Icons.Rounded.TrendingUp,
-                    modifier = Modifier.weight(1f)
-                )
-                HomeMetricCard(
-                    label = "مصروفات العائلة",
-                    amount = rep.family.recordedExpenseCents,
-                    privacy = privacy,
-                    accent = ExpenseRed,
-                    icon = Icons.Rounded.TrendingDown,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
         // Premium monthly overview
         // Three compact dashboard actions replace the global bottom add button.
         item {
