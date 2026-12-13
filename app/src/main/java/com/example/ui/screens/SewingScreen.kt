@@ -212,39 +212,80 @@ fun SewingScreen(
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.22f))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CompactStatTile(
-                            "طلبات جارية",
-                            state.workshopSummary.openOrdersCount.toString(),
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.surface,
-                            Modifier.fillMaxWidth(),
-                            icon = Icons.Rounded.Assignment
-                        )
-                        CompactStatTile(
-                            "تسليم اليوم",
-                            state.dueTodayOrdersCount.toString(),
-                            MaterialTheme.colorScheme.tertiary,
-                            MaterialTheme.colorScheme.surface,
-                            Modifier.fillMaxWidth(),
-                            icon = Icons.Rounded.Today
-                        )
-                        CompactStatTile(
-                            "طلبات متأخرة",
-                            lateCount.toString(),
-                            if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.surface,
-                            Modifier.fillMaxWidth(),
-                            icon = Icons.Rounded.WarningAmber
-                        )
-                        CompactStatTile(
-                            "ذمم الزبائن",
-                            MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy),
-                            MaterialTheme.colorScheme.secondary,
-                            MaterialTheme.colorScheme.surface,
-                            Modifier.fillMaxWidth(),
-                            icon = Icons.Rounded.AccountBalanceWallet,
-                            privacyMode = privacy
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Surface(
+                                modifier = Modifier.weight(1f).heightIn(min = 82.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f))
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Icon(Icons.Rounded.Assignment, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
+                                        Text("طلبات جارية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                    }
+                                    Text(state.workshopSummary.openOrdersCount.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                            Surface(
+                                modifier = Modifier.weight(1f).heightIn(min = 82.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.22f))
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Icon(Icons.Rounded.Today, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(17.dp))
+                                        Text("تسليم اليوم", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                    }
+                                    Text(state.dueTodayOrdersCount.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = MaterialTheme.colorScheme.tertiary)
+                                }
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Surface(
+                                modifier = Modifier.weight(1f).heightIn(min = 82.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, (if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.22f))
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
+                                        Text("طلبات متأخرة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                    }
+                                    Text(lateCount.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                            Surface(
+                                modifier = Modifier.weight(1f).heightIn(min = 82.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f))
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(17.dp))
+                                        Text("ذمم الزبائن", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                    }
+                                    Text(
+                                        MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy),
+                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.secondary,
+                                        maxLines = 2,
+                                        softWrap = true
+                                    )
+                                }
+                            }
+                        }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
