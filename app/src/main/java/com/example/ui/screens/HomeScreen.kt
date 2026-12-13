@@ -1157,108 +1157,43 @@ private fun HomeFeatureTile(
 
 @Composable
 private fun HomeMetricCard(
-    label: String,    amount: Long,
+    label: String,
+    amount: Long,
     privacy: Boolean,
     accent: Color,
     icon: ImageVector,
     modifier: Modifier = Modifier
 ) {
-    // Keep long balances readable on compact phones without clipping the currency.
-    val formattedAmountLength = if (privacy) "••••• دج".length else MoneyFormat.formatDzd(amount, false).length
+    val formattedLength = if (privacy) 8 else MoneyFormat.formatDzd(amount, false).length
     val amountFontSize = when {
-        formattedAmountLength > 17 -> 14.sp
-        formattedAmountLength > 14 -> 16.sp
-        formattedAmountLength > 11 -> 18.sp
-        else -> 22.sp
+        formattedLength > 17 -> 14.sp
+        formattedLength > 14 -> 16.sp
+        formattedLength > 11 -> 18.sp
+        else -> 21.sp
     }
-    val cardShape = MaterialTheme.shapes.large
     Surface(
-        modifier = modifier
-            .heightIn(min = 142.dp)
-            .shadow(7.dp, cardShape, clip = false),
-        shape = cardShape,
+        modifier = modifier.heightIn(min = 132.dp),
+        shape = RoundedCornerShape(17.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, accent.copy(alpha = 0.48f)),
-        shadowElevation = 0.dp,
-        tonalElevation = 2.dp
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
-        Box {
-            Box(
-                Modifier.fillMaxSize().background(
-                    androidx.compose.ui.graphics.Brush.linearGradient(
-                        colors = listOf(
-                            accent.copy(alpha = 0.17f),
-                            MaterialTheme.colorScheme.surface,
-                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)
-                        ),
-                        start = Offset(0f, 0f),
-                        end = Offset(520f, 620f)
-                    )
-                )
-            )
-            Box(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 18.dp, y = (-22).dp)
-                    .size(94.dp)
-                    .clip(CircleShape)
-                    .background(accent.copy(alpha = 0.075f))
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 9.dp, vertical = 13.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                Box(
-                    Modifier
-                        .size(50.dp)
-                        .shadow(5.dp, RoundedCornerShape(17.dp), clip = false)
-                        .clip(RoundedCornerShape(17.dp))
-                        .background(
-                            androidx.compose.ui.graphics.Brush.linearGradient(
-                                listOf(accent, accent.copy(alpha = 0.68f), accent.copy(alpha = 0.88f))
-                            )
-                        )
-                        .border(1.dp, Color.White.copy(alpha = 0.58f), RoundedCornerShape(17.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = label,
-                        tint = Color.White,
-                        modifier = Modifier.size(31.dp)
-                    )
+        Column(
+            Modifier.fillMaxWidth().padding(13.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Box(Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(accent), contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(21.dp))
                 }
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontSize = 14.sp,
-                        fontFamily = AlexandriaDisplayFontFamily
-                    ),
-                    fontWeight = FontWeight.ExtraBold,
-                    maxLines = 2,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
-                MoneyText(
-                    cents = amount,
-                    privacyMode = privacy,
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontSize = amountFontSize,
-                        lineHeight = amountFontSize * 1.24f,
-                        fontWeight = FontWeight.ExtraBold
-                    ),
-                    color = accent
-                )
+                Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall.copy(fontFamily = AlexandriaDisplayFontFamily), fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 2)
             }
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .align(Alignment.TopCenter)
-                    .background(Color.White.copy(alpha = 0.62f))
+            MoneyText(
+                cents = amount,
+                privacyMode = privacy,
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = amountFontSize, lineHeight = amountFontSize * 1.2f, fontWeight = FontWeight.ExtraBold),
+                color = accent
             )
         }
     }
