@@ -268,7 +268,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     LaunchedEffect(state.toastMessage) {
         val msg = state.toastMessage
         if (!msg.isNullOrBlank()) {
-            snackbarHostState.showSnackbar(msg)
+            snackbarHostState.showSnackbar(msg.withOperationStatusSymbol())
             viewModel.clearToast()
         }
     }
@@ -596,5 +596,20 @@ private fun TransactionsHub(
             MainNavTab.DEBTS -> DebtsScreen(state = state, viewModel = viewModel)
             else -> ExpensesScreen(state = state, viewModel = viewModel)
         }
+    }
+}
+
+private fun String.withOperationStatusSymbol(): String {
+    val normalized = trim()
+    val errorMarkers = listOf(
+        "تعذر", "خطأ", "فشل", "لم يتم", "غير كاف", "لا يمكن", "رفض", "غير صالح"
+    )
+    val successMarkers = listOf(
+        "تم ", "تمت ", "بنجاح", "اكتمل", "اكتملت", "نجح", "نجحت"
+    )
+    return when {
+        errorMarkers.any { normalized.contains(it, ignoreCase = true) } -> "❌ $normalized"
+        successMarkers.any { normalized.contains(it, ignoreCase = true) } -> "✅ $normalized"
+        else -> normalized
     }
 }
