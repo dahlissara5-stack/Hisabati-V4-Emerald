@@ -232,7 +232,7 @@ fun TreasuryScreen(
                     Text(
                         text = "دخل الحساب الرئيسي",
                         modifier = Modifier.fillMaxWidth(),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -868,10 +868,10 @@ private fun AccountBalanceCard(
     val isNegative = summary.balanceCents < 0L
     val balanceText = MoneyFormat.formatDzd(summary.balanceCents, privacyMode)
     val balanceFontSize = when {
-        balanceText.length > 17 -> 18.sp
-        balanceText.length > 14 -> 20.sp
-        balanceText.length > 11 -> 23.sp
-        else -> 29.sp
+        balanceText.length > 17 -> 17.sp
+        balanceText.length > 14 -> 19.sp
+        balanceText.length > 11 -> 21.sp
+        else -> 25.sp
     }
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(testTag),
@@ -891,11 +891,11 @@ private fun AccountBalanceCard(
         )
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.fillMaxWidth() .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             Box(
-                Modifier.fillMaxWidth().height(5.dp).background(
+                Modifier.fillMaxWidth().height(3.dp).background(
                     Brush.horizontalGradient(
                         listOf(accentColor, MaterialTheme.colorScheme.tertiary, accentColor.copy(alpha = 0.45f))
                     ),
@@ -908,7 +908,7 @@ private fun AccountBalanceCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    modifier = Modifier.size(50.dp),
+                    modifier = Modifier.size(42.dp),
                     shape = RoundedCornerShape(17.dp),
                     color = accentColor.copy(alpha = 0.13f),
                     tonalElevation = 2.dp,
@@ -920,7 +920,7 @@ private fun AccountBalanceCard(
                             imageVector = accountIcon,
                             contentDescription = summary.title,
                             tint = accentColor,
-                            modifier = Modifier.size(25.dp)
+                            modifier = Modifier.size(21.dp)
                         )
                     }
                 }
@@ -936,7 +936,7 @@ private fun AccountBalanceCard(
                     )
                     Text(
                         "حساب مالي مستقل",
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
