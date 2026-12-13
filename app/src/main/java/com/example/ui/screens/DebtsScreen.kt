@@ -1252,89 +1252,78 @@ fun DebtsScreen(
 
                                     val shopInvoicesForGroup = state.creditorInvoices
                                         .filter { it.creditor.trim().equals(group.creditor.trim(), ignoreCase = true) }
-                                    if (shopInvoicesForGroup.isNotEmpty()) {
-                                        Spacer(Modifier.height(10.dp))
-                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                                        Text(
-                                            "تفاصيل فواتير هذا المحل",
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        shopInvoicesForGroup.forEach { invoice ->
-                                            val invoiceItemsForGroup = state.creditorInvoiceItems.filter { it.invoiceId == invoice.id }
-                                            Column(
-                                                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                                            ) {
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                                    verticalAlignment = Alignment.CenterVertically
+                                    shopInvoicesForGroup.forEach { invoice ->
+                                        state.creditorInvoiceItems
+                                            .filter { it.invoiceId == invoice.id }
+                                            .forEach { invoiceItem ->
+                                                val invoiceDebt = group.debts.firstOrNull { it.id == invoiceItem.debtId }
+                                                    ?: state.debts.firstOrNull { it.id == invoiceItem.debtId }
+                                                val itemPaid = invoiceDebt?.paidCents ?: 0L
+                                                val itemRemaining = (invoiceItem.totalCents - itemPaid).coerceAtLeast(0L)
+                                                Surface(
+                                                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                                                    shape = RoundedCornerShape(10.dp),
+                                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
+                                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                                                 ) {
-                                                    Column(modifier = Modifier.weight(1f)) {
-                                                        Text("فاتورة ${invoice.invoiceDateISO}", fontWeight = FontWeight.Bold)
-                                                    }
-                                                    Text(
-                                                        MoneyFormat.formatDzd(invoice.totalCents, privacy),
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = MaterialTheme.colorScheme.primary
-                                                    )
-                                                }
-                                                invoiceItemsForGroup.forEach { invoiceItem ->
-                                                    val invoiceDebt = group.debts.firstOrNull { it.id == invoiceItem.debtId }
-                                                        ?: state.debts.firstOrNull { it.id == invoiceItem.debtId }
-                                                    val itemPaid = invoiceDebt?.paidCents ?: 0L
-                                                    val itemRemaining = (invoiceItem.totalCents - itemPaid).coerceAtLeast(0L)
-                                                    Row(
-                                                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                        verticalAlignment = Alignment.CenterVertically
+                                                    Column(
+                                                        modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                                        verticalArrangement = Arrangement.spacedBy(6.dp)
                                                     ) {
-                                                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                            Text(invoiceItem.itemName, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                                            Text(
-                                                                "المدفوع ${MoneyFormat.formatDzd(itemPaid, privacy)} • الباقي ${MoneyFormat.formatDzd(itemRemaining, privacy)}",
-                                                                style = MaterialTheme.typography.labelSmall,
-                                                                color = if (itemRemaining > 0L) accentColor else IncomeGreen,
-                                                                maxLines = 2
-                                                            )
-                                                        }
-                                                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                        Row(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                                            verticalAlignment = Alignment.CenterVertically
+                                                        ) {
+                                                            Text(invoiceItem.itemName, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                                                             Text(
                                                                 MoneyFormat.formatDzd(invoiceItem.totalCents, privacy),
-                                                                style = MaterialTheme.typography.bodySmall,
-                                                                fontWeight = FontWeight.Bold
+                                                                fontWeight = FontWeight.ExtraBold,
+                                                                color = MaterialTheme.colorScheme.primary
                                                             )
-                                                            Text(invoice.invoiceDateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                         }
-                                                        if (itemRemaining > 0L && invoiceDebt != null) {
-                                                            TextButton(
-                                                                onClick = {
-                                                                    selectedInvoicePaymentDebt = invoiceDebt
-                                                                    invoicePaymentAmount = MoneyFormat.formatNumberOnly(itemRemaining)
-                                                                },
-                                                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
-                                                            ) { Text("تسديد") }
-                                                        }
+                                                        Text(
+                                                            "التاريخ: ${invoice.invoiceDateISO}  •  المسدد: ${MoneyFormat.formatDzd(itemPaid, privacy)}  •  المتبقي: ${MoneyFormat.formatDzd(itemRemaining, privacy)}",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = if (itemRemaining > 0L) accentColor else IncomeGreen
+                                                        )
                                                         if (invoiceDebt != null) {
-                                                            RecordActionIconButton(
-                                                                onClick = {
-                                                                    editingDebt = invoiceDebt
-                                                                    editDebtCreditor = invoiceDebt.creditor
-                                                                    editDebtItem = invoiceDebt.item
-                                                                    editDebtAmount = MoneyFormat.formatNumberOnly(invoiceDebt.amountCents)
-                                                                    editDebtDue = invoiceDebt.dueDateISO
-                                                                    editDebtActivity = invoiceDebt.activity
-                                                                },
-                                                                icon = Icons.Rounded.Edit,
-                                                                contentDescription = "تعديل ${invoiceItem.itemName}"
-                                                            )
+                                                            Row(
+                                                                modifier = Modifier.fillMaxWidth(),
+                                                                horizontalArrangement = Arrangement.End,
+                                                                verticalAlignment = Alignment.CenterVertically
+                                                            ) {
+                                                                if (itemRemaining > 0L) {
+                                                                    TextButton(
+                                                                        onClick = {
+                                                                            selectedInvoicePaymentDebt = invoiceDebt
+                                                                            invoicePaymentAmount = MoneyFormat.formatNumberOnly(itemRemaining)
+                                                                        }
+                                                                    ) { Text("تسديد") }
+                                                                }
+                                                                TextButton(
+                                                                    onClick = {
+                                                                        editingDebt = invoiceDebt
+                                                                        editDebtCreditor = invoiceDebt.creditor
+                                                                        editDebtItem = invoiceDebt.item
+                                                                        editDebtAmount = MoneyFormat.formatNumberOnly(invoiceDebt.amountCents)
+                                                                        editDebtDue = invoiceDebt.dueDateISO
+                                                                        editDebtActivity = invoiceDebt.activity
+                                                                    }
+                                                                ) { Text("تعديل") }
+                                                                TextButton(
+                                                                    onClick = {
+                                                                        requestDelete("بند الدين: ${invoiceItem.itemName}") {
+                                                                            viewModel.deleteCreditorInvoiceItem(invoiceDebt.id)
+                                                                        }
+                                                                    },
+                                                                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                                                                ) { Text("حذف") }
+                                                            }
                                                         }
                                                     }
-                                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
                                                 }
                                             }
-                                        }
                                     }
 
                                     val groupDebtIds = group.debts.map { it.id }.toSet()
