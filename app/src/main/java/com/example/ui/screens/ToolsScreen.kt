@@ -740,7 +740,7 @@ private fun ToolsSectionTab(
                     text = title,
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
