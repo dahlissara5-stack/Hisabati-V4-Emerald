@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import com.example.ui.components.MoneyText
 import com.example.ui.components.SandooqiActionButton
-import com.example.ui.components.LiquidGlassPanel
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,14 +26,12 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -144,19 +141,16 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     }.distinct()
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(
-            Brush.linearGradient(
-                if (isDarkDashboard) listOf(Color(0xFF071321), Color(0xFF101A35), Color(0xFF17152F), Color(0xFF081A25))
-                else listOf(Color(0xFFF0EAFE), Color(0xFFF8FAFF), Color(0xFFF2F7FF))
-            )
-        ),
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         item {
-            LiquidGlassPanel(
+            DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp)
+                color = dashboardGradient.first(),
+                shape = RoundedCornerShape(22.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardGradient.last())
             ) {
                 Box(Modifier .padding(horizontal = 18.dp, vertical = 13.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -228,11 +222,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .background(
-                            Brush.linearGradient(
-                                dashboardGradient
-                            )
-                        )
+                        .background(dashboardGradient.first())
                          .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -779,64 +769,31 @@ private fun DashboardGlassCard(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val backgroundColor = MaterialTheme.colorScheme.background
-    val dark = (backgroundColor.red * 0.2126f + backgroundColor.green * 0.7152f + backgroundColor.blue * 0.0722f) < 0.5f
-    val glassColors = if (dark) {
-        listOf(Color(0xE6112944), Color(0xD91A2850), Color(0xE6123544))
-    } else {
-        listOf(Color(0xF7FFFFFF), Color(0xF5F3FF), Color(0xFFF1F7FF))
-    }
-    val edgeColors = if (dark) {
-        listOf(Color(0xCC69DFFF), Color(0x997C78FF), Color(0xCC55E8C0))
-    } else {
-        listOf(Color(0xD9FFFFFF), Color(0x99B8D4FF), Color(0x99C8B8F5))
-    }
-    val glassBorder = androidx.compose.foundation.BorderStroke(
+    val cardBorder = border ?: androidx.compose.foundation.BorderStroke(
         1.dp,
-        Brush.linearGradient(edgeColors)
+        MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)
     )
-    val panelContent: @Composable () -> Unit = {
-        Box(
-            Modifier.fillMaxWidth().clip(shape).background(Brush.linearGradient(glassColors))
-        ) {
-            // Decorative glass effects must not set the card's intrinsic height.
-            // Match-parent overlays keep sizing driven by the actual dashboard content.
-            Box(Modifier.matchParentSize()) {
-                Box(
-                    Modifier.align(Alignment.TopEnd).size(156.dp).offset(x = 38.dp, y = (-62).dp)
-                        .blur(34.dp)
-                        .background(Brush.radialGradient(listOf(edgeColors[0].copy(alpha = if (dark) 0.38f else 0.14f), Color.Transparent)), CircleShape)
-                )
-                Box(
-                    Modifier.align(Alignment.BottomStart).size(128.dp).offset(x = (-44).dp, y = 54.dp)
-                        .blur(30.dp)
-                        .background(Brush.radialGradient(listOf(edgeColors[2].copy(alpha = if (dark) 0.30f else 0.10f), Color.Transparent)), CircleShape)
-                )
-                Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(0.88f).height(1.5.dp).background(Brush.horizontalGradient(edgeColors)))
-                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.72f).height(1.dp).background(Brush.horizontalGradient(edgeColors.map { it.copy(alpha = 0.42f) })))
-            }
-            content()
-        }
-    }
     if (onClick == null) {
         Surface(
             modifier = modifier,
-            color = Color.Transparent,
+            color = color,
             shape = shape,
-            border = border ?: glassBorder,
-            tonalElevation = tonalElevation,
-            shadowElevation = shadowElevation
-        ) { panelContent() }
+            border = cardBorder,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+            content = content
+        )
     } else {
         Surface(
             onClick = onClick,
             modifier = modifier,
-            color = Color.Transparent,
+            color = color,
             shape = shape,
-            border = border ?: glassBorder,
-            tonalElevation = tonalElevation,
-            shadowElevation = shadowElevation
-        ) { panelContent() }
+            border = cardBorder,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+            content = content
+        )
     }
 }
 
@@ -918,10 +875,8 @@ private fun DashboardStat(
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .shadow(7.dp, RoundedCornerShape(13.dp), ambientColor = accent.copy(alpha = 0.18f), spotColor = accent.copy(alpha = 0.28f))
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.34f), accent.copy(alpha = 0.12f), MaterialTheme.colorScheme.surface)))
-                        .then(Modifier),
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(accent.copy(alpha = 0.14f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
@@ -1096,43 +1051,17 @@ private fun DashboardSmartAdvisor(insights: List<String>, privacy: Boolean) {
 
 @Composable
 private fun BalanceEnergyOrb(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "fintech_balance_orb")
-    val pulse = transition.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.04f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
-            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
-        ),
-        label = "fintech_balance_orb_pulse"
-    )
     Box(
         modifier = modifier
-            .graphicsLayer {
-                scaleX = pulse.value
-                scaleY = pulse.value
-            }
-            .clip(CircleShape)
-            .background(
-                Brush.linearGradient(
-                    listOf(Color(0xFF13C98A), Color(0xFF168BFF), Color(0xFF7657E8))
-                )
-            ),
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White.copy(alpha = 0.16f)),
         contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize(0.76f)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.17f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                Icons.Outlined.AccountBalanceWallet,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(25.dp)
-            )
-        }
+        Icon(
+            Icons.Outlined.AccountBalanceWallet,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(25.dp)
+        )
     }
 }
