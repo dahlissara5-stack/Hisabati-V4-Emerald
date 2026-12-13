@@ -674,98 +674,95 @@ fun TreasuryScreen(
                 }
                 val prefix = if (isIn) "+" else "-"
                 SandooqiCard {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            val movementColor = when {
-                                isTransfer -> MaterialTheme.colorScheme.primary
-                                isCredit -> GoldAccent
-                                isIn -> IncomeGreen
-                                else -> ExpenseRed
-                            }
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = movementColor.copy(alpha = 0.13f),
-                                border = BorderStroke(1.dp, movementColor.copy(alpha = 0.22f))
-                            ) {
-                                Icon(
-                                    imageVector = when {
-                                        isTransfer -> Icons.Rounded.SwapHoriz
-                                        isCredit -> Icons.Rounded.CreditCard
-                                        isIn -> Icons.Rounded.ArrowDownward
-                                        else -> Icons.Rounded.ArrowUpward
-                                    },
-                                    contentDescription = null,
-                                    tint = movementColor,
-                                    modifier = Modifier.padding(9.dp).size(20.dp)
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    tx.name,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "${tx.dateISO} • ${accountLabel(tx.accountId)}" + if (isCredit) " • دين" else "",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
+                        val movementColor = when {
+                            isTransfer -> MaterialTheme.colorScheme.primary
+                            isCredit -> GoldAccent
+                            isIn -> IncomeGreen
+                            else -> ExpenseRed
                         }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = movementColor.copy(alpha = 0.12f),
+                            border = BorderStroke(1.dp, movementColor.copy(alpha = 0.18f))
+                        ) {
+                            Icon(
+                                imageVector = when {
+                                    isTransfer -> Icons.Rounded.SwapHoriz
+                                    isCredit -> Icons.Rounded.CreditCard
+                                    isIn -> Icons.Rounded.ArrowDownward
+                                    else -> Icons.Rounded.ArrowUpward
+                                },
+                                contentDescription = null,
+                                tint = movementColor,
+                                modifier = Modifier.padding(6.dp).size(17.dp)
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(1.dp)
+                        ) {
+                            Text(
+                                tx.name,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "${tx.dateISO} • ${accountLabel(tx.accountId)}" + if (isCredit) " • دين" else "",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Column(
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
                                 text = "$prefix${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
                                 color = amtColor,
-                                modifier = Modifier.widthIn(max = 180.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier),
-                                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.ExtraBold,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Start,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Spacer(Modifier.weight(1f))
-                            val canEditStandalone = !isTransfer && !isCredit &&
-                                tx.transferId == null && tx.orderId == null && tx.homeDebtId == null &&
-                                tx.sewServiceId == null && tx.sewProjectId == null && tx.idempotencyKey == null &&
-                                tx.category !in setOf("sav", "sav_sew", "order_fabric_purchase", "order_refund", "loan_disbursement") &&
-                                !tx.name.startsWith("شراء مخزون خياطة:") &&
-                                !tx.name.startsWith("التزام شهري:") &&
-                                !tx.name.startsWith("قسط خدمات:") &&
-                                !tx.name.startsWith("قسط فاسيليتي:")
-                            if (canEditStandalone) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+                                val canEditStandalone = !isTransfer && !isCredit &&
+                                    tx.transferId == null && tx.orderId == null && tx.homeDebtId == null &&
+                                    tx.sewServiceId == null && tx.sewProjectId == null && tx.idempotencyKey == null &&
+                                    tx.category !in setOf("sav", "sav_sew", "order_fabric_purchase", "order_refund", "loan_disbursement") &&
+                                    !tx.name.startsWith("شراء مخزون خياطة:") &&
+                                    !tx.name.startsWith("التزام شهري:") &&
+                                    !tx.name.startsWith("قسط خدمات:") &&
+                                    !tx.name.startsWith("قسط فاسيليتي:")
+                                if (canEditStandalone) {
+                                    RecordActionIconButton(
+                                        onClick = {
+                                            editingTransaction = tx
+                                            editTransactionName = tx.name
+                                            editTransactionAmount = MoneyFormat.formatNumberOnly(tx.amountCents)
+                                            editTransactionAccount = if (tx.accountId == "sewing") "sewing" else "family"
+                                        },
+                                        icon = Icons.Rounded.Edit,
+                                        contentDescription = "تعديل العملية"
+                                    )
+                                }
                                 RecordActionIconButton(
-                                    onClick = {
-                                        editingTransaction = tx
-                                        editTransactionName = tx.name
-                                        editTransactionAmount = MoneyFormat.formatNumberOnly(tx.amountCents)
-                                        editTransactionAccount = if (tx.accountId == "sewing") "sewing" else "family"
-                                    },
-                                    icon = Icons.Rounded.Edit,
-                                    contentDescription = "تعديل العملية"
+                                    onClick = { viewModel.deleteTransaction(tx) },
+                                    icon = Icons.Rounded.DeleteOutline,
+                                    contentDescription = "حذف العملية",
+                                    destructive = true
                                 )
                             }
-                            RecordActionIconButton(
-                                onClick = { viewModel.deleteTransaction(tx) },
-                                icon = Icons.Rounded.DeleteOutline,
-                                contentDescription = "حذف العملية",
-                                destructive = true
-                            )
                         }
                     }
                 }
