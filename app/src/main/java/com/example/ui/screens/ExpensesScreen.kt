@@ -81,7 +81,6 @@ fun ExpensesScreen(
     viewModel: SandooqiViewModel
 ) {
     val privacy = state.settings.privacyMode
-    val darkFinance = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val appContext = LocalContext.current
     var subTab by remember { mutableIntStateOf(0) } // 0 = Expenses, 1 = Market List
     var selectedCatKey by remember { mutableStateOf("veg") }
@@ -394,10 +393,7 @@ fun ExpensesScreen(
             label = "expenses_subtab_transition"
         ) { targetSubTab ->
             LazyColumn(
-                modifier = Modifier.fillMaxSize().background(Brush.linearGradient(
-                    if (darkFinance) listOf(Color(0xFF071321), Color(0xFF101A35), Color(0xFF17152F), Color(0xFF081A25))
-                    else listOf(Color(0xFFF2F0FF), Color(0xFFEAF4FF), Color(0xFFF5F0FF), Color(0xFFEAF8F5))
-                )),
+                modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 136.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
