@@ -566,6 +566,9 @@ interface CreditorInvoiceItemDao {
     @Query("SELECT * FROM creditor_invoice_items WHERE debtId = :debtId LIMIT 1")
     suspend fun getByDebtId(debtId: Long): CreditorInvoiceItemEntity?
 
+    @Update
+    suspend fun update(item: CreditorInvoiceItemEntity)
+
     @Query("SELECT * FROM creditor_invoice_items ORDER BY id ASC")
     suspend fun getAll(): List<CreditorInvoiceItemEntity>
 
