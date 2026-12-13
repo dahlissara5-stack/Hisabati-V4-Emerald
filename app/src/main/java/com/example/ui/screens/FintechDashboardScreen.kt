@@ -32,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -872,7 +871,7 @@ private fun DashboardStat(
         shape = RoundedCornerShape(16.dp),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            Brush.linearGradient(listOf(accent.copy(alpha = 0.55f), border, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.28f)))
+            accent.copy(alpha = 0.55f)
         ),
         tonalElevation = 2.dp,
         shadowElevation = 5.dp
@@ -880,7 +879,7 @@ private fun DashboardStat(
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(
                 Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50))
-                    .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.55f), accent, MaterialTheme.colorScheme.tertiary)))
+                    .background(accent)
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
@@ -951,7 +950,7 @@ private fun DashboardExpenseDonut(
         shape = RoundedCornerShape(22.dp),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            Brush.linearGradient(listOf(Color(0xFF13C98A).copy(alpha = 0.5f), Color(0xFF168BFF).copy(alpha = 0.42f), MaterialTheme.colorScheme.outline))
+            MaterialTheme.colorScheme.outlineVariant
         ),
         tonalElevation = 2.dp,
         shadowElevation = 5.dp
@@ -1033,7 +1032,7 @@ private fun DashboardSmartAdvisor(insights: List<String>, privacy: Boolean) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
                     Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF168BFF), Color(0xFF13C98A)))),
+                        .background(Color(0xFF168BFF)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Color.White)
