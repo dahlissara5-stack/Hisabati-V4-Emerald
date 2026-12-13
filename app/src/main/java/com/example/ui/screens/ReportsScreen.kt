@@ -173,14 +173,7 @@ fun ReportsScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(Brush.linearGradient(
-            colors = listOf(
-                MaterialTheme.colorScheme.surface,
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.08f),
-                MaterialTheme.colorScheme.surface
-            )
-        )),
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
