@@ -66,6 +66,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         .filter { it.kind in setOf("home_debt", "bill_debt", "rent_out", "sew_debt_out") }
         .sumOf { it.paidCents.coerceAtLeast(0L) }
     val pendingMonthlyObligation = remember { mutableStateOf<ObligationEntity?>(null) }
+    var showDashboardDetails by remember { mutableStateOf(false) }
     val isDarkDashboard = state.settings.darkMode
     val dashboardBackground = MaterialTheme.colorScheme.background
     val activePalette = SandooqiPalettes.resolve(state.settings.themeStyle)
@@ -392,6 +393,15 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
+            TextButton(
+                onClick = { showDashboardDetails = !showDashboardDetails },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (showDashboardDetails) "إخفاء التفاصيل المالية" else "عرض التفاصيل المالية والتحليلات")
+            }
+        }
+        if (showDashboardDetails) {
+        item {
             DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
@@ -543,6 +553,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     )
                 }
             }
+        }
         }
         item {
             if (state.monthlyObligationsDue.isNotEmpty()) {
