@@ -1276,20 +1276,22 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             else "تم تسديد ${privacyMoney(applied)} لـ $creditor")
     }
 
-    fun paySingleDebt(debt: CreditorDebtEntity, requestId: String) = viewModelScope.launch {
+    fun paySingleDebt(debt: CreditorDebtEntity, paymentCents: Long, paymentDateISO: String, requestId: String) = viewModelScope.launch {
         val result = db.withTransaction {
             val current = debtDao.getById(debt.id)
             when {
                 current == null -> null
                 current.kind !in setOf("home_debt", "bill_debt", "rent_out", "home_debt_in", "rent_in", "personal_loan") -> -1L
                 requestId.isBlank() -> -2L
+                paymentCents <= 0L -> -3L
+                runCatching { java.time.LocalDate.parse(paymentDateISO) }.isFailure -> -4L
                 else -> {
                     val rem = max(0L, current.amountCents - current.paidCents)
-                    if (rem <= 0L) 0L else {
+                    if (rem <= 0L) 0L else if (paymentCents > rem) -3L else {
                         val isLoan = current.kind == "personal_loan"
                         val isReceivable = isLoan || current.kind == "home_debt_in" || current.kind == "rent_in"
                         val transactionId = txDao.insertIfNew(TransactionEntity(
-                            ym = DateUtils.currentYM(), dateISO = DateUtils.todayISO(),
+                            ym = paymentDateISO.take(7), dateISO = paymentDateISO,
                             accountId = "family",
                             type = if (isLoan) "transfer" else if (isReceivable) "in" else "out",
                             category = when {
@@ -1299,14 +1301,15 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                                 else -> "debt_payment"
                             },
                             name = if (isLoan) "استرجاع قرض من: ${current.creditor}" else if (isReceivable) "تحصيل بند (${current.item}) من: ${current.creditor}" else if (current.kind == "rent_out") "تسديد كراء (${current.item}) لـ: ${current.creditor}" else if (current.kind == "bill_debt") "تسديد فاتورة (${current.item}) لـ: ${current.creditor}" else "تسديد دين مشتريات (${current.item}) لـ: ${current.creditor}",
-                            amountCents = rem, creditor = current.creditor, homeDebtId = current.id,
+                            amountCents = paymentCents, creditor = current.creditor, homeDebtId = current.id,
                             transferFromAccountId = if (isLoan) "external" else null,
                             transferToAccountId = if (isLoan) "family" else null,
                             idempotencyKey = "single-debt-payment:$requestId"
                         ))
                         if (transactionId == -1L) 0L else {
-                            debtDao.update(current.copy(paidCents = current.amountCents, settled = true))
-                            rem
+                            val newPaid = current.paidCents + paymentCents
+                            debtDao.update(current.copy(paidCents = newPaid, settled = newPaid >= current.amountCents))
+                            paymentCents
                         }
                     }
                 }
@@ -1316,6 +1319,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             null -> showToast("الدين غير موجود")
             -1L -> showToast("نوع الدين غير مدعوم في هذه العملية")
             -2L -> showToast("تعذر التحقق من طلب الدفع")
+            -3L -> showToast("مبلغ التسديد غير صالح أو يتجاوز المتبقي")
+            -4L -> showToast("تاريخ التسديد غير صالح؛ استخدم YYYY-MM-DD")
             0L -> showToast("هذا الدين مسدد مسبقاً أو سبق تسجيل العملية")
             else -> showToast("تم تسجيل التسديد/التحصيل: ${privacyMoney(result)}")
         }
