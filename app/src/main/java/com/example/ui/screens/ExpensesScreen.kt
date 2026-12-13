@@ -120,7 +120,6 @@ fun ExpensesScreen(
         mutableStateOf(MoneyFormat.formatNumberOnly(state.settings.marketBudgetCents))
     }
     var recentSearch by remember { mutableStateOf("") }
-    var expandedExpenseIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var showMonthlyExpenseDetails by remember { mutableStateOf(false) }
     var currentDayISO by remember { mutableStateOf(DateUtils.todayISO()) }
     LaunchedEffect(Unit) {
@@ -1433,7 +1432,6 @@ fun ExpensesScreen(
                             }
                         }
                         items(hourList.sortedByDescending { it.createdAt }, key = { it.id }) { tx ->
-                        val expanded = tx.id in expandedExpenseIds
                         val linkedPhoto = tx.receiptUri.ifBlank { tx.homeDebtId?.let { debtsById[it]?.photoUri }.orEmpty() }
                         val fallbackCatDrawable = expenseCategoryToDrawable(tx.expenseCategory, tx.name)
                         val expenseSwipeState = rememberSwipeToDismissBoxState(
@@ -1547,64 +1545,6 @@ fun ExpensesScreen(
                                         contentDescription = "حذف المصروف",
                                         destructive = true
                                     )
-                                }
-                                TextButton(
-                                    onClick = {
-                                        expandedExpenseIds = if (expanded) expandedExpenseIds - tx.id else expandedExpenseIds + tx.id
-                                    },
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 28.dp),
-                                    contentPadding = PaddingValues(vertical = 0.dp, horizontal = 6.dp)
-                                ) {
-                                    Text(
-                                        if (expanded) "إخفاء التفاصيل" else "عرض التفاصيل",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Icon(
-                                        if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(17.dp)
-                                    )
-                                }
-                                if (expanded) {
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            DateUtils.formatDayHeader(tx.dateISO),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        Text(
-                                            when (tx.accountId) {
-                                                "sewing" -> "حساب الخياطة"
-                                                "personal" -> "الحساب الشخصي"
-                                                else -> "الحساب الرئيسي"
-                                            },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    if (tx.note.isNotBlank()) {
-                                        Text(
-                                            "ملاحظة: ${tx.note}",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    if (linkedPhoto.isNotBlank()) {
-                                        AsyncImage(
-                                            model = linkedPhoto,
-                                            contentDescription = "صورة إيصال المصروف",
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxWidth().heightIn(max = 150.dp)
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .clickable { previewReceiptUri = linkedPhoto }
-                                        )
-                                    }
                                 }
                             }
                         }
