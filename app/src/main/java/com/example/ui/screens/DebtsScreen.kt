@@ -1288,30 +1288,50 @@ fun DebtsScreen(
                                                         ?: state.debts.firstOrNull { it.id == invoiceItem.debtId }
                                                     val itemPaid = invoiceDebt?.paidCents ?: 0L
                                                     val itemRemaining = (invoiceItem.totalCents - itemPaid).coerceAtLeast(0L)
-                                                    Column(
-                                                        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, top = 3.dp, bottom = 3.dp),
-                                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                        verticalAlignment = Alignment.CenterVertically
                                                     ) {
-                                                        Text(invoiceItem.itemName, fontWeight = FontWeight.SemiBold)
-                                                        Text(
-                                                            "${invoiceItem.quantity} × ${MoneyFormat.formatDzd(invoiceItem.unitPriceCents, privacy)} = ${MoneyFormat.formatDzd(invoiceItem.totalCents, privacy)}",
-                                                            style = MaterialTheme.typography.bodySmall
-                                                        )
-                                                        Text(
-                                                            "المدفوع: ${MoneyFormat.formatDzd(itemPaid, privacy)}  •  المتبقي: ${MoneyFormat.formatDzd(itemRemaining, privacy)}",
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = if (itemRemaining > 0L) accentColor else IncomeGreen
-                                                        )
+                                                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                            Text(invoiceItem.itemName, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                                            Text(
+                                                                "المدفوع ${MoneyFormat.formatDzd(itemPaid, privacy)} • الباقي ${MoneyFormat.formatDzd(itemRemaining, privacy)}",
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                color = if (itemRemaining > 0L) accentColor else IncomeGreen,
+                                                                maxLines = 2
+                                                            )
+                                                        }
+                                                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                            Text(
+                                                                MoneyFormat.formatDzd(invoiceItem.totalCents, privacy),
+                                                                style = MaterialTheme.typography.bodySmall,
+                                                                fontWeight = FontWeight.Bold
+                                                            )
+                                                            Text(invoice.invoiceDateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                        }
                                                         if (itemRemaining > 0L && invoiceDebt != null) {
                                                             TextButton(
                                                                 onClick = {
                                                                     selectedPaymentDebt = invoiceDebt
                                                                     paymentAmount = MoneyFormat.formatNumberOnly(itemRemaining)
                                                                 },
-                                                                modifier = Modifier.align(Alignment.End)
-                                                            ) {
-                                                                Text("تسديد هذا الصنف")
-                                                            }
+                                                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
+                                                            ) { Text("تسديد") }
+                                                        }
+                                                        if (invoiceDebt != null) {
+                                                            RecordActionIconButton(
+                                                                onClick = {
+                                                                    editingDebt = invoiceDebt
+                                                                    editDebtCreditor = invoiceDebt.creditor
+                                                                    editDebtItem = invoiceDebt.item
+                                                                    editDebtAmount = MoneyFormat.formatNumberOnly(invoiceDebt.amountCents)
+                                                                    editDebtDue = invoiceDebt.dueDateISO
+                                                                    editDebtActivity = invoiceDebt.activity
+                                                                },
+                                                                icon = Icons.Rounded.Edit,
+                                                                contentDescription = "تعديل ${invoiceItem.itemName}"
+                                                            )
                                                         }
                                                     }
                                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
