@@ -675,13 +675,13 @@ fun TreasuryScreen(
                 val prefix = if (isIn) "+" else "-"
                 SandooqiCard {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
                         ) {
                             val movementColor = when {
                                 isTransfer -> MaterialTheme.colorScheme.primary
@@ -703,20 +703,20 @@ fun TreasuryScreen(
                                     },
                                     contentDescription = null,
                                     tint = movementColor,
-                                    modifier = Modifier.padding(9.dp).size(20.dp)
+                                    modifier = Modifier.padding(6.dp).size(16.dp)
                                 )
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     tx.name,
-                                    style = MaterialTheme.typography.titleSmall,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = "${tx.dateISO} • ${accountLabel(tx.accountId)}" + if (isCredit) " • دين" else "",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -732,7 +732,7 @@ fun TreasuryScreen(
                                 text = "$prefix${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
                                 color = amtColor,
                                 modifier = Modifier.widthIn(max = 180.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier),
-                                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.ExtraBold,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Start,
                                 maxLines = 1,
