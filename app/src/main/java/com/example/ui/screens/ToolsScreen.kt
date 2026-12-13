@@ -402,17 +402,11 @@ fun ToolsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
-                            )
-                        ),
-                        shape = RoundedCornerShape(24.dp)
+                        MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(18.dp)
                     )
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -706,77 +700,63 @@ private fun ToolsSectionTab(
     accent: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(15.dp)
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 76.dp),
+        modifier = modifier.heightIn(min = 68.dp),
         shape = shape,
-        color = if (selected) accent.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+        color = if (selected) accent.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface,
         border = androidx.compose.foundation.BorderStroke(
-            if (selected) 1.6.dp else 1.dp,
-            if (selected) accent.copy(alpha = 0.96f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.38f)
+            if (selected) 1.5.dp else 1.dp,
+            if (selected) accent else MaterialTheme.colorScheme.outlineVariant
         ),
-        tonalElevation = if (selected) 5.dp else 1.dp,
-        shadowElevation = if (selected) 8.dp else 2.dp
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .then(
-                    if (selected) Modifier.background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(
-                                accent.copy(alpha = 0.94f),
-                                accent.copy(alpha = 0.76f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.82f)
-                            )
-                        ),
-                        shape
-                    ) else Modifier
-                )
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = if (selected) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.20f)
-                    else accent.copy(alpha = 0.13f),
-                modifier = Modifier.size(36.dp)
+                shape = RoundedCornerShape(10.dp),
+                color = accent,
+                modifier = Modifier.size(34.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = if (selected) androidx.compose.ui.graphics.Color.White else accent,
-                        modifier = Modifier.size(21.dp)
+                        tint = androidx.compose.ui.graphics.Color.White,
+                        modifier = Modifier.size(19.dp)
                     )
                 }
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
                     text = title,
-                    color = if (selected) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    maxLines = 2
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Text(
                     text = subtitle,
-                    color = if (selected) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.86f)
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelSmall,
-                    maxLines = 2
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
             if (selected) {
                 Icon(
                     imageVector = Icons.Rounded.CheckCircle,
                     contentDescription = "القسم المحدد",
-                    tint = androidx.compose.ui.graphics.Color.White,
+                    tint = accent,
                     modifier = Modifier.size(18.dp)
                 )
             }
