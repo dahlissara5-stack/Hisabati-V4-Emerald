@@ -1872,6 +1872,9 @@ fun ExpensesScreen(
                             modifier = Modifier.heightIn(max = 280.dp)
                         ) {
                             marketProductSuggestions.forEach { product ->
+                                val suggestionImage = product.imageUri.takeIf {
+                                    it.isNotBlank() && it.trim() !in duplicateCatalogImageUris
+                                }.orEmpty()
                                 DropdownMenuItem(
                                     text = {
                                         Column {
@@ -1880,12 +1883,28 @@ fun ExpensesScreen(
                                         }
                                     },
                                     leadingIcon = {
-                                        AsyncImage(
-                                            model = product.imageUri.takeIf { it.isNotBlank() },
-                                            contentDescription = null,
-                                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)),
-                                            contentScale = ContentScale.Crop
-                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .size(40.dp)
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            if (suggestionImage.isNotBlank()) {
+                                                AsyncImage(
+                                                    model = suggestionImage,
+                                                    contentDescription = product.name,
+                                                    modifier = Modifier.fillMaxSize(),
+                                                    contentScale = ContentScale.Crop
+                                                )
+                                            } else {
+                                                Icon(
+                                                    Icons.Rounded.Inventory2,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
                                     },
                                     onClick = {
                                         selectedMarketProduct = product
