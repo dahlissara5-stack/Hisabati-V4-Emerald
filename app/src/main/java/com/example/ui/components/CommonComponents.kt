@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -595,35 +594,11 @@ fun EmptyStateCard(
             Box(
                 modifier = Modifier
                     .size(76.dp)
-                    .shadow(
-                        8.dp,
-                        iconShape,
-                        clip = false,
-                        ambientColor = accent.copy(alpha = 0.14f),
-                        spotColor = accent.copy(alpha = 0.24f)
-                    )
                     .clip(iconShape)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                accent.copy(alpha = 0.22f),
-                                iconContainer,
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)
-                            )
-                        )
-                    )
+                    .background(iconContainer)
                     .border(1.dp, accent.copy(alpha = 0.28f), iconShape),
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .padding(start = 10.dp, top = 8.dp)
-                        .width(22.dp)
-                        .height(2.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.60f))
-                )
                 Icon(
                     imageVector = icon,
                     contentDescription = title,
@@ -789,8 +764,8 @@ fun SandooqiActionButton(
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ),
         elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = 4.dp,
-            pressedElevation = 1.dp,
+            defaultElevation = 0.dp,
+            pressedElevation = 0.dp,
             disabledElevation = 0.dp
         ),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 11.dp),
