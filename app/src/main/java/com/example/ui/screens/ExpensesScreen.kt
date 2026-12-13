@@ -1611,7 +1611,6 @@ fun ExpensesScreen(
                         }
                         }
                         }
-                        }
                     }
                 }
             }
