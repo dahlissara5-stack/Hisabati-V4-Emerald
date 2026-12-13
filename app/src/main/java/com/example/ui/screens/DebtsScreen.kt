@@ -102,6 +102,7 @@ fun DebtsScreen(
     var editDebtAmount by remember { mutableStateOf("") }
     var editDebtDue by remember { mutableStateOf("") }
     var editDebtActivity by remember { mutableStateOf("") }
+    var editDebtActivityMenuExpanded by remember { mutableStateOf(false) }
 
 
     fun requestDelete(label: String, action: () -> Unit) {
@@ -2138,7 +2139,38 @@ fun DebtsScreen(
                         label = { Text("المبلغ بالدينار") }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     )
-                    OutlinedTextField(value = editDebtActivity, onValueChange = { editDebtActivity = it }, label = { Text("النشاط / التصنيف") }, singleLine = true)
+                    ExposedDropdownMenuBox(
+                        expanded = editDebtActivityMenuExpanded,
+                        onExpandedChange = { editDebtActivityMenuExpanded = it }
+                    ) {
+                        OutlinedTextField(
+                            value = editDebtActivity,
+                            onValueChange = {
+                                editDebtActivity = it
+                                editDebtActivityMenuExpanded = true
+                            },
+                            label = { Text("النشاط / التصنيف") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = editDebtActivityMenuExpanded) },
+                            singleLine = true,
+                            modifier = Modifier.menuAnchor().fillMaxWidth().testTag("edit_debt_activity_dropdown")
+                        )
+                        ExposedDropdownMenu(
+                            expanded = editDebtActivityMenuExpanded,
+                            onDismissRequest = { editDebtActivityMenuExpanded = false }
+                        ) {
+                            allDebtActivities
+                                .filter { it.contains(editDebtActivity, ignoreCase = true) }
+                                .forEach { activity ->
+                                    DropdownMenuItem(
+                                        text = { Text(activity) },
+                                        onClick = {
+                                            editDebtActivity = activity
+                                            editDebtActivityMenuExpanded = false
+                                        }
+                                    )
+                                }
+                        }
+                    }
                     OutlinedTextField(value = editDebtDue, onValueChange = { editDebtDue = it }, label = { Text("تاريخ الاستحقاق") }, singleLine = true)
                     Text("المدفوع سابقاً سيبقى محفوظاً. إذا كان قرضاً، سيُعدّل مبلغ الصرف معه.",
                         style = MaterialTheme.typography.bodySmall,
