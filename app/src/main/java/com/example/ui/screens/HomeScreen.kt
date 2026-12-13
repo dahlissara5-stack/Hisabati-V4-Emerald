@@ -150,7 +150,7 @@ fun HomeScreen(
         } else null
     }.sortedByDescending { it.second - it.third }.take(3)
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.34f), MaterialTheme.colorScheme.background))),
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -207,7 +207,7 @@ fun HomeScreen(
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 SectionHeader(
                     title = "الأقسام الرئيسية",
-                    subtitle = "وصول سريع بتصميم ثلاثي الأبعاد",
+                    subtitle = "وصول سريع إلى أهم الأقسام",
                     icon = Icons.Rounded.Apps
                 )
                 Column(
