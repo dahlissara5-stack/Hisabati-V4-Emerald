@@ -90,6 +90,7 @@ fun DebtsScreen(
     var editInvoiceCreditor by remember { mutableStateOf("") }
     var editInvoiceDate by remember { mutableStateOf("") }
     var editInvoiceActivity by remember { mutableStateOf("") }
+    var editInvoiceActivityMenuExpanded by remember { mutableStateOf(false) }
     val editInvoiceLines = remember { mutableStateListOf<InvoiceLineDraft>() }
     var invoicePaymentAmount by remember { mutableStateOf("") }
     var selectedPaymentOperation by remember { mutableStateOf<List<TransactionEntity>?>(null) }
@@ -2229,7 +2230,38 @@ fun DebtsScreen(
                 ) {
                     OutlinedTextField(value = editInvoiceCreditor, onValueChange = { editInvoiceCreditor = it }, label = { Text("اسم المحل") }, singleLine = true)
                     OutlinedTextField(value = editInvoiceDate, onValueChange = { editInvoiceDate = it }, label = { Text("التاريخ (YYYY-MM-DD)") }, singleLine = true)
-                    OutlinedTextField(value = editInvoiceActivity, onValueChange = { editInvoiceActivity = it }, label = { Text("التصنيف") }, singleLine = true)
+                    ExposedDropdownMenuBox(
+                        expanded = editInvoiceActivityMenuExpanded,
+                        onExpandedChange = { editInvoiceActivityMenuExpanded = it }
+                    ) {
+                        OutlinedTextField(
+                            value = editInvoiceActivity,
+                            onValueChange = {
+                                editInvoiceActivity = it
+                                editInvoiceActivityMenuExpanded = true
+                            },
+                            label = { Text("التصنيف") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = editInvoiceActivityMenuExpanded) },
+                            singleLine = true,
+                            modifier = Modifier.menuAnchor().fillMaxWidth().testTag("edit_invoice_activity_dropdown")
+                        )
+                        ExposedDropdownMenu(
+                            expanded = editInvoiceActivityMenuExpanded,
+                            onDismissRequest = { editInvoiceActivityMenuExpanded = false }
+                        ) {
+                            allDebtActivities
+                                .filter { it.contains(editInvoiceActivity, ignoreCase = true) }
+                                .forEach { activity ->
+                                    DropdownMenuItem(
+                                        text = { Text(activity) },
+                                        onClick = {
+                                            editInvoiceActivity = activity
+                                            editInvoiceActivityMenuExpanded = false
+                                        }
+                                    )
+                                }
+                        }
+                    }
                     Text("المواد", fontWeight = FontWeight.Bold)
                     editInvoiceLines.forEachIndexed { index, line ->
                         Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)) {
