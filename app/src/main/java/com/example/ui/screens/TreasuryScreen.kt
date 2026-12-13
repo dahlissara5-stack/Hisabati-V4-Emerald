@@ -6,9 +6,6 @@ import com.example.ui.components.FinanceAreaSwitcher
 import com.example.ui.components.RecordActionIconButton
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
@@ -49,7 +46,6 @@ fun TreasuryScreen(
 ) {
     val report = state.currentReport
     val privacy = state.settings.privacyMode
-    val darkFinance = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val familyHistory = (state.monthRecords.keys + state.transactions.filter { it.accountId == "family" || it.accountId == "personal" }.map { it.ym })
         .distinct().filter { it < state.currentYM }.sortedDescending().take(8).map { month ->
             month to LedgerCalculator.computeMonthlyReport(month, state.transactions, state.monthRecords, state.settings).family.balanceCents
@@ -122,10 +118,7 @@ fun TreasuryScreen(
     val totalExpenseSummaryCents = expenseSummary.sumOf { it.second }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(Brush.linearGradient(
-            if (darkFinance) listOf(Color(0xFF071321), Color(0xFF101A35), Color(0xFF17152F), Color(0xFF081A25))
-            else listOf(Color(0xFFF2F0FF), Color(0xFFEAF4FF), Color(0xFFF5F0FF), Color(0xFFEAF8F5))
-        )),
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 136.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -875,30 +868,19 @@ private fun AccountBalanceCard(
     }
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(testTag),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-        tonalElevation = 3.dp,
-        shadowElevation = 8.dp,
-        border = BorderStroke(
-            1.dp,
-            Brush.linearGradient(
-                listOf(
-                    accentColor.copy(alpha = 0.78f),
-                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.34f),
-                    accentColor.copy(alpha = 0.22f)
-                )
-            )
-        )
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.72f))
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Box(
-                Modifier.fillMaxWidth().height(5.dp).background(
-                    Brush.horizontalGradient(
-                        listOf(accentColor, MaterialTheme.colorScheme.tertiary, accentColor.copy(alpha = 0.45f))
-                    ),
+                Modifier.fillMaxWidth().height(4.dp).background(
+                    accentColor,
                     RoundedCornerShape(50)
                 )
             )
@@ -909,11 +891,11 @@ private fun AccountBalanceCard(
             ) {
                 Surface(
                     modifier = Modifier.size(50.dp),
-                    shape = RoundedCornerShape(17.dp),
-                    color = accentColor.copy(alpha = 0.13f),
-                    tonalElevation = 2.dp,
-                    shadowElevation = 3.dp,
-                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.32f))
+                    shape = RoundedCornerShape(14.dp),
+                    color = accentColor.copy(alpha = 0.12f),
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -982,7 +964,7 @@ private fun AccountBalanceCard(
             ) {
                 Surface(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = IncomeGreen.copy(alpha = 0.09f),
                     border = BorderStroke(1.dp, IncomeGreen.copy(alpha = 0.24f))
                 ) {
@@ -1006,7 +988,7 @@ private fun AccountBalanceCard(
                 }
                 Surface(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = ExpenseRed.copy(alpha = 0.08f),
                     border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.22f))
                 ) {
