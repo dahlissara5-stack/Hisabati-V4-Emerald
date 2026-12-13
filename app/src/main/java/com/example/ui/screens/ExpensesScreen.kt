@@ -121,6 +121,7 @@ fun ExpensesScreen(
     }
     var recentSearch by remember { mutableStateOf("") }
     var expandedExpenseIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var showMonthlyExpenseDetails by remember { mutableStateOf(false) }
     var currentDayISO by remember { mutableStateOf(DateUtils.todayISO()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -494,85 +495,112 @@ fun ExpensesScreen(
                                             color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary
                                         )
                                     }
-                                    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                    ) {
                                         Surface(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(11.dp),
                                             color = ExpenseRed.copy(alpha = 0.07f),
                                             border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.16f))
                                         ) {
-                                            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
-                                                Text("المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                Text(MoneyFormat.formatDzd(monthSpent, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = ExpenseRed)
-                                                Spacer(Modifier.height(4.dp))
+                                            Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                                                Text("المصروف", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                                                 Text(
-                                                    "تسديد الديون القديمة: ${MoneyFormat.formatDzd(monthDebtPayments, privacy)}",
+                                                    MoneyFormat.formatDzd(monthSpent, privacy),
                                                     modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = ExpenseRed,
+                                                    maxLines = 1
                                                 )
                                             }
                                         }
                                         Surface(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(11.dp),
                                             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
                                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
                                         ) {
-                                            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
-                                                Text("الميزانية المتاحة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                                                Text("المتاح", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                                                 Text(
                                                     MoneyFormat.formatDzd(monthAvailable, privacy),
                                                     modifier = (if (privacy) Modifier.blur(7.dp) else Modifier).testTag("family_budget_available_amount"),
-                                                    style = MaterialTheme.typography.titleMedium,
+                                                    style = MaterialTheme.typography.titleSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = if (monthAvailable < 0L) ExpenseRed else MaterialTheme.colorScheme.primary
+                                                    color = if (monthAvailable < 0L) ExpenseRed else MaterialTheme.colorScheme.primary,
+                                                    maxLines = 1
                                                 )
                                             }
                                         }
                                         Surface(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(11.dp),
                                             color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.06f),
                                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f))
                                         ) {
-                                            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
-                                                Text("إجمالي الموارد النقدية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                                                Text("الموارد", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                                                 Text(
                                                     MoneyFormat.formatDzd(monthCashResources, privacy),
                                                     modifier = (if (privacy) Modifier.blur(7.dp) else Modifier).testTag("family_budget_original_income_amount"),
-                                                    style = MaterialTheme.typography.titleMedium,
+                                                    style = MaterialTheme.typography.titleSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.tertiary
+                                                    color = MaterialTheme.colorScheme.tertiary,
+                                                    maxLines = 1
                                                 )
                                             }
                                         }
                                     }
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().height(12.dp)
-                                            .clip(RoundedCornerShape(50))
-                                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f))
+                                    TextButton(
+                                        onClick = { showMonthlyExpenseDetails = !showMonthlyExpenseDetails },
+                                        modifier = Modifier.align(Alignment.End)
                                     ) {
+                                        Icon(
+                                            if (showMonthlyExpenseDetails) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                            contentDescription = null
+                                        )
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(if (showMonthlyExpenseDetails) "إخفاء التفاصيل" else "عرض التفاصيل")
+                                    }
+                                    if (showMonthlyExpenseDetails) {
+                                        Text(
+                                            "تسديد الديون القديمة: ${MoneyFormat.formatDzd(monthDebtPayments, privacy)}",
+                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                         Box(
-                                            modifier = Modifier.fillMaxWidth(animatedProgress).fillMaxHeight()
+                                            modifier = Modifier.fillMaxWidth().height(10.dp)
                                                 .clip(RoundedCornerShape(50))
-                                                .background(Brush.horizontalGradient(
-                                                    if (progress >= 0.9f) listOf(ExpenseRed.copy(alpha = 0.78f), ExpenseRed)
-                                                    else listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, IncomeGreen)
-                                                ))
+                                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f))
+                                        ) {
+                                            Box(
+                                                modifier = Modifier.fillMaxWidth(animatedProgress).fillMaxHeight()
+                                                    .clip(RoundedCornerShape(50))
+                                                    .background(
+                                                        Brush.horizontalGradient(
+                                                            if (progress >= 0.9f) listOf(ExpenseRed.copy(alpha = 0.78f), ExpenseRed)
+                                                            else listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, IncomeGreen)
+                                                        )
+                                                    )
+                                            )
+                                        }
+                                        Text(
+                                            text = when {
+                                                monthAvailable < 0L -> "الرصيد النقدي الفعلي بالسالب بمقدار: ${MoneyFormat.formatDzd(-monthAvailable, privacy)}"
+                                                monthCashResources <= 0L -> "لا توجد موارد نقدية متاحة لهذا الشهر"
+                                                monthAvailable == 0L -> "لا يوجد رصيد نقدي متاح حالياً"
+                                                progress >= 0.9f -> "تنبيه: اقتربت من استهلاك ميزانية المصروفات الشهرية"
+                                                else -> "الرصيد النقدي المتاح الآن: ${MoneyFormat.formatDzd(monthAvailable, privacy)}"
+                                            },
+                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (monthAvailable < 0L || progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Text(
-                                        text = when {
-                                            monthAvailable < 0L -> "الرصيد النقدي الفعلي بالسالب بمقدار: ${MoneyFormat.formatDzd(-monthAvailable, privacy)}"
-                                            monthCashResources <= 0L -> "لا توجد موارد نقدية متاحة لهذا الشهر"
-                                            monthAvailable == 0L -> "لا يوجد رصيد نقدي متاح حالياً"
-                                            progress >= 0.9f -> "تنبيه: اقتربت من استهلاك ميزانية المصروفات الشهرية"
-                                            else -> "الرصيد النقدي المتاح الآن: ${MoneyFormat.formatDzd(monthAvailable, privacy)}"
-                                        }, modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = if (monthAvailable < 0L || progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
                                 }
                             }
                         }
