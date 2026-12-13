@@ -575,6 +575,9 @@ interface CreditorInvoiceItemDao {
     @Query("DELETE FROM creditor_invoice_items WHERE invoiceId = :invoiceId")
     suspend fun deleteForInvoice(invoiceId: Long)
 
+    @Query("DELETE FROM creditor_invoice_items WHERE debtId = :debtId")
+    suspend fun deleteByDebtId(debtId: Long)
+
     @Query("DELETE FROM creditor_invoice_items")
     suspend fun clearAll()
 }
