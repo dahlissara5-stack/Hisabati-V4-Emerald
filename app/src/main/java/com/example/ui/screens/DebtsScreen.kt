@@ -2308,11 +2308,18 @@ fun DebtsScreen(
             },
             confirmButton = {
                 Button(onClick = {
-                    viewModel.updateDebtRecord(
-                        debt.id, editDebtCreditor, editDebtItem,
-                        MoneyFormat.parseToCents(editDebtAmount) ?: 0L,
-                        editDebtDue, editDebtActivity
-                    )
+                    val editedAmountCents = MoneyFormat.parseToCents(editDebtAmount) ?: 0L
+                    if (state.creditorInvoiceItems.any { it.debtId == debt.id }) {
+                        viewModel.updateCreditorInvoiceItem(
+                            debt.id, editDebtCreditor, editDebtItem,
+                            editedAmountCents, editDebtDue, editDebtActivity
+                        )
+                    } else {
+                        viewModel.updateDebtRecord(
+                            debt.id, editDebtCreditor, editDebtItem,
+                            editedAmountCents, editDebtDue, editDebtActivity
+                        )
+                    }
                     editingDebt = null
                 }) { Text("حفظ التعديل") }
             },

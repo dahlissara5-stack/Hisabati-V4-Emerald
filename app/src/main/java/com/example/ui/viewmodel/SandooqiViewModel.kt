@@ -1091,6 +1091,77 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         if (result != null) showToast(result) else showToast("تم تعديل الفاتورة وأصنافها بنجاح")
     }
 
+    fun updateCreditorInvoiceItem(
+        debtId: Long,
+        creditor: String,
+        itemName: String,
+        amountCents: Long,
+        dueDateISO: String,
+        activity: String
+    ) = viewModelScope.launch {
+        val cleanCreditor = creditor.trim()
+        val cleanItem = itemName.trim()
+        val cleanActivity = activity.trim()
+        if (debtId <= 0L || cleanCreditor.isBlank() || cleanItem.isBlank() || amountCents <= 0L) {
+            showToast("أدخل اسم المحل والصنف ومبلغاً أكبر من الصفر")
+            return@launch
+        }
+        val result = db.withTransaction {
+            val invoiceItem = creditorInvoiceItemDao.getByDebtId(debtId)
+                ?: return@withTransaction "بند الفاتورة غير موجود"
+            val invoice = creditorInvoiceDao.getById(invoiceItem.invoiceId)
+                ?: return@withTransaction "الفاتورة المرتبطة بالبند غير موجودة"
+            val currentDebt = debtDao.getById(debtId)
+                ?: return@withTransaction "سجل الدين المرتبط بالبند غير موجود"
+            if (amountCents < currentDebt.paidCents) {
+                return@withTransaction "المبلغ الجديد أقل من إجمالي ما تم تسديده؛ لا يمكن حفظ التعديل"
+            }
+            if (cleanActivity !in (CatalogDefaults.defaultDebtActivities + uiState.value.settings.customDebtActivities)) {
+                return@withTransaction "اختر تصنيفاً صحيحاً للدين"
+            }
+            val invoiceItems = creditorInvoiceItemDao.getForInvoice(invoice.id)
+            if (invoiceItems.isEmpty()) return@withTransaction "لا تحتوي الفاتورة على أصناف"
+            val linkedDebts = invoiceItems.map { item ->
+                debtDao.getById(item.debtId)
+                    ?: return@withTransaction "تعذر مطابقة جميع أصناف الفاتورة مع سجلات الديون"
+            }
+            val updatedItem = invoiceItem.copy(
+                itemName = cleanItem,
+                totalCents = amountCents,
+                unitPriceCents = runCatching {
+                    BigDecimal.valueOf(amountCents)
+                        .divide(BigDecimal.valueOf(invoiceItem.quantity), 0, RoundingMode.HALF_UP)
+                        .longValueExact()
+                }.getOrElse { return@withTransaction "تعذر حساب سعر الوحدة الجديد" }
+            )
+            creditorInvoiceItemDao.update(updatedItem)
+            linkedDebts.forEach { linked ->
+                if (linked.id == debtId) {
+                    debtDao.update(linked.copy(
+                        creditor = cleanCreditor,
+                        item = cleanItem,
+                        activity = cleanActivity,
+                        amountCents = amountCents,
+                        dueDateISO = dueDateISO,
+                        settled = amountCents == linked.paidCents
+                    ))
+                } else if (linked.creditor != cleanCreditor) {
+                    debtDao.update(linked.copy(creditor = cleanCreditor))
+                }
+            }
+            val newInvoiceTotal = invoiceItems.fold(0L) { total, item ->
+                Math.addExact(total, if (item.debtId == debtId) amountCents else item.totalCents)
+            }
+            creditorInvoiceDao.update(invoice.copy(
+                creditor = cleanCreditor,
+                totalCents = newInvoiceTotal
+            ))
+            null
+        }
+        if (result != null) showToast(result)
+        else showToast("تم تعديل بند الدين مع الاحتفاظ بجميع التسديدات وسجلها")
+    }
+
     fun deleteCreditorInvoiceItem(debtId: Long) = viewModelScope.launch {
         val result = db.withTransaction {
             val invoiceItem = creditorInvoiceItemDao.getByDebtId(debtId)
