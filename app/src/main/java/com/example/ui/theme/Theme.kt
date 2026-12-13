@@ -37,11 +37,11 @@ object SandooqiPalettes {
     val emerald = SandooqiPaletteSpec(
         key = "emerald",
         label = "زمردي وأزرق كهربائي",
-        headerStart = Color(0xFF006B50),
-        headerEnd = Color(0xFF064FC4),
+        headerStart = Color(0xFF087F63),
+        headerEnd = Color(0xFF087BFF),
         darkHeaderStart = Color(0xFF061C19),
         darkHeaderEnd = Color(0xFF102A50),
-        lightPrimary = Color(0xFF08785A),
+        lightPrimary = Color(0xFF0A966F),
         lightContainer = Color(0xFFDDF8EC),
         darkPrimary = Color(0xFF49E7B5),
         darkContainer = Color(0xFF123D35),
@@ -278,10 +278,10 @@ fun resolveSandooqiShapes(appearanceStyle: String): Shapes = when (appearanceSty
         extraLarge = RoundedCornerShape(20.dp)
     )
     else -> Shapes(
-        small = RoundedCornerShape(12.dp),
-        medium = RoundedCornerShape(18.dp),
-        large = RoundedCornerShape(22.dp),
-        extraLarge = RoundedCornerShape(28.dp)
+        small = RoundedCornerShape(10.dp),
+        medium = RoundedCornerShape(16.dp),
+        large = RoundedCornerShape(20.dp),
+        extraLarge = RoundedCornerShape(24.dp)
     )
 }
 
