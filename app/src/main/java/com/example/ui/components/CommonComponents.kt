@@ -147,76 +147,58 @@ fun ScreenTitleBanner(
         colors = if (dark) {
             listOf(Color(0xFF071B19), Color(0xFF0B3440), Color(0xFF24134A))
         } else {
-            listOf(Color(0xFF07513D), Color(0xFF0756A8), Color(0xFF51218A))
+            listOf(Color(0xFF087F63), Color(0xFF087BFF), Color(0xFF8054D8))
         }
     )
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
         color = Color.Transparent,
-        tonalElevation = 1.dp,
-        shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        border = null,
         modifier = modifier.fillMaxWidth()
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(bannerBrush)
+                .padding(horizontal = 17.dp, vertical = 17.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 22.dp, y = (-28).dp)
-                    .size(120.dp)
-                    .clip(RoundedCornerShape(60.dp))
-                    .background(Color.White.copy(alpha = 0.055f))
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 17.dp, vertical = 17.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    .size(54.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color.White.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
             ) {
+                Icon(icon, contentDescription = title, tint = Color.White, modifier = Modifier.size(29.dp))
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color.White,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 2
+                )
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFEAF4FF),
+                    maxLines = 2
+                )
                 Box(
-                    modifier = Modifier
-                        .size(57.dp)
-                        .clip(RoundedCornerShape(19.dp))
-                        .background(
-                            Brush.linearGradient(
-                                listOf(Color(0xFFFFD783).copy(alpha = 0.28f), Color.White.copy(alpha = 0.10f))
-                            )
-                        )
-                        .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(19.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(icon, contentDescription = title, tint = Color(0xFFFFD783), modifier = Modifier.size(30.dp))
-                }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = Color.White,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 2
-                    )
-                    Text(
-                        subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFC6E5DA),
-                        maxLines = 2
-                    )
-                    Box(
-                        Modifier
-                            .width(38.dp)
-                            .height(3.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color(0xFFFFC857))
-                    )
-                }
+                    Modifier
+                        .width(38.dp)
+                        .height(3.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color(0xFFFFC857))
+                )
             }
         }
     }
