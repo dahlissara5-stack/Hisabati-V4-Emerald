@@ -103,98 +103,100 @@ fun LazyListScope.toolsSettingsTab(
     // Private GitHub release updater
     item { PrivateReleaseUpdaterCard() }
 
-    // Settings control-center overview: a clear visual entry point for the groups below.
+    // Flat settings control-center overview.
     item {
         Surface(
             modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
-            border = androidx.compose.foundation.BorderStroke(
-                1.dp,
-                Brush.linearGradient(
-                    listOf(ElectricBlue.copy(alpha = 0.72f), MaterialTheme.colorScheme.tertiary.copy(alpha = 0.58f), IncomeGreen.copy(alpha = 0.48f))
-                )
-            ),
-            shadowElevation = 10.dp
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp
         ) {
-            Box(
-                modifier = Modifier
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f),
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
-                            )
-                        )
-                    )
-                    .padding(18.dp)
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Surface(
-                            shape = RoundedCornerShape(17.dp),
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
-                        ) {
-                            Icon(
-                                Icons.Rounded.Tune,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(11.dp).size(27.dp)
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                "مركز التحكم والتخصيص",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                            Text(
-                                "إعدادات حساباتي وأمان بياناتك ومظهر التطبيق في مكان واحد",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)) {
-                            Text(
-                                "V${BuildConfig.VERSION_NAME}",
-                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
-                        SettingsOverviewPill(
-                            icon = Icons.Rounded.Fingerprint,
-                            label = if (biometricAvailable) "البصمة متاحة" else "البصمة غير متاحة",
-                            accent = if (biometricAvailable) IncomeGreen else GoldAccent,
-                            modifier = Modifier.weight(1f)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Icon(
+                            Icons.Rounded.Tune,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(10.dp).size(25.dp)
                         )
-                        SettingsOverviewPill(
-                            icon = Icons.Rounded.Language,
-                            label = when (state.settings.language) { "fr" -> "Français"; "en" -> "English"; else -> "العربية" },
-                            accent = ElectricBlue,
-                            modifier = Modifier.weight(1f)
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            "مركز التحكم والتخصيص",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            "إعدادات حساباتي وأمان بياناتك ومظهر التطبيق في مكان واحد",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Surface(
-                        shape = RoundedCornerShape(15.dp),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f)
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(Icons.Rounded.Storage, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
-                            Text(
-                                storageSummaryText,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Text(
+                            "V${BuildConfig.VERSION_NAME}",
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    SettingsOverviewPill(
+                        icon = Icons.Rounded.Fingerprint,
+                        label = if (biometricAvailable) "البصمة متاحة" else "البصمة غير متاحة",
+                        accent = if (biometricAvailable) IncomeGreen else GoldAccent,
+                        modifier = Modifier.weight(1f)
+                    )
+                    SettingsOverviewPill(
+                        icon = Icons.Rounded.Language,
+                        label = when (state.settings.language) { "fr" -> "Français"; "en" -> "English"; else -> "العربية" },
+                        accent = ElectricBlue,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            Icons.Rounded.Storage,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            storageSummaryText,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
