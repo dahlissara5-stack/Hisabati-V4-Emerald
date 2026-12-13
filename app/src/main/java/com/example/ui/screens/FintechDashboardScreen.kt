@@ -147,19 +147,19 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         modifier = Modifier.fillMaxSize().background(
             Brush.linearGradient(
                 if (isDarkDashboard) listOf(Color(0xFF071321), Color(0xFF101A35), Color(0xFF17152F), Color(0xFF081A25))
-                else listOf(Color(0xFFF2F0FF), Color(0xFFEAF4FF), Color(0xFFF5F0FF), Color(0xFFEAF8F5))
+                else listOf(Color(0xFFF0EAFE), Color(0xFFF8FAFF), Color(0xFFF2F7FF))
             )
         ),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         item {
             LiquidGlassPanel(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(28.dp)
             ) {
-                Box(Modifier.padding(horizontal = 20.dp, vertical = 17.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier .padding(horizontal = 18.dp, vertical = 13.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -233,8 +233,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                                 dashboardGradient
                             )
                         )
-                        .padding(horizontal = 18.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                         .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
                         Modifier.fillMaxWidth(),
@@ -242,7 +242,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("إجمالي الثروة", color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        BalanceEnergyOrb(modifier = Modifier.size(54.dp))
+                        BalanceEnergyOrb(modifier = Modifier.size(44.dp))
                     }
                     MoneyText(
                         cents = totalWealthCents,
@@ -255,8 +255,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         Modifier.fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
                             .background(Color.White.copy(alpha = 0.10f))
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                             .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text("أرصدة الحسابات", color = Color.White.copy(alpha = 0.82f), style = MaterialTheme.typography.labelMedium)
@@ -310,8 +310,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                                 .weight(1f)
                                 .clip(RoundedCornerShape(16.dp))
                                 .background(Color.White.copy(alpha = 0.13f))
-                                .padding(horizontal = 12.dp, vertical = 14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                 .padding(horizontal = 10.dp, vertical = 9.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null, tint = Color(0xFF6EE7B7), modifier = Modifier.size(18.dp))
@@ -784,12 +784,12 @@ private fun DashboardGlassCard(
     val glassColors = if (dark) {
         listOf(Color(0xE6112944), Color(0xD91A2850), Color(0xE6123544))
     } else {
-        listOf(Color(0xEFFFFFFF), Color(0xDCEAF2FF), Color(0xE8F2ECFF))
+        listOf(Color(0xF7FFFFFF), Color(0xF5F3FF), Color(0xFFF1F7FF))
     }
     val edgeColors = if (dark) {
         listOf(Color(0xCC69DFFF), Color(0x997C78FF), Color(0xCC55E8C0))
     } else {
-        listOf(Color(0xF2FFFFFF), Color(0xCC60A5FA), Color(0xCC9A7BFF))
+        listOf(Color(0xD9FFFFFF), Color(0x99B8D4FF), Color(0x99C8B8F5))
     }
     val glassBorder = androidx.compose.foundation.BorderStroke(
         1.dp,
@@ -805,12 +805,12 @@ private fun DashboardGlassCard(
                 Box(
                     Modifier.align(Alignment.TopEnd).size(156.dp).offset(x = 38.dp, y = (-62).dp)
                         .blur(34.dp)
-                        .background(Brush.radialGradient(listOf(edgeColors[0].copy(alpha = if (dark) 0.38f else 0.30f), Color.Transparent)), CircleShape)
+                        .background(Brush.radialGradient(listOf(edgeColors[0].copy(alpha = if (dark) 0.38f else 0.14f), Color.Transparent)), CircleShape)
                 )
                 Box(
                     Modifier.align(Alignment.BottomStart).size(128.dp).offset(x = (-44).dp, y = 54.dp)
                         .blur(30.dp)
-                        .background(Brush.radialGradient(listOf(edgeColors[2].copy(alpha = if (dark) 0.30f else 0.22f), Color.Transparent)), CircleShape)
+                        .background(Brush.radialGradient(listOf(edgeColors[2].copy(alpha = if (dark) 0.30f else 0.10f), Color.Transparent)), CircleShape)
                 )
                 Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(0.88f).height(1.5.dp).background(Brush.horizontalGradient(edgeColors)))
                 Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.72f).height(1.dp).background(Brush.horizontalGradient(edgeColors.map { it.copy(alpha = 0.42f) })))
