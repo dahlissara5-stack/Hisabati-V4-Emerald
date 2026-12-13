@@ -257,35 +257,17 @@ fun SandooqiBottomNav(
         val itemWidth = ((maxWidth - 16.dp - labelExtraWidth - 8.dp) / visibleTabs.size)
             .coerceIn(34.dp, 48.dp)
         Surface(
-            color = scheme.surface.copy(alpha = 0.58f),
+            color = scheme.surface,
             contentColor = scheme.onSurface,
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(24.dp),
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
-            border = BorderStroke(
-                1.dp,
-                Brush.linearGradient(
-                    listOf(
-                        Color.White.copy(alpha = 0.78f),
-                        HotBlue.copy(alpha = 0.34f),
-                        VividViolet.copy(alpha = 0.30f),
-                        Color.White.copy(alpha = 0.16f)
-                    )
-                )
-            ),
-            modifier = Modifier.shadow(24.dp, RoundedCornerShape(30.dp), clip = false)
+            border = BorderStroke(1.dp, scheme.outlineVariant),
+            modifier = Modifier
         ) {
             Row(
                 modifier = Modifier
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                Color.White.copy(alpha = if (scheme.background.luminance() < 0.35f) 0.10f else 0.62f),
-                                HotBlue.copy(alpha = if (scheme.background.luminance() < 0.35f) 0.08f else 0.035f),
-                                VividViolet.copy(alpha = if (scheme.background.luminance() < 0.35f) 0.07f else 0.025f)
-                            )
-                        )
-                    )
+                    .background(scheme.surface)
                     .padding(horizontal = 4.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -328,18 +310,9 @@ private fun NavPrimaryItem(
             .height(48.dp)
             .testTag("nav_tab_${tab.route}"),
         shape = RoundedCornerShape(20.dp),
-        color = if (selected) scheme.primary.copy(alpha = 0.18f) else Color.Transparent,
-        contentColor = if (selected) scheme.primary else scheme.onSurfaceVariant,
-        border = if (selected) BorderStroke(
-            1.dp,
-            Brush.linearGradient(
-                listOf(
-                    Color.White.copy(alpha = 0.72f),
-                    HotBlue.copy(alpha = 0.52f),
-                    VividViolet.copy(alpha = 0.42f)
-                )
-            )
-        ) else null,
+        color = if (selected) scheme.primaryContainer else Color.Transparent,
+        contentColor = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+        border = if (selected) BorderStroke(1.dp, scheme.primary) else null,
         tonalElevation = 0.dp
     ) {
         Row(
