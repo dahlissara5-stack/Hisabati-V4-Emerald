@@ -54,70 +54,24 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    // Palette-aware glass treatment: card depth and highlights follow the
-    // active Material color scheme without changing any stored theme settings.
-    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val cardShape = MaterialTheme.shapes.large
-    val palettePrimary = MaterialTheme.colorScheme.primary
-    val paletteSecondary = MaterialTheme.colorScheme.secondary
-    val paletteTertiary = MaterialTheme.colorScheme.tertiary
-    val glassBase = if (lightSurface) Color(0xEFFFFFFF) else containerColor.copy(alpha = 0.82f)
-    val cardBrush = Brush.linearGradient(
-        colors = listOf(
-            glassBase,
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (lightSurface) 0.48f else 0.62f),
-            containerColor.copy(alpha = if (lightSurface) 0.84f else 0.90f)
-        ),
-        start = Offset.Zero,
-        end = Offset.Infinite
-    )
-    // Respect each card's requested outline tint and give list/card groups a clearer edge.
-    val cardBorder = borderColor.copy(alpha = if (lightSurface) 0.34f else 0.46f)
-    val cardHighlight = if (lightSurface) paletteSecondary else paletteTertiary
+    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
         shape = cardShape,
-        color = Color.Transparent,
+        color = containerColor,
         tonalElevation = 0.dp,
-        shadowElevation = if (lightSurface) 7.dp else 6.dp,
-        border = BorderStroke(1.dp, Brush.linearGradient(listOf(cardBorder, paletteSecondary.copy(alpha = 0.38f), cardHighlight.copy(alpha = 0.58f)))),
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, borderColor.copy(alpha = if (lightSurface) 0.72f else 0.58f)),
         modifier = modifier.fillMaxWidth()
     ) {
-        Box(
-            modifier = Modifier.fillMaxWidth().clip(cardShape).background(cardBrush)
-        ) {
-            // Decorative glass glows must not participate in intrinsic measurement.
-            // Otherwise their 142dp/112dp sizes force short transaction cards to become tall.
-            Box(Modifier.matchParentSize()) {
-                Box(
-                    Modifier.align(Alignment.TopEnd).size(142.dp).offset(x = 38.dp, y = (-58).dp).blur(32.dp)
-                        .background(Brush.radialGradient(listOf(cardHighlight.copy(alpha = if (lightSurface) 0.24f else 0.34f), Color.Transparent)), CircleShape)
-                )
-                Box(
-                    Modifier.align(Alignment.BottomStart).size(112.dp).offset(x = (-42).dp, y = 52.dp).blur(28.dp)
-                        .background(Brush.radialGradient(listOf(palettePrimary.copy(alpha = if (lightSurface) 0.14f else 0.26f), Color.Transparent)), CircleShape)
-                )
-                // A restrained specular rim makes the surface read as glass without
-                // adding height or changing the width of any existing content row.
-                Box(
-                    Modifier.align(Alignment.TopCenter).fillMaxWidth(0.86f).height(1.5.dp)
-                        .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (lightSurface) 0.98f else 0.72f), cardHighlight.copy(alpha = 0.58f), Color.Transparent)))
-                )
-                Box(
-                    Modifier.align(Alignment.CenterStart).fillMaxHeight(0.72f).width(1.dp)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (lightSurface) 0.48f else 0.24f), Color.Transparent)))
-                )
-                Box(
-                    Modifier.align(Alignment.BottomEnd).fillMaxWidth(0.58f).height(1.dp)
-                        .background(Brush.horizontalGradient(listOf(Color.Transparent, paletteSecondary.copy(alpha = if (lightSurface) 0.20f else 0.30f), Color.Transparent)))
-                )
-            }
-            Column(
-                modifier = Modifier.fillMaxWidth().animateContentSize(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)),
-                content = content
-            )
-        }
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .animateContentSize(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)),
+            content = content
+        )
     }
 }
+
 @Composable
 fun SectionHeader(
     title: String,
@@ -377,33 +331,19 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    val glyphShape = RoundedCornerShape(17.dp)
+    val glyphShape = RoundedCornerShape(13.dp)
     Box(
         modifier = modifier
-            .shadow(10.dp, glyphShape, ambientColor = tint.copy(alpha = 0.16f), spotColor = tint.copy(alpha = 0.28f))
             .clip(glyphShape)
-            .background(
-                Brush.linearGradient(
-                    listOf(Color.White.copy(alpha = 0.92f), tint.copy(alpha = 0.24f), tint.copy(alpha = 0.10f))
-                )
-            )
-            .border(1.dp, tint.copy(alpha = 0.48f), glyphShape),
+            .background(tint.copy(alpha = 0.12f))
+            .border(1.dp, tint.copy(alpha = 0.30f), glyphShape),
         contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 6.dp, top = 5.dp)
-                .fillMaxWidth(0.42f)
-                .height(2.dp)
-                .clip(RoundedCornerShape(50))
-                .background(Color.White.copy(alpha = 0.52f))
-        )
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.fillMaxSize(0.62f)
+            modifier = Modifier.fillMaxSize(0.60f)
         )
     }
 }
@@ -473,22 +413,12 @@ fun StatTile(
     privacyMode: Boolean = false,
     compact: Boolean = false
 ) {
-    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = containerColor,
-        tonalElevation = if (lightSurface) 1.dp else 2.dp,
-        shadowElevation = if (lightSurface) 3.dp else 2.dp,
-        border = BorderStroke(
-            1.dp,
-            Brush.linearGradient(
-                listOf(
-                    accentColor.copy(alpha = if (lightSurface) 0.34f else 0.42f),
-                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.28f),
-                    accentColor.copy(alpha = if (lightSurface) 0.22f else 0.34f)
-                )
-            )
-        ),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.32f)),
         modifier = modifier
     ) {
         Row(
