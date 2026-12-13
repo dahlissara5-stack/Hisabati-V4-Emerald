@@ -93,6 +93,9 @@ fun DebtsScreen(
     var editInvoiceActivityMenuExpanded by remember { mutableStateOf(false) }
     val editInvoiceLines = remember { mutableStateListOf<InvoiceLineDraft>() }
     var invoicePaymentAmount by remember { mutableStateOf("") }
+    var selectedSingleDebtPayment by remember { mutableStateOf<CreditorDebtEntity?>(null) }
+    var singleDebtPaymentAmount by remember { mutableStateOf("") }
+    var singleDebtPaymentDate by remember { mutableStateOf("") }
     var selectedPaymentOperation by remember { mutableStateOf<List<TransactionEntity>?>(null) }
     var previewPhotoUri by remember { mutableStateOf<String?>(null) }
     var pendingDeleteLabel by remember { mutableStateOf<String?>(null) }
@@ -1173,7 +1176,11 @@ fun DebtsScreen(
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 if (remItem > 0L) {
                                                     OutlinedButton(
-                                                        onClick = { viewModel.paySingleDebt(d, java.util.UUID.randomUUID().toString()) },
+                                                        onClick = {
+                                                            selectedSingleDebtPayment = d
+                                                            singleDebtPaymentAmount = MoneyFormat.formatNumberOnly(remItem)
+                                                            singleDebtPaymentDate = DateUtils.todayISO()
+                                                        },
                                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                                         modifier = Modifier.heightIn(min = 40.dp).testTag("pay_single_debt_${d.id}")
                                                     ) {
@@ -2426,6 +2433,68 @@ fun DebtsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { selectedPaymentOperation = null }) { Text("إغلاق") }
+            }
+        )
+    }
+
+    if (selectedSingleDebtPayment != null) {
+        val debt = selectedSingleDebtPayment!!
+        val remaining = (debt.amountCents - debt.paidCents).coerceAtLeast(0L)
+        val paymentAmount = MoneyFormat.parseToCents(singleDebtPaymentAmount) ?: 0L
+        val validPaymentDate = runCatching { java.time.LocalDate.parse(singleDebtPaymentDate) }.isSuccess
+        AlertDialog(
+            onDismissRequest = {
+                selectedSingleDebtPayment = null
+                singleDebtPaymentAmount = ""
+                singleDebtPaymentDate = ""
+            },
+            title = { Text("تسديد البند") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(debt.creditor, fontWeight = FontWeight.Bold)
+                    Text(debt.item, style = MaterialTheme.typography.bodyMedium)
+                    Text("المتبقي: ${MoneyFormat.formatDzd(remaining, privacy)}", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    OutlinedTextField(
+                        value = singleDebtPaymentAmount,
+                        onValueChange = { singleDebtPaymentAmount = it },
+                        label = { Text("مبلغ التسديد (دج)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth().testTag("single_debt_payment_amount")
+                    )
+                    OutlinedTextField(
+                        value = singleDebtPaymentDate,
+                        onValueChange = { singleDebtPaymentDate = it },
+                        label = { Text("تاريخ التسديد (YYYY-MM-DD)") },
+                        placeholder = { Text(DateUtils.todayISO()) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                        modifier = Modifier.fillMaxWidth().testTag("single_debt_payment_date")
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.paySingleDebt(
+                            debt = debt,
+                            paymentCents = paymentAmount,
+                            paymentDateISO = singleDebtPaymentDate,
+                            requestId = java.util.UUID.randomUUID().toString()
+                        )
+                        selectedSingleDebtPayment = null
+                        singleDebtPaymentAmount = ""
+                        singleDebtPaymentDate = ""
+                    },
+                    enabled = paymentAmount in 1L..remaining && validPaymentDate
+                ) { Text("تأكيد التسديد") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    selectedSingleDebtPayment = null
+                    singleDebtPaymentAmount = ""
+                    singleDebtPaymentDate = ""
+                }) { Text("إلغاء") }
             }
         )
     }
