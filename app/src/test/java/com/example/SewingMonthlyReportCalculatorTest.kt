@@ -46,11 +46,11 @@ class SewingMonthlyReportCalculatorTest {
         assertEquals(2, report.serviceCount)
         assertEquals(2, report.uniqueClients)
         assertEquals(15_000L, report.salesCents)
-        assertEquals(2_700L, report.costsCents)
+        assertEquals(12_700L, report.costsCents)
         assertEquals(8_500L, report.collectedCents)
         assertEquals(6_500L, report.receivablesCents)
-        assertEquals(12_300L, report.expectedNetCents)
-        assertEquals(5_800L, report.realizedNetCents)
+        assertEquals(2_300L, report.expectedNetCents)
+        assertEquals(-4_200L, report.realizedNetCents)
     }
     @Test
     fun cancelledOrderKeepsOnlyItsRemainingRecordedMaterialCost() {
