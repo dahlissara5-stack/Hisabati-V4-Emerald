@@ -141,8 +141,10 @@ private fun SewingFinanceDashboardAndCashbox(
     val monthOrderSales = remember(monthOrders) { monthOrders.sumOf { it.totalCents } }
     val monthOrderCosts = remember(state.orders, reportYm) { state.orders.filter { it.dateISO.startsWith(reportYm) }.sumOf { it.materialCostCents } }
     val monthServiceSales = remember(monthServices) { monthServices.sumOf { it.priceCents } }
-    val monthServiceCosts = remember(monthServices) {
-        monthServices.sumOf { it.threadCostCents + it.suppliesCostCents }
+    // Cancelled services are excluded from sales, but their recorded consumable costs remain real costs.
+    val monthServiceCosts = remember(state.sewServices, reportYm) {
+        state.sewServices.filter { it.ym == reportYm }
+            .sumOf { it.threadCostCents + it.suppliesCostCents }
     }
     val monthServiceCollected = remember(monthServices) {
         monthServices.sumOf { it.paidCents.coerceAtLeast(0L) }

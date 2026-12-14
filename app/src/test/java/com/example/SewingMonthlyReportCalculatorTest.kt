@@ -71,5 +71,25 @@ class SewingMonthlyReportCalculatorTest {
         assertEquals(-800L, report.expectedNetCents)
         assertEquals(-800L, report.realizedNetCents)
     }
-}
 
+    @Test
+    fun cancelledServiceKeepsItsRecordedConsumableCosts() {
+        val services = listOf(
+            SewServiceEntity(
+                client = "مريم", item = "تعديل", priceCents = 2_000L,
+                threadCostCents = 120L, suppliesCostCents = 80L,
+                paidCents = 0L, dateISO = "2026-12-05", ym = "2026-12",
+                isCancelled = true
+            )
+        )
+
+        val report = SewingMonthlyReportCalculator.calculate("2026-12", emptyList(), services)
+
+        assertEquals(0, report.serviceCount)
+        assertEquals(0L, report.salesCents)
+        assertEquals(0L, report.collectedCents)
+        assertEquals(200L, report.costsCents)
+        assertEquals(-200L, report.expectedNetCents)
+        assertEquals(-200L, report.realizedNetCents)
+    }
+}
