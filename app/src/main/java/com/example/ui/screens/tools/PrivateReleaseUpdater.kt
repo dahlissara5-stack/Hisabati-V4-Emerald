@@ -40,6 +40,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import com.example.BuildConfig
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.SandooqiCard
@@ -66,7 +67,8 @@ internal data class PrivateRelease(
     val notes: String,
     val assetId: Long,
     val assetSize: Long,
-    val sha256: String
+    val sha256: String,
+    val assetName: String
 )
 
 @Composable
@@ -81,6 +83,9 @@ fun PrivateReleaseUpdaterCard() {
     var release by remember { mutableStateOf<PrivateRelease?>(null) }
     var newerVersion by remember { mutableStateOf(false) }
     var downloadedApk by remember { mutableStateOf<File?>(null) }
+    var rollbackReleases by remember { mutableStateOf<List<PrivateRelease>>(emptyList()) }
+    var showRollbackMenu by remember { mutableStateOf(false) }
+    var selectedRollback by remember { mutableStateOf(false) }
 
     fun checkForUpdates() {
         scope.launch {
@@ -102,6 +107,8 @@ fun PrivateReleaseUpdaterCard() {
                     PrivateReleaseClient.fetchLatestRelease(token)
                 }
                 release = found
+                rollbackReleases = withContext(Dispatchers.IO) { PrivateReleaseClient.fetchRollbackReleases(token) }
+                selectedRollback = false
                 newerVersion = isVersionNewer(found.tag, BuildConfig.VERSION_NAME)
                 downloadedApk = null
                 status = if (newerVersion) {
@@ -192,13 +199,39 @@ fun PrivateReleaseUpdaterCard() {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(4.dp))
         }
+        if (rollbackReleases.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            androidx.compose.foundation.layout.Box {
+                OutlinedButton(onClick = { showRollbackMenu = true }, enabled = !busy) {
+                    Text("الرجوع إلى نسخة سابقة")
+                }
+                androidx.compose.material3.DropdownMenu(
+                    expanded = showRollbackMenu,
+                    onDismissRequest = { showRollbackMenu = false }
+                ) {
+                    rollbackReleases.forEach { previous ->
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text("الإصدار ${previous.tag.removePrefix("v")}") },
+                            onClick = {
+                                release = previous
+                                selectedRollback = true
+                                newerVersion = false
+                                downloadedApk = null
+                                showRollbackMenu = false
+                                status = "اخترت الرجوع إلى ${previous.tag}. نزّل الملف ثم وافق على التثبيت."
+                            }
+                        )
+                    }
+                }
+            }
+        }
         Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         release?.let { info ->
             if (info.notes.isNotBlank()) {
                 Text(info.title.ifBlank { info.tag }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Text(info.notes, style = MaterialTheme.typography.bodySmall, maxLines = 7)
             }
-            if (newerVersion && downloadedApk == null) {
+            if ((newerVersion || selectedRollback) && downloadedApk == null) {
                 Button(
                     onClick = {
                         scope.launch {
@@ -366,8 +399,50 @@ internal object PrivateReleaseClient {
                     .takeIf { it.startsWith("sha256:") }
                     ?.removePrefix("sha256:")
                     ?.takeIf { it.matches(Regex("[0-9a-fA-F]{64}")) }
-                    ?: error("لا يحتوي ملف APK على بصمة SHA-256 صالحة؛ أوقفت التحديث للحماية.")
+                    ?: error("لا يحتوي ملف APK على بصمة SHA-256 صالحة؛ أوقفت التحديث للحماية."),
+                assetName = asset.optString("name")
             )
+        }
+    }
+
+    fun fetchRollbackReleases(token: String): List<PrivateRelease> {
+        val request = Request.Builder()
+            .url(RELEASE_API)
+            .header("Authorization", "Bearer $token")
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("User-Agent", "Hisabati-Emerald-Updater")
+            .get()
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) error("تعذر جلب النسخ السابقة (HTTP ${response.code}).")
+            val json = JSONObject(response.body?.string() ?: error("استجابة GitHub فارغة."))
+            val assets = json.optJSONArray("assets") ?: return emptyList()
+            val prefix = if (BuildConfig.APPLICATION_ID.endsWith(".second")) {
+                "ZZZ-Hisabati-V4-Emerald-App2-Rollback-"
+            } else {
+                "Hisabati-V4-Emerald-Rollback-"
+            }
+            val result = mutableListOf<PrivateRelease>()
+            for (index in 0 until assets.length()) {
+                val asset = assets.optJSONObject(index) ?: continue
+                val name = asset.optString("name")
+                if (!name.startsWith(prefix) || !name.endsWith("-Release.apk")) continue
+                val oldTag = name.removePrefix(prefix).removeSuffix("-Release.apk")
+                val digest = asset.optString("digest").removePrefix("sha256:")
+                if (!oldTag.matches(Regex("v[0-9]+(\\.[0-9]+)*")) ||
+                    !digest.matches(Regex("[0-9a-fA-F]{64}"))) continue
+                result += PrivateRelease(
+                    tag = oldTag,
+                    title = "نسخة سابقة $oldTag",
+                    notes = "نسخة رجوع مبنية من مصدر الإصدار $oldTag.",
+                    assetId = asset.getLong("id"),
+                    assetSize = asset.optLong("size"),
+                    sha256 = digest,
+                    assetName = name
+                )
+            }
+            return result.sortedWith(compareByDescending { it.tag })
         }
     }
 
@@ -381,12 +456,7 @@ internal object PrivateReleaseClient {
             .get()
             .build()
         val folder = File(context.cacheDir, "updates").apply { mkdirs() }
-        val assetName = if (BuildConfig.APPLICATION_ID.endsWith(".second")) {
-            "Hisabati-V4-Emerald-App2-Release.apk"
-        } else {
-            "Hisabati-V4-Emerald-Release.apk"
-        }
-        val destination = File(folder, assetName)
+        val destination = File(folder, release.assetName)
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
                 throw IllegalStateException("فشل تنزيل ملف APK من GitHub (HTTP ${response.code}).")
@@ -410,6 +480,17 @@ internal object PrivateReleaseClient {
         if (destination.length() < 1_000_000L) {
             destination.delete()
             error("ملف APK الذي تم تنزيله أصغر من المتوقع.")
+        }
+        val archive = context.packageManager.getPackageArchiveInfo(destination.absolutePath, 0)
+            ?: run { destination.delete(); error("ملف APK غير صالح.") }
+        if (archive.packageName != context.packageName) {
+            destination.delete()
+            error("ملف APK لا يخص نسخة التطبيق المثبتة؛ أوقفت العملية لحماية بياناتك.")
+        }
+        val installedCode = PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(context.packageName, 0))
+        if (PackageInfoCompat.getLongVersionCode(archive) < installedCode) {
+            destination.delete()
+            error("رقم تثبيت هذه النسخة أقدم من المثبت. لا يمكن الرجوع إليها بأمان.")
         }
         return destination
     }
