@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -314,22 +315,12 @@ fun DebtsScreen(
                     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             StatTile(
-                                label = "ديون مفتوحة (عليه)",
-                                value = MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents, privacy),
-                                accentColor = ExpenseRed,
-                                icon = Icons.Rounded.TrendingUp,
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                modifier = Modifier.weight(1f),
-                                privacyMode = privacy,
-                                compact = true
-                            )
-                            StatTile(
                                 label = "مستحقات وكراء (له)",
                                 value = MoneyFormat.formatDzd(state.openRentReceivablesCents, privacy),
                                 accentColor = IncomeGreen,
                                 icon = Icons.Rounded.AccountBalanceWallet,
                                 containerColor = MaterialTheme.colorScheme.surface,
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.fillMaxWidth(),
                                 privacyMode = privacy,
                                 compact = true
                             )
@@ -996,7 +987,10 @@ fun DebtsScreen(
                         var expanded by remember { mutableStateOf(false) }
                         val accentColor = if (isRec) IncomeGreen else ExpenseRed
                         val activityTag = group.debts.firstOrNull()?.activity?.takeIf { it.isNotBlank() } ?: "عام"
-                        SandooqiCard {
+                        SandooqiCard(
+                            modifier = Modifier.shadow(9.dp, MaterialTheme.shapes.large),
+                            borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f)
+                        ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1056,7 +1050,7 @@ fun DebtsScreen(
                                                 modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                                 style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                                                 fontWeight = FontWeight.Bold,
-                                                color = if (group.remainingCents > 0L) accentColor else IncomeGreen,
+                                                color = if (group.remainingCents > 0L) ExpenseRed else IncomeGreen,
                                                 maxLines = 2,
                                                 softWrap = true,
                                                 textAlign = TextAlign.Center
@@ -1082,7 +1076,7 @@ fun DebtsScreen(
                                                 modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                                 style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                                                 fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onSurface,
+                                                color = GoldAccent,
                                                 maxLines = 2,
                                                 softWrap = true,
                                                 textAlign = TextAlign.Center
@@ -1166,7 +1160,7 @@ fun DebtsScreen(
                                                         Text(
                                                             MoneyFormat.formatDzd(d.amountCents, privacy),
                                                             style = MaterialTheme.typography.labelSmall,
-                                                            color = MaterialTheme.colorScheme.primary,
+                                                            color = GoldAccent,
                                                             fontWeight = FontWeight.Bold,
                                                             modifier = if (privacy) Modifier.blur(7.dp) else Modifier
                                                         )
