@@ -16,7 +16,6 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.example.data.local.CreditorDebtEntity
 import com.example.data.local.TransactionEntity
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
@@ -64,12 +63,6 @@ internal fun DebtManagementCenter(state: SandooqiUiState, privacyMode: Boolean) 
             .sortedByDescending { operation -> operation.maxOfOrNull { it.createdAt } ?: 0L }
             .take(4)
             .toList()
-    }
-    val trackedDebts = remember(state.debts) {
-        state.debts.filter { it.amountCents > it.paidCents && it.amountCents > 0L }
-            .sortedWith(compareBy<CreditorDebtEntity> { if (it.dueDateISO.isBlank()) "9999-99-99" else it.dueDateISO }
-                .thenByDescending { it.amountCents - it.paidCents })
-            .take(6)
     }
     val monthlyPayment = MoneyFormat.parseToCents(monthlyPaymentText) ?: 0L
     val months = if (monthlyPayment > 0L && payable > 0L) ceil(payable.toDouble() / monthlyPayment).toInt() else 0
@@ -129,36 +122,11 @@ internal fun DebtManagementCenter(state: SandooqiUiState, privacyMode: Boolean) 
                     }
                 }
             }
-            if (trackedDebts.isNotEmpty()) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Text("متابعة الديون المفتوحة", fontWeight = FontWeight.Bold)
-                trackedDebts.forEach { debt ->
-                    val remaining = (debt.amountCents - debt.paidCents).coerceAtLeast(0L)
-                    val isReceivable = debt.kind in receivableKinds
-                    val debtColor = if (isReceivable) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column(Modifier.weight(1f)) {
-                                Text(debt.creditor, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
-                                Text(debt.item, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-                            }
-                            Text(MoneyFormat.formatDzd(remaining, privacyMode), modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, color = debtColor, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
-                        }
-                        Text("الأصل ${MoneyFormat.formatDzd(debt.amountCents, privacyMode)}  •  المدفوع ${MoneyFormat.formatDzd(debt.paidCents.coerceAtLeast(0L), privacyMode)}", modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        LinearProgressIndicator(
-                            progress = { (debt.paidCents.coerceIn(0L, debt.amountCents).toFloat() / debt.amountCents.toFloat()).coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth(),
-                            color = if (isReceivable) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant
-                        )
-                    }
-                }
-            }
             if (latestPaymentOperations.isNotEmpty()) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(Icons.Rounded.History, null, tint = MaterialTheme.colorScheme.primary)
-                    Text("آخر عمليات التسديد", fontWeight = FontWeight.Bold)
+                    Text("آخر الدفعات المسجلة", fontWeight = FontWeight.Bold)
                 }
                 latestPaymentOperations.forEach { operation ->
                     val total = operation.sumOf { it.amountCents }
