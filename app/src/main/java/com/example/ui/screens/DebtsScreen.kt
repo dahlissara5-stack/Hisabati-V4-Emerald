@@ -1141,65 +1141,86 @@ fun DebtsScreen(
                                         val overdueDays = if (itemRemainingCents > 0L && d.dueDateISO.isNotBlank()) {
                                             (DateUtils.daysBetweenISO(d.dueDateISO, today) ?: 0).coerceAtLeast(0)
                                         } else 0
-                                        Row(
+                                        Column(
                                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                                    verticalAlignment = Alignment.Top
-                                                ) {
-                                                    Column(modifier = Modifier.weight(1f)) {
-                                                        Text(d.item, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                                                        Text(d.activity, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                    }
-                                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                        Text(
-                                                            MoneyFormat.formatDzd(d.amountCents, privacy),
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = GoldAccent,
-                                                            fontWeight = FontWeight.Bold,
-                                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier
-                                                        )
-                                                        Text(
-                                                            "المسدّد: ${MoneyFormat.formatDzd(d.paidCents, privacy)}",
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = IncomeGreen,
-                                                            fontWeight = FontWeight.SemiBold,
-                                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier
-                                                        )
-                                                        Text(
-                                                            "المتبقي التراكمي: ${MoneyFormat.formatDzd(remItem, privacy)}",
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = if (remItem > 0L) ExpenseRed else IncomeGreen,
-                                                            fontWeight = FontWeight.SemiBold,
-                                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier
-                                                        )
-                                                    }
-                                                    Column(horizontalAlignment = Alignment.End) {
-                                                        Text(d.dateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f))
-                                                        if (overdueDays > 0) {
-                                                            Text("متأخر ${overdueDays} يوم", style = MaterialTheme.typography.labelSmall, color = GoldAccent, fontWeight = FontWeight.Bold)
-                                                        }
-                                                    }
-                                                }
-                                                if (d.photoUri.isNotBlank()) {
-                                                    Spacer(Modifier.height(4.dp))
-                                                    AsyncImage(
-                                                        model = d.photoUri,
-                                                        contentDescription = "صورة ورقة الكريدي",
-                                                        contentScale = ContentScale.Crop,
-                                                        modifier = Modifier
-                                                            .size(44.dp)
-                                                            .clip(RoundedCornerShape(8.dp))
-                                                            .clickable { previewPhotoUri = d.photoUri }
+                                            Text(
+                                                "دين: ${d.item}",
+                                                modifier = Modifier.fillMaxWidth(),
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                            )
+                                            if (d.activity.isNotBlank()) {
+                                                Text(
+                                                    d.activity,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.Top
+                                            ) {
+                                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                    Text(
+                                                        "السعر: ${MoneyFormat.formatDzd(d.amountCents, privacy)}",
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = GoldAccent,
+                                                        fontWeight = FontWeight.Bold,
+                                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                                                    )
+                                                    Text(
+                                                        "المسدّد: ${MoneyFormat.formatDzd(d.paidCents, privacy)}",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = IncomeGreen,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                                                    )
+                                                    Text(
+                                                        "المتبقي: ${MoneyFormat.formatDzd(remItem, privacy)}",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = if (remItem > 0L) ExpenseRed else IncomeGreen,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier
                                                     )
                                                 }
+                                                Column(horizontalAlignment = Alignment.End) {
+                                                    Text(
+                                                        "التاريخ: ${d.dateISO}",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                    if (overdueDays > 0) {
+                                                        Text(
+                                                            "متأخر ${overdueDays} يوم",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = GoldAccent,
+                                                            fontWeight = FontWeight.Bold
+                                                        )
+                                                    }
+                                                }
                                             }
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                            if (d.photoUri.isNotBlank()) {
+                                                AsyncImage(
+                                                    model = d.photoUri,
+                                                    contentDescription = "صورة ورقة الكريدي",
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = Modifier
+                                                        .size(44.dp)
+                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .clickable { previewPhotoUri = d.photoUri }
+                                                )
+                                            }
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
                                                 if (itemRemainingCents > 0L) {
                                                     OutlinedButton(
                                                         onClick = {
@@ -1207,13 +1228,17 @@ fun DebtsScreen(
                                                             singleDebtPaymentAmount = MoneyFormat.formatNumberOnly(itemRemainingCents)
                                                             singleDebtPaymentDate = DateUtils.todayISO()
                                                         },
-                                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                                        modifier = Modifier.heightIn(min = 40.dp).testTag("pay_single_debt_${d.id}")
+                                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                                        modifier = Modifier.weight(1f).heightIn(min = 40.dp).testTag("pay_single_debt_${d.id}")
                                                     ) {
-                                                        Text(if (d.kind == "personal_loan") "استرجاع القرض" else if (isRec) "تحصيل البند" else "تسديد البند", maxLines = 1)
+                                                        Text(
+                                                            if (d.kind == "personal_loan") "استرجاع القرض" else if (isRec) "تحصيل البند" else "تسديد البند",
+                                                            maxLines = 1,
+                                                            softWrap = false
+                                                        )
                                                     }
                                                 }
-                                                RecordActionIconButton(
+                                                TextButton(
                                                     onClick = {
                                                         editingDebt = d
                                                         editDebtCreditor = d.creditor
@@ -1222,15 +1247,21 @@ fun DebtsScreen(
                                                         editDebtDue = d.dueDateISO
                                                         editDebtActivity = d.activity
                                                     },
-                                                    icon = Icons.Rounded.Edit,
-                                                    contentDescription = "تعديل الدين"
-                                                )
-                                                RecordActionIconButton(
+                                                    modifier = Modifier.weight(0.7f)
+                                                ) {
+                                                    Icon(Icons.Rounded.Edit, contentDescription = null)
+                                                    Spacer(Modifier.width(3.dp))
+                                                    Text("تعديل")
+                                                }
+                                                TextButton(
                                                     onClick = { requestDelete("الدين") { viewModel.deleteDebt(d.id) } },
-                                                    icon = Icons.Rounded.DeleteOutline,
-                                                    contentDescription = "حذف الدين",
-                                                    destructive = true
-                                                )
+                                                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                                                    modifier = Modifier.weight(0.7f)
+                                                ) {
+                                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = null)
+                                                    Spacer(Modifier.width(3.dp))
+                                                    Text("حذف")
+                                                }
                                             }
                                         }
                                     }
