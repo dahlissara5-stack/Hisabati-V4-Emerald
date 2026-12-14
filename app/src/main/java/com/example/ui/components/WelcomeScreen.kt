@@ -1,7 +1,8 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,11 +14,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Analytics
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -34,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -43,36 +41,19 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 
-private val WelcomeEmerald = Color(0xFF08B985)
-private val WelcomeBlue = Color(0xFF006BFF)
-private val WelcomeTeal = Color(0xFF19B98A)
+private val WelcomeEmerald = Color(0xFF12C997)
+private val WelcomeBlue = Color(0xFF1677FF)
+private val WelcomeTeal = Color(0xFF12C997)
+private val WelcomeBackground = Color(0xFF071D2D)
+private val WelcomePanel = Color(0xFF102D40)
 
 @Composable
 fun WelcomeScreen(onEnter: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(Color(0xFF062A27), Color(0xFF073D3A), Color(0xFF092B45))
-                )
-            )
+            .background(WelcomeBackground)
     ) {
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 42.dp, end = 22.dp)
-                .size(150.dp)
-                .background(WelcomeEmerald.copy(alpha = 0.18f), CircleShape)
-        )
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 8.dp, bottom = 55.dp)
-                .size(190.dp)
-                .background(WelcomeBlue.copy(alpha = 0.15f), CircleShape)
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -83,8 +64,8 @@ fun WelcomeScreen(onEnter: () -> Unit) {
         ) {
             Surface(
                 modifier = Modifier.size(104.dp),
-                shape = RoundedCornerShape(30.dp),
-                color = Color.White.copy(alpha = 0.12f),
+                shape = RoundedCornerShape(26.dp),
+                color = Color(0xFF123D49),
                 shadowElevation = 0.dp
             ) {
                 Image(
@@ -107,7 +88,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             )
             Text(
                 text = "V4 EMERALD",
-                color = Color(0xFF7EDFC2),
+                color = WelcomeEmerald,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 4.sp
@@ -141,15 +122,15 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(15.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.09f)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.13f))
+                colors = CardDefaults.cardColors(containerColor = WelcomePanel),
+                border = BorderStroke(1.dp, Color(0xFF28516A))
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(17.dp)
                 ) {
-                    WelcomeFeature(Icons.Rounded.Payments, "إدارة الأموال", "الدخل والمصاريف والخزينة والديون", Color(0xFF55D6B0))
-                    WelcomeFeature(Icons.Rounded.Analytics, "رؤية أوضح", "ميزانية منظمة وتقارير مالية مفصلة", Color(0xFF75A7FF))
+                    WelcomeFeature(Icons.Rounded.Payments, "إدارة الأموال", "الدخل والمصاريف والخزينة والديون", Color(0xFF25D5A4))
+                    WelcomeFeature(Icons.Rounded.Analytics, "رؤية أوضح", "ميزانية منظمة وتقارير مالية مفصلة", Color(0xFF65A5FF))
                     WelcomeFeature(Icons.Rounded.Security, "تحكم واطمئنان", "تابع التزاماتك وطلباتك وسجلّك المالي", Color(0xFFFFC66D))
                 }
             }
@@ -160,14 +141,15 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(58.dp),
-                shape = RoundedCornerShape(19.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = WelcomeBlue,
+                    contentColor = Color.White
+                ),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
             ) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Brush.horizontalGradient(listOf(WelcomeEmerald, WelcomeBlue))),
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -205,7 +187,11 @@ private fun WelcomeFeature(
     accent: Color
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Surface(shape = RoundedCornerShape(13.dp), color = accent.copy(alpha = 0.16f), modifier = Modifier.size(44.dp)) {
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = Color(0xFF1C4658),
+            modifier = Modifier.size(44.dp)
+        ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(23.dp))
             }
