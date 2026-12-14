@@ -220,11 +220,6 @@ private fun OrderSummaryTile(
                 style = MaterialTheme.typography.titleSmall.copy(
                     fontFamily = AlexandriaDisplayFontFamily,
                     fontFeatureSettings = "tnum",
-                    shadow = Shadow(
-                        color = accent.copy(alpha = 0.22f),
-                        offset = Offset(0.8f, 1.2f),
-                        blurRadius = 1.8f
-                    )
                 ),
                 fontWeight = FontWeight.ExtraBold,
                 color = accent,
