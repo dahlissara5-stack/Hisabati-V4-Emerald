@@ -1117,14 +1117,12 @@ private fun NewOrderBuilderCard(
     val workshopFabricsPriceCents = fabricLines.sumOf { it.customerFabricPriceCents }
     val workshopFabricsBuyCostCents = fabricLines.sumOf { it.workshopBuyCostCents }
     val suppliesCostCents = supplyLines.sumOf { it.costCents }
-    val threadSupplyCostCents = supplyLines.filter { isThreadSupplyName(it.name) }.sumOf { it.costCents }
-    val customerChargeSuppliesCostCents = suppliesCostCents - threadSupplyCostCents
     val flatLaborCents = MoneyFormat.parseToCents(flatLaborText) ?: 0L
     val alkafCents = MoneyFormat.parseToCents(alkafText) ?: 0L
     val adjustmentCents = MoneyFormat.parseToCents(adjustmentText) ?: 0L
-    val preAdjustmentCents = fabricLaborCents + safePieceLaborCents + flatLaborCents + alkafCents + workshopFabricsPriceCents + customerChargeSuppliesCostCents
+    val preAdjustmentCents = fabricLaborCents + safePieceLaborCents + flatLaborCents + alkafCents + workshopFabricsPriceCents + suppliesCostCents
     val pricingInputsValid = listOf(
-        fabricLaborCents, safePieceLaborCents, flatLaborCents, alkafCents, workshopFabricsPriceCents, customerChargeSuppliesCostCents
+        fabricLaborCents, safePieceLaborCents, flatLaborCents, alkafCents, workshopFabricsPriceCents, suppliesCostCents
     ).all { it >= 0L } && piecePricingValid
     // A negative adjustment is a discount; it may never exceed the pre-discount subtotal.
     val calculatedOrderTotal = if (pricingInputsValid) {
@@ -1153,9 +1151,7 @@ private fun NewOrderBuilderCard(
         estWastagePct.isFinite() && estWastagePct >= 0.0 &&
         estProfitPct.isFinite() && estProfitPct >= 0.0 &&
         fabricLines.all { it.source == fabSource } && piecePricingValid
-    // Thread remains part of workshop cost, but is intentionally excluded from the suggested customer price.
-    val estBillableBaseCost = (estBaseCost - threadSupplyCostCents).coerceAtLeast(0L)
-    val estSuggestedCents = if (estimatorInputsValid) Math.round(estBillableBaseCost * (1.0 + estProfitPct / 100.0)) else 0L
+    val estSuggestedCents = if (estimatorInputsValid) Math.round(estBaseCost * (1.0 + estProfitPct / 100.0)) else 0L
 
     val knownClients = remember(state.orders, state.measurements, state.sewServices) {
         (state.orders.map { it.client to it.phone } +
@@ -1670,7 +1666,7 @@ private fun NewOrderBuilderCard(
                 TextButton(
                     enabled = estimatorInputsValid && estSuggestedCents > 0L,
                     onClick = {
-                        val alreadyCharged = fabricLaborCents + safePieceLaborCents + workshopFabricsPriceCents + customerChargeSuppliesCostCents + alkafCents + adjustmentCents
+                        val alreadyCharged = fabricLaborCents + safePieceLaborCents + workshopFabricsPriceCents + suppliesCostCents + alkafCents + adjustmentCents
                         val remainingSuggestedPrice = (estSuggestedCents - alreadyCharged).coerceAtLeast(0L)
                         flatLaborText = MoneyFormat.formatNumberOnly(remainingSuggestedPrice)
                     }
@@ -1719,7 +1715,7 @@ private fun NewOrderBuilderCard(
                 }
                 Text("المجموع النهائي للطلبية: ${MoneyFormat.formatDzd(grandTotalCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleMedium, color = EmeraldMain)
                 Text(
-                    "أجرة الخياطة بالمتر: ${MoneyFormat.formatDzd(fabricLaborCents)} • أجرة الأعمال بالقطعة: ${MoneyFormat.formatDzd(safePieceLaborCents)} • الأتعاب الأخرى: ${MoneyFormat.formatDzd(flatLaborCents + alkafCents)} • قماش الورشة: ${MoneyFormat.formatDzd(workshopFabricsPriceCents)} • لوازم على الزبونة: ${MoneyFormat.formatDzd(customerChargeSuppliesCostCents)} • خيط (تكلفة الورشة): ${MoneyFormat.formatDzd(threadSupplyCostCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                    "أجرة الخياطة بالمتر: ${MoneyFormat.formatDzd(fabricLaborCents)} • أجرة الأعمال بالقطعة: ${MoneyFormat.formatDzd(safePieceLaborCents)} • الأتعاب الأخرى: ${MoneyFormat.formatDzd(flatLaborCents + alkafCents)} • قماش الورشة: ${MoneyFormat.formatDzd(workshopFabricsPriceCents)} • لوازم: ${MoneyFormat.formatDzd(suppliesCostCents)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.bodySmall
                 )
                 if (!adjustmentValid) Text("الخصم أكبر من المجموع أو توجد قيمة سالبة غير صالحة", color = ExpenseRed, style = MaterialTheme.typography.bodySmall)
@@ -1781,11 +1777,6 @@ private fun NewOrderBuilderCard(
             Text("حفظ الطلبية وعرض ملخص الحساب")
         }
     }
-}
-
-private fun isThreadSupplyName(name: String): Boolean {
-    val normalized = name.trim().lowercase()
-    return normalized.contains("خيط") || normalized.contains("خيوط") || normalized.contains("thread")
 }
 
 private fun sOrZero(cents: Long): Long = max(0L, cents)
