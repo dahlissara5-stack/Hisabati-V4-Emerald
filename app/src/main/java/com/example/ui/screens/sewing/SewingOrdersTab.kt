@@ -248,7 +248,7 @@ private fun OrderListControls(
     val prepSteps = listOf("قص", "سرفلة", "خياطة", "كيّ وتغليف")
 
     var search by remember { mutableStateOf("") }
-    var statusFilter by remember { mutableStateOf("all") } // all, open, today, done, cancelled, late
+    var statusFilter by remember { mutableStateOf("all") } // all, open, today, done, hidden, cancelled, late
     var sortBy by remember { mutableStateOf("due") } // due, new, old
     var pendingDeleteOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
     var pendingEditOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
@@ -269,10 +269,11 @@ private fun OrderListControls(
             val matchStatus = when (statusFilter) {
                 "open" -> !o.isCancelled && !o.isDone
                 "today" -> !o.isCancelled && !o.isDone && o.dueDateISO == today
-                "done" -> !o.isCancelled && o.isDone
+                "done" -> !o.isCancelled && o.isDone && !o.isHiddenFromBook
+                "hidden" -> !o.isCancelled && o.isDone && o.isHiddenFromBook
                 "cancelled" -> o.isCancelled
                 "late" -> !o.isCancelled && !o.isDone && o.dueDateISO.isNotBlank() && o.dueDateISO < today
-                else -> true
+                else -> !o.isHiddenFromBook
             }
             matchQ && matchStatus
         }.let { list ->
@@ -314,6 +315,7 @@ private fun OrderListControls(
                     "today" to "تسليم اليوم",
                     "late" to "المتأخرة",
                     "done" to "الأرشيف",
+                    "hidden" to "المخفية",
                     "cancelled" to "الملغاة"
                 ).forEach { (k, lbl) ->
                     FilterChip(
@@ -828,7 +830,15 @@ private fun OrderListControls(
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { pendingEditOrder = order }) { Text("تعديل البيانات") }
-                            TextButton(onClick = { pendingDeleteOrder = order }) { Text("حذف من الدفتر") }
+                            if (order.isDone && !order.isCancelled) {
+                                TextButton(onClick = {
+                                    viewModel.setTailoringOrderHidden(order, !order.isHiddenFromBook)
+                                }) {
+                                    Text(if (order.isHiddenFromBook) "إظهار في الدفتر" else "إخفاء من الدفتر")
+                                }
+                            } else {
+                                TextButton(onClick = { pendingDeleteOrder = order }) { Text("حذف من الدفتر") }
+                            }
                         }
                     }
                 
