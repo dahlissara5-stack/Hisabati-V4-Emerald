@@ -139,7 +139,7 @@ private fun SewingFinanceDashboardAndCashbox(
         SewingMonthlyReportCalculator.calculate(reportYm, state.orders, state.sewServices)
     }
     val monthOrderSales = remember(monthOrders) { monthOrders.sumOf { it.totalCents } }
-    val monthOrderCosts = remember(monthOrders) { monthOrders.sumOf { it.materialCostCents } }
+    val monthOrderCosts = remember(state.orders, reportYm) { state.orders.filter { it.dateISO.startsWith(reportYm) }.sumOf { it.materialCostCents } }
     val monthServiceSales = remember(monthServices) { monthServices.sumOf { it.priceCents } }
     val monthServiceCosts = remember(monthServices) {
         monthServices.sumOf { it.threadCostCents + it.suppliesCostCents }

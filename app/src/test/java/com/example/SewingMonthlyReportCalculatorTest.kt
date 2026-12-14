@@ -46,10 +46,30 @@ class SewingMonthlyReportCalculatorTest {
         assertEquals(2, report.serviceCount)
         assertEquals(2, report.uniqueClients)
         assertEquals(15_000L, report.salesCents)
-        assertEquals(2_700L, report.costsCents)
+        assertEquals(12_700L, report.costsCents)
         assertEquals(8_500L, report.collectedCents)
         assertEquals(6_500L, report.receivablesCents)
-        assertEquals(12_300L, report.expectedNetCents)
-        assertEquals(5_800L, report.realizedNetCents)
+        assertEquals(2_300L, report.expectedNetCents)
+        assertEquals(-4_200L, report.realizedNetCents)
+    }
+    @Test
+    fun cancelledOrderKeepsOnlyItsRemainingRecordedMaterialCost() {
+        val orders = listOf(
+            TailoringOrderEntity(
+                client = "سعاد", item = "قميص", totalCents = 50_000L,
+                paidCents = 20_000L, refundedCents = 20_000L,
+                materialCostCents = 800L, dateISO = "2026-12-04", isCancelled = true
+            )
+        )
+
+        val report = SewingMonthlyReportCalculator.calculate("2026-12", orders, emptyList())
+
+        assertEquals(0, report.orderCount)
+        assertEquals(0L, report.salesCents)
+        assertEquals(0L, report.collectedCents)
+        assertEquals(800L, report.costsCents)
+        assertEquals(-800L, report.expectedNetCents)
+        assertEquals(-800L, report.realizedNetCents)
     }
 }
+

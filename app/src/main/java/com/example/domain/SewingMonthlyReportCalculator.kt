@@ -5,7 +5,7 @@ import com.example.data.local.TailoringOrderEntity
 
 /**
  * Shared monthly workshop figures used by the general report and the sewing dashboard.
- * Cancelled orders and customer sewing services are excluded from operating totals.
+ * Cancelled orders are excluded from sales and collections, but their unreturned material costs remain real costs.
  */
 data class SewingMonthlyReportSummary(
     val orderCount: Int,
@@ -33,7 +33,7 @@ object SewingMonthlyReportCalculator {
             .filter { it.isNotBlank() }.distinct()
         val sales = monthOrders.sumOf { it.totalCents } + activeServices.sumOf { it.priceCents }
         // Recorded materials remain real costs even when the service is cancelled.
-        val costs = monthOrders.sumOf { it.materialCostCents } +
+        val costs = orders.filter { it.dateISO.startsWith(ym) }.sumOf { it.materialCostCents } +
             monthServices.sumOf { it.threadCostCents + it.suppliesCostCents }
         val collected = monthOrders.sumOf {
             (it.paidCents - it.refundedCents).coerceAtLeast(0L)

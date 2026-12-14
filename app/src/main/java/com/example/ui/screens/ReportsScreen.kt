@@ -203,7 +203,7 @@ fun ReportsScreen(
                     add("")
                     add("تقرير الخياطة")
                     add("عدد الطلبيات النشطة: ${monthlyActiveSewingOrders.size}")
-                    add("عدد الطلبيات الملغاة المستبعدة من المؤشرات المالية: ${monthlyCancelledSewingOrders.size}")
+                    add("عدد الطلبيات الملغاة المستبعدة من المبيعات والمقبوضات: ${monthlyCancelledSewingOrders.size}")
                     add("المبيعات: ${MoneyFormat.formatDzd(sewingSalesCents, false)}")
                     add("المقبوضات بعد الاسترداد: ${MoneyFormat.formatDzd(sewingCollectedCents, false)}")
                     add("المواد واللوازم المسجلة: ${MoneyFormat.formatDzd(sewingCostsCents, false)}")
@@ -215,7 +215,7 @@ fun ReportsScreen(
                     }
                     if (monthlyCancelledSewingOrders.isNotEmpty()) {
                         add("")
-                        add("الطلبيات الملغاة — محفوظة للتوثيق ومستبعدة من المبيعات والتكاليف")
+                        add("الطلبيات الملغاة — مستبعدة من المبيعات والمقبوضات؛ تبقى تكلفة المواد غير المسترجعة ضمن التكاليف المسجلة")
                         monthlyCancelledSewingOrders.forEach { order ->
                             add("طلبية #${order.id} | ${order.client} | ${order.item} | الإجمالي الأصلي: ${MoneyFormat.formatDzd(order.totalCents, false)} | المقبوض: ${MoneyFormat.formatDzd(order.paidCents, false)} | المسترد: ${MoneyFormat.formatDzd(order.refundedCents, false)}")
                         }
