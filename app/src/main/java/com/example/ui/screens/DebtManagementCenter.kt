@@ -1,0 +1,123 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.Savings
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.example.data.local.CreditorDebtEntity
+import com.example.data.local.TransactionEntity
+import com.example.domain.DateUtils
+import com.example.domain.MoneyFormat
+import com.example.ui.components.SandooqiCard
+import com.example.ui.viewmodel.SandooqiUiState
+import kotlin.math.ceil
+
+@Composable
+internal fun DebtManagementCenter(state: SandooqiUiState, privacyMode: Boolean) {
+    var monthlyPaymentText by remember { mutableStateOf("") }
+    val payableKinds = remember { setOf("home_debt", "bill_debt", "rent_out", "sew_debt_out") }
+    val receivableKinds = remember { setOf("home_debt_in", "rent_in", "personal_loan", "sew_debt_in") }
+    val payable = remember(state.debts) { state.debts.filter { it.kind in payableKinds }.sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) } }
+    val receivable = remember(state.debts) { state.debts.filter { it.kind in receivableKinds }.sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) } }
+    val today = remember { DateUtils.todayISO() }
+    val dueSoon = remember(state.debts, today) {
+        state.debts.asSequence().filter { it.kind in payableKinds && it.amountCents > it.paidCents && it.dueDateISO.isNotBlank() }
+            .mapNotNull { debt ->
+                val days = DateUtils.daysBetweenISO(today, debt.dueDateISO) ?: return@mapNotNull null
+                if (days <= 30) debt to days else null
+            }.sortedBy { it.second }.take(4).toList()
+    }
+    val debtIds = remember(state.debts) { state.debts.map { it.id }.toSet() }
+    val latestPayments = remember(state.debts, state.transactions) {
+        state.transactions.asSequence().filter { it.homeDebtId in debtIds && it.category != "loan_disbursement" }
+            .sortedWith(compareByDescending<TransactionEntity> { it.dateISO }.thenByDescending { it.id }).take(4).toList()
+    }
+    val monthlyPayment = MoneyFormat.parseToCents(monthlyPaymentText) ?: 0L
+    val months = if (monthlyPayment > 0L && payable > 0L) ceil(payable.toDouble() / monthlyPayment).toInt() else 0
+
+    SandooqiCard {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Rounded.Savings, null, tint = MaterialTheme.colorScheme.primary)
+                Column {
+                    Text("مركز إدارة الديون الذكي", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("ملخص ومواعيد وخطة تسديد وسجل الحركات", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("المتبقي عليك", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(MoneyFormat.formatDzd(payable, privacyMode), modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("المتبقي لك", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(MoneyFormat.formatDzd(receivable, privacyMode), modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold)
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Rounded.Payments, null, tint = MaterialTheme.colorScheme.primary)
+                Text("خطة التسديد الشهرية", fontWeight = FontWeight.Bold)
+            }
+            OutlinedTextField(
+                value = monthlyPaymentText,
+                onValueChange = { monthlyPaymentText = it.filter { c -> c.isDigit() || c == '.' || c == ',' } },
+                modifier = Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text("المبلغ الذي تستطيع دفعه شهرياً (دج)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                shape = RoundedCornerShape(14.dp)
+            )
+            if (months > 0) {
+                Text("المدة التقديرية لسداد الديون الحالية: نحو $months شهر.", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+            }
+            Text("هذا تقدير فقط؛ لا ينفّذ دفعات ولا يغيّر الأرصدة.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (dueSoon.isNotEmpty()) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(Icons.Rounded.CalendarMonth, null, tint = MaterialTheme.colorScheme.error)
+                    Text("الاستحقاقات القريبة والمتأخرة", fontWeight = FontWeight.Bold)
+                }
+                dueSoon.forEach { (debt, days) ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(debt.creditor, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                            Text(debt.item, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(if (days < 0) "متأخر \u0024{-days} يوم" else if (days == 0) "اليوم" else "بعد $days يوم", color = if (days <= 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text(MoneyFormat.formatDzd((debt.amountCents - debt.paidCents).coerceAtLeast(0L), privacyMode), modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+            if (latestPayments.isNotEmpty()) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(Icons.Rounded.History, null, tint = MaterialTheme.colorScheme.primary)
+                    Text("آخر حركات الديون", fontWeight = FontWeight.Bold)
+                }
+                latestPayments.forEach { tx ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(Modifier.weight(1f)) {
+                            Text(tx.name, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                            Text(tx.dateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(MoneyFormat.formatDzd(tx.amountCents, privacyMode), modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
