@@ -247,6 +247,7 @@ private fun ClientsBookAndServiceSection(
     var svcThread by remember { mutableStateOf("") }
     var svcSupplies by remember { mutableStateOf("") }
     var svcPaid by remember { mutableStateOf("") }
+    var svcCostsPaidFromSewingCash by remember { mutableStateOf(false) }
     var pendingCancelServiceId by remember { mutableStateOf<Long?>(null) }
     var pendingDeleteServiceId by remember { mutableStateOf<Long?>(null) }
     var pendingLinkCustomerId by remember { mutableStateOf<Long?>(null) }
@@ -962,6 +963,17 @@ private fun ClientsBookAndServiceSection(
                 OutlinedTextField(value = svcSupplies, onValueChange = { svcSupplies = it }, label = { Text("لوازم أخرى") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
             }
             Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(
+                    checked = svcCostsPaidFromSewingCash,
+                    onCheckedChange = { svcCostsPaidFromSewingCash = it }
+                )
+                Column(Modifier.weight(1f)) {
+                    Text("دفعت تكلفة الخيط واللوازم الآن من صندوق الخياطة", style = MaterialTheme.typography.bodyMedium)
+                    Text("اتركه غير محدد إذا كانت المواد من مشتريات سابقة أو لم تدفع ثمنها الآن.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.height(6.dp))
             OutlinedTextField(value = svcPaid, onValueChange = { svcPaid = it }, label = { Text("المقبوض (دج)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(6.dp))
             Text(
@@ -975,9 +987,9 @@ private fun ClientsBookAndServiceSection(
                     val paidCents = MoneyFormat.parseToCents(svcPaid) ?: svcPriceCents
                     val thr = MoneyFormat.parseToCents(svcThread) ?: 0L
                     val sup = MoneyFormat.parseToCents(svcSupplies) ?: 0L
-                    viewModel.addSewService(svcClient, svcItem, metersVal, rateCents, thr, sup, paidCents)
+                    viewModel.addSewService(svcClient, svcItem, metersVal, rateCents, thr, sup, paidCents, svcCostsPaidFromSewingCash)
                     if (svcClient.isNotBlank() && svcItem.isNotBlank() && metersVal > 0) {
-                        svcClient = ""; svcItem = ""; svcMeters = ""; svcThread = ""; svcSupplies = ""; svcPaid = ""
+                        svcClient = ""; svcItem = ""; svcMeters = ""; svcThread = ""; svcSupplies = ""; svcPaid = ""; svcCostsPaidFromSewingCash = false
                     }
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
