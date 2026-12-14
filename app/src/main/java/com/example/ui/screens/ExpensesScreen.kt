@@ -642,11 +642,11 @@ fun ExpensesScreen(
                             }
                             Surface(
                                 shape = MaterialTheme.shapes.medium,
-                                tonalElevation = 1.dp,
-                                shadowElevation = if (isSelected) 9.dp else 3.dp,
+                                tonalElevation = 0.dp,
+                                shadowElevation = 0.dp,
                                 border = if (isSelected) BorderStroke(
                                     2.dp,
-                                    Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF)))
+                                    Color(0xFF00C8FF)
                                 ) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                                 modifier = Modifier
                                     .width(106.dp)
@@ -698,8 +698,7 @@ fun ExpensesScreen(
                                         Surface(
                                             modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
                                             shape = RoundedCornerShape(50),
-                                            color = Color(0xFF00C8FF).copy(alpha = 0.92f),
-                                            shadowElevation = 5.dp
+                                            color = Color(0xFF00C8FF).copy(alpha = 0.92f)
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Rounded.AutoAwesome,
@@ -736,9 +735,9 @@ fun ExpensesScreen(
                         )
                         Surface(
                             shape = MaterialTheme.shapes.large,
-                            tonalElevation = 1.dp,
-                            shadowElevation = 8.dp,
-                            border = BorderStroke(1.5.dp, Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF)))),
+                            tonalElevation = 0.dp,
+                            shadowElevation = 0.dp,
+                            border = BorderStroke(1.5.dp, Color(0xFF00C8FF)),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(104.dp)
@@ -845,10 +844,11 @@ fun ExpensesScreen(
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
                                     color = if (isChosen) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                                    shadowElevation = if (isChosen) 9.dp else 2.dp,
+                                    tonalElevation = 0.dp,
+                                    shadowElevation = 0.dp,
                                     border = if (isChosen) BorderStroke(
                                         2.dp,
-                                        Brush.linearGradient(listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF)))
+                                        Color(0xFF00C8FF)
                                     ) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                                     modifier = Modifier
                                         .weight(1f)
@@ -934,8 +934,7 @@ fun ExpensesScreen(
                                                         )
                                                     },
                                                 shape = RoundedCornerShape(50),
-                                                color = MaterialTheme.colorScheme.primary,
-                                                shadowElevation = 3.dp
+                                                color = MaterialTheme.colorScheme.primary
                                             ) {
                                                 Box(contentAlignment = Alignment.Center) {
                                                     Icon(
