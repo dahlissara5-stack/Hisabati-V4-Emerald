@@ -81,6 +81,28 @@ jobs:
           if [ "$SECOND_SOURCE" != "$SECOND_TARGET" ]; then mv "$SECOND_SOURCE" "$SECOND_TARGET"; fi
           test -s "$SECOND_TARGET"
 
+      - name: Build signed rollback APKs for recent versions
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p rollback-apks
+          for TAG in v2.52 v2.51 v2.50; do
+            DIR="$RUNNER_TEMP/rollback-$TAG"
+            git worktree add --detach "$DIR" "$TAG"
+            # Keep the historical application code, but assign a versionCode above v2.53
+            # so Android accepts the user-approved rollback as an in-place update.
+            sed -i -E 's/^[[:space:]]*versionCode[[:space:]]*=.*/    versionCode = 64/' "$DIR/app/build.gradle.kts"
+            gradle -p "$DIR" :app:assembleRelease :app:assembleSecondRelease
+            MAIN="$(find "$DIR/app/build/outputs/apk/release" -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+            SECOND="$DIR/app/build/outputs/apk/secondRelease/app-secondRelease.apk"
+            test -s "$MAIN"
+            test -s "$SECOND"
+            cp "$MAIN" "rollback-apks/Hisabati-V4-Emerald-Rollback-$TAG-Release.apk"
+            cp "$SECOND" "rollback-apks/ZZZ-Hisabati-V4-Emerald-App2-Rollback-$TAG-Release.apk"
+            git worktree remove --force "$DIR"
+          done
+
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
@@ -88,6 +110,7 @@ jobs:
           path: |
             app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk
             app/build/outputs/apk/secondRelease/ZZZ-Hisabati-V4-Emerald-App2-Release.apk
+            rollback-apks/*.apk
           if-no-files-found: error
 
       - name: Determine whether this version needs an official release
@@ -121,6 +144,7 @@ jobs:
           files: |
             app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk
             app/build/outputs/apk/secondRelease/ZZZ-Hisabati-V4-Emerald-App2-Release.apk
+            rollback-apks/*.apk
           draft: false
           prerelease: false
 
