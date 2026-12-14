@@ -438,12 +438,7 @@ fun ReportsScreen(
                     text = MoneyFormat.formatDzd(net, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontWeight = FontWeight.ExtraBold,
-                        fontFeatureSettings = "tnum",
-                        shadow = Shadow(
-                            color = (if (net >= 0L) IncomeGreen else ExpenseRed).copy(alpha = 0.20f),
-                            offset = Offset(1.2f, 2f),
-                            blurRadius = 2f
-                        )
+                        fontFeatureSettings = "tnum"
                     ),
                     color = if (net >= 0L) IncomeGreen else ExpenseRed,
                     maxLines = 2,
