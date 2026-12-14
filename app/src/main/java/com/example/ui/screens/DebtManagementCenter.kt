@@ -123,7 +123,7 @@ internal fun DebtManagementCenter(state: SandooqiUiState, privacyMode: Boolean) 
                             Text(debt.item, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text(if (days < 0) "متأخر \u0024{-days} يوم" else if (days == 0) "اليوم" else "بعد $days يوم", color = if (days <= 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text(if (days < 0) "متأخر " + (-days) + " يوم" else if (days == 0) "اليوم" else "بعد $days يوم", color = if (days <= 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             Text(MoneyFormat.formatDzd((debt.amountCents - debt.paidCents).coerceAtLeast(0L), privacyMode), modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelSmall)
                         }
                     }
