@@ -84,7 +84,6 @@ fun DebtsScreen(
     var payingRequestId by remember { mutableStateOf("") }
     var payAmountText by remember { mutableStateOf("") }
     var selectedInvoicePaymentDebt by remember { mutableStateOf<CreditorDebtEntity?>(null) }
-    var expandedCreditorInvoiceId by remember { mutableStateOf<Long?>(null) }
     var editingCreditorInvoiceId by remember { mutableStateOf<Long?>(null) }
     var editInvoiceCreditor by remember { mutableStateOf("") }
     var editInvoiceDate by remember { mutableStateOf("") }
