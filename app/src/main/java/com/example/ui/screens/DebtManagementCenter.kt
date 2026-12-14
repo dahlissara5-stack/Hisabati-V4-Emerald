@@ -41,7 +41,7 @@ internal fun DebtManagementCenter(state: SandooqiUiState, privacyMode: Boolean) 
     }
     val debtIds = remember(state.debts) { state.debts.map { it.id }.toSet() }
     val latestPayments = remember(state.debts, state.transactions) {
-        state.transactions.asSequence().filter { it.homeDebtId in debtIds && it.category != "loan_disbursement" }
+        state.transactions.asSequence().filter { it.homeDebtId != null && it.homeDebtId in debtIds && it.category != "loan_disbursement" }
             .sortedWith(compareByDescending<TransactionEntity> { it.dateISO }.thenByDescending { it.id }).take(4).toList()
     }
     val monthlyPayment = MoneyFormat.parseToCents(monthlyPaymentText) ?: 0L
