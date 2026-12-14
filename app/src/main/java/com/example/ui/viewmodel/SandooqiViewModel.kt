@@ -3328,7 +3328,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         ratePerMeterCents: Long,
         threadCostCents: Long,
         suppliesCostCents: Long,
-        paidCents: Long
+        paidCents: Long,
+        recordCostsAsCashOut: Boolean = false
     ) = viewModelScope.launch {
         if (client.isBlank() || item.isBlank() || meters <= 0 || ratePerMeterCents <= 0L) {
             showToast("أدخل الزبونة والنوع والأمتار وسعر المتر")
@@ -3365,7 +3366,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                     )
                 )
             }
-            if (costs > 0L) {
+            if (recordCostsAsCashOut && costs > 0L) {
                 txDao.insert(
                     TransactionEntity(
                         ym = ym, dateISO = today, accountId = "sewing", type = "out",
