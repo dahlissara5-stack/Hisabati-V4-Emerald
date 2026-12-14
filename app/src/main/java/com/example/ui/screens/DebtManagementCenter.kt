@@ -40,9 +40,36 @@ internal fun DebtManagementCenter(state: SandooqiUiState, privacyMode: Boolean) 
             }.sortedBy { it.second }.take(4).toList()
     }
     val debtIds = remember(state.debts) { state.debts.map { it.id }.toSet() }
-    val latestPayments = remember(state.debts, state.transactions) {
-        state.transactions.asSequence().filter { it.homeDebtId != null && it.homeDebtId in debtIds && it.category != "loan_disbursement" }
-            .sortedWith(compareByDescending<TransactionEntity> { it.dateISO }.thenByDescending { it.id }).take(4).toList()
+    // Only include explicit payment operations; initial debt creation and loan disbursement
+    // movements are intentionally excluded from this history.
+    val latestPaymentOperations = remember(state.debts, state.transactions) {
+        state.transactions.asSequence()
+            .filter { tx ->
+                tx.homeDebtId != null && tx.homeDebtId in debtIds &&
+                    (tx.idempotencyKey.orEmpty().startsWith("creditor-payment:") ||
+                     tx.idempotencyKey.orEmpty().startsWith("single-debt-payment:") ||
+                     tx.idempotencyKey.orEmpty().startsWith("invoice-item-payment:"))
+            }
+            .groupBy { tx ->
+                val key = tx.idempotencyKey.orEmpty()
+                when {
+                    key.startsWith("creditor-payment:") -> key.split(":").take(2).joinToString(":")
+                    key.startsWith("single-debt-payment:") -> key
+                    key.startsWith("invoice-item-payment:") -> key
+                    else -> "transaction:${tx.id}"
+                }
+            }
+            .values
+            .map { it.sortedBy { tx -> tx.id } }
+            .sortedByDescending { operation -> operation.maxOfOrNull { it.createdAt } ?: 0L }
+            .take(4)
+            .toList()
+    }
+    val trackedDebts = remember(state.debts) {
+        state.debts.filter { it.amountCents > it.paidCents && it.amountCents > 0L }
+            .sortedWith(compareBy<CreditorDebtEntity> { if (it.dueDateISO.isBlank()) "9999-99-99" else it.dueDateISO }
+                .thenByDescending { it.amountCents - it.paidCents })
+            .take(6)
     }
     val monthlyPayment = MoneyFormat.parseToCents(monthlyPaymentText) ?: 0L
     val months = if (monthlyPayment > 0L && payable > 0L) ceil(payable.toDouble() / monthlyPayment).toInt() else 0
@@ -102,19 +129,45 @@ internal fun DebtManagementCenter(state: SandooqiUiState, privacyMode: Boolean) 
                     }
                 }
             }
-            if (latestPayments.isNotEmpty()) {
+            if (trackedDebts.isNotEmpty()) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Text("متابعة الدائنين والديون المفتوحة", fontWeight = FontWeight.Bold)
+                trackedDebts.forEach { debt ->
+                    val remaining = (debt.amountCents - debt.paidCents).coerceAtLeast(0L)
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(Modifier.weight(1f)) {
+                                Text(debt.creditor, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                                Text(debt.item, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                            }
+                            Text(MoneyFormat.formatDzd(remaining, privacyMode), modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                        }
+                        Text("الأصل ${MoneyFormat.formatDzd(debt.amountCents, privacyMode)}  •  المدفوع ${MoneyFormat.formatDzd(debt.paidCents.coerceAtLeast(0L), privacyMode)}", modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        LinearProgressIndicator(
+                            progress = { (debt.paidCents.coerceIn(0L, debt.amountCents).toFloat() / debt.amountCents.toFloat()).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth(),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    }
+                }
+            }
+            if (latestPaymentOperations.isNotEmpty()) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(Icons.Rounded.History, null, tint = MaterialTheme.colorScheme.primary)
-                    Text("آخر حركات الديون", fontWeight = FontWeight.Bold)
+                    Text("آخر عمليات التسديد", fontWeight = FontWeight.Bold)
                 }
-                latestPayments.forEach { tx ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                latestPaymentOperations.forEach { operation ->
+                    val total = operation.sumOf { it.amountCents }
+                    val date = operation.maxOfOrNull { it.dateISO }.orEmpty()
+                    val creditor = operation.firstOrNull()?.creditor.orEmpty()
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(tx.name, style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                            Text(tx.dateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(creditor.ifBlank { operation.firstOrNull()?.name.orEmpty() }, style = MaterialTheme.typography.bodySmall, maxLines = 2, fontWeight = FontWeight.SemiBold)
+                            Text(date + if (operation.size > 1) " • ${operation.size} بنود" else "", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(MoneyFormat.formatDzd(tx.amountCents, privacyMode), modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text(MoneyFormat.formatDzd(total, privacyMode), modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
                 }
             }
