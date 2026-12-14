@@ -1082,7 +1082,7 @@ private fun NewOrderBuilderCard(
     var supName by remember { mutableStateOf("خيط") }
     var supCostText by remember { mutableStateOf("") }
     val supplyLines = remember { mutableStateListOf<DraftSupplyLine>() }
-    val stockCostDrafts = remember { mutableStateMapOf<Long, String>() }
+    val stockQtyDrafts = remember { mutableStateMapOf<Long, String>() }
 
     // Measurements
     var showMeasurements by remember { mutableStateOf(prefillMeasSummary.isNotBlank()) }
@@ -1484,25 +1484,28 @@ private fun NewOrderBuilderCard(
             }
             if (state.sewMaterials.isNotEmpty()) {
                 Text(
-                    "استهلاك من المخزون: أدخل قيمة ما استُهلك من المادة، وسيُحسب مقدارها ويُخصم من الكمية عند حفظ الطلبية.",
+                    "استهلاك من المخزون: أدخل الكمية المستعملة، وسيحسب التطبيق تكلفتها من سعر الشراء ويخصمها من الرصيد عند حفظ الطلبية.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 state.sewMaterials.forEach { mat ->
-                    var draftCost by remember(mat.id) {
-                        mutableStateOf(stockCostDrafts[mat.id] ?: "")
+                    var draftQtyText by remember(mat.id) {
+                        mutableStateOf(stockQtyDrafts[mat.id] ?: "")
                     }
-                    val draftCostCents = MoneyFormat.parseToCents(draftCost) ?: 0L
-                    val draftQty = if (mat.costPerUnitCents > 0L) {
-                        draftCostCents.toDouble() / mat.costPerUnitCents.toDouble()
-                    } else 0.0
+                    val draftQty = MoneyFormat.normalizeDigits(draftQtyText).replace(",", ".").toDoubleOrNull() ?: 0.0
+                    val alreadySelectedQty = supplyLines.filter { it.stockId == mat.id }.sumOf { it.stockQty }
+                    val remainingQty = (mat.qty - alreadySelectedQty).coerceAtLeast(0.0)
+                    val draftCostCents = if (draftQty.isFinite() && draftQty > 0.0) {
+                        Math.round(draftQty * mat.costPerUnitCents.toDouble()).coerceAtLeast(0L)
+                    } else 0L
+                    val enoughStock = draftQty.isFinite() && draftQty > 0.0 && draftQty <= remainingQty + 1e-6
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("${mat.name} • المتبقي ${formatSewStockQuantity(mat.qty)} ${mat.unit}", style = MaterialTheme.typography.bodySmall)
+                            Text("${mat.name} • المتوفر ${formatSewStockQuantity(remainingQty)} ${mat.unit}", style = MaterialTheme.typography.bodySmall)
                             Text(
                                 "سعر الوحدة ${MoneyFormat.formatDzd(mat.costPerUnitCents)}",
                                 style = MaterialTheme.typography.labelSmall,
@@ -1510,38 +1513,36 @@ private fun NewOrderBuilderCard(
                             )
                         }
                         OutlinedTextField(
-                            value = draftCost,
+                            value = draftQtyText,
                             onValueChange = {
-                                draftCost = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
-                                stockCostDrafts[mat.id] = draftCost
+                                draftQtyText = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
+                                stockQtyDrafts[mat.id] = draftQtyText
                             },
-                            label = { Text("التكلفة دج") },
+                            label = { Text("الكمية ${mat.unit}") },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.width(112.dp)
                         )
                         FilledTonalButton(
-                            enabled = draftCostCents > 0L && draftQty.isFinite() &&
-                                draftQty > 0.0 && draftQty <= mat.qty + 1e-6,
+                            enabled = enoughStock && draftCostCents > 0L,
                             onClick = {
                                 supplyLines.add(
                                     DraftSupplyLine(
-                                        "${mat.name} (${draftQty} ${mat.unit} من المخزون)",
+                                        "${mat.name} (${formatSewStockQuantity(draftQty)} ${mat.unit} من المخزون)",
                                         draftCostCents,
                                         mat.id,
                                         draftQty
                                     )
                                 )
-                                draftCost = ""
-                                stockCostDrafts[mat.id] = ""
+                                draftQtyText = ""
+                                stockQtyDrafts[mat.id] = ""
                             }
                         ) { Text("إضافة") }
                     }
-                    if (draftCostCents > 0L && draftQty.isFinite()) {
-                        val enoughStock = draftQty > 0.0 && draftQty <= mat.qty + 1e-6
+                    if (draftQtyText.isNotBlank()) {
                         Text(
                             text = if (enoughStock) {
-                                "سيُخصم ${formatSewStockQuantity(draftQty)} ${mat.unit} من المخزون مقابل ${MoneyFormat.formatDzd(draftCostCents)}"
+                                "تكلفة الكمية المستعملة: ${MoneyFormat.formatDzd(draftCostCents)} — سيبقى ${formatSewStockQuantity((remainingQty - draftQty).coerceAtLeast(0.0))} ${mat.unit}"
                             } else {
                                 "الكمية المطلوبة أكبر من المتوفر في المخزون"
                             },
