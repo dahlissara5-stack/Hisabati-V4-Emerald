@@ -40,6 +40,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import com.example.BuildConfig
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.SandooqiCard
@@ -486,8 +487,8 @@ internal object PrivateReleaseClient {
             destination.delete()
             error("ملف APK لا يخص نسخة التطبيق المثبتة؛ أوقفت العملية لحماية بياناتك.")
         }
-        val installedCode = context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
-        if (archive.longVersionCode < installedCode) {
+        val installedCode = PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(context.packageName, 0))
+        if (PackageInfoCompat.getLongVersionCode(archive) < installedCode) {
             destination.delete()
             error("رقم تثبيت هذه النسخة أقدم من المثبت. لا يمكن الرجوع إليها بأمان.")
         }
