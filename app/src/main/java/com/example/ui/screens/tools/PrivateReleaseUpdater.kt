@@ -201,7 +201,7 @@ fun PrivateReleaseUpdaterCard() {
         }
         if (rollbackReleases.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
-            androidx.compose.material3.Box {
+            androidx.compose.foundation.layout.Box {
                 OutlinedButton(onClick = { showRollbackMenu = true }, enabled = !busy) {
                     Text("الرجوع إلى نسخة سابقة")
                 }
