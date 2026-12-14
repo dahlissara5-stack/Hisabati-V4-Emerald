@@ -92,9 +92,9 @@ jobs:
           for TAG in v2.52 v2.51 v2.50; do
             DIR="$RUNNER_TEMP/rollback-$TAG"
             git worktree add --detach "$DIR" "$TAG"
-            # Keep the historical application code, but assign a versionCode above v2.53
+            # Keep the historical application code, but assign v2.53's versionCode so future v2.54 can still update normally
             # so Android accepts the user-approved rollback as an in-place update.
-            sed -i -E 's/^[[:space:]]*versionCode[[:space:]]*=.*/    versionCode = 64/' "$DIR/app/build.gradle.kts"
+            sed -i -E 's/^[[:space:]]*versionCode[[:space:]]*=.*/    versionCode = 63/' "$DIR/app/build.gradle.kts"
             gradle -p "$DIR" :app:assembleRelease :app:assembleSecondRelease
             MAIN="$(find "$DIR/app/build/outputs/apk/release" -maxdepth 1 -type f -name '*.apk' | head -n 1)"
             SECOND="$DIR/app/build/outputs/apk/secondRelease/app-secondRelease.apk"
