@@ -480,6 +480,17 @@ internal object PrivateReleaseClient {
             destination.delete()
             error("ملف APK الذي تم تنزيله أصغر من المتوقع.")
         }
+        val archive = context.packageManager.getPackageArchiveInfo(destination.absolutePath, 0)
+            ?: run { destination.delete(); error("ملف APK غير صالح.") }
+        if (archive.packageName != context.packageName) {
+            destination.delete()
+            error("ملف APK لا يخص نسخة التطبيق المثبتة؛ أوقفت العملية لحماية بياناتك.")
+        }
+        val installedCode = context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
+        if (archive.longVersionCode < installedCode) {
+            destination.delete()
+            error("رقم تثبيت هذه النسخة أقدم من المثبت. لا يمكن الرجوع إليها بأمان.")
+        }
         return destination
     }
 }
