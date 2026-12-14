@@ -970,7 +970,7 @@ private fun ClientsBookAndServiceSection(
                 )
                 Column(Modifier.weight(1f)) {
                     Text("دفعت تكلفة الخيط واللوازم الآن من صندوق الخياطة", style = MaterialTheme.typography.bodyMedium)
-                    Text("اتركه غير محدد إذا كانت المواد من مشتريات سابقة أو لم تدفع ثمنها الآن.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("اتركه غير محدد إذا كانت المواد مشتراة سابقاً أو لم تدفع ثمنها الآن؛ تبقى تكلفتها محسوبة ضمن ربح الخدمة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.height(6.dp))
