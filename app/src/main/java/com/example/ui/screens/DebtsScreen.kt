@@ -1334,7 +1334,7 @@ fun DebtsScreen(
                                     if (creditorPaymentOperations.isNotEmpty()) {
                                         Spacer(Modifier.height(12.dp))
                                         Text(
-                                            "سجل عمليات التسديد",
+                                            "سجل الدفعات والتسديدات",
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary
@@ -1357,9 +1357,9 @@ fun DebtsScreen(
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
                                                     Column(modifier = Modifier.weight(1f)) {
-                                                        Text("عملية تسديد", fontWeight = FontWeight.Bold)
+                                                        Text("دفعة مسجلة", fontWeight = FontWeight.Bold)
                                                         Text(operationDate, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                        Text("${operation.size} بند مرتبط", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                        Text("عدد البنود: ${operation.size}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                     }
                                                     Text(
                                                         MoneyFormat.formatDzd(operationAmount, privacy),
