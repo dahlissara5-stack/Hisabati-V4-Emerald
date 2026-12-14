@@ -164,7 +164,7 @@ object LedgerCalculator {
 
     /** Reserved envelope cash remains part of treasury carryover; only actual savings leave it. */
     fun carryForwardAfterMonthClose(familyBalanceCents: Long, savedAmountCents: Long): Long =
-        (familyBalanceCents - savedAmountCents.coerceAtLeast(0L)).coerceAtLeast(0L)
+        familyBalanceCents - savedAmountCents.coerceAtLeast(0L)
 
     /** A linked purchase transaction cannot be removed after its debt has any recorded repayment. */
     fun isTransactionForPaidDebt(tx: TransactionEntity, debt: CreditorDebtEntity?): Boolean =

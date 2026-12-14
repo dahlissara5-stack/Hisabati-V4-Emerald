@@ -1036,6 +1036,29 @@ class SandooqiDomainUnitTest {
     }
 
     @Test
+    fun monthClose_preservesNegativeTreasuryBalanceAsNextMonthCarryover() {
+        assertEquals(
+            -2_500L,
+            LedgerCalculator.carryForwardAfterMonthClose(-2_500L, 0L)
+        )
+    }
+
+    @Test
+    fun monthClose_doesNotCreateSavingsWhenTreasuryIsNegative() {
+        val familyBalance = -2_500L
+        val availableForSaving = LedgerCalculator.unreservedFamilyBalance(familyBalance, 0L)
+        assertEquals(0L, availableForSaving)
+        assertEquals(-2_500L, LedgerCalculator.carryForwardAfterMonthClose(familyBalance, 0L))
+    }
+
+    @Test
+    fun monthClose_preservesDeficitAndKeepsPositiveCarryoverRules() {
+        assertEquals(9_000L, LedgerCalculator.carryForwardAfterMonthClose(10_000L, 1_000L))
+        assertEquals(10_000L, LedgerCalculator.carryForwardAfterMonthClose(10_000L, 0L))
+        assertEquals(-2_500L, LedgerCalculator.carryForwardAfterMonthClose(-2_500L, 0L))
+    }
+
+    @Test
     fun legacyPersonalTransferAlias_isNormalizedOnBothTransferRows() {
         assertEquals("family", LedgerCalculator.normalizeAccountId("personal"))
         assertEquals("sewing", LedgerCalculator.normalizeAccountId("sewing"))
