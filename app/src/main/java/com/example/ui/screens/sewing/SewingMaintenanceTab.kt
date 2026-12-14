@@ -150,7 +150,7 @@ private fun SewingMaintenanceSection(
                     Triple("ضمن الجدول", healthyCount, MaterialTheme.colorScheme.secondaryContainer)
                 )
                 summaries.forEach { summary ->
-                    Surface(modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.small, color = summary.third, tonalElevation = 1.dp, shadowElevation = 2.dp) {
+                    Surface(modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.small, color = summary.third, tonalElevation = 0.dp, shadowElevation = 0.dp) {
                         Column(modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(summary.second.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                             Text(summary.first, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
@@ -217,8 +217,8 @@ private fun SewingMaintenanceSection(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
-                    tonalElevation = 1.dp,
-                    shadowElevation = 4.dp,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
                         MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
@@ -474,8 +474,8 @@ private fun SewingMaintenanceSection(
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                            tonalElevation = 1.dp,
-                            shadowElevation = 2.dp,
+                            tonalElevation = 0.dp,
+                            shadowElevation = 0.dp,
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
                             )
