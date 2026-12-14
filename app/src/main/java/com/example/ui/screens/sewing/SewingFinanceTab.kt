@@ -218,11 +218,6 @@ private fun SewingFinanceDashboardAndCashbox(
                         "مستحقات الزبائن",
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontFamily = AlexandriaDisplayFontFamily,
-                            shadow = Shadow(
-                                color = GoldAccent.copy(alpha = 0.28f),
-                                offset = Offset(1.0f, 1.5f),
-                                blurRadius = 2.0f
-                            )
                         ),
                         fontWeight = FontWeight.ExtraBold
                     )
