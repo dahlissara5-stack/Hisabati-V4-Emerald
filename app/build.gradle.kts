@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.sandooqi.dzappk.emerald"
     minSdk = 24
     targetSdk = 36
-    versionCode = 60
-    versionName = "2.50"
+    versionCode = 61
+    versionName = "2.51"
     manifestPlaceholders["appLabel"] = "حساباتي"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
