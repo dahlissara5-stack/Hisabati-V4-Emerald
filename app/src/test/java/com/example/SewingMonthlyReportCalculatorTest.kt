@@ -71,7 +71,6 @@ class SewingMonthlyReportCalculatorTest {
         assertEquals(-800L, report.expectedNetCents)
         assertEquals(-800L, report.realizedNetCents)
     }
-}
 
     @Test
     fun cancelledServiceKeepsItsRecordedConsumableCosts() {
