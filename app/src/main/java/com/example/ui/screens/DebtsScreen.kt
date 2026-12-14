@@ -408,6 +408,8 @@ fun DebtsScreen(
                     }
                 }
 
+                item { DebtManagementCenter(state = state, privacyMode = privacy) }
+
                 // Overdue debt reminder: amount and count, derived from open grouped debts only.
                 val overdueGroups = state.creditorGroups.filter { it.hasOverdue && it.remainingCents > 0L }
                 item {
