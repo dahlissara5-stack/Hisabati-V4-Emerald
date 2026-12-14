@@ -1138,9 +1138,14 @@ fun DebtsScreen(
                                 Column {
                                     Spacer(Modifier.height(8.dp))
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-                                    group.debts.forEach { d ->
-                                        val remItem = (d.amountCents - d.paidCents).coerceAtLeast(0L)
-                                        val overdueDays = if (remItem > 0L && d.dueDateISO.isNotBlank()) {
+                                    var cumulativeRemainingCents = 0L
+                                    group.debts
+                                        .sortedWith(compareBy<CreditorDebtEntity> { it.dateISO.ifBlank { "9999-99-99" } }.thenBy { it.id })
+                                        .forEach { d ->
+                                        val itemRemainingCents = (d.amountCents - d.paidCents).coerceAtLeast(0L)
+                                        cumulativeRemainingCents += itemRemainingCents
+                                        val remItem = cumulativeRemainingCents
+                                        val overdueDays = if (itemRemainingCents > 0L && d.dueDateISO.isNotBlank()) {
                                             (DateUtils.daysBetweenISO(d.dueDateISO, today) ?: 0).coerceAtLeast(0)
                                         } else 0
                                         Row(
@@ -1175,7 +1180,7 @@ fun DebtsScreen(
                                                                 modifier = if (privacy) Modifier.blur(7.dp) else Modifier
                                                             )
                                                             Text(
-                                                                "المتبقي: ${MoneyFormat.formatDzd(remItem, privacy)}",
+                                                                "المتبقي التراكمي: ${MoneyFormat.formatDzd(remItem, privacy)}",
                                                                 style = MaterialTheme.typography.labelSmall,
                                                                 color = if (remItem > 0L) ExpenseRed else IncomeGreen,
                                                                 fontWeight = FontWeight.SemiBold,
