@@ -3507,7 +3507,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         otherCostCents: Long,
         salePriceCents: Long,
         paidCents: Long,
-        status: String
+        status: String,
+        recordCostsAsCashOut: Boolean = false
     ) = viewModelScope.launch {
         if (name.isBlank() || !meters.isFinite() || meters < 0.0 ||
             fabricRateCents < 0L || suppliesCostCents < 0L || otherCostCents < 0L ||
@@ -3526,7 +3527,7 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
                 otherCostCents = otherCostCents, salePriceCents = salePriceCents,
                 paidCents = paidCents, status = status, dateISO = today, ym = ym
             ))
-            if (totalCost > 0L) txDao.insert(TransactionEntity(
+            if (recordCostsAsCashOut && totalCost > 0L) txDao.insert(TransactionEntity(
                 ym = ym, dateISO = today, accountId = "sewing", type = "out",
                 category = "sew_out", name = "تكلفة مشروع خاص: ${name.trim()}",
                 amountCents = totalCost, sewProjectId = projectId
