@@ -59,9 +59,9 @@ fun SandooqiCard(
     Surface(
         shape = cardShape,
         color = containerColor,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, borderColor.copy(alpha = if (lightSurface) 0.72f else 0.58f)),
+        tonalElevation = if (lightSurface) 2.dp else 1.dp,
+        shadowElevation = if (lightSurface) 8.dp else 3.dp,
+        border = BorderStroke(1.dp, borderColor.copy(alpha = if (lightSurface) 0.82f else 0.62f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -398,9 +398,9 @@ fun StatTile(
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = containerColor,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.32f)),
+        tonalElevation = 1.dp,
+        shadowElevation = 4.dp,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.42f)),
         modifier = modifier
     ) {
         Row(
