@@ -315,22 +315,12 @@ fun DebtsScreen(
                     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             StatTile(
-                                label = "ديون مفتوحة (عليه)",
-                                value = MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents, privacy),
-                                accentColor = ExpenseRed,
-                                icon = Icons.Rounded.TrendingUp,
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                modifier = Modifier.weight(1f),
-                                privacyMode = privacy,
-                                compact = true
-                            )
-                            StatTile(
                                 label = "مستحقات وكراء (له)",
                                 value = MoneyFormat.formatDzd(state.openRentReceivablesCents, privacy),
                                 accentColor = IncomeGreen,
                                 icon = Icons.Rounded.AccountBalanceWallet,
                                 containerColor = MaterialTheme.colorScheme.surface,
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.fillMaxWidth(),
                                 privacyMode = privacy,
                                 compact = true
                             )
