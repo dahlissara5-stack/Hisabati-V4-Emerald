@@ -28,7 +28,7 @@ import kotlin.math.ceil
 internal fun DebtManagementCenter(state: SandooqiUiState, privacyMode: Boolean) {
     var monthlyPaymentText by remember { mutableStateOf("") }
     val payableKinds = remember { setOf("home_debt", "bill_debt", "rent_out", "sew_debt_out") }
-    val receivableKinds = remember { setOf("home_debt_in", "rent_in", "personal_loan", "sew_debt_in") }
+    val receivableKinds = remember { setOf("home_debt_in", "rent_in", "sew_debt_in") }
     val payable = remember(state.debts) { state.debts.filter { it.kind in payableKinds }.sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) } }
     val receivable = remember(state.debts) { state.debts.filter { it.kind in receivableKinds }.sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) } }
     val today = remember { DateUtils.todayISO() }
@@ -131,22 +131,24 @@ internal fun DebtManagementCenter(state: SandooqiUiState, privacyMode: Boolean) 
             }
             if (trackedDebts.isNotEmpty()) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Text("متابعة الدائنين والديون المفتوحة", fontWeight = FontWeight.Bold)
+                Text("متابعة الديون المفتوحة", fontWeight = FontWeight.Bold)
                 trackedDebts.forEach { debt ->
                     val remaining = (debt.amountCents - debt.paidCents).coerceAtLeast(0L)
+                    val isReceivable = debt.kind in receivableKinds
+                    val debtColor = if (isReceivable) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column(Modifier.weight(1f)) {
                                 Text(debt.creditor, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
                                 Text(debt.item, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                             }
-                            Text(MoneyFormat.formatDzd(remaining, privacyMode), modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                            Text(MoneyFormat.formatDzd(remaining, privacyMode), modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, color = debtColor, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
                         }
                         Text("الأصل ${MoneyFormat.formatDzd(debt.amountCents, privacyMode)}  •  المدفوع ${MoneyFormat.formatDzd(debt.paidCents.coerceAtLeast(0L), privacyMode)}", modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         LinearProgressIndicator(
                             progress = { (debt.paidCents.coerceIn(0L, debt.amountCents).toFloat() / debt.amountCents.toFloat()).coerceIn(0f, 1f) },
                             modifier = Modifier.fillMaxWidth(),
-                            color = MaterialTheme.colorScheme.primary,
+                            color = if (isReceivable) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
                             trackColor = MaterialTheme.colorScheme.surfaceVariant
                         )
                     }
