@@ -1088,11 +1088,12 @@ fun DebtsScreen(
                                         ) {
                                             Text(
                                                 "دين: ${d.item}",
-                                                modifier = Modifier.fillMaxWidth(),
-                                                style = MaterialTheme.typography.titleSmall,
+                                                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                                                style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.Bold,
-                                                maxLines = 1,
-                                                softWrap = false,
+                                                textAlign = TextAlign.Center,
+                                                maxLines = 2,
+                                                softWrap = true,
                                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                             )
                                             if (d.activity.isNotBlank()) {
