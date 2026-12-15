@@ -120,8 +120,6 @@ fun ExpensesScreen(
         mutableStateOf(MoneyFormat.formatNumberOnly(state.settings.marketBudgetCents))
     }
     var recentSearch by remember { mutableStateOf("") }
-    var expandedExpenseIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
-    var showMonthlyExpenseDetails by remember { mutableStateOf(false) }
     var currentDayISO by remember { mutableStateOf(DateUtils.todayISO()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -287,26 +285,12 @@ fun ExpensesScreen(
         monthBudget + state.currentReport.family.transferInCents
     val monthCashConsumed = state.currentReport.family.cashOutCents +
         state.currentReport.family.transferOutCents
-    val monthDebtPayments = state.transactions
-        .filter {
-            it.ym == state.currentYM &&
-                it.accountId in setOf("family", "personal") &&
-                it.type == "out" &&
-                it.category == "debt_payment" &&
-                !it.isCreditPurchase
-        }
-        .sumOf { it.amountCents }
     val monthAvailable = state.currentReport.family.balanceCents
     // Progress measures the share of total cash resources already consumed,
     // so it agrees with the remaining family cash shown in this card.
     val progress = if (monthCashResources > 0L) {
         (monthCashConsumed.toDouble() / monthCashResources.toDouble()).toFloat().coerceIn(0f, 1f)
     } else if (monthAvailable <= 0L && monthCashConsumed > 0L) 1f else 0f
-    val animatedProgress by animateFloatAsState(
-        targetValue = progress,
-        animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
-        label = "expenses_budget_progress"
-    )
     val debtsById = remember(state.debts) { state.debts.associateBy { it.id } }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -442,8 +426,8 @@ fun ExpensesScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -526,51 +510,8 @@ fun ExpensesScreen(
                                         softWrap = false
                                     )
                                 }
-                                TextButton(
-                                    onClick = { showMonthlyExpenseDetails = !showMonthlyExpenseDetails },
-                                    modifier = Modifier.align(Alignment.End)
-                                ) {
-                                    Icon(
-                                        if (showMonthlyExpenseDetails) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                        contentDescription = null
-                                    )
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(if (showMonthlyExpenseDetails) "إخفاء التفاصيل" else "عرض التفاصيل")
-                                }
-                                if (showMonthlyExpenseDetails) {
-                                    Text(
-                                        "تسديد الديون القديمة: ${MoneyFormat.formatDzd(monthDebtPayments, privacy)}",
-                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().height(10.dp)
-                                            .clip(RoundedCornerShape(50))
-                                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier.fillMaxWidth(animatedProgress).fillMaxHeight()
-                                                .clip(RoundedCornerShape(50))
-                                                .background(
-                                                    if (progress >= 0.9f) ExpenseRed
-                                                    else MaterialTheme.colorScheme.primary
-                                                )
-                                        )
-                                    }
-                                    Text(
-                                        text = when {
-                                            monthAvailable < 0L -> "الرصيد النقدي الفعلي بالسالب بمقدار: ${MoneyFormat.formatDzd(-monthAvailable, privacy)}"
-                                            monthCashResources <= 0L -> "لا توجد موارد نقدية متاحة لهذا الشهر"
-                                            monthAvailable == 0L -> "لا يوجد رصيد نقدي متاح حالياً"
-                                            progress >= 0.9f -> "تنبيه: اقتربت من استهلاك ميزانية المصروفات الشهرية"
-                                            else -> "الرصيد النقدي المتاح الآن: ${MoneyFormat.formatDzd(monthAvailable, privacy)}"
-                                        },
-                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = if (monthAvailable < 0L || progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+
+
                             }
                         }
                     }
@@ -1433,7 +1374,6 @@ fun ExpensesScreen(
                             }
                         }
                         items(hourList.sortedByDescending { it.createdAt }, key = { it.id }) { tx ->
-                        val expanded = tx.id in expandedExpenseIds
                         val linkedPhoto = tx.receiptUri.ifBlank { tx.homeDebtId?.let { debtsById[it]?.photoUri }.orEmpty() }
                         val fallbackCatDrawable = expenseCategoryToDrawable(tx.expenseCategory, tx.name)
                         val expenseSwipeState = rememberSwipeToDismissBoxState(
@@ -1470,7 +1410,7 @@ fun ExpensesScreen(
                         ) {
                         SandooqiCard {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 6.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Row(
@@ -1548,64 +1488,8 @@ fun ExpensesScreen(
                                         destructive = true
                                     )
                                 }
-                                TextButton(
-                                    onClick = {
-                                        expandedExpenseIds = if (expanded) expandedExpenseIds - tx.id else expandedExpenseIds + tx.id
-                                    },
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 28.dp),
-                                    contentPadding = PaddingValues(vertical = 0.dp, horizontal = 6.dp)
-                                ) {
-                                    Text(
-                                        if (expanded) "إخفاء التفاصيل" else "عرض التفاصيل",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Icon(
-                                        if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(17.dp)
-                                    )
-                                }
-                                if (expanded) {
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            DateUtils.formatDayHeader(tx.dateISO),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        Text(
-                                            when (tx.accountId) {
-                                                "sewing" -> "حساب الخياطة"
-                                                "personal" -> "الحساب الشخصي"
-                                                else -> "الحساب الرئيسي"
-                                            },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    if (tx.note.isNotBlank()) {
-                                        Text(
-                                            "ملاحظة: ${tx.note}",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    if (linkedPhoto.isNotBlank()) {
-                                        AsyncImage(
-                                            model = linkedPhoto,
-                                            contentDescription = "صورة إيصال المصروف",
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxWidth().heightIn(max = 150.dp)
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .clickable { previewReceiptUri = linkedPhoto }
-                                        )
-                                    }
-                                }
+
+
                             }
                         }
                         }
