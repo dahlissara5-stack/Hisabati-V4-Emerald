@@ -231,67 +231,8 @@ fun DebtsScreen(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 8.dp)
         )
     Column(modifier = Modifier.weight(1f)) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)
-        ) {
-            listOf(
-                0 to "المحلات والكراء",
-                1 to "الفواتير",
-                2 to "السلف",
-                3 to "العائلة"
-            ).forEach { (idx, label) ->
-                val tabAccent = MaterialTheme.colorScheme.primary
-                val tabIcon = when (idx) {
-                    0 -> Icons.Rounded.HomeWork
-                    1 -> Icons.Rounded.ReceiptLong
-                    2 -> Icons.Rounded.CreditScore
-                    else -> Icons.Rounded.FamilyRestroom
-                }
-                FilterChip(
-                    selected = subTab == idx,
-                    onClick = { subTab = idx },
-                    label = {
-                        Text(
-                            label,
-                            maxLines = 2,
-                            softWrap = true,
-                            textAlign = TextAlign.Center,
-                            fontWeight = FontWeight.Bold
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = tabIcon,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = if (subTab == idx) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    },
-                    shape = RoundedCornerShape(50),
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        iconColor = tabAccent,
-                        selectedContainerColor = tabAccent,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(
-                        if (subTab == idx) 1.25.dp else 0.7.dp,
-                        if (subTab == idx) tabAccent.copy(alpha = 0.9f)
-                        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
-                    ),
-                    modifier = Modifier.testTag("debts_subtab_$idx")
-                )
-            }
-        }
-
         AnimatedContent(
-            targetState = subTab,
+            targetState = 0,
             transitionSpec = {
                 (fadeIn(tween(durationMillis = 400, easing = FastOutSlowInEasing)) +
                     slideInVertically(tween(durationMillis = 400, easing = FastOutSlowInEasing)) { it / 20 })
@@ -1161,47 +1102,54 @@ fun DebtsScreen(
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
-                                            Row(
+                                            Surface(
                                                 modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                verticalAlignment = Alignment.Top
+                                                shape = RoundedCornerShape(14.dp),
+                                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
                                             ) {
-                                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Column(
+                                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                                                ) {
+                                                    Text(
+                                                        "قيمة البند",
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
                                                     Text(
                                                         "السعر: ${MoneyFormat.formatDzd(d.amountCents, privacy)}",
-                                                        style = MaterialTheme.typography.bodySmall,
+                                                        style = MaterialTheme.typography.titleMedium,
                                                         color = GoldAccent,
-                                                        fontWeight = FontWeight.Bold,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        textAlign = TextAlign.Center,
                                                         modifier = if (privacy) Modifier.blur(7.dp) else Modifier
                                                     )
-                                                    Text(
-                                                        "المسدّد: ${MoneyFormat.formatDzd(d.paidCents, privacy)}",
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = IncomeGreen,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier
-                                                    )
-                                                    Text(
-                                                        "المتبقي: ${MoneyFormat.formatDzd(remItem, privacy)}",
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = if (remItem > 0L) ExpenseRed else IncomeGreen,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier
-                                                    )
-                                                }
-                                                Column(horizontalAlignment = Alignment.End) {
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.SpaceEvenly,
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                            Text("المسدّد", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                            Text(MoneyFormat.formatDzd(d.paidCents, privacy), style = MaterialTheme.typography.bodyLarge, color = IncomeGreen, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = if (privacy) Modifier.blur(7.dp) else Modifier)
+                                                        }
+                                                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                            Text("المتبقي", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                            Text(MoneyFormat.formatDzd(remItem, privacy), style = MaterialTheme.typography.bodyLarge, color = if (remItem > 0L) ExpenseRed else IncomeGreen, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = if (privacy) Modifier.blur(7.dp) else Modifier)
+                                                        }
+                                                    }
+                                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
                                                     Text(
                                                         "التاريخ: ${d.dateISO}",
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        textAlign = TextAlign.Center
                                                     )
                                                     if (overdueDays > 0) {
-                                                        Text(
-                                                            "متأخر ${overdueDays} يوم",
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = GoldAccent,
-                                                            fontWeight = FontWeight.Bold
-                                                        )
+                                                        Text("متأخر ${overdueDays} يوم", style = MaterialTheme.typography.labelMedium, color = GoldAccent, fontWeight = FontWeight.Bold)
                                                     }
                                                 }
                                             }
