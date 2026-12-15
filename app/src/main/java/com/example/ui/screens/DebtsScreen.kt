@@ -1102,47 +1102,54 @@ fun DebtsScreen(
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
-                                            Row(
+                                            Surface(
                                                 modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                verticalAlignment = Alignment.Top
+                                                shape = RoundedCornerShape(14.dp),
+                                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
                                             ) {
-                                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Column(
+                                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                                                ) {
+                                                    Text(
+                                                        "قيمة البند",
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
                                                     Text(
                                                         "السعر: ${MoneyFormat.formatDzd(d.amountCents, privacy)}",
-                                                        style = MaterialTheme.typography.bodySmall,
+                                                        style = MaterialTheme.typography.titleMedium,
                                                         color = GoldAccent,
-                                                        fontWeight = FontWeight.Bold,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        textAlign = TextAlign.Center,
                                                         modifier = if (privacy) Modifier.blur(7.dp) else Modifier
                                                     )
-                                                    Text(
-                                                        "المسدّد: ${MoneyFormat.formatDzd(d.paidCents, privacy)}",
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = IncomeGreen,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier
-                                                    )
-                                                    Text(
-                                                        "المتبقي: ${MoneyFormat.formatDzd(remItem, privacy)}",
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = if (remItem > 0L) ExpenseRed else IncomeGreen,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier
-                                                    )
-                                                }
-                                                Column(horizontalAlignment = Alignment.End) {
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.SpaceEvenly,
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                            Text("المسدّد", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                            Text(MoneyFormat.formatDzd(d.paidCents, privacy), style = MaterialTheme.typography.bodyLarge, color = IncomeGreen, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = if (privacy) Modifier.blur(7.dp) else Modifier)
+                                                        }
+                                                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                            Text("المتبقي", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                            Text(MoneyFormat.formatDzd(remItem, privacy), style = MaterialTheme.typography.bodyLarge, color = if (remItem > 0L) ExpenseRed else IncomeGreen, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = if (privacy) Modifier.blur(7.dp) else Modifier)
+                                                        }
+                                                    }
+                                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
                                                     Text(
                                                         "التاريخ: ${d.dateISO}",
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        textAlign = TextAlign.Center
                                                     )
                                                     if (overdueDays > 0) {
-                                                        Text(
-                                                            "متأخر ${overdueDays} يوم",
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = GoldAccent,
-                                                            fontWeight = FontWeight.Bold
-                                                        )
+                                                        Text("متأخر ${overdueDays} يوم", style = MaterialTheme.typography.labelMedium, color = GoldAccent, fontWeight = FontWeight.Bold)
                                                     }
                                                 }
                                             }
