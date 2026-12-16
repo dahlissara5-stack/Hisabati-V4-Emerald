@@ -91,72 +91,183 @@ private fun HomeScreenCircular(
     val blue = HotBlue
     val gold = GoldAccent
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        modifier = Modifier.fillMaxSize().background(
+            Brush.verticalGradient(
+                listOf(
+                    MaterialTheme.colorScheme.background,
+                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.34f),
+                    MaterialTheme.colorScheme.background
+                )
+            )
+        ),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("مرحباً بك في حساباتي 👋", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                Text(DateUtils.formatYM(state.currentYM), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        "مرحباً بك في حساباتي",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        DateUtils.formatYM(state.currentYM),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .shadow(8.dp, CircleShape)
+                        .background(
+                            Brush.linearGradient(listOf(blue, VividViolet)),
+                            CircleShape
+                        )
+                        .border(1.dp, Color.White.copy(alpha = 0.55f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Rounded.Dashboard,
+                        contentDescription = "الرئيسية",
+                        tint = Color.White,
+                        modifier = Modifier.size(25.dp)
+                    )
+                }
             }
         }
         item {
             Surface(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 150.dp).clickable { viewModel.selectTab(MainNavTab.TREASURY) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 178.dp)
+                    .clickable { viewModel.selectTab(MainNavTab.TREASURY) },
                 shape = RoundedCornerShape(30.dp),
                 color = blue,
-                shadowElevation = 8.dp,
-                border = BorderStroke(1.dp, blue.copy(alpha = 0.45f))
+                shadowElevation = 13.dp,
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.26f))
             ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("الثروة الإجمالية", color = Color.White, fontWeight = FontWeight.Bold)
-                    Text(if (privacy) "••••••" else MoneyFormat.formatDzd(total, false), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-                    Text("اضغط لفتح الخزينة", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelMedium)
-                }
-            }
-        }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                HomeCircleAction("الحركة المالية", Icons.Rounded.SwapHoriz, blue) { viewModel.selectTab(MainNavTab.EXPENSES) }
-                HomeCircleAction("السندات", Icons.Rounded.ReceiptLong, gold) { viewModel.selectTab(MainNavTab.TREASURY) }
-                HomeCircleAction("الأرصدة الافتتاحية", Icons.Rounded.AccountBalance, blue) { viewModel.selectTab(MainNavTab.TREASURY) }
-            }
-        }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                HomeCircleAction("المشتريات", Icons.Rounded.ShoppingCart, gold) { viewModel.selectTab(MainNavTab.EXPENSES) }
-                Surface(
-                    onClick = { viewModel.setQuickAddSheet(true) },
-                    modifier = Modifier.size(82.dp),
-                    shape = CircleShape,
-                    color = blue,
-                    shadowElevation = 7.dp
+                Box(
+                    modifier = Modifier.background(
+                        Brush.linearGradient(
+                            colors = listOf(Color(0xFF0878F9), Color(0xFF1746C8), Color(0xFF5228B8)),
+                            start = Offset(0f, 0f),
+                            end = Offset(900f, 700f)
+                        )
+                    )
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Add, contentDescription = "إضافة سريعة", tint = Color.White, modifier = Modifier.size(38.dp))
+                    Box(
+                        Modifier.align(Alignment.TopEnd).offset(x = 34.dp, y = (-38).dp)
+                            .size(160.dp).background(Color.White.copy(alpha = 0.075f), CircleShape)
+                    )
+                    Box(
+                        Modifier.align(Alignment.BottomEnd).offset(x = 22.dp, y = 54.dp)
+                            .size(130.dp).background(Color.White.copy(alpha = 0.06f), CircleShape)
+                    )
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.AccountBalanceWallet, null, tint = Color.White.copy(alpha = 0.92f), modifier = Modifier.size(21.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("الثروة الإجمالية", color = Color.White.copy(alpha = 0.88f), fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.weight(1f))
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = Color.White.copy(alpha = 0.16f)
+                            ) {
+                                Text(
+                                    "ملخص مالي",
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        Text(
+                            if (privacy) "••••••••" else MoneyFormat.formatDzd(total, false),
+                            color = Color.White,
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Black,
+                            maxLines = 1
+                        )
+                        Text("رصيدك الإجمالي من الخزينة والخياطة والمدخرات", color = Color.White.copy(alpha = 0.78f), style = MaterialTheme.typography.bodySmall)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("فتح تفاصيل الخزينة", color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.width(5.dp))
+                            Icon(Icons.Rounded.ArrowBack, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        }
                     }
                 }
-                HomeCircleAction("الديون", Icons.Rounded.Groups, gold) { viewModel.selectTab(MainNavTab.DEBTS) }
             }
         }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                HomeCircleAction("المبيعات", Icons.Rounded.PointOfSale, blue) { viewModel.selectTab(MainNavTab.SEWING) }
-                HomeCircleAction("التقارير", Icons.Rounded.BarChart, gold) { viewModel.selectTab(MainNavTab.REPORTS) }
-                HomeCircleAction("المزيد", Icons.Rounded.MoreHoriz, blue) { viewModel.selectTab(MainNavTab.TOOLS) }
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("الوصول السريع", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                    Text("الأقسام والخدمات", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
+                    HomeCircleAction("الحركة المالية", Icons.Rounded.SwapHoriz, blue) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    HomeCircleAction("السندات", Icons.Rounded.ReceiptLong, gold) { viewModel.selectTab(MainNavTab.TREASURY) }
+                    HomeCircleAction("الأرصدة الافتتاحية", Icons.Rounded.AccountBalance, VividViolet) { viewModel.selectTab(MainNavTab.TREASURY) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
+                    HomeCircleAction("المشتريات", Icons.Rounded.ShoppingCart, VividCoral) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.width(104.dp)
+                    ) {
+                        Surface(
+                            onClick = { viewModel.setQuickAddSheet(true) },
+                            modifier = Modifier.size(78.dp).shadow(10.dp, CircleShape),
+                            shape = CircleShape,
+                            color = blue,
+                            border = BorderStroke(2.dp, Color.White.copy(alpha = 0.78f))
+                        ) {
+                            Box(
+                                Modifier.background(
+                                    Brush.linearGradient(listOf(Color(0xFF22B8FF), Color(0xFF075DE8), Color(0xFF4A35D5)))
+                                ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Rounded.Add, contentDescription = "إضافة سريعة", tint = Color.White, modifier = Modifier.size(35.dp))
+                            }
+                        }
+                        Text("إضافة سريعة", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = blue)
+                    }
+                    HomeCircleAction("الديون", Icons.Rounded.Groups, gold) { viewModel.selectTab(MainNavTab.DEBTS) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
+                    HomeCircleAction("المبيعات", Icons.Rounded.PointOfSale, IncomeGreen) { viewModel.selectTab(MainNavTab.SEWING) }
+                    HomeCircleAction("التقارير", Icons.Rounded.BarChart, VividViolet) { viewModel.selectTab(MainNavTab.REPORTS) }
+                    HomeCircleAction("المزيد", Icons.Rounded.MoreHoriz, HotBlue) { viewModel.selectTab(MainNavTab.TOOLS) }
+                }
             }
         }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HomeMetricCard("المصروفات", report.combinedRecordedExpenseCents, privacy, ExpenseRed, Icons.Rounded.TrendingDown, Modifier.weight(1f))
-                HomeMetricCard("تنظيم الميزانية", state.settings.monthlyFamilyBudgetCents, privacy, IncomeGreen, Icons.Rounded.Savings, Modifier.weight(1f))
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("نظرة مالية سريعة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HomeMetricCard("المصروفات", report.combinedRecordedExpenseCents, privacy, ExpenseRed, Icons.Rounded.TrendingDown, Modifier.weight(1f))
+                    HomeMetricCard("تنظيم الميزانية", state.settings.monthlyFamilyBudgetCents, privacy, IncomeGreen, Icons.Rounded.Savings, Modifier.weight(1f))
+                }
             }
         }
     }
 }
-
 @Composable
 private fun HomeCircleAction(
     label: String,
