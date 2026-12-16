@@ -275,23 +275,88 @@ private fun HomeCircleAction(
     accent: Color,
     onClick: () -> Unit
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.width(104.dp)) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(7.dp),
+        modifier = Modifier.width(104.dp)
+    ) {
         Surface(
             onClick = onClick,
-            modifier = Modifier.size(88.dp),
+            modifier = Modifier.size(82.dp),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 7.dp,
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.42f))
+            shadowElevation = 9.dp,
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.30f))
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(36.dp))
+            Box(
+                modifier = Modifier.padding(7.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    accent.copy(alpha = 0.16f),
+                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.70f),
+                                    accent.copy(alpha = 0.10f)
+                                ),
+                                start = Offset(0f, 0f),
+                                end = Offset(170f, 170f)
+                            ),
+                            CircleShape
+                        )
+                        .border(1.dp, accent.copy(alpha = 0.20f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(53.dp)
+                            .shadow(6.dp, CircleShape)
+                            .background(
+                                Brush.linearGradient(
+                                    colors = listOf(
+                                        accent.copy(alpha = 0.96f),
+                                        accent,
+                                        accent.copy(alpha = 0.78f)
+                                    ),
+                                    start = Offset(0f, 0f),
+                                    end = Offset(120f, 130f)
+                                ),
+                                CircleShape
+                            )
+                            .border(1.dp, Color.White.copy(alpha = 0.52f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            Modifier
+                                .align(Alignment.TopStart)
+                                .padding(start = 10.dp, top = 8.dp)
+                                .size(13.dp)
+                                .background(Color.White.copy(alpha = 0.20f), CircleShape)
+                        )
+                        Icon(
+                            icon,
+                            contentDescription = label,
+                            tint = Color.White,
+                            modifier = Modifier.size(27.dp)
+                        )
+                    }
+                }
             }
         }
-        Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            maxLines = 2,
+            minLines = 2
+        )
     }
 }
-
 @Composable
 private fun HomeScreenModern(
     state: SandooqiUiState,
