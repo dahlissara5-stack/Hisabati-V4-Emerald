@@ -134,7 +134,6 @@ fun DebtsScreen(
     var debtSearch by remember { mutableStateOf("") }
     var debtDirFilter by remember { mutableStateOf("all") } // "all", "out", "in"
     var debtArchiveExpanded by remember { mutableStateOf(false) }
-    var subTab by remember { mutableStateOf(0) }
 
     val debtPhotoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
