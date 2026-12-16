@@ -311,6 +311,10 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         prefs.setAppearanceStyle(style)
         showToast("تم تحديث الشكل العام للواجهة")
     }
+    fun setHomeLayoutStyle(style: String) = viewModelScope.launch {
+        prefs.setHomeLayoutStyle(style)
+        showToast(if (style == "circular") "تم تفعيل النمط الدائري للشاشة الرئيسية" else "تم تفعيل النمط الحديث للشاشة الرئيسية")
+    }
     fun togglePrivacyMode() = viewModelScope.launch { prefs.togglePrivacyMode() }
     fun toggleSound() = viewModelScope.launch { prefs.toggleSound() }
 
