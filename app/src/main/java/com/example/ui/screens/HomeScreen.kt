@@ -76,7 +76,7 @@ fun HomeScreen(
     if (state.settings.homeLayoutStyle == "circular") {
         HomeScreenCircular(state, viewModel)
     } else {
-        HomeScreenModern(state, viewModel)
+        FintechDashboardScreen(state = state, viewModel = viewModel)
     }
 }
 
