@@ -151,7 +151,7 @@ private fun HomeScreenCircular(
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 HomeMetricCard("المصروفات", report.combinedRecordedExpenseCents, privacy, ExpenseRed, Icons.Rounded.TrendingDown, Modifier.weight(1f))
-                HomeMetricCard("تنظيم الميزانية", state.settings.monthlyFamilyBudgetCents, privacy, IncomeGreen, Icons.Rounded.Savings, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.BUDGET) }
+                HomeMetricCard("تنظيم الميزانية", state.settings.monthlyFamilyBudgetCents, privacy, IncomeGreen, Icons.Rounded.Savings, Modifier.weight(1f))
             }
         }
     }
