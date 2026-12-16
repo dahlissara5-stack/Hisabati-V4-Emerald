@@ -978,138 +978,146 @@ fun DebtsScreen(
                         var expanded by remember { mutableStateOf(false) }
                         val accentColor = if (isRec) IncomeGreen else ExpenseRed
                         val activityTag = group.debts.firstOrNull()?.activity?.takeIf { it.isNotBlank() } ?: "عام"
-                        SandooqiCard(
-                            modifier = Modifier.shadow(9.dp, MaterialTheme.shapes.large),
-                            borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f)
+                        Surface(
+                            modifier = Modifier.shadow(10.dp, RoundedCornerShape(24.dp)),
+                            shape = RoundedCornerShape(24.dp),
+                            color = Color(0xFF0A1A3D),
+                            contentColor = Color.White,
+                            border = BorderStroke(1.2.dp, Color(0xFF5479D8).copy(alpha = 0.88f)),
+                            shadowElevation = 8.dp
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { expanded = !expanded },
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalAlignment = Alignment.CenterHorizontally
+                            Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.Center
-                                    ) {
-                                        Text(group.creditor, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                                        Surface(
-                                            color = accentColor.copy(alpha = 0.14f),
-                                            shape = RoundedCornerShape(8.dp)
-                                        ) {
-                                            Text(
-                                                text = if (isRec) "له" else "عليه",
-                                                color = accentColor,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                        Surface(
-                                            color = MaterialTheme.colorScheme.surfaceVariant,
-                                            shape = RoundedCornerShape(8.dp)
-                                        ) {
-                                            Text(
-                                                text = activityTag,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                        Text(
-                                            text = "(${group.debts.size})",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    Spacer(Modifier.height(4.dp))
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text("المتبقي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(
-                                                MoneyFormat.formatDzd(group.remainingCents, privacy),
-                                                modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                                                fontWeight = FontWeight.Bold,
-                                                color = if (group.remainingCents > 0L) ExpenseRed else IncomeGreen,
-                                                maxLines = 2,
-                                                softWrap = true,
-                                                textAlign = TextAlign.Center
-                                            )
-                                        }
-                                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text("المدفوع", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(
-                                                MoneyFormat.formatDzd(group.paidCents, privacy),
-                                                modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                                                fontWeight = FontWeight.Bold,
-                                                color = IncomeGreen,
-                                                maxLines = 2,
-                                                softWrap = true,
-                                                textAlign = TextAlign.Center
-                                            )
-                                        }
-                                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text("الأصلي", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(
-                                                MoneyFormat.formatDzd(group.totalAmountCents, privacy),
-                                                modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                                                fontWeight = FontWeight.Bold,
-                                                color = GoldAccent,
-                                                maxLines = 2,
-                                                softWrap = true,
-                                                textAlign = TextAlign.Center
-                                            )
-                                        }
-                                    }
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.Center,
-                                        verticalAlignment = Alignment.CenterVertically
+                                    Text(
+                                        group.creditor,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Surface(
+                                        color = if (isRec) Color(0xFF0D8C63) else Color(0xFF9E2452),
+                                        shape = RoundedCornerShape(50)
                                     ) {
                                         Text(
-                                            if (expanded) "إخفاء التفاصيل" else "عرض التفاصيل",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            fontWeight = FontWeight.Bold
+                                            if (isRec) "له" else "عليه",
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                                         )
-                                        Icon(
-                                            imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(18.dp)
+                                    }
+                                    Spacer(Modifier.width(7.dp))
+                                    Text(
+                                        "$activityTag (${group.debts.size})",
+                                        color = Color(0xFFD7E2FF),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                                Spacer(Modifier.height(10.dp))
+                                HorizontalDivider(color = Color(0xFF5479D8).copy(alpha = 0.72f))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text("المتبقي", color = Color(0xFFBFCDF0), style = MaterialTheme.typography.labelLarge)
+                                        Spacer(Modifier.height(3.dp))
+                                        Text(
+                                            MoneyFormat.formatDzd(group.remainingCents, privacy),
+                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                            color = if (group.remainingCents > 0L) Color(0xFFFF456B) else Color(0xFF55E6A5),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Black,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 2
+                                        )
+                                    }
+                                    Box(Modifier.width(1.dp).height(58.dp).background(Color(0xFF5479D8).copy(alpha = 0.42f)))
+                                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text("المدفوع", color = Color(0xFFBFCDF0), style = MaterialTheme.typography.labelLarge)
+                                        Spacer(Modifier.height(3.dp))
+                                        Text(
+                                            MoneyFormat.formatDzd(group.paidCents, privacy),
+                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                            color = Color(0xFF55E6A5),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Black,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 2
+                                        )
+                                    }
+                                    Box(Modifier.width(1.dp).height(58.dp).background(Color(0xFF5479D8).copy(alpha = 0.42f)))
+                                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text("الأصلي", color = Color(0xFFBFCDF0), style = MaterialTheme.typography.labelLarge)
+                                        Spacer(Modifier.height(3.dp))
+                                        Text(
+                                            MoneyFormat.formatDzd(group.totalAmountCents, privacy),
+                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Black,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 2
                                         )
                                     }
                                 }
-                            }
-                            if (group.remainingCents > 0L) {
-                                Spacer(Modifier.height(8.dp))
-                                Button(
-                                    onClick = {
-                                        payingCreditor = group to isRec
-                                        payingRequestId = java.util.UUID.randomUUID().toString()
-                                        payAmountText = MoneyFormat.formatNumberOnly(group.remainingCents)
-                                    },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (isRec) IncomeGreen else MaterialTheme.colorScheme.primary
-                                    ),
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(vertical = 2.dp),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Rounded.CreditCard, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(if (isRec) "تحصيل دفعة" else "تسديد دفعة")
+                                    Text(
+                                        if (expanded) "إخفاء التفاصيل" else "عرض التفاصيل",
+                                        color = Color(0xFFFFB45F),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Icon(
+                                        imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                        contentDescription = null,
+                                        tint = Color(0xFFFFB45F),
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                                if (group.remainingCents > 0L) {
+                                    Spacer(Modifier.height(8.dp))
+                                    Surface(
+                                        onClick = {
+                                            payingCreditor = group to isRec
+                                            payingRequestId = java.util.UUID.randomUUID().toString()
+                                            payAmountText = MoneyFormat.formatNumberOnly(group.remainingCents)
+                                        },
+                                        modifier = Modifier.fillMaxWidth().height(54.dp),
+                                        shape = RoundedCornerShape(50),
+                                        color = Color.Transparent,
+                                        shadowElevation = 7.dp,
+                                        border = BorderStroke(1.dp, Color(0xFFFFD08A).copy(alpha = 0.65f))
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.fillMaxSize().background(
+                                                Brush.horizontalGradient(listOf(Color(0xFFFFB44F), Color(0xFFFF8B2B), Color(0xFFFFB44F)))
+                                            ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Icon(Icons.Rounded.CreditCard, contentDescription = null, tint = Color.White)
+                                                Spacer(Modifier.width(9.dp))
+                                                Text(
+                                                    if (isRec) "تحصيل دفعة" else "تسديد دفعة",
+                                                    color = Color.White,
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.Black
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                             AnimatedVisibility(
