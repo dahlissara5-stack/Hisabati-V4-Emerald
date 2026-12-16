@@ -556,6 +556,53 @@ fun LazyListScope.toolsSettingsTab(
         }
     }
 
+    // Home dashboard layout selector (independent from global component shapes).
+    item {
+        SandooqiCard {
+            SectionHeader(
+                title = "نمط الشاشة الرئيسية",
+                subtitle = "اختر طريقة عرض الأقسام في الصفحة الرئيسية",
+                icon = Icons.Rounded.Dashboard
+            )
+            Spacer(Modifier.height(8.dp))
+            listOf(
+                Triple("circular", "الشكل 1 — الدائري", "أيقونات دائرية موزعة حول إضافة سريعة"),
+                Triple("modern", "الشكل 2 — الحديث", "بطاقة الرصيد والاختصارات والبطاقات المنظمة")
+            ).forEach { (key, label, description) ->
+                Surface(
+                    onClick = { viewModel.setHomeLayoutStyle(key) },
+                    shape = RoundedCornerShape(16.dp),
+                    color = if (state.settings.homeLayoutStyle == key)
+                        MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                    border = if (state.settings.homeLayoutStyle == key)
+                        androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+                    else null,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            if (key == "circular") Icons.Rounded.RadioButtonChecked else Icons.Rounded.DashboardCustomize,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (state.settings.homeLayoutStyle == key) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = "النمط المحدد", tint = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // Whole-app layout shape presets
     item {
         SandooqiCard {
