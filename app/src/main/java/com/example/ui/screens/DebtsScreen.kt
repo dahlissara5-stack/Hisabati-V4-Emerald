@@ -1366,6 +1366,7 @@ fun DebtsScreen(
 
                                 }
                             }
+                            }
                         }
                     }
                 }
