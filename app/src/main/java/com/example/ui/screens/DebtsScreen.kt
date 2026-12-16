@@ -134,6 +134,7 @@ fun DebtsScreen(
     var debtSearch by remember { mutableStateOf("") }
     var debtDirFilter by remember { mutableStateOf("all") } // "all", "out", "in"
     var debtArchiveExpanded by remember { mutableStateOf(false) }
+    var subTab by remember { mutableStateOf(0) }
 
     val debtPhotoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -231,8 +232,58 @@ fun DebtsScreen(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 8.dp)
         )
     Column(modifier = Modifier.weight(1f)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)
+        ) {
+            listOf(
+                0 to "المحلات والكراء",
+                1 to "الفواتير",
+                2 to "السلف",
+                3 to "العائلة"
+            ).forEach { (idx, label) ->
+                val tabAccent = MaterialTheme.colorScheme.primary
+                val tabIcon = when (idx) {
+                    0 -> Icons.Rounded.HomeWork
+                    1 -> Icons.Rounded.ReceiptLong
+                    2 -> Icons.Rounded.CreditScore
+                    else -> Icons.Rounded.FamilyRestroom
+                }
+                FilterChip(
+                    selected = subTab == idx,
+                    onClick = { subTab = idx },
+                    label = { Text(label, maxLines = 1, fontWeight = FontWeight.Bold) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = tabIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = if (subTab == idx) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    shape = RoundedCornerShape(50),
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        iconColor = tabAccent,
+                        selectedContainerColor = tabAccent,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    border = androidx.compose.foundation.BorderStroke(
+                        if (subTab == idx) 1.25.dp else 0.7.dp,
+                        if (subTab == idx) tabAccent.copy(alpha = 0.9f)
+                        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
+                    ),
+                    modifier = Modifier.testTag("debts_subtab_$idx")
+                )
+            }
+        }
         AnimatedContent(
-            targetState = 0,
+            targetState = subTab,
             transitionSpec = {
                 (fadeIn(tween(durationMillis = 400, easing = FastOutSlowInEasing)) +
                     slideInVertically(tween(durationMillis = 400, easing = FastOutSlowInEasing)) { it / 20 })
