@@ -73,6 +73,119 @@ fun HomeScreen(
     state: SandooqiUiState,
     viewModel: SandooqiViewModel
 ) {
+    if (state.settings.homeLayoutStyle == "circular") {
+        HomeScreenCircular(state, viewModel)
+    } else {
+        HomeScreenModern(state, viewModel)
+    }
+}
+
+@Composable
+private fun HomeScreenCircular(
+    state: SandooqiUiState,
+    viewModel: SandooqiViewModel
+) {
+    val privacy = state.settings.privacyMode
+    val report = state.currentReport
+    val total = report.family.balanceCents + report.sewing.balanceCents + state.totalSavingsCents
+    val blue = HotBlue
+    val gold = GoldAccent
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        item {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("مرحباً بك في حساباتي 👋", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                Text(DateUtils.formatYM(state.currentYM), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 150.dp).clickable { viewModel.selectTab(MainNavTab.TREASURY) },
+                shape = RoundedCornerShape(30.dp),
+                color = blue,
+                shadowElevation = 8.dp,
+                border = BorderStroke(1.dp, blue.copy(alpha = 0.45f))
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("الثروة الإجمالية", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(if (privacy) "••••••" else MoneyFormat.formatDzd(total, false), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                    Text("اضغط لفتح الخزينة", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                HomeCircleAction("الحركة المالية", Icons.Rounded.SwapHoriz, blue) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                HomeCircleAction("السندات", Icons.Rounded.ReceiptLong, gold) { viewModel.selectTab(MainNavTab.TREASURY) }
+                HomeCircleAction("الأرصدة الافتتاحية", Icons.Rounded.AccountBalance, blue) { viewModel.selectTab(MainNavTab.TREASURY) }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                HomeCircleAction("المشتريات", Icons.Rounded.ShoppingCart, gold) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                Surface(
+                    onClick = { viewModel.setQuickAddSheet(true) },
+                    modifier = Modifier.size(82.dp),
+                    shape = CircleShape,
+                    color = blue,
+                    shadowElevation = 7.dp
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Add, contentDescription = "إضافة سريعة", tint = Color.White, modifier = Modifier.size(38.dp))
+                    }
+                }
+                HomeCircleAction("الديون", Icons.Rounded.Groups, gold) { viewModel.selectTab(MainNavTab.DEBTS) }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                HomeCircleAction("المبيعات", Icons.Rounded.PointOfSale, blue) { viewModel.selectTab(MainNavTab.SEWING) }
+                HomeCircleAction("التقارير", Icons.Rounded.BarChart, gold) { viewModel.selectTab(MainNavTab.REPORTS) }
+                HomeCircleAction("المزيد", Icons.Rounded.MoreHoriz, blue) { viewModel.selectTab(MainNavTab.TOOLS) }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HomeMetricCard("المصروفات", report.combinedRecordedExpenseCents, privacy, ExpenseRed, Icons.Rounded.TrendingDown, Modifier.weight(1f))
+                HomeMetricCard("تنظيم الميزانية", state.settings.monthlyFamilyBudgetCents, privacy, IncomeGreen, Icons.Rounded.Savings, Modifier.weight(1f)) { viewModel.selectTab(MainNavTab.BUDGET) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeCircleAction(
+    label: String,
+    icon: ImageVector,
+    accent: Color,
+    onClick: () -> Unit
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.width(104.dp)) {
+        Surface(
+            onClick = onClick,
+            modifier = Modifier.size(88.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 7.dp,
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.42f))
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(36.dp))
+            }
+        }
+        Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
+    }
+}
+
+@Composable
+private fun HomeScreenModern(
+    state: SandooqiUiState,
+    viewModel: SandooqiViewModel
+) {
     val privacy = state.settings.privacyMode
     val rep = state.currentReport
     val accountBalancesCents = rep.family.balanceCents + rep.sewing.balanceCents
