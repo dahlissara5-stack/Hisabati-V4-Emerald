@@ -1119,9 +1119,8 @@ fun DebtsScreen(
                                         }
                                     }
                                 }
-                            }
-                            AnimatedVisibility(
-                                visible = expanded,
+                                AnimatedVisibility(
+                                    visible = expanded,
                                 enter = expandVertically(tween(durationMillis = 380, easing = FastOutSlowInEasing)) +
                                     fadeIn(tween(durationMillis = 320)),
                                 exit = shrinkVertically(tween(durationMillis = 300, easing = FastOutSlowInEasing)) +
@@ -1366,7 +1365,7 @@ fun DebtsScreen(
 
 
                                 }
-                            }
+                                }
                         }
                     }
                 }
