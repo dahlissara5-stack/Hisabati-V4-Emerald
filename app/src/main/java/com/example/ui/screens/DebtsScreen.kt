@@ -1120,7 +1120,6 @@ fun DebtsScreen(
                                     }
                                 }
                             }
-                        }
                             AnimatedVisibility(
                                 visible = expanded,
                                 enter = expandVertically(tween(durationMillis = 380, easing = FastOutSlowInEasing)) +
