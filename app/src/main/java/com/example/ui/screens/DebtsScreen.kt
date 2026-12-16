@@ -1378,6 +1378,9 @@ fun DebtsScreen(
                         }
                     }
                 }
+                item {
+                    CreditorInvoicesSection(state = state, viewModel = viewModel)
+                }
             }
 
             1 -> {
