@@ -2167,6 +2167,89 @@ fun ExpensesScreen(
                 }
             }
             if (showMarketArchive) {
+                if (archivedMarketItems.isNotEmpty()) {
+                    item(key = "market_archive_overview") {
+                        val archivedDaysCount = archivedMarketItems.map { it.dateISO }.distinct().size
+                        val archivedDoneCount = archivedMarketItems.count { it.isDone }
+                        val archivedTotalCents = archivedMarketItems.sumOf {
+                            Math.round(it.quantity * it.unitPriceCents)
+                        }
+                        SandooqiCard {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Inventory2,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Text(
+                                        "ملخص أرشيف المشتريات",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Surface(
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(11.dp),
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                    ) {
+                                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text("الأيام المؤرشفة", style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("$archivedDaysCount يوم", style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                        }
+                                    }
+                                    Surface(
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(11.dp),
+                                        color = IncomeGreen.copy(alpha = 0.10f)
+                                    ) {
+                                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text("مشتريات مكتملة", style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("$archivedDoneCount / ${archivedMarketItems.size}", style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold, color = IncomeGreen)
+                                        }
+                                    }
+                                }
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text("إجمالي قيمة الأرشيف", style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(
+                                        MoneyFormat.formatDzd(archivedTotalCents, privacy),
+                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                        style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                Text(
+                                    "${archivedMarketItems.size} عنصر محفوظ عبر ${archivedDaysCount} يوم",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
                 val archivedGroups = archivedMarketItems.groupBy { it.dateISO }.toSortedMap(compareByDescending { it })
                 if (archivedGroups.isEmpty()) {
                     item {
