@@ -36,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -2074,8 +2076,16 @@ fun ExpensesScreen(
                             )
                             Box(
                                 modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(RoundedCornerShape(11.dp))
+                                    .size(52.dp)
+                                    .shadow(6.dp, RoundedCornerShape(14.dp))
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .border(
+                                        1.dp,
+                                        Brush.linearGradient(
+                                            listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
+                                        ),
+                                        RoundedCornerShape(14.dp)
+                                    )
                                     .background(MaterialTheme.colorScheme.surfaceVariant),
                                 contentAlignment = Alignment.Center
                             ) {
