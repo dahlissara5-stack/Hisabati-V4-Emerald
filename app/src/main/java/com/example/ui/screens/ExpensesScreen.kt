@@ -2037,11 +2037,44 @@ fun ExpensesScreen(
                         item(key = "market_archive_$archiveDate") {
                             SandooqiCard {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text(
-                                        "قائمة يوم ${DateUtils.formatDayHeader(archiveDate)}",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold
-                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Rounded.CalendarMonth,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(19.dp)
+                                            )
+                                            Text(
+                                                "قائمة يوم ${DateUtils.formatDayHeader(archiveDate)}",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                                            shape = RoundedCornerShape(9.dp),
+                                            border = BorderStroke(
+                                                1.dp,
+                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                                            )
+                                        ) {
+                                            Text(
+                                                "${archivedDayItems.size} عناصر",
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                            )
+                                        }
+                                    }
                                     Text(
                                         "${archivedDayItems.size} عناصر • مكتمل: ${archivedDayItems.count { it.isDone }} • متبقٍ: ${archivedDayItems.count { !it.isDone }}",
                                         style = MaterialTheme.typography.bodySmall,
