@@ -1401,13 +1401,23 @@ fun ExpensesScreen(
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
                                         )
-                                        Text(
-                                            MoneyFormat.formatDzd(hourList.sumOf { it.amountCents }, privacy),
-                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                                            shape = RoundedCornerShape(9.dp),
+                                            border = BorderStroke(
+                                                1.dp,
+                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                                            )
+                                        ) {
+                                            Text(
+                                                MoneyFormat.formatDzd(hourList.sumOf { it.amountCents }, privacy),
+                                                modifier = (if (privacy) Modifier.blur(7.dp) else Modifier)
+                                                    .padding(horizontal = 9.dp, vertical = 5.dp),
+                                                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
                                     }
                                 }
                             }
