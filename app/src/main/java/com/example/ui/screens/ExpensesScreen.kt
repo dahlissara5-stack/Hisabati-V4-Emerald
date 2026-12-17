@@ -2035,6 +2035,10 @@ fun ExpensesScreen(
                 } else {
                     archivedGroups.forEach { (archiveDate, archivedDayItems) ->
                         item(key = "market_archive_$archiveDate") {
+                            val archivedCompletedCount = archivedDayItems.count { it.isDone }
+                            val archivedPendingCount = archivedDayItems.size - archivedCompletedCount
+                            val archivedCompletion = if (archivedDayItems.isEmpty()) 0f
+                                else archivedCompletedCount.toFloat() / archivedDayItems.size.toFloat()
                             SandooqiCard {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Row(
@@ -2075,11 +2079,61 @@ fun ExpensesScreen(
                                             )
                                         }
                                     }
-                                    Text(
-                                        "${archivedDayItems.size} عناصر • مكتمل: ${archivedDayItems.count { it.isDone }} • متبقٍ: ${archivedDayItems.count { !it.isDone }}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Surface(
+                                            color = IncomeGreen.copy(alpha = 0.12f),
+                                            shape = RoundedCornerShape(9.dp)
+                                        ) {
+                                            Text(
+                                                "مكتمل: $archivedCompletedCount",
+                                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = IncomeGreen
+                                            )
+                                        }
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
+                                            shape = RoundedCornerShape(9.dp)
+                                        ) {
+                                            Text(
+                                                "متبقٍ: $archivedPendingCount",
+                                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onErrorContainer
+                                            )
+                                        }
+                                        Spacer(Modifier.weight(1f))
+                                        Text(
+                                            "${(archivedCompletion * 100).toInt()}% مكتمل",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(7.dp)
+                                            .clip(RoundedCornerShape(50))
+                                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth(archivedCompletion)
+                                                .fillMaxHeight()
+                                                .clip(RoundedCornerShape(50))
+                                                .background(
+                                                    Brush.horizontalGradient(
+                                                        listOf(IncomeGreen, MaterialTheme.colorScheme.primary)
+                                                    )
+                                                )
+                                        )
+                                    }
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                     archivedDayItems.forEach { archivedItem ->
                                         Row(
