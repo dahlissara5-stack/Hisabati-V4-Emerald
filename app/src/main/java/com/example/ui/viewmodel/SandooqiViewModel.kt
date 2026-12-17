@@ -3269,8 +3269,21 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             }
 
             val linkedOrderIds = orderDao.getAll().filter { it.customerId == customerId }.map { it.id }.toSet()
+            debtDao.getAll().filter { debt ->
+                debt.customerId == null && debt.kind == "sew_debt_in" &&
+                    debt.orderId != null && debt.orderId in linkedOrderIds
+            }.forEach { debt ->
+                debtDao.update(debt.copy(customerId = customerId))
+                debtsLinked++
+            }
+            // Standalone receivables have no phone/order ID. Link them only when
+            // the creditor name exactly matches this customer's unique profile name.
             debtDao.getAll().filter {
-                it.customerId == null && it.kind == "sew_debt_in" && it.orderId != null && it.orderId in linkedOrderIds
+                shouldLinkLegacyStandaloneSewingReceivableDebt(
+                    debt = it,
+                    customerName = customer.name,
+                    uniqueNameProfile = uniqueName
+                )
             }.forEach { debt ->
                 debtDao.update(debt.copy(customerId = customerId))
                 debtsLinked++
