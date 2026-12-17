@@ -2171,6 +2171,9 @@ fun ExpensesScreen(
                     item(key = "market_archive_overview") {
                         val archivedDaysCount = archivedMarketItems.map { it.dateISO }.distinct().size
                         val archivedDoneCount = archivedMarketItems.count { it.isDone }
+                        val archivedPendingCount = archivedMarketItems.size - archivedDoneCount
+                        val archivedCompletion = if (archivedMarketItems.isEmpty()) 0f
+                            else archivedDoneCount.toFloat() / archivedMarketItems.size.toFloat()
                         val archivedTotalCents = archivedMarketItems.sumOf {
                             Math.round(it.quantity * it.unitPriceCents)
                         }
@@ -2225,6 +2228,29 @@ fun ExpensesScreen(
                                         }
                                     }
                                 }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        "المتبقي: $archivedPendingCount",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        "نسبة الإنجاز ${(archivedCompletion * 100).toInt()}%",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = IncomeGreen
+                                    )
+                                }
+                                LinearProgressIndicator(
+                                    progress = archivedCompletion,
+                                    modifier = Modifier.fillMaxWidth().height(7.dp),
+                                    color = IncomeGreen,
+                                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                                )
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
