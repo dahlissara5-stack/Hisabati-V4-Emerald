@@ -2292,6 +2292,9 @@ fun ExpensesScreen(
                             val archivedPendingCount = archivedDayItems.size - archivedCompletedCount
                             val archivedCompletion = if (archivedDayItems.isEmpty()) 0f
                                 else archivedCompletedCount.toFloat() / archivedDayItems.size.toFloat()
+                            val archivedDayTotalCents = archivedDayItems.sumOf {
+                                Math.round(it.quantity * it.unitPriceCents)
+                            }
                             SandooqiCard {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Row(
@@ -2385,6 +2388,24 @@ fun ExpensesScreen(
                                                         listOf(IncomeGreen, MaterialTheme.colorScheme.primary)
                                                     )
                                                 )
+                                        )
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            "إجمالي قيمة القائمة",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            MoneyFormat.formatDzd(archivedDayTotalCents, privacy),
+                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                     }
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
