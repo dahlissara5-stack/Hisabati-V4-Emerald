@@ -1417,8 +1417,22 @@ fun ExpensesScreen(
                         ) {
                         SandooqiCard {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                modifier = Modifier.fillMaxWidth()
+                                    .shadow(5.dp, RoundedCornerShape(16.dp))
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                    .border(
+                                        1.dp,
+                                        Brush.horizontalGradient(
+                                            listOf(
+                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.22f)
+                                            )
+                                        ),
+                                        RoundedCornerShape(16.dp)
+                                    )
+                                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -1430,7 +1444,9 @@ fun ExpensesScreen(
                                             model = linkedPhoto,
                                             contentDescription = tx.name,
                                             contentScale = ContentScale.Crop,
-                                            modifier = Modifier.size(30.dp).clip(RoundedCornerShape(8.dp))
+                                            modifier = Modifier.size(40.dp)
+                                                .shadow(3.dp, RoundedCornerShape(12.dp))
+                                                .clip(RoundedCornerShape(12.dp))
                                                 .clickable { previewReceiptUri = linkedPhoto }
                                         )
                                     } else {
@@ -1438,7 +1454,9 @@ fun ExpensesScreen(
                                             painter = painterResource(id = fallbackCatDrawable),
                                             contentDescription = tx.name,
                                             contentScale = ContentScale.Crop,
-                                            modifier = Modifier.size(30.dp).clip(RoundedCornerShape(8.dp))
+                                            modifier = Modifier.size(40.dp)
+                                                .shadow(3.dp, RoundedCornerShape(12.dp))
+                                                .clip(RoundedCornerShape(12.dp))
                                         )
                                     }
                                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
