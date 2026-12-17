@@ -1362,6 +1362,22 @@ fun ExpensesScreen(
                                 modifier = Modifier.weight(1f),
                                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
                             )
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = ExpenseRed.copy(alpha = 0.08f),
+                                border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.16f))
+                            ) {
+                                Text(
+                                    MoneyFormat.formatDzd(dayList.sumOf { it.amountCents }, privacy),
+                                    modifier = (if (privacy) Modifier.blur(7.dp) else Modifier)
+                                        .padding(horizontal = 9.dp, vertical = 6.dp),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = ExpenseRed,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         }
                     }
                     val hourlyGroups = dayList
