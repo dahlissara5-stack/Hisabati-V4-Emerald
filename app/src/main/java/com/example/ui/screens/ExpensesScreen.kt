@@ -1476,15 +1476,23 @@ fun ExpensesScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     }
-                                    Text(
-                                        "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
-                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = ExpenseRed,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
+                                    Surface(
+                                        color = ExpenseRed.copy(alpha = 0.09f),
+                                        contentColor = ExpenseRed,
+                                        shape = RoundedCornerShape(10.dp),
+                                        border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.16f))
+                                    ) {
+                                        Text(
+                                            "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
+                                            modifier = (if (privacy) Modifier.blur(7.dp) else Modifier)
+                                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = ExpenseRed,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
                                     val canEditExpense = !tx.isCreditPurchase && tx.transferId == null &&
                                         tx.orderId == null && tx.homeDebtId == null &&
                                         tx.sewServiceId == null && tx.sewProjectId == null &&
