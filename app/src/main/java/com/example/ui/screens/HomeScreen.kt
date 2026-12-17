@@ -90,6 +90,18 @@ private fun HomeScreenCircular(
     val total = report.family.balanceCents + report.sewing.balanceCents + state.totalSavingsCents
     val blue = HotBlue
     val gold = GoldAccent
+    // Presentation-only summary: match the modern dashboard's expense scope.
+    val expenseBreakdown = state.transactions
+        .filter {
+            it.ym == state.currentYM &&
+                it.accountId in setOf("family", "personal", "sewing") &&
+                it.type == "out" &&
+                it.category != "debt_payment" &&
+                !LedgerCalculator.isInternalTransfer(it)
+        }
+        .groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }
+        .map { (name, items) -> name to items.sumOf { it.amountCents } }
+        .sortedByDescending { it.second }
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(
             Brush.verticalGradient(
@@ -258,11 +270,23 @@ private fun HomeScreenCircular(
             }
         }
         item {
+            ExpenseDonutCard(
+                breakdown = expenseBreakdown,
+                totalCents = report.combinedRecordedExpenseCents,
+                privacy = privacy,
+                onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
+            )
+        }
+        item {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("نظرة مالية سريعة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HomeMetricCard("المصروفات", report.combinedRecordedExpenseCents, privacy, ExpenseRed, Icons.Rounded.TrendingDown, Modifier.weight(1f))
                     HomeMetricCard("تنظيم الميزانية", state.settings.monthlyFamilyBudgetCents, privacy, IncomeGreen, Icons.Rounded.Savings, Modifier.weight(1f))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HomeMetricCard("إيرادات العائلة", report.family.externalIncomeCents, privacy, IncomeGreen, Icons.Rounded.TrendingUp, Modifier.weight(1f))
+                    HomeMetricCard("الديون والالتزامات", state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy, GoldAccent, Icons.Rounded.ReceiptLong, Modifier.weight(1f))
                 }
             }
         }
