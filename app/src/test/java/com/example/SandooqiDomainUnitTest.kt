@@ -15,6 +15,7 @@ import com.example.data.local.SewServiceEntity
 import com.example.data.local.SewMaterialEntity
 import com.example.data.local.SewingCustomerEntity
 import com.example.domain.SewingMonthlyReportCalculator
+import com.example.domain.shouldLinkLegacyStandaloneSewingReceivableDebt
 import com.example.data.local.TransactionEntity
 import com.example.domain.CatalogDefaults
 import com.example.domain.LedgerCalculator
@@ -29,6 +30,36 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SandooqiDomainUnitTest {
+
+    @Test
+    fun sewingCustomerLinking_matchesStandaloneReceivableOnlyForUniqueExactCustomerName() {
+        val debt = CreditorDebtEntity(
+            creditor = "سارة محمد",
+            item = "مستحق خياطة",
+            amountCents = 5_000L,
+            dateISO = "2026-12-01",
+            ym = "2026-12",
+            kind = "sew_debt_in"
+        )
+        assertTrue(shouldLinkLegacyStandaloneSewingReceivableDebt(debt, "سارة محمد", true))
+        assertFalse(shouldLinkLegacyStandaloneSewingReceivableDebt(debt, "سارة محمد", false))
+        assertFalse(shouldLinkLegacyStandaloneSewingReceivableDebt(debt.copy(creditor = "سارة"), "سارة محمد", true))
+    }
+
+    @Test
+    fun sewingCustomerLinking_neverLinksPayablesOrAlreadyLinkedOrOrderDebtsAsStandalone() {
+        val debt = CreditorDebtEntity(
+            creditor = "سارة محمد",
+            item = "دين",
+            amountCents = 5_000L,
+            dateISO = "2026-12-01",
+            ym = "2026-12",
+            kind = "sew_debt_in"
+        )
+        assertFalse(shouldLinkLegacyStandaloneSewingReceivableDebt(debt.copy(kind = "sew_debt_out"), "سارة محمد", true))
+        assertFalse(shouldLinkLegacyStandaloneSewingReceivableDebt(debt.copy(customerId = 9L), "سارة محمد", true))
+        assertFalse(shouldLinkLegacyStandaloneSewingReceivableDebt(debt.copy(orderId = 12L), "سارة محمد", true))
+    }
 
     @Test
     fun personalLoanRepaymentsAreRecognizedAndProtectedFromGeneralLedgerDeletion() {
