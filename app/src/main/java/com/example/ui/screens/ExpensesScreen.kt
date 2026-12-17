@@ -418,11 +418,16 @@ fun ExpensesScreen(
                     // Compact, readable monthly budget summary
                     item {
                         Surface(
-                            shape = RoundedCornerShape(18.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            tonalElevation = 0.dp,
-                            shadowElevation = 0.dp,
+                            shape = RoundedCornerShape(22.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = BorderStroke(
+                                1.dp,
+                                Brush.linearGradient(
+                                    listOf(Color(0xFF00C8FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF))
+                                )
+                            ),
+                            tonalElevation = 2.dp,
+                            shadowElevation = 9.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -1614,8 +1619,15 @@ fun ExpensesScreen(
                         )
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f),
+                            border = BorderStroke(
+                                1.dp,
+                                Brush.linearGradient(
+                                    listOf(Color(0xFF00D4FF), MaterialTheme.colorScheme.primary, Color(0xFFB388FF))
+                                )
+                            ),
+                            shadowElevation = 6.dp
                         ) {
                             Text(
                                 MoneyFormat.formatDzd(totalMarketCost, privacy),
@@ -1707,12 +1719,19 @@ fun ExpensesScreen(
                                 softWrap = true
                             )
                         }
-                        Icon(
-                            Icons.Rounded.Checklist,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(28.dp)
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
+                            shadowElevation = 6.dp
+                        ) {
+                            Icon(
+                                Icons.Rounded.Checklist,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(10.dp).size(28.dp)
+                            )
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     val marketProductSuggestions = remember(marketName, allProducts) {
