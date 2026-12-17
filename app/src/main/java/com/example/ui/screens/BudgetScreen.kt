@@ -366,6 +366,12 @@ fun BudgetScreen(
                     val envSpentCents = if (env.expenseCategory.isNotBlank()) state.transactions.filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.category != "debt_payment" && it.expenseCategory == env.expenseCategory }.sumOf { it.amountCents } else 0L
                     val envRemainingCents = env.amountCents - envSpentCents
                     val envSpendPct = if (env.amountCents > 0L) (envSpentCents * 100.0 / env.amountCents).toInt() else 0
+                    val envAccent = when (env.name.length % 4) {
+                        0 -> MaterialTheme.colorScheme.primary
+                        1 -> MaterialTheme.colorScheme.tertiary
+                        2 -> GoldAccent
+                        else -> IncomeGreen
+                    }
 
                     var envAmtText by remember(env.id, env.amountCents) {
                         mutableStateOf(MoneyFormat.formatNumberOnly(env.amountCents))
@@ -376,12 +382,12 @@ fun BudgetScreen(
 
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        color = envAccent.copy(alpha = if (darkFinance) 0.13f else 0.065f),
+                        border = BorderStroke(1.dp, envAccent.copy(alpha = 0.38f)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 5.dp)
-                            .shadow(7.dp, RoundedCornerShape(16.dp))
+                            .shadow(8.dp, RoundedCornerShape(16.dp))
                     ) {
                         Column(
                             modifier = Modifier.padding(12.dp),
@@ -397,6 +403,19 @@ fun BudgetScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
+                                    Surface(
+                                        shape = RoundedCornerShape(11.dp),
+                                        color = envAccent.copy(alpha = 0.16f),
+                                        border = BorderStroke(1.dp, envAccent.copy(alpha = 0.24f)),
+                                        modifier = Modifier.shadow(3.dp, RoundedCornerShape(11.dp))
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.Category,
+                                            contentDescription = null,
+                                            tint = envAccent,
+                                            modifier = Modifier.padding(9.dp).size(19.dp)
+                                        )
+                                    }
                                     Text(
                                         text = env.name,
                                         style = MaterialTheme.typography.titleSmall,
@@ -449,7 +468,7 @@ fun BudgetScreen(
                                         }
                                     }
                                 }
-                                LinearProgressIndicator(progress = { if (env.amountCents > 0L) (envSpentCents.toFloat() / env.amountCents.toFloat()).coerceIn(0f, 1f) else 0f }, modifier = Modifier.fillMaxWidth(), color = if (envSpendPct >= 100) ExpenseRed else if (envSpendPct >= 80) GoldAccent else IncomeGreen)
+                                LinearProgressIndicator(progress = { if (env.amountCents > 0L) (envSpentCents.toFloat() / env.amountCents.toFloat()).coerceIn(0f, 1f) else 0f }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)), color = if (envSpendPct >= 100) ExpenseRed else if (envSpendPct >= 80) GoldAccent else envAccent, trackColor = MaterialTheme.colorScheme.surfaceVariant)
                                 if (env.amountCents > 0L) {
                                     Text("نسبة استهلاك التخصيص: $envSpendPct%", style = MaterialTheme.typography.labelSmall, color = if (envSpendPct >= 100) ExpenseRed else if (envSpendPct >= 80) GoldAccent else MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -753,8 +772,9 @@ fun BudgetScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer
+                            shape = RoundedCornerShape(11.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.shadow(4.dp, RoundedCornerShape(11.dp))
                         ) {
                             Icon(
                                 Icons.Rounded.Savings,
