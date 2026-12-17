@@ -28,6 +28,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.AccountCashSummary
+import com.example.domain.FinancialAudit
+import com.example.domain.FinancialIssueSeverity
 import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
@@ -128,6 +130,12 @@ fun TreasuryScreen(
                 onSelectTreasury = { viewModel.selectTab(com.example.ui.viewmodel.MainNavTab.TREASURY) },
                 onSelectBudget = { viewModel.selectTab(com.example.ui.viewmodel.MainNavTab.BUDGET) },
                 language = state.settings.language
+            )
+        }
+        item {
+            FinancialAuditPanel(
+                transactions = state.transactions,
+                debts = state.debts
             )
         }
         item {
@@ -1358,4 +1366,69 @@ private fun accountLabel(id: String): String = when (id) {
     "personal" -> "الرئيسي"
     "sewing" -> "الخياطة"
     else -> "الرئيسي"
+}
+
+
+@Composable
+private fun FinancialAuditPanel(
+    transactions: List<com.example.data.local.TransactionEntity>,
+    debts: List<com.example.data.local.CreditorDebtEntity>
+) {
+    var hasRun by remember { mutableStateOf(false) }
+    val issues = remember(transactions, debts) { FinancialAudit.scan(transactions, debts) }
+    SandooqiCard(modifier = Modifier.fillMaxWidth().testTag("financial_audit_panel")) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(8.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("المراقب المالي الذكي", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("فحص للتنبيه عن الأخطاء المحتملة دون تغيير بياناتك", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            SandooqiActionButton(
+                onClick = { hasRun = true },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp).testTag("run_financial_audit")
+            ) {
+                Icon(Icons.Rounded.FactCheck, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(if (hasRun) "إعادة الفحص الشامل" else "فحص شامل الآن", fontWeight = FontWeight.Bold)
+            }
+            if (hasRun) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("نتيجة الفحص", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(issues.size.toString() + " ملاحظة", color = if (issues.isEmpty()) IncomeGreen else MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold)
+                }
+                if (issues.isEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = IncomeGreen)
+                        Spacer(Modifier.width(8.dp))
+                        Text("لم نعثر على مؤشرات واضحة لأخطاء ضمن الفحوص الحالية.", style = MaterialTheme.typography.bodyMedium)
+                    }
+                } else {
+                    issues.take(30).forEach { issue ->
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Icon(
+                                if (issue.severity == FinancialIssueSeverity.ERROR) Icons.Rounded.ErrorOutline else Icons.Rounded.WarningAmber,
+                                contentDescription = null,
+                                tint = if (issue.severity == FinancialIssueSeverity.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary
+                            )
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(issue.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                                Text(issue.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (issue.affectedCount > 1) {
+                                    Text("عدد العمليات المعنية: " + issue.affectedCount, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                        }
+                    }
+                    if (issues.size > 30) {
+                        Text("تم عرض أول 30 ملاحظة من أصل " + issues.size + ".", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text("هذه مؤشرات تحتاج مراجعتك؛ تشابه العمليات لا يعني بالضرورة أنها مكررة. لا يتم تعديل أو حذف أي سجل تلقائياً.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
 }
