@@ -2431,13 +2431,6 @@ fun ExpensesScreen(
                                             )
                                         }
                                     }
-                                    Text(
-                                        "إجمالي القائمة: ${MoneyFormat.formatDzd(archivedDayItems.sumOf { Math.round(it.quantity * it.unitPriceCents) }, privacy)}",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier
-                                    )
                                 }
                             }
                         }
