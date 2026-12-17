@@ -1394,6 +1394,23 @@ fun ExpensesScreen(
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                                            shape = RoundedCornerShape(8.dp),
+                                            border = BorderStroke(
+                                                1.dp,
+                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                                            )
+                                        ) {
+                                            Text(
+                                                "${hourList.size} عملية",
+                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                maxLines = 1
+                                            )
+                                        }
                                     }
                                     Column(horizontalAlignment = Alignment.End) {
                                         Text(
