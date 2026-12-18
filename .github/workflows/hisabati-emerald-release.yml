@@ -89,12 +89,16 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           mkdir -p rollback-apks
+          # Rollback APKs keep historical app code but must not have a lower
+          # Android versionCode than the currently published app. Read the
+          # current code dynamically so rollback installs remain in-place
+          # updates and normal future releases can still advance the code.
+          CURRENT_VERSION_CODE="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' app/build.gradle.kts | head -n 1)"
+          test -n "$CURRENT_VERSION_CODE" || { echo "Could not read current versionCode"; exit 1; }
           for TAG in v2.52 v2.51 v2.50; do
             DIR="$RUNNER_TEMP/rollback-$TAG"
             git worktree add --detach "$DIR" "$TAG"
-            # Keep the historical application code, but assign v2.53's versionCode so future v2.54 can still update normally
-            # so Android accepts the user-approved rollback as an in-place update.
-            sed -i -E 's/^[[:space:]]*versionCode[[:space:]]*=.*/    versionCode = 63/' "$DIR/app/build.gradle.kts"
+            sed -i -E "s/^[[:space:]]*versionCode[[:space:]]*=.*/    versionCode = $CURRENT_VERSION_CODE/" "$DIR/app/build.gradle.kts"
             gradle -p "$DIR" :app:assembleRelease :app:assembleSecondRelease
             MAIN="$(find "$DIR/app/build/outputs/apk/release" -maxdepth 1 -type f -name '*.apk' | head -n 1)"
             SECOND="$DIR/app/build/outputs/apk/secondRelease/app-secondRelease.apk"
