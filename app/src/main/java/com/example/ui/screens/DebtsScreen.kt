@@ -252,6 +252,7 @@ fun DebtsScreen(
             otherFinancial = financialOtherRecords,
             privacy = privacy
         )
+        }
     Column(modifier = Modifier.weight(1f)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
