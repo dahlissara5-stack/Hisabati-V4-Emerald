@@ -3002,26 +3002,41 @@ private fun DebtMonthSummaryCard(
     otherFinancial: List<CreditorDebtEntity>,
     privacy: Boolean
 ) {
+    var expanded by remember { mutableStateOf(false) }
+    val financialCount = financialPayables.size + financialReceivables.size + otherFinancial.size
+    val sewingCount = sewingPayables.size + sewingReceivables.size
     SandooqiCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Column(Modifier.weight(1f)) {
-                    Text("ملخص الديون المسجّلة هذا الشهر", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
-                    Text(monthKey, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text("ملخص ديون الشهر", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                    Text("$monthKey  •  مالية: $financialCount  •  خياطة: $sewingCount", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                }
+                TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+                    Text(if (expanded) "إخفاء" else "التفاصيل")
+                    Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null)
                 }
             }
-            Text("الديون المالية", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            DebtMonthTypeSummary("مستحقة عليك", financialPayables, privacy, ExpenseRed)
-            DebtMonthTypeSummary("مستحقة لك", financialReceivables, privacy, IncomeGreen)
-            if (otherFinancial.isNotEmpty()) {
-                DebtMonthTypeSummary("أنواع مالية أخرى", otherFinancial, privacy, MaterialTheme.colorScheme.secondary)
+            AnimatedVisibility(visible = expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("الديون المالية", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    DebtMonthTypeSummary("مستحقة عليك", financialPayables, privacy, ExpenseRed)
+                    DebtMonthTypeSummary("مستحقة لك", financialReceivables, privacy, IncomeGreen)
+                    if (otherFinancial.isNotEmpty()) {
+                        DebtMonthTypeSummary("أنواع مالية أخرى", otherFinancial, privacy, MaterialTheme.colorScheme.secondary)
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Text("ديون الخياطة", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary)
+                    DebtMonthTypeSummary("مستحقة عليك في الخياطة", sewingPayables, privacy, ExpenseRed)
+                    DebtMonthTypeSummary("مستحقة لك من الخياطة", sewingReceivables, privacy, IncomeGreen)
+                    Text("الحساب حسب تاريخ تسجيل الدين، وليس تاريخ الاستحقاق.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Text("ديون الخياطة", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary)
-            DebtMonthTypeSummary("مستحقة عليك في الخياطة", sewingPayables, privacy, ExpenseRed)
-            DebtMonthTypeSummary("مستحقة لك من الخياطة", sewingReceivables, privacy, IncomeGreen)
-            Text("تُحسب المبالغ حسب تاريخ تسجيل الدين، وليس تاريخ الاستحقاق. ديون الخياطة معروضة منفصلة عن الديون المالية.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
