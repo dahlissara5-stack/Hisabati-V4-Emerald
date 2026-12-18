@@ -26,6 +26,11 @@ class FinancialAuditTest {
         assertTrue(issues.any { it.code == "transaction_date_mismatch" })
         assertTrue(issues.any { it.code == "debt_amount_inconsistency" })
     }
+    @Test fun scanFlagsMissingTransactionDate() {
+        val tx = TransactionEntity(id = 1, ym = "2026-12", dateISO = "", accountId = "family", type = "out", category = "shop", name = "شراء", amountCents = 100)
+        val issues = FinancialAudit.scan(listOf(tx), emptyList())
+        assertTrue(issues.any { it.code == "transaction_date_mismatch" })
+    }
     @Test fun scanDoesNotFlagValidLedgerEntries() {
         val tx = TransactionEntity(id = 1, ym = "2026-12", dateISO = "2026-12-03", accountId = "family", type = "out", category = "shop", name = "شراء", amountCents = 250_000)
         val debt = CreditorDebtEntity(creditor = "زبون", item = "دين خياطة", amountCents = 100, paidCents = 40, dateISO = "2026-12-01", ym = "2026-12")
