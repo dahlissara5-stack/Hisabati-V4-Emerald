@@ -230,6 +230,43 @@ fun DebtsScreen(
             icon = Icons.Rounded.ReceiptLong,
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 8.dp)
         )
+        val currentMonthKey = today.take(7)
+        val currentMonthDebtRecords = remember(state.debts, currentMonthKey) {
+            state.debts.filter { it.dateISO.take(7) == currentMonthKey }
+        }
+        val currentMonthDebtTotal = currentMonthDebtRecords.sumOf { it.amountCents.coerceAtLeast(0L) }
+        val currentMonthDebtPaid = currentMonthDebtRecords.sumOf { it.paidCents.coerceAtLeast(0L) }
+        SandooqiCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Column(Modifier.weight(1f)) {
+                        Text("ديون مسجّلة هذا الشهر", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                        Text(currentMonthKey, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                    }
+                    Text("${currentMonthDebtRecords.size} دين", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                }
+                Text(
+                    MoneyFormat.formatDzd(currentMonthDebtTotal, privacy),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column {
+                        Text("المسدّد من ديون الشهر", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(MoneyFormat.formatDzd(currentMonthDebtPaid, privacy), fontWeight = FontWeight.Bold, color = IncomeGreen, modifier = if (privacy) Modifier.blur(7.dp) else Modifier)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("المتبقي من ديون الشهر", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(MoneyFormat.formatDzd((currentMonthDebtTotal - currentMonthDebtPaid).coerceAtLeast(0L), privacy), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error, modifier = if (privacy) Modifier.blur(7.dp) else Modifier)
+                    }
+                }
+                Text("يُحسب المبلغ حسب تاريخ تسجيل الدين، وليس تاريخ الاستحقاق.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     Column(modifier = Modifier.weight(1f)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
