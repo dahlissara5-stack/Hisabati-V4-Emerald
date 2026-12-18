@@ -150,4 +150,19 @@ jobs:
           draft: false
           prerelease: false
 
+      # Refresh assets when a fix is committed without changing versionName.
+      # This keeps the smart-updater APK aligned with the tested branch commit.
+      - name: Refresh assets on the existing official release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/integration/emerald-consolidated'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\\1/p' app/build.gradle.kts | head -n 1)"
+          TAG="v$VERSION_NAME"
+          gh release upload "$TAG" \
+            app/build/outputs/apk/release/Hisabati-V4-Emerald-Release.apk \
+            app/build/outputs/apk/secondRelease/ZZZ-Hisabati-V4-Emerald-App2-Release.apk \
+            rollback-apks/*.apk \
+            --clobber
+
 # Ensure latest sewing UI layout is included in release validation
