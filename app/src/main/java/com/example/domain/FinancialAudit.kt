@@ -31,10 +31,11 @@ object FinancialAudit {
         transactions.forEach { tx ->
             if (tx.amountCents <= 0L) issues += FinancialAuditIssue("invalid_transaction_amount", "مبلغ حركة غير صالح",
                 "الحركة «" + tx.name.ifBlank { "بلا بيان" } + "» تحمل مبلغاً صفرياً أو سالباً.", FinancialIssueSeverity.ERROR)
-            if (tx.dateISO.isNotBlank()) {
-                val parsed = runCatching { LocalDate.parse(tx.dateISO) }.getOrNull()
-                if (parsed == null || tx.ym != tx.dateISO.take(7)) issues += FinancialAuditIssue("transaction_date_mismatch",
-                    "تاريخ الحركة يحتاج مراجعة", "تاريخ الحركة «" + tx.name.ifBlank { "بلا بيان" } + "» لا يتطابق مع الشهر المسجل.", FinancialIssueSeverity.WARNING)
+            val parsedTransactionDate = tx.dateISO.takeIf { it.isNotBlank() }
+                ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            if (parsedTransactionDate == null || tx.ym != tx.dateISO.take(7)) {
+                issues += FinancialAuditIssue("transaction_date_mismatch",
+                    "تاريخ الحركة يحتاج مراجعة", "تاريخ الحركة «" + tx.name.ifBlank { "بلا بيان" } + "» مفقود أو غير صالح أو لا يتطابق مع الشهر المسجل.", FinancialIssueSeverity.WARNING)
             }
             if (tx.accountId !in setOf("family", "personal", "sewing")) issues += FinancialAuditIssue("unknown_account",
                 "حساب غير معروف", "الحركة «" + tx.name.ifBlank { "بلا بيان" } + "» مرتبطة بمعرّف حساب غير معروف.", FinancialIssueSeverity.WARNING)
