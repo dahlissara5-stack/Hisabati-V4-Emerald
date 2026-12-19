@@ -57,9 +57,8 @@ object RentDueReminderScheduler {
             )
         }
         val incoming = debt.kind == "rent_in"
-        val unit = debt.rentUnit.ifBlank { debt.item }
         val title = if (incoming) "موعد تحصيل الكراء" else "موعد تسديد الكراء"
-        val message = "\${debt.creditor} • $unit • \${MoneyFormat.formatDzd((debt.amountCents - debt.paidCents).coerceAtLeast(0L), false)}"
+        val message = "حان موعد الكراء المسجل. افتح حساباتي لمراجعة التفاصيل وتسجيل التحصيل أو التسديد."
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(title)
