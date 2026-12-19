@@ -7,6 +7,8 @@ on:
       - feature/sewing-maintenance-and-budget
       - feature/purple-3d-redesign
       - feature/hisabati-v5-emerald-vision
+      - fix/month-close-deficit-carryover
+      - feature/smart-debt-management-center
   workflow_dispatch:
 
 permissions:

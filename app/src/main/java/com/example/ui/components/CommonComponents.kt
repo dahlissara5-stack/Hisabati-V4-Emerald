@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -12,12 +13,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -51,64 +54,24 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    // Palette-aware glass treatment: card depth and highlights follow the
-    // active Material color scheme without changing any stored theme settings.
-    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val cardShape = MaterialTheme.shapes.large
-    val palettePrimary = MaterialTheme.colorScheme.primary
-    val paletteSecondary = MaterialTheme.colorScheme.secondary
-    val paletteTertiary = MaterialTheme.colorScheme.tertiary
-    val cardBrush = if (lightSurface) {
-        Brush.linearGradient(
-            listOf(
-                containerColor,
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f),
-                containerColor
-            )
-        )
-    } else {
-        Brush.linearGradient(
-            listOf(
-                containerColor,
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f),
-                containerColor
-            )
-        )
-    }
-    val cardBorder = if (lightSurface) {
-        palettePrimary.copy(alpha = 0.24f)
-    } else {
-        paletteSecondary.copy(alpha = 0.34f)
-    }
-    val cardHighlight = if (lightSurface) paletteSecondary else paletteTertiary
+    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
         shape = cardShape,
         color = containerColor,
-        tonalElevation = 1.dp,
-        shadowElevation = if (lightSurface) 2.dp else 1.dp,
-        border = BorderStroke(1.dp, cardBorder),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, borderColor.copy(alpha = if (lightSurface) 0.72f else 0.58f)),
         modifier = modifier.fillMaxWidth()
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(cardBrush)
-        ) {
-            Box(
-                Modifier.align(Alignment.TopEnd).padding(end = 14.dp, top = 0.dp)
-                    .fillMaxWidth(0.28f).height(2.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(Brush.horizontalGradient(listOf(Color.Transparent, cardHighlight.copy(alpha = 0.62f))))
-            )
-            Column(
-                modifier = Modifier.fillMaxWidth().animateContentSize(
-                    animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)
-                ),
-                content = content
-            )
-        }
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .animateContentSize(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)),
+            content = content
+        )
     }
 }
+
 @Composable
 fun SectionHeader(
     title: String,
@@ -184,76 +147,58 @@ fun ScreenTitleBanner(
         colors = if (dark) {
             listOf(Color(0xFF071B19), Color(0xFF0B3440), Color(0xFF24134A))
         } else {
-            listOf(Color(0xFF07513D), Color(0xFF0756A8), Color(0xFF51218A))
+            listOf(Color(0xFF087F63), Color(0xFF087BFF), Color(0xFF8054D8))
         }
     )
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
         color = Color.Transparent,
-        tonalElevation = 1.dp,
-        shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        border = null,
         modifier = modifier.fillMaxWidth()
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(bannerBrush)
+                .padding(horizontal = 17.dp, vertical = 17.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 22.dp, y = (-28).dp)
-                    .size(120.dp)
-                    .clip(RoundedCornerShape(60.dp))
-                    .background(Color.White.copy(alpha = 0.055f))
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 17.dp, vertical = 17.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    .size(54.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color.White.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
             ) {
+                Icon(icon, contentDescription = title, tint = Color.White, modifier = Modifier.size(29.dp))
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color.White,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 2
+                )
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFEAF4FF),
+                    maxLines = 2
+                )
                 Box(
-                    modifier = Modifier
-                        .size(57.dp)
-                        .clip(RoundedCornerShape(19.dp))
-                        .background(
-                            Brush.linearGradient(
-                                listOf(Color(0xFFFFD783).copy(alpha = 0.28f), Color.White.copy(alpha = 0.10f))
-                            )
-                        )
-                        .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(19.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(icon, contentDescription = title, tint = Color(0xFFFFD783), modifier = Modifier.size(30.dp))
-                }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = Color.White,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 2
-                    )
-                    Text(
-                        subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFC6E5DA),
-                        maxLines = 2
-                    )
-                    Box(
-                        Modifier
-                            .width(38.dp)
-                            .height(3.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color(0xFFFFC857))
-                    )
-                }
+                    Modifier
+                        .width(38.dp)
+                        .height(3.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color(0xFFFFC857))
+                )
             }
         }
     }
@@ -368,33 +313,19 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    val glyphShape = RoundedCornerShape(17.dp)
+    val glyphShape = RoundedCornerShape(13.dp)
     Box(
         modifier = modifier
-            .shadow(10.dp, glyphShape, ambientColor = tint.copy(alpha = 0.16f), spotColor = tint.copy(alpha = 0.28f))
             .clip(glyphShape)
-            .background(
-                Brush.linearGradient(
-                    listOf(Color.White.copy(alpha = 0.92f), tint.copy(alpha = 0.24f), tint.copy(alpha = 0.10f))
-                )
-            )
-            .border(1.dp, tint.copy(alpha = 0.48f), glyphShape),
+            .background(tint.copy(alpha = 0.12f))
+            .border(1.dp, tint.copy(alpha = 0.30f), glyphShape),
         contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 6.dp, top = 5.dp)
-                .fillMaxWidth(0.42f)
-                .height(2.dp)
-                .clip(RoundedCornerShape(50))
-                .background(Color.White.copy(alpha = 0.52f))
-        )
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.fillMaxSize(0.62f)
+            modifier = Modifier.fillMaxSize(0.60f)
         )
     }
 }
@@ -407,15 +338,50 @@ fun MoneyText(
     color: Color = MaterialTheme.colorScheme.onSurface,
     style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineSmall
 ) {
-    Text(
-        text = MoneyFormat.formatDzd(cents, privacyMode = false),
-        color = color,
-        style = style.copy(fontFeatureSettings = "tnum"),
-        fontWeight = FontWeight.ExtraBold,
-        maxLines = 2,
-        softWrap = true,
-        modifier = modifier.then(if (privacyMode) Modifier.blur(7.dp) else Modifier)
-    )
+    Crossfade(
+        targetState = privacyMode,
+        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+        label = "money_privacy_transition",
+        modifier = modifier
+    ) { hidden ->
+        if (hidden) {
+            PrivacyDiamondMask(color = color, style = style)
+        } else {
+            Text(
+                text = MoneyFormat.formatDzd(cents, privacyMode = false),
+                color = color,
+                style = style.copy(fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2,
+                softWrap = true
+            )
+        }
+    }
+}
+
+@Composable
+private fun PrivacyDiamondMask(
+    color: Color,
+    style: androidx.compose.ui.text.TextStyle
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        Text(
+            text = "◆ ◆ ◆ ◆ ◆",
+            color = color.copy(alpha = 0.88f),
+            style = style,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1
+        )
+        Icon(
+            imageVector = Icons.Rounded.Shield,
+            contentDescription = "المبالغ مخفية",
+            tint = Color(0xFF35D6A0),
+            modifier = Modifier.size((style.fontSize.value * 1.05f).dp)
+        )
+    }
 }
 
 @Composable
@@ -426,24 +392,21 @@ fun StatTile(
     containerColor: Color,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    privacyMode: Boolean = false
+    privacyMode: Boolean = false,
+    compact: Boolean = false
 ) {
-    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = containerColor,
-        tonalElevation = if (lightSurface) 1.dp else 2.dp,
-        shadowElevation = if (lightSurface) 2.dp else 1.dp,
-        border = BorderStroke(
-            1.dp,
-            accentColor.copy(alpha = if (lightSurface) 0.20f else 0.30f)
-        ),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.32f)),
         modifier = modifier
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 10.dp),
+                .padding(horizontal = 8.dp, vertical = if (compact) 6.dp else 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -457,7 +420,7 @@ fun StatTile(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp)
             ) {
                 Text(
                     text = label,
@@ -466,15 +429,27 @@ fun StatTile(
                     maxLines = 2,
                     softWrap = true
                 )
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.ExtraBold,
-                    color = accentColor,
-                    maxLines = 3,
-                    softWrap = true,
-                    modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier
-                )
+                Crossfade(
+                    targetState = privacyMode,
+                    animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+                    label = "stat_privacy_transition"
+                ) { hidden ->
+                    if (hidden) {
+                        PrivacyDiamondMask(
+                            color = accentColor,
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                    } else {
+                        Text(
+                            text = value,
+                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                            fontWeight = FontWeight.ExtraBold,
+                            color = accentColor,
+                            maxLines = if (compact) 2 else 3,
+                            softWrap = true
+                        )
+                    }
+                }
             }
         }
     }
@@ -495,11 +470,16 @@ fun MonthPickerRow(
         ) {
             IconButton(
                 onClick = onPreviousMonth,
-                modifier = Modifier.testTag("month_prev_button")
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(15.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f))
+                    .testTag("month_prev_button")
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = "الشهر السابق"
+                    contentDescription = "الشهر السابق",
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -516,11 +496,16 @@ fun MonthPickerRow(
             }
             IconButton(
                 onClick = onNextMonth,
-                modifier = Modifier.testTag("month_next_button")
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(15.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f))
+                    .testTag("month_next_button")
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                    contentDescription = "الشهر التالي"
+                    contentDescription = "الشهر التالي",
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -539,21 +524,27 @@ fun AppContentSkeleton() {
         ),
         label = "skeleton_alpha"
     )
-    val blockColor = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha * 0.12f)
+    val skeletonBrush = Brush.linearGradient(
+        colors = listOf(
+            MaterialTheme.colorScheme.onSurface.copy(alpha = alpha * 0.055f),
+            MaterialTheme.colorScheme.primary.copy(alpha = alpha * 0.13f),
+            MaterialTheme.colorScheme.secondary.copy(alpha = alpha * 0.075f)
+        )
+    )
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(22.dp)).background(blockColor))
+        Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(22.dp)).background(skeletonBrush))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             repeat(2) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.fillMaxWidth().height(82.dp).clip(RoundedCornerShape(16.dp)).background(blockColor))
-                    Box(Modifier.fillMaxWidth(0.62f).height(12.dp).clip(RoundedCornerShape(8.dp)).background(blockColor))
+                    Box(Modifier.fillMaxWidth().height(82.dp).clip(RoundedCornerShape(16.dp)).background(skeletonBrush))
+                    Box(Modifier.fillMaxWidth(0.62f).height(12.dp).clip(RoundedCornerShape(8.dp)).background(skeletonBrush))
                 }
             }
         }
-        Box(Modifier.fillMaxWidth(0.42f).height(18.dp).clip(RoundedCornerShape(8.dp)).background(blockColor))
+        Box(Modifier.fillMaxWidth(0.42f).height(18.dp).clip(RoundedCornerShape(8.dp)).background(skeletonBrush))
         repeat(3) {
             Row(
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
@@ -562,12 +553,12 @@ fun AppContentSkeleton() {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(blockColor))
+                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(skeletonBrush))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.fillMaxWidth(0.54f).height(13.dp).clip(RoundedCornerShape(7.dp)).background(blockColor))
-                    Box(Modifier.fillMaxWidth(0.82f).height(10.dp).clip(RoundedCornerShape(7.dp)).background(blockColor))
+                    Box(Modifier.fillMaxWidth(0.54f).height(13.dp).clip(RoundedCornerShape(7.dp)).background(skeletonBrush))
+                    Box(Modifier.fillMaxWidth(0.82f).height(10.dp).clip(RoundedCornerShape(7.dp)).background(skeletonBrush))
                 }
-                Box(Modifier.width(62.dp).height(16.dp).clip(RoundedCornerShape(7.dp)).background(blockColor))
+                Box(Modifier.width(62.dp).height(16.dp).clip(RoundedCornerShape(7.dp)).background(skeletonBrush))
             }
         }
     }
@@ -604,7 +595,13 @@ fun EmptyStateCard(
             Box(
                 modifier = Modifier
                     .size(76.dp)
-                    .shadow(6.dp, iconShape, clip = false)
+                    .shadow(
+                        8.dp,
+                        iconShape,
+                        clip = false,
+                        ambientColor = accent.copy(alpha = 0.14f),
+                        spotColor = accent.copy(alpha = 0.24f)
+                    )
                     .clip(iconShape)
                     .background(
                         Brush.linearGradient(
@@ -739,4 +736,64 @@ fun PinLockOverlay(
             }
         }
     }
+}
+
+@Composable
+fun RecordActionIconButton(
+    onClick: () -> Unit,
+    icon: ImageVector,
+    contentDescription: String,
+    destructive: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val tint = if (destructive) ExpenseRed else MaterialTheme.colorScheme.primary
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)),
+        colors = IconButtonDefaults.iconButtonColors(contentColor = tint)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = tint
+        )
+    }
+}
+
+
+/**
+ * Shared primary action treatment for important screen-level actions.
+ * Keeps action labels and behavior owned by each feature screen.
+ */
+@Composable
+fun SandooqiActionButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    destructive: Boolean = false,
+    content: @Composable RowScope.() -> Unit
+) {
+    val actionColor = if (destructive) ExpenseRed else MaterialTheme.colorScheme.primary
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.heightIn(min = 48.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = actionColor,
+            contentColor = Color.White,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 4.dp,
+            pressedElevation = 1.dp,
+            disabledElevation = 0.dp
+        ),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 11.dp),
+        content = content
+    )
 }

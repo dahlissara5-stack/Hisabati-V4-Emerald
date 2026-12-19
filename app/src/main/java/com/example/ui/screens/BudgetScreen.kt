@@ -2,11 +2,15 @@ package com.example.ui.screens
 
 import com.example.ui.components.SectionPdfExportButton
 import com.example.ui.components.FinanceAreaSwitcher
+import com.example.ui.components.RecordActionIconButton
+import com.example.ui.components.SandooqiActionButton
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -52,6 +56,7 @@ fun BudgetScreen(
     viewModel: SandooqiViewModel
 ) {
     val privacy = state.settings.privacyMode
+    val darkFinance = MaterialTheme.colorScheme.background.luminance() < 0.5f
     var monthlyText by remember(state.settings.monthlyFamilyBudgetCents) {
         mutableStateOf(MoneyFormat.formatNumberOnly(state.settings.monthlyFamilyBudgetCents))
     }
@@ -126,9 +131,9 @@ fun BudgetScreen(
     val openDebtsAlertCount = state.creditorGroups.count { it.remainingCents > 0L }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 136.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             FinanceAreaSwitcher(
@@ -146,34 +151,64 @@ fun BudgetScreen(
             )
         }
         item {
-            SandooqiCard(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
+            Surface(
+                modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(22.dp)),
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.primary,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    MaterialTheme.colorScheme.primary,
+                                    MaterialTheme.colorScheme.tertiary,
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.92f)
+                                )
+                            )
+                        )
+                        .padding(18.dp)
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
+                        Surface(
+                            shape = RoundedCornerShape(17.dp),
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.22f)),
+                            modifier = Modifier.shadow(6.dp, RoundedCornerShape(17.dp))
+                        ) {
+                            Icon(
+                                Icons.Rounded.AccountBalanceWallet,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.padding(14.dp).size(30.dp)
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                "خطّط أموالك بثقة",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                            Text(
+                                "نظّم المخصصات وتابع أهداف الادخار",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.86f)
+                            )
+                        }
                         Icon(
-                            imageVector = Icons.Rounded.Savings,
+                            Icons.Rounded.AutoGraph,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(12.dp).size(26.dp)
-                        )
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            "خطّط أموالك بثقة",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            "نظّم المخصصات، تابع الادخار، وراقب أهدافك",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
+                            modifier = Modifier.size(27.dp)
                         )
                     }
                 }
@@ -214,85 +249,88 @@ fun BudgetScreen(
         item {
             SandooqiCard {
                 Spacer(Modifier.height(2.dp))
-                OutlinedButton(
+                SandooqiActionButton(
                     onClick = {
                         budgetDialogText = if (state.settings.monthlyFamilyBudgetCents > 0L) {
                             MoneyFormat.formatNumberOnly(state.settings.monthlyFamilyBudgetCents)
                         } else ""
                         showEditBudgetDialog = true
                     },
-                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.heightIn(min = 44.dp).testTag("edit_monthly_budget_button")
                 ) {
                     Text("تعديل مبلغ الميزانية")
                 }
                 Spacer(Modifier.height(12.dp))
 
-                // Compact, color-coded budget overview
-                Row(
+                // Flat, readable overview with full-width values.
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     @Composable
-                    fun SummaryTile(
+                    fun BudgetOverviewRow(
                         title: String,
                         value: String,
                         icon: androidx.compose.ui.graphics.vector.ImageVector,
                         accent: androidx.compose.ui.graphics.Color,
-                        modifier: Modifier = Modifier,
                         privacyMode: Boolean = false
                     ) {
-                        Surface(
-                            modifier = modifier,
-                            shape = MaterialTheme.shapes.medium,
-                            color = accent.copy(alpha = 0.09f),
-                            tonalElevation = 1.dp,
-                            shadowElevation = 2.dp,
-                            border = BorderStroke(1.dp, accent.copy(alpha = 0.30f))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = accent.copy(alpha = 0.12f),
+                                modifier = Modifier.size(34.dp)
                             ) {
-                                Surface(
-                                    shape = MaterialTheme.shapes.small,
-                                    color = accent.copy(alpha = 0.16f),
-                                    tonalElevation = 1.dp,
-                                    shadowElevation = 2.dp,
-                                    modifier = Modifier.size(30.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
-                                    }
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
                                 }
-                                Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                                Text(value, modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 3, softWrap = true)
                             }
+                            Text(
+                                title,
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                value,
+                                modifier = (if (privacyMode) Modifier.blur(7.dp) else Modifier).widthIn(max = 190.dp),
+                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                fontWeight = FontWeight.Bold,
+                                color = accent,
+                                maxLines = 2,
+                                softWrap = true,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End
+                            )
                         }
                     }
-                    SummaryTile(
-                        title = "إجمالي الثروة",
-                        value = MoneyFormat.formatDzd(effectiveBudgetTotalCents, privacy),
-                        icon = Icons.Rounded.AccountBalanceWallet,
-                        accent = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f)
-                    , privacyMode = privacy)
-                    SummaryTile(
-                        title = "المخصص فعلياً",
-                        value = MoneyFormat.formatDzd(allocatedSumCents, privacy),
-                        icon = Icons.Rounded.PieChart,
-                        accent = GoldAccent,
-                        modifier = Modifier.weight(1f)
-                    , privacyMode = privacy)
-                    SummaryTile(
-                        title = "المتاح فعلياً",
-                        value = MoneyFormat.formatDzd(remainingBudgetCents, privacy),
-                        icon = Icons.Rounded.Savings,
-                        accent = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed,
-                        modifier = Modifier.weight(1f)
-                    , privacyMode = privacy)
+                    BudgetOverviewRow(
+                        "إجمالي الثروة",
+                        MoneyFormat.formatDzd(effectiveBudgetTotalCents, privacy),
+                        Icons.Rounded.AccountBalanceWallet,
+                        MaterialTheme.colorScheme.primary,
+                        privacy
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    BudgetOverviewRow(
+                        "المخصص فعلياً",
+                        MoneyFormat.formatDzd(allocatedSumCents, privacy),
+                        Icons.Rounded.PieChart,
+                        GoldAccent,
+                        privacy
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    BudgetOverviewRow(
+                        "المتاح فعلياً",
+                        MoneyFormat.formatDzd(remainingBudgetCents, privacy),
+                        Icons.Rounded.Savings,
+                        if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed,
+                        privacy
+                    )
                 }
-
                 Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -328,6 +366,12 @@ fun BudgetScreen(
                     val envSpentCents = if (env.expenseCategory.isNotBlank()) state.transactions.filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.category != "debt_payment" && it.expenseCategory == env.expenseCategory }.sumOf { it.amountCents } else 0L
                     val envRemainingCents = env.amountCents - envSpentCents
                     val envSpendPct = if (env.amountCents > 0L) (envSpentCents * 100.0 / env.amountCents).toInt() else 0
+                    val envAccent = when (env.name.length % 4) {
+                        0 -> MaterialTheme.colorScheme.primary
+                        1 -> MaterialTheme.colorScheme.tertiary
+                        2 -> GoldAccent
+                        else -> IncomeGreen
+                    }
 
                     var envAmtText by remember(env.id, env.amountCents) {
                         mutableStateOf(MoneyFormat.formatNumberOnly(env.amountCents))
@@ -338,8 +382,12 @@ fun BudgetScreen(
 
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                        color = envAccent.copy(alpha = if (darkFinance) 0.13f else 0.065f),
+                        border = BorderStroke(1.dp, envAccent.copy(alpha = 0.38f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 5.dp)
+                            .shadow(8.dp, RoundedCornerShape(16.dp))
                     ) {
                         Column(
                             modifier = Modifier.padding(12.dp),
@@ -355,6 +403,19 @@ fun BudgetScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
+                                    Surface(
+                                        shape = RoundedCornerShape(11.dp),
+                                        color = envAccent.copy(alpha = 0.16f),
+                                        border = BorderStroke(1.dp, envAccent.copy(alpha = 0.24f)),
+                                        modifier = Modifier.shadow(3.dp, RoundedCornerShape(11.dp))
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.Category,
+                                            contentDescription = null,
+                                            tint = envAccent,
+                                            modifier = Modifier.padding(9.dp).size(19.dp)
+                                        )
+                                    }
                                     Text(
                                         text = env.name,
                                         style = MaterialTheme.typography.titleSmall,
@@ -389,17 +450,17 @@ fun BudgetScreen(
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(envSpentCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = ExpenseRed, maxLines = 2, softWrap = true)
+                                            Text(MoneyFormat.formatDzd(envSpentCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = ExpenseRed, maxLines = 2, softWrap = true)
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("الميزانية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(env.amountCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 2, softWrap = true)
+                                            Text(MoneyFormat.formatDzd(env.amountCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 2, softWrap = true)
                                         }
                                     }
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("المتبقي من سقف البند", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(envRemainingCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = if (envRemainingCents < 0L) ExpenseRed else IncomeGreen, maxLines = 2, softWrap = true)
+                                            Text(MoneyFormat.formatDzd(envRemainingCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = if (envRemainingCents < 0L) ExpenseRed else IncomeGreen, maxLines = 2, softWrap = true)
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("الرصيد المخصص", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -407,7 +468,7 @@ fun BudgetScreen(
                                         }
                                     }
                                 }
-                                LinearProgressIndicator(progress = { if (env.amountCents > 0L) (envSpentCents.toFloat() / env.amountCents.toFloat()).coerceIn(0f, 1f) else 0f }, modifier = Modifier.fillMaxWidth(), color = if (envSpendPct >= 100) ExpenseRed else if (envSpendPct >= 80) GoldAccent else IncomeGreen)
+                                LinearProgressIndicator(progress = { if (env.amountCents > 0L) (envSpentCents.toFloat() / env.amountCents.toFloat()).coerceIn(0f, 1f) else 0f }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)), color = if (envSpendPct >= 100) ExpenseRed else if (envSpendPct >= 80) GoldAccent else envAccent, trackColor = MaterialTheme.colorScheme.surfaceVariant)
                                 if (env.amountCents > 0L) {
                                     Text("نسبة استهلاك التخصيص: $envSpendPct%", style = MaterialTheme.typography.labelSmall, color = if (envSpendPct >= 100) ExpenseRed else if (envSpendPct >= 80) GoldAccent else MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -701,124 +762,164 @@ fun BudgetScreen(
             )
             val remaining = (goal.targetCents - goal.savedCents).coerceAtLeast(0L)
             SandooqiCard {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.09f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)),
-                        modifier = Modifier.size(88.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(
-                                progress = { animatedGoalPct },
-                                modifier = Modifier.size(70.dp),
-                                strokeWidth = 7.dp,
-                                color = MaterialTheme.colorScheme.tertiary,
-                                trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f)
+                        Surface(
+                            shape = RoundedCornerShape(11.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.shadow(4.dp, RoundedCornerShape(11.dp))
+                        ) {
+                            Icon(
+                                Icons.Rounded.Savings,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(9.dp).size(20.dp)
                             )
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(
-                                    Icons.Rounded.Savings,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
+                        }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(goal.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 2)
+                            Text(
+                                if (goal.deadlineYM.isNotBlank()) "الموعد: ${DateUtils.formatYM(goal.deadlineYM)}" else "هدف ادخار",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (pct >= 1f) IncomeGreen.copy(alpha = 0.12f) else MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Text(
+                                "${(pct * 100).toInt()}%",
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (pct >= 1f) IncomeGreen else MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        if (state.goals.size > 1 && goal.savedCents == 0L) {
+                            RecordActionIconButton(
+                                onClick = { viewModel.deleteGoal(goal) },
+                                icon = Icons.Rounded.DeleteOutline,
+                                contentDescription = "حذف هدف الادخار",
+                                destructive = true
+                            )
+                        }
+                    }
+                    LinearProgressIndicator(
+                        progress = { animatedGoalPct },
+                        modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
+                        color = if (pct >= 1f) IncomeGreen else MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(11.dp),
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("المدخر حالياً", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(
-                                    "${(pct * 100).toInt()}%",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    MoneyFormat.formatDzd(goal.savedCents, privacy),
+                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 2,
+                                    softWrap = true
+                                )
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("قيمة الهدف", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    MoneyFormat.formatDzd(goal.targetCents, privacy),
+                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 2,
+                                    softWrap = true
+                                )
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("المتبقي للهدف", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    MoneyFormat.formatDzd(remaining, privacy),
+                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (remaining == 0L) IncomeGreen else MaterialTheme.colorScheme.primary,
+                                    maxLines = 2,
+                                    softWrap = true
                                 )
                             }
                         }
                     }
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(goal.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
-                            MoneyFormat.formatDzd(goal.savedCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                        Text(
-                            "من أصل ${MoneyFormat.formatDzd(goal.targetCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                            style = MaterialTheme.typography.bodySmall,
+                            "إيداعات العائلة: ${MoneyFormat.formatDzd(goal.fromHomeCents, privacy)}",
+                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    }
-                    if (state.goals.size > 1 && goal.savedCents == 0L) {
-                        IconButton(onClick = { viewModel.deleteGoal(goal) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف", tint = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("المتبقي للهدف", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
-                            MoneyFormat.formatDzd(remaining, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (remaining == 0L) IncomeGreen else MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.ExtraBold
+                            "إيداعات الخياطة: ${MoneyFormat.formatDzd(goal.fromSewingCents, privacy)}",
+                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            "الإيداعات الخارجية: ${MoneyFormat.formatDzd(goal.fromExternalCents, privacy)}",
+                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            "هذه مبالغ تراكمية للإيداعات وليست الأرصدة الحالية لكل مصدر.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
                         )
                     }
-                }
-                Spacer(Modifier.height(6.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(
-                        "إجمالي إيداعات العائلة: ${MoneyFormat.formatDzd(goal.fromHomeCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        "إجمالي إيداعات الخياطة: ${MoneyFormat.formatDzd(goal.fromSewingCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        "إجمالي الإيداعات الخارجية: ${MoneyFormat.formatDzd(goal.fromExternalCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        "هذه مبالغ تراكمية للإيداعات وليست الأرصدة الحالية لكل مصدر.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        onClick = { actionGoal = goal; isWithdraw = false; goalAmtText = "" },
-                        modifier = Modifier.weight(1f).heightIn(min = 46.dp)
-                    ) {
-                        Icon(Icons.Rounded.AddCircleOutline, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text("إيداع")
-                    }
-                    OutlinedButton(
-                        onClick = { actionGoal = goal; isWithdraw = true; goalAmtText = "" },
-                        modifier = Modifier.weight(1f).heightIn(min = 46.dp)
-                    ) {
-                        Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text("سحب")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { actionGoal = goal; isWithdraw = false; goalAmtText = "" },
+                            modifier = Modifier.weight(1f).heightIn(min = 46.dp)
+                        ) {
+                            Icon(Icons.Rounded.AddCircleOutline, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text("إيداع")
+                        }
+                        OutlinedButton(
+                            onClick = { actionGoal = goal; isWithdraw = true; goalAmtText = "" },
+                            modifier = Modifier.weight(1f).heightIn(min = 46.dp)
+                        ) {
+                            Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text("سحب")
+                        }
                     }
                 }
             }
@@ -898,29 +999,67 @@ fun BudgetScreen(
                 animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
                 label = "season_progress_${s.id}"
             )
+            val seasonRemaining = (s.targetCents - s.savedCents).coerceAtLeast(0L)
+            val seasonPercent = (pct * 100).toInt()
             SandooqiCard {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("${s.emoji} ${s.name} (${DateUtils.formatYM(s.targetYM)})", style = MaterialTheme.typography.titleSmall)
-                        Text("${MoneyFormat.formatDzd(s.savedCents, privacy)} / ${MoneyFormat.formatDzd(s.targetCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall)
+                    Surface(
+                        shape = RoundedCornerShape(13.dp),
+                        color = GoldAccent.copy(alpha = 0.15f),
+                        border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.28f)),
+                        modifier = Modifier.shadow(3.dp, RoundedCornerShape(13.dp))
+                    ) {
+                        Text(s.emoji, modifier = Modifier.padding(11.dp), style = MaterialTheme.typography.titleLarge)
                     }
-                    Row {
-                        FilledTonalButton(onClick = { fundingSeason = s; seasonFundAmt = "" }) { Text("تخصيص") }
-                        IconButton(onClick = { viewModel.deleteSeasonalBudget(s.id) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("${s.name}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 2)
+                        Text("الموعد: ${DateUtils.formatYM(s.targetYM)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            "${MoneyFormat.formatDzd(s.savedCents, privacy)} من ${MoneyFormat.formatDzd(s.targetCents, privacy)}",
+                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Surface(
+                            shape = RoundedCornerShape(9.dp),
+                            color = if (pct >= 1f) IncomeGreen.copy(alpha = 0.14f) else GoldAccent.copy(alpha = 0.15f)
+                        ) {
+                            Text(
+                                "${seasonPercent}%",
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = if (pct >= 1f) IncomeGreen else GoldAccent
+                            )
+                        }
+                        Row {
+                            FilledTonalButton(onClick = { fundingSeason = s; seasonFundAmt = "" }) { Text("تخصيص") }
+                            IconButton(onClick = { viewModel.deleteSeasonalBudget(s.id) }) {
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
+                            }
                         }
                     }
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(9.dp))
                 LinearProgressIndicator(
                     progress = { animatedSeasonPct },
-                    color = GoldAccent,
+                    color = if (pct >= 1f) IncomeGreen else GoldAccent,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(6.dp))
+                    modifier = Modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(50))
+                )
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    if (seasonRemaining == 0L) "اكتمل هدف الموسم" else "المتبقي لتحقيق الهدف: ${MoneyFormat.formatDzd(seasonRemaining, privacy)}",
+                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (seasonRemaining == 0L) IncomeGreen else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

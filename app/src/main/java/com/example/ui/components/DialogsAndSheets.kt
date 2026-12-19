@@ -437,8 +437,8 @@ fun QuickAddBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 5.dp,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        tonalElevation = 0.dp,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
     ) {
         Column(
             modifier = Modifier
@@ -578,52 +578,47 @@ fun QuickAddBottomSheet(
                         modifier = Modifier.fillMaxWidth().testTag("quick_expense_item_input")
                     )
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(modifier = Modifier.weight(0.9f)) {
-                            OutlinedButton(
-                                onClick = { memberDropdownOpen = true },
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 54.dp)
-                                    .testTag("quick_expense_member_button")
-                            ) {
-                                Text(expPerson, maxLines = 1)
-                                Spacer(Modifier.width(4.dp))
-                                Icon(
-                                    androidx.compose.material.icons.Icons.Rounded.KeyboardArrowDown,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+                            onClick = { memberDropdownOpen = true },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 54.dp)
+                                .testTag("quick_expense_member_button")
+                        ) {
+                            Text(expPerson, maxLines = 1)
+                            Spacer(Modifier.width(4.dp))
+                            Icon(
+                                androidx.compose.material.icons.Icons.Rounded.KeyboardArrowDown,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = memberDropdownOpen,
+                            onDismissRequest = { memberDropdownOpen = false }
+                        ) {
+                            (listOf("عام (الخزينة)") + familyMembers).forEach { opt ->
+                                DropdownMenuItem(
+                                    text = { Text(opt) },
+                                    onClick = {
+                                        expPerson = opt
+                                        memberDropdownOpen = false
+                                    }
                                 )
                             }
-                            DropdownMenu(
-                                expanded = memberDropdownOpen,
-                                onDismissRequest = { memberDropdownOpen = false }
-                            ) {
-                                (listOf("عام (الخزينة)") + familyMembers).forEach { opt ->
-                                    DropdownMenuItem(
-                                        text = { Text(opt) },
-                                        onClick = {
-                                            expPerson = opt
-                                            memberDropdownOpen = false
-                                        }
-                                    )
-                                }
-                            }
                         }
-
-                        OutlinedTextField(
-                            value = expAmount,
-                            onValueChange = { expAmount = it },
-                            label = { Text("المبلغ (دج)") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.weight(1.1f).testTag("quick_expense_amount_input")
-                        )
                     }
+
+                    OutlinedTextField(
+                        value = expAmount,
+                        onValueChange = { expAmount = it },
+                        label = { Text("المبلغ (دج)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth().testTag("quick_expense_amount_input")
+                    )
 
                     Button(
                         onClick = {
@@ -652,23 +647,21 @@ fun QuickAddBottomSheet(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("quick_debt_creditor_input")
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = debtItem,
-                            onValueChange = { debtItem = it },
-                            label = { Text("الغرض") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1.1f)
-                        )
-                        OutlinedTextField(
-                            value = debtAmount,
-                            onValueChange = { debtAmount = it },
-                            label = { Text("المبلغ (دج)") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.weight(0.9f).testTag("quick_debt_amount_input")
-                        )
-                    }
+                    OutlinedTextField(
+                        value = debtItem,
+                        onValueChange = { debtItem = it },
+                        label = { Text("الغرض") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = debtAmount,
+                        onValueChange = { debtAmount = it },
+                        label = { Text("المبلغ (دج)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth().testTag("quick_debt_amount_input")
+                    )
                     Button(
                         onClick = {
                             val cents = MoneyFormat.parseToCents(debtAmount) ?: 0L

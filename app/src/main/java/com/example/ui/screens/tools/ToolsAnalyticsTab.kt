@@ -49,46 +49,41 @@ fun LazyListScope.toolsAnalyticsTab(
                 icon = Icons.Rounded.Analytics
             )
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile(
-                    label = "إجمالي السيولة",
-                    icon = Icons.Rounded.AccountBalanceWallet,
-                    value = MoneyFormat.formatDzd(combinedCash, privacy),
-                    accentColor = MaterialTheme.colorScheme.primary,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                    modifier = Modifier.weight(1f),
-                    privacyMode = privacy
-                )
-                StatTile(
-                    label = "التزامات مفتوحة",
-                    icon = Icons.Rounded.ReceiptLong,
-                    value = MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy),
-                    accentColor = ExpenseRed,
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.weight(1f),
-                    privacyMode = privacy
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile(
-                    label = "إجمالي المدخرات",
-                    icon = Icons.Rounded.Savings,
-                    value = MoneyFormat.formatDzd(state.totalSavingsCents, privacy),
-                    accentColor = IncomeGreen,
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.weight(1f),
-                    privacyMode = privacy
-                )
-                StatTile(
-                    label = "مؤشر الادخار",
-                    icon = Icons.Rounded.TrendingUp,
-                    value = "$savingRatePct%",
-                    accentColor = MaterialTheme.colorScheme.tertiary,
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            StatTile(
+                label = "إجمالي السيولة",
+                icon = Icons.Rounded.AccountBalanceWallet,
+                value = MoneyFormat.formatDzd(combinedCash, privacy),
+                accentColor = MaterialTheme.colorScheme.primary,
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                modifier = Modifier.fillMaxWidth(),
+                privacyMode = privacy
+            )
+            StatTile(
+                label = "التزامات مفتوحة",
+                icon = Icons.Rounded.ReceiptLong,
+                value = MoneyFormat.formatDzd(state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy),
+                accentColor = ExpenseRed,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+                privacyMode = privacy
+            )
+            StatTile(
+                label = "إجمالي المدخرات",
+                icon = Icons.Rounded.Savings,
+                value = MoneyFormat.formatDzd(state.totalSavingsCents, privacy),
+                accentColor = IncomeGreen,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+                privacyMode = privacy
+            )
+            StatTile(
+                label = "مؤشر الادخار",
+                icon = Icons.Rounded.TrendingUp,
+                value = "$savingRatePct%",
+                accentColor = MaterialTheme.colorScheme.tertiary,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 
@@ -100,33 +95,31 @@ fun LazyListScope.toolsAnalyticsTab(
                 icon = Icons.Rounded.PriceCheck
             )
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(
-                    value = pcProduct,
-                    onValueChange = onPcProductChange,
-                    label = { Text("السلعة") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("price_check_product_input")
-                )
-                OutlinedTextField(
-                    value = pcStore,
-                    onValueChange = onPcStoreChange,
-                    label = { Text("المحل") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("price_check_store_input")
-                )
-                OutlinedTextField(
-                    value = pcPrice,
-                    onValueChange = onPcPriceChange,
-                    label = { Text("السعر") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.weight(0.8f).heightIn(min = 56.dp).testTag("price_check_price_input")
-                )
-            }
+            OutlinedTextField(
+                value = pcProduct,
+                onValueChange = onPcProductChange,
+                label = { Text("السلعة") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("price_check_product_input")
+            )
+            OutlinedTextField(
+                value = pcStore,
+                onValueChange = onPcStoreChange,
+                label = { Text("المحل") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("price_check_store_input")
+            )
+            OutlinedTextField(
+                value = pcPrice,
+                onValueChange = onPcPriceChange,
+                label = { Text("السعر") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("price_check_price_input")
+            )
             Spacer(Modifier.height(8.dp))
             FilledTonalButton(
                 onClick = {

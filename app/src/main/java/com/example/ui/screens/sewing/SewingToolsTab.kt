@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.*
+import com.example.ui.components.SandooqiActionButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -332,7 +333,7 @@ private fun SewingScannedPatternArchive(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
-        Button(
+        SandooqiActionButton(
             onClick = {
                 val activity = context.findActivity()
                 if (activity == null) {

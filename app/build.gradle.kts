@@ -16,8 +16,9 @@ android {
     applicationId = "com.aistudio.sandooqi.dzappk.emerald"
     minSdk = 24
     targetSdk = 36
-    versionCode = 4
-    versionName = "1.0.3"
+    versionCode = 82
+    versionName = "2.72"
+    manifestPlaceholders["appLabel"] = "حساباتي"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -49,6 +50,12 @@ android {
       // AI Studio.
       signingConfig = signingConfigs.getByName("release")
     }
+    create("secondRelease") {
+      initWith(getByName("release"))
+      applicationIdSuffix = ".second"
+      manifestPlaceholders["appLabel"] = "حساباتي 2"
+      matchingFallbacks += listOf("release")
+    }
     debug {
       applicationIdSuffix = ".test"
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
@@ -63,6 +70,7 @@ android {
   buildFeatures {
     compose = true
     buildConfig = true
+    resValues = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {
@@ -110,6 +118,7 @@ dependencies {
   implementation(libs.androidx.navigation.compose)
   implementation(libs.androidx.room.ktx)
   implementation(libs.androidx.room.runtime)
+  implementation("androidx.work:work-runtime-ktx:2.10.1")
   implementation(libs.coil.compose)
   // implementation(libs.converter.moshi)
   // implementation(libs.firebase.ai)

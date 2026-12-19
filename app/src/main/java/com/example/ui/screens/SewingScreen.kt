@@ -33,10 +33,12 @@ import com.example.data.local.TailoringOrderEntity
 import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
+import com.example.domain.SewMaterialUsageCodec
+import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.components.PhotographicScreenBanner
-import com.example.ui.components.StatTile
+import com.example.ui.components.StatTile as CompactStatTile
 import com.example.ui.screens.sewing.sewingCalendarItems
 import com.example.ui.screens.sewing.sewingClientsItems
 import com.example.ui.screens.sewing.sewingFinanceItems
@@ -67,9 +69,12 @@ fun SewingScreen(
     var payOrder by remember { mutableStateOf<TailoringOrderEntity?>(null) }
     var payOrderAmt by remember { mutableStateOf("") }
     var payOrderRequestId by remember { mutableStateOf("") }
-    var markDeliveredAfterPayment by remember { mutableStateOf(false) }
     var cancelOrderTarget by remember { mutableStateOf<TailoringOrderEntity?>(null) }
     var refundAmtText by remember { mutableStateOf("") }
+    var stockReturnDrafts by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
+    val cancelStockUsage = remember(cancelOrderTarget?.id, cancelOrderTarget?.stockUsageData) {
+        SewMaterialUsageCodec.decode(cancelOrderTarget?.stockUsageData.orEmpty())
+    }
 
     var paySewDebtTarget by remember { mutableStateOf<CreditorDebtEntity?>(null) }
     var paySewDebtAmt by remember { mutableStateOf("") }
@@ -81,9 +86,16 @@ fun SewingScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().background(Brush.linearGradient(
+            colors = listOf(
+                MaterialTheme.colorScheme.surface,
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.08f),
+                MaterialTheme.colorScheme.surface
+            )
+        )),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 136.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         item {
             FintechScreenHeader(
@@ -95,7 +107,7 @@ fun SewingScreen(
 
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Button(onClick = { showOrderForm = true }, shape = RoundedCornerShape(12.dp)) {
+                SandooqiActionButton(onClick = { showOrderForm = true }) {
                     Icon(Icons.Rounded.Add, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text("طلبية جديدة")
@@ -151,7 +163,7 @@ fun SewingScreen(
         // Sandooqi Workshop Hero Summary Strip
         item {
             SandooqiCard(containerColor = SewingAccentSoft.copy(alpha = 0.5f)) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -199,43 +211,81 @@ fun SewingScreen(
                         }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.22f))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        StatTile(
-                            "طلبات جارية",
-                            state.workshopSummary.openOrdersCount.toString(),
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.surface,
-                            Modifier.weight(1f)
-                        )
-                        StatTile(
-                            "تسليم اليوم",
-                            state.dueTodayOrdersCount.toString(),
-                            MaterialTheme.colorScheme.tertiary,
-                            MaterialTheme.colorScheme.surface,
-                            Modifier.weight(1f)
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        StatTile(
-                            "طلبات متأخرة",
-                            lateCount.toString(),
-                            if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.surface,
-                            Modifier.weight(1f)
-                        )
-                        StatTile(
-                            "ذمم الزبائن",
-                            MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy),
-                            MaterialTheme.colorScheme.secondary,
-                            MaterialTheme.colorScheme.surface,
-                            Modifier.weight(1f)
-                        , privacyMode = privacy)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Surface(
+                                modifier = Modifier.weight(1f).heightIn(min = 82.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f))
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Icon(Icons.Rounded.Assignment, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
+                                        Text("طلبات جارية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                    }
+                                    Text(state.workshopSummary.openOrdersCount.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                            Surface(
+                                modifier = Modifier.weight(1f).heightIn(min = 82.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.22f))
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Icon(Icons.Rounded.Today, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(17.dp))
+                                        Text("تسليم اليوم", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                    }
+                                    Text(state.dueTodayOrdersCount.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = MaterialTheme.colorScheme.tertiary)
+                                }
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Surface(
+                                modifier = Modifier.weight(1f).heightIn(min = 82.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, (if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.22f))
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
+                                        Text("طلبات متأخرة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                    }
+                                    Text(lateCount.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                            Surface(
+                                modifier = Modifier.weight(1f).heightIn(min = 82.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f))
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(17.dp))
+                                        Text("ذمم الزبائن", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                    }
+                                    Text(
+                                        MoneyFormat.formatDzd(state.workshopSummary.clientReceivablesCents, privacy),
+                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.secondary,
+                                        maxLines = 2,
+                                        softWrap = true
+                                    )
+                                }
+                            }
+                        }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -368,11 +418,13 @@ fun SewingScreen(
                     payOrder = order
                     payOrderAmt = MoneyFormat.formatNumberOnly(LedgerCalculator.orderRemainingCents(order))
                     payOrderRequestId = java.util.UUID.randomUUID().toString()
-                    markDeliveredAfterPayment = false
+                    
                 },
                 onCancelOrder = { order ->
                     cancelOrderTarget = order
                     refundAmtText = MoneyFormat.formatNumberOnly((order.paidCents - order.refundedCents).coerceAtLeast(0L))
+                    stockReturnDrafts = SewMaterialUsageCodec.decode(order.stockUsageData)
+                        .associate { it.materialId to "0" }
                 }
             )
 
@@ -405,7 +457,7 @@ fun SewingScreen(
                     payOrder = order
                     payOrderAmt = MoneyFormat.formatNumberOnly(LedgerCalculator.orderRemainingCents(order))
                     payOrderRequestId = java.util.UUID.randomUUID().toString()
-                    markDeliveredAfterPayment = false
+                    
                 },
                 onPaySewDebt = { debt ->
                     paySewDebtTarget = debt
@@ -419,7 +471,7 @@ fun SewingScreen(
     if (payOrder != null) {
         val o = payOrder!!
         AlertDialog(
-            onDismissRequest = { payOrder = null; payOrderRequestId = ""; markDeliveredAfterPayment = false },
+            onDismissRequest = { payOrder = null; payOrderRequestId = "" },
             title = { Text("تسديد دفعة لطلبية ${o.client}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -430,23 +482,11 @@ fun SewingScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = markDeliveredAfterPayment,
-                            onCheckedChange = { markDeliveredAfterPayment = it }
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("تم التسليم ونقل الطلبية إلى الأرشيف", fontWeight = FontWeight.SemiBold)
-                            Text(
-                                "فعّل هذا الخيار إذا استلم الزبون الطلبية فعلياً",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
+                    Text(
+                        "بعد تسجيل الدفعة، استخدم زر تأكيد التسليم لاختيار تسديد المتبقي أو تسجيله ديناً على الزبون.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             },
             confirmButton = {
@@ -455,14 +495,13 @@ fun SewingScreen(
                 Button(
                     enabled = paymentCents > 0L && paymentCents <= remainingCents,
                     onClick = {
-                        viewModel.recordOrderPayment(o, paymentCents, payOrderRequestId, markDeliveredAfterPayment)
+                        viewModel.recordOrderPayment(o, paymentCents, payOrderRequestId)
                         payOrder = null
                         payOrderRequestId = ""
-                        markDeliveredAfterPayment = false
                     }
                 ) { Text("تسجيل الدفعة") }
             },
-            dismissButton = { TextButton(onClick = { payOrder = null; payOrderRequestId = ""; markDeliveredAfterPayment = false }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { payOrder = null; payOrderRequestId = "" }) { Text("إلغاء") } }
         )
     }
 
@@ -481,19 +520,74 @@ fun SewingScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     )
+                    if (cancelStockUsage.isNotEmpty()) {
+                        Divider()
+                        Text(
+                            "المواد التي استُهلكت في هذه الطلبية",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "أدخل الكمية التي عادت فعلاً إلى المخزون فقط. اترك المستهلك أو التالف صفراً. قيمة المرتجع تُخصم من تكلفة الطلبية ولا تُسجل كدخل نقدي.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        cancelStockUsage.forEach { usage ->
+                            val returnText = stockReturnDrafts[usage.materialId] ?: "0"
+                            val returnQty = MoneyFormat.normalizeDigits(returnText)
+                                .replace(",", ".").toDoubleOrNull()
+                            val validReturn = returnQty != null && returnQty.isFinite() &&
+                                returnQty >= 0.0 && returnQty <= usage.quantity + 1e-6
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    "${usage.name}: استُهلك ${usage.quantity} ${usage.unit}",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                OutlinedTextField(
+                                    value = returnText,
+                                    onValueChange = { raw ->
+                                        stockReturnDrafts = stockReturnDrafts +
+                                            (usage.materialId to raw.filter { it.isDigit() || it == '.' || it == ',' })
+                                    },
+                                    label = { Text("الكمية المرتجعة (حد أقصى ${usage.quantity})") },
+                                    singleLine = true,
+                                    isError = !validReturn,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
                 }
             },
             confirmButton = {
+                val ref = if (refundAmtText.isBlank()) 0L else MoneyFormat.parseToCents(refundAmtText) ?: -1L
+                val parsedReturns = cancelStockUsage.associate { usage ->
+                    val qty = MoneyFormat.normalizeDigits(stockReturnDrafts[usage.materialId] ?: "0")
+                        .replace(",", ".").toDoubleOrNull() ?: Double.NaN
+                    usage.materialId to qty
+                }
+                val validReturns = parsedReturns.all { (materialId, quantity) ->
+                    val used = cancelStockUsage.firstOrNull { it.materialId == materialId }?.quantity ?: 0.0
+                    quantity.isFinite() && quantity >= 0.0 && quantity <= used + 1e-6
+                }
+                val refundable = LedgerCalculator.orderRefundableCents(o)
                 Button(
+                    enabled = ref >= 0L && ref <= refundable && validReturns,
                     colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
                     onClick = {
-                        val ref = MoneyFormat.parseToCents(refundAmtText) ?: 0L
-                        viewModel.cancelOrder(o, ref)
+                        viewModel.cancelOrder(o, ref, parsedReturns.filterValues { it > 0.0 })
                         cancelOrderTarget = null
+                        stockReturnDrafts = emptyMap()
                     }
                 ) { Text("تأكيد الإلغاء") }
             },
-            dismissButton = { TextButton(onClick = { cancelOrderTarget = null }) { Text("تراجع") } }
+            dismissButton = {
+                TextButton(onClick = {
+                    cancelOrderTarget = null
+                    stockReturnDrafts = emptyMap()
+                }) { Text("تراجع") }
+            }
         )
     }
 

@@ -38,10 +38,10 @@ val CharcoalBright = Color(0xFF0284C7)
 val CharcoalContainer = Color(0xFFE0F2FE)
 
 // Crisp Neutral Backgrounds & Surfaces (Light)
-val AppLightBg = Color(0xFFF0EAFE) // Clearly visible, very light lilac background for the futuristic light theme
+val AppLightBg = Color(0xFFF2EDFF) // Clearly visible, very light lilac background for the futuristic light theme
 val PureWhiteCard = Color(0xFFFFFFFF)
 val CleanWhite = Color(0xFFFFFFFF)
-val HotBlue = Color(0xFF006BFF)
+val HotBlue = Color(0xFF087BFF)
 val HotBlueBright = Color(0xFF2F8CFF)
 val HotBlueSoft = Color(0xFFE5F0FF)
 val HotBlueBorder = Color(0xFFB8D4FF)
@@ -50,7 +50,7 @@ val SlateBorder = Color(0xFFE5E7EB)
 
 // Semantic aliases: the application's default identity is emerald green.
 val EmeraldHeader = Color(0xFF00C896)
-val EmeraldMain = Color(0xFF087F63)
+val EmeraldMain = Color(0xFF12A879)
 val EmeraldBright = Color(0xFF37E0AE)
 val EmeraldMintBg = Color(0xFFD9F3E8)
 val EmeraldSoft = Color(0xFFEEF7F0)
@@ -92,7 +92,7 @@ val FintechGreen = Color(0xFF10B981)
 val FintechRed = Color(0xFFEF4444)
 
 // High-saturation accents for the refreshed 3D visual identity
-val VividViolet = Color(0xFF8B5CF6)
+val VividViolet = Color(0xFF8054D8)
 val VividBlue = HotBlue
 val VividPink = Color(0xFFEC4899)
 val VividTeal = Color(0xFF12BFA0)

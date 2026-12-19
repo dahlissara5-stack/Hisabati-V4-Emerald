@@ -107,7 +107,8 @@ fun LazyListScope.toolsSimulatorTab(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "الرصيد المتاح حالياً: ${MoneyFormat.formatDzd(availableCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                text = "الرصيد المتاح حالياً: ${MoneyFormat.formatDzd(availableCents, privacy)}",
+                modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -155,34 +156,34 @@ fun LazyListScope.toolsSimulatorTab(
                     )
                 }
             }
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = quickIcon,
-                    onValueChange = { if (it.length <= 4) onQuickIconChange(it) },
-                    label = { Text("الأيقونة") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.weight(0.55f).heightIn(min = 56.dp)
-                )
-                OutlinedTextField(
-                    value = quickName,
-                    onValueChange = onQuickNameChange,
-                    label = { Text("اسم المصروف السريع") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.weight(1.4f).heightIn(min = 56.dp).testTag("quick_preset_name_input")
-                )
-                OutlinedTextField(
-                    value = quickAmount,
-                    onValueChange = onQuickAmountChange,
-                    label = { Text("المبلغ (دج)") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.weight(0.95f).heightIn(min = 56.dp).testTag("quick_preset_amount_input")
-                )
-            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = quickIcon,
+                onValueChange = { if (it.length <= 4) onQuickIconChange(it) },
+                label = { Text("الأيقونة") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = quickName,
+                onValueChange = onQuickNameChange,
+                label = { Text("اسم المصروف السريع") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("quick_preset_name_input")
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = quickAmount,
+                onValueChange = onQuickAmountChange,
+                label = { Text("المبلغ (دج)") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("quick_preset_amount_input")
+            )
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick = {
@@ -201,40 +202,34 @@ fun LazyListScope.toolsSimulatorTab(
             }
             if (state.settings.quickExpenses.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
-                state.settings.quickExpenses.chunked(2).forEach { pair ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                state.settings.quickExpenses.forEach { preset ->
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
                     ) {
-                        pair.forEach { preset ->
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant,
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "${preset.icon}  ${preset.name}  •  ${MoneyFormat.formatNumberOnly(preset.amountCents)} دج",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 2,
+                                softWrap = true,
                                 modifier = Modifier.weight(1f)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = "${preset.icon} ${preset.name} (${MoneyFormat.formatNumberOnly(preset.amountCents)} دج)",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        maxLines = 2,
-                                        softWrap = true,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Icon(
-                                        imageVector = Icons.Rounded.Close,
-                                        contentDescription = "حذف ${preset.name}",
-                                        modifier = Modifier
-                                            .size(18.dp)
-                                            .clickable { viewModel.deleteQuickExpensePreset(preset.id) }
-                                    )
-                                }
-                            }
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = "حذف ${preset.name}",
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .clickable { viewModel.deleteQuickExpensePreset(preset.id) }
+                            )
                         }
-                        if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
