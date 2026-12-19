@@ -41,7 +41,7 @@ object RentDueReminderScheduler {
     fun scheduleAll(context: Context, debts: List<CreditorDebtEntity>) {
         debts.asSequence()
             .filter { it.kind == "rent_in" || it.kind == "rent_out" }
-            .filter { !it.settled && it.amountCents > it.paidCents && it.dueDateISO.isNotBlank() }
+            .filter { !it.settled && it.amountCents > it.paidCents && it.dueDateISO.isNotBlank() && it.dueDateISO > LocalDate.now().toString() }
             .forEach { schedule(context, it.id, it.dueDateISO) }
     }
 
