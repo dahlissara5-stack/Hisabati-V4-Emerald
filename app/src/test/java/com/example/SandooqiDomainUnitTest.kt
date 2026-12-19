@@ -1240,4 +1240,26 @@ class SandooqiDomainUnitTest {
         assertEquals(800L, summary.costsCents)
         assertEquals(500L, summary.collectedCents)
     }
+
+    @Test
+    fun futureRentIsScheduledAndDoesNotAppearAsActiveDebtUntilDue() {
+        val futurePayable = CreditorDebtEntity(
+            id = 901L, creditor = "مالك السكن", item = "سكن",
+            amountCents = 600_000L, paidCents = 0L,
+            dueDateISO = "2099-01-05", dateISO = "2026-12-19",
+            ym = "2026-12", kind = "rent_out", rentUnit = "سكن"
+        )
+        val futureReceivable = CreditorDebtEntity(
+            id = 902L, creditor = "مستأجر المحل", item = "محل",
+            amountCents = 600_000L, paidCents = 0L,
+            dueDateISO = "2099-01-05", dateISO = "2026-12-19",
+            ym = "2026-12", kind = "rent_in", rentUnit = "محل"
+        )
+        assertTrue(LedgerCalculator.groupCreditorDebts(listOf(futurePayable), "2026-12-19").isEmpty())
+        assertTrue(LedgerCalculator.groupReceivableDebts(listOf(futureReceivable), "2026-12-19").isEmpty())
+        assertNull(LedgerCalculator.planCreditorPayment(listOf(futurePayable), "مالك السكن", 10_000L, false))
+
+        val dueNow = futurePayable.copy(dueDateISO = "2000-01-05")
+        assertEquals(600_000L, LedgerCalculator.groupCreditorDebts(listOf(dueNow), "2026-12-19").single().remainingCents)
+    }
 }
