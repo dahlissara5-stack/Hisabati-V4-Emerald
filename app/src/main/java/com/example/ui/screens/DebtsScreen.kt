@@ -575,7 +575,7 @@ fun DebtsScreen(
                                                     )
                                                 }
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    if (!r.settled && !isScheduled) {
+                                                    if (!r.settled) {
                                                         OutlinedButton(
                                                             onClick = { viewModel.collectRentReceivable(r, java.util.UUID.randomUUID().toString()) },
                                                             modifier = Modifier.testTag("settle_rent_${r.id}")
