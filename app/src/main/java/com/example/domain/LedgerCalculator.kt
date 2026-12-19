@@ -104,7 +104,7 @@ object LedgerCalculator {
         }
         val open = debts.filter {
             it.creditor.trim().ifEmpty { "تاجر / محل" } == creditor.trim() &&
-                it.kind in kinds && it.amountCents > it.paidCents
+                it.kind in kinds && it.amountCents > it.paidCents && (it.dueDateISO.isBlank() || it.dueDateISO <= todayISO)
         }.sortedWith(compareBy<CreditorDebtEntity> { it.dateISO.ifBlank { "9999-99-99" } }.thenBy { it.id })
         val totalRemaining = open.sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }
         if (open.isEmpty() || paymentCents > totalRemaining) return null
