@@ -102,7 +102,7 @@ fun ExpensesScreen(
     var receiptUri by remember { mutableStateOf("") }
     var selectedExpensePerson by remember { mutableStateOf("") }
     var expensePersonMenuExpanded by remember { mutableStateOf(false) }
-    val familyExpensePeople = listOf("إسلام", "محمد", "يوسف", "نعيمة")
+    val familyExpensePeople = state.settings.familyMembers
 
     // Names already registered in the Debts screen; keep them live as debt records change.
     val registeredCreditors = remember(state.debts) {
