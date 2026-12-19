@@ -275,6 +275,24 @@ fun ExpensesScreen(
         }.sortedByDescending { it.createdAt }
     }
 
+    // Monthly family breakdown is independent from the archive category filter.
+    // It uses the personName already stored on transactions, preserving history.
+    val monthlyFamilyExpenses = remember(state.transactions, selectedExpenseYM) {
+        state.transactions.filter { tx ->
+            tx.ym == selectedExpenseYM &&
+                tx.type == "out" &&
+                matchesExpenseArchiveKind(tx, "all")
+        }
+    }
+    val trackedFamilyExpensePeople = remember(familyExpensePeople, monthlyFamilyExpenses) {
+        (familyExpensePeople + monthlyFamilyExpenses.map { it.personName.trim() }
+            .filter { it.isNotEmpty() }).distinct()
+    }
+    val monthlyFamilyExpenseTotal = monthlyFamilyExpenses.sumOf { it.amountCents }
+    val sharedFamilyExpenseTotal = monthlyFamilyExpenses
+        .filter { it.personName.isBlank() }
+        .sumOf { it.amountCents }
+
     val monthSpent = state.currentReport.family.recordedExpenseCents
     // The unified family account already includes its carried opening balance,
     // current income, transfers, and every real cash outflow (including old-debt
@@ -1313,6 +1331,132 @@ fun ExpensesScreen(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+            }
+            item(key = "family_expense_breakdown_$selectedExpenseYM") {
+                SandooqiCard {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer
+                            ) {
+                                Icon(
+                                    Icons.Rounded.Groups,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(9.dp).size(22.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "مصاريف العائلة لكل فرد",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    DateUtils.formatYM(selectedExpenseYM),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    "إجمالي العائلة",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    MoneyFormat.formatDzd(monthlyFamilyExpenseTotal, privacy),
+                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = ExpenseRed
+                                )
+                            }
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        trackedFamilyExpensePeople.chunked(2).forEach { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                pair.forEach { member ->
+                                    val memberTotal = monthlyFamilyExpenses
+                                        .filter { it.personName.trim() == member }
+                                        .sumOf { it.amountCents }
+                                    Surface(
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(13.dp),
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f),
+                                        border = BorderStroke(
+                                            1.dp,
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                                        )
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(
+                                                member,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                MoneyFormat.formatDzd(memberTotal, privacy),
+                                                modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = ExpenseRed,
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        }
+                                    }
+                                }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                        }
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    "عام / مشترك غير منسوب لفرد",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    MoneyFormat.formatDzd(sharedFamilyExpenseTotal, privacy),
+                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                    fontWeight = FontWeight.Bold,
+                                    color = ExpenseRed
+                                )
+                            }
+                        }
+                        Text(
+                            "يشمل مصاريف الشهر المحدد، بما فيها المشتريات المسجلة بالدين. تبقى السجلات القديمة محفوظة.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
             if (recentExpenses.isEmpty()) {
                 item {
