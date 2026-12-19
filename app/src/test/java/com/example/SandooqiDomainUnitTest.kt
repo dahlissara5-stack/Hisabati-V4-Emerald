@@ -1147,7 +1147,7 @@ class SandooqiDomainUnitTest {
         val staleDebt = CreditorDebtEntity(
             creditor = "محل المواد", item = "فاتورة مشتريات",
             amountCents = 10_000L, paidCents = 4_000L,
-            dueDateISO = "2026-12-15", dateISO = "2026-12-01",
+            dueDateISO = "2026-12-01", dateISO = "2026-12-01",
             ym = "2026-12", kind = "home_debt", settled = true
         )
 
