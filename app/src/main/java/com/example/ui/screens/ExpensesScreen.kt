@@ -145,6 +145,7 @@ fun ExpensesScreen(
     var pendingDeleteTransaction by remember { mutableStateOf<TransactionEntity?>(null) }
     var pendingDeleteMarketItem by remember { mutableStateOf<MarketItemEntity?>(null) }
     var previewReceiptUri by remember { mutableStateOf<String?>(null) }
+    var selectedFamilyExpenseMember by remember { mutableStateOf<String?>(null) }
 
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -1388,11 +1389,14 @@ fun ExpensesScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 pair.forEach { member ->
-                                    val memberTotal = monthlyFamilyExpenses
+                                    val memberTransactions = monthlyFamilyExpenses
                                         .filter { it.personName.trim() == member }
-                                        .sumOf { it.amountCents }
+                                    val memberTotal = memberTransactions.sumOf { it.amountCents }
                                     Surface(
-                                        modifier = Modifier.weight(1f),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clickable { selectedFamilyExpenseMember = member }
+                                            .testTag("family_expense_member_${member.hashCode()}"),
                                         shape = RoundedCornerShape(13.dp),
                                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f),
                                         border = BorderStroke(
@@ -1404,13 +1408,26 @@ fun ExpensesScreen(
                                             modifier = Modifier.fillMaxWidth().padding(10.dp),
                                             verticalArrangement = Arrangement.spacedBy(4.dp)
                                         ) {
-                                            Text(
-                                                member,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Text(
+                                                    member,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                Icon(
+                                                    Icons.Rounded.ChevronLeft,
+                                                    contentDescription = "تفاصيل المصاريف",
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(17.dp)
+                                                )
+                                            }
                                             Text(
                                                 MoneyFormat.formatDzd(memberTotal, privacy),
                                                 modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
@@ -1419,6 +1436,11 @@ fun ExpensesScreen(
                                                 color = ExpenseRed,
                                                 maxLines = 1,
                                                 softWrap = false
+                                            )
+                                            Text(
+                                                "${memberTransactions.size} عملية • عرض التفاصيل",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
@@ -2814,6 +2836,81 @@ fun ExpensesScreen(
         }
         }
         }
+    }
+
+    selectedFamilyExpenseMember?.let { member ->
+        val memberTransactions = monthlyFamilyExpenses
+            .filter { it.personName.trim() == member }
+            .sortedByDescending { it.createdAt }
+        AlertDialog(
+            onDismissRequest = { selectedFamilyExpenseMember = null },
+            title = {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("مصاريف $member")
+                    Text(
+                        DateUtils.formatYM(selectedExpenseYM),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            text = {
+                if (memberTransactions.isEmpty()) {
+                    Text("لا توجد مصاريف مسجلة لهذا الفرد في الشهر المحدد.")
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 390.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(memberTransactions, key = { it.id }) { tx ->
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        Text(
+                                            tx.name,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Text(
+                                            SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date(tx.createdAt)),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        if (tx.expenseCategory.isNotBlank()) {
+                                            Text(
+                                                tx.expenseCategory,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        MoneyFormat.formatDzd(tx.amountCents, privacy),
+                                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                        fontWeight = FontWeight.Bold,
+                                        color = ExpenseRed
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { selectedFamilyExpenseMember = null }) { Text("إغلاق") }
+            }
+        )
     }
 
     previewReceiptUri?.let { receiptUriToPreview ->
