@@ -202,8 +202,8 @@ fun DebtsScreen(
     val allRentRecords = remember(state.debts) {
         state.debts.filter { it.kind == "rent_in" || it.kind == "rent_out" }
     }
-    val openRentPayablesCents = remember(allRentRecords) {
-        allRentRecords.filter { it.kind == "rent_out" && it.amountCents > it.paidCents }
+    val openRentPayablesCents = remember(allRentRecords, today) {
+        allRentRecords.filter { it.kind == "rent_out" && it.amountCents > it.paidCents && (it.dueDateISO.isBlank() || it.dueDateISO <= today) }
             .sumOf { (it.amountCents - it.paidCents).coerceAtLeast(0L) }
     }
     // Total actually paid toward debts owed by the user, including fully settled archived records.
@@ -235,7 +235,7 @@ fun DebtsScreen(
             state.debts.filter { it.dateISO.take(7) == currentMonthKey }
         }
         val sewingMonthRecords = currentMonthDebtRecords.filter { it.kind in setOf("sew_debt_out", "sew_debt_in") }
-        val financialMonthRecords = currentMonthDebtRecords.filter { it.kind !in setOf("sew_debt_out", "sew_debt_in") }
+        val financialMonthRecords = currentMonthDebtRecords.filter { it.kind !in setOf("sew_debt_out", "sew_debt_in") && (it.kind !in setOf("rent_in", "rent_out") || it.dueDateISO.isBlank() || it.dueDateISO <= today) }
         val financialReceivableRecords = financialMonthRecords.filter { it.kind in setOf("home_debt_in", "rent_in", "personal_loan") }
         val financialPayableRecords = financialMonthRecords.filter { it.kind in setOf("home_debt", "bill_debt", "rent_out") }
         val financialOtherRecords = financialMonthRecords.filter {
@@ -541,6 +541,7 @@ fun DebtsScreen(
                                     visibleRents.forEach { r ->
                                         val isRec = r.kind == "rent_in"
                                         val remRent = (r.amountCents - r.paidCents).coerceAtLeast(0L)
+                                        val isScheduled = !r.settled && r.dueDateISO.isNotBlank() && r.dueDateISO > today
                                         Surface(
                                             shape = MaterialTheme.shapes.medium,
                                             color = MaterialTheme.colorScheme.surfaceVariant,
@@ -564,7 +565,7 @@ fun DebtsScreen(
                                                             if (isRec) "مُحصّل • ${MoneyFormat.formatDzd(r.amountCents, privacy)}"
                                                             else "مسدد • ${MoneyFormat.formatDzd(r.amountCents, privacy)}"
                                                         } else {
-                                                            "قيد الانتظار • ${MoneyFormat.formatDzd(remRent, privacy)}"
+                                                            if (isScheduled) "موعد مستقبلي: ${r.dueDateISO} • ${MoneyFormat.formatDzd(remRent, privacy)}" else "مستحق • ${MoneyFormat.formatDzd(remRent, privacy)}"
                                                         }, modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                                         style = MaterialTheme.typography.labelMedium,
                                                         color = if (r.settled) MaterialTheme.colorScheme.onSurfaceVariant else if (isRec) IncomeGreen else ExpenseRed,
@@ -574,7 +575,7 @@ fun DebtsScreen(
                                                     )
                                                 }
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    if (!r.settled) {
+                                                    if (!r.settled && !isScheduled) {
                                                         OutlinedButton(
                                                             onClick = { viewModel.collectRentReceivable(r, java.util.UUID.randomUUID().toString()) },
                                                             modifier = Modifier.testTag("settle_rent_${r.id}")
