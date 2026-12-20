@@ -216,10 +216,10 @@ fun PhotographicScreenBanner(
     val shape = MaterialTheme.shapes.extraLarge
     Surface(
         shape = shape,
-        color = if (dark) Color(0xFF102725) else Color(0xFF173B3A),
+        color = if (dark) Color(0xFF10264F) else Color(0xFF173B70),
         tonalElevation = 1.dp,
         shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
+        border = BorderStroke(1.dp, if (dark) Color(0x6675B2FF) else Color(0x661677FF)),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
