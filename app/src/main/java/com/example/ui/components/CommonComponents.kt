@@ -147,7 +147,7 @@ fun ScreenTitleBanner(
         colors = if (dark) {
             listOf(Color(0xFF071B19), Color(0xFF0B3440), Color(0xFF24134A))
         } else {
-            listOf(Color(0xFF087F63), Color(0xFF087BFF), Color(0xFF8054D8))
+            listOf(Color(0xFF1677FF), Color(0xFF7546E8), Color(0xFF00B88A))
         }
     )
     Surface(
