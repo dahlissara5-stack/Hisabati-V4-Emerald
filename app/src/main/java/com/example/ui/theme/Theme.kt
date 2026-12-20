@@ -36,21 +36,21 @@ object SandooqiPalettes {
     // Emerald is the default identity; legacy violet settings are migrated to emerald.
     val emerald = SandooqiPaletteSpec(
         key = "emerald",
-        label = "زمردي وأزرق كهربائي",
-        headerStart = Color(0xFF087F63),
-        headerEnd = Color(0xFF087BFF),
-        darkHeaderStart = Color(0xFF061C19),
-        darkHeaderEnd = Color(0xFF102A50),
-        lightPrimary = Color(0xFF0A966F),
-        lightContainer = Color(0xFFDDF8EC),
-        darkPrimary = Color(0xFF49E7B5),
-        darkContainer = Color(0xFF123D35),
-        lightSecondary = HotBlue,
-        lightSecondaryContainer = HotBlueSoft,
-        lightOnSecondaryContainer = Color(0xFF0645A5),
-        darkSecondary = Color(0xFF63A8FF),
-        darkSecondaryContainer = Color(0xFF17345E),
-        darkOnSecondaryContainer = Color(0xFFE5F0FF)
+        label = "أزرق كهربائي وبنفسجي وزمردي",
+        headerStart = Color(0xFF1677FF),
+        headerEnd = Color(0xFF7546E8),
+        darkHeaderStart = Color(0xFF10264F),
+        darkHeaderEnd = Color(0xFF39205F),
+        lightPrimary = Color(0xFF1677FF),
+        lightContainer = Color(0xFFE5F0FF),
+        darkPrimary = Color(0xFF75B2FF),
+        darkContainer = Color(0xFF173B70),
+        lightSecondary = Color(0xFF00A878),
+        lightSecondaryContainer = Color(0xFFD9F3E8),
+        lightOnSecondaryContainer = Color(0xFF075B43),
+        darkSecondary = Color(0xFF55D9AC),
+        darkSecondaryContainer = Color(0xFF124735),
+        darkOnSecondaryContainer = Color(0xFFD9FBEF)
     )
     val navy = SandooqiPaletteSpec(
         key = "navy",
