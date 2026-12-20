@@ -48,7 +48,7 @@ val HotBlueBorder = Color(0xFFB8D4FF)
 val SoftSlateSurface = Color(0xFFFFFFFF)
 val SlateBorder = Color(0xFFE5E7EB)
 
-// Semantic aliases: vivid electric blue leads, with emerald used as a supporting accent.
+// Semantic aliases: vivid electric blue leads, with emerald used as a supporting accent across screens.
 val EmeraldHeader = Color(0xFF1677FF)
 val EmeraldMain = Color(0xFF1268E8)
 val EmeraldBright = Color(0xFF49A0FF)
