@@ -48,13 +48,13 @@ val HotBlueBorder = Color(0xFFB8D4FF)
 val SoftSlateSurface = Color(0xFFFFFFFF)
 val SlateBorder = Color(0xFFE5E7EB)
 
-// Semantic aliases: the application's default identity is emerald green.
-val EmeraldHeader = Color(0xFF00C896)
-val EmeraldMain = Color(0xFF12A879)
-val EmeraldBright = Color(0xFF37E0AE)
-val EmeraldMintBg = Color(0xFFD9F3E8)
-val EmeraldSoft = Color(0xFFEEF7F0)
-val EmeraldBorder = Color(0xFFB9DCC5)
+// Semantic aliases: vivid electric blue leads, with emerald used as a supporting accent.
+val EmeraldHeader = Color(0xFF1677FF)
+val EmeraldMain = Color(0xFF1268E8)
+val EmeraldBright = Color(0xFF49A0FF)
+val EmeraldMintBg = Color(0xFFE5F0FF)
+val EmeraldSoft = Color(0xFFF0EDFF)
+val EmeraldBorder = Color(0xFFB8D4FF)
 val WarmCreamBg = AppLightBg
 val SoftCreamSurface = SoftSlateSurface
 val WarmSandBorder = SlateBorder
