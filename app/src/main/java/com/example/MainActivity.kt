@@ -557,7 +557,7 @@ private fun SectionAtmosphereBackground(
     darkMode: Boolean
 ) {
     val accent = when (tab) {
-        MainNavTab.HOME -> Color(0xFF087B59)
+        MainNavTab.HOME -> Color(0xFF1677FF)
         MainNavTab.TREASURY -> Color(0xFF006BFF)
         MainNavTab.EXPENSES -> Color(0xFF006BFF)
         MainNavTab.DEBTS -> Color(0xFF006BFF)
