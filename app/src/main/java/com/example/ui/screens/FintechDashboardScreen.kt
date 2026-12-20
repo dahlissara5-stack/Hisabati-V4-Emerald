@@ -930,8 +930,8 @@ private fun DashboardExpenseDonut(
     onClick: () -> Unit
 ) {
     val colors = listOf(
-        Color(0xFF168BFF), Color(0xFFFFC857), Color(0xFF13C98A),
-        Color(0xFFE85D75), Color(0xFF8B6CE8), Color(0xFF22B8B0)
+        Color(0xFF1677FF), Color(0xFFFFC857), Color(0xFF00B88A),
+        Color(0xFFE85D75), Color(0xFF7546E8), Color(0xFF22B8B0)
     )
     val transition = rememberInfiniteTransition(label = "dashboard_expense_pulse")
     val pulse by transition.animateFloat(
@@ -954,7 +954,7 @@ private fun DashboardExpenseDonut(
         shape = RoundedCornerShape(22.dp),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            Brush.linearGradient(listOf(Color(0xFF13C98A).copy(alpha = 0.5f), Color(0xFF168BFF).copy(alpha = 0.42f), MaterialTheme.colorScheme.outline))
+            Brush.linearGradient(listOf(Color(0xFF00B88A).copy(alpha = 0.5f), Color(0xFF1677FF).copy(alpha = 0.42f), MaterialTheme.colorScheme.outline))
         ),
         tonalElevation = 2.dp,
         shadowElevation = 5.dp
@@ -965,7 +965,7 @@ private fun DashboardExpenseDonut(
                     Text("توزيع مصروفات الشهر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
                     Text("تفصيل المصاريف حسب التصنيف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Icon(Icons.Outlined.PieChart, contentDescription = null, tint = Color(0xFF168BFF), modifier = Modifier.size(26.dp))
+                Icon(Icons.Outlined.PieChart, contentDescription = null, tint = Color(0xFF1677FF), modifier = Modifier.size(26.dp))
             }
             if (breakdown.isEmpty() || totalCents <= 0L) {
                 Text("لا توجد مصروفات مسجلة لهذا الشهر", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
@@ -1028,7 +1028,7 @@ private fun DashboardSmartAdvisor(insights: List<String>, privacy: Boolean) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF168BFF).copy(alpha = 0.38f)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF1677FF).copy(alpha = 0.38f)),
         tonalElevation = 2.dp,
         shadowElevation = 5.dp
     ) {
@@ -1036,7 +1036,7 @@ private fun DashboardSmartAdvisor(insights: List<String>, privacy: Boolean) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
                     Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF168BFF), Color(0xFF13C98A)))),
+                        .background(Brush.linearGradient(listOf(Color(0xFF1677FF), Color(0xFF00B88A)))),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Color.White)
