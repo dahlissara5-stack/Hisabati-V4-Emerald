@@ -145,9 +145,9 @@ fun ScreenTitleBanner(
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
     val bannerBrush = Brush.linearGradient(
         colors = if (dark) {
-            listOf(Color(0xFF10264F), Color(0xFF70243D), Color(0xFF8A5A00))
+            listOf(Color(0xFF102B3A), Color(0xFF075B4A), Color(0xFF123B5A))
         } else {
-            listOf(Color(0xFF1677FF), Color(0xFFE56F61), Color(0xFFE0A526))
+            listOf(Color(0xFF087BFF), Color(0xFF08B982), Color(0xFF34A6FF))
         }
     )
     Surface(
@@ -197,7 +197,7 @@ fun ScreenTitleBanner(
                         .width(38.dp)
                         .height(3.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(Color(0xFFFFC857))
+                        .background(Color(0xFFBFEBDD))
                 )
             }
         }
