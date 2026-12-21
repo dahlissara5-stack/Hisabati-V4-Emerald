@@ -83,10 +83,10 @@ fun SectionHeader(
 ) {
     val headingMotion = rememberInfiniteTransition(label = "section_header_motion")
     val iconScale by headingMotion.animateFloat(
-        initialValue = 0.95f,
-        targetValue = 1.08f,
+        initialValue = 0.985f,
+        targetValue = 1.035f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 2300, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "section_header_icon_scale"
