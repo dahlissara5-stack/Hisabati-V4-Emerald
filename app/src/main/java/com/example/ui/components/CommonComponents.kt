@@ -5,6 +5,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -405,6 +406,22 @@ fun MoneyText(
     color: Color = MaterialTheme.colorScheme.onSurface,
     style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineSmall
 ) {
+    val amountProgress = remember { Animatable(1f) }
+    var previousCents by remember { mutableLongStateOf(cents) }
+    LaunchedEffect(cents) {
+        if (previousCents != cents) {
+            amountProgress.snapTo(0f)
+            amountProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing)
+            )
+            previousCents = cents
+        }
+    }
+    val animatedCents = (
+        previousCents.toDouble() +
+            (cents.toDouble() - previousCents.toDouble()) * amountProgress.value
+        ).toLong()
     Crossfade(
         targetState = privacyMode,
         animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
@@ -415,7 +432,7 @@ fun MoneyText(
             PrivacyDiamondMask(color = color, style = style)
         } else {
             Text(
-                text = MoneyFormat.formatDzd(cents, privacyMode = false),
+                text = MoneyFormat.formatDzd(animatedCents, privacyMode = false),
                 color = color,
                 style = style.copy(fontFeatureSettings = "tnum"),
                 fontWeight = FontWeight.ExtraBold,
