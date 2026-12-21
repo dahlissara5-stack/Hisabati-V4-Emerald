@@ -11,6 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -20,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -34,9 +44,24 @@ fun FintechScreenHeader(
     modifier: Modifier = Modifier
 ) {
     val accent = MaterialTheme.colorScheme.primary
+    val motion = rememberInfiniteTransition(label = "screen_header_motion")
+    val iconScale by motion.animateFloat(
+        initialValue = 0.97f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2100, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "screen_header_icon_breathe"
+    )
     val iconShape = RoundedCornerShape(18.dp)
     val cardShape = MaterialTheme.shapes.large
 
+    AnimatedVisibility(
+        visible = true,
+        enter = fadeIn(tween(320, easing = FastOutSlowInEasing)) +
+            slideInVertically(tween(320, easing = FastOutSlowInEasing)) { it / 18 }
+    ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = cardShape,
@@ -82,7 +107,7 @@ fun FintechScreenHeader(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(29.dp))
+                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(29.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale })
             }
             Column(
                 modifier = Modifier.weight(1f),
@@ -109,5 +134,6 @@ fun FintechScreenHeader(
                     .background(Brush.verticalGradient(listOf(accent, MaterialTheme.colorScheme.tertiary)))
             )
         }
+    }
     }
 }
