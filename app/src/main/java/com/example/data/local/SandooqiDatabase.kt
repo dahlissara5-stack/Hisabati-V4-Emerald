@@ -293,7 +293,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
             }
         }
 
-        private val MIGRATION_27_28 = object : Migration(27, 28) {
+        internal val MIGRATION_27_28 = object : Migration(27, 28) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 // Optional links preserve legacy records; no name-based auto-linking is performed.
                 db.execSQL("ALTER TABLE tailoring_orders ADD COLUMN customerId INTEGER DEFAULT NULL")
