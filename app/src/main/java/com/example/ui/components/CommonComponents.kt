@@ -1,6 +1,9 @@
 package com.example.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -83,8 +86,8 @@ fun SectionHeader(
 ) {
     val headingMotion = rememberInfiniteTransition(label = "section_header_motion")
     val iconScale by headingMotion.animateFloat(
-        initialValue = 0.985f,
-        targetValue = 1.035f,
+        initialValue = 0.96f,
+        targetValue = 1.06f,
         animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = 2300, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
@@ -92,7 +95,7 @@ fun SectionHeader(
         label = "section_header_icon_scale"
     )
     val accentPulse by headingMotion.animateFloat(
-        initialValue = 0.76f,
+        initialValue = 0.68f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = 2100, easing = FastOutSlowInEasing),
@@ -111,6 +114,13 @@ fun SectionHeader(
         title.contains("عائلة") -> VividCoral
         else -> MaterialTheme.colorScheme.primary
     }
+    AnimatedVisibility(
+        visible = true,
+        enter = fadeIn(animationSpec = tween(420, easing = FastOutSlowInEasing)) +
+            slideInVertically(
+                animationSpec = tween(420, easing = FastOutSlowInEasing)
+            ) { fullHeight -> fullHeight / 10 }
+    ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -154,6 +164,7 @@ fun SectionHeader(
             }
         }
         if (action != null) action()
+    }
     }
 }
 
