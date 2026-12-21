@@ -598,37 +598,41 @@ fun MonthPickerRow(
 
 @Composable
 fun AppContentSkeleton() {
-    val transition = rememberInfiniteTransition(label = "skeleton_pulse")
-    val alpha by transition.animateFloat(
-        initialValue = 0.34f,
-        targetValue = 0.72f,
+    val transition = rememberInfiniteTransition(label = "skeleton_shimmer")
+    val shimmerProgress by transition.animateFloat(
+        initialValue = -1f,
+        targetValue = 1.8f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 850, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
+            animation = tween(durationMillis = 1450, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
         ),
-        label = "skeleton_alpha"
+        label = "skeleton_shimmer_progress"
     )
-    val skeletonBrush = Brush.linearGradient(
+    val surfaceTone = MaterialTheme.colorScheme.surfaceVariant
+    val shimmerAccent = MaterialTheme.colorScheme.primary
+    val shimmerBrush = Brush.linearGradient(
         colors = listOf(
-            MaterialTheme.colorScheme.onSurface.copy(alpha = alpha * 0.055f),
-            MaterialTheme.colorScheme.primary.copy(alpha = alpha * 0.13f),
-            MaterialTheme.colorScheme.secondary.copy(alpha = alpha * 0.075f)
-        )
+            surfaceTone.copy(alpha = 0.72f),
+            shimmerAccent.copy(alpha = 0.16f),
+            surfaceTone.copy(alpha = 0.82f)
+        ),
+        start = Offset(x = shimmerProgress * 900f, y = 0f),
+        end = Offset(x = shimmerProgress * 900f + 520f, y = 520f)
     )
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(22.dp)).background(skeletonBrush))
+        Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(22.dp)).background(shimmerBrush))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             repeat(2) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.fillMaxWidth().height(82.dp).clip(RoundedCornerShape(16.dp)).background(skeletonBrush))
-                    Box(Modifier.fillMaxWidth(0.62f).height(12.dp).clip(RoundedCornerShape(8.dp)).background(skeletonBrush))
+                    Box(Modifier.fillMaxWidth().height(82.dp).clip(RoundedCornerShape(16.dp)).background(shimmerBrush))
+                    Box(Modifier.fillMaxWidth(0.62f).height(12.dp).clip(RoundedCornerShape(8.dp)).background(shimmerBrush))
                 }
             }
         }
-        Box(Modifier.fillMaxWidth(0.42f).height(18.dp).clip(RoundedCornerShape(8.dp)).background(skeletonBrush))
+        Box(Modifier.fillMaxWidth(0.42f).height(18.dp).clip(RoundedCornerShape(8.dp)).background(shimmerBrush))
         repeat(3) {
             Row(
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
@@ -637,12 +641,12 @@ fun AppContentSkeleton() {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(skeletonBrush))
+                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(shimmerBrush))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.fillMaxWidth(0.54f).height(13.dp).clip(RoundedCornerShape(7.dp)).background(skeletonBrush))
-                    Box(Modifier.fillMaxWidth(0.82f).height(10.dp).clip(RoundedCornerShape(7.dp)).background(skeletonBrush))
+                    Box(Modifier.fillMaxWidth(0.54f).height(13.dp).clip(RoundedCornerShape(7.dp)).background(shimmerBrush))
+                    Box(Modifier.fillMaxWidth(0.82f).height(10.dp).clip(RoundedCornerShape(7.dp)).background(shimmerBrush))
                 }
-                Box(Modifier.width(62.dp).height(16.dp).clip(RoundedCornerShape(7.dp)).background(skeletonBrush))
+                Box(Modifier.width(62.dp).height(16.dp).clip(RoundedCornerShape(7.dp)).background(shimmerBrush))
             }
         }
     }
