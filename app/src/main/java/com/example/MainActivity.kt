@@ -40,6 +40,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.AnimatedVisibility
@@ -347,7 +348,25 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     }
                 },
             containerColor = MaterialTheme.colorScheme.background,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            snackbarHost = {
+                SnackbarHost(hostState = snackbarHostState) { snackbarData ->
+                    AnimatedVisibility(
+                        visible = true,
+                        enter = fadeIn(tween(240, easing = FastOutSlowInEasing)) +
+                            scaleIn(
+                                initialScale = 0.88f,
+                                animationSpec = tween(260, easing = FastOutSlowInEasing)
+                            ),
+                        label = "operation_feedback_success_entrance"
+                    ) {
+                        androidx.compose.material3.Snackbar(
+                            snackbarData = snackbarData,
+                            containerColor = MaterialTheme.colorScheme.inverseSurface,
+                            contentColor = MaterialTheme.colorScheme.inverseOnSurface
+                        )
+                    }
+                }
+            },
             topBar = {
                 if (state.selectedTab == MainNavTab.HOME) {
                     SandooqiTopHeader(
