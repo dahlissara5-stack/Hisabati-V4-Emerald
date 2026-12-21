@@ -26,6 +26,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -143,12 +144,34 @@ fun ScreenTitleBanner(
     modifier: Modifier = Modifier
 ) {
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
+    val motion = rememberInfiniteTransition(label = "screen_banner_motion")
+    val phase by motion.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 5600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "screen_banner_gradient_phase"
+    )
+    val iconScale by motion.animateFloat(
+        initialValue = 0.97f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "screen_banner_icon_breathe"
+    )
+    val bannerColors = if (dark) {
+        listOf(Color(0xFF102B3A), Color(0xFF075B4A), Color(0xFF123B5A))
+    } else {
+        listOf(Color(0xFF087BFF), Color(0xFF08B982), Color(0xFF34A6FF))
+    }
     val bannerBrush = Brush.linearGradient(
-        colors = if (dark) {
-            listOf(Color(0xFF102B3A), Color(0xFF075B4A), Color(0xFF123B5A))
-        } else {
-            listOf(Color(0xFF087BFF), Color(0xFF08B982), Color(0xFF34A6FF))
-        }
+        colors = bannerColors,
+        start = Offset(x = -180f + phase * 420f, y = phase * 180f),
+        end = Offset(x = 900f + phase * 420f, y = 620f + phase * 180f)
     )
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
@@ -173,7 +196,15 @@ fun ScreenTitleBanner(
                     .background(Color.White.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = title, tint = Color.White, modifier = Modifier.size(29.dp))
+                Icon(
+                    icon,
+                    contentDescription = title,
+                    tint = Color.White,
+                    modifier = Modifier.size(29.dp).graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                    }
+                )
             }
             Column(
                 modifier = Modifier.weight(1f),
