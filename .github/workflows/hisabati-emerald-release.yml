@@ -3,21 +3,10 @@ name: Build Hisabati Emerald Release APK
 on:
   push:
     branches:
-      - feature/sewing-maintenance-and-budget
-      - feature/purple-3d-redesign
-      - feature/hisabati-v5-emerald-vision
-      - feature/privacy-blur-final-release
-      - feature/bills-subscriptions
-      - feature/comprehensive-sewing-workshop
       - integration/emerald-consolidated
-      - fix/smart-updater-v2.4
-      - main
-    tags:
-      - 'v*'
   pull_request:
     branches:
       - integration/emerald-consolidated
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -44,7 +33,7 @@ jobs:
         run: gradle :app:testDebugUnitTest --tests "com.example.SandooqiDomainUnitTest" --tests "com.example.ExampleUnitTest"
 
   build-apk:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/integration/emerald-consolidated'
     permissions:
       contents: write
     runs-on: ubuntu-latest
