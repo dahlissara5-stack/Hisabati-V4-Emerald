@@ -38,23 +38,23 @@ val CharcoalBright = Color(0xFF0284C7)
 val CharcoalContainer = Color(0xFFE0F2FE)
 
 // Crisp Neutral Backgrounds & Surfaces (Light)
-val AppLightBg = Color(0xFFF2EDFF) // Clearly visible, very light lilac background for the futuristic light theme
+val AppLightBg = Color(0xFFF3F6FA) // Clean cool-gray app background
 val PureWhiteCard = Color(0xFFFFFFFF)
 val CleanWhite = Color(0xFFFFFFFF)
 val HotBlue = Color(0xFF087BFF)
 val HotBlueBright = Color(0xFF2F8CFF)
 val HotBlueSoft = Color(0xFFE5F0FF)
 val HotBlueBorder = Color(0xFFB8D4FF)
-val SoftSlateSurface = Color(0xFFFFFFFF)
-val SlateBorder = Color(0xFFE5E7EB)
+val SoftSlateSurface = Color(0xFFF8FAFC)
+val SlateBorder = Color(0xFFDCE3EA)
 
 // Semantic aliases: vivid electric blue leads, with emerald used as a supporting accent across screens.
-val EmeraldHeader = Color(0xFF1677FF)
-val EmeraldMain = Color(0xFF1268E8)
-val EmeraldBright = Color(0xFF49A0FF)
-val EmeraldMintBg = Color(0xFFE5F0FF)
-val EmeraldSoft = Color(0xFFF0EDFF)
-val EmeraldBorder = Color(0xFFB8D4FF)
+val EmeraldHeader = Color(0xFF087BFF)
+val EmeraldMain = Color(0xFF006BE6)
+val EmeraldBright = Color(0xFF36A0FF)
+val EmeraldMintBg = Color(0xFFE2F8EF)
+val EmeraldSoft = Color(0xFFF1F5F9)
+val EmeraldBorder = Color(0xFFC8D7E5)
 val WarmCreamBg = AppLightBg
 val SoftCreamSurface = SoftSlateSurface
 val WarmSandBorder = SlateBorder
@@ -77,7 +77,7 @@ val SkyBlue = Color(0xFF0EA5E9)
 val SkyBlueSoft = Color(0xFFE0F2FE)
 
 val SlateInk = Color(0xFF080B12)
-val MutedSlate = Color(0xFF52645A)
+val MutedSlate = Color(0xFF64748B)
 
 // Refined Jewel-Toned Midnight Dark Palette (eliminates muddy brown containers)
 val DarkEmeraldHeader = Color(0xFF10264F)
@@ -95,10 +95,10 @@ val FintechRed = Color(0xFFEF4444)
 val VividViolet = Color(0xFF7546E8)
 val VividBlue = HotBlue
 val VividPink = Color(0xFFEC4899)
-val VividTeal = Color(0xFF00B88A)
+val VividTeal = Color(0xFF08B982)
 val VividGold = Color(0xFFFFB000)
 val VividCoral = Color(0xFFFF4D6D)
-val VividGreen = Color(0xFF08B982)
+val VividGreen = Color(0xFF00C78A)
 // Lightweight glass surfaces shared by cards and navigation (no runtime blur).
 val GlassSurfaceLight = Color(0xF7FFFFFF)
 val GlassSurfaceDark = Color(0xF20D1C24)
