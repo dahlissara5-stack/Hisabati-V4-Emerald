@@ -81,6 +81,25 @@ fun SectionHeader(
     subtitleModifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null
 ) {
+    val headingMotion = rememberInfiniteTransition(label = "section_header_motion")
+    val iconScale by headingMotion.animateFloat(
+        initialValue = 0.95f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "section_header_icon_scale"
+    )
+    val accentPulse by headingMotion.animateFloat(
+        initialValue = 0.76f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2100, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "section_header_accent_pulse"
+    )
     val accent = when {
         title.contains("مصروف") -> VividCoral
         title.contains("ديون") || title.contains("ديْن") -> VividGold
@@ -106,8 +125,11 @@ fun SectionHeader(
                 DimensionalGlyph(
                     icon = icon,
                     contentDescription = title,
-                    tint = accent,
-                    modifier = Modifier.size(40.dp)
+                    tint = accent.copy(alpha = accentPulse),
+                    modifier = Modifier.size(40.dp).graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                    }
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
