@@ -474,7 +474,7 @@ fun ExpensesScreen(
                                         )
                                     }
                                     Icon(
-                                        Icons.Rounded.Wallet,
+                                        Icons.Rounded.AccountBalanceWallet,
                                         contentDescription = null,
                                         tint = Color.White,
                                         modifier = Modifier.size(29.dp)
