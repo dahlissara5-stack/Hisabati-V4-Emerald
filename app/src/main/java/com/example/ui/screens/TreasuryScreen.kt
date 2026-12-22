@@ -139,6 +139,14 @@ fun TreasuryScreen(
             )
         }
         item {
+            TreasuryOverviewHero(
+                totalBalance = report.combinedBalanceCents,
+                totalIncome = report.combinedIncomeCents,
+                netFlow = report.combinedNetFlowCents,
+                privacy = privacy
+            )
+        }
+        item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -1430,5 +1438,120 @@ private fun FinancialAuditPanel(
                 }
             }
         }
+    }
+}
+
+
+@Composable
+private fun TreasuryOverviewHero(
+    totalBalance: Long,
+    totalIncome: Long,
+    netFlow: Long,
+    privacy: Boolean
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(26.dp),
+        color = MaterialTheme.colorScheme.primary,
+        shadowElevation = 12.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .background(
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.tertiary,
+                            MaterialTheme.colorScheme.secondary
+                        )
+                    )
+                )
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        "إجمالي الرصيد",
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        MoneyFormat.formatDzd(totalBalance, privacy),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Black,
+                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                    )
+                }
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f)
+                ) {
+                    Icon(
+                        Icons.Rounded.AccountBalanceWallet,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.padding(14.dp).size(30.dp)
+                    )
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.22f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                TreasuryHeroMetric(
+                    title = "مداخيل الشهر",
+                    amount = totalIncome,
+                    privacy = privacy,
+                    icon = Icons.Rounded.TrendingUp,
+                    modifier = Modifier.weight(1f)
+                )
+                TreasuryHeroMetric(
+                    title = "صافي الحركة",
+                    amount = netFlow,
+                    privacy = privacy,
+                    icon = Icons.Rounded.AutoGraph,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TreasuryHeroMetric(
+    title: String,
+    amount: Long,
+    privacy: Boolean,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .background(
+                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.12f),
+                RoundedCornerShape(16.dp)
+            )
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(17.dp))
+            Text(title, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f), style = MaterialTheme.typography.labelMedium)
+        }
+        Text(
+            MoneyFormat.formatDzd(amount, privacy),
+            color = MaterialTheme.colorScheme.onPrimary,
+            fontWeight = FontWeight.ExtraBold,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = if (privacy) Modifier.blur(7.dp) else Modifier
+        )
     }
 }
