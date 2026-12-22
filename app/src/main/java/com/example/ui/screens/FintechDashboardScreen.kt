@@ -780,23 +780,44 @@ private fun DashboardGlassCard(
     shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(22.dp),
     border: androidx.compose.foundation.BorderStroke? = null,
     tonalElevation: androidx.compose.ui.unit.Dp = 0.dp,
-    shadowElevation: androidx.compose.ui.unit.Dp = 10.dp,
+    shadowElevation: androidx.compose.ui.unit.Dp = 12.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val cardBorder = border ?: androidx.compose.foundation.BorderStroke(
-        1.dp,
-        MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)
+    val palette = listOf(
+        MaterialTheme.colorScheme.primary,
+        MaterialTheme.colorScheme.secondary,
+        MaterialTheme.colorScheme.tertiary
     )
+    val edge = border ?: androidx.compose.foundation.BorderStroke(
+        1.dp,
+        Brush.linearGradient(palette.map { it.copy(alpha = 0.48f) })
+    )
+    val cardContent: @Composable () -> Unit = {
+        Column(Modifier.fillMaxWidth()) {
+            Box(
+                Modifier.fillMaxWidth().height(5.dp)
+                    .background(Brush.horizontalGradient(palette))
+            )
+            Box(
+                Modifier.fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(color, color.copy(alpha = 0.94f))
+                        )
+                    )
+            ) { content() }
+        }
+    }
     if (onClick == null) {
         Surface(
             modifier = modifier,
             color = color,
             shape = shape,
-            border = cardBorder,
+            border = edge,
             tonalElevation = 0.dp,
             shadowElevation = shadowElevation,
-            content = content
+            content = cardContent
         )
     } else {
         Surface(
@@ -804,10 +825,10 @@ private fun DashboardGlassCard(
             modifier = modifier,
             color = color,
             shape = shape,
-            border = cardBorder,
+            border = edge,
             tonalElevation = 0.dp,
             shadowElevation = shadowElevation,
-            content = content
+            content = cardContent
         )
     }
 }
