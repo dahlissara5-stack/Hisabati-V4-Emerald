@@ -806,7 +806,7 @@ private fun DashboardGlassCard(
             shape = shape,
             border = cardBorder,
             tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
+            shadowElevation = shadowElevation,
             content = content
         )
     }
@@ -849,8 +849,13 @@ private fun DashboardAction(label: String, icon: ImageVector, modifier: Modifier
             tonalElevation = 0.dp,
             shadowElevation = 0.dp
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(27.dp))
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.76f)))
+                ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(27.dp))
             }
         }
         Text(label, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall, maxLines = 2, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -872,9 +877,8 @@ private fun DashboardStat(
     DashboardGlassCard(
         onClick = onClick,
         modifier = modifier,
-        color = surface,
+        color = accent.copy(alpha = 0.14f),
         shape = RoundedCornerShape(22.dp),
-        color = accent.copy(alpha = if (MaterialTheme.colorScheme.background == Color(0xFF080D16)) 0.19f else 0.11f),
         border = androidx.compose.foundation.BorderStroke(
             1.5.dp,
             Brush.linearGradient(listOf(accent, border, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)))
@@ -892,10 +896,10 @@ private fun DashboardStat(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(accent.copy(alpha = 0.14f)),
+                         .background(Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.72f)))),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
                 }
                 Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 2, softWrap = true)
             }
