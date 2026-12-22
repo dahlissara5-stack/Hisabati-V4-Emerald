@@ -56,7 +56,14 @@ fun FintechScreenHeader(
         label = "screen_header_icon_breathe"
     )
     val iconShape = RoundedCornerShape(22.dp)
-    val cardShape = MaterialTheme.shapes.large
+    val cardShape = MaterialTheme.shapes.extraLarge
+    val heroBrush = Brush.linearGradient(
+        listOf(
+            accent,
+            MaterialTheme.colorScheme.secondary,
+            MaterialTheme.colorScheme.tertiary
+        )
+    )
 
     AnimatedVisibility(
         visible = true,
@@ -81,34 +88,32 @@ fun FintechScreenHeader(
         )
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
+            modifier = Modifier.fillMaxWidth()
+                .background(heroBrush)
+                .padding(horizontal = 20.dp, vertical = 21.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Box(
                 modifier = Modifier
-                     .size(62.dp)
-                    .shadow(7.dp, iconShape, clip = false, ambientColor = accent.copy(alpha = 0.28f))
+                     .size(68.dp)
+                    .shadow(8.dp, iconShape, clip = false, ambientColor = Color.Black.copy(alpha = 0.20f))
                     .clip(iconShape)
                     .background(
                         Brush.linearGradient(
-                            listOf(
-                                accent,
-                                MaterialTheme.colorScheme.secondary,
-                                MaterialTheme.colorScheme.tertiary
-                            )
+                            listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.12f))
                         )
                     )
                     .border(
                         1.dp,
                         Brush.linearGradient(
-                            listOf(accent.copy(alpha = 0.55f), MaterialTheme.colorScheme.tertiary.copy(alpha = 0.32f))
+                            listOf(Color.White.copy(alpha = 0.56f), Color.White.copy(alpha = 0.18f))
                         ),
                         iconShape
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(31.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale })
+                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(34.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale })
             }
             Column(
                 modifier = Modifier.weight(1f),
@@ -117,14 +122,14 @@ fun FintechScreenHeader(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = Color.White,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 2
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = Color.White.copy(alpha = 0.88f),
                     maxLines = 2
                 )
             }
@@ -132,7 +137,7 @@ fun FintechScreenHeader(
                 modifier = Modifier
                     .size(width = 4.dp, height = 42.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Brush.verticalGradient(listOf(accent, MaterialTheme.colorScheme.tertiary)))
+                    .background(Color.White.copy(alpha = 0.82f))
             )
         }
     }
