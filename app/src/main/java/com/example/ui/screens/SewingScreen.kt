@@ -17,13 +17,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.draw.clip
 import coil.compose.AsyncImage
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontWeight
@@ -47,7 +45,6 @@ import com.example.ui.screens.sewing.sewingWorkshopItems
 import com.example.ui.screens.sewing.sewingMaintenanceItems
 import com.example.ui.screens.sewing.sewingToolsItems
 import com.example.ui.theme.ExpenseRed
-import com.example.ui.theme.SewingAccentSoft
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
@@ -162,7 +159,10 @@ fun SewingScreen(
 
         // Sandooqi Workshop Hero Summary Strip
         item {
-            SandooqiCard(containerColor = SewingAccentSoft.copy(alpha = 0.5f)) {
+            SandooqiCard(
+                containerColor = MaterialTheme.colorScheme.surface,
+                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+            ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -171,15 +171,11 @@ fun SewingScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(
-                                "حساباتي V5 Emerald Vision • الخياطة",
+                                "ورشة الخياطة • حساباتي V4",
                                 style = MaterialTheme.typography.titleMedium.copy(
-                                    fontFamily = com.example.ui.theme.AlexandriaDisplayFontFamily,
-                                    shadow = Shadow(
-                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
-                                        offset = Offset(1f, 1.5f),
-                                        blurRadius = 2f
-                                    )
+                                    fontFamily = com.example.ui.theme.AlexandriaDisplayFontFamily
                                 ),
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold
                             )
                             Text(
@@ -365,37 +361,44 @@ fun SewingScreen(
                                 5 -> Icons.Rounded.Build
                                 else -> Icons.Rounded.Straighten
                             }
-                            FilterChip(
-                                selected = subTab == idx,
+                            Surface(
                                 onClick = { subTab = idx },
-                                leadingIcon = {
+                                modifier = Modifier.weight(1f).heightIn(min = 54.dp)
+                                    .testTag("sewing_subtab_$idx"),
+                                shape = RoundedCornerShape(18.dp),
+                                color = if (subTab == idx) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.surface,
+                                shadowElevation = if (subTab == idx) 7.dp else 1.dp,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (subTab == idx) Color.White.copy(alpha = 0.42f)
+                                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)
+                                )
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 13.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
                                     Icon(
                                         imageVector = tabIcon,
                                         contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
+                                        tint = if (subTab == idx) MaterialTheme.colorScheme.onPrimary
+                                            else MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
                                     )
-                                },
-                                label = {
+                                    Spacer(Modifier.width(8.dp))
                                     Text(
                                         label,
+                                        color = if (subTab == idx) MaterialTheme.colorScheme.onPrimary
+                                            else MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
-                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        style = MaterialTheme.typography.labelLarge
                                     )
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
-                                    labelColor = MaterialTheme.colorScheme.onSurface,
-                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                ),
-                                border = if (subTab == idx) BorderStroke(
-                                    1.dp,
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
-                                ) else null,
-                                shape = RoundedCornerShape(50),
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                                    .testTag("sewing_subtab_$idx")
-                            )
+                                }
+                            }
                         }
                     }
                 }

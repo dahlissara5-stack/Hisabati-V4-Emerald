@@ -435,6 +435,79 @@ fun ExpensesScreen(
             )
         }
 
+
+                if (targetSubTab == 0) {
+                    item {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(26.dp),
+                            color = Color.Transparent,
+                            shadowElevation = 10.dp,
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f))
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        Brush.linearGradient(
+                                            listOf(Color(0xFF9F234D), Color(0xFFE34F68), Color(0xFFF18A54))
+                                        )
+                                    )
+                                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                                verticalArrangement = Arrangement.spacedBy(13.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            "ملخص الحركة النقدية",
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Black
+                                        )
+                                        Text(
+                                            DateUtils.formatYM(state.currentYM),
+                                            color = Color.White.copy(alpha = 0.82f),
+                                            style = MaterialTheme.typography.labelSmall
+                                        )
+                                    }
+                                    Icon(
+                                        Icons.Rounded.AccountBalanceWallet,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(29.dp)
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    ExpenseOverviewMetric(
+                                        label = "المتاح حالياً",
+                                        value = monthAvailable,
+                                        privacy = privacy,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    ExpenseOverviewMetric(
+                                        label = "المصروف النقدي",
+                                        value = state.currentReport.family.cashOutCents,
+                                        privacy = privacy,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    ExpenseOverviewMetric(
+                                        label = "إيرادات الشهر",
+                                        value = state.currentReport.family.externalIncomeCents,
+                                        privacy = privacy,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
                 if (targetSubTab == 0) {
                     // Compact, readable monthly budget summary
                     item {
@@ -3162,4 +3235,37 @@ private fun catalogProductLabel(name: String, language: String): String {
         "قفازات التنظيف" to "Cleaning gloves"
     )
     return (if (language == "fr") fr else en)[name] ?: name
+}
+
+@Composable
+private fun ExpenseOverviewMetric(
+    label: String,
+    value: Long,
+    privacy: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(17.dp))
+            .background(Color.White.copy(alpha = 0.16f))
+            .padding(horizontal = 9.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            label,
+            color = Color.White.copy(alpha = 0.88f),
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            MoneyFormat.formatDzd(value, privacy),
+            color = Color.White,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Black,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }

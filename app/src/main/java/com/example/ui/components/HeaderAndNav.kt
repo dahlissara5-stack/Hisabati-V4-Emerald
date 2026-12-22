@@ -49,92 +49,197 @@ fun SandooqiTopHeader(
     onOpenProfile: () -> Unit,
     profilePhotoPath: String? = null,
     onPickProfilePhoto: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    currentYM: String = DateUtils.currentYM(),
+    alertCount: Int = 0,
+    onOpenSearch: (() -> Unit)? = null
 ) {
+    val lightMode = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = Color.Transparent,
+        color = MaterialTheme.colorScheme.background,
         tonalElevation = 0.dp,
-        shadowElevation = 7.dp
+        shadowElevation = 0.dp
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth()
-                .background(Brush.horizontalGradient(listOf(
-                    MaterialTheme.colorScheme.primary,
-                    MaterialTheme.colorScheme.secondary,
-                    MaterialTheme.colorScheme.tertiary
-                )))
-                .statusBarsPadding()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("مرحباً، إدارة الأعمال", color = Color.White.copy(alpha = 0.84f), style = MaterialTheme.typography.bodySmall)
-                Text("ملخص اليوم", color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .border(
-                            BorderStroke(
-                                2.dp,
-                                Brush.linearGradient(listOf(Color.White, Color.White.copy(alpha = 0.62f)))
-                            ),
-                            CircleShape
-                        )
-                        .clickable(onClick = onPickProfilePhoto)
-                        .testTag("header_profile_photo_picker"),
-                    contentAlignment = Alignment.Center
+        Column(modifier = Modifier.fillMaxWidth().statusBarsPadding()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    if (!profilePhotoPath.isNullOrBlank() && File(profilePhotoPath).exists()) {
-                        AsyncImage(
-                            model = File(profilePhotoPath),
-                            contentDescription = "الصورة الشخصية",
-                            modifier = Modifier.fillMaxSize().clip(CircleShape)
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Outlined.AddAPhoto,
-                            contentDescription = "اختيار صورة شخصية",
-                            tint = Color.White,
-                            modifier = Modifier.size(22.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .border(
+                                BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)),
+                                CircleShape
+                            )
+                            .clickable(onClick = onPickProfilePhoto)
+                            .testTag("header_profile_photo_picker"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (!profilePhotoPath.isNullOrBlank() && File(profilePhotoPath).exists()) {
+                            AsyncImage(
+                                model = File(profilePhotoPath),
+                                contentDescription = "الصورة الشخصية",
+                                modifier = Modifier.fillMaxSize().clip(CircleShape)
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Outlined.AddAPhoto,
+                                contentDescription = "اختيار صورة شخصية",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary)
+                            )
+                            Text(
+                                text = DateUtils.formatYM(currentYM),
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                        }
+                        Text(
+                            text = "حساباتي",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
-                IconButton(
-                    onClick = onTogglePrivacy,
-                    modifier = Modifier.testTag("header_privacy_toggle_button")
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = if (privacyMode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                    if (onOpenSearch != null) {
+                        HeaderPillAction(
+                            icon = Icons.Outlined.Search,
+                            contentDescription = "بحث شامل",
+                            testTag = "header_search_button",
+                            highlighted = false,
+                            lightMode = lightMode,
+                            onClick = onOpenSearch
+                        )
+                    }
+                    HeaderPillAction(
+                        icon = if (privacyMode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                         contentDescription = if (privacyMode) "إظهار المبالغ" else "إخفاء المبالغ",
-                        tint = Color.White
+                        testTag = "header_privacy_toggle_button",
+                        highlighted = privacyMode,
+                        lightMode = lightMode,
+                        onClick = onTogglePrivacy
                     )
-                }
-                IconButton(
-                    onClick = onToggleDarkMode,
-                    modifier = Modifier.testTag("header_theme_toggle_button")
-                ) {
-                    Icon(
-                        imageVector = if (darkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                    HeaderPillAction(
+                        icon = if (darkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
                         contentDescription = if (darkMode) "التبديل إلى الوضع النهاري" else "التبديل إلى الوضع الليلي",
-                        tint = MaterialTheme.colorScheme.onSurface
+                        testTag = "header_theme_toggle_button",
+                        highlighted = false,
+                        lightMode = lightMode,
+                        onClick = onToggleDarkMode
                     )
-                }
-                IconButton(onClick = onOpenNotifications, modifier = Modifier.testTag("header_notifications_button")) {
-                    Icon(Icons.Outlined.NotificationsNone, contentDescription = "الإشعارات", tint = MaterialTheme.colorScheme.onSurface)
-                }
-                IconButton(onClick = onOpenProfile, modifier = Modifier.testTag("header_profile_button")) {
-                    Icon(Icons.Outlined.AccountCircle, contentDescription = "الملف الشخصي والإعدادات", tint = MaterialTheme.colorScheme.onSurface)
+                    Box {
+                        HeaderPillAction(
+                            icon = Icons.Outlined.NotificationsNone,
+                            contentDescription = "الإشعارات",
+                            testTag = "header_notifications_button",
+                            highlighted = alertCount > 0,
+                            lightMode = lightMode,
+                            onClick = onOpenNotifications
+                        )
+                        if (alertCount > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(top = 6.dp, end = 6.dp)
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(VividCoral)
+                            )
+                        }
+                    }
+                    HeaderPillAction(
+                        icon = Icons.Outlined.AccountCircle,
+                        contentDescription = "الملف الشخصي والإعدادات",
+                        testTag = "header_profile_button",
+                        highlighted = false,
+                        lightMode = lightMode,
+                        onClick = onOpenProfile
+                    )
                 }
             }
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outline.copy(alpha = if (lightMode) 0.55f else 0.45f),
+                thickness = 0.8.dp
+            )
         }
     }
 }
 
+@Composable
+private fun HeaderPillAction(
+    icon: ImageVector,
+    contentDescription: String,
+    testTag: String,
+    highlighted: Boolean,
+    lightMode: Boolean,
+    onClick: () -> Unit
+) {
+    val bg = when {
+        highlighted -> MaterialTheme.colorScheme.primaryContainer
+        lightMode -> MaterialTheme.colorScheme.surface
+        else -> MaterialTheme.colorScheme.surfaceVariant
+    }
+    val border = if (highlighted) {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+    } else {
+        MaterialTheme.colorScheme.outline.copy(alpha = 0.78f)
+    }
+    val tint = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .size(36.dp)
+            .testTag(testTag),
+        shape = RoundedCornerShape(12.dp),
+        color = bg,
+        border = BorderStroke(1.dp, border),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = tint,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
 private fun headerLabel(language: String, key: String): String {
     return when (language) {
         "fr" -> when (key) {
@@ -202,39 +307,79 @@ fun FinanceAreaSwitcher(
     onSelectBudget: () -> Unit,
     language: String = "ar"
 ) {
+    val treasuryLabel = when (language) {
+        "fr" -> "Trésorerie"
+        "en" -> "Treasury"
+        else -> "الخزينة"
+    }
+    val budgetLabel = when (language) {
+        "fr" -> "Budget & épargne"
+        "en" -> "Budget & savings"
+        else -> "الميزانية والادخار"
+    }
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f))
     ) {
         Row(
-            modifier = Modifier.padding(5.dp),
+            modifier = Modifier.padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            val treasuryLabel = when (language) {
-                "fr" -> "Trésorerie"
-                "en" -> "Treasury"
-                else -> "الخزينة"
-            }
-            val budgetLabel = when (language) {
-                "fr" -> "Budget & épargne"
-                "en" -> "Budget & savings"
-                else -> "تنظيم الميزانية والادخار"
-            }
-            FilterChip(
+            FinanceAreaPill(
+                label = treasuryLabel,
+                icon = Icons.Rounded.AccountBalanceWallet,
                 selected = !selectedBudget,
                 onClick = onSelectTreasury,
-                label = { Text(treasuryLabel, style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, maxLines = 2, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
-                leadingIcon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null) },
                 modifier = Modifier.weight(1f).testTag("finance_area_treasury")
             )
-            FilterChip(
+            FinanceAreaPill(
+                label = budgetLabel,
+                icon = Icons.Rounded.Savings,
                 selected = selectedBudget,
                 onClick = onSelectBudget,
-                label = { Text(budgetLabel, style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, maxLines = 2, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
-                leadingIcon = { Icon(Icons.Rounded.Savings, contentDescription = null) },
                 modifier = Modifier.weight(1f).testTag("finance_area_budget")
+            )
+        }
+    }
+}
+
+@Composable
+private fun FinanceAreaPill(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 42.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+        tonalElevation = 0.dp,
+        shadowElevation = if (selected) 2.dp else 0.dp
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(17.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -249,37 +394,35 @@ fun SandooqiBottomNav(
     language: String = "ar",
     modifier: Modifier = Modifier,
 ) {
-    // Orion-inspired compact floating pill: the active destination expands to show its label.
     val visibleTabs = if (familyEntryOnlyMode) {
         listOf(MainNavTab.EXPENSES)
     } else {
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
     val scheme = MaterialTheme.colorScheme
+    val lightNav = scheme.background.luminance() > 0.5f
     BoxWithConstraints(
         modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
-        val labelExtraWidth = 58.dp
+        val labelExtraWidth = 60.dp
         val itemWidth = ((maxWidth - 16.dp - labelExtraWidth - 8.dp) / visibleTabs.size)
-            .coerceIn(34.dp, 48.dp)
+            .coerceIn(36.dp, 50.dp)
         Surface(
-            color = scheme.surface,
+            color = if (lightNav) Color.White.copy(alpha = 0.98f) else DarkSurface.copy(alpha = 0.98f),
             contentColor = scheme.onSurface,
             shape = RoundedCornerShape(28.dp),
-            tonalElevation = 2.dp,
-            shadowElevation = 10.dp,
+            tonalElevation = if (lightNav) 2.dp else 4.dp,
+            shadowElevation = if (lightNav) 10.dp else 6.dp,
             border = BorderStroke(
-                1.4.dp,
-                Brush.linearGradient(listOf(scheme.primary, scheme.secondary, scheme.tertiary))
-            ),
-            modifier = Modifier
+                1.dp,
+                if (lightNav) scheme.outline.copy(alpha = 0.85f) else DarkBorder
+            )
         ) {
             Row(
                 modifier = Modifier
-                    .background(scheme.surface)
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    .padding(horizontal = 5.dp, vertical = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 visibleTabs.forEach { tab ->
@@ -321,22 +464,21 @@ private fun NavPrimaryItem(
             .testTag("nav_tab_${tab.route}"),
         shape = RoundedCornerShape(22.dp),
         color = if (selected) scheme.primary else Color.Transparent,
-        contentColor = if (selected) Color.White else scheme.onSurfaceVariant,
-        border = if (selected) BorderStroke(1.dp, scheme.secondary) else null,
+        contentColor = if (selected) scheme.onPrimary else scheme.onSurfaceVariant,
         tonalElevation = 0.dp
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = if (selected) 8.dp else 4.dp),
+                .padding(horizontal = if (selected) 10.dp else 4.dp),
             horizontalArrangement = if (selected) Arrangement.Start else Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = tabIcon(tab, selected, iconStyle),
                 contentDescription = label,
-                tint = if (selected) Color.White else scheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
+                tint = if (selected) scheme.onPrimary else scheme.onSurfaceVariant,
+                modifier = Modifier.size(21.dp)
             )
             androidx.compose.animation.AnimatedVisibility(
                 visible = selected,
@@ -352,9 +494,9 @@ private fun NavPrimaryItem(
                 Text(
                     text = label,
                     modifier = Modifier.padding(start = 6.dp),
-                    color = Color.White,
+                    color = scheme.onPrimary,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis
