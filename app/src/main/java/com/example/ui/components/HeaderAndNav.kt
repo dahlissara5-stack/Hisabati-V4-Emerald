@@ -53,18 +53,25 @@ fun SandooqiTopHeader(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.background,
+        color = Color.Transparent,
         tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+        shadowElevation = 7.dp
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 18.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth()
+                .background(Brush.horizontalGradient(listOf(
+                    MaterialTheme.colorScheme.primary,
+                    MaterialTheme.colorScheme.secondary,
+                    MaterialTheme.colorScheme.tertiary
+                )))
+                .statusBarsPadding()
+                .padding(horizontal = 18.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("مرحباً، إدارة الأعمال", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                Text("ملخص اليوم", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("مرحباً، إدارة الأعمال", color = Color.White.copy(alpha = 0.84f), style = MaterialTheme.typography.bodySmall)
+                Text("ملخص اليوم", color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -74,7 +81,7 @@ fun SandooqiTopHeader(
                         .border(
                             BorderStroke(
                                 2.dp,
-                                Brush.linearGradient(listOf(EmeraldMain, HotBlue, VividTeal))
+                                Brush.linearGradient(listOf(Color.White, Color.White.copy(alpha = 0.62f)))
                             ),
                             CircleShape
                         )
@@ -92,7 +99,7 @@ fun SandooqiTopHeader(
                         Icon(
                             imageVector = Icons.Outlined.AddAPhoto,
                             contentDescription = "اختيار صورة شخصية",
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = Color.White,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -104,7 +111,7 @@ fun SandooqiTopHeader(
                     Icon(
                         imageVector = if (privacyMode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                         contentDescription = if (privacyMode) "إظهار المبالغ" else "إخفاء المبالغ",
-                        tint = MaterialTheme.colorScheme.onSurface
+                        tint = Color.White
                     )
                 }
                 IconButton(
