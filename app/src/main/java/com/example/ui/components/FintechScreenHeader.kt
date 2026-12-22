@@ -55,7 +55,7 @@ fun FintechScreenHeader(
         ),
         label = "screen_header_icon_breathe"
     )
-    val iconShape = RoundedCornerShape(18.dp)
+    val iconShape = RoundedCornerShape(22.dp)
     val cardShape = MaterialTheme.shapes.large
 
     AnimatedVisibility(
@@ -68,7 +68,7 @@ fun FintechScreenHeader(
         shape = cardShape,
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 2.dp,
-        shadowElevation = 5.dp,
+        shadowElevation = 9.dp,
         border = BorderStroke(
             1.dp,
             Brush.linearGradient(
@@ -81,21 +81,21 @@ fun FintechScreenHeader(
         )
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(56.dp)
-                    .shadow(4.dp, iconShape, clip = false, ambientColor = accent.copy(alpha = 0.16f))
+                     .size(62.dp)
+                    .shadow(7.dp, iconShape, clip = false, ambientColor = accent.copy(alpha = 0.28f))
                     .clip(iconShape)
                     .background(
                         Brush.linearGradient(
                             listOf(
-                                accent.copy(alpha = 0.22f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f),
-                                MaterialTheme.colorScheme.surfaceVariant
+                                accent,
+                                MaterialTheme.colorScheme.secondary,
+                                MaterialTheme.colorScheme.tertiary
                             )
                         )
                     )
@@ -108,7 +108,7 @@ fun FintechScreenHeader(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(29.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale })
+                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(31.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale })
             }
             Column(
                 modifier = Modifier.weight(1f),
