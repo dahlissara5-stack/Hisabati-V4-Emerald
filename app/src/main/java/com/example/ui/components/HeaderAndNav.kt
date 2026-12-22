@@ -259,10 +259,13 @@ fun SandooqiBottomNav(
         Surface(
             color = scheme.surface,
             contentColor = scheme.onSurface,
-            shape = RoundedCornerShape(24.dp),
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
-            border = BorderStroke(1.dp, scheme.outlineVariant),
+            shape = RoundedCornerShape(28.dp),
+            tonalElevation = 2.dp,
+            shadowElevation = 10.dp,
+            border = BorderStroke(
+                1.4.dp,
+                Brush.linearGradient(listOf(scheme.primary, scheme.secondary, scheme.tertiary))
+            ),
             modifier = Modifier
         ) {
             Row(
@@ -309,10 +312,10 @@ private fun NavPrimaryItem(
             .width(itemWidth + if (selected) labelExtraWidth else 0.dp)
             .height(48.dp)
             .testTag("nav_tab_${tab.route}"),
-        shape = RoundedCornerShape(20.dp),
-        color = if (selected) scheme.primaryContainer else Color.Transparent,
-        contentColor = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
-        border = if (selected) BorderStroke(1.dp, scheme.primary) else null,
+        shape = RoundedCornerShape(22.dp),
+        color = if (selected) scheme.primary else Color.Transparent,
+        contentColor = if (selected) Color.White else scheme.onSurfaceVariant,
+        border = if (selected) BorderStroke(1.dp, scheme.secondary) else null,
         tonalElevation = 0.dp
     ) {
         Row(
@@ -325,7 +328,7 @@ private fun NavPrimaryItem(
             Icon(
                 imageVector = tabIcon(tab, selected, iconStyle),
                 contentDescription = label,
-                tint = if (selected) scheme.primary else scheme.onSurfaceVariant,
+                tint = if (selected) Color.White else scheme.onSurfaceVariant,
                 modifier = Modifier.size(22.dp)
             )
             androidx.compose.animation.AnimatedVisibility(
@@ -342,7 +345,7 @@ private fun NavPrimaryItem(
                 Text(
                     text = label,
                     modifier = Modifier.padding(start = 6.dp),
-                    color = scheme.primary,
+                    color = Color.White,
                     fontWeight = FontWeight.Bold,
                     fontSize = 10.sp,
                     maxLines = 1,
