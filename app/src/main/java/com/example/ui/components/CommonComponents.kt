@@ -64,18 +64,25 @@ fun SandooqiCard(
 ) {
     val cardShape = MaterialTheme.shapes.large
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val accentBrush = Brush.horizontalGradient(
+        listOf(
+            MaterialTheme.colorScheme.primary,
+            MaterialTheme.colorScheme.secondary,
+            MaterialTheme.colorScheme.tertiary
+        )
+    )
     Surface(
         shape = cardShape,
         color = containerColor,
         tonalElevation = 0.dp,
-        shadowElevation = 7.dp,
+        shadowElevation = 10.dp,
         border = BorderStroke(
-            1.4.dp,
+            1.dp,
             Brush.linearGradient(
                 listOf(
-                    MaterialTheme.colorScheme.primary.copy(alpha = if (lightSurface) 0.58f else 0.82f),
-                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.72f),
-                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.48f)
+                    MaterialTheme.colorScheme.primary.copy(alpha = if (lightSurface) 0.42f else 0.68f),
+                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.52f),
+                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.40f)
                 )
             )
         ),
@@ -83,9 +90,19 @@ fun SandooqiCard(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth()
-                .animateContentSize(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)),
-            content = content
-        )
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            containerColor,
+                            MaterialTheme.colorScheme.surface.copy(alpha = if (lightSurface) 0.96f else 0.82f)
+                        )
+                    )
+                )
+                .animateContentSize(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing))
+        ) {
+            Box(Modifier.fillMaxWidth().height(5.dp).background(accentBrush))
+            content()
+        }
     }
 }
 
@@ -393,16 +410,17 @@ fun DimensionalGlyph(
     val glyphShape = RoundedCornerShape(13.dp)
     Box(
         modifier = modifier
+            .shadow(7.dp, glyphShape, clip = false, ambientColor = tint.copy(alpha = 0.24f), spotColor = tint.copy(alpha = 0.30f))
             .clip(glyphShape)
-            .background(tint.copy(alpha = 0.12f))
-            .border(1.dp, tint.copy(alpha = 0.30f), glyphShape),
+            .background(Brush.linearGradient(listOf(tint, tint.copy(alpha = 0.76f))))
+            .border(1.dp, Color.White.copy(alpha = 0.42f), glyphShape),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = tint,
-            modifier = Modifier.fillMaxSize(0.60f)
+            tint = Color.White,
+            modifier = Modifier.fillMaxSize(0.58f)
         )
     }
 }
