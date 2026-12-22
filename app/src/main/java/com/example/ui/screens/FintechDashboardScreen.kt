@@ -150,10 +150,11 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardGradient.first(),
-                shape = RoundedCornerShape(22.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardGradient.last())
+                shape = RoundedCornerShape(30.dp),
+                shadowElevation = 9.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
             ) {
-                Box(Modifier .padding(horizontal = 18.dp, vertical = 13.dp)) {
+                Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(dashboardGradient.first(), dashboardGradient.last(), dashboardAccent))).padding(horizontal = 20.dp, vertical = 20.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -217,14 +218,14 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                 onClick = { viewModel.selectTab(MainNavTab.TREASURY) },
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.Transparent,
-                shape = MaterialTheme.shapes.large,
-                shadowElevation = 7.dp
+                shape = RoundedCornerShape(28.dp),
+                shadowElevation = 13.dp
             ) {
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .background(dashboardGradient.first())
-                         .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .background(Brush.linearGradient(listOf(dashboardGradient.first(), dashboardGradient.last(), dashboardIdentityAccents.last())))
+                         .padding(horizontal = 18.dp, vertical = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
@@ -794,7 +795,7 @@ private fun DashboardGlassCard(
             shape = shape,
             border = cardBorder,
             tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
+            shadowElevation = shadowElevation,
             content = content
         )
     } else {
@@ -841,15 +842,15 @@ private fun DashboardAction(label: String, icon: ImageVector, modifier: Modifier
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Surface(
             onClick = onClick,
-            modifier = Modifier.size(56.dp),
-            shape = CircleShape,
-            color = surface,
-            border = androidx.compose.foundation.BorderStroke(1.dp, border),
+            modifier = Modifier.size(64.dp),
+            shape = RoundedCornerShape(21.dp),
+            color = accent.copy(alpha = 0.14f),
+            border = androidx.compose.foundation.BorderStroke(1.5.dp, accent.copy(alpha = 0.55f)),
             tonalElevation = 0.dp,
             shadowElevation = 0.dp
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(23.dp))
+                Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(27.dp))
             }
         }
         Text(label, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall, maxLines = 2, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -872,13 +873,14 @@ private fun DashboardStat(
         onClick = onClick,
         modifier = modifier,
         color = surface,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(22.dp),
+        color = accent.copy(alpha = if (MaterialTheme.colorScheme.background == Color(0xFF080D16)) 0.19f else 0.11f),
         border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            Brush.linearGradient(listOf(accent.copy(alpha = 0.55f), border, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.28f)))
+            1.5.dp,
+            Brush.linearGradient(listOf(accent, border, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)))
         ),
-        tonalElevation = 2.dp,
-        shadowElevation = 5.dp
+        tonalElevation = 1.dp,
+        shadowElevation = 7.dp
     ) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(
