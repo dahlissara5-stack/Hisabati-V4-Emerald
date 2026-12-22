@@ -254,11 +254,11 @@ fun DebtsScreen(
         )
     Column(modifier = Modifier.weight(1f)) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)
+                .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 10.dp)
         ) {
             listOf(
                 0 to "المحلات والكراء",
@@ -266,41 +266,53 @@ fun DebtsScreen(
                 2 to "السلف",
                 3 to "العائلة"
             ).forEach { (idx, label) ->
-                val tabAccent = MaterialTheme.colorScheme.primary
+                val tabAccent = when (idx) {
+                    0 -> MaterialTheme.colorScheme.primary
+                    1 -> MaterialTheme.colorScheme.tertiary
+                    2 -> MaterialTheme.colorScheme.secondary
+                    else -> IncomeGreen
+                }
                 val tabIcon = when (idx) {
                     0 -> Icons.Rounded.HomeWork
                     1 -> Icons.Rounded.ReceiptLong
                     2 -> Icons.Rounded.CreditScore
                     else -> Icons.Rounded.FamilyRestroom
                 }
-                FilterChip(
-                    selected = subTab == idx,
+                val selected = subTab == idx
+                Surface(
                     onClick = { subTab = idx },
-                    label = { Text(label, maxLines = 1, fontWeight = FontWeight.Bold) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = tabIcon,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = if (subTab == idx) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                    modifier = Modifier.width(132.dp).height(76.dp).testTag("debts_subtab_$idx"),
+                    shape = RoundedCornerShape(20.dp),
+                    color = if (selected) tabAccent else MaterialTheme.colorScheme.surface,
+                    contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                    shadowElevation = if (selected) 8.dp else 2.dp,
+                    border = BorderStroke(
+                        if (selected) 1.5.dp else 1.dp,
+                        if (selected) tabAccent else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 9.dp),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                        horizontalAlignment = Alignment.Start
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(11.dp),
+                            color = if (selected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f)
+                                else tabAccent.copy(alpha = 0.13f),
+                            contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else tabAccent
+                        ) {
+                            Icon(tabIcon, contentDescription = null, modifier = Modifier.padding(7.dp).size(20.dp))
+                        }
+                        Text(
+                            label,
+                            maxLines = 1,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                         )
-                    },
-                    shape = RoundedCornerShape(50),
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        iconColor = tabAccent,
-                        selectedContainerColor = tabAccent,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(
-                        if (subTab == idx) 1.25.dp else 0.7.dp,
-                        if (subTab == idx) tabAccent.copy(alpha = 0.9f)
-                        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
-                    ),
-                    modifier = Modifier.testTag("debts_subtab_$idx")
-                )
+                    }
+                }
             }
         }
         AnimatedContent(
