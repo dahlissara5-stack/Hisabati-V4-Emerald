@@ -361,37 +361,44 @@ fun SewingScreen(
                                 5 -> Icons.Rounded.Build
                                 else -> Icons.Rounded.Straighten
                             }
-                            FilterChip(
-                                selected = subTab == idx,
+                            Surface(
                                 onClick = { subTab = idx },
-                                leadingIcon = {
+                                modifier = Modifier.weight(1f).heightIn(min = 54.dp)
+                                    .testTag("sewing_subtab_$idx"),
+                                shape = RoundedCornerShape(18.dp),
+                                color = if (subTab == idx) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.surface,
+                                shadowElevation = if (subTab == idx) 7.dp else 1.dp,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (subTab == idx) Color.White.copy(alpha = 0.42f)
+                                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)
+                                )
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 13.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
                                     Icon(
                                         imageVector = tabIcon,
                                         contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
+                                        tint = if (subTab == idx) MaterialTheme.colorScheme.onPrimary
+                                            else MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
                                     )
-                                },
-                                label = {
+                                    Spacer(Modifier.width(8.dp))
                                     Text(
                                         label,
+                                        color = if (subTab == idx) MaterialTheme.colorScheme.onPrimary
+                                            else MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
-                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        style = MaterialTheme.typography.labelLarge
                                     )
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
-                                    labelColor = MaterialTheme.colorScheme.onSurface,
-                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                ),
-                                border = if (subTab == idx) BorderStroke(
-                                    1.dp,
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
-                                ) else null,
-                                shape = RoundedCornerShape(50),
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                                    .testTag("sewing_subtab_$idx")
-                            )
+                                }
+                            }
                         }
                     }
                 }
