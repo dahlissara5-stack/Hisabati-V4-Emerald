@@ -3235,6 +3235,7 @@ private fun catalogProductLabel(name: String, language: String): String {
         "قفازات التنظيف" to "Cleaning gloves"
     )
     return (if (language == "fr") fr else en)[name] ?: name
+}
 
 @Composable
 private fun ExpenseOverviewMetric(
@@ -3267,7 +3268,4 @@ private fun ExpenseOverviewMetric(
             overflow = TextOverflow.Ellipsis
         )
     }
-}
-
-
 }
