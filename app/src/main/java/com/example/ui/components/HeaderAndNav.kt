@@ -49,72 +49,40 @@ fun SandooqiTopHeader(
     onOpenProfile: () -> Unit,
     profilePhotoPath: String? = null,
     onPickProfilePhoto: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    currentYM: String = DateUtils.currentYM(),
+    alertCount: Int = 0,
+    onOpenSearch: (() -> Unit)? = null
 ) {
+    val lightMode = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = Color(0xFF182342),
+        color = MaterialTheme.colorScheme.background,
         tonalElevation = 0.dp,
-        shadowElevation = 9.dp
+        shadowElevation = 0.dp
     ) {
-        Column {
+        Column(modifier = Modifier.fillMaxWidth().statusBarsPadding()) {
             Row(
-                modifier = Modifier.fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        "حساباتي",
-                        color = Color.White,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Black
-                    )
-                    Text(
-                        "إدارة أموالك وأعمالك",
-                        color = Color(0xFFB8C5E2),
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                    HeaderActionButton(
-                        icon = if (privacyMode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                        contentDescription = if (privacyMode) "إظهار المبالغ" else "إخفاء المبالغ",
-                        testTag = "header_privacy_toggle_button",
-                        isActive = privacyMode,
-                        onClick = onTogglePrivacy
-                    )
-                    HeaderActionButton(
-                        icon = if (darkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                        contentDescription = if (darkMode) "التبديل إلى الوضع النهاري" else "التبديل إلى الوضع الليلي",
-                        testTag = "header_theme_toggle_button",
-                        isActive = darkMode,
-                        onClick = onToggleDarkMode
-                    )
-                    HeaderActionButton(
-                        icon = Icons.Outlined.NotificationsNone,
-                        contentDescription = "الإشعارات",
-                        testTag = "header_notifications_button",
-                        isActive = false,
-                        onClick = onOpenNotifications
-                    )
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Box(
-                        modifier = Modifier.size(40.dp)
-                            .clip(RoundedCornerShape(13.dp))
-                            .background(Color(0xFF087F72))
-                            .clickable(onClick = onOpenProfile)
-                            .testTag("header_profile_button"),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Outlined.AccountCircle, contentDescription = "الملف الشخصي والإعدادات", tint = Color.White, modifier = Modifier.size(23.dp))
-                    }
-                    Box(
-                        modifier = Modifier.size(40.dp)
-                            .clip(RoundedCornerShape(13.dp))
-                            .background(Color.White.copy(alpha = 0.10f))
-                            .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(13.dp))
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .border(
+                                BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)),
+                                CircleShape
+                            )
                             .clickable(onClick = onPickProfilePhoto)
                             .testTag("header_profile_photo_picker"),
                         contentAlignment = Alignment.Center
@@ -123,21 +91,152 @@ fun SandooqiTopHeader(
                             AsyncImage(
                                 model = File(profilePhotoPath),
                                 contentDescription = "الصورة الشخصية",
-                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(13.dp))
+                                modifier = Modifier.fillMaxSize().clip(CircleShape)
                             )
                         } else {
-                            Icon(Icons.Outlined.AddAPhoto, contentDescription = "اختيار صورة شخصية", tint = Color.White, modifier = Modifier.size(20.dp))
+                            Icon(
+                                imageVector = Icons.Outlined.AddAPhoto,
+                                contentDescription = "اختيار صورة شخصية",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
                     }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary)
+                            )
+                            Text(
+                                text = DateUtils.formatYM(currentYM),
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                        }
+                        Text(
+                            text = "حساباتي",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (onOpenSearch != null) {
+                        HeaderPillAction(
+                            icon = Icons.Outlined.Search,
+                            contentDescription = "بحث شامل",
+                            testTag = "header_search_button",
+                            highlighted = false,
+                            lightMode = lightMode,
+                            onClick = onOpenSearch
+                        )
+                    }
+                    HeaderPillAction(
+                        icon = if (privacyMode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        contentDescription = if (privacyMode) "إظهار المبالغ" else "إخفاء المبالغ",
+                        testTag = "header_privacy_toggle_button",
+                        highlighted = privacyMode,
+                        lightMode = lightMode,
+                        onClick = onTogglePrivacy
+                    )
+                    HeaderPillAction(
+                        icon = if (darkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                        contentDescription = if (darkMode) "التبديل إلى الوضع النهاري" else "التبديل إلى الوضع الليلي",
+                        testTag = "header_theme_toggle_button",
+                        highlighted = false,
+                        lightMode = lightMode,
+                        onClick = onToggleDarkMode
+                    )
+                    Box {
+                        HeaderPillAction(
+                            icon = Icons.Outlined.NotificationsNone,
+                            contentDescription = "الإشعارات",
+                            testTag = "header_notifications_button",
+                            highlighted = alertCount > 0,
+                            lightMode = lightMode,
+                            onClick = onOpenNotifications
+                        )
+                        if (alertCount > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(top = 6.dp, end = 6.dp)
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(VividCoral)
+                            )
+                        }
+                    }
+                    HeaderPillAction(
+                        icon = Icons.Outlined.AccountCircle,
+                        contentDescription = "الملف الشخصي والإعدادات",
+                        testTag = "header_profile_button",
+                        highlighted = false,
+                        lightMode = lightMode,
+                        onClick = onOpenProfile
+                    )
                 }
             }
-            Row(Modifier.fillMaxWidth().height(4.dp)) {
-                Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFF8B5CF6)))
-                Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFF168BFF)))
-                Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFF12B886)))
-                Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFFFFB547)))
-                Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFFEF6477)))
-            }
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outline.copy(alpha = if (lightMode) 0.55f else 0.45f),
+                thickness = 0.8.dp
+            )
+        }
+    }
+}
+
+@Composable
+private fun HeaderPillAction(
+    icon: ImageVector,
+    contentDescription: String,
+    testTag: String,
+    highlighted: Boolean,
+    lightMode: Boolean,
+    onClick: () -> Unit
+) {
+    val bg = when {
+        highlighted -> MaterialTheme.colorScheme.primaryContainer
+        lightMode -> MaterialTheme.colorScheme.surface
+        else -> MaterialTheme.colorScheme.surfaceVariant
+    }
+    val border = if (highlighted) {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+    } else {
+        MaterialTheme.colorScheme.outline.copy(alpha = 0.78f)
+    }
+    val tint = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .size(36.dp)
+            .testTag(testTag),
+        shape = RoundedCornerShape(12.dp),
+        color = bg,
+        border = BorderStroke(1.dp, border),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = tint,
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }
@@ -208,39 +307,79 @@ fun FinanceAreaSwitcher(
     onSelectBudget: () -> Unit,
     language: String = "ar"
 ) {
+    val treasuryLabel = when (language) {
+        "fr" -> "Trésorerie"
+        "en" -> "Treasury"
+        else -> "الخزينة"
+    }
+    val budgetLabel = when (language) {
+        "fr" -> "Budget & épargne"
+        "en" -> "Budget & savings"
+        else -> "الميزانية والادخار"
+    }
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f))
     ) {
         Row(
-            modifier = Modifier.padding(5.dp),
+            modifier = Modifier.padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            val treasuryLabel = when (language) {
-                "fr" -> "Trésorerie"
-                "en" -> "Treasury"
-                else -> "الخزينة"
-            }
-            val budgetLabel = when (language) {
-                "fr" -> "Budget & épargne"
-                "en" -> "Budget & savings"
-                else -> "تنظيم الميزانية والادخار"
-            }
-            FilterChip(
+            FinanceAreaPill(
+                label = treasuryLabel,
+                icon = Icons.Rounded.AccountBalanceWallet,
                 selected = !selectedBudget,
                 onClick = onSelectTreasury,
-                label = { Text(treasuryLabel, style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, maxLines = 2, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
-                leadingIcon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null) },
                 modifier = Modifier.weight(1f).testTag("finance_area_treasury")
             )
-            FilterChip(
+            FinanceAreaPill(
+                label = budgetLabel,
+                icon = Icons.Rounded.Savings,
                 selected = selectedBudget,
                 onClick = onSelectBudget,
-                label = { Text(budgetLabel, style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, maxLines = 2, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
-                leadingIcon = { Icon(Icons.Rounded.Savings, contentDescription = null) },
                 modifier = Modifier.weight(1f).testTag("finance_area_budget")
+            )
+        }
+    }
+}
+
+@Composable
+private fun FinanceAreaPill(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 42.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+        tonalElevation = 0.dp,
+        shadowElevation = if (selected) 2.dp else 0.dp
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(17.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -261,65 +400,112 @@ fun SandooqiBottomNav(
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
     val scheme = MaterialTheme.colorScheme
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = Color(0xFF17213B),
-        shape = RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp),
-        shadowElevation = 14.dp,
-        tonalElevation = 0.dp
+    val lightNav = scheme.background.luminance() > 0.5f
+    BoxWithConstraints(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding()
-                .padding(horizontal = 7.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            verticalAlignment = Alignment.CenterVertically
+        val labelExtraWidth = 60.dp
+        val itemWidth = ((maxWidth - 16.dp - labelExtraWidth - 8.dp) / visibleTabs.size)
+            .coerceIn(36.dp, 50.dp)
+        Surface(
+            color = if (lightNav) Color.White.copy(alpha = 0.98f) else DarkSurface.copy(alpha = 0.98f),
+            contentColor = scheme.onSurface,
+            shape = RoundedCornerShape(28.dp),
+            tonalElevation = if (lightNav) 2.dp else 4.dp,
+            shadowElevation = if (lightNav) 10.dp else 6.dp,
+            border = BorderStroke(
+                1.dp,
+                if (lightNav) scheme.outline.copy(alpha = 0.85f) else DarkBorder
+            )
         ) {
-            visibleTabs.forEach { tab ->
-                val selected = selectedTab == tab ||
-                    (tab == MainNavTab.EXPENSES && selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.DEBTS, MainNavTab.BUDGET))
-                val accent = when (tab) {
-                    MainNavTab.HOME -> Color(0xFF8B5CF6)
-                    MainNavTab.EXPENSES -> Color(0xFFEF6477)
-                    MainNavTab.SEWING -> Color(0xFFFFB547)
-                    MainNavTab.REPORTS -> Color(0xFF168BFF)
-                    MainNavTab.TOOLS -> Color(0xFF12B886)
-                    else -> scheme.primary
-                }
-                Column(
-                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
-                        .clickable { onSelectTab(tab) }
-                        .testTag("nav_tab_${tab.route}")
-                        .padding(vertical = 3.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Box(
-                        modifier = Modifier.size(if (selected) 38.dp else 34.dp)
-                            .clip(RoundedCornerShape(if (selected) 13.dp else 11.dp))
-                            .background(if (selected) accent else Color.White.copy(alpha = 0.10f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = tabIcon(tab, selected, iconStyle),
-                            contentDescription = bottomNavLabel(tab, language),
-                            tint = if (selected) Color.White else Color(0xFFB8C5E2),
-                            modifier = Modifier.size(if (selected) 22.dp else 20.dp)
-                        )
-                    }
-                    Text(
-                        text = bottomNavLabel(tab, language),
-                        color = if (selected) Color.White else Color(0xFFB8C5E2),
-                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                        fontSize = 9.sp,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 5.dp, vertical = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                visibleTabs.forEach { tab ->
+                    val isSelected = selectedTab == tab ||
+                        (tab == MainNavTab.EXPENSES && selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.DEBTS, MainNavTab.BUDGET))
+                    NavPrimaryItem(
+                        tab = tab,
+                        selected = isSelected,
+                        itemWidth = itemWidth,
+                        labelExtraWidth = labelExtraWidth,
+                        iconStyle = iconStyle,
+                        language = language,
+                        onClick = { onSelectTab(tab) }
                     )
                 }
             }
         }
     }
 }
+
+@Composable
+private fun NavPrimaryItem(
+    tab: MainNavTab,
+    selected: Boolean,
+    itemWidth: androidx.compose.ui.unit.Dp,
+    labelExtraWidth: androidx.compose.ui.unit.Dp,
+    iconStyle: String = "dynamic",
+    language: String = "ar",
+    onClick: () -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    val label = bottomNavLabel(tab, language)
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .animateContentSize(animationSpec = tween(durationMillis = 220))
+            .width(itemWidth + if (selected) labelExtraWidth else 0.dp)
+            .height(48.dp)
+            .testTag("nav_tab_${tab.route}"),
+        shape = RoundedCornerShape(22.dp),
+        color = if (selected) scheme.primary else Color.Transparent,
+        contentColor = if (selected) scheme.onPrimary else scheme.onSurfaceVariant,
+        tonalElevation = 0.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = if (selected) 10.dp else 4.dp),
+            horizontalArrangement = if (selected) Arrangement.Start else Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = tabIcon(tab, selected, iconStyle),
+                contentDescription = label,
+                tint = if (selected) scheme.onPrimary else scheme.onSurfaceVariant,
+                modifier = Modifier.size(21.dp)
+            )
+            androidx.compose.animation.AnimatedVisibility(
+                visible = selected,
+                enter = androidx.compose.animation.expandHorizontally(
+                    animationSpec = tween(220),
+                    expandFrom = Alignment.Start
+                ) + androidx.compose.animation.fadeIn(tween(160)),
+                exit = androidx.compose.animation.shrinkHorizontally(
+                    animationSpec = tween(160),
+                    shrinkTowards = Alignment.Start
+                ) + androidx.compose.animation.fadeOut(tween(100))
+            ) {
+                Text(
+                    text = label,
+                    modifier = Modifier.padding(start = 6.dp),
+                    color = scheme.onPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
 private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): ImageVector {
     if (iconStyle == "modern") {
         return when (tab) {

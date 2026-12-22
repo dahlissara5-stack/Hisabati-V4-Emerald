@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -272,6 +273,7 @@ fun DebtsScreen(
                     2 -> MaterialTheme.colorScheme.secondary
                     else -> IncomeGreen
                 }
+                val onTabAccent = if (tabAccent.luminance() > 0.45f) Color(0xFF061B15) else Color.White
                 val tabIcon = when (idx) {
                     0 -> Icons.Rounded.HomeWork
                     1 -> Icons.Rounded.ReceiptLong
@@ -281,14 +283,14 @@ fun DebtsScreen(
                 val selected = subTab == idx
                 Surface(
                     onClick = { subTab = idx },
-                    modifier = Modifier.width(132.dp).height(76.dp).testTag("debts_subtab_$idx"),
-                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.width(114.dp).height(72.dp).testTag("debts_subtab_$idx"),
+                    shape = RoundedCornerShape(18.dp),
                     color = if (selected) tabAccent else MaterialTheme.colorScheme.surface,
-                    contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                    shadowElevation = if (selected) 8.dp else 2.dp,
+                    contentColor = if (selected) onTabAccent else MaterialTheme.colorScheme.onSurface,
+                    shadowElevation = if (selected) 4.dp else 1.dp,
                     border = BorderStroke(
                         if (selected) 1.5.dp else 1.dp,
-                        if (selected) tabAccent else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                        if (selected) tabAccent else MaterialTheme.colorScheme.outline.copy(alpha = 0.85f)
                     )
                 ) {
                     Column(
@@ -297,19 +299,19 @@ fun DebtsScreen(
                         horizontalAlignment = Alignment.Start
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(11.dp),
-                            color = if (selected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f)
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (selected) onTabAccent.copy(alpha = 0.16f)
                                 else tabAccent.copy(alpha = 0.13f),
-                            contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else tabAccent
+                            contentColor = if (selected) onTabAccent else tabAccent
                         ) {
-                            Icon(tabIcon, contentDescription = null, modifier = Modifier.padding(7.dp).size(20.dp))
+                            Icon(tabIcon, contentDescription = null, modifier = Modifier.padding(6.dp).size(19.dp))
                         }
                         Text(
                             label,
                             maxLines = 1,
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.ExtraBold,
-                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                            color = if (selected) onTabAccent else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }

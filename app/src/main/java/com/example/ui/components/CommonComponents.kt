@@ -64,45 +64,26 @@ fun SandooqiCard(
 ) {
     val cardShape = MaterialTheme.shapes.large
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val accentBrush = Brush.horizontalGradient(
-        listOf(
-            MaterialTheme.colorScheme.primary,
-            MaterialTheme.colorScheme.secondary,
-            MaterialTheme.colorScheme.tertiary
-        )
-    )
+    val resolvedBorder = if (borderColor == MaterialTheme.colorScheme.outline) {
+        MaterialTheme.colorScheme.outline.copy(alpha = if (lightSurface) 0.90f else 0.75f)
+    } else {
+        borderColor
+    }
     Surface(
         shape = cardShape,
         color = containerColor,
         tonalElevation = 0.dp,
-        shadowElevation = 10.dp,
-        border = BorderStroke(
-            1.dp,
-            Brush.linearGradient(
-                listOf(
-                    MaterialTheme.colorScheme.primary.copy(alpha = if (lightSurface) 0.42f else 0.68f),
-                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.52f),
-                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.40f)
-                )
-            )
-        ),
+        shadowElevation = if (lightSurface) 2.dp else 0.dp,
+        border = BorderStroke(1.dp, resolvedBorder),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            containerColor,
-                            MaterialTheme.colorScheme.surface.copy(alpha = if (lightSurface) 0.96f else 0.82f)
-                        )
-                    )
-                )
-                .animateContentSize(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing))
-        ) {
-            Box(Modifier.fillMaxWidth().height(5.dp).background(accentBrush))
-            content()
-        }
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .animateContentSize(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)),
+            content = content
+        )
     }
 }
 
@@ -114,25 +95,6 @@ fun SectionHeader(
     subtitleModifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null
 ) {
-    val headingMotion = rememberInfiniteTransition(label = "section_header_motion")
-    val iconScale by headingMotion.animateFloat(
-        initialValue = 0.96f,
-        targetValue = 1.06f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2300, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "section_header_icon_scale"
-    )
-    val accentPulse by headingMotion.animateFloat(
-        initialValue = 0.68f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2100, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "section_header_accent_pulse"
-    )
     val accent = when {
         title.contains("مصروف") -> VividCoral
         title.contains("ديون") || title.contains("ديْن") -> VividGold
@@ -146,10 +108,10 @@ fun SectionHeader(
     }
     AnimatedVisibility(
         visible = true,
-        enter = fadeIn(animationSpec = tween(420, easing = FastOutSlowInEasing)) +
+        enter = fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)) +
             slideInVertically(
-                animationSpec = tween(420, easing = FastOutSlowInEasing)
-            ) { fullHeight -> fullHeight / 10 }
+                animationSpec = tween(320, easing = FastOutSlowInEasing)
+            ) { fullHeight -> fullHeight / 12 }
     ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -165,11 +127,8 @@ fun SectionHeader(
                 DimensionalGlyph(
                     icon = icon,
                     contentDescription = title,
-                    tint = accent.copy(alpha = accentPulse),
-                    modifier = Modifier.size(40.dp).graphicsLayer {
-                        scaleX = iconScale
-                        scaleY = iconScale
-                    }
+                    tint = accent,
+                    modifier = Modifier.size(40.dp)
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -407,20 +366,20 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    val glyphShape = RoundedCornerShape(13.dp)
+    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val glyphShape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
-            .shadow(7.dp, glyphShape, clip = false, ambientColor = tint.copy(alpha = 0.24f), spotColor = tint.copy(alpha = 0.30f))
             .clip(glyphShape)
-            .background(Brush.linearGradient(listOf(tint, tint.copy(alpha = 0.76f))))
-            .border(1.dp, Color.White.copy(alpha = 0.42f), glyphShape),
+            .background(tint.copy(alpha = if (lightSurface) 0.13f else 0.20f))
+            .border(1.dp, tint.copy(alpha = if (lightSurface) 0.25f else 0.34f), glyphShape),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = Color.White,
-            modifier = Modifier.fillMaxSize(0.58f)
+            tint = tint,
+            modifier = Modifier.fillMaxSize(0.56f)
         )
     }
 }

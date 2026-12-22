@@ -92,8 +92,10 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -369,14 +371,14 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
             },
             topBar = {
                 if (state.selectedTab == MainNavTab.HOME) {
+                    val alertCount = state.dueTodayOrdersCount + state.lowStockMaterialsCount + state.billSpikes.size
                     SandooqiTopHeader(
                         privacyMode = state.settings.privacyMode,
                         onTogglePrivacy = { viewModel.togglePrivacyMode() },
                         darkMode = state.settings.darkMode,
                         onToggleDarkMode = { viewModel.toggleDarkMode() },
                         onOpenNotifications = {
-                            val count = state.dueTodayOrdersCount + state.lowStockMaterialsCount + state.billSpikes.size
-                            viewModel.showToast(if (count == 0) "لا توجد تنبيهات جديدة" else "لديك $count تنبيهات: تسليمات اليوم والمخزون والفواتير")
+                            viewModel.showToast(if (alertCount == 0) "لا توجد تنبيهات جديدة" else "لديك $alertCount تنبيهات: تسليمات اليوم والمخزون والفواتير")
                         },
                         onOpenProfile = { viewModel.selectTab(MainNavTab.TOOLS) },
                         profilePhotoPath = profilePhotoPath,
@@ -384,7 +386,10 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                             profilePhotoPicker.launch(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                             )
-                        }
+                        },
+                        currentYM = state.currentYM,
+                        alertCount = alertCount,
+                        onOpenSearch = { viewModel.setSearchDialog(true) }
                     )
                 }
             },
@@ -576,13 +581,13 @@ private fun SectionAtmosphereBackground(
     darkMode: Boolean
 ) {
     val accent = when (tab) {
-        MainNavTab.HOME -> Color(0xFF1677FF)
-        MainNavTab.TREASURY -> Color(0xFF006BFF)
-        MainNavTab.EXPENSES -> Color(0xFF006BFF)
-        MainNavTab.DEBTS -> Color(0xFF006BFF)
-        MainNavTab.BUDGET -> Color(0xFF12BFA0)
-        MainNavTab.SEWING -> Color(0xFF8B5CF6)
-        MainNavTab.REPORTS -> Color(0xFFFFB000)
+        MainNavTab.HOME -> com.example.ui.theme.EmeraldMain
+        MainNavTab.TREASURY -> Color(0xFF1D4ED8)
+        MainNavTab.EXPENSES -> Color(0xFF1D4ED8)
+        MainNavTab.DEBTS -> Color(0xFFD97706)
+        MainNavTab.BUDGET -> Color(0xFF0E9F8A)
+        MainNavTab.SEWING -> Color(0xFF7C3AED)
+        MainNavTab.REPORTS -> Color(0xFFF59E0B)
         MainNavTab.TOOLS -> Color(0xFF64748B)
     }
     Box(
@@ -605,24 +610,55 @@ private fun TransactionsHub(
     state: com.example.ui.viewmodel.SandooqiUiState,
     viewModel: SandooqiViewModel
 ) {
-    androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+    Column(Modifier.fillMaxSize()) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)),
+            tonalElevation = 0.dp
         ) {
-            listOf(
-                MainNavTab.TREASURY to "الخزينة",
-                MainNavTab.EXPENSES to "المصاريف",
-                MainNavTab.DEBTS to "الديون",
-                MainNavTab.BUDGET to "تنظيم الميزانية"
-            ).forEach { (tab, label) ->
-                FilterChip(
-                    selected = state.selectedTab == tab,
-                    onClick = { viewModel.selectTab(tab) },
-                    label = { Text(label, fontWeight = FontWeight.Medium, maxLines = 1) },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.weight(1f).heightIn(min = 42.dp)
-                )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                listOf(
+                    MainNavTab.TREASURY to "الخزينة",
+                    MainNavTab.EXPENSES to "المصاريف",
+                    MainNavTab.DEBTS to "الديون",
+                    MainNavTab.BUDGET to "الميزانية"
+                ).forEach { (tab, label) ->
+                    val selected = state.selectedTab == tab
+                    Surface(
+                        onClick = { viewModel.selectTab(tab) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 40.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        tonalElevation = 0.dp,
+                        shadowElevation = if (selected) 2.dp else 0.dp
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
             }
         }
         when (state.selectedTab) {

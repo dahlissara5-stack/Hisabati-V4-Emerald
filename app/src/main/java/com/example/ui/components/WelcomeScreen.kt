@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -17,9 +18,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Analytics
-import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Security
@@ -43,9 +44,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 
-private val WelcomeEmerald = Color(0xFF08B985)
-private val WelcomeBlue = Color(0xFF006BFF)
-private val WelcomeTeal = Color(0xFF19B98A)
+private val WelcomeEmerald = Color(0xFF046C4E)
+private val WelcomeBlue = Color(0xFF087F5B)
+private val WelcomeTeal = Color(0xFF34D399)
 
 @Composable
 fun WelcomeScreen(onEnter: () -> Unit) {
@@ -85,6 +86,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 modifier = Modifier.size(104.dp),
                 shape = RoundedCornerShape(30.dp),
                 color = Color.White.copy(alpha = 0.12f),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
                 shadowElevation = 0.dp
             ) {
                 Image(
@@ -173,7 +175,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                         Text("ابدأ الآن", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.size(10.dp))
-                        Icon(Icons.Rounded.ArrowForward, contentDescription = null, tint = Color.White)
+                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = Color.White)
                     }
                 }
             }
