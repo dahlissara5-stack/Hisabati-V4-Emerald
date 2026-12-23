@@ -9,6 +9,8 @@ import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
 import com.example.data.backup.GoogleDriveBackupService
+import com.example.data.backup.AutomaticBackupScheduler
+import com.example.data.local.SandooqiPreferences
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -50,6 +52,10 @@ fun ToolsScreen(
 ) {
     val context = LocalContext.current
     val privacy = state.settings.privacyMode
+    val backupPreferences = remember(context) { SandooqiPreferences(context) }
+    var automaticDriveBackupEnabled by remember { mutableStateOf(false) }
+    LaunchedEffect(backupPreferences) { automaticDriveBackupEnabled = backupPreferences.isAutomaticDriveBackupEnabled() }
+    val backupSettingsScope = rememberCoroutineScope()
     val biometricAvailable = remember(context) {
         runCatching {
             BiometricManager.from(context).canAuthenticate(
@@ -544,6 +550,15 @@ fun ToolsScreen(
                 onResetSewDebtsChange = { resetSewDebts = it },
                 onExportBackup = { exportJsonLauncher.launch("Sandooqi_Backup_${DateUtils.todayISO()}.json") },
                 onImportBackup = { importJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                automaticDriveBackupEnabled = automaticDriveBackupEnabled,
+                onAutomaticDriveBackupChange = { enabled ->
+                    automaticDriveBackupEnabled = enabled
+                    backupSettingsScope.launch {
+                        backupPreferences.setAutomaticDriveBackupEnabled(enabled)
+                        if (enabled) AutomaticBackupScheduler.schedule(context)
+                        else AutomaticBackupScheduler.cancel(context)
+                    }
+                },
                 googleDriveConnected = googleDriveConnected,
                 googleDriveBusy = googleDriveBusy,
                 googleDriveBackups = googleDriveBackups,
