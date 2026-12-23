@@ -207,6 +207,8 @@ interface SeasonalBudgetDao {
 
 @Dao
 interface SewingCustomerDao {
+    @Query("SELECT * FROM sewing_customers")
+    suspend fun getAll(): List<SewingCustomerEntity>
     @Query("SELECT * FROM sewing_customers ORDER BY name COLLATE NOCASE ASC, id ASC")
     fun observeAll(): Flow<List<SewingCustomerEntity>>
 
