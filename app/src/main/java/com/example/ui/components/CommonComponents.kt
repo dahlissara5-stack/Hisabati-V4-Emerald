@@ -69,11 +69,22 @@ fun SandooqiCard(
     } else {
         borderColor
     }
+    val scheme = MaterialTheme.colorScheme
     val royalEdge = Brush.linearGradient(
         if (lightSurface) {
-            listOf(Color(0xFF8BDCC0), Color(0xFFB8C9FF), Color(0xFFFFD98A), Color(0xFF8BDCC0))
+            listOf(
+                scheme.primary.copy(alpha = 0.88f),
+                scheme.secondary.copy(alpha = 0.82f),
+                scheme.tertiary.copy(alpha = 0.88f),
+                scheme.primary.copy(alpha = 0.88f)
+            )
         } else {
-            listOf(Color(0xFF1C8D70), Color(0xFF4269B8), Color(0xFF9A702B), Color(0xFF1C8D70))
+            listOf(
+                scheme.primary.copy(alpha = 0.72f),
+                scheme.secondary.copy(alpha = 0.68f),
+                scheme.tertiary.copy(alpha = 0.72f),
+                scheme.primary.copy(alpha = 0.72f)
+            )
         }
     )
     Box(
@@ -200,11 +211,12 @@ fun ScreenTitleBanner(
         ),
         label = "screen_banner_icon_breathe"
     )
-    val bannerColors = if (dark) {
-        listOf(Color(0xFF102B3A), Color(0xFF075B4A), Color(0xFF123B5A))
-    } else {
-        listOf(Color(0xFF087BFF), Color(0xFF08B982), Color(0xFF34A6FF))
-    }
+    val bannerScheme = MaterialTheme.colorScheme
+    val bannerColors = listOf(
+        bannerScheme.primary,
+        bannerScheme.secondary,
+        bannerScheme.tertiary
+    )
     val bannerBrush = Brush.linearGradient(
         colors = bannerColors,
         start = Offset(x = -180f + phase * 420f, y = phase * 180f),
