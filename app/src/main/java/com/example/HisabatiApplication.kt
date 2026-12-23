@@ -16,7 +16,7 @@ class HisabatiApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         val database = SandooqiDatabase.getInstance(this)
-        database.invalidationTracker.addObserver(object : InvalidationTracker.Observer(*BACKUP_TABLES) {
+        database.invalidationTracker.addObserver(object : InvalidationTracker.Observer(BACKUP_TABLES) {
             override fun onInvalidated(tables: Set<String>) {
                 backupScope.launch {
                     if (SandooqiPreferences(this@HisabatiApplication)
