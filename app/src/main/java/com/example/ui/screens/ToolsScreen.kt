@@ -38,7 +38,6 @@ import com.example.ui.screens.tools.toolsAccountsWarrantiesTab
 import com.example.ui.screens.tools.toolsAnalyticsTab
 import com.example.ui.screens.tools.toolsSettingsTab
 import com.example.ui.screens.tools.toolsSimulatorTab
-import com.example.ui.theme.ExpenseRed
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 
@@ -447,7 +446,7 @@ fun ToolsScreen(
                         icon = Icons.Rounded.Settings,
                         selected = subTab == 2,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_2"),
-                        accent = com.example.ui.theme.IncomeGreen,
+                        accent = MaterialTheme.colorScheme.secondary,
                         onClick = { subTab = 2 }
                     )
                     ToolsSectionTab(
@@ -604,7 +603,7 @@ fun ToolsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         "سيتم استبدال بيانات التطبيق الحالية ببيانات النسخة الاحتياطية. سينشئ التطبيق نسخة حماية من بياناتك الحالية قبل الاستبدال، وستبقى إعداداتك كما هي ما لم تختر استيراد إعدادات النسخة أيضاً.",
-                        color = ExpenseRed,
+                        color = MaterialTheme.colorScheme.error,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                     )
                     Surface(
