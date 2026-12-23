@@ -402,8 +402,8 @@ fun SandooqiBottomNav(
     }
     val scheme = MaterialTheme.colorScheme
     val lightNav = scheme.background.luminance() > 0.5f
-    val dockColor = if (lightNav) Color.White.copy(alpha = 0.97f) else Color(0xFF101C20).copy(alpha = 0.98f)
-    val dockBorder = if (lightNav) Color(0xFFE0E8E4) else Color(0xFF29433D)
+    val dockColor = scheme.surface.copy(alpha = 0.97f)
+    val dockBorder = scheme.outlineVariant.copy(alpha = 0.8f)
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -467,15 +467,15 @@ fun SandooqiBottomNav(
                                 .size(56.dp)
                                 .offset(y = (-5).dp),
                             shape = CircleShape,
-                            color = Color(0xFF087F5B),
-                            contentColor = Color.White,
+                            color = scheme.secondary,
+                            contentColor = scheme.onSecondary,
                             shadowElevation = 9.dp,
-                            border = BorderStroke(2.dp, Color(0xFFFFD477))
+                            border = BorderStroke(2.dp, scheme.tertiary)
                         ) {
                             Box(
                                 modifier = Modifier.background(
                                     Brush.linearGradient(
-                                        listOf(Color(0xFF10B981), Color(0xFF047857), Color(0xFF065F46))
+                                        listOf(scheme.secondary, scheme.primary, scheme.tertiary)
                                     )
                                 ),
                                 contentAlignment = Alignment.Center
@@ -484,7 +484,7 @@ fun SandooqiBottomNav(
                                     imageVector = Icons.Rounded.Add,
                                     contentDescription = if (language == "en") "Add" else if (language == "fr") "Ajouter" else "إضافة",
                                     modifier = Modifier.size(30.dp),
-                                    tint = Color.White
+                                    tint = scheme.onSecondary
                                 )
                             }
                         }
@@ -525,13 +525,14 @@ private fun NavPrimaryItem(
 ) {
     val label = bottomNavLabel(tab, language)
     val accent = when (tab) {
-        MainNavTab.HOME -> Color(0xFF0D9B70)
-        MainNavTab.TREASURY, MainNavTab.EXPENSES -> Color(0xFF2878E5)
-        MainNavTab.SEWING -> Color(0xFF9B62E8)
-        MainNavTab.REPORTS -> Color(0xFFE5A329)
-        MainNavTab.TOOLS -> Color(0xFF159CB0)
-        MainNavTab.DEBTS -> Color(0xFFE36B55)
-        MainNavTab.BUDGET -> Color(0xFF16A58A)
+        MainNavTab.HOME -> MaterialTheme.colorScheme.primary
+        MainNavTab.TREASURY -> MaterialTheme.colorScheme.secondary
+        MainNavTab.EXPENSES -> MaterialTheme.colorScheme.error
+        MainNavTab.SEWING -> MaterialTheme.colorScheme.tertiary
+        MainNavTab.REPORTS -> MaterialTheme.colorScheme.primary
+        MainNavTab.TOOLS -> MaterialTheme.colorScheme.tertiary
+        MainNavTab.DEBTS -> MaterialTheme.colorScheme.error
+        MainNavTab.BUDGET -> MaterialTheme.colorScheme.secondary
     }
     val icon = tabIcon(tab, selected, iconStyle)
     Surface(
