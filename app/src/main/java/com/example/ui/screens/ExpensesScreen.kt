@@ -1243,7 +1243,7 @@ fun ExpensesScreen(
                         Spacer(Modifier.height(8.dp))
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = (if (isCredit) GoldAccent else IncomeGreen).copy(alpha = 0.12f),
+                            color = (if (isCredit) GoldAccent else MaterialTheme.colorScheme.secondary).copy(alpha = 0.12f),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -1260,7 +1260,7 @@ fun ExpensesScreen(
                                     text = MoneyFormat.formatDzd(previewTotalCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (isCredit) GoldAccent else IncomeGreen
+                                    color = if (isCredit) GoldAccent else MaterialTheme.colorScheme.secondary
                                 )
                             }
                         }
@@ -2061,7 +2061,7 @@ fun ExpensesScreen(
                                     .clip(RoundedCornerShape(50))
                                     .background(
                                         Brush.horizontalGradient(
-                                            listOf(IncomeGreen, MaterialTheme.colorScheme.primary)
+                                            listOf(MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.primary)
                                         )
                                     )
                             )
@@ -2079,7 +2079,7 @@ fun ExpensesScreen(
                             Text(
                                 "مكتمل: ${completedMarketCount}",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = IncomeGreen,
+                                color = MaterialTheme.colorScheme.secondary,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -2165,7 +2165,7 @@ fun ExpensesScreen(
                                     MoneyFormat.formatDzd(completedMarketCost, privacy),
                                     modifier = Modifier.weight(1f).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                                     fontWeight = FontWeight.Bold,
-                                    color = IncomeGreen,
+                                    color = MaterialTheme.colorScheme.secondary,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     maxLines = 1,
                                     softWrap = false
@@ -2248,7 +2248,7 @@ fun ExpensesScreen(
                             modifier = Modifier.fillMaxWidth(),
                             trailingIcon = {
                                 if (selectedMarketProduct != null) {
-                                    Icon(Icons.Rounded.CheckCircle, contentDescription = "منتج محدد", tint = IncomeGreen)
+                                    Icon(Icons.Rounded.CheckCircle, contentDescription = "منتج محدد", tint = MaterialTheme.colorScheme.secondary)
                                 }
                             }
                         )
@@ -2455,13 +2455,13 @@ fun ExpensesScreen(
                                     Surface(
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(11.dp),
-                                        color = IncomeGreen.copy(alpha = 0.10f)
+                                        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.10f)
                                     ) {
                                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                             Text("مشتريات مكتملة", style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             Text("$archivedDoneCount / ${archivedMarketItems.size}", style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.Bold, color = IncomeGreen)
+                                                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
                                         }
                                     }
                                 }
@@ -2479,13 +2479,13 @@ fun ExpensesScreen(
                                         "نسبة الإنجاز ${(archivedCompletion * 100).toInt()}%",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = IncomeGreen
+                                        color = MaterialTheme.colorScheme.secondary
                                     )
                                 }
                                 LinearProgressIndicator(
                                     progress = archivedCompletion,
                                     modifier = Modifier.fillMaxWidth().height(7.dp),
-                                    color = IncomeGreen,
+                                    color = MaterialTheme.colorScheme.secondary,
                                     trackColor = MaterialTheme.colorScheme.surfaceVariant
                                 )
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -2577,7 +2577,7 @@ fun ExpensesScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Surface(
-                                            color = IncomeGreen.copy(alpha = 0.12f),
+                                            color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
                                             shape = RoundedCornerShape(9.dp)
                                         ) {
                                             Text(
@@ -2585,7 +2585,7 @@ fun ExpensesScreen(
                                                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = IncomeGreen
+                                                color = MaterialTheme.colorScheme.secondary
                                             )
                                         }
                                         Surface(
@@ -2622,7 +2622,7 @@ fun ExpensesScreen(
                                                 .clip(RoundedCornerShape(50))
                                                 .background(
                                                     Brush.horizontalGradient(
-                                                        listOf(IncomeGreen, MaterialTheme.colorScheme.primary)
+                                                        listOf(MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.primary)
                                                     )
                                                 )
                                         )
