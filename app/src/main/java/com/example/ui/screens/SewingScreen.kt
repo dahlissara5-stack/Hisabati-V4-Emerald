@@ -371,7 +371,7 @@ fun SewingScreen(
                                 shadowElevation = if (subTab == idx) 7.dp else 1.dp,
                                 border = BorderStroke(
                                     1.dp,
-                                    if (subTab == idx) Color.White.copy(alpha = 0.42f)
+                                    if (subTab == idx) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.42f)
                                     else MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)
                                 )
                             ) {
@@ -577,7 +577,7 @@ fun SewingScreen(
                 val refundable = LedgerCalculator.orderRefundableCents(o)
                 Button(
                     enabled = ref >= 0L && ref <= refundable && validReturns,
-                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                     onClick = {
                         viewModel.cancelOrder(o, ref, parsedReturns.filterValues { it > 0.0 })
                         cancelOrderTarget = null
