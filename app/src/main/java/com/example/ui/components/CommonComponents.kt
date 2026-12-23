@@ -476,7 +476,7 @@ private fun PrivacyDiamondMask(
         Icon(
             imageVector = Icons.Rounded.Shield,
             contentDescription = "المبالغ مخفية",
-            tint = Color(0xFF35D6A0),
+            tint = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.size((style.fontSize.value * 1.05f).dp)
         )
     }
