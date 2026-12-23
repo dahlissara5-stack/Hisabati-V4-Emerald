@@ -2776,7 +2776,7 @@ fun ExpensesScreen(
                                     .border(
                                         1.dp,
                                         Brush.linearGradient(
-                                            listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
+                                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f))
                                         ),
                                         RoundedCornerShape(14.dp)
                                     )
