@@ -121,16 +121,17 @@ fun SectionHeader(
     subtitleModifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null
 ) {
+    val scheme = MaterialTheme.colorScheme
     val accent = when {
-        title.contains("مصروف") -> VividCoral
-        title.contains("ديون") || title.contains("ديْن") -> VividGold
-        title.contains("خياطة") || title.contains("الورشة") -> VividViolet
-        title.contains("ميزانية") || title.contains("ادخار") -> VividTeal
-        title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> EmeraldMain
-        title.contains("تقرير") || title.contains("توزيع") -> VividGold
-        title.contains("تنبيه") || title.contains("مستشار") -> Color(0xFFFF8B36)
-        title.contains("عائلة") -> VividCoral
-        else -> MaterialTheme.colorScheme.primary
+        title.contains("مصروف") -> scheme.error
+        title.contains("ديون") || title.contains("ديْن") -> scheme.tertiary
+        title.contains("خياطة") || title.contains("الورشة") -> scheme.secondary
+        title.contains("ميزانية") || title.contains("ادخار") -> scheme.primary
+        title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> scheme.primary
+        title.contains("تقرير") || title.contains("توزيع") -> scheme.tertiary
+        title.contains("تنبيه") || title.contains("مستشار") -> scheme.error
+        title.contains("عائلة") -> scheme.secondary
+        else -> scheme.primary
     }
     AnimatedVisibility(
         visible = true,
@@ -292,14 +293,14 @@ fun PhotographicScreenBanner(
     imageUrl: String,
     modifier: Modifier = Modifier
 ) {
-    val dark = MaterialTheme.colorScheme.background.red < 0.08f
+    val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.extraLarge
     Surface(
         shape = shape,
-        color = if (dark) Color(0xFF10264F) else Color(0xFF173B70),
-        tonalElevation = 1.dp,
-        shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x6675B2FF) else Color(0x661677FF)),
+        color = scheme.primary,
+        tonalElevation = 2.dp,
+        shadowElevation = 5.dp,
+        border = BorderStroke(1.dp, scheme.tertiary.copy(alpha = 0.72f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
@@ -354,7 +355,7 @@ fun PhotographicScreenBanner(
                         .border(1.dp, Color.White.copy(alpha = 0.34f), RoundedCornerShape(19.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icon, contentDescription = title, tint = Color(0xFFFFD783), modifier = Modifier.size(31.dp))
+                    Icon(icon, contentDescription = title, tint = scheme.tertiary, modifier = Modifier.size(31.dp))
                 }
                 Column(
                     modifier = Modifier.weight(1f),
@@ -378,7 +379,7 @@ fun PhotographicScreenBanner(
                             .width(42.dp)
                             .height(3.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(Color(0xFFFFC857))
+                            .background(scheme.tertiary)
                     )
                 }
             }
