@@ -45,7 +45,6 @@ import com.example.ui.components.MonthPickerRow
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatTile as CompactStatTile
-import com.example.ui.theme.MaterialTheme.colorScheme.inversePrimary
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
