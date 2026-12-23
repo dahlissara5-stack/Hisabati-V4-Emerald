@@ -401,8 +401,8 @@ fun ExpensesScreen(
         ) { targetSubTab ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize().background(Brush.linearGradient(
-                    if (darkFinance) listOf(Color(0xFF071321), Color(0xFF101A35), Color(0xFF17152F), Color(0xFF081A25))
-                    else listOf(Color(0xFFF2F0FF), Color(0xFFEAF4FF), Color(0xFFF5F0FF), Color(0xFFEAF8F5))
+                    if (darkFinance) listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.colorScheme.surfaceContainer)
+                    else listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.colorScheme.surfaceContainer)
                 )),
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 136.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -450,7 +450,7 @@ fun ExpensesScreen(
                                     .fillMaxWidth()
                                     .background(
                                         Brush.linearGradient(
-                                            listOf(Color(0xFF9F234D), Color(0xFFE34F68), Color(0xFFF18A54))
+                                            listOf(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.error.copy(alpha = 0.86f), MaterialTheme.colorScheme.tertiary)
                                         )
                                     )
                                     .padding(horizontal = 16.dp, vertical = 16.dp),
@@ -517,7 +517,7 @@ fun ExpensesScreen(
                             border = BorderStroke(
                                 1.dp,
                                 Brush.linearGradient(
-                                    listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary, Color(0xFF7546E8))
+                                    listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary)
                                 )
                             ),
                             tonalElevation = 2.dp,
@@ -691,7 +691,7 @@ fun ExpensesScreen(
                                 shadowElevation = if (isSelected) 9.dp else 3.dp,
                                 border = if (isSelected) BorderStroke(
                                     2.dp,
-                                    Brush.linearGradient(listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary, Color(0xFF7546E8)))
+                                    Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary))
                                 ) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                                 modifier = Modifier
                                     .width(106.dp)
@@ -743,7 +743,7 @@ fun ExpensesScreen(
                                         Surface(
                                             modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
                                             shape = RoundedCornerShape(50),
-                                            color = Color(0xFF1677FF).copy(alpha = 0.92f),
+                                            color = MaterialTheme.colorScheme.primary,
                                             shadowElevation = 5.dp
                                         ) {
                                             Icon(
@@ -783,7 +783,7 @@ fun ExpensesScreen(
                             shape = MaterialTheme.shapes.large,
                             tonalElevation = 1.dp,
                             shadowElevation = 8.dp,
-                            border = BorderStroke(1.5.dp, Brush.linearGradient(listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary, Color(0xFF7546E8)))),
+                            border = BorderStroke(1.5.dp, Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary))),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(104.dp)
@@ -893,7 +893,7 @@ fun ExpensesScreen(
                                     shadowElevation = if (isChosen) 9.dp else 2.dp,
                                     border = if (isChosen) BorderStroke(
                                         2.dp,
-                                        Brush.linearGradient(listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary, Color(0xFF7546E8)))
+                                        Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary))
                                     ) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                                     modifier = Modifier
                                         .weight(1f)
@@ -914,7 +914,7 @@ fun ExpensesScreen(
                                             modifier = Modifier
                                                 .size(52.dp)
                                                 .background(
-                                                    Brush.linearGradient(listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary, Color(0xFF7546E8))),
+                                                    Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary)),
                                                     RoundedCornerShape(12.dp)
                                                 )
                                                 .padding(1.5.dp)
@@ -2110,7 +2110,7 @@ fun ExpensesScreen(
                             border = BorderStroke(
                                 1.dp,
                                 Brush.linearGradient(
-                                    listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary, Color(0xFF7546E8))
+                                    listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary)
                                 )
                             ),
                             shadowElevation = 6.dp
