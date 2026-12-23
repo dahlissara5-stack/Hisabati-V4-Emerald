@@ -34,20 +34,20 @@ fun FintechScreenHeader(
     val lightSurface = scheme.background.luminance() > 0.5f
     val colors = when {
         title.contains("الورشة") || title.contains("الخياطة") ->
-            listOf(Color(0xFF5632B8), Color(0xFF8B3FC7), Color(0xFF087F8C))
+            listOf(scheme.secondary, scheme.primary, scheme.tertiary)
         title.contains("التقارير") || title.contains("التحليلات") ->
-            listOf(Color(0xFF1746A2), Color(0xFF315FD0), Color(0xFF7046B8))
+            listOf(scheme.primary, scheme.secondary, scheme.tertiary)
         title.contains("المصروفات") || title.contains("المشتريات") ->
-            listOf(Color(0xFFB83252), Color(0xFFE15B43), Color(0xFFB97921))
+            listOf(scheme.error, scheme.tertiary, scheme.primary)
         title.contains("الديون") || title.contains("الالتزامات") ->
-            listOf(Color(0xFF9A4A18), Color(0xFFBE5B32), Color(0xFF8D3478))
+            listOf(scheme.tertiary, scheme.primary, scheme.secondary)
         title.contains("الميزانية") || title.contains("الادخار") ->
-            listOf(Color(0xFF087B59), Color(0xFF159B79), Color(0xFF2376A8))
+            listOf(scheme.primary, scheme.tertiary, scheme.secondary)
         title.contains("الخزينة") || title.contains("الحسابات") ->
-            listOf(Color(0xFF087C79), Color(0xFF167DA8), Color(0xFF3155A7))
+            listOf(scheme.secondary, scheme.tertiary, scheme.primary)
         title.contains("الأدوات") || title.contains("الإعدادات") ->
-            listOf(Color(0xFF344767), Color(0xFF315D91), Color(0xFF5946A4))
-        else -> listOf(Color(0xFF087B59), Color(0xFF167DA8), Color(0xFF3155A7))
+            listOf(scheme.secondary, scheme.primary, scheme.tertiary)
+        else -> listOf(scheme.primary, scheme.secondary, scheme.tertiary)
     }
     val gradient = if (lightSurface) colors else colors.map { color ->
         Color(
@@ -77,7 +77,7 @@ fun FintechScreenHeader(
             DimensionalGlyph(
                 icon = icon,
                 contentDescription = title,
-                tint = Color(0xFFFFD166),
+                tint = scheme.tertiary,
                 modifier = Modifier.size(52.dp)
             )
             Column(
@@ -100,7 +100,7 @@ fun FintechScreenHeader(
                 Surface(
                     modifier = Modifier.padding(top = 3.dp).size(width = 38.dp, height = 3.dp),
                     shape = RoundedCornerShape(50),
-                    color = Color(0xFFFFD166)
+                    color = scheme.tertiary
                 ) {}
             }
             if (action != null) action()
