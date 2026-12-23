@@ -422,24 +422,39 @@ fun SandooqiBottomNav(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            visibleTabs.take(2).forEach { tab ->
-                val selected = selectedTab == tab ||
-                    (tab == MainNavTab.EXPENSES && selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.DEBTS, MainNavTab.BUDGET))
+            if (familyEntryOnlyMode) {
                 NavPrimaryItem(
-                    tab = tab,
-                    selected = selected,
+                    tab = MainNavTab.EXPENSES,
+                    selected = true,
                     iconStyle = iconStyle,
                     language = language,
                     modifier = Modifier.weight(1f),
-                    onClick = { onSelectTab(tab) }
+                    onClick = { onSelectTab(MainNavTab.EXPENSES) }
                 )
-            }
+            } else {
+                Row(
+                    modifier = Modifier.weight(2f),
+                    horizontalArrangement = Arrangement.spacedBy(1.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    visibleTabs.take(2).forEach { tab ->
+                        val selected = selectedTab == tab ||
+                            (tab == MainNavTab.EXPENSES && selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.DEBTS, MainNavTab.BUDGET))
+                        NavPrimaryItem(
+                            tab = tab,
+                            selected = selected,
+                            iconStyle = iconStyle,
+                            language = language,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onSelectTab(tab) }
+                        )
+                    }
+                }
 
-            if (!familyEntryOnlyMode) {
                 Surface(
                     onClick = onQuickAdd,
                     modifier = Modifier
-                        .weight(1.12f)
+                        .weight(1f)
                         .height(66.dp)
                         .testTag("nav_quick_add_button"),
                     shape = RoundedCornerShape(22.dp),
@@ -475,19 +490,25 @@ fun SandooqiBottomNav(
                         }
                     }
                 }
-            }
 
-            visibleTabs.drop(2).forEach { tab ->
-                val selected = selectedTab == tab ||
-                    (tab == MainNavTab.EXPENSES && selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.DEBTS, MainNavTab.BUDGET))
-                NavPrimaryItem(
-                    tab = tab,
-                    selected = selected,
-                    iconStyle = iconStyle,
-                    language = language,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onSelectTab(tab) }
-                )
+                Row(
+                    modifier = Modifier.weight(2f),
+                    horizontalArrangement = Arrangement.spacedBy(1.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    visibleTabs.drop(2).forEach { tab ->
+                        val selected = selectedTab == tab ||
+                            (tab == MainNavTab.EXPENSES && selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.DEBTS, MainNavTab.BUDGET))
+                        NavPrimaryItem(
+                            tab = tab,
+                            selected = selected,
+                            iconStyle = iconStyle,
+                            language = language,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onSelectTab(tab) }
+                        )
+                    }
+                }
             }
         }
     }
