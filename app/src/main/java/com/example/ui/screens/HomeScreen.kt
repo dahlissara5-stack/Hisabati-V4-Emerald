@@ -88,8 +88,9 @@ private fun HomeScreenCircular(
     val privacy = state.settings.privacyMode
     val report = state.currentReport
     val total = report.family.balanceCents + report.sewing.balanceCents + state.totalSavingsCents
-    val blue = HotBlue
-    val gold = GoldAccent
+    val scheme = MaterialTheme.colorScheme
+    val blue = scheme.primary
+    val gold = scheme.tertiary
     // Presentation-only summary: match the modern dashboard's expense scope.
     val expenseBreakdown = state.transactions
         .filter {
@@ -140,7 +141,7 @@ private fun HomeScreenCircular(
                         .size(48.dp)
                         .shadow(8.dp, CircleShape)
                         .background(
-                            Brush.linearGradient(listOf(blue, VividViolet)),
+                            Brush.linearGradient(listOf(scheme.primary, scheme.secondary)),
                             CircleShape
                         )
                         .border(1.dp, Color.White.copy(alpha = 0.55f), CircleShape),
@@ -167,7 +168,7 @@ private fun HomeScreenCircular(
                 Box(
                     modifier = Modifier.background(
                         Brush.linearGradient(
-                            colors = listOf(Color(0xFF0878F9), Color(0xFF1746C8), Color(0xFF5228B8)),
+                            colors = listOf(scheme.primary, scheme.secondary, scheme.tertiary),
                             start = Offset(0f, 0f),
                             end = Offset(900f, 700f)
                         )
@@ -667,7 +668,7 @@ private fun HomeScreenModern(
                     Surface(
                         modifier = Modifier.weight(1f).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                         shape = RoundedCornerShape(16.dp),
-                        color = ExpenseRed.copy(alpha = 0.075f),
+                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.075f),
                         border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.18f))
                     ) {
                         Column(
@@ -683,7 +684,7 @@ private fun HomeScreenModern(
                                 cents = spentSoFar,
                                 privacyMode = privacy,
                                 style = MaterialTheme.typography.titleSmall,
-                                color = ExpenseRed
+                                color = MaterialTheme.colorScheme.error
                             )
                         }
                     }
@@ -840,7 +841,7 @@ private fun HomeScreenModern(
                         ) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text("هذا الشهر", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                MoneyText(currentPeriodExpenses, privacy, style = MaterialTheme.typography.titleSmall, color = ExpenseRed)
+                                MoneyText(currentPeriodExpenses, privacy, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text("الشهر السابق", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -858,8 +859,8 @@ private fun HomeScreenModern(
                             fontWeight = FontWeight.SemiBold,
                             color = when {
                                 previousPeriodExpenses <= 0L -> MaterialTheme.colorScheme.onSurfaceVariant
-                                expenseChangePct != null && expenseChangePct > 0 -> ExpenseRed
-                                expenseChangePct != null && expenseChangePct < 0 -> IncomeGreen
+                                expenseChangePct != null && expenseChangePct > 0 -> MaterialTheme.colorScheme.error
+                                expenseChangePct != null && expenseChangePct < 0 -> MaterialTheme.colorScheme.secondary
                                 else -> MaterialTheme.colorScheme.onSurface
                             }
                         )
@@ -869,15 +870,15 @@ private fun HomeScreenModern(
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(18.dp),
-                        color = GoldAccent.copy(alpha = 0.07f),
-                        border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.25f))
+                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.32f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f))
                     ) {
                         Column(
                             modifier = Modifier.padding(13.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.QueryStats, contentDescription = null, tint = GoldAccent)
+                                Icon(Icons.Rounded.QueryStats, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
                                 Spacer(Modifier.width(7.dp))
                                 Text(
                                     "بنود تستحق الانتباه",
@@ -903,7 +904,7 @@ private fun HomeScreenModern(
                                         Text(
                                             if (pct == null) "إنفاق جديد خلال هذه الفترة" else "زيادة $pct% عن الفترة السابقة",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = ExpenseRed
+                                            color = MaterialTheme.colorScheme.error
                                         )
                                     }
                                     Text(
@@ -911,7 +912,7 @@ private fun HomeScreenModern(
                                         modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = ExpenseRed
+                                        color = MaterialTheme.colorScheme.error
                                     )
                                 }
                             }
@@ -932,13 +933,13 @@ private fun HomeScreenModern(
                     )
                     AdvisorAlertRow(
                         text = "الرصيد المتوقع بعد 7 أيام: ${MoneyFormat.formatDzd(state.familyForecast7Days.projectedBalanceCents, privacy)}",
-                        color = if (state.familyForecast7Days.projectedBalanceCents >= 0L) IncomeGreen else ExpenseRed,
+                        color = if (state.familyForecast7Days.projectedBalanceCents >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
                         onClick = { viewModel.selectTab(MainNavTab.DEBTS) },
                         privacy = privacy
                     )
                     AdvisorAlertRow(
                         text = "الرصيد المتوقع بعد 30 يوماً: ${MoneyFormat.formatDzd(state.familyForecast30Days.projectedBalanceCents, privacy)}",
-                        color = if (state.familyForecast30Days.projectedBalanceCents >= 0L) IncomeGreen else ExpenseRed,
+                        color = if (state.familyForecast30Days.projectedBalanceCents >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
                         onClick = { viewModel.selectTab(MainNavTab.DEBTS) },
                         privacy = privacy
                     )
@@ -954,7 +955,7 @@ private fun HomeScreenModern(
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text("التزامات وديون متوقعة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    MoneyText(monthEndForecast.scheduledOutflowsCents, privacy, style = MaterialTheme.typography.titleSmall, color = ExpenseRed)
+                                    MoneyText(monthEndForecast.scheduledOutflowsCents, privacy, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
                                 }
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text("تحصيلات مسجلة متوقعة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -967,14 +968,14 @@ private fun HomeScreenModern(
                     if (forecastAtRisk) {
                         AdvisorAlertRow(
                             text = "تنبيه: قد يصبح الرصيد العائلي سالباً خلال فترة التوقع؛ راجع الديون والالتزامات قبل إضافة مصروفات جديدة.",
-                            color = ExpenseRed,
+                            color = MaterialTheme.colorScheme.error,
                             onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
                         )
                     }
                     if (overdueCreditors > 0) {
                         AdvisorAlertRow(
                             text = "لديك $overdueCreditors ديون متأخرة السداد تستحق المراجعة.",
-                            color = ExpenseRed,
+                            color = MaterialTheme.colorScheme.error,
                             onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
                         )
                     }
@@ -987,7 +988,7 @@ private fun HomeScreenModern(
                     if (overdueOrders > 0) {
                         AdvisorAlertRow(
                             text = "هناك $overdueOrders طلبيات تجاوزت موعد التسليم؛ حدّث مواعيدها أو سجّل إنجازها.",
-                            color = ExpenseRed,
+                            color = MaterialTheme.colorScheme.error,
                             onClick = { viewModel.selectTab(MainNavTab.SEWING) }
                         )
                     }
