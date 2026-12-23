@@ -1108,7 +1108,7 @@ private fun BudgetReserveSummaryCard(
                     title = "المخصص حالياً",
                     amount = reservedCents,
                     privacy = privacy,
-                    accent = GoldAccent,
+                    accent = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.weight(1f)
                 )
                 BudgetReserveMetric(
