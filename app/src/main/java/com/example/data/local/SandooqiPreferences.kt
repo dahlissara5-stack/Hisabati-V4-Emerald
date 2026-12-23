@@ -1,7 +1,7 @@
 package com.example.data.local
 
 import android.content.Context
-import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.booleanPreferencesKey\nimport androidx.datastore.preferences.core.longPreferencesKey\nimport androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -14,7 +14,7 @@ import com.example.domain.SewingMachine
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.Flow\nimport kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.CancellationException
@@ -53,7 +53,7 @@ data class SandooqiSettings(
 
 class SandooqiPreferences(private val context: Context) {
     private object Keys {
-        val DARK_MODE = booleanPreferencesKey("dark_mode")
+        val DARK_MODE = booleanPreferencesKey("dark_mode")\n        val AUTOMATIC_DRIVE_BACKUP_ENABLED = booleanPreferencesKey("automatic_drive_backup_enabled")\n        val AUTOMATIC_DRIVE_BACKUP_STATUS = stringPreferencesKey("automatic_drive_backup_status")\n        val AUTOMATIC_DRIVE_BACKUP_LAST_SUCCESS = longPreferencesKey("automatic_drive_backup_last_success")
         val LANGUAGE = stringPreferencesKey("app_language")
         val THEME_STYLE = stringPreferencesKey("theme_style_v2")
         val FONT_FAMILY = stringPreferencesKey("font_family")
@@ -168,7 +168,7 @@ class SandooqiPreferences(private val context: Context) {
         )
     }
 
-    suspend fun setLanguage(language: String) {
+    suspend fun isAutomaticDriveBackupEnabled(): Boolean =\n        context.sandooqiDataStore.data.map { it[Keys.AUTOMATIC_DRIVE_BACKUP_ENABLED] ?: false }.first()\n\n    suspend fun setAutomaticDriveBackupEnabled(enabled: Boolean) {\n        context.sandooqiDataStore.edit { it[Keys.AUTOMATIC_DRIVE_BACKUP_ENABLED] = enabled }\n    }\n\n    suspend fun setAutomaticDriveBackupStatus(status: String) {\n        context.sandooqiDataStore.edit { it[Keys.AUTOMATIC_DRIVE_BACKUP_STATUS] = status }\n    }\n\n    suspend fun setAutomaticDriveBackupSuccess(timestamp: Long) {\n        context.sandooqiDataStore.edit {\n            it[Keys.AUTOMATIC_DRIVE_BACKUP_LAST_SUCCESS] = timestamp\n            it[Keys.AUTOMATIC_DRIVE_BACKUP_STATUS] = "ready"\n        }\n    }\n\n    suspend fun getAutomaticDriveBackupStatus(): String =\n        context.sandooqiDataStore.data.map { it[Keys.AUTOMATIC_DRIVE_BACKUP_STATUS] ?: "off" }.first()\n\n    suspend fun getAutomaticDriveBackupLastSuccess(): Long? =\n        context.sandooqiDataStore.data.map { it[Keys.AUTOMATIC_DRIVE_BACKUP_LAST_SUCCESS] }.first()\n\n    suspend fun setLanguage(language: String) {
         val safeLanguage = language.takeIf { it in setOf("ar", "fr", "en") } ?: "ar"
         context.sandooqiDataStore.edit { it[Keys.LANGUAGE] = safeLanguage }
     }
