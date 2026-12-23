@@ -62,28 +62,43 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardShape = MaterialTheme.shapes.large
+    val cardShape = RoundedCornerShape(24.dp)
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val resolvedBorder = if (borderColor == MaterialTheme.colorScheme.outline) {
-        MaterialTheme.colorScheme.outline.copy(alpha = if (lightSurface) 0.90f else 0.75f)
+        MaterialTheme.colorScheme.outline.copy(alpha = if (lightSurface) 0.62f else 0.72f)
     } else {
         borderColor
     }
-    Surface(
-        shape = cardShape,
-        color = containerColor,
-        tonalElevation = if (lightSurface) 2.dp else 1.dp,
-        shadowElevation = if (lightSurface) 8.dp else 3.dp,
-        border = BorderStroke(1.dp, resolvedBorder.copy(alpha = if (lightSurface) 0.96f else 0.88f)),
-        modifier = modifier.fillMaxWidth()
+    val royalEdge = Brush.linearGradient(
+        if (lightSurface) {
+            listOf(Color(0xFF8BDCC0), Color(0xFFB8C9FF), Color(0xFFFFD98A), Color(0xFF8BDCC0))
+        } else {
+            listOf(Color(0xFF1C8D70), Color(0xFF4269B8), Color(0xFF9A702B), Color(0xFF1C8D70))
+        }
+    )
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(if (lightSurface) 11.dp else 5.dp, cardShape)
+            .background(royalEdge, cardShape)
+            .padding(1.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp)
-                .animateContentSize(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)),
-            content = content
-        )
+        Surface(
+            shape = cardShape,
+            color = containerColor,
+            tonalElevation = if (lightSurface) 2.dp else 1.dp,
+            shadowElevation = 0.dp,
+            border = BorderStroke(0.7.dp, resolvedBorder),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 17.dp, vertical = 16.dp)
+                    .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)),
+                content = content
+            )
+        }
     }
 }
 
