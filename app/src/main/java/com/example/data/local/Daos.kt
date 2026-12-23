@@ -103,6 +103,8 @@ interface CreditorDebtDao {
 
 @Dao
 interface ObligationDao {
+    @Query("SELECT * FROM obligations")
+    suspend fun getAll(): List<ObligationEntity>
     @Query("SELECT * FROM obligations ORDER BY id DESC")
     fun observeAll(): Flow<List<ObligationEntity>>
 
@@ -127,6 +129,8 @@ interface ObligationDao {
 
 @Dao
 interface FacPlanDao {
+    @Query("SELECT * FROM fac_plans")
+    suspend fun getAll(): List<FacPlanEntity>
     @Query("SELECT * FROM fac_plans ORDER BY id DESC")
     fun observeAll(): Flow<List<FacPlanEntity>>
 
@@ -151,6 +155,8 @@ interface FacPlanDao {
 
 @Dao
 interface SavingsGoalDao {
+    @Query("SELECT * FROM savings_goals")
+    suspend fun getAll(): List<SavingsGoalEntity>
     @Query("SELECT * FROM savings_goals ORDER BY id ASC")
     fun observeAll(): Flow<List<SavingsGoalEntity>>
 
@@ -175,6 +181,8 @@ interface SavingsGoalDao {
 
 @Dao
 interface SeasonalBudgetDao {
+    @Query("SELECT * FROM seasonal_budgets")
+    suspend fun getAll(): List<SeasonalBudgetEntity>
     @Query("SELECT * FROM seasonal_budgets ORDER BY targetYM ASC, id DESC")
     fun observeAll(): Flow<List<SeasonalBudgetEntity>>
 
@@ -293,6 +301,8 @@ interface SewServiceDao {
 
 @Dao
 interface SewProjectDao {
+    @Query("SELECT * FROM sew_projects")
+    suspend fun getAll(): List<SewProjectEntity>
     @Query("SELECT * FROM sew_projects ORDER BY dateISO DESC, id DESC")
     fun observeAll(): Flow<List<SewProjectEntity>>
     @Query("SELECT * FROM sew_projects WHERE id = :id LIMIT 1")
@@ -325,6 +335,8 @@ interface SewProjectDao {
 
 @Dao
 interface SewMaterialDao {
+    @Query("SELECT * FROM sew_materials")
+    suspend fun getAll(): List<SewMaterialEntity>
     @Query("SELECT * FROM sew_materials ORDER BY id DESC")
     fun observeAll(): Flow<List<SewMaterialEntity>>
 
@@ -352,6 +364,8 @@ interface SewMaterialDao {
 
 @Dao
 interface SewingPatternDao {
+    @Query("SELECT * FROM sewing_patterns")
+    suspend fun getAll(): List<SewingPatternEntity>
     @Query("SELECT * FROM sewing_patterns ORDER BY addedAt DESC, id DESC")
     fun observeAll(): Flow<List<SewingPatternEntity>>
 
@@ -397,6 +411,8 @@ interface CustomerMeasurementDao {
 
 @Dao
 interface MarketItemDao {
+    @Query("SELECT * FROM market_items")
+    suspend fun getAll(): List<MarketItemEntity>
     @Query("SELECT * FROM market_items ORDER BY isDone ASC, id DESC")
     fun observeAll(): Flow<List<MarketItemEntity>>
 
@@ -424,6 +440,8 @@ interface MarketItemDao {
 
 @Dao
 interface PriceCheckDao {
+    @Query("SELECT * FROM price_checks")
+    suspend fun getAll(): List<PriceCheckEntity>
     @Query("SELECT * FROM price_checks ORDER BY dateISO DESC, id DESC")
     fun observeAll(): Flow<List<PriceCheckEntity>>
 
@@ -442,6 +460,8 @@ interface PriceCheckDao {
 
 @Dao
 interface WarrantyDao {
+    @Query("SELECT * FROM warranties")
+    suspend fun getAll(): List<WarrantyEntity>
     @Query("SELECT * FROM warranties ORDER BY expiryDateISO ASC, id DESC")
     fun observeAll(): Flow<List<WarrantyEntity>>
 
@@ -482,6 +502,8 @@ interface MonthRecordDao {
 
 @Dao
 interface BudgetEnvelopeDao {
+    @Query("SELECT * FROM budget_envelope_movements ORDER BY id ASC")
+    suspend fun getAllMovements(): List<BudgetEnvelopeMovementEntity>
     @Query("SELECT COUNT(*) FROM budget_envelope_movements WHERE transactionId = :transactionId")
     suspend fun countMovementsForTransaction(transactionId: Long): Int
 
