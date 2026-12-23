@@ -8,6 +8,7 @@ on:
       - feature/hisabati-v5-emerald-vision
       - fix/month-close-deficit-carryover
       - feature/automatic-drive-backup
+      - design/royal-visual-refresh
       - feature/smart-debt-management-center
   workflow_dispatch:
 
