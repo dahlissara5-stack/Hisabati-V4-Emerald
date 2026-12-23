@@ -447,7 +447,8 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                             familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
                             iconStyle = state.settings.iconStyle,
                             language = state.settings.language,
-                            modifier = Modifier.fillMaxWidth(0.96f).padding(vertical = 2.dp)
+                            modifier = Modifier.fillMaxWidth(0.98f).padding(vertical = 3.dp),
+                            onQuickAdd = { viewModel.setQuickAddSheet(true) }
                         )
                     }
                     }
@@ -460,7 +461,10 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     .background(MaterialTheme.colorScheme.background)
                     .padding(innerPadding)
             ) {
-                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+                SectionAtmosphereBackground(
+                    tab = state.selectedTab,
+                    darkMode = state.settings.darkMode
+                )
                 AnimatedContent(
                     targetState = state.selectedTab,
                     transitionSpec = {
@@ -598,7 +602,7 @@ private fun SectionAtmosphereBackground(
                     listOf(
                         MaterialTheme.colorScheme.background,
                         MaterialTheme.colorScheme.surface,
-                        accent.copy(alpha = if (darkMode) 0.055f else 0.035f)
+                        accent.copy(alpha = if (darkMode) 0.105f else 0.075f)
                     )
                 )
             )
