@@ -952,7 +952,7 @@ private fun AccountBalanceCard(
                         fontFamily = com.example.ui.theme.AlexandriaDisplayFontFamily,
                         fontFeatureSettings = "tnum"
                     ),
-                    color = if (isNegative) ExpenseRed else accentColor,
+                    color = if (isNegative) MaterialTheme.colorScheme.error else accentColor,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     maxLines = 1,
                     softWrap = false,
@@ -1115,7 +1115,7 @@ private fun BudgetReserveSummaryCard(
                     title = "المصروف هذا الشهر",
                     amount = spentThisMonthCents,
                     privacy = privacy,
-                    accent = ExpenseRed,
+                    accent = MaterialTheme.colorScheme.error,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -1143,7 +1143,7 @@ private fun BudgetReserveSummaryCard(
                             fontWeight = FontWeight.ExtraBold,
                             fontFeatureSettings = "tnum"
                         ),
-                        color = if (availableCents >= 0L) IncomeGreen else ExpenseRed,
+                        color = if (availableCents >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -1243,7 +1243,7 @@ private fun FamilyBalanceAuditCard(
                     MoneyFormat.formatDzd(kotlin.math.abs(amount), privacy).let { if (amount < 0L) "−$it" else it }, modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                     fontWeight = FontWeight.Bold,
-                    color = if (amount < 0L) ExpenseRed else IncomeGreen
+                    color = if (amount < 0L) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary
                 )
             }
             if (index != rows.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.20f))
@@ -1405,11 +1405,11 @@ private fun FinancialAuditPanel(
             if (hasRun) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("نتيجة الفحص", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Text(issues.size.toString() + " ملاحظة", color = if (issues.isEmpty()) IncomeGreen else MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold)
+                    Text(issues.size.toString() + " ملاحظة", color = if (issues.isEmpty()) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold)
                 }
                 if (issues.isEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = IncomeGreen)
+                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                         Spacer(Modifier.width(8.dp))
                         Text("لم نعثر على مؤشرات واضحة لأخطاء ضمن الفحوص الحالية.", style = MaterialTheme.typography.bodyMedium)
                     }
