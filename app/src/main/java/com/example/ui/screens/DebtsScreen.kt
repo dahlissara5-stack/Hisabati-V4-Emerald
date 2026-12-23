@@ -1043,7 +1043,7 @@ fun DebtsScreen(
                                     ) {
                                         Text(
                                             if (isRec) "له" else "عليه",
-                                            color = MaterialTheme.colorScheme.onSurface,
+                                            color = if (isRec) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onErrorContainer,
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.ExtraBold,
                                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
