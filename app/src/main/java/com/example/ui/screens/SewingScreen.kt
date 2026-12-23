@@ -44,7 +44,6 @@ import com.example.ui.screens.sewing.sewingOrdersItems
 import com.example.ui.screens.sewing.sewingWorkshopItems
 import com.example.ui.screens.sewing.sewingMaintenanceItems
 import com.example.ui.screens.sewing.sewingToolsItems
-import com.example.ui.theme.MaterialTheme.colorScheme.error
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
