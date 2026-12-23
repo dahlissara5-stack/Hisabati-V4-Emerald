@@ -577,6 +577,36 @@ private fun NavPrimaryItem(
     }
 }
 
+
+private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): ImageVector {
+    if (iconStyle == "modern") {
+        return when (tab) {
+            MainNavTab.HOME -> Icons.Rounded.Dashboard
+            MainNavTab.TREASURY -> Icons.Rounded.AccountBalance
+            MainNavTab.SEWING -> Icons.Rounded.ContentCut
+            MainNavTab.REPORTS -> Icons.Rounded.Insights
+            MainNavTab.EXPENSES -> Icons.Rounded.CreditCard
+            MainNavTab.DEBTS -> Icons.Rounded.RequestQuote
+            MainNavTab.BUDGET -> Icons.Rounded.Savings
+            MainNavTab.TOOLS -> Icons.Rounded.Tune
+        }
+    }
+    val useRounded = when (iconStyle) {
+        "rounded" -> true
+        "outlined" -> false
+        else -> selected
+    }
+    return when (tab) {
+        MainNavTab.HOME -> if (useRounded) Icons.Rounded.Home else Icons.Outlined.Home
+        MainNavTab.TREASURY -> if (useRounded) Icons.Rounded.AccountBalanceWallet else Icons.Outlined.AccountBalanceWallet
+        MainNavTab.EXPENSES, MainNavTab.DEBTS -> if (useRounded) Icons.Rounded.CreditCard else Icons.Outlined.CreditCard
+        MainNavTab.BUDGET -> if (useRounded) Icons.Rounded.Savings else Icons.Outlined.Savings
+        MainNavTab.SEWING -> if (useRounded) Icons.Rounded.ReceiptLong else Icons.Outlined.ReceiptLong
+        MainNavTab.REPORTS -> if (useRounded) Icons.Rounded.BarChart else Icons.Outlined.BarChart
+        MainNavTab.TOOLS -> if (useRounded) Icons.Rounded.Settings else Icons.Outlined.Settings
+    }
+}
+
 private fun bottomNavLabel(tab: MainNavTab, language: String): String {
     if (tab == MainNavTab.EXPENSES) {
         return when (language) {
