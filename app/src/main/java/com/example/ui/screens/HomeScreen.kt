@@ -1379,7 +1379,7 @@ private fun HomeAccountTile(
                         Text("أرصدة الحسابات", color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f), style = MaterialTheme.typography.labelSmall)
                         MoneyText(accountBalance ?: amount, privacy, color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelLarge)
                     }
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B4264)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("إجمالي المدخرات", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelSmall)
                         MoneyText(savingsAmount ?: 0L, privacy, color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelLarge)
                     }
@@ -1395,7 +1395,7 @@ private fun BalanceEnergyOrb(modifier: Modifier = Modifier) {
         modifier = modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primary),
         contentAlignment = Alignment.Center
     ) {
-        Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = "الثروة الإجمالية", tint = Color.White, modifier = Modifier.size(28.dp))
+        Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = "الثروة الإجمالية", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(28.dp))
     }
 }
 
@@ -1404,8 +1404,8 @@ private fun HomeDashboardBanner(monthLabel: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        color = Color(0xFF102D49),
-        border = BorderStroke(1.dp, Color(0xFF168BFF))
+        color = MaterialTheme.colorScheme.primaryContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
     ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
@@ -1414,20 +1414,20 @@ private fun HomeDashboardBanner(monthLabel: String) {
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFF8FE7D0), modifier = Modifier.size(17.dp))
-                    Text("حساباتي V4 Emerald", color = Color(0xFF8FE7D0), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(17.dp))
+                    Text("حساباتي V4 Emerald", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 }
-                Text("لوحة التحكم", color = Color.White, fontFamily = AlexandriaDisplayFontFamily, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                Text("نظرة واضحة على أموالك وأعمالك", color = Color(0xFFB8D8F5), style = MaterialTheme.typography.bodySmall)
-                Surface(shape = RoundedCornerShape(9.dp), color = Color(0xFF1B4264)) {
+                Text("لوحة التحكم", color = MaterialTheme.colorScheme.onPrimaryContainer, fontFamily = AlexandriaDisplayFontFamily, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                Text("نظرة واضحة على أموالك وأعمالك", color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f), style = MaterialTheme.typography.bodySmall)
+                Surface(shape = RoundedCornerShape(9.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)) {
                     Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Color(0xFF8FE7D0), modifier = Modifier.size(14.dp))
-                        Text(monthLabel, color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(14.dp))
+                        Text(monthLabel, color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     }
                 }
             }
-            Box(Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF168BFF)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = Color.White, modifier = Modifier.size(34.dp))
+            Box(Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(34.dp))
             }
         }
     }
