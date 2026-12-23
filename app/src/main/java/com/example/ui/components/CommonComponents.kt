@@ -72,9 +72,9 @@ fun SandooqiCard(
     Surface(
         shape = cardShape,
         color = containerColor,
-        tonalElevation = 0.dp,
-        shadowElevation = if (lightSurface) 2.dp else 0.dp,
-        border = BorderStroke(1.dp, resolvedBorder),
+        tonalElevation = if (lightSurface) 2.dp else 1.dp,
+        shadowElevation = if (lightSurface) 8.dp else 3.dp,
+        border = BorderStroke(1.dp, resolvedBorder.copy(alpha = if (lightSurface) 0.96f else 0.88f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(

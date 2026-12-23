@@ -1453,7 +1453,9 @@ private fun HomeFeatureTile(
         modifier = modifier.heightIn(min = 76.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.5f))
+        tonalElevation = 2.dp,
+        shadowElevation = 6.dp,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.62f))
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
             Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(accent), contentAlignment = Alignment.Center) {
@@ -1488,9 +1490,9 @@ private fun HomeMetricCard(
         modifier = modifier.heightIn(min = 132.dp),
         shape = RoundedCornerShape(17.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.48f)),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.58f)),
+        tonalElevation = 2.dp,
+        shadowElevation = 7.dp
     ) {
         Column(
             Modifier.fillMaxWidth().padding(13.dp),
