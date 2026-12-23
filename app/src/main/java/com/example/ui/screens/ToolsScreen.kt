@@ -70,8 +70,8 @@ fun ToolsScreen(
     val toolsTabAccent = when (subTab) {
         0 -> MaterialTheme.colorScheme.tertiary
         1 -> MaterialTheme.colorScheme.primary
-        2 -> com.example.ui.theme.IncomeGreen
-        else -> ExpenseRed
+        2 -> MaterialTheme.colorScheme.secondary
+        else -> MaterialTheme.colorScheme.error
     }
 
     // Simulator & Quick buttons state
