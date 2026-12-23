@@ -234,10 +234,10 @@ private fun HomeScreenCircular(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
                     HomeCircleAction("الحركة المالية", Icons.Rounded.SwapHoriz, blue) { viewModel.selectTab(MainNavTab.EXPENSES) }
                     HomeCircleAction("السندات", Icons.Rounded.ReceiptLong, gold) { viewModel.selectTab(MainNavTab.TREASURY) }
-                    HomeCircleAction("الأرصدة الافتتاحية", Icons.Rounded.AccountBalance, VividViolet) { viewModel.selectTab(MainNavTab.TREASURY) }
+                    HomeCircleAction("الأرصدة الافتتاحية", Icons.Rounded.AccountBalance, MaterialTheme.colorScheme.primary) { viewModel.selectTab(MainNavTab.TREASURY) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
-                    HomeCircleAction("المشتريات", Icons.Rounded.ShoppingCart, VividCoral) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    HomeCircleAction("المشتريات", Icons.Rounded.ShoppingCart, MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.EXPENSES) }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -252,7 +252,7 @@ private fun HomeScreenCircular(
                         ) {
                             Box(
                                 Modifier.background(
-                                    Brush.linearGradient(listOf(Color(0xFF22B8FF), Color(0xFF075DE8), Color(0xFF4A35D5)))
+                                    Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary))
                                 ),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -264,9 +264,9 @@ private fun HomeScreenCircular(
                     HomeCircleAction("الديون", Icons.Rounded.Groups, gold) { viewModel.selectTab(MainNavTab.DEBTS) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
-                    HomeCircleAction("المبيعات", Icons.Rounded.PointOfSale, IncomeGreen) { viewModel.selectTab(MainNavTab.SEWING) }
-                    HomeCircleAction("التقارير", Icons.Rounded.BarChart, VividViolet) { viewModel.selectTab(MainNavTab.REPORTS) }
-                    HomeCircleAction("المزيد", Icons.Rounded.MoreHoriz, HotBlue) { viewModel.selectTab(MainNavTab.TOOLS) }
+                    HomeCircleAction("المبيعات", Icons.Rounded.PointOfSale, MaterialTheme.colorScheme.secondary) { viewModel.selectTab(MainNavTab.SEWING) }
+                    HomeCircleAction("التقارير", Icons.Rounded.BarChart, MaterialTheme.colorScheme.primary) { viewModel.selectTab(MainNavTab.REPORTS) }
+                    HomeCircleAction("المزيد", Icons.Rounded.MoreHoriz, MaterialTheme.colorScheme.primary) { viewModel.selectTab(MainNavTab.TOOLS) }
                 }
             }
         }
@@ -282,12 +282,12 @@ private fun HomeScreenCircular(
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("نظرة مالية سريعة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HomeMetricCard("المصروفات", report.combinedRecordedExpenseCents, privacy, ExpenseRed, Icons.Rounded.TrendingDown, Modifier.weight(1f))
-                    HomeMetricCard("تنظيم الميزانية", state.settings.monthlyFamilyBudgetCents, privacy, IncomeGreen, Icons.Rounded.Savings, Modifier.weight(1f))
+                    HomeMetricCard("المصروفات", report.combinedRecordedExpenseCents, privacy, MaterialTheme.colorScheme.error, Icons.Rounded.TrendingDown, Modifier.weight(1f))
+                    HomeMetricCard("تنظيم الميزانية", state.settings.monthlyFamilyBudgetCents, privacy, MaterialTheme.colorScheme.secondary, Icons.Rounded.Savings, Modifier.weight(1f))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HomeMetricCard("إيرادات العائلة", report.family.externalIncomeCents, privacy, IncomeGreen, Icons.Rounded.TrendingUp, Modifier.weight(1f))
-                    HomeMetricCard("الديون والالتزامات", state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy, GoldAccent, Icons.Rounded.ReceiptLong, Modifier.weight(1f))
+                    HomeMetricCard("إيرادات العائلة", report.family.externalIncomeCents, privacy, MaterialTheme.colorScheme.secondary, Icons.Rounded.TrendingUp, Modifier.weight(1f))
+                    HomeMetricCard("الديون والالتزامات", state.openHomeAndBillDebtsCents + state.unpaidObligationsCents, privacy, MaterialTheme.colorScheme.tertiary, Icons.Rounded.ReceiptLong, Modifier.weight(1f))
                 }
             }
         }
@@ -480,7 +480,7 @@ private fun HomeScreenModern(
                     accountBalance = accountBalancesCents,
                     savingsAmount = state.totalSavingsCents,
                     privacy = privacy,
-                    accent = IncomeGreen,
+                    accent = MaterialTheme.colorScheme.secondary,
                     icon = Icons.Rounded.AccountBalanceWallet,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 174.dp)
                 ) { viewModel.selectTab(MainNavTab.TREASURY) }
@@ -492,7 +492,7 @@ private fun HomeScreenModern(
                         label = "المصروفات",
                         amount = rep.combinedRecordedExpenseCents,
                         privacy = privacy,
-                        accent = ExpenseRed,
+                        accent = MaterialTheme.colorScheme.error,
                         icon = Icons.Rounded.TrendingDown,
                         modifier = Modifier.weight(1f).heightIn(min = 146.dp)
                     ) { viewModel.selectTab(MainNavTab.EXPENSES) }
@@ -500,7 +500,7 @@ private fun HomeScreenModern(
                         label = "الديون",
                         amount = state.openHomeAndBillDebtsCents + state.unpaidObligationsCents,
                         privacy = privacy,
-                        accent = GoldAccent,
+                        accent = MaterialTheme.colorScheme.tertiary,
                         icon = Icons.Rounded.ReceiptLong,
                         modifier = Modifier.weight(1f).heightIn(min = 146.dp)
                     ) { viewModel.selectTab(MainNavTab.DEBTS) }
@@ -528,12 +528,12 @@ private fun HomeScreenModern(
                     Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    HomeFeatureTile("الخياطة", Icons.Rounded.ContentCut, VividViolet, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.SEWING) }
-                    HomeFeatureTile("الخزينة", Icons.Rounded.AccountBalanceWallet, EmeraldBright, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.TREASURY) }
-                    HomeFeatureTile("المعاملات", Icons.Rounded.SwapHoriz, HotBlue, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.EXPENSES) }
-                    HomeFeatureTile("مصروف العائلة", Icons.Rounded.Groups, VividCoral, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.EXPENSES) }
-                    HomeFeatureTile("التقارير", Icons.Rounded.BarChart, VividGold, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.REPORTS) }
-                    HomeFeatureTile("تنظيم الميزانية", Icons.Rounded.Savings, VividTeal, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.BUDGET) }
+                    HomeFeatureTile("الخياطة", Icons.Rounded.ContentCut, MaterialTheme.colorScheme.primary, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.SEWING) }
+                    HomeFeatureTile("الخزينة", Icons.Rounded.AccountBalanceWallet, MaterialTheme.colorScheme.secondary, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.TREASURY) }
+                    HomeFeatureTile("المعاملات", Icons.Rounded.SwapHoriz, MaterialTheme.colorScheme.primary, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    HomeFeatureTile("مصروف العائلة", Icons.Rounded.Groups, MaterialTheme.colorScheme.error, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    HomeFeatureTile("التقارير", Icons.Rounded.BarChart, MaterialTheme.colorScheme.tertiary, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.REPORTS) }
+                    HomeFeatureTile("تنظيم الميزانية", Icons.Rounded.Savings, MaterialTheme.colorScheme.tertiary, Modifier.fillMaxWidth()) { viewModel.selectTab(MainNavTab.BUDGET) }
                 }
             }
         }
@@ -552,7 +552,7 @@ private fun HomeScreenModern(
                     label = "إيرادات العائلة",
                     amount = rep.family.externalIncomeCents,
                     privacy = privacy,
-                    accent = IncomeGreen,
+                    accent = MaterialTheme.colorScheme.secondary,
                     icon = Icons.Rounded.TrendingUp,
                     modifier = Modifier.weight(1f)
                 )
@@ -560,7 +560,7 @@ private fun HomeScreenModern(
                     label = "مصروفات العائلة",
                     amount = rep.family.recordedExpenseCents,
                     privacy = privacy,
-                    accent = ExpenseRed,
+                    accent = MaterialTheme.colorScheme.error,
                     icon = Icons.Rounded.TrendingDown,
                     modifier = Modifier.weight(1f)
                 )
@@ -610,7 +610,7 @@ private fun HomeScreenModern(
             val budget = state.settings.monthlyFamilyBudgetCents
             val budgetProgress = if (budget > 0L) min(1f, spentSoFar.toFloat() / budget.toFloat()) else 0f
             val budgetDifference = budget - spentSoFar
-            val budgetStatusColor = if (budgetDifference < 0L) ExpenseRed else IncomeGreen
+            val budgetStatusColor = if (budgetDifference < 0L) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary
             val animatedBudgetProgress by animateFloatAsState(
                 targetValue = budgetProgress,
                 animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
@@ -636,7 +636,7 @@ private fun HomeScreenModern(
                     )
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = (if (budgetDifference < 0L) ExpenseRed else if (budgetProgress >= 0.9f) GoldAccent else IncomeGreen).copy(alpha = 0.12f)
+                        color = (if (budgetDifference < 0L) MaterialTheme.colorScheme.error else if (budgetProgress >= 0.9f) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary).copy(alpha = 0.12f)
                     ) {
                         Text(
                             text = when {
@@ -647,13 +647,13 @@ private fun HomeScreenModern(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = if (budgetDifference < 0L) ExpenseRed else if (budgetProgress >= 0.9f) GoldAccent else IncomeGreen
+                            color = if (budgetDifference < 0L) MaterialTheme.colorScheme.error else if (budgetProgress >= 0.9f) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary
                         )                    }
                 }
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { animatedBudgetProgress },
-                    color = if (budgetProgress >= 0.9f || budgetDifference < 0L) ExpenseRed else MaterialTheme.colorScheme.primary,
+                    color = if (budgetProgress >= 0.9f || budgetDifference < 0L) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -669,7 +669,7 @@ private fun HomeScreenModern(
                         modifier = Modifier.weight(1f).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.error.copy(alpha = 0.075f),
-                        border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.18f))
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.18f))
                     ) {
                         Column(
                             modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
@@ -779,20 +779,20 @@ private fun HomeScreenModern(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
-                    color = HotBlue.copy(alpha = 0.08f),
-                    border = BorderStroke(1.dp, HotBlue.copy(alpha = 0.28f))
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
                 ) {
                     Column(
                         modifier = Modifier.padding(13.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = HotBlue)
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(7.dp))
                             Text(
                                 text = "التوصية الأهم الآن",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = HotBlue,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.ExtraBold
                             )
                         }
@@ -946,12 +946,12 @@ private fun HomeScreenModern(
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(18.dp),
-                        color = HotBlue.copy(alpha = 0.07f),
-                        border = BorderStroke(1.dp, HotBlue.copy(alpha = 0.24f))
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.07f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f))
                     ) {
                         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("تقدير الرصيد حتى نهاية الشهر", style = MaterialTheme.typography.labelLarge, color = HotBlue, fontWeight = FontWeight.ExtraBold)
-                            MoneyText(monthEndForecast.projectedBalanceCents, privacy, style = MaterialTheme.typography.headlineSmall, color = if (monthEndForecast.projectedBalanceCents >= 0L) IncomeGreen else ExpenseRed)
+                            Text("تقدير الرصيد حتى نهاية الشهر", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
+                            MoneyText(monthEndForecast.projectedBalanceCents, privacy, style = MaterialTheme.typography.headlineSmall, color = if (monthEndForecast.projectedBalanceCents >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text("التزامات وديون متوقعة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -959,7 +959,7 @@ private fun HomeScreenModern(
                                 }
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text("تحصيلات مسجلة متوقعة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    MoneyText(monthEndForecast.scheduledInflowsCents, privacy, style = MaterialTheme.typography.titleSmall, color = IncomeGreen)
+                                    MoneyText(monthEndForecast.scheduledInflowsCents, privacy, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
                                 }
                             }
                             Text("يشمل الديون ذات تاريخ الاستحقاق والالتزامات الشهرية غير المسددة حتى نهاية الشهر. لا يفترض مصروفات أو إيرادات مستقبلية غير مسجلة، لذلك قد يختلف الرصيد الفعلي.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -982,7 +982,7 @@ private fun HomeScreenModern(
                     state.billSpikes.take(2).forEach { spike ->
                         AdvisorAlertRow(
                             text = "ارتفاع غير معتاد في ${spike.name} بنسبة +${spike.increasePct}%.",
-                            color = GoldAccent,
+                            color = MaterialTheme.colorScheme.tertiary,
                             onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
                         )                    }
                     if (overdueOrders > 0) {
@@ -995,21 +995,21 @@ private fun HomeScreenModern(
                     if (state.dueTodayOrdersCount > 0) {
                         AdvisorAlertRow(
                             text = "يوجد ${state.dueTodayOrdersCount} طلبيات خياطة موعد تسليمها اليوم.",
-                            color = SewingAccent,
+                            color = MaterialTheme.colorScheme.secondary,
                             onClick = { viewModel.selectTab(MainNavTab.SEWING) }
                         )
                     }
                     if (state.lowStockMaterialsCount > 0) {
                         AdvisorAlertRow(
                             text = "${state.lowStockMaterialsCount} مواد في مخزون الخياطة وصلت للحد الأدنى.",
-                            color = GoldAccent,
+                            color = MaterialTheme.colorScheme.tertiary,
                             onClick = { viewModel.selectTab(MainNavTab.SEWING) }
                         )
                     }
                     if (overdueCreditors == 0 && !forecastAtRisk && state.billSpikes.isEmpty() && overdueOrders == 0 && state.dueTodayOrdersCount == 0 && state.lowStockMaterialsCount == 0) {
                         AdvisorAlertRow(
                             text = "الوضع المالي مستقر! استمر في تخصيص نسبة من الفائض للادخار.",
-                            color = IncomeGreen,
+                            color = MaterialTheme.colorScheme.secondary,
                             onClick = { viewModel.selectTab(MainNavTab.BUDGET) }
                         )
                     }
@@ -1039,7 +1039,7 @@ private fun HomeScreenModern(
                     label = "الخياطة",
                     amount = rep.sewing.balanceCents,
                     privacy = privacy,
-                    accent = VividCoral,
+                    accent = MaterialTheme.colorScheme.error,
                     icon = Icons.Rounded.ContentCut,
                     modifier = Modifier.fillMaxWidth()
                 ) { viewModel.selectTab(MainNavTab.SEWING) }
@@ -1070,9 +1070,9 @@ private fun HomeScreenModern(
                             val isIncome = transaction.type == "in"
                             val isTransfer = transaction.type == "transfer"
                             val accent = when {
-                                isIncome -> IncomeGreen
+                                isIncome -> MaterialTheme.colorScheme.secondary
                                 isTransfer -> MaterialTheme.colorScheme.tertiary
-                                else -> ExpenseRed
+                                else -> MaterialTheme.colorScheme.error
                             }
                             Row(
                                 modifier = Modifier
@@ -1242,11 +1242,11 @@ fun FamilyBalanceAuditCard(
         )
         Spacer(Modifier.height(10.dp))
         FamilyAuditLine("الرصيد المرحّل من الفترات السابقة", family.openingCents, privacy)
-        FamilyAuditLine("الراتب المسجل هذا الشهر", salary, privacy, IncomeGreen)
-        FamilyAuditLine("مداخيل أخرى هذا الشهر", otherIncome, privacy, IncomeGreen)
-        FamilyAuditLine("تحويلات واردة", family.transferInCents, privacy, IncomeGreen)
-        FamilyAuditLine("المصروفات والسحوبات النقدية", family.cashOutCents, privacy, ExpenseRed)
-        FamilyAuditLine("تحويلات صادرة", family.transferOutCents, privacy, ExpenseRed)
+        FamilyAuditLine("الراتب المسجل هذا الشهر", salary, privacy, MaterialTheme.colorScheme.secondary)
+        FamilyAuditLine("مداخيل أخرى هذا الشهر", otherIncome, privacy, MaterialTheme.colorScheme.secondary)
+        FamilyAuditLine("تحويلات واردة", family.transferInCents, privacy, MaterialTheme.colorScheme.secondary)
+        FamilyAuditLine("المصروفات والسحوبات النقدية", family.cashOutCents, privacy, MaterialTheme.colorScheme.error)
+        FamilyAuditLine("تحويلات صادرة", family.transferOutCents, privacy, MaterialTheme.colorScheme.error)
         Spacer(Modifier.height(8.dp))
         Divider(color = MaterialTheme.colorScheme.outlineVariant)
         Spacer(Modifier.height(8.dp))
@@ -1256,7 +1256,7 @@ fun FamilyBalanceAuditCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text("الرصيد العائلي الحالي", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            MoneyText(family.balanceCents, privacy, style = MaterialTheme.typography.titleMedium, color = IncomeGreen)
+            MoneyText(family.balanceCents, privacy, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary)
         }
         if (history.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
@@ -1737,8 +1737,8 @@ private fun ExpenseDonutCard(
     onClick: () -> Unit
 ) {
     val colors = listOf(
-        MaterialTheme.colorScheme.primary, GoldAccent, MaterialTheme.colorScheme.tertiary,
-        ExpenseRed, SewingAccent, IncomeGreen
+        MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.tertiary,
+        MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.secondary
     )
     val chartTransition = rememberInfiniteTransition(label = "expense-donut-energy")
     val pulse by chartTransition.animateFloat(
