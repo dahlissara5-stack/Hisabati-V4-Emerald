@@ -1337,8 +1337,8 @@ private fun HomeAccountTile(
             .clip(shape)
             .clickable(onClick = onClick),
         shape = shape,
-        color = if (hero) Color(0xFF102D49) else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, if (hero) Color(0xFF168BFF) else accent.copy(alpha = 0.55f)),
+        color = if (hero) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, if (hero) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f) else accent.copy(alpha = 0.55f)),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -1350,17 +1350,17 @@ private fun HomeAccountTile(
                 Box(
                     Modifier.size(if (hero) 42.dp else 36.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (hero) Color(0xFF168BFF) else accent.copy(alpha = 0.13f)),
+                        .background(if (hero) MaterialTheme.colorScheme.primary else accent.copy(alpha = 0.13f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icon, contentDescription = label, tint = if (hero) Color.White else accent, modifier = Modifier.size(if (hero) 24.dp else 21.dp))
+                    Icon(icon, contentDescription = label, tint = if (hero) MaterialTheme.colorScheme.onPrimary else accent, modifier = Modifier.size(if (hero) 24.dp else 21.dp))
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(label, color = if (hero) Color.White else MaterialTheme.colorScheme.onSurface, fontFamily = AlexandriaDisplayFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = if (hero) 16.sp else 13.sp)
-                    if (hero) Text("أرصدة الحسابات والمدخرات", color = Color(0xFFB8D8F5), style = MaterialTheme.typography.labelSmall)
+                    Text(label, color = if (hero) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface, fontFamily = AlexandriaDisplayFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = if (hero) 16.sp else 13.sp)
+                    if (hero) Text("أرصدة الحسابات والمدخرات", color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f), style = MaterialTheme.typography.labelSmall)
                 }
-                if (hero) Icon(Icons.Rounded.ChevronLeft, contentDescription = null, tint = Color(0xFF9BCBFF))
+                if (hero) Icon(Icons.Rounded.ChevronLeft, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             MoneyText(
                 cents = amount,
@@ -1371,17 +1371,17 @@ private fun HomeAccountTile(
                     lineHeight = amountSize * 1.2f,
                     fontWeight = FontWeight.ExtraBold
                 ),
-                color = if (hero) Color.White else accent
+                color = if (hero) MaterialTheme.colorScheme.onPrimaryContainer else accent
             )
             if (hero) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B4264)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("أرصدة الحسابات", color = Color(0xFFB8D8F5), style = MaterialTheme.typography.labelSmall)
-                        MoneyText(accountBalance ?: amount, privacy, color = Color.White, style = MaterialTheme.typography.labelLarge)
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("أرصدة الحسابات", color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f), style = MaterialTheme.typography.labelSmall)
+                        MoneyText(accountBalance ?: amount, privacy, color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelLarge)
                     }
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B4264)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("إجمالي المدخرات", color = Color(0xFF8FE7D0), style = MaterialTheme.typography.labelSmall)
-                        MoneyText(savingsAmount ?: 0L, privacy, color = Color(0xFF8FE7D0), style = MaterialTheme.typography.labelLarge)
+                        Text("إجمالي المدخرات", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelSmall)
+                        MoneyText(savingsAmount ?: 0L, privacy, color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -1392,7 +1392,7 @@ private fun HomeAccountTile(
 @Composable
 private fun BalanceEnergyOrb(modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF168BFF)),
+        modifier = modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primary),
         contentAlignment = Alignment.Center
     ) {
         Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = "الثروة الإجمالية", tint = Color.White, modifier = Modifier.size(28.dp))
