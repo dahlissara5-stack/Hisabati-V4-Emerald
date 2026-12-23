@@ -447,7 +447,8 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                             familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
                             iconStyle = state.settings.iconStyle,
                             language = state.settings.language,
-                            modifier = Modifier.fillMaxWidth(0.96f).padding(vertical = 2.dp)
+                            modifier = Modifier.fillMaxWidth(0.98f).padding(vertical = 3.dp),
+                            onQuickAdd = { viewModel.setQuickAddSheet(true) }
                         )
                     }
                     }
