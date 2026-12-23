@@ -1031,7 +1031,7 @@ private fun HomeScreenModern(
                     label = "العائلي",
                     amount = rep.family.balanceCents,
                     privacy = privacy,
-                    accent = VividBlue,
+                    accent = scheme.primary,
                     icon = Icons.Rounded.Groups,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 176.dp)
                 ) { viewModel.selectTab(MainNavTab.TREASURY) }
