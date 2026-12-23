@@ -708,6 +708,8 @@ fun ReportsScreen(
                     last6Months.maxOf { max(it.combinedIncomeCents, it.combinedOutCashCents) }
                 ).toFloat()
                 val chartGridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f)
+                val incomeChartColor = MaterialTheme.colorScheme.secondary
+                val expenseChartColor = MaterialTheme.colorScheme.error
                 Canvas(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -754,19 +756,19 @@ fun ReportsScreen(
 
                         drawPath(
                             path = smoothCurve(incomePoints),
-                            color = MaterialTheme.colorScheme.secondary,
+                            color = incomeChartColor,
                             style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
                         )
                         drawPath(
                             path = smoothCurve(expensePoints),
-                            color = MaterialTheme.colorScheme.error,
+                            color = expenseChartColor,
                             style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
                         )
                         incomePoints.forEach { point ->
-                            drawCircle(MaterialTheme.colorScheme.secondary, radius = 4.dp.toPx(), center = point)
+                            drawCircle(incomeChartColor, radius = 4.dp.toPx(), center = point)
                         }
                         expensePoints.forEach { point ->
-                            drawCircle(MaterialTheme.colorScheme.error, radius = 4.dp.toPx(), center = point)
+                            drawCircle(expenseChartColor, radius = 4.dp.toPx(), center = point)
                         }
                     }
                 }
