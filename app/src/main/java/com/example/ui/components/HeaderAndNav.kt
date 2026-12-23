@@ -177,7 +177,7 @@ fun SandooqiTopHeader(
                                     .padding(top = 6.dp, end = 6.dp)
                                     .size(7.dp)
                                     .clip(CircleShape)
-                                    .background(VividCoral)
+                                    .background(MaterialTheme.colorScheme.error)
                             )
                         }
                     }
