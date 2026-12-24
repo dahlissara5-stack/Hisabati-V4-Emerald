@@ -24,6 +24,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
@@ -93,7 +96,6 @@ import com.example.ui.screens.BudgetScreen
 import com.example.ui.screens.DebtsScreen
 import com.example.ui.screens.ExpensesScreen
 import com.example.ui.screens.HomeScreen
-import com.example.ui.screens.FintechDashboardScreen
 import com.example.ui.screens.ReportsScreen
 import com.example.ui.screens.SewingScreen
 import com.example.ui.screens.ToolsScreen
@@ -236,14 +238,19 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             topBar = {
                 if (state.selectedTab == MainNavTab.HOME) {
+                    val alertCount = state.dueTodayOrdersCount + state.lowStockMaterialsCount + state.billSpikes.size
                     SandooqiTopHeader(
                         privacyMode = state.settings.privacyMode,
                         onTogglePrivacy = { viewModel.togglePrivacyMode() },
+                        darkMode = state.settings.darkMode,
+                        onToggleDarkMode = { viewModel.toggleDarkMode() },
                         onOpenNotifications = {
-                            val count = state.dueTodayOrdersCount + state.lowStockMaterialsCount + state.billSpikes.size
-                            viewModel.showToast(if (count == 0) "لا توجد تنبيهات جديدة" else "لديك $count تنبيهات: تسليمات اليوم والمخزون والفواتير")
+                            viewModel.showToast(if (alertCount == 0) "لا توجد تنبيهات جديدة" else "لديك $alertCount تنبيهات: تسليمات اليوم والمخزون والفواتير")
                         },
-                        onOpenProfile = { viewModel.selectTab(MainNavTab.TOOLS) }
+                        onOpenProfile = { viewModel.selectTab(MainNavTab.TOOLS) },
+                        currentYM = state.currentYM,
+                        alertCount = alertCount,
+                        onOpenSearch = { viewModel.setSearchDialog(true) }
                     )
                 }
             },
@@ -280,7 +287,8 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                         familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
                         iconStyle = state.settings.iconStyle,
                         language = state.settings.language,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        onQuickAdd = { viewModel.setQuickAddSheet(true) }
                     )
                 }
             }
@@ -295,10 +303,13 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                 AnimatedContent(
                     targetState = state.selectedTab,
                     transitionSpec = {
-                        (fadeIn(tween(durationMillis = 420, easing = FastOutSlowInEasing)) +
-                            slideInVertically(tween(durationMillis = 420, easing = FastOutSlowInEasing)) { it / 18 })
+                        (fadeIn(tween(durationMillis = 380, easing = FastOutSlowInEasing)) +
+                            slideInVertically(tween(durationMillis = 380, easing = FastOutSlowInEasing)) { it / 16 } +
+                            scaleIn(initialScale = 0.985f, animationSpec = tween(380, easing = FastOutSlowInEasing)))
                             .togetherWith(
-                                fadeOut(tween(durationMillis = 260, easing = FastOutSlowInEasing))
+                                fadeOut(tween(durationMillis = 220, easing = FastOutSlowInEasing)) +
+                                    slideOutVertically(tween(durationMillis = 220, easing = FastOutSlowInEasing)) { -it / 24 } +
+                                    scaleOut(targetScale = 0.992f, animationSpec = tween(220, easing = FastOutSlowInEasing))
                             )
                     },
                     label = "main_tab_transition"
@@ -307,7 +318,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                         AppContentSkeleton()
                     } else {
                         when (targetTab) {
-                        MainNavTab.HOME -> FintechDashboardScreen(state = state, viewModel = viewModel)
+                        MainNavTab.HOME -> HomeScreen(state = state, viewModel = viewModel)
                         MainNavTab.TREASURY -> TreasuryScreen(state = state, viewModel = viewModel)
                         MainNavTab.EXPENSES -> TransactionsHub(state = state, viewModel = viewModel)
                         MainNavTab.DEBTS -> DebtsScreen(state = state, viewModel = viewModel)

@@ -7,6 +7,7 @@ on:
       - feature/sewing-maintenance-and-budget
       - feature/purple-3d-redesign
       - feature/hisabati-v5-emerald-vision
+      - design/royal3-visual-only-port
   workflow_dispatch:
 
 permissions:

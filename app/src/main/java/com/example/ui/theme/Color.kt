@@ -38,29 +38,29 @@ val CharcoalBright = Color(0xFF0284C7)
 val CharcoalContainer = Color(0xFFE0F2FE)
 
 // Crisp Neutral Backgrounds & Surfaces (Light)
-val AppLightBg = Color(0xFFF5F2FB) // Very light lilac background approved for the light theme
+val AppLightBg = Color(0xFFF3F6F4) // Warm-mineral alabaster for high-contrast cards
 val PureWhiteCard = Color(0xFFFFFFFF)
 val CleanWhite = Color(0xFFFFFFFF)
-val HotBlue = Color(0xFF006BFF)
-val HotBlueBright = Color(0xFF2F8CFF)
-val HotBlueSoft = Color(0xFFE5F0FF)
-val HotBlueBorder = Color(0xFFB8D4FF)
-val SoftSlateSurface = Color(0xFFFFFFFF)
-val SlateBorder = Color(0xFFE5E7EB)
+val HotBlue = Color(0xFF1D4ED8)
+val HotBlueBright = Color(0xFF3B82F6)
+val HotBlueSoft = Color(0xFFE0EBFF)
+val HotBlueBorder = Color(0xFFBFDBFE)
+val SoftSlateSurface = Color(0xFFE9F0EC)
+val SlateBorder = Color(0xFFD7E2DC)
 
-// Semantic aliases: the application's default identity is emerald green.
-val EmeraldHeader = Color(0xFF00C896)
-val EmeraldMain = Color(0xFF087F63)
-val EmeraldBright = Color(0xFF37E0AE)
-val EmeraldMintBg = Color(0xFFD9F3E8)
-val EmeraldSoft = Color(0xFFEEF7F0)
-val EmeraldBorder = Color(0xFFB9DCC5)
+// Semantic aliases: royal emerald identity paired with champagne gold and sapphire accents.
+val EmeraldHeader = Color(0xFF046C4E)
+val EmeraldMain = Color(0xFF046C4E)
+val EmeraldBright = Color(0xFF10B981)
+val EmeraldMintBg = Color(0xFFD6F3E7)
+val EmeraldSoft = Color(0xFFEBF7F2)
+val EmeraldBorder = Color(0xFFB7DEC9)
 val WarmCreamBg = AppLightBg
 val SoftCreamSurface = SoftSlateSurface
 val WarmSandBorder = SlateBorder
 
 val GoldBadgeBg = Color(0xFFFDE68A)
-val GoldAccent = Color(0xFFF59E0B)
+val GoldAccent = Color(0xFFD97706)
 val GoldSoft = Color(0xFFFEF3C7)
 val GoldInk = Color(0xFF92400E)
 
@@ -77,14 +77,14 @@ val SkyBlue = Color(0xFF0EA5E9)
 val SkyBlueSoft = Color(0xFFE0F2FE)
 
 val SlateInk = Color(0xFF080B12)
-val MutedSlate = Color(0xFF52645A)
+val MutedSlate = Color(0xFF64748B)
 
-// Refined Jewel-Toned Midnight Dark Palette (eliminates muddy brown containers)
-val DarkEmeraldHeader = Color(0xFF063D33)
-val DarkBg = Color(0xFF0B0F19)
-val DarkSurface = Color(0xFF151C2C)
-val DarkSurfaceVariant = Color(0xFF151C2C)
-val DarkBorder = Color(0xFF2A344A)
+// Refined Obsidian Jade Midnight Dark Palette
+val DarkEmeraldHeader = Color(0xFF05241D)
+val DarkBg = Color(0xFF070D0F)
+val DarkSurface = Color(0xFF0F181C)
+val DarkSurfaceVariant = Color(0xFF17242A)
+val DarkBorder = Color(0xFF23353D)
 val DarkTextPrimary = Color(0xFFF8FAFC)
 val DarkTextMuted = Color(0xFF94A3B8)
 val FintechBlue = Color(0xFF3B82F6)
@@ -92,16 +92,16 @@ val FintechGreen = Color(0xFF10B981)
 val FintechRed = Color(0xFFEF4444)
 
 // High-saturation accents for the refreshed 3D visual identity
-val VividViolet = Color(0xFF8B5CF6)
+val VividViolet = Color(0xFF7546E8)
 val VividBlue = HotBlue
 val VividPink = Color(0xFFEC4899)
-val VividTeal = Color(0xFF12BFA0)
+val VividTeal = Color(0xFF08B982)
 val VividGold = Color(0xFFFFB000)
 val VividCoral = Color(0xFFFF4D6D)
-val VividGreen = Color(0xFF08B982)
+val VividGreen = Color(0xFF00C78A)
 // Lightweight glass surfaces shared by cards and navigation (no runtime blur).
 val GlassSurfaceLight = Color(0xF7FFFFFF)
-val GlassSurfaceDark = Color(0xF20D1C24)
+val GlassSurfaceDark = Color(0xF20B1417)
 val GlassBorderLight = Color(0xB3FFFFFF)
-val GlassBorderDark = Color(0x6657D7B1)
+val GlassBorderDark = Color(0x6634D399)
 val GlassHighlight = Color(0x66FFFFFF)
