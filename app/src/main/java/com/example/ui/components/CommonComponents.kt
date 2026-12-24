@@ -409,18 +409,50 @@ fun DimensionalGlyph(
 ) {
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val glyphShape = RoundedCornerShape(14.dp)
+    val glyphFill = Brush.linearGradient(
+        colors = if (lightSurface) {
+            listOf(
+                tint.copy(alpha = 0.20f),
+                tint.copy(alpha = 0.10f),
+                MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
+            )
+        } else {
+            listOf(
+                tint.copy(alpha = 0.30f),
+                tint.copy(alpha = 0.18f),
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f)
+            )
+        }
+    )
     Box(
         modifier = modifier
+            .shadow(if (lightSurface) 5.dp else 2.dp, glyphShape)
             .clip(glyphShape)
-            .background(tint.copy(alpha = if (lightSurface) 0.13f else 0.20f))
-            .border(1.dp, tint.copy(alpha = if (lightSurface) 0.25f else 0.34f), glyphShape),
+            .background(glyphFill)
+            .border(
+                BorderStroke(1.dp, tint.copy(alpha = if (lightSurface) 0.30f else 0.42f)),
+                glyphShape
+            ),
         contentAlignment = Alignment.Center
     ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(Color.White.copy(alpha = if (lightSurface) 0.72f else 0.18f))
+        )
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.fillMaxSize(0.56f)
+            modifier = Modifier
+                .fillMaxSize(0.56f)
+                .graphicsLayer {
+                    shadowElevation = 2.dp.toPx()
+                    shape = glyphShape
+                    clip = false
+                }
         )
     }
 }
