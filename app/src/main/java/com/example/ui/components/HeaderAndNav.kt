@@ -3,6 +3,8 @@ package com.example.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import coil.compose.AsyncImage
 import java.io.File
 import androidx.compose.foundation.background
@@ -22,6 +24,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -454,8 +457,16 @@ fun SandooqiBottomNav(
                     }
                 }
 
+                val quickAddInteraction = remember { MutableInteractionSource() }
+                val quickAddPressed by quickAddInteraction.collectIsPressedAsState()
+                val quickAddScale by animateFloatAsState(
+                    targetValue = if (quickAddPressed) 0.90f else 1f,
+                    animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
+                    label = "royal_quick_add_press"
+                )
                 Surface(
                     onClick = onQuickAdd,
+                    interactionSource = quickAddInteraction,
                     modifier = Modifier
                         .weight(1f)
                         .height(66.dp)
@@ -468,7 +479,11 @@ fun SandooqiBottomNav(
                         Surface(
                             modifier = Modifier
                                 .size(56.dp)
-                                .offset(y = (-5).dp),
+                                .offset(y = (-5).dp)
+                                .graphicsLayer {
+                                    scaleX = quickAddScale
+                                    scaleY = quickAddScale
+                                },
                             shape = CircleShape,
                             color = scheme.secondary,
                             contentColor = scheme.onSecondary,
