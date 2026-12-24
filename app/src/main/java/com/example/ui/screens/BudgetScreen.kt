@@ -42,9 +42,6 @@ import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
-import com.example.ui.theme.ExpenseRed
-import com.example.ui.theme.GoldAccent
-import com.example.ui.theme.IncomeGreen
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.min
@@ -319,7 +316,7 @@ fun BudgetScreen(
                         "المخصص فعلياً",
                         MoneyFormat.formatDzd(allocatedSumCents, privacy),
                         Icons.Rounded.PieChart,
-                        GoldAccent,
+                        MaterialTheme.colorScheme.tertiary,
                         privacy
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -327,7 +324,7 @@ fun BudgetScreen(
                         "المتاح فعلياً",
                         MoneyFormat.formatDzd(remainingBudgetCents, privacy),
                         Icons.Rounded.Savings,
-                        if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed,
+                        if (remainingBudgetCents >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
                         privacy
                     )
                 }
@@ -345,13 +342,13 @@ fun BudgetScreen(
                         text = "$allocatedPct%",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.ExtraBold,
-                        color = if (plannedRemainingBudgetCents >= 0L) IncomeGreen else ExpenseRed
+                        color = if (plannedRemainingBudgetCents >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error
                     )
                 }
                 Spacer(Modifier.height(6.dp))
                 LinearProgressIndicator(
                     progress = { animatedAllocatedFraction },
-                    color = if (plannedRemainingBudgetCents >= 0L) IncomeGreen else ExpenseRed,
+                    color = if (plannedRemainingBudgetCents >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50))
                 )
@@ -369,8 +366,8 @@ fun BudgetScreen(
                     val envAccent = when (env.name.length % 4) {
                         0 -> MaterialTheme.colorScheme.primary
                         1 -> MaterialTheme.colorScheme.tertiary
-                        2 -> GoldAccent
-                        else -> IncomeGreen
+                        2 -> MaterialTheme.colorScheme.tertiary
+                        else -> MaterialTheme.colorScheme.secondary
                     }
 
                     var envAmtText by remember(env.id, env.amountCents) {
@@ -450,7 +447,7 @@ fun BudgetScreen(
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(envSpentCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = ExpenseRed, maxLines = 2, softWrap = true)
+                                            Text(MoneyFormat.formatDzd(envSpentCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error, maxLines = 2, softWrap = true)
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("الميزانية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -460,7 +457,7 @@ fun BudgetScreen(
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("المتبقي من سقف البند", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(MoneyFormat.formatDzd(envRemainingCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = if (envRemainingCents < 0L) ExpenseRed else IncomeGreen, maxLines = 2, softWrap = true)
+                                            Text(MoneyFormat.formatDzd(envRemainingCents), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold, color = if (envRemainingCents < 0L) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary, maxLines = 2, softWrap = true)
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("الرصيد المخصص", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -468,9 +465,9 @@ fun BudgetScreen(
                                         }
                                     }
                                 }
-                                LinearProgressIndicator(progress = { if (env.amountCents > 0L) (envSpentCents.toFloat() / env.amountCents.toFloat()).coerceIn(0f, 1f) else 0f }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)), color = if (envSpendPct >= 100) ExpenseRed else if (envSpendPct >= 80) GoldAccent else envAccent, trackColor = MaterialTheme.colorScheme.surfaceVariant)
+                                LinearProgressIndicator(progress = { if (env.amountCents > 0L) (envSpentCents.toFloat() / env.amountCents.toFloat()).coerceIn(0f, 1f) else 0f }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)), color = if (envSpendPct >= 100) MaterialTheme.colorScheme.error else if (envSpendPct >= 80) MaterialTheme.colorScheme.tertiary else envAccent, trackColor = MaterialTheme.colorScheme.surfaceVariant)
                                 if (env.amountCents > 0L) {
-                                    Text("نسبة استهلاك التخصيص: $envSpendPct%", style = MaterialTheme.typography.labelSmall, color = if (envSpendPct >= 100) ExpenseRed else if (envSpendPct >= 80) GoldAccent else MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("نسبة استهلاك التخصيص: $envSpendPct%", style = MaterialTheme.typography.labelSmall, color = if (envSpendPct >= 100) MaterialTheme.colorScheme.error else if (envSpendPct >= 80) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             } else {
                                 Text("اربط فئة المصروف لعرض الاستهلاك", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -636,7 +633,7 @@ fun BudgetScreen(
         if (openDebtsAlertCount > 0 || state.openHomeAndBillDebtsCents > 0L) {
             item {
                 SandooqiCard(
-                    containerColor = ExpenseRed.copy(alpha = 0.08f)
+                    containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.08f)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -651,13 +648,13 @@ fun BudgetScreen(
                             Icon(
                                 Icons.Rounded.WarningAmber,
                                 contentDescription = null,
-                                tint = ExpenseRed
+                                tint = MaterialTheme.colorScheme.error
                             )
                             Column {
                                 Text(
                                     text = "تنبيهات مالية تستوجب المراجعة",
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = ExpenseRed,
+                                    color = MaterialTheme.colorScheme.error,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
@@ -793,14 +790,14 @@ fun BudgetScreen(
                         }
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (pct >= 1f) IncomeGreen.copy(alpha = 0.12f) else MaterialTheme.colorScheme.primaryContainer
+                            color = if (pct >= 1f) MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
                                 "${(pct * 100).toInt()}%",
                                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (pct >= 1f) IncomeGreen else MaterialTheme.colorScheme.primary
+                                color = if (pct >= 1f) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
                             )
                         }
                         if (state.goals.size > 1 && goal.savedCents == 0L) {
@@ -815,7 +812,7 @@ fun BudgetScreen(
                     LinearProgressIndicator(
                         progress = { animatedGoalPct },
                         modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
-                        color = if (pct >= 1f) IncomeGreen else MaterialTheme.colorScheme.primary,
+                        color = if (pct >= 1f) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                     Surface(
@@ -871,7 +868,7 @@ fun BudgetScreen(
                                     modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (remaining == 0L) IncomeGreen else MaterialTheme.colorScheme.primary,
+                                    color = if (remaining == 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
                                     maxLines = 2,
                                     softWrap = true
                                 )
@@ -1009,8 +1006,8 @@ fun BudgetScreen(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(13.dp),
-                        color = GoldAccent.copy(alpha = 0.15f),
-                        border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.28f)),
+                        color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.28f)),
                         modifier = Modifier.shadow(3.dp, RoundedCornerShape(13.dp))
                     ) {
                         Text(s.emoji, modifier = Modifier.padding(11.dp), style = MaterialTheme.typography.titleLarge)
@@ -1028,14 +1025,14 @@ fun BudgetScreen(
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Surface(
                             shape = RoundedCornerShape(9.dp),
-                            color = if (pct >= 1f) IncomeGreen.copy(alpha = 0.14f) else GoldAccent.copy(alpha = 0.15f)
+                            color = if (pct >= 1f) MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f)
                         ) {
                             Text(
                                 "${seasonPercent}%",
                                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (pct >= 1f) IncomeGreen else GoldAccent
+                                color = if (pct >= 1f) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary
                             )
                         }
                         Row {
@@ -1049,7 +1046,7 @@ fun BudgetScreen(
                 Spacer(Modifier.height(9.dp))
                 LinearProgressIndicator(
                     progress = { animatedSeasonPct },
-                    color = if (pct >= 1f) IncomeGreen else GoldAccent,
+                    color = if (pct >= 1f) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(50))
                 )
@@ -1059,7 +1056,7 @@ fun BudgetScreen(
                     modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (seasonRemaining == 0L) IncomeGreen else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (seasonRemaining == 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

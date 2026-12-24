@@ -62,28 +62,54 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardShape = MaterialTheme.shapes.large
+    val cardShape = RoundedCornerShape(24.dp)
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val resolvedBorder = if (borderColor == MaterialTheme.colorScheme.outline) {
-        MaterialTheme.colorScheme.outline.copy(alpha = if (lightSurface) 0.90f else 0.75f)
+        MaterialTheme.colorScheme.outline.copy(alpha = if (lightSurface) 0.62f else 0.72f)
     } else {
         borderColor
     }
-    Surface(
-        shape = cardShape,
-        color = containerColor,
-        tonalElevation = if (lightSurface) 2.dp else 1.dp,
-        shadowElevation = if (lightSurface) 8.dp else 3.dp,
-        border = BorderStroke(1.dp, resolvedBorder.copy(alpha = if (lightSurface) 0.96f else 0.88f)),
-        modifier = modifier.fillMaxWidth()
+    val scheme = MaterialTheme.colorScheme
+    val royalEdge = Brush.linearGradient(
+        if (lightSurface) {
+            listOf(
+                scheme.primary.copy(alpha = 0.88f),
+                scheme.secondary.copy(alpha = 0.82f),
+                scheme.tertiary.copy(alpha = 0.88f),
+                scheme.primary.copy(alpha = 0.88f)
+            )
+        } else {
+            listOf(
+                scheme.primary.copy(alpha = 0.72f),
+                scheme.secondary.copy(alpha = 0.68f),
+                scheme.tertiary.copy(alpha = 0.72f),
+                scheme.primary.copy(alpha = 0.72f)
+            )
+        }
+    )
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(if (lightSurface) 11.dp else 5.dp, cardShape)
+            .background(royalEdge, cardShape)
+            .padding(1.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp)
-                .animateContentSize(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)),
-            content = content
-        )
+        Surface(
+            shape = cardShape,
+            color = containerColor,
+            tonalElevation = if (lightSurface) 2.dp else 1.dp,
+            shadowElevation = 0.dp,
+            border = BorderStroke(0.7.dp, resolvedBorder),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 17.dp, vertical = 16.dp)
+                    .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)),
+                content = content
+            )
+        }
     }
 }
 
@@ -95,16 +121,17 @@ fun SectionHeader(
     subtitleModifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null
 ) {
+    val scheme = MaterialTheme.colorScheme
     val accent = when {
-        title.contains("مصروف") -> VividCoral
-        title.contains("ديون") || title.contains("ديْن") -> VividGold
-        title.contains("خياطة") || title.contains("الورشة") -> VividViolet
-        title.contains("ميزانية") || title.contains("ادخار") -> VividTeal
-        title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> EmeraldMain
-        title.contains("تقرير") || title.contains("توزيع") -> VividGold
-        title.contains("تنبيه") || title.contains("مستشار") -> Color(0xFFFF8B36)
-        title.contains("عائلة") -> VividCoral
-        else -> MaterialTheme.colorScheme.primary
+        title.contains("مصروف") -> scheme.error
+        title.contains("ديون") || title.contains("ديْن") -> scheme.tertiary
+        title.contains("خياطة") || title.contains("الورشة") -> scheme.secondary
+        title.contains("ميزانية") || title.contains("ادخار") -> scheme.primary
+        title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> scheme.primary
+        title.contains("تقرير") || title.contains("توزيع") -> scheme.tertiary
+        title.contains("تنبيه") || title.contains("مستشار") -> scheme.error
+        title.contains("عائلة") -> scheme.secondary
+        else -> scheme.primary
     }
     AnimatedVisibility(
         visible = true,
@@ -185,11 +212,12 @@ fun ScreenTitleBanner(
         ),
         label = "screen_banner_icon_breathe"
     )
-    val bannerColors = if (dark) {
-        listOf(Color(0xFF102B3A), Color(0xFF075B4A), Color(0xFF123B5A))
-    } else {
-        listOf(Color(0xFF087BFF), Color(0xFF08B982), Color(0xFF34A6FF))
-    }
+    val bannerScheme = MaterialTheme.colorScheme
+    val bannerColors = listOf(
+        bannerScheme.primary,
+        bannerScheme.secondary,
+        bannerScheme.tertiary
+    )
     val bannerBrush = Brush.linearGradient(
         colors = bannerColors,
         start = Offset(x = -180f + phase * 420f, y = phase * 180f),
@@ -265,14 +293,14 @@ fun PhotographicScreenBanner(
     imageUrl: String,
     modifier: Modifier = Modifier
 ) {
-    val dark = MaterialTheme.colorScheme.background.red < 0.08f
+    val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.extraLarge
     Surface(
         shape = shape,
-        color = if (dark) Color(0xFF10264F) else Color(0xFF173B70),
-        tonalElevation = 1.dp,
-        shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x6675B2FF) else Color(0x661677FF)),
+        color = scheme.primary,
+        tonalElevation = 2.dp,
+        shadowElevation = 5.dp,
+        border = BorderStroke(1.dp, scheme.tertiary.copy(alpha = 0.72f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
@@ -327,7 +355,7 @@ fun PhotographicScreenBanner(
                         .border(1.dp, Color.White.copy(alpha = 0.34f), RoundedCornerShape(19.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icon, contentDescription = title, tint = Color(0xFFFFD783), modifier = Modifier.size(31.dp))
+                    Icon(icon, contentDescription = title, tint = scheme.tertiary, modifier = Modifier.size(31.dp))
                 }
                 Column(
                     modifier = Modifier.weight(1f),
@@ -351,7 +379,7 @@ fun PhotographicScreenBanner(
                             .width(42.dp)
                             .height(3.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(Color(0xFFFFC857))
+                            .background(scheme.tertiary)
                     )
                 }
             }
@@ -448,7 +476,7 @@ private fun PrivacyDiamondMask(
         Icon(
             imageVector = Icons.Rounded.Shield,
             contentDescription = "المبالغ مخفية",
-            tint = Color(0xFF35D6A0),
+            tint = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.size((style.fontSize.value * 1.05f).dp)
         )
     }

@@ -9,6 +9,8 @@ import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
 import com.example.data.backup.GoogleDriveBackupService
+import com.example.data.backup.AutomaticBackupScheduler
+import com.example.data.local.SandooqiPreferences
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -36,7 +38,6 @@ import com.example.ui.screens.tools.toolsAccountsWarrantiesTab
 import com.example.ui.screens.tools.toolsAnalyticsTab
 import com.example.ui.screens.tools.toolsSettingsTab
 import com.example.ui.screens.tools.toolsSimulatorTab
-import com.example.ui.theme.ExpenseRed
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 
@@ -50,6 +51,10 @@ fun ToolsScreen(
 ) {
     val context = LocalContext.current
     val privacy = state.settings.privacyMode
+    val backupPreferences = remember(context) { SandooqiPreferences(context) }
+    var automaticDriveBackupEnabled by remember { mutableStateOf(false) }
+    LaunchedEffect(backupPreferences) { automaticDriveBackupEnabled = backupPreferences.isAutomaticDriveBackupEnabled() }
+    val backupSettingsScope = rememberCoroutineScope()
     val biometricAvailable = remember(context) {
         runCatching {
             BiometricManager.from(context).canAuthenticate(
@@ -64,8 +69,8 @@ fun ToolsScreen(
     val toolsTabAccent = when (subTab) {
         0 -> MaterialTheme.colorScheme.tertiary
         1 -> MaterialTheme.colorScheme.primary
-        2 -> com.example.ui.theme.IncomeGreen
-        else -> ExpenseRed
+        2 -> MaterialTheme.colorScheme.secondary
+        else -> MaterialTheme.colorScheme.error
     }
 
     // Simulator & Quick buttons state
@@ -441,7 +446,7 @@ fun ToolsScreen(
                         icon = Icons.Rounded.Settings,
                         selected = subTab == 2,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_2"),
-                        accent = com.example.ui.theme.IncomeGreen,
+                        accent = MaterialTheme.colorScheme.secondary,
                         onClick = { subTab = 2 }
                     )
                     ToolsSectionTab(
@@ -544,6 +549,15 @@ fun ToolsScreen(
                 onResetSewDebtsChange = { resetSewDebts = it },
                 onExportBackup = { exportJsonLauncher.launch("Sandooqi_Backup_${DateUtils.todayISO()}.json") },
                 onImportBackup = { importJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                automaticDriveBackupEnabled = automaticDriveBackupEnabled,
+                onAutomaticDriveBackupChange = { enabled ->
+                    automaticDriveBackupEnabled = enabled
+                    backupSettingsScope.launch {
+                        backupPreferences.setAutomaticDriveBackupEnabled(enabled)
+                        if (enabled) AutomaticBackupScheduler.schedule(context)
+                        else AutomaticBackupScheduler.cancel(context)
+                    }
+                },
                 googleDriveConnected = googleDriveConnected,
                 googleDriveBusy = googleDriveBusy,
                 googleDriveBackups = googleDriveBackups,
@@ -589,7 +603,7 @@ fun ToolsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         "سيتم استبدال بيانات التطبيق الحالية ببيانات النسخة الاحتياطية. سينشئ التطبيق نسخة حماية من بياناتك الحالية قبل الاستبدال، وستبقى إعداداتك كما هي ما لم تختر استيراد إعدادات النسخة أيضاً.",
-                        color = ExpenseRed,
+                        color = MaterialTheme.colorScheme.error,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                     )
                     Surface(

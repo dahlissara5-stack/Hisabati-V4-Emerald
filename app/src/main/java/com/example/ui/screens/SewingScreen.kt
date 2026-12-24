@@ -44,7 +44,6 @@ import com.example.ui.screens.sewing.sewingOrdersItems
 import com.example.ui.screens.sewing.sewingWorkshopItems
 import com.example.ui.screens.sewing.sewingMaintenanceItems
 import com.example.ui.screens.sewing.sewingToolsItems
-import com.example.ui.theme.ExpenseRed
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
@@ -249,14 +248,14 @@ fun SewingScreen(
                                 modifier = Modifier.weight(1f).heightIn(min = 82.dp),
                                 shape = RoundedCornerShape(14.dp),
                                 color = MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(1.dp, (if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary).copy(alpha = 0.22f))
+                                border = BorderStroke(1.dp, (if (lateCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary).copy(alpha = 0.22f))
                             ) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
+                                        Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = if (lateCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
                                         Text("طلبات متأخرة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                                     }
-                                    Text(lateCount.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = if (lateCount > 0) ExpenseRed else MaterialTheme.colorScheme.primary)
+                                    Text(lateCount.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = if (lateCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                                 }
                             }
                             Surface(
@@ -316,14 +315,14 @@ fun SewingScreen(
                         }
                         Surface(
                             shape = MaterialTheme.shapes.small,
-                            color = if (state.lowStockMaterialsCount > 0) ExpenseRed.copy(alpha = 0.12f) else MaterialTheme.colorScheme.secondaryContainer,
+                            color = if (state.lowStockMaterialsCount > 0) MaterialTheme.colorScheme.error.copy(alpha = 0.12f) else MaterialTheme.colorScheme.secondaryContainer,
                             tonalElevation = 1.dp,
                             shadowElevation = 2.dp
                         ) {
                             Text(
                                 "مخزون منخفض: ${state.lowStockMaterialsCount}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (state.lowStockMaterialsCount > 0) ExpenseRed else MaterialTheme.colorScheme.onSecondaryContainer,
+                                color = if (state.lowStockMaterialsCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
                             )
                         }
@@ -371,7 +370,7 @@ fun SewingScreen(
                                 shadowElevation = if (subTab == idx) 7.dp else 1.dp,
                                 border = BorderStroke(
                                     1.dp,
-                                    if (subTab == idx) Color.White.copy(alpha = 0.42f)
+                                    if (subTab == idx) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.42f)
                                     else MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)
                                 )
                             ) {
@@ -577,7 +576,7 @@ fun SewingScreen(
                 val refundable = LedgerCalculator.orderRefundableCents(o)
                 Button(
                     enabled = ref >= 0L && ref <= refundable && validReturns,
-                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                     onClick = {
                         viewModel.cancelOrder(o, ref, parsedReturns.filterValues { it > 0.0 })
                         cancelOrderTarget = null

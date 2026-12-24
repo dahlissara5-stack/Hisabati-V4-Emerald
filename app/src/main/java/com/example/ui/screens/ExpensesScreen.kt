@@ -64,9 +64,7 @@ import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.PhotographicScreenBanner
-import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
-import com.example.ui.theme.IncomeGreen
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
@@ -401,8 +399,8 @@ fun ExpensesScreen(
         ) { targetSubTab ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize().background(Brush.linearGradient(
-                    if (darkFinance) listOf(Color(0xFF071321), Color(0xFF101A35), Color(0xFF17152F), Color(0xFF081A25))
-                    else listOf(Color(0xFFF2F0FF), Color(0xFFEAF4FF), Color(0xFFF5F0FF), Color(0xFFEAF8F5))
+                    if (darkFinance) listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.colorScheme.surfaceContainer)
+                    else listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.colorScheme.surfaceContainer)
                 )),
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 136.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -450,7 +448,7 @@ fun ExpensesScreen(
                                     .fillMaxWidth()
                                     .background(
                                         Brush.linearGradient(
-                                            listOf(Color(0xFF9F234D), Color(0xFFE34F68), Color(0xFFF18A54))
+                                            listOf(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.error.copy(alpha = 0.86f), MaterialTheme.colorScheme.tertiary)
                                         )
                                     )
                                     .padding(horizontal = 16.dp, vertical = 16.dp),
@@ -517,7 +515,7 @@ fun ExpensesScreen(
                             border = BorderStroke(
                                 1.dp,
                                 Brush.linearGradient(
-                                    listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary, Color(0xFF7546E8))
+                                    listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary)
                                 )
                             ),
                             tonalElevation = 2.dp,
@@ -555,7 +553,7 @@ fun ExpensesScreen(
                                         "${(progress * 100).toInt()}%",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (progress >= 0.9f) ExpenseRed else MaterialTheme.colorScheme.primary
+                                        color = if (progress >= 0.9f) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                                     )
                                 }
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -570,7 +568,7 @@ fun ExpensesScreen(
                                         modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = ExpenseRed,
+                                        color = MaterialTheme.colorScheme.error,
                                         maxLines = 1,
                                         softWrap = false
                                     )
@@ -587,7 +585,7 @@ fun ExpensesScreen(
                                         modifier = (if (privacy) Modifier.blur(7.dp) else Modifier).testTag("family_budget_available_amount"),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (monthAvailable < 0L) ExpenseRed else MaterialTheme.colorScheme.primary,
+                                        color = if (monthAvailable < 0L) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                                         maxLines = 1,
                                         softWrap = false
                                     )
@@ -691,7 +689,7 @@ fun ExpensesScreen(
                                 shadowElevation = if (isSelected) 9.dp else 3.dp,
                                 border = if (isSelected) BorderStroke(
                                     2.dp,
-                                    Brush.linearGradient(listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary, Color(0xFF7546E8)))
+                                    Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary))
                                 ) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                                 modifier = Modifier
                                     .width(106.dp)
@@ -743,7 +741,7 @@ fun ExpensesScreen(
                                         Surface(
                                             modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
                                             shape = RoundedCornerShape(50),
-                                            color = Color(0xFF1677FF).copy(alpha = 0.92f),
+                                            color = MaterialTheme.colorScheme.primary,
                                             shadowElevation = 5.dp
                                         ) {
                                             Icon(
@@ -783,7 +781,7 @@ fun ExpensesScreen(
                             shape = MaterialTheme.shapes.large,
                             tonalElevation = 1.dp,
                             shadowElevation = 8.dp,
-                            border = BorderStroke(1.5.dp, Brush.linearGradient(listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary, Color(0xFF7546E8)))),
+                            border = BorderStroke(1.5.dp, Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary))),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(104.dp)
@@ -893,7 +891,7 @@ fun ExpensesScreen(
                                     shadowElevation = if (isChosen) 9.dp else 2.dp,
                                     border = if (isChosen) BorderStroke(
                                         2.dp,
-                                        Brush.linearGradient(listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary, Color(0xFF7546E8)))
+                                        Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary))
                                     ) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                                     modifier = Modifier
                                         .weight(1f)
@@ -914,7 +912,7 @@ fun ExpensesScreen(
                                             modifier = Modifier
                                                 .size(52.dp)
                                                 .background(
-                                                    Brush.linearGradient(listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary, Color(0xFF7546E8))),
+                                                    Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary)),
                                                     RoundedCornerShape(12.dp)
                                                 )
                                                 .padding(1.5.dp)
@@ -1245,7 +1243,7 @@ fun ExpensesScreen(
                         Spacer(Modifier.height(8.dp))
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = (if (isCredit) GoldAccent else IncomeGreen).copy(alpha = 0.12f),
+                            color = (if (isCredit) GoldAccent else MaterialTheme.colorScheme.secondary).copy(alpha = 0.12f),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -1262,7 +1260,7 @@ fun ExpensesScreen(
                                     text = MoneyFormat.formatDzd(previewTotalCents, privacy), modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (isCredit) GoldAccent else IncomeGreen
+                                    color = if (isCredit) GoldAccent else MaterialTheme.colorScheme.secondary
                                 )
                             }
                         }
@@ -1451,7 +1449,7 @@ fun ExpensesScreen(
                                     modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = ExpenseRed
+                                    color = MaterialTheme.colorScheme.error
                                 )
                             }
                         }
@@ -1506,7 +1504,7 @@ fun ExpensesScreen(
                                                 modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                                 style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                                 fontWeight = FontWeight.ExtraBold,
-                                                color = ExpenseRed,
+                                                color = MaterialTheme.colorScheme.error,
                                                 maxLines = 1,
                                                 softWrap = false
                                             )
@@ -1541,7 +1539,7 @@ fun ExpensesScreen(
                                     modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                     fontWeight = FontWeight.Bold,
-                                    color = ExpenseRed
+                                    color = MaterialTheme.colorScheme.error
                                 )
                             }
                         }
@@ -1626,7 +1624,7 @@ fun ExpensesScreen(
                                     modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                     style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = ExpenseRed
+                                    color = MaterialTheme.colorScheme.error
                                 )
                             }
                             Row(
@@ -1659,8 +1657,8 @@ fun ExpensesScreen(
                                 Surface(
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(13.dp),
-                                    color = ExpenseRed.copy(alpha = 0.07f),
-                                    border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.16f))
+                                    color = MaterialTheme.colorScheme.error.copy(alpha = 0.07f),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.16f))
                                 ) {
                                     Column(
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp),
@@ -1679,7 +1677,7 @@ fun ExpensesScreen(
                                             modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                             style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                             fontWeight = FontWeight.Bold,
-                                            color = ExpenseRed,
+                                            color = MaterialTheme.colorScheme.error,
                                             maxLines = 1,
                                             softWrap = false
                                         )
@@ -1747,8 +1745,8 @@ fun ExpensesScreen(
                             )
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
-                                color = ExpenseRed.copy(alpha = 0.08f),
-                                border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.16f))
+                                color = MaterialTheme.colorScheme.error.copy(alpha = 0.08f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.16f))
                             ) {
                                 Text(
                                     MoneyFormat.formatDzd(dayList.sumOf { it.amountCents }, privacy),
@@ -1756,7 +1754,7 @@ fun ExpensesScreen(
                                         .padding(horizontal = 9.dp, vertical = 6.dp),
                                     style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = ExpenseRed,
+                                    color = MaterialTheme.colorScheme.error,
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -1935,10 +1933,10 @@ fun ExpensesScreen(
                                         )
                                     }
                                     Surface(
-                                        color = ExpenseRed.copy(alpha = 0.09f),
-                                        contentColor = ExpenseRed,
+                                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.09f),
+                                        contentColor = MaterialTheme.colorScheme.error,
                                         shape = RoundedCornerShape(10.dp),
-                                        border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.16f))
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.16f))
                                     ) {
                                         Text(
                                             "− ${MoneyFormat.formatDzd(tx.amountCents, privacy)}",
@@ -1946,7 +1944,7 @@ fun ExpensesScreen(
                                                 .padding(horizontal = 8.dp, vertical = 6.dp),
                                             style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = ExpenseRed,
+                                            color = MaterialTheme.colorScheme.error,
                                             maxLines = 1,
                                             softWrap = false
                                         )
@@ -2063,7 +2061,7 @@ fun ExpensesScreen(
                                     .clip(RoundedCornerShape(50))
                                     .background(
                                         Brush.horizontalGradient(
-                                            listOf(IncomeGreen, MaterialTheme.colorScheme.primary)
+                                            listOf(MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.primary)
                                         )
                                     )
                             )
@@ -2081,7 +2079,7 @@ fun ExpensesScreen(
                             Text(
                                 "مكتمل: ${completedMarketCount}",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = IncomeGreen,
+                                color = MaterialTheme.colorScheme.secondary,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -2110,7 +2108,7 @@ fun ExpensesScreen(
                             border = BorderStroke(
                                 1.dp,
                                 Brush.linearGradient(
-                                    listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary, Color(0xFF7546E8))
+                                    listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary)
                                 )
                             ),
                             shadowElevation = 6.dp
@@ -2167,7 +2165,7 @@ fun ExpensesScreen(
                                     MoneyFormat.formatDzd(completedMarketCost, privacy),
                                     modifier = Modifier.weight(1f).then(if (privacy) Modifier.blur(7.dp) else Modifier),
                                     fontWeight = FontWeight.Bold,
-                                    color = IncomeGreen,
+                                    color = MaterialTheme.colorScheme.secondary,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     maxLines = 1,
                                     softWrap = false
@@ -2250,7 +2248,7 @@ fun ExpensesScreen(
                             modifier = Modifier.fillMaxWidth(),
                             trailingIcon = {
                                 if (selectedMarketProduct != null) {
-                                    Icon(Icons.Rounded.CheckCircle, contentDescription = "منتج محدد", tint = IncomeGreen)
+                                    Icon(Icons.Rounded.CheckCircle, contentDescription = "منتج محدد", tint = MaterialTheme.colorScheme.secondary)
                                 }
                             }
                         )
@@ -2457,13 +2455,13 @@ fun ExpensesScreen(
                                     Surface(
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(11.dp),
-                                        color = IncomeGreen.copy(alpha = 0.10f)
+                                        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.10f)
                                     ) {
                                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                             Text("مشتريات مكتملة", style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             Text("$archivedDoneCount / ${archivedMarketItems.size}", style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.Bold, color = IncomeGreen)
+                                                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
                                         }
                                     }
                                 }
@@ -2481,13 +2479,13 @@ fun ExpensesScreen(
                                         "نسبة الإنجاز ${(archivedCompletion * 100).toInt()}%",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = IncomeGreen
+                                        color = MaterialTheme.colorScheme.secondary
                                     )
                                 }
                                 LinearProgressIndicator(
                                     progress = archivedCompletion,
                                     modifier = Modifier.fillMaxWidth().height(7.dp),
-                                    color = IncomeGreen,
+                                    color = MaterialTheme.colorScheme.secondary,
                                     trackColor = MaterialTheme.colorScheme.surfaceVariant
                                 )
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -2579,7 +2577,7 @@ fun ExpensesScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Surface(
-                                            color = IncomeGreen.copy(alpha = 0.12f),
+                                            color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
                                             shape = RoundedCornerShape(9.dp)
                                         ) {
                                             Text(
@@ -2587,7 +2585,7 @@ fun ExpensesScreen(
                                                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = IncomeGreen
+                                                color = MaterialTheme.colorScheme.secondary
                                             )
                                         }
                                         Surface(
@@ -2624,7 +2622,7 @@ fun ExpensesScreen(
                                                 .clip(RoundedCornerShape(50))
                                                 .background(
                                                     Brush.horizontalGradient(
-                                                        listOf(IncomeGreen, MaterialTheme.colorScheme.primary)
+                                                        listOf(MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.primary)
                                                     )
                                                 )
                                         )
@@ -2776,7 +2774,7 @@ fun ExpensesScreen(
                                     .border(
                                         1.dp,
                                         Brush.linearGradient(
-                                            listOf(Color(0xFF1677FF), MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
+                                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f))
                                         ),
                                         RoundedCornerShape(14.dp)
                                     )
@@ -2972,7 +2970,7 @@ fun ExpensesScreen(
                                         modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                                         style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                         fontWeight = FontWeight.Bold,
-                                        color = ExpenseRed
+                                        color = MaterialTheme.colorScheme.error
                                     )
                                 }
                             }

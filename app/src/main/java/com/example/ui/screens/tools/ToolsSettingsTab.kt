@@ -89,6 +89,8 @@ fun LazyListScope.toolsSettingsTab(
     onResetSewDebtsChange: (Boolean) -> Unit,
     onExportBackup: () -> Unit,
     onImportBackup: () -> Unit,
+    automaticDriveBackupEnabled: Boolean,
+    onAutomaticDriveBackupChange: (Boolean) -> Unit,
     googleDriveConnected: Boolean,
     googleDriveBusy: Boolean,
     googleDriveBackups: List<GoogleDriveBackupService.RemoteBackup>,
@@ -987,6 +989,25 @@ fun LazyListScope.toolsSettingsTab(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("حفظ تلقائي بعد كل تغيير", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "فعّل النسخ بعد ربط Google Drive أولاً. تُرفع نسخة بعد توقف التعديلات قليلاً وعند توفر الإنترنت.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = automaticDriveBackupEnabled,
+                    onCheckedChange = onAutomaticDriveBackupChange,
+                    modifier = Modifier.testTag("automatic_drive_backup_switch")
+                )
+            }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(

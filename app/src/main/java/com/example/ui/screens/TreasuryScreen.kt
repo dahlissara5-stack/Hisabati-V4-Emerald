@@ -195,7 +195,7 @@ fun TreasuryScreen(
                 summary = report.family,
                 privacyMode = privacy,
                 testTag = "card_account_family",
-                accentColor = IncomeGreen,
+                accentColor = MaterialTheme.colorScheme.secondary,
                 accountIcon = Icons.Rounded.HomeWork
             )
         }
@@ -216,7 +216,7 @@ fun TreasuryScreen(
                 summary = report.sewing,
                 privacyMode = privacy,
                 testTag = "card_account_sewing",
-                accentColor = GoldAccent,
+                accentColor = MaterialTheme.colorScheme.tertiary,
                 accountIcon = Icons.Rounded.ContentCut
             )
         }
@@ -677,9 +677,9 @@ fun TreasuryScreen(
                 val isIn = tx.type == "in" || (isTransfer && LedgerCalculator.transferDirectionFor(tx, tx.accountId) == "in")
                 val amtColor = when {
                     isTransfer -> MaterialTheme.colorScheme.primary
-                    isCredit -> GoldAccent
-                    isIn -> IncomeGreen
-                    else -> ExpenseRed
+                    isCredit -> MaterialTheme.colorScheme.tertiary
+                    isIn -> MaterialTheme.colorScheme.secondary
+                    else -> MaterialTheme.colorScheme.error
                 }
                 val prefix = if (isIn) "+" else "-"
                 SandooqiCard {
@@ -690,9 +690,9 @@ fun TreasuryScreen(
                     ) {
                         val movementColor = when {
                             isTransfer -> MaterialTheme.colorScheme.primary
-                            isCredit -> GoldAccent
-                            isIn -> IncomeGreen
-                            else -> ExpenseRed
+                            isCredit -> MaterialTheme.colorScheme.tertiary
+                            isIn -> MaterialTheme.colorScheme.secondary
+                            else -> MaterialTheme.colorScheme.error
                         }
                         Surface(
                             shape = RoundedCornerShape(10.dp),
@@ -952,7 +952,7 @@ private fun AccountBalanceCard(
                         fontFamily = com.example.ui.theme.AlexandriaDisplayFontFamily,
                         fontFeatureSettings = "tnum"
                     ),
-                    color = if (isNegative) ExpenseRed else accentColor,
+                    color = if (isNegative) MaterialTheme.colorScheme.error else accentColor,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     maxLines = 1,
                     softWrap = false,
@@ -969,19 +969,19 @@ private fun AccountBalanceCard(
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    color = IncomeGreen.copy(alpha = 0.09f),
-                    border = BorderStroke(1.dp, IncomeGreen.copy(alpha = 0.24f))
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.24f))
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
-                        Text("دخل", color = IncomeGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text("دخل", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         Text(
                             MoneyFormat.formatDzd(summary.totalInDisplayCents, privacyMode),
                             modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier,
-                            color = IncomeGreen,
+                            color = MaterialTheme.colorScheme.secondary,
                             style = MaterialTheme.typography.titleSmall.copy(fontSize = 12.sp, lineHeight = 15.sp, fontFeatureSettings = "tnum"),
                             fontWeight = FontWeight.ExtraBold,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -993,19 +993,19 @@ private fun AccountBalanceCard(
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    color = ExpenseRed.copy(alpha = 0.08f),
-                    border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.22f))
+                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.22f))
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
-                        Text("خروج", color = ExpenseRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text("خروج", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         Text(
                             MoneyFormat.formatDzd(summary.totalOutDisplayCents, privacyMode),
                             modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier,
-                            color = ExpenseRed,
+                            color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.titleSmall.copy(fontSize = 12.sp, lineHeight = 15.sp, fontFeatureSettings = "tnum"),
                             fontWeight = FontWeight.ExtraBold,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -1046,7 +1046,7 @@ private fun ExpenseCategorySummaryCard(
                 MoneyFormat.formatDzd(totalCents, privacy),
                 modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                 style = MaterialTheme.typography.titleLarge,
-                color = ExpenseRed,
+                color = MaterialTheme.colorScheme.error,
                 fontWeight = FontWeight.ExtraBold
             )
         }
@@ -1076,7 +1076,7 @@ private fun ExpenseCategorySummaryCard(
                         MoneyFormat.formatDzd(amount, privacy),
                         modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = ExpenseRed,
+                        color = MaterialTheme.colorScheme.error,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1108,14 +1108,14 @@ private fun BudgetReserveSummaryCard(
                     title = "المخصص حالياً",
                     amount = reservedCents,
                     privacy = privacy,
-                    accent = GoldAccent,
+                    accent = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.weight(1f)
                 )
                 BudgetReserveMetric(
                     title = "المصروف هذا الشهر",
                     amount = spentThisMonthCents,
                     privacy = privacy,
-                    accent = ExpenseRed,
+                    accent = MaterialTheme.colorScheme.error,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -1143,7 +1143,7 @@ private fun BudgetReserveSummaryCard(
                             fontWeight = FontWeight.ExtraBold,
                             fontFeatureSettings = "tnum"
                         ),
-                        color = if (availableCents >= 0L) IncomeGreen else ExpenseRed,
+                        color = if (availableCents >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -1243,7 +1243,7 @@ private fun FamilyBalanceAuditCard(
                     MoneyFormat.formatDzd(kotlin.math.abs(amount), privacy).let { if (amount < 0L) "−$it" else it }, modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                     style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                     fontWeight = FontWeight.Bold,
-                    color = if (amount < 0L) ExpenseRed else IncomeGreen
+                    color = if (amount < 0L) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary
                 )
             }
             if (index != rows.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.20f))
@@ -1405,11 +1405,11 @@ private fun FinancialAuditPanel(
             if (hasRun) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("نتيجة الفحص", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Text(issues.size.toString() + " ملاحظة", color = if (issues.isEmpty()) IncomeGreen else MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold)
+                    Text(issues.size.toString() + " ملاحظة", color = if (issues.isEmpty()) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold)
                 }
                 if (issues.isEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = IncomeGreen)
+                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                         Spacer(Modifier.width(8.dp))
                         Text("لم نعثر على مؤشرات واضحة لأخطاء ضمن الفحوص الحالية.", style = MaterialTheme.typography.bodyMedium)
                     }

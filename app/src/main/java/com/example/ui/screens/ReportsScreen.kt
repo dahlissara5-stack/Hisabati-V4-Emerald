@@ -45,9 +45,6 @@ import com.example.ui.components.MonthPickerRow
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatTile as CompactStatTile
-import com.example.ui.theme.ExpenseRed
-import com.example.ui.theme.IncomeGreen
-import com.example.ui.theme.SewingAccent
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
@@ -440,25 +437,25 @@ fun ReportsScreen(
                         fontWeight = FontWeight.ExtraBold,
                         fontFeatureSettings = "tnum",
                         shadow = Shadow(
-                            color = (if (net >= 0L) IncomeGreen else ExpenseRed).copy(alpha = 0.20f),
+                            color = (if (net >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error).copy(alpha = 0.20f),
                             offset = Offset(1.2f, 2f),
                             blurRadius = 2f
                         )
                     ),
-                    color = if (net >= 0L) IncomeGreen else ExpenseRed,
+                    color = if (net >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
                     maxLines = 2,
                     softWrap = true
                 )
                 Spacer(Modifier.height(10.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     CompactStatTile("الرصيد المرحّل", MoneyFormat.formatDzd(combinedOpeningCents, privacy), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surface, Modifier.fillMaxWidth(), icon = Icons.Rounded.AccountBalanceWallet, privacyMode = privacy)
-                    CompactStatTile("إيرادات الشهر", MoneyFormat.formatDzd(rep.combinedIncomeCents, privacy), IncomeGreen, MaterialTheme.colorScheme.surface, Modifier.fillMaxWidth(), icon = Icons.Rounded.TrendingUp, privacyMode = privacy)
-                    CompactStatTile("المصاريف العادية", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.fillMaxWidth(), icon = Icons.Rounded.ReceiptLong, privacyMode = privacy)
-                    CompactStatTile("تسديد الديون", MoneyFormat.formatDzd(debtPaymentsCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.fillMaxWidth(), icon = Icons.Rounded.Handshake, privacyMode = privacy)
+                    CompactStatTile("إيرادات الشهر", MoneyFormat.formatDzd(rep.combinedIncomeCents, privacy), MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.surface, Modifier.fillMaxWidth(), icon = Icons.Rounded.TrendingUp, privacyMode = privacy)
+                    CompactStatTile("المصاريف العادية", MoneyFormat.formatDzd(rep.combinedRecordedExpenseCents, privacy), MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.surface, Modifier.fillMaxWidth(), icon = Icons.Rounded.ReceiptLong, privacyMode = privacy)
+                    CompactStatTile("تسديد الديون", MoneyFormat.formatDzd(debtPaymentsCents, privacy), MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.surface, Modifier.fillMaxWidth(), icon = Icons.Rounded.Handshake, privacyMode = privacy)
                     CompactStatTile("المبالغ المستردة", MoneyFormat.formatDzd(rep.combinedRefundOutCents, privacy), MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.surface, Modifier.fillMaxWidth(), icon = Icons.Rounded.Refresh, privacyMode = privacy)
-                    CompactStatTile("الصرف النقدي", MoneyFormat.formatDzd(rep.combinedOutCashCents, privacy), ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.fillMaxWidth(), icon = Icons.Rounded.ArrowDownward, privacyMode = privacy)
+                    CompactStatTile("الصرف النقدي", MoneyFormat.formatDzd(rep.combinedOutCashCents, privacy), MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.surface, Modifier.fillMaxWidth(), icon = Icons.Rounded.ArrowDownward, privacyMode = privacy)
                     CompactStatTile("الرصيد الختامي", MoneyFormat.formatDzd(rep.combinedBalanceCents, privacy), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surface, Modifier.fillMaxWidth(), icon = Icons.Rounded.AccountBalance, privacyMode = privacy)
-                    CompactStatTile("صافي حركة الشهر", MoneyFormat.formatDzd(rep.combinedNetFlowCents, privacy), if (net >= 0L) IncomeGreen else ExpenseRed, MaterialTheme.colorScheme.surface, Modifier.fillMaxWidth(), icon = Icons.Rounded.AutoGraph, privacyMode = privacy)
+                    CompactStatTile("صافي حركة الشهر", MoneyFormat.formatDzd(rep.combinedNetFlowCents, privacy), if (net >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.surface, Modifier.fillMaxWidth(), icon = Icons.Rounded.AutoGraph, privacyMode = privacy)
                 }
                 Spacer(Modifier.height(10.dp))
                 SandooqiActionButton(
@@ -493,7 +490,7 @@ fun ReportsScreen(
                     CompactStatTile(
                         "المبيعات",
                         MoneyFormat.formatDzd(sewingSalesCents, privacy),
-                        IncomeGreen,
+                        MaterialTheme.colorScheme.secondary,
                         MaterialTheme.colorScheme.surface,
                         Modifier.fillMaxWidth(),
                         icon = Icons.Rounded.ShoppingBag,
@@ -502,7 +499,7 @@ fun ReportsScreen(
                     CompactStatTile(
                         "المبالغ المقبوضة",
                         MoneyFormat.formatDzd(sewingCollectedCents, privacy),
-                        IncomeGreen,
+                        MaterialTheme.colorScheme.secondary,
                         MaterialTheme.colorScheme.surface,
                         Modifier.fillMaxWidth(),
                         icon = Icons.Rounded.Payments,
@@ -511,7 +508,7 @@ fun ReportsScreen(
                     CompactStatTile(
                         "المواد واللوازم المسجلة",
                         MoneyFormat.formatDzd(sewingCostsCents, privacy),
-                        ExpenseRed,
+                        MaterialTheme.colorScheme.error,
                         MaterialTheme.colorScheme.surface,
                         Modifier.fillMaxWidth(),
                         icon = Icons.Rounded.Inventory2,
@@ -520,7 +517,7 @@ fun ReportsScreen(
                     CompactStatTile(
                         "المحصّل بعد التكاليف المسجلة",
                         MoneyFormat.formatDzd(sewingRealizedNetCents, privacy),
-                        if (sewingRealizedNetCents >= 0L) IncomeGreen else ExpenseRed,
+                        if (sewingRealizedNetCents >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
                         MaterialTheme.colorScheme.surface,
                         Modifier.fillMaxWidth(),
                         icon = Icons.Rounded.CheckCircle,
@@ -529,7 +526,7 @@ fun ReportsScreen(
                     CompactStatTile(
                         "المبيعات بعد التكاليف المسجلة",
                         MoneyFormat.formatDzd(sewingExpectedNetCents, privacy),
-                        if (sewingExpectedNetCents >= 0L) IncomeGreen else ExpenseRed,
+                        if (sewingExpectedNetCents >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
                         MaterialTheme.colorScheme.surface,
                         Modifier.fillMaxWidth(),
                         icon = Icons.Rounded.ShowChart,
@@ -592,13 +589,13 @@ fun ReportsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text("السعر: ${MoneyFormat.formatDzd(order.totalCents, privacy)}", style = MaterialTheme.typography.labelSmall)
-                                Text("المواد: ${MoneyFormat.formatDzd(order.materialCostCents, privacy)}", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
+                                Text("المواد: ${MoneyFormat.formatDzd(order.materialCostCents, privacy)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                             }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("المقبوض الصافي: ${MoneyFormat.formatDzd(orderNetPaid, privacy)}", style = MaterialTheme.typography.labelSmall, color = IncomeGreen)
+                                Text("المقبوض الصافي: ${MoneyFormat.formatDzd(orderNetPaid, privacy)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                                 Text("المتبقي: ${MoneyFormat.formatDzd(orderRemaining, privacy)}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             }
                         }
@@ -632,18 +629,18 @@ fun ReportsScreen(
                 Text("${dailySewingOrders.size} طلبيات • ${dailySewingServices.size} خدمات", style = MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("المبيعات: ${MoneyFormat.formatDzd(dailyOrderSales + dailyServiceSales, privacy)}", style = MaterialTheme.typography.bodySmall)
-                    Text("المقبوض: ${MoneyFormat.formatDzd(dailyOrderCollected + dailyServiceCollected, privacy)}", style = MaterialTheme.typography.bodySmall, color = IncomeGreen)
+                    Text("المقبوض: ${MoneyFormat.formatDzd(dailyOrderCollected + dailyServiceCollected, privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                 }
-                Text("تكلفة مواد الطلبيات: ${MoneyFormat.formatDzd(dailyOrderMaterials, privacy)}", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
+                Text("تكلفة مواد الطلبيات: ${MoneyFormat.formatDzd(dailyOrderMaterials, privacy)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                 HorizontalDivider(Modifier.padding(vertical = 9.dp))
                 val weekRangeLabel = DateUtils.weekDatesISO(0).let { "${it.first().first} — ${it.last().first}" }
                 Text("هذا الأسبوع • ${weekRangeLabel}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text("${weeklySewingOrders.size} طلبيات • ${weeklySewingServices.size} خدمات", style = MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("المبيعات: ${MoneyFormat.formatDzd(weeklyOrderSales + weeklyServiceSales, privacy)}", style = MaterialTheme.typography.bodySmall)
-                    Text("المقبوض: ${MoneyFormat.formatDzd(weeklyOrderCollected + weeklyServiceCollected, privacy)}", style = MaterialTheme.typography.bodySmall, color = IncomeGreen)
+                    Text("المقبوض: ${MoneyFormat.formatDzd(weeklyOrderCollected + weeklyServiceCollected, privacy)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                 }
-                Text("تكلفة مواد الطلبيات: ${MoneyFormat.formatDzd(weeklyOrderMaterials, privacy)}", style = MaterialTheme.typography.labelSmall, color = ExpenseRed)
+                Text("تكلفة مواد الطلبيات: ${MoneyFormat.formatDzd(weeklyOrderMaterials, privacy)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                 Text(
                     "الأرقام مبنية على تاريخ تسجيل الطلبية أو الخدمة، ولا تعني بالضرورة تاريخ قبض الدفعات. راجع تقرير الحركات لمعرفة التدفقات النقدية حسب يوم تسجيلها.",
                     style = MaterialTheme.typography.labelSmall,
@@ -672,7 +669,7 @@ fun ReportsScreen(
                         Surface(
                             modifier = Modifier.size(9.dp),
                             shape = RoundedCornerShape(50),
-                            color = IncomeGreen
+                            color = MaterialTheme.colorScheme.secondary
                         ) {}
                         Text(
                             "المداخيل",
@@ -688,7 +685,7 @@ fun ReportsScreen(
                         Surface(
                             modifier = Modifier.size(9.dp),
                             shape = RoundedCornerShape(50),
-                            color = ExpenseRed
+                            color = MaterialTheme.colorScheme.error
                         ) {}
                         Text(
                             "المصاريف",
@@ -711,6 +708,8 @@ fun ReportsScreen(
                     last6Months.maxOf { max(it.combinedIncomeCents, it.combinedOutCashCents) }
                 ).toFloat()
                 val chartGridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f)
+                val incomeChartColor = MaterialTheme.colorScheme.secondary
+                val expenseChartColor = MaterialTheme.colorScheme.error
                 Canvas(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -757,19 +756,19 @@ fun ReportsScreen(
 
                         drawPath(
                             path = smoothCurve(incomePoints),
-                            color = IncomeGreen,
+                            color = incomeChartColor,
                             style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
                         )
                         drawPath(
                             path = smoothCurve(expensePoints),
-                            color = ExpenseRed,
+                            color = expenseChartColor,
                             style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
                         )
                         incomePoints.forEach { point ->
-                            drawCircle(IncomeGreen, radius = 4.dp.toPx(), center = point)
+                            drawCircle(incomeChartColor, radius = 4.dp.toPx(), center = point)
                         }
                         expensePoints.forEach { point ->
-                            drawCircle(ExpenseRed, radius = 4.dp.toPx(), center = point)
+                            drawCircle(expenseChartColor, radius = 4.dp.toPx(), center = point)
                         }
                     }
                 }
@@ -796,7 +795,7 @@ fun ReportsScreen(
                 SandooqiCard {
                     SectionHeader(title = "توزيع المصاريف حسب الفئة", icon = Icons.Rounded.DonutLarge)
                     Spacer(Modifier.height(12.dp))
-                    val categoryColors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, IncomeGreen, ExpenseRed, MaterialTheme.colorScheme.secondary, SewingAccent)
+                    val categoryColors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.inversePrimary)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -951,9 +950,9 @@ fun ReportsScreen(
                 val isIn = tx.type == "in" || (isTransfer && LedgerCalculator.transferDirectionFor(tx, tx.accountId) == "in")
                 val movementColor = when {
                     isTransfer -> MaterialTheme.colorScheme.primary
-                    isCredit -> com.example.ui.theme.GoldAccent
-                    isIn -> IncomeGreen
-                    else -> ExpenseRed
+                    isCredit -> MaterialTheme.colorScheme.tertiary
+                    isIn -> MaterialTheme.colorScheme.secondary
+                    else -> MaterialTheme.colorScheme.error
                 }
                 val amountPrefix = if (isIn) "+" else "-"
                 SandooqiCard {

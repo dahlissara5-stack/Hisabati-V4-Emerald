@@ -16,7 +16,7 @@ android {
     applicationId = "com.aistudio.sandooqi.dzappk.emerald"
     minSdk = 24
     targetSdk = 36
-    versionCode = 83
+    versionCode = 11081
     versionName = "2.73"
     manifestPlaceholders["appLabel"] = "حساباتي"
 
@@ -55,6 +55,15 @@ android {
       applicationIdSuffix = ".second"
       manifestPlaceholders["appLabel"] = "حساباتي 2"
       matchingFallbacks += listOf("release")
+    }
+    // Release-signed .test package for safe Royal3 updates.
+    create("royalTest") {
+      initWith(getByName("release"))
+      applicationIdSuffix = ".test"
+      versionNameSuffix = "-Royal3"
+      manifestPlaceholders["appLabel"] = "حساباتي Royal"
+      matchingFallbacks += listOf("release")
+      signingConfig = signingConfigs.getByName("release")
     }
     debug {
       applicationIdSuffix = ".test"
