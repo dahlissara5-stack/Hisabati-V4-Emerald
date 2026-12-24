@@ -758,6 +758,16 @@ fun EmptyStateCard(
     } else {
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f)
     }
+    val emptyStateMotion = rememberInfiniteTransition(label = "empty_state_icon_motion")
+    val emptyIconScale by emptyStateMotion.animateFloat(
+        initialValue = 0.985f,
+        targetValue = 1.035f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "empty_state_icon_breathe"
+    )
 
     SandooqiCard(
         modifier = modifier,
@@ -808,7 +818,12 @@ fun EmptyStateCard(
                     imageVector = icon,
                     contentDescription = title,
                     tint = accent,
-                    modifier = Modifier.size(38.dp)
+                    modifier = Modifier
+                        .size(38.dp)
+                        .graphicsLayer {
+                            scaleX = emptyIconScale
+                            scaleY = emptyIconScale
+                        }
                 )
             }
             Text(
