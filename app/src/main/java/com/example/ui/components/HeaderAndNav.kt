@@ -9,7 +9,6 @@ import coil.compose.AsyncImage
 import java.io.File
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
@@ -225,10 +224,22 @@ private fun HeaderPillAction(
         MaterialTheme.colorScheme.outline.copy(alpha = 0.78f)
     }
     val tint = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.92f else 1f,
+        animationSpec = tween(durationMillis = 130, easing = FastOutSlowInEasing),
+        label = "header_action_press"
+    )
     Surface(
         onClick = onClick,
+        interactionSource = interactionSource,
         modifier = Modifier
             .size(36.dp)
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
             .testTag(testTag),
         shape = RoundedCornerShape(12.dp),
         color = bg,
