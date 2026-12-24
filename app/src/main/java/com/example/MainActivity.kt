@@ -93,7 +93,6 @@ import com.example.ui.screens.BudgetScreen
 import com.example.ui.screens.DebtsScreen
 import com.example.ui.screens.ExpensesScreen
 import com.example.ui.screens.HomeScreen
-import com.example.ui.screens.FintechDashboardScreen
 import com.example.ui.screens.ReportsScreen
 import com.example.ui.screens.SewingScreen
 import com.example.ui.screens.ToolsScreen
@@ -313,7 +312,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                         AppContentSkeleton()
                     } else {
                         when (targetTab) {
-                        MainNavTab.HOME -> FintechDashboardScreen(state = state, viewModel = viewModel)
+                        MainNavTab.HOME -> HomeScreen(state = state, viewModel = viewModel)
                         MainNavTab.TREASURY -> TreasuryScreen(state = state, viewModel = viewModel)
                         MainNavTab.EXPENSES -> TransactionsHub(state = state, viewModel = viewModel)
                         MainNavTab.DEBTS -> DebtsScreen(state = state, viewModel = viewModel)
