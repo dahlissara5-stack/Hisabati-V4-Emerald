@@ -62,6 +62,13 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    var cardEntered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { cardEntered = true }
+    val cardEntrance by animateFloatAsState(
+        targetValue = if (cardEntered) 1f else 0f,
+        animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
+        label = "royal_card_entrance"
+    )
     val cardShape = RoundedCornerShape(24.dp)
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val resolvedBorder = if (borderColor == MaterialTheme.colorScheme.outline) {
@@ -90,6 +97,12 @@ fun SandooqiCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                alpha = cardEntrance
+                translationY = (1f - cardEntrance) * 18f
+                scaleX = 0.985f + (0.015f * cardEntrance)
+                scaleY = 0.985f + (0.015f * cardEntrance)
+            }
             .shadow(if (lightSurface) 11.dp else 5.dp, cardShape)
             .background(royalEdge, cardShape)
             .padding(1.dp)
