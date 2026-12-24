@@ -17,6 +17,8 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
@@ -25,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -535,10 +538,21 @@ private fun NavPrimaryItem(
         MainNavTab.BUDGET -> MaterialTheme.colorScheme.secondary
     }
     val icon = tabIcon(tab, selected, iconStyle)
+    val iconScale by animateFloatAsState(
+        targetValue = if (selected) 1.12f else 1f,
+        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+        label = "royal_nav_icon_scale"
+    )
+    val iconLift by animateDpAsState(
+        targetValue = if (selected) (-2).dp else 0.dp,
+        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+        label = "royal_nav_icon_lift"
+    )
     Surface(
         onClick = onClick,
         modifier = modifier
             .height(64.dp)
+            .animateContentSize(animationSpec = tween(220, easing = FastOutSlowInEasing))
             .testTag("nav_tab_${tab.route}"),
         shape = RoundedCornerShape(19.dp),
         color = if (selected) accent.copy(alpha = 0.13f) else Color.Transparent,
@@ -553,6 +567,11 @@ private fun NavPrimaryItem(
             Box(
                 modifier = Modifier
                     .size(if (selected) 31.dp else 29.dp)
+                    .graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                        translationY = iconLift.toPx()
+                    }
                     .clip(RoundedCornerShape(11.dp))
                     .background(if (selected) accent.copy(alpha = 0.18f) else accent.copy(alpha = 0.09f)),
                 contentAlignment = Alignment.Center
