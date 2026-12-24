@@ -65,6 +65,7 @@ private fun WorkshopStockAndProjectsSection(
     var prjSale by remember { mutableStateOf("") }
     var prjPaid by remember { mutableStateOf("") }
     var prjStatus by remember { mutableStateOf("work") }
+    var prjCostsPaidFromSewingCash by remember { mutableStateOf(false) }
     var paymentProjectId by remember { mutableStateOf<Long?>(null) }
     var paymentAmount by remember { mutableStateOf("") }
     var paymentRequestId by remember { mutableStateOf("") }
@@ -270,6 +271,17 @@ private fun WorkshopStockAndProjectsSection(
                 }
             }
             Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(
+                    checked = prjCostsPaidFromSewingCash,
+                    onCheckedChange = { prjCostsPaidFromSewingCash = it }
+                )
+                Column(Modifier.weight(1f)) {
+                    Text("دفعت تكاليف المشروع الآن من صندوق الخياطة", style = MaterialTheme.typography.bodyMedium)
+                    Text("اتركه غير محدد إذا كانت المواد مشتراة سابقاً أو لم تدفع ثمنها الآن؛ تبقى تكلفتها محسوبة في الربح.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.height(6.dp))
             Text(
                 "التكلفة: ${MoneyFormat.formatDzd(totalPrjCost, privacy)} • الربح المتوقع: ${MoneyFormat.formatDzd(expectedPrjProfit, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
                 style = MaterialTheme.typography.labelMedium,
@@ -281,9 +293,9 @@ private fun WorkshopStockAndProjectsSection(
                     val sup = MoneyFormat.parseToCents(prjSupplies) ?: 0L
                     val oth = MoneyFormat.parseToCents(prjOther) ?: 0L
                     val paid = MoneyFormat.parseToCents(prjPaid) ?: 0L
-                    viewModel.addSewProject(prjName, mVal, rVal, sup, oth, saleCents, paid, prjStatus)
+                    viewModel.addSewProject(prjName, mVal, rVal, sup, oth, saleCents, paid, prjStatus, prjCostsPaidFromSewingCash)
                     if (prjName.isNotBlank()) {
-                        prjName = ""; prjMeters = ""; prjFabRate = ""; prjSupplies = ""; prjOther = ""; prjSale = ""; prjPaid = ""
+                        prjName = ""; prjMeters = ""; prjFabRate = ""; prjSupplies = ""; prjOther = ""; prjSale = ""; prjPaid = ""; prjCostsPaidFromSewingCash = false
                     }
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
