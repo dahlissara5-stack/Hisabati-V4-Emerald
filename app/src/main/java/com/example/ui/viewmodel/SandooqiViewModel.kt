@@ -2437,6 +2437,25 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         else showToast("تم حذف الطلبية التي لا تحتوي على حركات مالية")
     }
 
+    fun setTailoringOrderHidden(order: TailoringOrderEntity, hidden: Boolean) = viewModelScope.launch {
+        val error = db.withTransaction {
+            val current = orderDao.getById(order.id)
+            when {
+                current == null -> "الطلبية غير موجودة"
+                hidden && current.isCancelled -> "لا يمكن إخفاء طلبية ملغاة بهذا الخيار"
+                hidden && !current.isDone -> "يمكن إخفاء الطلبيات المكتملة فقط"
+                hidden && LedgerCalculator.orderRemainingCents(current) > 0L ->
+                    "لا يمكن إخفاء طلبية ما زال عليها مبلغ مستحق"
+                else -> {
+                    orderDao.update(current.copy(isHiddenFromBook = hidden))
+                    null
+                }
+            }
+        }
+        if (error != null) showToast(error)
+        else showToast(if (hidden) "تم إخفاء الطلبية من الدفتر مع الاحتفاظ بسجلها المالي في الأرشيف" else "تمت إعادة الطلبية إلى دفتر الطلبيات")
+    }
+
     fun recordOrderPayment(
         order: TailoringOrderEntity,
         amountCents: Long,
