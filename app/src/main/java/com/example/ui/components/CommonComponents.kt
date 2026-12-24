@@ -506,13 +506,25 @@ fun StatTile(
     privacyMode: Boolean = false,
     compact: Boolean = false
 ) {
+    var tileEntered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { tileEntered = true }
+    val tileEntrance by animateFloatAsState(
+        targetValue = if (tileEntered) 1f else 0f,
+        animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
+        label = "royal_stat_tile_entrance"
+    )
     Surface(
         shape = MaterialTheme.shapes.large,
         color = accentColor.copy(alpha = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) 0.10f else 0.18f),
         tonalElevation = 1.dp,
         shadowElevation = 6.dp,
         border = BorderStroke(1.4.dp, accentColor.copy(alpha = 0.68f)),
-        modifier = modifier
+        modifier = modifier.graphicsLayer {
+            alpha = tileEntrance
+            translationY = (1f - tileEntrance) * 14f
+            scaleX = 0.98f + 0.02f * tileEntrance
+            scaleY = 0.98f + 0.02f * tileEntrance
+        }
     ) {
         Row(
             modifier = Modifier
