@@ -1,32 +1,44 @@
 package com.example.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -50,22 +62,57 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = containerColor,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, borderColor),
-        modifier = modifier.fillMaxWidth()
+    val cardShape = RoundedCornerShape(24.dp)
+    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val resolvedBorder = if (borderColor == MaterialTheme.colorScheme.outline) {
+        MaterialTheme.colorScheme.outline.copy(alpha = if (lightSurface) 0.62f else 0.72f)
+    } else {
+        borderColor
+    }
+    val scheme = MaterialTheme.colorScheme
+    val royalEdge = Brush.linearGradient(
+        if (lightSurface) {
+            listOf(
+                scheme.primary.copy(alpha = 0.88f),
+                scheme.secondary.copy(alpha = 0.82f),
+                scheme.tertiary.copy(alpha = 0.88f),
+                scheme.primary.copy(alpha = 0.88f)
+            )
+        } else {
+            listOf(
+                scheme.primary.copy(alpha = 0.72f),
+                scheme.secondary.copy(alpha = 0.68f),
+                scheme.tertiary.copy(alpha = 0.72f),
+                scheme.primary.copy(alpha = 0.72f)
+            )
+        }
+    )
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(if (lightSurface) 11.dp else 5.dp, cardShape)
+            .background(royalEdge, cardShape)
+            .padding(1.dp)
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().animateContentSize(
-                animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)
-            ),
-            content = content
-        )
+        Surface(
+            shape = cardShape,
+            color = containerColor,
+            tonalElevation = if (lightSurface) 2.dp else 1.dp,
+            shadowElevation = 0.dp,
+            border = BorderStroke(0.7.dp, resolvedBorder),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 17.dp, vertical = 16.dp)
+                    .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)),
+                content = content
+            )
+        }
     }
 }
+
 @Composable
 fun SectionHeader(
     title: String,
@@ -74,17 +121,25 @@ fun SectionHeader(
     subtitleModifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null
 ) {
+    val scheme = MaterialTheme.colorScheme
     val accent = when {
-        title.contains("مصروف") -> VividCoral
-        title.contains("ديون") || title.contains("ديْن") -> VividGold
-        title.contains("خياطة") || title.contains("الورشة") -> VividViolet
-        title.contains("ميزانية") || title.contains("ادخار") -> VividTeal
-        title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> EmeraldMain
-        title.contains("تقرير") || title.contains("توزيع") -> VividGold
-        title.contains("تنبيه") || title.contains("مستشار") -> Color(0xFFFF8B36)
-        title.contains("عائلة") -> VividCoral
-        else -> MaterialTheme.colorScheme.primary
+        title.contains("مصروف") -> scheme.error
+        title.contains("ديون") || title.contains("ديْن") -> scheme.tertiary
+        title.contains("خياطة") || title.contains("الورشة") -> scheme.secondary
+        title.contains("ميزانية") || title.contains("ادخار") -> scheme.primary
+        title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> scheme.primary
+        title.contains("تقرير") || title.contains("توزيع") -> scheme.tertiary
+        title.contains("تنبيه") || title.contains("مستشار") -> scheme.error
+        title.contains("عائلة") -> scheme.secondary
+        else -> scheme.primary
     }
+    AnimatedVisibility(
+        visible = true,
+        enter = fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)) +
+            slideInVertically(
+                animationSpec = tween(320, easing = FastOutSlowInEasing)
+            ) { fullHeight -> fullHeight / 12 }
+    ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -100,7 +155,7 @@ fun SectionHeader(
                     icon = icon,
                     contentDescription = title,
                     tint = accent,
-                    modifier = Modifier.size(44.dp)
+                    modifier = Modifier.size(40.dp)
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -126,6 +181,7 @@ fun SectionHeader(
         }
         if (action != null) action()
     }
+    }
 }
 
 
@@ -137,80 +193,93 @@ fun ScreenTitleBanner(
     modifier: Modifier = Modifier
 ) {
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
+    val motion = rememberInfiniteTransition(label = "screen_banner_motion")
+    val phase by motion.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 5600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "screen_banner_gradient_phase"
+    )
+    val iconScale by motion.animateFloat(
+        initialValue = 0.97f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "screen_banner_icon_breathe"
+    )
+    val bannerScheme = MaterialTheme.colorScheme
+    val bannerColors = listOf(
+        bannerScheme.primary,
+        bannerScheme.secondary,
+        bannerScheme.tertiary
+    )
     val bannerBrush = Brush.linearGradient(
-        colors = if (dark) {
-            listOf(Color(0xFF071B19), Color(0xFF0B3440), Color(0xFF142344))
-        } else {
-            listOf(Color(0xFF07513D), Color(0xFF0756A8), Color(0xFF18244A))
-        }
+        colors = bannerColors,
+        start = Offset(x = -180f + phase * 420f, y = phase * 180f),
+        end = Offset(x = 900f + phase * 420f, y = 620f + phase * 180f)
     )
     Surface(
-        shape = RoundedCornerShape(25.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = Color.Transparent,
         tonalElevation = 0.dp,
-        shadowElevation = 13.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
+        shadowElevation = 0.dp,
+        border = null,
         modifier = modifier.fillMaxWidth()
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(bannerBrush)
+                .padding(horizontal = 17.dp, vertical = 17.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 22.dp, y = (-28).dp)
-                    .size(120.dp)
-                    .clip(RoundedCornerShape(60.dp))
-                    .background(Color.White.copy(alpha = 0.055f))
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 17.dp, vertical = 17.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    .size(54.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color.White.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
             ) {
+                Icon(
+                    icon,
+                    contentDescription = title,
+                    tint = Color.White,
+                    modifier = Modifier.size(29.dp).graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                    }
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color.White,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 2
+                )
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFEAF4FF),
+                    maxLines = 2
+                )
                 Box(
-                    modifier = Modifier
-                        .size(57.dp)
-                        .clip(RoundedCornerShape(19.dp))
-                        .background(
-                            Brush.linearGradient(
-                                listOf(Color(0xFFFFD783).copy(alpha = 0.28f), Color.White.copy(alpha = 0.10f))
-                            )
-                        )
-                        .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(19.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(icon, contentDescription = title, tint = Color(0xFFFFD783), modifier = Modifier.size(30.dp))
-                }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = Color.White,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 2
-                    )
-                    Text(
-                        subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFC6E5DA),
-                        maxLines = 2
-                    )
-                    Box(
-                        Modifier
-                            .width(38.dp)
-                            .height(3.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color(0xFFFFC857))
-                    )
-                }
+                    Modifier
+                        .width(38.dp)
+                        .height(3.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color(0xFFBFEBDD))
+                )
             }
         }
     }
@@ -224,13 +293,14 @@ fun PhotographicScreenBanner(
     imageUrl: String,
     modifier: Modifier = Modifier
 ) {
-    val dark = MaterialTheme.colorScheme.background.red < 0.08f
-    val shape = RoundedCornerShape(25.dp)
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.extraLarge
     Surface(
         shape = shape,
-        color = if (dark) Color(0xFF102725) else Color(0xFF173B3A),
-        shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, if (dark) Color(0x6657D7B1) else Color(0x6653A98C)),
+        color = scheme.primary,
+        tonalElevation = 2.dp,
+        shadowElevation = 5.dp,
+        border = BorderStroke(1.dp, scheme.tertiary.copy(alpha = 0.72f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
@@ -285,7 +355,7 @@ fun PhotographicScreenBanner(
                         .border(1.dp, Color.White.copy(alpha = 0.34f), RoundedCornerShape(19.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icon, contentDescription = title, tint = Color(0xFFFFD783), modifier = Modifier.size(31.dp))
+                    Icon(icon, contentDescription = title, tint = scheme.tertiary, modifier = Modifier.size(31.dp))
                 }
                 Column(
                     modifier = Modifier.weight(1f),
@@ -309,7 +379,7 @@ fun PhotographicScreenBanner(
                             .width(42.dp)
                             .height(3.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(Color(0xFFFFC857))
+                            .background(scheme.tertiary)
                     )
                 }
             }
@@ -324,12 +394,22 @@ fun DimensionalGlyph(
     tint: Color,
     modifier: Modifier = Modifier
 ) {
-    Icon(
-        imageVector = icon,
-        contentDescription = contentDescription,
-        tint = tint,
+    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val glyphShape = RoundedCornerShape(14.dp)
+    Box(
         modifier = modifier
-    )
+            .clip(glyphShape)
+            .background(tint.copy(alpha = if (lightSurface) 0.13f else 0.20f))
+            .border(1.dp, tint.copy(alpha = if (lightSurface) 0.25f else 0.34f), glyphShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = Modifier.fillMaxSize(0.56f)
+        )
+    }
 }
 
 @Composable
@@ -340,15 +420,66 @@ fun MoneyText(
     color: Color = MaterialTheme.colorScheme.onSurface,
     style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineSmall
 ) {
-    Text(
-        text = MoneyFormat.formatDzd(cents, privacyMode = false),
-        color = color,
-        style = style.copy(fontFeatureSettings = "tnum"),
-        fontWeight = FontWeight.ExtraBold,
-        maxLines = 2,
-        softWrap = true,
-        modifier = modifier.then(if (privacyMode) Modifier.blur(7.dp) else Modifier)
-    )
+    val amountProgress = remember { Animatable(1f) }
+    var previousCents by remember { mutableLongStateOf(cents) }
+    LaunchedEffect(cents) {
+        if (previousCents != cents) {
+            amountProgress.snapTo(0f)
+            amountProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing)
+            )
+            previousCents = cents
+        }
+    }
+    val animatedCents = (
+        previousCents.toDouble() +
+            (cents.toDouble() - previousCents.toDouble()) * amountProgress.value
+        ).toLong()
+    Crossfade(
+        targetState = privacyMode,
+        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+        label = "money_privacy_transition",
+        modifier = modifier
+    ) { hidden ->
+        if (hidden) {
+            PrivacyDiamondMask(color = color, style = style)
+        } else {
+            Text(
+                text = MoneyFormat.formatDzd(animatedCents, privacyMode = false),
+                color = color,
+                style = style.copy(fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2,
+                softWrap = true
+            )
+        }
+    }
+}
+
+@Composable
+private fun PrivacyDiamondMask(
+    color: Color,
+    style: androidx.compose.ui.text.TextStyle
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        Text(
+            text = "◆ ◆ ◆ ◆ ◆",
+            color = color.copy(alpha = 0.88f),
+            style = style,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1
+        )
+        Icon(
+            imageVector = Icons.Rounded.Shield,
+            contentDescription = "المبالغ مخفية",
+            tint = MaterialTheme.colorScheme.secondary,
+            modifier = Modifier.size((style.fontSize.value * 1.05f).dp)
+        )
+    }
 }
 
 @Composable
@@ -359,20 +490,21 @@ fun StatTile(
     containerColor: Color,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    privacyMode: Boolean = false
+    privacyMode: Boolean = false,
+    compact: Boolean = false
 ) {
     Surface(
-        shape = RoundedCornerShape(15.dp),
-        color = containerColor,
+        shape = MaterialTheme.shapes.large,
+        color = accentColor.copy(alpha = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) 0.10f else 0.18f),
         tonalElevation = 1.dp,
-        shadowElevation = 3.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f)),
+        shadowElevation = 6.dp,
+        border = BorderStroke(1.4.dp, accentColor.copy(alpha = 0.68f)),
         modifier = modifier
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 10.dp),
+                .padding(horizontal = 8.dp, vertical = if (compact) 6.dp else 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -386,7 +518,7 @@ fun StatTile(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp)
             ) {
                 Text(
                     text = label,
@@ -395,15 +527,27 @@ fun StatTile(
                     maxLines = 2,
                     softWrap = true
                 )
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.ExtraBold,
-                    color = accentColor,
-                    maxLines = 3,
-                    softWrap = true,
-                    modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier
-                )
+                Crossfade(
+                    targetState = privacyMode,
+                    animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+                    label = "stat_privacy_transition"
+                ) { hidden ->
+                    if (hidden) {
+                        PrivacyDiamondMask(
+                            color = accentColor,
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                    } else {
+                        Text(
+                            text = value,
+                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                            fontWeight = FontWeight.ExtraBold,
+                            color = accentColor,
+                            maxLines = if (compact) 2 else 3,
+                            softWrap = true
+                        )
+                    }
+                }
             }
         }
     }
@@ -424,11 +568,16 @@ fun MonthPickerRow(
         ) {
             IconButton(
                 onClick = onPreviousMonth,
-                modifier = Modifier.testTag("month_prev_button")
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(15.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f))
+                    .testTag("month_prev_button")
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = "الشهر السابق"
+                    contentDescription = "الشهر السابق",
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -445,11 +594,16 @@ fun MonthPickerRow(
             }
             IconButton(
                 onClick = onNextMonth,
-                modifier = Modifier.testTag("month_next_button")
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(15.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f))
+                    .testTag("month_next_button")
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                    contentDescription = "الشهر التالي"
+                    contentDescription = "الشهر التالي",
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -458,31 +612,41 @@ fun MonthPickerRow(
 
 @Composable
 fun AppContentSkeleton() {
-    val transition = rememberInfiniteTransition(label = "skeleton_pulse")
-    val alpha by transition.animateFloat(
-        initialValue = 0.34f,
-        targetValue = 0.72f,
+    val transition = rememberInfiniteTransition(label = "skeleton_shimmer")
+    val shimmerProgress by transition.animateFloat(
+        initialValue = -1f,
+        targetValue = 1.8f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 850, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
+            animation = tween(durationMillis = 1450, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
         ),
-        label = "skeleton_alpha"
+        label = "skeleton_shimmer_progress"
     )
-    val blockColor = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha * 0.12f)
+    val surfaceTone = MaterialTheme.colorScheme.surfaceVariant
+    val shimmerAccent = MaterialTheme.colorScheme.primary
+    val shimmerBrush = Brush.linearGradient(
+        colors = listOf(
+            surfaceTone.copy(alpha = 0.72f),
+            shimmerAccent.copy(alpha = 0.16f),
+            surfaceTone.copy(alpha = 0.82f)
+        ),
+        start = Offset(x = shimmerProgress * 900f, y = 0f),
+        end = Offset(x = shimmerProgress * 900f + 520f, y = 520f)
+    )
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(22.dp)).background(blockColor))
+        Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(22.dp)).background(shimmerBrush))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             repeat(2) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.fillMaxWidth().height(82.dp).clip(RoundedCornerShape(16.dp)).background(blockColor))
-                    Box(Modifier.fillMaxWidth(0.62f).height(12.dp).clip(RoundedCornerShape(8.dp)).background(blockColor))
+                    Box(Modifier.fillMaxWidth().height(82.dp).clip(RoundedCornerShape(16.dp)).background(shimmerBrush))
+                    Box(Modifier.fillMaxWidth(0.62f).height(12.dp).clip(RoundedCornerShape(8.dp)).background(shimmerBrush))
                 }
             }
         }
-        Box(Modifier.fillMaxWidth(0.42f).height(18.dp).clip(RoundedCornerShape(8.dp)).background(blockColor))
+        Box(Modifier.fillMaxWidth(0.42f).height(18.dp).clip(RoundedCornerShape(8.dp)).background(shimmerBrush))
         repeat(3) {
             Row(
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
@@ -491,12 +655,12 @@ fun AppContentSkeleton() {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(blockColor))
+                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(shimmerBrush))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.fillMaxWidth(0.54f).height(13.dp).clip(RoundedCornerShape(7.dp)).background(blockColor))
-                    Box(Modifier.fillMaxWidth(0.82f).height(10.dp).clip(RoundedCornerShape(7.dp)).background(blockColor))
+                    Box(Modifier.fillMaxWidth(0.54f).height(13.dp).clip(RoundedCornerShape(7.dp)).background(shimmerBrush))
+                    Box(Modifier.fillMaxWidth(0.82f).height(10.dp).clip(RoundedCornerShape(7.dp)).background(shimmerBrush))
                 }
-                Box(Modifier.width(62.dp).height(16.dp).clip(RoundedCornerShape(7.dp)).background(blockColor))
+                Box(Modifier.width(62.dp).height(16.dp).clip(RoundedCornerShape(7.dp)).background(shimmerBrush))
             }
         }
     }
@@ -529,13 +693,39 @@ fun EmptyStateCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
+            val iconShape = MaterialTheme.shapes.large
             Box(
                 modifier = Modifier
                     .size(76.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(iconContainer),
+                    .shadow(
+                        8.dp,
+                        iconShape,
+                        clip = false,
+                        ambientColor = accent.copy(alpha = 0.14f),
+                        spotColor = accent.copy(alpha = 0.24f)
+                    )
+                    .clip(iconShape)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                accent.copy(alpha = 0.22f),
+                                iconContainer,
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)
+                            )
+                        )
+                    )
+                    .border(1.dp, accent.copy(alpha = 0.28f), iconShape),
                 contentAlignment = Alignment.Center
             ) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(start = 10.dp, top = 8.dp)
+                        .width(22.dp)
+                        .height(2.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.60f))
+                )
                 Icon(
                     imageVector = icon,
                     contentDescription = title,
@@ -648,4 +838,77 @@ fun PinLockOverlay(
             }
         }
     }
+}
+
+@Composable
+fun RecordActionIconButton(
+    onClick: () -> Unit,
+    icon: ImageVector,
+    contentDescription: String,
+    destructive: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val tint = if (destructive) ExpenseRed else MaterialTheme.colorScheme.primary
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)),
+        colors = IconButtonDefaults.iconButtonColors(contentColor = tint)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = tint
+        )
+    }
+}
+
+
+/**
+ * Shared primary action treatment for important screen-level actions.
+ * Keeps action labels and behavior owned by each feature screen.
+ */
+@Composable
+fun SandooqiActionButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    destructive: Boolean = false,
+    content: @Composable RowScope.() -> Unit
+) {
+    val actionColor = if (destructive) ExpenseRed else MaterialTheme.colorScheme.primary
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.965f else 1f,
+        animationSpec = tween(durationMillis = 120, easing = FastOutSlowInEasing),
+        label = "action_button_press_scale"
+    )
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        interactionSource = interactionSource,
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            },
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = actionColor,
+            contentColor = Color.White,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 4.dp,
+            pressedElevation = 1.dp,
+            disabledElevation = 0.dp
+        ),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 11.dp),
+        content = content
+    )
 }
