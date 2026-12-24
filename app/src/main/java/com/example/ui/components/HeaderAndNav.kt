@@ -370,9 +370,16 @@ private fun FinanceAreaPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val iconScale by animateFloatAsState(
+        targetValue = if (selected) 1.08f else 1f,
+        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+        label = "finance_area_icon_scale"
+    )
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 42.dp),
+        modifier = modifier
+            .heightIn(min = 42.dp)
+            .animateContentSize(animationSpec = tween(220, easing = FastOutSlowInEasing)),
         shape = RoundedCornerShape(12.dp),
         color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
         tonalElevation = 0.dp,
@@ -387,7 +394,12 @@ private fun FinanceAreaPill(
                 imageVector = icon,
                 contentDescription = null,
                 tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(17.dp)
+                modifier = Modifier
+                    .size(17.dp)
+                    .graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                    }
             )
             Spacer(Modifier.width(6.dp))
             Text(
