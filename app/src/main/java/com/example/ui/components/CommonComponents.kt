@@ -545,12 +545,26 @@ fun StatTile(
         animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
         label = "royal_stat_tile_entrance"
     )
+    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val tileContainer = if (containerColor == Color.Unspecified) {
+        MaterialTheme.colorScheme.surface
+    } else {
+        containerColor
+    }
+    val tileFill = androidx.compose.ui.graphics.lerp(
+        tileContainer,
+        accentColor,
+        if (lightSurface) 0.075f else 0.13f
+    )
     Surface(
         shape = MaterialTheme.shapes.large,
-        color = accentColor.copy(alpha = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) 0.10f else 0.18f),
-        tonalElevation = 1.dp,
-        shadowElevation = 6.dp,
-        border = BorderStroke(1.4.dp, accentColor.copy(alpha = 0.68f)),
+        color = tileFill,
+        tonalElevation = if (lightSurface) 2.dp else 1.dp,
+        shadowElevation = if (lightSurface) 7.dp else 3.dp,
+        border = BorderStroke(
+            1.dp,
+            accentColor.copy(alpha = if (lightSurface) 0.52f else 0.64f)
+        ),
         modifier = modifier.graphicsLayer {
             alpha = tileEntrance
             translationY = (1f - tileEntrance) * 14f
@@ -574,7 +588,14 @@ fun StatTile(
                 )
             }
             Column(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .animateContentSize(
+                        animationSpec = tween(
+                            durationMillis = 240,
+                            easing = FastOutSlowInEasing
+                        )
+                    ),
                 verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp)
             ) {
                 Text(
