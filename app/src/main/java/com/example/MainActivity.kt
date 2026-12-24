@@ -24,6 +24,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
@@ -300,10 +303,13 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                 AnimatedContent(
                     targetState = state.selectedTab,
                     transitionSpec = {
-                        (fadeIn(tween(durationMillis = 420, easing = FastOutSlowInEasing)) +
-                            slideInVertically(tween(durationMillis = 420, easing = FastOutSlowInEasing)) { it / 18 })
+                        (fadeIn(tween(durationMillis = 380, easing = FastOutSlowInEasing)) +
+                            slideInVertically(tween(durationMillis = 380, easing = FastOutSlowInEasing)) { it / 16 } +
+                            scaleIn(initialScale = 0.985f, animationSpec = tween(380, easing = FastOutSlowInEasing)))
                             .togetherWith(
-                                fadeOut(tween(durationMillis = 260, easing = FastOutSlowInEasing))
+                                fadeOut(tween(durationMillis = 220, easing = FastOutSlowInEasing)) +
+                                    slideOutVertically(tween(durationMillis = 220, easing = FastOutSlowInEasing)) { -it / 24 } +
+                                    scaleOut(targetScale = 0.992f, animationSpec = tween(220, easing = FastOutSlowInEasing))
                             )
                     },
                     label = "main_tab_transition"
