@@ -71,11 +71,7 @@ fun HomeScreen(
     state: SandooqiUiState,
     viewModel: SandooqiViewModel
 ) {
-    if (state.settings.homeLayoutStyle == "circular") {
-        HomeScreenCircular(state, viewModel)
-    } else {
-        FullRedesignHomeScreen(state = state, viewModel = viewModel)
-    }
+    HomeScreenModern(state = state, viewModel = viewModel)
 }
 
 @Composable
