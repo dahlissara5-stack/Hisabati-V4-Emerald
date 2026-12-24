@@ -586,6 +586,16 @@ private fun NavPrimaryItem(
         animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
         label = "royal_nav_icon_lift"
     )
+    val indicatorWidth by animateDpAsState(
+        targetValue = if (selected) 16.dp else 4.dp,
+        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+        label = "royal_nav_indicator_width"
+    )
+    val indicatorAlpha by animateFloatAsState(
+        targetValue = if (selected) 1f else 0.28f,
+        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+        label = "royal_nav_indicator_alpha"
+    )
     Surface(
         onClick = onClick,
         modifier = modifier
@@ -630,6 +640,15 @@ private fun NavPrimaryItem(
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
+            )
+            Box(
+                modifier = Modifier
+                    .padding(top = 2.dp)
+                    .width(indicatorWidth)
+                    .height(3.dp)
+                    .graphicsLayer { alpha = indicatorAlpha }
+                    .clip(CircleShape)
+                    .background(accent)
             )
         }
     }
