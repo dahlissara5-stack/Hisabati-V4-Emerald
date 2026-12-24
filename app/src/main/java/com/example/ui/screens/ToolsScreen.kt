@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.components.SectionPdfExportButton
+import com.example.ui.components.SandooqiActionButton
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -8,6 +9,8 @@ import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
 import com.example.data.backup.GoogleDriveBackupService
+import com.example.data.backup.AutomaticBackupScheduler
+import com.example.data.local.SandooqiPreferences
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -35,17 +38,23 @@ import com.example.ui.screens.tools.toolsAccountsWarrantiesTab
 import com.example.ui.screens.tools.toolsAnalyticsTab
 import com.example.ui.screens.tools.toolsSettingsTab
 import com.example.ui.screens.tools.toolsSimulatorTab
-import com.example.ui.theme.ExpenseRed
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 
 @Composable
 fun ToolsScreen(
     state: SandooqiUiState,
-    viewModel: SandooqiViewModel
+    viewModel: SandooqiViewModel,
+    profilePhotoPath: String? = null,
+    onPickProfilePhoto: () -> Unit = {},
+    onRemoveProfilePhoto: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val privacy = state.settings.privacyMode
+    val backupPreferences = remember(context) { SandooqiPreferences(context) }
+    var automaticDriveBackupEnabled by remember { mutableStateOf(false) }
+    LaunchedEffect(backupPreferences) { automaticDriveBackupEnabled = backupPreferences.isAutomaticDriveBackupEnabled() }
+    val backupSettingsScope = rememberCoroutineScope()
     val biometricAvailable = remember(context) {
         runCatching {
             BiometricManager.from(context).canAuthenticate(
@@ -60,8 +69,8 @@ fun ToolsScreen(
     val toolsTabAccent = when (subTab) {
         0 -> MaterialTheme.colorScheme.tertiary
         1 -> MaterialTheme.colorScheme.primary
-        2 -> com.example.ui.theme.IncomeGreen
-        else -> ExpenseRed
+        2 -> MaterialTheme.colorScheme.secondary
+        else -> MaterialTheme.colorScheme.error
     }
 
     // Simulator & Quick buttons state
@@ -120,6 +129,7 @@ fun ToolsScreen(
     var showResetConfirm by remember { mutableStateOf(false) }
     var showImportConfirm by remember { mutableStateOf(false) }
     var pendingBackupRaw by remember { mutableStateOf<String?>(null) }
+    var pendingDriveExportRaw by remember { mutableStateOf<String?>(null) }
     var importBackupSettings by remember { mutableStateOf(false) }
     val backupScope = rememberCoroutineScope()
     val googleDriveService = remember { GoogleDriveBackupService() }
@@ -283,6 +293,49 @@ fun ToolsScreen(
         }
     }
 
+    val exportGoogleDriveBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        val raw = pendingDriveExportRaw
+        pendingDriveExportRaw = null
+        if (uri != null && raw != null) {
+            backupScope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(uri)?.use {
+                            it.write(raw.toByteArray(Charsets.UTF_8))
+                        } ?: throw IllegalStateException("تعذر فتح ملف الحفظ")
+                    }
+                    viewModel.showToast("تم تصدير النسخة السحابية إلى الهاتف بنجاح")
+                } catch (error: Exception) {
+                    viewModel.showToast("تعذر حفظ النسخة السحابية: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                }
+            }
+        }
+    }
+
+    val exportGoogleDriveBackup: (GoogleDriveBackupService.RemoteBackup) -> Unit = { backup ->
+        requestGoogleDriveAccess { token ->
+            backupScope.launch {
+                try {
+                    val raw = googleDriveService.downloadBackup(token, backup.id)
+                    if (viewModel.isValidJsonBackup(raw)) {
+                        pendingDriveExportRaw = raw
+                        exportGoogleDriveBackupLauncher.launch(
+                            backup.name.ifBlank { "Hisabati_V4_Backup.json" }
+                        )
+                    } else {
+                        viewModel.showToast("النسخة الموجودة على Google Drive غير صالحة")
+                    }
+                } catch (error: Exception) {
+                    viewModel.showToast("تعذر تنزيل النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                } finally {
+                    googleDriveBusy = false
+                }
+            }
+        }
+    }
+
     val importJsonLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -355,37 +408,51 @@ fun ToolsScreen(
                     .fillMaxWidth()
                     .background(
                         MaterialTheme.colorScheme.surface,
-                        RoundedCornerShape(15.dp)
+                        shape = RoundedCornerShape(18.dp)
                     )
-                    .padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(7.dp)
+                    .padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     ToolsSectionTab(
-                        title = "المحاكي والسريع 🤔",
+                        title = "المحاكي والسريع",
+                        subtitle = "اختبر الشراء وأنشئ اختصاراتك",
+                        icon = Icons.Rounded.Calculate,
                         selected = subTab == 1,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_1"),
                         accent = MaterialTheme.colorScheme.primary,
                         onClick = { subTab = 1 }
                     )
                     ToolsSectionTab(
-                        title = "التحليلات 📊",
+                        title = "التحليلات",
+                        subtitle = "السيولة والادخار والالتزامات",
+                        icon = Icons.Rounded.Analytics,
                         selected = subTab == 0,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_0"),
                         accent = MaterialTheme.colorScheme.tertiary,
                         onClick = { subTab = 0 }
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     ToolsSectionTab(
-                        title = "الإعدادات والأمان ⚙️",
+                        title = "الإعدادات والأمان",
+                        subtitle = "الحماية والنسخ والتخصيص",
+                        icon = Icons.Rounded.Settings,
                         selected = subTab == 2,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_2"),
-                        accent = MaterialTheme.colorScheme.tertiary,
+                        accent = MaterialTheme.colorScheme.secondary,
                         onClick = { subTab = 2 }
                     )
                     ToolsSectionTab(
-                        title = "الحسابات والضمانات 👥",
+                        title = "الحسابات والضمانات",
+                        subtitle = "الأرصدة والأجهزة",
+                        icon = Icons.Rounded.Groups,
                         selected = subTab == 3,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_3"),
                         accent = MaterialTheme.colorScheme.secondary,
@@ -393,7 +460,9 @@ fun ToolsScreen(
                     )
                 }
                 ToolsSectionTab(
-                    title = "التقارير والإحصائيات 📊",
+                    title = "التقارير والإحصائيات",
+                    subtitle = "عرض التقارير المالية والتفصيلية",
+                    icon = Icons.Rounded.Assessment,
                     selected = subTab == 4,
                     modifier = Modifier.fillMaxWidth().testTag("tools_subtab_reports"),
                     accent = MaterialTheme.colorScheme.primary,
@@ -440,6 +509,9 @@ fun ToolsScreen(
                 viewModel = viewModel,
                 storageSummaryText = storageSummaryText,
                 biometricAvailable = biometricAvailable,
+                profilePhotoPath = profilePhotoPath,
+                onPickProfilePhoto = onPickProfilePhoto,
+                onRemoveProfilePhoto = onRemoveProfilePhoto,
                 newMember = newMember,
                 onNewMemberChange = { newMember = it },
                 selectedFamilyModeMember = selectedFamilyModeMember,
@@ -477,6 +549,15 @@ fun ToolsScreen(
                 onResetSewDebtsChange = { resetSewDebts = it },
                 onExportBackup = { exportJsonLauncher.launch("Sandooqi_Backup_${DateUtils.todayISO()}.json") },
                 onImportBackup = { importJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                automaticDriveBackupEnabled = automaticDriveBackupEnabled,
+                onAutomaticDriveBackupChange = { enabled ->
+                    automaticDriveBackupEnabled = enabled
+                    backupSettingsScope.launch {
+                        backupPreferences.setAutomaticDriveBackupEnabled(enabled)
+                        if (enabled) AutomaticBackupScheduler.schedule(context)
+                        else AutomaticBackupScheduler.cancel(context)
+                    }
+                },
                 googleDriveConnected = googleDriveConnected,
                 googleDriveBusy = googleDriveBusy,
                 googleDriveBackups = googleDriveBackups,
@@ -484,6 +565,7 @@ fun ToolsScreen(
                 onUploadGoogleDriveBackup = uploadBackupToGoogleDrive,
                 onRefreshGoogleDriveBackups = refreshGoogleDriveBackups,
                 onRestoreGoogleDriveBackup = restoreGoogleDriveBackup,
+                onExportGoogleDriveBackup = exportGoogleDriveBackup,
                 onRequestSelectiveReset = { showSelectiveResetConfirm = true },
                 onRequestFullReset = { showResetConfirm = true }
             )
@@ -521,7 +603,7 @@ fun ToolsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         "سيتم استبدال بيانات التطبيق الحالية ببيانات النسخة الاحتياطية. سينشئ التطبيق نسخة حماية من بياناتك الحالية قبل الاستبدال، وستبقى إعداداتك كما هي ما لم تختر استيراد إعدادات النسخة أيضاً.",
-                        color = ExpenseRed,
+                        color = MaterialTheme.colorScheme.error,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                     )
                     Surface(
@@ -546,15 +628,19 @@ fun ToolsScreen(
                 }
             },
             confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
+                SandooqiActionButton(
+                    destructive = true,
                     onClick = {
                         pendingBackupRaw?.let { viewModel.importJsonBackup(it, importBackupSettings) }
                         pendingBackupRaw = null
                         importBackupSettings = false
                         showImportConfirm = false
                     }
-                ) { Text("استبدال البيانات والاستعادة") }
+                ) {
+                    Icon(Icons.Rounded.Restore, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("استبدال البيانات والاستعادة")
+                }
             },
             dismissButton = {
                 TextButton(onClick = { showImportConfirm = false; pendingBackupRaw = null; importBackupSettings = false }) { Text("إلغاء") }
@@ -568,8 +654,8 @@ fun ToolsScreen(
             title = { Text("تصفير الأقسام المحددة؟") },
             text = { Text("سيتم تصفير الأقسام التي اخترتها فقط مع الحفاظ على باقي بيانات التطبيق.") },
             confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
+                SandooqiActionButton(
+                    destructive = true,
                     onClick = {
                         viewModel.selectiveReset(
                             resetSalary = resetSalary,
@@ -585,7 +671,11 @@ fun ToolsScreen(
                         resetSewDebts = false
                         showSelectiveResetConfirm = false
                     }
-                ) { Text("نعم، صفّر المحدد") }
+                ) {
+                    Icon(Icons.Rounded.DeleteSweep, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("نعم، صفّر المحدد")
+                }
             },
             dismissButton = { TextButton(onClick = { showSelectiveResetConfirm = false }) { Text("إلغاء") } }
         )
@@ -597,13 +687,17 @@ fun ToolsScreen(
             title = { Text("تصفير جميع البيانات؟") },
             text = { Text("سيتم حذف جميع المعاملات والديون والطلبيات. يُنصح بتصدير نسخة احتياطية أولاً.") },
             confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseRed),
+                SandooqiActionButton(
+                    destructive = true,
                     onClick = {
                         viewModel.resetAllData()
                         showResetConfirm = false
                     }
-                ) { Text("نعم، صفّر البيانات") }
+                ) {
+                    Icon(Icons.Rounded.DeleteForever, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("نعم، صفّر البيانات")
+                }
             },
             dismissButton = { TextButton(onClick = { showResetConfirm = false }) { Text("إلغاء") } }
         )
@@ -613,51 +707,73 @@ fun ToolsScreen(
 @Composable
 private fun ToolsSectionTab(
     title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     selected: Boolean,
     modifier: Modifier = Modifier,
     accent: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(50)
+    val shape = RoundedCornerShape(15.dp)
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 64.dp),
+        modifier = modifier.heightIn(min = 68.dp),
         shape = shape,
-        color = if (selected) accent.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
+        color = if (selected) accent.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface,
         border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            if (selected) accent.copy(alpha = 0.88f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.72f)
+            if (selected) 1.5.dp else 1.dp,
+            if (selected) accent else MaterialTheme.colorScheme.outlineVariant
         ),
-        tonalElevation = if (selected) 3.dp else 0.dp,
-        shadowElevation = if (selected) 5.dp else 1.dp
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .then(
-                    if (selected) Modifier.background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(
-                                accent,
-                                accent.copy(alpha = 0.78f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.88f)
-                            )
-                        ),
-                        shape
-                    ) else Modifier
-                )
-                .padding(horizontal = 8.dp),
-            contentAlignment = Alignment.Center
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-            Text(
-                text = title,
-                color = if (selected) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.ExtraBold else androidx.compose.ui.text.font.FontWeight.SemiBold,
-                maxLines = 2,
-                softWrap = true,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = accent,
+                modifier = Modifier.size(34.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = androidx.compose.ui.graphics.Color.White,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Rounded.CheckCircle,
+                    contentDescription = "القسم المحدد",
+                    tint = accent,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }

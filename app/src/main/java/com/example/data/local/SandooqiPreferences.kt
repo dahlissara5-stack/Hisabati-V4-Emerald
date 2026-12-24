@@ -2,9 +2,9 @@ package com.example.data.local
 
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.domain.BudgetEnvelopeItem
 import com.example.domain.CatalogDefaults
@@ -15,6 +15,7 @@ import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.CancellationException
@@ -47,18 +48,23 @@ data class SandooqiSettings(
     val themeStyle: String = "emerald",
     val fontFamily: String = "cairo",
     val iconStyle: String = "modern",
-    val appearanceStyle: String = "modern"
+    val appearanceStyle: String = "modern",
+    val homeLayoutStyle: String = "modern"
 )
 
 class SandooqiPreferences(private val context: Context) {
     private object Keys {
         val DARK_MODE = booleanPreferencesKey("dark_mode")
+        val AUTOMATIC_DRIVE_BACKUP_ENABLED = booleanPreferencesKey("automatic_drive_backup_enabled")
+        val AUTOMATIC_DRIVE_BACKUP_STATUS = stringPreferencesKey("automatic_drive_backup_status")
+        val AUTOMATIC_DRIVE_BACKUP_LAST_SUCCESS = longPreferencesKey("automatic_drive_backup_last_success")
         val LANGUAGE = stringPreferencesKey("app_language")
         val THEME_STYLE = stringPreferencesKey("theme_style_v2")
         val FONT_FAMILY = stringPreferencesKey("font_family")
         val FONT_ALEXANDRIA_MIGRATED = booleanPreferencesKey("font_alexandria_default_migrated")
         val ICON_STYLE = stringPreferencesKey("icon_style")
         val APPEARANCE_STYLE = stringPreferencesKey("appearance_style")
+        val HOME_LAYOUT_STYLE = stringPreferencesKey("home_layout_style")
         val PRIVACY_MODE = booleanPreferencesKey("privacy_mode")
         val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
         val MONTHLY_FAMILY_BUDGET = longPreferencesKey("monthly_family_budget_cents")
@@ -156,6 +162,7 @@ class SandooqiPreferences(private val context: Context) {
             fontFamily = prefs[Keys.FONT_FAMILY] ?: "cairo",
             iconStyle = prefs[Keys.ICON_STYLE] ?: "modern",
             appearanceStyle = prefs[Keys.APPEARANCE_STYLE] ?: "modern",
+            homeLayoutStyle = (prefs[Keys.HOME_LAYOUT_STYLE] ?: "modern").takeIf { it in setOf("modern", "circular") } ?: "modern",
             // Use the approved emerald + electric-blue identity. The previous default
             // was violet; migrate that legacy value to the user's requested palette.
             themeStyle = when (val savedTheme = prefs[Keys.THEME_STYLE]) {
@@ -164,6 +171,30 @@ class SandooqiPreferences(private val context: Context) {
             }
         )
     }
+
+    suspend fun isAutomaticDriveBackupEnabled(): Boolean =
+        context.sandooqiDataStore.data.map { it[Keys.AUTOMATIC_DRIVE_BACKUP_ENABLED] ?: false }.first()
+
+    suspend fun setAutomaticDriveBackupEnabled(enabled: Boolean) {
+        context.sandooqiDataStore.edit { it[Keys.AUTOMATIC_DRIVE_BACKUP_ENABLED] = enabled }
+    }
+
+    suspend fun setAutomaticDriveBackupStatus(status: String) {
+        context.sandooqiDataStore.edit { it[Keys.AUTOMATIC_DRIVE_BACKUP_STATUS] = status }
+    }
+
+    suspend fun setAutomaticDriveBackupSuccess(timestamp: Long) {
+        context.sandooqiDataStore.edit {
+            it[Keys.AUTOMATIC_DRIVE_BACKUP_LAST_SUCCESS] = timestamp
+            it[Keys.AUTOMATIC_DRIVE_BACKUP_STATUS] = "ready"
+        }
+    }
+
+    suspend fun getAutomaticDriveBackupStatus(): String =
+        context.sandooqiDataStore.data.map { it[Keys.AUTOMATIC_DRIVE_BACKUP_STATUS] ?: "off" }.first()
+
+    suspend fun getAutomaticDriveBackupLastSuccess(): Long? =
+        context.sandooqiDataStore.data.map { it[Keys.AUTOMATIC_DRIVE_BACKUP_LAST_SUCCESS] }.first()
 
     suspend fun setLanguage(language: String) {
         val safeLanguage = language.takeIf { it in setOf("ar", "fr", "en") } ?: "ar"
@@ -181,6 +212,11 @@ class SandooqiPreferences(private val context: Context) {
     suspend fun setIconStyle(style: String) {
         val safeStyle = style.takeIf { it in setOf("modern", "dynamic", "rounded", "outlined") } ?: "modern"
         context.sandooqiDataStore.edit { it[Keys.ICON_STYLE] = safeStyle }
+    }
+
+    suspend fun setHomeLayoutStyle(style: String) {
+        val safeStyle = style.takeIf { it in setOf("modern", "circular") } ?: "modern"
+        context.sandooqiDataStore.edit { it[Keys.HOME_LAYOUT_STYLE] = safeStyle }
     }
 
     suspend fun setAppearanceStyle(style: String) {
@@ -327,6 +363,7 @@ class SandooqiPreferences(private val context: Context) {
             it[Keys.FONT_FAMILY] = settings.fontFamily
             it[Keys.ICON_STYLE] = settings.iconStyle
             it[Keys.APPEARANCE_STYLE] = settings.appearanceStyle
+            it[Keys.HOME_LAYOUT_STYLE] = settings.homeLayoutStyle
         }
     }
 }

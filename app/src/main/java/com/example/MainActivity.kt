@@ -1,11 +1,29 @@
 package com.example
 
 import android.os.Bundle
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
+import android.net.Uri
+import java.io.File
+import java.io.FileOutputStream
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.notifications.RentDueReminderScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import android.view.SoundEffectConstants
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.fragment.app.FragmentActivity
@@ -22,7 +40,10 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -55,6 +76,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -70,8 +92,10 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -107,7 +131,10 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            SandooqiApp()
+            Box(modifier = Modifier.fillMaxSize()) {
+                SandooqiApp()
+                AppUpdatePromptHost()
+            }
         }
     }
 }
@@ -116,6 +143,73 @@ class MainActivity : FragmentActivity() {
 fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    LaunchedEffect(state.isInitialLoading, state.debts) {
+        if (!state.isInitialLoading) RentDueReminderScheduler.scheduleAll(context, state.debts)
+    }
+    val profilePhotoFile = remember(context) { File(context.noBackupFilesDir, "profile_photo.img") }
+    var profilePhotoPath by remember(profilePhotoFile) {
+        mutableStateOf(profilePhotoFile.takeIf { it.exists() && it.length() > 0L }?.absolutePath)
+    }
+    val profilePhotoScope = rememberCoroutineScope()
+    val removeProfilePhoto = {
+        if (profilePhotoFile.exists() && !profilePhotoFile.delete()) {
+            viewModel.showToast("تعذر إزالة الصورة الشخصية؛ حاول مرة أخرى")
+        } else {
+            profilePhotoPath = null
+            viewModel.showToast("تمت إزالة الصورة الشخصية من هذا الهاتف")
+        }
+    }
+    val profilePhotoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            profilePhotoScope.launch {
+                val savedPath = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val tempFile = File(context.noBackupFilesDir, "profile_photo.tmp")
+                        val previousFile = File(context.noBackupFilesDir, "profile_photo.previous")
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            FileOutputStream(tempFile).use { output -> input.copyTo(output) }
+                        } ?: error("تعذر فتح الصورة")
+                        val newLength = tempFile.length()
+                        if (newLength <= 0L) error("الصورة فارغة")
+                        if (previousFile.exists()) previousFile.delete()
+                        val hadPrevious = profilePhotoFile.exists()
+                        if (hadPrevious && !profilePhotoFile.renameTo(previousFile)) {
+                            error("تعذر تأمين الصورة الحالية قبل استبدالها")
+                        }
+                        try {
+                            if (!tempFile.renameTo(profilePhotoFile)) {
+                                tempFile.copyTo(profilePhotoFile, overwrite = true)
+                                tempFile.delete()
+                            }
+                            check(profilePhotoFile.isFile && profilePhotoFile.length() == newLength) {
+                                "تعذر التحقق من الصورة الجديدة"
+                            }
+                            previousFile.delete()
+                        } catch (error: Exception) {
+                            profilePhotoFile.delete()
+                            if (hadPrevious && previousFile.exists()) previousFile.renameTo(profilePhotoFile)
+                            throw error
+                        }
+                        profilePhotoFile.absolutePath
+                    }
+                }
+                savedPath.onSuccess {
+                    profilePhotoPath = it
+                    viewModel.showToast("تم حفظ صورتك على هذا الهاتف فقط")
+                }.onFailure {
+                    viewModel.showToast("تعذر حفظ الصورة، حاول اختيار صورة أخرى")
+                }
+            }
+        }
+    }
     val welcomePreferences = remember(context) {
         context.getSharedPreferences("hisabati_ui", 0)
     }
@@ -165,11 +259,33 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         }
     } else null
     val snackbarHostState = remember { SnackbarHostState() }
+    var bottomBarVisible by remember { mutableStateOf(true) }
+    val bottomBarScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(
+                available: Offset,
+                source: NestedScrollSource
+            ): Offset {
+                // Match Orion's dock behavior: hide on a deliberate upward content scroll,
+                // reveal on downward scroll, and ignore tiny touch jitter.
+                when {
+                    available.y < -10f -> bottomBarVisible = false
+                    available.y > 10f -> bottomBarVisible = true
+                }
+                return Offset.Zero
+            }
+        }
+    }
+
+    LaunchedEffect(state.selectedTab) {
+        bottomBarVisible = true
+    }
+
 
     LaunchedEffect(state.toastMessage) {
         val msg = state.toastMessage
         if (!msg.isNullOrBlank()) {
-            snackbarHostState.showSnackbar(msg)
+            snackbarHostState.showSnackbar(msg.withOperationStatusSymbol())
             viewModel.clearToast()
         }
     }
@@ -215,6 +331,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
         Scaffold(
             modifier = Modifier
                 .fillMaxSize()
+                .nestedScroll(bottomBarScrollConnection)
                 // Observe completed taps without consuming events from child controls.
                 .pointerInput(state.settings.soundEnabled) {
                     if (state.settings.soundEnabled) {
@@ -233,22 +350,68 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     }
                 },
             containerColor = MaterialTheme.colorScheme.background,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            snackbarHost = {
+                SnackbarHost(hostState = snackbarHostState) { snackbarData ->
+                    AnimatedVisibility(
+                        visible = true,
+                        enter = fadeIn(tween(240, easing = FastOutSlowInEasing)) +
+                            scaleIn(
+                                initialScale = 0.88f,
+                                animationSpec = tween(260, easing = FastOutSlowInEasing)
+                            ),
+                        label = "operation_feedback_success_entrance"
+                    ) {
+                        androidx.compose.material3.Snackbar(
+                            snackbarData = snackbarData,
+                            containerColor = MaterialTheme.colorScheme.inverseSurface,
+                            contentColor = MaterialTheme.colorScheme.inverseOnSurface
+                        )
+                    }
+                }
+            },
             topBar = {
                 if (state.selectedTab == MainNavTab.HOME) {
+                    val alertCount = state.dueTodayOrdersCount + state.lowStockMaterialsCount + state.billSpikes.size
                     SandooqiTopHeader(
                         privacyMode = state.settings.privacyMode,
                         onTogglePrivacy = { viewModel.togglePrivacyMode() },
+                        darkMode = state.settings.darkMode,
+                        onToggleDarkMode = { viewModel.toggleDarkMode() },
                         onOpenNotifications = {
-                            val count = state.dueTodayOrdersCount + state.lowStockMaterialsCount + state.billSpikes.size
-                            viewModel.showToast(if (count == 0) "لا توجد تنبيهات جديدة" else "لديك $count تنبيهات: تسليمات اليوم والمخزون والفواتير")
+                            viewModel.showToast(if (alertCount == 0) "لا توجد تنبيهات جديدة" else "لديك $alertCount تنبيهات: تسليمات اليوم والمخزون والفواتير")
                         },
-                        onOpenProfile = { viewModel.selectTab(MainNavTab.TOOLS) }
+                        onOpenProfile = { viewModel.selectTab(MainNavTab.TOOLS) },
+                        profilePhotoPath = profilePhotoPath,
+                        onPickProfilePhoto = {
+                            profilePhotoPicker.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        currentYM = state.currentYM,
+                        alertCount = alertCount,
+                        onOpenSearch = { viewModel.setSearchDialog(true) }
                     )
                 }
             },
             bottomBar = {
-                Column {
+                AnimatedVisibility(
+                    // Keep navigation available while modal workflows are open.
+                    visible = bottomBarVisible ||
+                        state.showVoiceDialog ||
+                        state.showSearchDialog ||
+                        state.showMonthCloseDialog ||
+                        state.showQuickAddSheet,
+                    enter = fadeIn(tween(180)) + androidx.compose.animation.slideInVertically(
+                        animationSpec = tween(220, easing = FastOutSlowInEasing),
+                        initialOffsetY = { it }
+                    ),
+                    exit = fadeOut(tween(140)) + slideOutVertically(
+                        animationSpec = tween(180, easing = FastOutSlowInEasing),
+                        targetOffsetY = { it }
+                    ),
+                    label = "smart_bottom_navigation"
+                ) {
+                    Column {
                     if (state.selectedTab == MainNavTab.SEWING && !state.settings.familyEntryOnlyMode) {
                         Surface(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp),
@@ -274,14 +437,21 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                             }
                         }
                     }
-                    SandooqiBottomNav(
-                        selectedTab = state.selectedTab,
-                        onSelectTab = { viewModel.selectTab(it) },
-                        familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
-                        iconStyle = state.settings.iconStyle,
-                        language = state.settings.language,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        SandooqiBottomNav(
+                            selectedTab = state.selectedTab,
+                            onSelectTab = { viewModel.selectTab(it) },
+                            familyEntryOnlyMode = state.settings.familyEntryOnlyMode,
+                            iconStyle = state.settings.iconStyle,
+                            language = state.settings.language,
+                            modifier = Modifier.fillMaxWidth(0.98f).padding(vertical = 3.dp),
+                            onQuickAdd = { viewModel.setQuickAddSheet(true) }
+                        )
+                    }
+                    }
                 }
             }
         ) { innerPadding ->
@@ -291,7 +461,10 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                     .background(MaterialTheme.colorScheme.background)
                     .padding(innerPadding)
             ) {
-                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+                SectionAtmosphereBackground(
+                    tab = state.selectedTab,
+                    darkMode = state.settings.darkMode
+                )
                 AnimatedContent(
                     targetState = state.selectedTab,
                     transitionSpec = {
@@ -307,14 +480,24 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                         AppContentSkeleton()
                     } else {
                         when (targetTab) {
-                        MainNavTab.HOME -> FintechDashboardScreen(state = state, viewModel = viewModel)
+                        MainNavTab.HOME -> HomeScreen(state = state, viewModel = viewModel)
                         MainNavTab.TREASURY -> TreasuryScreen(state = state, viewModel = viewModel)
                         MainNavTab.EXPENSES -> TransactionsHub(state = state, viewModel = viewModel)
                         MainNavTab.DEBTS -> DebtsScreen(state = state, viewModel = viewModel)
                         MainNavTab.BUDGET -> BudgetScreen(state = state, viewModel = viewModel)
                         MainNavTab.SEWING -> SewingScreen(state = state, viewModel = viewModel)
                         MainNavTab.REPORTS -> ReportsScreen(state = state, viewModel = viewModel)
-                            MainNavTab.TOOLS -> ToolsScreen(state = state, viewModel = viewModel)
+                            MainNavTab.TOOLS -> ToolsScreen(
+                                state = state,
+                                viewModel = viewModel,
+                                profilePhotoPath = profilePhotoPath,
+                                onPickProfilePhoto = {
+                                    profilePhotoPicker.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                    )
+                                },
+                                onRemoveProfilePhoto = removeProfilePhoto
+                            )
                         }
                     }
                 }
@@ -402,13 +585,13 @@ private fun SectionAtmosphereBackground(
     darkMode: Boolean
 ) {
     val accent = when (tab) {
-        MainNavTab.HOME -> Color(0xFF087B59)
-        MainNavTab.TREASURY -> Color(0xFF006BFF)
-        MainNavTab.EXPENSES -> Color(0xFF006BFF)
-        MainNavTab.DEBTS -> Color(0xFF006BFF)
-        MainNavTab.BUDGET -> Color(0xFF12BFA0)
-        MainNavTab.SEWING -> Color(0xFF8B5CF6)
-        MainNavTab.REPORTS -> Color(0xFFFFB000)
+        MainNavTab.HOME -> com.example.ui.theme.EmeraldMain
+        MainNavTab.TREASURY -> Color(0xFF1D4ED8)
+        MainNavTab.EXPENSES -> Color(0xFF1D4ED8)
+        MainNavTab.DEBTS -> Color(0xFFD97706)
+        MainNavTab.BUDGET -> Color(0xFF0E9F8A)
+        MainNavTab.SEWING -> Color(0xFF7C3AED)
+        MainNavTab.REPORTS -> Color(0xFFF59E0B)
         MainNavTab.TOOLS -> Color(0xFF64748B)
     }
     Box(
@@ -419,7 +602,7 @@ private fun SectionAtmosphereBackground(
                     listOf(
                         MaterialTheme.colorScheme.background,
                         MaterialTheme.colorScheme.surface,
-                        accent.copy(alpha = if (darkMode) 0.055f else 0.035f)
+                        accent.copy(alpha = if (darkMode) 0.105f else 0.075f)
                     )
                 )
             )
@@ -431,29 +614,75 @@ private fun TransactionsHub(
     state: com.example.ui.viewmodel.SandooqiUiState,
     viewModel: SandooqiViewModel
 ) {
-    androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+    Column(Modifier.fillMaxSize()) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)),
+            tonalElevation = 0.dp
         ) {
-            listOf(
-                MainNavTab.TREASURY to "الخزينة",
-                MainNavTab.EXPENSES to "المصاريف",
-                MainNavTab.DEBTS to "الديون",
-                MainNavTab.BUDGET to "تنظيم الميزانية"
-            ).forEach { (tab, label) ->
-                FilterChip(
-                    selected = state.selectedTab == tab,
-                    onClick = { viewModel.selectTab(tab) },
-                    label = { Text(label, fontWeight = FontWeight.Medium, maxLines = 1) },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.weight(1f).heightIn(min = 42.dp)
-                )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                listOf(
+                    MainNavTab.TREASURY to "الخزينة",
+                    MainNavTab.EXPENSES to "المصاريف",
+                    MainNavTab.DEBTS to "الديون",
+                    MainNavTab.BUDGET to "الميزانية"
+                ).forEach { (tab, label) ->
+                    val selected = state.selectedTab == tab
+                    Surface(
+                        onClick = { viewModel.selectTab(tab) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 40.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        tonalElevation = 0.dp,
+                        shadowElevation = if (selected) 2.dp else 0.dp
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
             }
         }
         when (state.selectedTab) {
             MainNavTab.DEBTS -> DebtsScreen(state = state, viewModel = viewModel)
             else -> ExpensesScreen(state = state, viewModel = viewModel)
         }
+    }
+}
+
+private fun String.withOperationStatusSymbol(): String {
+    val normalized = trim()
+    val errorMarkers = listOf(
+        "تعذر", "خطأ", "فشل", "لم يتم", "غير كاف", "لا يمكن", "رفض", "غير صالح"
+    )
+    val successMarkers = listOf(
+        "تم ", "تمت ", "بنجاح", "اكتمل", "اكتملت", "نجح", "نجحت"
+    )
+    return when {
+        errorMarkers.any { normalized.contains(it, ignoreCase = true) } -> "❌ $normalized"
+        successMarkers.any { normalized.contains(it, ignoreCase = true) } -> "✅ $normalized"
+        else -> normalized
     }
 }
