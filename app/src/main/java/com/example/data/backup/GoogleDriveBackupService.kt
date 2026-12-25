@@ -63,7 +63,7 @@ class GoogleDriveBackupService(
         }
     }
 
-    suspend fun uploadBackup(accessToken: String, backupJson: String): RemoteBackup =
+    suspend fun uploadBackup(accessToken: String, backupJson: String, replaceFileId: String? = null): RemoteBackup =
         withContext(Dispatchers.IO) {
             requireToken(accessToken)
             require(backupJson.isNotBlank()) { "ملف النسخة الاحتياطية فارغ" }
@@ -72,10 +72,10 @@ class GoogleDriveBackupService(
 
             val stamp = System.currentTimeMillis()
             val metadata = JSONObject()
-                .put("name", "Hisabati_V4_Backup_$stamp.json")
+                .put("name", if (replaceFileId == null) "Hisabati_V4_Backup_$stamp.json" else AutomaticDriveBackup.AUTO_BACKUP_NAME)
                 .put("mimeType", JSON_MIME)
-                .put("parents", JSONArray().put("appDataFolder"))
                 .put("description", "Hisabati V4 Emerald application backup")
+            if (replaceFileId == null) metadata.put("parents", JSONArray().put("appDataFolder"))
 
             // RequestBody supplies each part's Content-Type. Do not also pass
             // Content-Type in part headers: OkHttp rejects duplicate part headers.
@@ -85,11 +85,16 @@ class GoogleDriveBackupService(
                 .addPart(payload.toRequestBody(JSON_MIME.toMediaType()))
                 .build()
 
-            val request = Request.Builder()
-                .url("$UPLOAD_URL?uploadType=multipart&fields=id,name,modifiedTime,size")
+            val uploadUrl = if (replaceFileId == null) {
+                "$UPLOAD_URL?uploadType=multipart&fields=id,name,modifiedTime,size"
+            } else {
+                "$FILES_URL/${encodePathSegment(replaceFileId)}?uploadType=multipart&fields=id,name,modifiedTime,size"
+            }
+            val requestBuilder = Request.Builder()
+                .url(uploadUrl)
                 .header("Authorization", "Bearer $accessToken")
-                .post(multipart)
-                .build()
+            val request = if (replaceFileId == null) requestBuilder.post(multipart).build()
+                else requestBuilder.patch(multipart).build()
 
             client.newCall(request).execute().use { response ->
                 val body = response.body?.string().orEmpty()
