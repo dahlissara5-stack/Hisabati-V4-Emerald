@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material3.*
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +34,7 @@ private data class InvoiceDraftLine(
     val unitPrice: String = ""
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CreditorInvoicesSection(
     state: SandooqiUiState,
