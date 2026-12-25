@@ -295,7 +295,7 @@ fun BudgetScreen(
                         }
                     }
                     BudgetOverviewRow(
-                        "إجمالي الثروة",
+                        "إجمالي الميزانية",
                         MoneyFormat.formatDzd(effectiveBudgetTotalCents, privacy),
                         Icons.Rounded.AccountBalanceWallet,
                         MaterialTheme.colorScheme.primary,
