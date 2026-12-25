@@ -742,10 +742,11 @@ fun LazyListScope.toolsSettingsTab(
                             !autoBackupEnabled -> "متوقف — لن تُرفع بياناتك تلقائياً."
                             autoBackupStatus == "synced" -> "مفعّل — آخر نسخة سحابية اكتملت بنجاح."
                             autoBackupStatus == "auth_required" -> "يحتاج إعادة ربط Google. اضغط «رفع نسخة» لإعادة التفويض."
+                            autoBackupStatus == "error" -> "تعذر حفظ أو رفع النسخة. تحقق من المساحة والإذن ثم أعد المحاولة."
                             else -> "مفعّل — تُحفظ نسخة محلية ثم تُرفع عند توفر الإنترنت."
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (autoBackupStatus == "auth_required") MaterialTheme.colorScheme.error
+                        color = if (autoBackupStatus == "auth_required" || autoBackupStatus == "error") MaterialTheme.colorScheme.error
                             else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
