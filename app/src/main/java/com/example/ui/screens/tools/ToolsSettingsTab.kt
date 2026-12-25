@@ -83,6 +83,7 @@ fun LazyListScope.toolsSettingsTab(
     googleDriveConnected: Boolean,
     googleDriveBusy: Boolean,
     autoBackupEnabled: Boolean,
+    autoBackupStatus: String,
     onEnableAutoBackup: () -> Unit,
     onDisableAutoBackup: () -> Unit,
     googleDriveBackups: List<GoogleDriveBackupService.RemoteBackup>,
@@ -737,10 +738,15 @@ fun LazyListScope.toolsSettingsTab(
                 Column(modifier = Modifier.weight(1f)) {
                     Text("الحفظ التلقائي بعد كل تحديث", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        if (autoBackupEnabled) "مفعّل — تُحفظ نسخة محلية ثم تُرفع إلى Drive عند توفر الإنترنت."
-                        else "متوقف — لن تُرفع بياناتك تلقائياً.",
+                        when {
+                            !autoBackupEnabled -> "متوقف — لن تُرفع بياناتك تلقائياً."
+                            autoBackupStatus == "synced" -> "مفعّل — آخر نسخة سحابية اكتملت بنجاح."
+                            autoBackupStatus == "auth_required" -> "يحتاج إعادة ربط Google. اضغط «رفع نسخة» لإعادة التفويض."
+                            else -> "مفعّل — تُحفظ نسخة محلية ثم تُرفع عند توفر الإنترنت."
+                        },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (autoBackupStatus == "auth_required") MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Switch(
