@@ -659,7 +659,8 @@ private fun SewingSummaryMetric(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     accent: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier,
-    privacyMode: Boolean = false
+    privacyMode: Boolean = false,
+    compact: Boolean = false
 ) {
     Surface(
         modifier = modifier,
@@ -670,8 +671,8 @@ private fun SewingSummaryMetric(
         )
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 11.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(horizontal = if (compact) 8.dp else 11.dp, vertical = if (compact) 7.dp else 12.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 8.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
