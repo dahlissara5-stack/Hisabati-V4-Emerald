@@ -9,6 +9,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import java.io.File
 import java.io.FileOutputStream
+import android.system.Os
 import java.util.concurrent.TimeUnit
 
 object AutomaticDriveBackup {
@@ -32,7 +33,10 @@ object AutomaticDriveBackup {
     }
 
     fun captureAndSchedule(context: Context, snapshotJson: String) {
-        if (isEnabled(context)) saveAndSchedule(context, snapshotJson)
+        if (isEnabled(context)) {
+            setStatus(context, "pending")
+            saveAndSchedule(context, snapshotJson)
+        }
     }
 
     fun disable(context: Context) {
@@ -58,12 +62,12 @@ object AutomaticDriveBackup {
             stream.write(json.toByteArray(Charsets.UTF_8))
             stream.fd.sync()
         }
-        if (destination.exists() && !destination.delete()) {
-            throw IllegalStateException("تعذر استبدال ملف النسخة المحلية")
-        }
-        if (!temporary.renameTo(destination)) {
+        try {
+            // Atomic replacement keeps the previous good snapshot if the new write fails.
+            Os.rename(temporary.absolutePath, destination.absolutePath)
+        } catch (error: Exception) {
             temporary.delete()
-            throw IllegalStateException("تعذر حفظ النسخة المحلية المؤقتة")
+            throw IllegalStateException("تعذر حفظ النسخة المحلية المؤقتة", error)
         }
 
         val constraints = Constraints.Builder()
