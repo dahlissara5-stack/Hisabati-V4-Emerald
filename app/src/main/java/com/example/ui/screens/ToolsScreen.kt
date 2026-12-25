@@ -128,6 +128,15 @@ fun ToolsScreen(
     var googleDriveBusy by remember { mutableStateOf(false) }
     var googleDriveBackups by remember { mutableStateOf<List<GoogleDriveBackupService.RemoteBackup>>(emptyList()) }
     var autoBackupEnabled by remember { mutableStateOf(AutomaticDriveBackup.isEnabled(context)) }
+    var autoBackupStatus by remember { mutableStateOf(AutomaticDriveBackup.status(context)) }
+    DisposableEffect(context) {
+        val preferences = context.getSharedPreferences("hisabati_auto_backup", 0)
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "status") autoBackupStatus = AutomaticDriveBackup.status(context)
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
     var pendingDriveAction by remember { mutableStateOf<((String) -> Unit)?>(null) }
 
     val googleDriveAuthorizationLauncher = rememberLauncherForActivityResult(
@@ -508,6 +517,7 @@ fun ToolsScreen(
                 googleDriveConnected = googleDriveConnected,
                 googleDriveBusy = googleDriveBusy,
                 autoBackupEnabled = autoBackupEnabled,
+                autoBackupStatus = autoBackupStatus,
                 onEnableAutoBackup = enableAutomaticDriveBackup,
                 onDisableAutoBackup = disableAutomaticDriveBackup,
                 googleDriveBackups = googleDriveBackups,
