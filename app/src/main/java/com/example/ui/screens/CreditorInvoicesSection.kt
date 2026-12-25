@@ -124,7 +124,7 @@ internal fun CreditorInvoicesSection(
                                     note = invoice.note
                                     lines.clear()
                                     lines.addAll(items.map { item ->
-                                        InvoiceDraftLine(itemName = item.itemName, quantity = item.quantity.toString(), unitPrice = MoneyFormat.formatNumberOnly(item.unitPriceCents))
+                                        InvoiceDraftLine(name = item.itemName, quantity = item.quantity.toString(), unitPrice = MoneyFormat.formatNumberOnly(item.unitPriceCents))
                                     })
                                     showAdd = true
                                 }) {
@@ -179,7 +179,9 @@ internal fun CreditorInvoicesSection(
                             }
                         }
                     }
-                    OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (اختياري)") }, modifier = Modifier.fillMaxWidth())
+                    if (editingInvoiceId == null) {
+                        OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (اختياري)") }, modifier = Modifier.fillMaxWidth())
+                    }
                     lines.forEachIndexed { index, line ->
                         Text("الصنف ${index + 1}", fontWeight = FontWeight.Bold)
                         OutlinedTextField(line.name, { lines[index] = line.copy(name = it) }, label = { Text("اسم الصنف") }, singleLine = true, modifier = Modifier.fillMaxWidth())
