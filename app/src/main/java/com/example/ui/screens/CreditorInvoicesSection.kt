@@ -24,6 +24,7 @@ import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import com.example.domain.MoneyFormat
 import com.example.domain.DateUtils
+import com.example.domain.CatalogDefaults
 import java.util.UUID
 
 private data class InvoiceDraftLine(
@@ -42,7 +43,8 @@ internal fun CreditorInvoicesSection(
     var paymentAmount by remember { mutableStateOf("") }
     var deleteInvoiceId by remember { mutableStateOf<Long?>(null) }
     var creditor by remember { mutableStateOf("") }
-    var activity by remember { mutableStateOf("مشتريات") }
+    var activity by remember { mutableStateOf(CatalogDefaults.defaultDebtActivities.first()) }
+    var activityExpanded by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
     val lines = remember { mutableStateListOf(InvoiceDraftLine()) }
     val privacy = state.settings.privacyMode
@@ -129,7 +131,31 @@ internal fun CreditorInvoicesSection(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedTextField(creditor, { creditor = it }, label = { Text("اسم المحل") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(activity, { activity = it }, label = { Text("التصنيف") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    ExposedDropdownMenuBox(
+                        expanded = activityExpanded,
+                        onExpandedChange = { activityExpanded = it },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        OutlinedTextField(
+                            value = activity,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("التصنيف") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = activityExpanded) },
+                            modifier = Modifier.menuAnchor().fillMaxWidth()
+                        )
+                        ExposedDropdownMenu(
+                            expanded = activityExpanded,
+                            onDismissRequest = { activityExpanded = false }
+                        ) {
+                            (CatalogDefaults.defaultDebtActivities + state.settings.customDebtActivities).distinct().forEach { option ->
+                                DropdownMenuItem(
+                                    text = { Text(option) },
+                                    onClick = { activity = option; activityExpanded = false }
+                                )
+                            }
+                        }
+                    }
                     OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (اختياري)") }, modifier = Modifier.fillMaxWidth())
                     lines.forEachIndexed { index, line ->
                         Text("الصنف ${index + 1}", fontWeight = FontWeight.Bold)
