@@ -199,9 +199,12 @@ fun ToolsScreen(
             backupScope.launch {
                 try {
                     val json = withContext(Dispatchers.IO) { viewModel.exportJsonBackup() }
-                    val uploaded = googleDriveService.uploadBackup(token, json)
+                    googleDriveService.uploadBackup(token, json)
                     viewModel.showToast("تم رفع النسخة إلى Google Drive بنجاح")
                     googleDriveBackups = googleDriveService.listBackups(token)
+                    if (AutomaticDriveBackup.isEnabled(context)) {
+                        AutomaticDriveBackup.captureAndSchedule(context, viewModel.exportJsonBackup())
+                    }
                 } catch (error: Exception) {
                     viewModel.showToast("تعذر رفع النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")
                 } finally {
@@ -236,6 +239,9 @@ fun ToolsScreen(
             backupScope.launch {
                 try {
                     googleDriveBackups = googleDriveService.listBackups(token)
+                    if (AutomaticDriveBackup.isEnabled(context)) {
+                        AutomaticDriveBackup.captureAndSchedule(context, viewModel.exportJsonBackup())
+                    }
                     viewModel.showToast("تم تحديث قائمة النسخ على Google Drive")
                 } catch (error: Exception) {
                     viewModel.showToast("تعذر جلب النسخ: ${error.localizedMessage ?: "خطأ غير معروف"}")
