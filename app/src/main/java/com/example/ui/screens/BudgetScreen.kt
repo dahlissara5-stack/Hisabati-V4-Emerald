@@ -923,29 +923,67 @@ fun BudgetScreen(
                 animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
                 label = "season_progress_${s.id}"
             )
+            val seasonRemaining = (s.targetCents - s.savedCents).coerceAtLeast(0L)
+            val seasonPercent = (pct * 100).toInt()
             SandooqiCard {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("${s.emoji} ${s.name} (${DateUtils.formatYM(s.targetYM)})", style = MaterialTheme.typography.titleSmall)
-                        Text("${MoneyFormat.formatDzd(s.savedCents, privacy)} / ${MoneyFormat.formatDzd(s.targetCents, privacy)}", modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall)
+                    Surface(
+                        shape = RoundedCornerShape(13.dp),
+                        color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.28f)),
+                        modifier = Modifier.shadow(3.dp, RoundedCornerShape(13.dp))
+                    ) {
+                        Text(s.emoji, modifier = Modifier.padding(11.dp), style = MaterialTheme.typography.titleLarge)
                     }
-                    Row {
-                        FilledTonalButton(onClick = { fundingSeason = s; seasonFundAmt = "" }) { Text("تخصيص") }
-                        IconButton(onClick = { viewModel.deleteSeasonalBudget(s.id) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(s.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 2)
+                        Text("الموعد: ${DateUtils.formatYM(s.targetYM)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            "${MoneyFormat.formatDzd(s.savedCents, privacy)} من ${MoneyFormat.formatDzd(s.targetCents, privacy)}",
+                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Surface(
+                            shape = RoundedCornerShape(9.dp),
+                            color = if (pct >= 1f) MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f)
+                        ) {
+                            Text(
+                                "${seasonPercent}%",
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = if (pct >= 1f) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary
+                            )
+                        }
+                        Row {
+                            FilledTonalButton(onClick = { fundingSeason = s; seasonFundAmt = "" }) { Text("تخصيص") }
+                            IconButton(onClick = { viewModel.deleteSeasonalBudget(s.id) }) {
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "حذف")
+                            }
                         }
                     }
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(9.dp))
                 LinearProgressIndicator(
                     progress = { animatedSeasonPct },
-                    color = GoldAccent,
+                    color = if (pct >= 1f) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(6.dp))
+                    modifier = Modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(50))
+                )
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    if (seasonRemaining == 0L) "اكتمل هدف الموسم" else "المتبقي لتحقيق الهدف: ${MoneyFormat.formatDzd(seasonRemaining, privacy)}",
+                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (seasonRemaining == 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
