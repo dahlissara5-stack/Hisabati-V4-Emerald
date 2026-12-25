@@ -29,13 +29,26 @@ object AutomaticDriveBackup {
             .putBoolean("enabled", true)
             .putString("status", "pending")
             .apply()
-        saveAndSchedule(context, snapshotJson)
+        try {
+            saveAndSchedule(context, snapshotJson)
+        } catch (error: Exception) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean("enabled", false)
+                .putString("status", "error")
+                .apply()
+            throw error
+        }
     }
 
     fun captureAndSchedule(context: Context, snapshotJson: String) {
         if (isEnabled(context)) {
             setStatus(context, "pending")
-            saveAndSchedule(context, snapshotJson)
+            try {
+                saveAndSchedule(context, snapshotJson)
+            } catch (error: Exception) {
+                setStatus(context, "error")
+                throw error
+            }
         }
     }
 
