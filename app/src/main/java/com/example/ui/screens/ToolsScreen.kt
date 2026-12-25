@@ -362,14 +362,18 @@ fun ToolsScreen(
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     ToolsSectionTab(
-                        title = "المحاكي والسريع 🤔",
+                        title = "المحاكي والسريع",
+                        subtitle = "اختبر الشراء وأنشئ اختصاراتك",
+                        icon = Icons.Rounded.Calculate,
                         selected = subTab == 1,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_1"),
                         accent = MaterialTheme.colorScheme.primary,
                         onClick = { subTab = 1 }
                     )
                     ToolsSectionTab(
-                        title = "التحليلات 📊",
+                        title = "التحليلات",
+                        subtitle = "السيولة والادخار والالتزامات",
+                        icon = Icons.Rounded.Analytics,
                         selected = subTab == 0,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_0"),
                         accent = MaterialTheme.colorScheme.tertiary,
@@ -378,14 +382,18 @@ fun ToolsScreen(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     ToolsSectionTab(
-                        title = "الإعدادات والأمان ⚙️",
+                        title = "الإعدادات والأمان",
+                        subtitle = "الحماية والنسخ والتخصيص",
+                        icon = Icons.Rounded.Settings,
                         selected = subTab == 2,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_2"),
-                        accent = MaterialTheme.colorScheme.tertiary,
+                        accent = MaterialTheme.colorScheme.secondary,
                         onClick = { subTab = 2 }
                     )
                     ToolsSectionTab(
-                        title = "الحسابات والضمانات 👥",
+                        title = "الحسابات والضمانات",
+                        subtitle = "الأرصدة والأجهزة",
+                        icon = Icons.Rounded.Groups,
                         selected = subTab == 3,
                         modifier = Modifier.weight(1f).testTag("tools_subtab_3"),
                         accent = MaterialTheme.colorScheme.secondary,
@@ -393,7 +401,9 @@ fun ToolsScreen(
                     )
                 }
                 ToolsSectionTab(
-                    title = "التقارير والإحصائيات 📊",
+                    title = "التقارير والإحصائيات",
+                    subtitle = "عرض التقارير المالية والتفصيلية",
+                    icon = Icons.Rounded.Assessment,
                     selected = subTab == 4,
                     modifier = Modifier.fillMaxWidth().testTag("tools_subtab_reports"),
                     accent = MaterialTheme.colorScheme.primary,
@@ -613,51 +623,73 @@ fun ToolsScreen(
 @Composable
 private fun ToolsSectionTab(
     title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     selected: Boolean,
     modifier: Modifier = Modifier,
     accent: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(50)
+    val shape = RoundedCornerShape(15.dp)
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 64.dp),
+        modifier = modifier.heightIn(min = 68.dp),
         shape = shape,
-        color = if (selected) accent.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
+        color = if (selected) accent.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface,
         border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            if (selected) accent.copy(alpha = 0.88f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.72f)
+            if (selected) 1.5.dp else 1.dp,
+            if (selected) accent else MaterialTheme.colorScheme.outlineVariant
         ),
-        tonalElevation = if (selected) 3.dp else 0.dp,
-        shadowElevation = if (selected) 5.dp else 1.dp
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .then(
-                    if (selected) Modifier.background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(
-                                accent,
-                                accent.copy(alpha = 0.78f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.88f)
-                            )
-                        ),
-                        shape
-                    ) else Modifier
-                )
-                .padding(horizontal = 8.dp),
-            contentAlignment = Alignment.Center
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-            Text(
-                text = title,
-                color = if (selected) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.ExtraBold else androidx.compose.ui.text.font.FontWeight.SemiBold,
-                maxLines = 2,
-                softWrap = true,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = accent,
+                modifier = Modifier.size(34.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = androidx.compose.ui.graphics.Color.White,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Rounded.CheckCircle,
+                    contentDescription = "القسم المحدد",
+                    tint = accent,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }
