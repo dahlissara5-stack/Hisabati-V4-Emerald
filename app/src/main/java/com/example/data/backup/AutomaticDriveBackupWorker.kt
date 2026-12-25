@@ -22,6 +22,10 @@ class AutomaticDriveBackupWorker(
             AutomaticDriveBackup.setStatus(applicationContext, "pending")
             return Result.retry()
         }
+        if (snapshot.length() > 120L * 1024L * 1024L) {
+            AutomaticDriveBackup.setStatus(applicationContext, "error")
+            return Result.failure()
+        }
 
         return try {
             val request = AuthorizationRequest.builder()
