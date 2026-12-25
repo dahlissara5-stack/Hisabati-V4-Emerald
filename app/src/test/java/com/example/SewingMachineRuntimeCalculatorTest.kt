@@ -27,7 +27,7 @@ class SewingMachineRuntimeCalculatorTest {
     @Test
     fun currentHours_addsLiveSessionToPersistedMachineHours() {
         assertEquals(
-            12.25,
+            12.5275,
             SewingMachineRuntimeCalculator.currentHours(10.0, 1_000L, 9_100_000L),
             0.000001
         )
