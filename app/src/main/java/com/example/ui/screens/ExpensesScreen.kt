@@ -206,6 +206,20 @@ fun ExpensesScreen(
         }.take(40)
     }
 
+    // Daily totals are calculated from every expense in the month, independently
+    // of the search text and the 40-row recent-history display limit.
+    val dailyExpenseSummaries = remember(state.transactions, state.currentYM) {
+        state.transactions
+            .filter {
+                it.ym == state.currentYM &&
+                    (it.category == "shop" || it.category == "fam" || it.category == "bill")
+            }
+            .groupBy { it.dateISO }
+            .mapValues { (_, dayTransactions) ->
+                dayTransactions.sumOf { it.amountCents } to dayTransactions.size
+            }
+    }
+
     val monthSpent = state.currentReport.family.recordedExpenseCents
     val monthBudget = state.settings.monthlyFamilyBudgetCents.takeIf { it > 0L }
         ?: state.currentReport.family.externalIncomeCents
@@ -1104,6 +1118,46 @@ fun ExpensesScreen(
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
+                    }
+                    item(key = "day_total_$dateIso") {
+                        val dailySummary = dailyExpenseSummaries[dateIso]
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("daily_expense_total_$dateIso"),
+                            shape = RoundedCornerShape(16.dp),
+                            color = ExpenseRed.copy(alpha = 0.08f),
+                            border = BorderStroke(1.dp, ExpenseRed.copy(alpha = 0.28f))
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(
+                                        "إجمالي مصاريف اليوم",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        "كامل العمليات: ${dailySummary?.second ?: 0}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Text(
+                                    MoneyFormat.formatDzd(dailySummary?.first ?: 0L, privacy),
+                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                                    fontWeight = FontWeight.Black,
+                                    color = ExpenseRed
+                                )
+                            }
+                        }
                     }
                     items(dayList, key = { it.id }) { tx ->
                         val linkedPhoto = tx.homeDebtId?.let { debtsById[it]?.photoUri }.orEmpty()
