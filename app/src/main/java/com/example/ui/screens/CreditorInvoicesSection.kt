@@ -8,6 +8,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material3.*
@@ -41,6 +42,8 @@ internal fun CreditorInvoicesSection(
     viewModel: SandooqiViewModel
 ) {
     var showAdd by remember { mutableStateOf(false) }
+    var editingInvoiceId by remember { mutableStateOf<Long?>(null) }
+    var invoiceDate by remember { mutableStateOf(DateUtils.todayISO()) }
     var paymentDebt by remember { mutableStateOf<CreditorDebtEntity?>(null) }
     var paymentAmount by remember { mutableStateOf("") }
     var deleteInvoiceId by remember { mutableStateOf<Long?>(null) }
@@ -57,7 +60,7 @@ internal fun CreditorInvoicesSection(
             subtitle = "تسجيل الفاتورة كدين، ثم تسديد كل صنف على حدة",
             icon = Icons.Rounded.ReceiptLong,
             action = {
-                IconButton(onClick = { showAdd = true }) {
+                IconButton(onClick = { editingInvoiceId = null; invoiceDate = DateUtils.todayISO(); showAdd = true }) {
                     Icon(Icons.Rounded.Add, contentDescription = "إضافة فاتورة")
                 }
             }
@@ -111,10 +114,27 @@ internal fun CreditorInvoicesSection(
                                 }
                             }
                         }
-                        if (items.isNotEmpty()) {
-                            TextButton(onClick = { deleteInvoiceId = invoice.id }, enabled = paid == 0L) {
+                        if (items.isNotEmpty() && paid == 0L) {
+                            Row {
+                                TextButton(onClick = {
+                                    editingInvoiceId = invoice.id
+                                    creditor = invoice.creditor
+                                    invoiceDate = invoice.invoiceDateISO
+                                    activity = debts.firstOrNull()?.activity ?: CatalogDefaults.defaultDebtActivities.first()
+                                    note = invoice.note
+                                    lines.clear()
+                                    lines.addAll(items.map { item ->
+                                        InvoiceDraftLine(itemName = item.itemName, quantity = item.quantity.toString(), unitPrice = MoneyFormat.formatNumberOnly(item.unitPriceCents))
+                                    })
+                                    showAdd = true
+                                }) {
+                                    Icon(Icons.Rounded.Edit, contentDescription = null)
+                                    Text("تعديل الفاتورة")
+                                }
+                                TextButton(onClick = { deleteInvoiceId = invoice.id }, enabled = paid == 0L) {
                                 Icon(Icons.Rounded.DeleteOutline, contentDescription = null)
                                 Text("حذف الفاتورة غير المسددة")
+                                }
                             }
                         }
                     }
@@ -126,13 +146,14 @@ internal fun CreditorInvoicesSection(
     if (showAdd) {
         AlertDialog(
             onDismissRequest = { showAdd = false },
-            title = { Text("تسجيل فاتورة محل") },
+            title = { Text(if (editingInvoiceId == null) "تسجيل فاتورة محل" else "تعديل فاتورة محل") },
             text = {
                 Column(
                     Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedTextField(creditor, { creditor = it }, label = { Text("اسم المحل") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(invoiceDate, { invoiceDate = it }, label = { Text("تاريخ الفاتورة (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     ExposedDropdownMenuBox(
                         expanded = activityExpanded,
                         onExpandedChange = { activityExpanded = it },
@@ -183,14 +204,18 @@ internal fun CreditorInvoicesSection(
                 }
                 Button(
                     onClick = {
-                        viewModel.addCreditorInvoice(creditor, DateUtils.todayISO(), activity, note, parsed)
+                        val invoiceId = editingInvoiceId
+                        if (invoiceId == null) viewModel.addCreditorInvoice(creditor, invoiceDate, activity, note, parsed)
+                        else viewModel.updateCreditorInvoice(invoiceId, creditor, invoiceDate, activity, parsed)
                         showAdd = false
-                        creditor = ""; note = ""; lines.clear(); lines.add(InvoiceDraftLine())
+                        editingInvoiceId = null
+                        creditor = ""; note = ""; invoiceDate = DateUtils.todayISO()
+                        lines.clear(); lines.add(InvoiceDraftLine())
                     },
                     enabled = creditor.isNotBlank() && parsed.isNotEmpty() && parsed.size == lines.size
-                ) { Text("حفظ الفاتورة") }
+                ) { Text(if (editingInvoiceId == null) "حفظ الفاتورة" else "حفظ التعديلات") }
             },
-            dismissButton = { TextButton(onClick = { showAdd = false }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { showAdd = false; editingInvoiceId = null }) { Text("إلغاء") } }
         )
     }
 
