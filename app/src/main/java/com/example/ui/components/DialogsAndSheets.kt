@@ -87,6 +87,8 @@ fun VoiceEntryDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        tonalElevation = 6.dp,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -234,6 +236,8 @@ fun GlobalSearchDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        tonalElevation = 6.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -272,8 +276,14 @@ fun GlobalSearchDialog(
                     ) {
                         items(hits) { hit ->
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 color = MaterialTheme.colorScheme.surfaceVariant,
+                                tonalElevation = 1.dp,
+                                shadowElevation = 2.dp,
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                ),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable {
@@ -322,6 +332,8 @@ fun MonthCloseDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        tonalElevation = 6.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -331,7 +343,7 @@ fun MonthCloseDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "رصيد الحساب العائلي الحالي: ${MoneyFormat.formatDzd(surplusCents, privacyMode)}",
+                    text = "رصيد الحساب الرئيسي الحالي: ${MoneyFormat.formatDzd(surplusCents, privacyMode)}",
                     style = MaterialTheme.typography.titleSmall,
                     color = if (surplusCents >= 0L) IncomeGreen else ExpenseRed,
                     modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier
@@ -425,7 +437,8 @@ fun QuickAddBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        tonalElevation = 0.dp,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
     ) {
         Column(
             modifier = Modifier
@@ -565,52 +578,47 @@ fun QuickAddBottomSheet(
                         modifier = Modifier.fillMaxWidth().testTag("quick_expense_item_input")
                     )
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(modifier = Modifier.weight(0.9f)) {
-                            OutlinedButton(
-                                onClick = { memberDropdownOpen = true },
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 54.dp)
-                                    .testTag("quick_expense_member_button")
-                            ) {
-                                Text(expPerson, maxLines = 1)
-                                Spacer(Modifier.width(4.dp))
-                                Icon(
-                                    androidx.compose.material.icons.Icons.Rounded.KeyboardArrowDown,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+                            onClick = { memberDropdownOpen = true },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 54.dp)
+                                .testTag("quick_expense_member_button")
+                        ) {
+                            Text(expPerson, maxLines = 1)
+                            Spacer(Modifier.width(4.dp))
+                            Icon(
+                                androidx.compose.material.icons.Icons.Rounded.KeyboardArrowDown,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = memberDropdownOpen,
+                            onDismissRequest = { memberDropdownOpen = false }
+                        ) {
+                            (listOf("عام (الخزينة)") + familyMembers).forEach { opt ->
+                                DropdownMenuItem(
+                                    text = { Text(opt) },
+                                    onClick = {
+                                        expPerson = opt
+                                        memberDropdownOpen = false
+                                    }
                                 )
                             }
-                            DropdownMenu(
-                                expanded = memberDropdownOpen,
-                                onDismissRequest = { memberDropdownOpen = false }
-                            ) {
-                                (listOf("عام (الخزينة)") + familyMembers).forEach { opt ->
-                                    DropdownMenuItem(
-                                        text = { Text(opt) },
-                                        onClick = {
-                                            expPerson = opt
-                                            memberDropdownOpen = false
-                                        }
-                                    )
-                                }
-                            }
                         }
-
-                        OutlinedTextField(
-                            value = expAmount,
-                            onValueChange = { expAmount = it },
-                            label = { Text("المبلغ (دج)") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.weight(1.1f).testTag("quick_expense_amount_input")
-                        )
                     }
+
+                    OutlinedTextField(
+                        value = expAmount,
+                        onValueChange = { expAmount = it },
+                        label = { Text("المبلغ (دج)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth().testTag("quick_expense_amount_input")
+                    )
 
                     Button(
                         onClick = {
@@ -639,23 +647,21 @@ fun QuickAddBottomSheet(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("quick_debt_creditor_input")
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = debtItem,
-                            onValueChange = { debtItem = it },
-                            label = { Text("الغرض") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1.1f)
-                        )
-                        OutlinedTextField(
-                            value = debtAmount,
-                            onValueChange = { debtAmount = it },
-                            label = { Text("المبلغ (دج)") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.weight(0.9f).testTag("quick_debt_amount_input")
-                        )
-                    }
+                    OutlinedTextField(
+                        value = debtItem,
+                        onValueChange = { debtItem = it },
+                        label = { Text("الغرض") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = debtAmount,
+                        onValueChange = { debtAmount = it },
+                        label = { Text("المبلغ (دج)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth().testTag("quick_debt_amount_input")
+                    )
                     Button(
                         onClick = {
                             val cents = MoneyFormat.parseToCents(debtAmount) ?: 0L
@@ -677,8 +683,7 @@ fun QuickAddBottomSheet(
                 else -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(
-                            "family" to "العائلي",
-                            "personal" to "الشخصي",
+                            "family" to "الحساب الرئيسي",
                             "sewing" to "الخياطة"
                         ).forEach { (id, label) ->
                             FilterChip(
