@@ -82,6 +82,27 @@ fun TreasuryScreen(
         }.take(30)
     }
 
+    // Read-only category summary: excludes internal transfers and debt repayments
+    // so those movements are not presented as ordinary spending.
+    val expenseSummary = remember(state.transactions, state.currentYM, historyFilter) {
+        state.transactions.asSequence()
+            .filter { tx ->
+                tx.ym == state.currentYM &&
+                    (historyFilter == "all" || tx.accountId == historyFilter) &&
+                    !LedgerCalculator.isInternalTransfer(tx) &&
+                    tx.category != "debt_payment" &&
+                    (tx.isCreditPurchase || tx.type == "out")
+            }
+            .groupBy { tx ->
+                tx.expenseCategory.trim().ifBlank {
+                    tx.category.trim().takeIf { it != "debt_payment" }.orEmpty().ifBlank { "غير مصنف" }
+                }
+            }
+            .map { (category, entries) -> category to entries.sumOf { it.amountCents } }
+            .sortedByDescending { it.second }
+    }
+    val totalExpenseSummaryCents = expenseSummary.sumOf { it.second }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 136.dp),
@@ -184,6 +205,14 @@ fun TreasuryScreen(
             FamilyBalanceAuditCard(
                 summary = report.family,
                 history = familyHistory,
+                privacy = privacy
+            )
+        }
+
+        item {
+            ExpenseCategorySummaryCard(
+                categories = expenseSummary,
+                totalCents = totalExpenseSummaryCents,
                 privacy = privacy
             )
         }
@@ -1027,4 +1056,71 @@ private fun accountLabel(id: String): String = when (id) {
     "personal" -> "الشخصي"
     "sewing" -> "الخياطة"
     else -> "العائلي"
+}
+
+
+@Composable
+private fun ExpenseCategorySummaryCard(
+    categories: List<Pair<String, Long>>,
+    totalCents: Long,
+    privacy: Boolean
+) {
+    SandooqiCard(modifier = Modifier.fillMaxWidth().testTag("treasury_expense_category_summary")) {
+        SectionHeader(
+            title = "ملخص المصروف حسب التصنيف",
+            subtitle = "مصروفات الشهر الحالي دون التحويلات أو تسديد الديون المكررة",
+            icon = Icons.Rounded.PieChart
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "إجمالي المصروف",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                MoneyFormat.formatDzd(totalCents, privacy),
+                modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.error,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
+        if (categories.isEmpty()) {
+            Text(
+                "لا توجد مصروفات مسجلة في الشهر الحالي.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+            categories.forEach { (category, amount) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        category,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        MoneyFormat.formatDzd(amount, privacy),
+                        modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
 }
