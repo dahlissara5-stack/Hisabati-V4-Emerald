@@ -252,6 +252,9 @@ fun DebtsScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
         item {
+            DebtManagementCenter(state = state, privacyMode = privacy)
+        }
+        item {
             SectionPdfExportButton(
                 title = "الديون والفواتير والالتزامات",
                 fileName = "Hisabati_Debts_${state.currentYM}.pdf",

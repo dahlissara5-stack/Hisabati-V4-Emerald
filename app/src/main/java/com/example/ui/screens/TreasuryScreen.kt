@@ -31,6 +31,7 @@ import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MoneyText
+import com.example.ui.components.RoyalGlassCard
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.*
@@ -189,7 +190,7 @@ fun TreasuryScreen(
 
         // Salaries & Close Month Card (matching screenshot Card 4)
         item {
-            SandooqiCard(modifier = Modifier.testTag("card_salaries_close_month")) {
+            RoyalGlassCard(modifier = Modifier.testTag("card_salaries_close_month")) {
                 Text(
                     text = "رواتب ${DateUtils.formatYM(state.currentYM)} وإغلاق الشهر",
                     style = MaterialTheme.typography.titleLarge,
@@ -279,7 +280,7 @@ fun TreasuryScreen(
         // Smart Salary Allocator
         item {
             val totalSal = report.salary1Cents + report.salary2Cents
-            SandooqiCard {
+            RoyalGlassCard {
                 SectionHeader(
                     title = "التوزيع الذكي للرواتب",
                     subtitle = if (totalSal > 0L) "إجمالي الرواتب: ${MoneyFormat.formatDzd(totalSal, privacy)}" else "أدخل الرواتب لتفعيل التوزيع السريع",
@@ -335,7 +336,7 @@ fun TreasuryScreen(
 
         // Internal Transfer Card
         item {
-            SandooqiCard {
+            RoyalGlassCard {
                 SectionHeader(
                     title = "تحويل بين الحسابات",
                     subtitle = "تحويل متوازن لا يغيّر صافي الثروة",

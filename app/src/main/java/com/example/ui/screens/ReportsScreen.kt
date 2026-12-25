@@ -38,6 +38,7 @@ import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MonthPickerRow
+import com.example.ui.components.RoyalGlassCard
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatTile
@@ -195,10 +196,7 @@ fun ReportsScreen(
         // Surplus / Deficit Banner + Export CSV
         item {
             val net = rep.combinedNetFlowCents
-            SandooqiCard(
-                containerColor = if (net >= 0L) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
-            ) {
+            RoyalGlassCard {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -275,7 +273,7 @@ fun ReportsScreen(
 
         // Sewing workshop monthly profitability and loss report.
         item {
-            SandooqiCard {
+            RoyalGlassCard {
                 SectionHeader(
                     title = "تقرير الخياطة: المبيعات والتكاليف والأرباح",
                     subtitle = "طلبيات الورشة وخدمات خياطة الزبائن لشهر ${DateUtils.formatYM(rep.ym)}",
