@@ -63,6 +63,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.blur
@@ -442,24 +444,55 @@ private fun TransactionsHub(
     state: com.example.ui.viewmodel.SandooqiUiState,
     viewModel: SandooqiViewModel
 ) {
-    androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+    Column(Modifier.fillMaxSize()) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)),
+            tonalElevation = 0.dp
         ) {
-            listOf(
-                MainNavTab.TREASURY to "الخزينة",
-                MainNavTab.EXPENSES to "المصاريف",
-                MainNavTab.DEBTS to "الديون",
-                MainNavTab.BUDGET to "تنظيم الميزانية"
-            ).forEach { (tab, label) ->
-                FilterChip(
-                    selected = state.selectedTab == tab,
-                    onClick = { viewModel.selectTab(tab) },
-                    label = { Text(label, fontWeight = FontWeight.Medium, maxLines = 1) },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.weight(1f).heightIn(min = 42.dp)
-                )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                listOf(
+                    MainNavTab.TREASURY to "الخزينة",
+                    MainNavTab.EXPENSES to "المصاريف",
+                    MainNavTab.DEBTS to "الديون",
+                    MainNavTab.BUDGET to "الميزانية"
+                ).forEach { (tab, label) ->
+                    val selected = state.selectedTab == tab
+                    Surface(
+                        onClick = { viewModel.selectTab(tab) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 40.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        tonalElevation = 0.dp,
+                        shadowElevation = if (selected) 2.dp else 0.dp
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
             }
         }
         when (state.selectedTab) {
