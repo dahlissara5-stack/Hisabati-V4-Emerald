@@ -286,6 +286,10 @@ fun DebtsScreen(
 
                 when (targetSubTab) {
             0 -> {
+                item {
+                    CreditorInvoicesSection(state = state, viewModel = viewModel)
+                }
+
                 // Top 3 Summary Tiles
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
