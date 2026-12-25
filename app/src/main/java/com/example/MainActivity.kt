@@ -82,6 +82,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.backup.AutomaticDriveBackup
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.GlobalSearchDialog
@@ -120,6 +121,18 @@ class MainActivity : FragmentActivity() {
 fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    // Keep the latest complete database snapshot locally before scheduling cloud upload.
+    // The worker only uploads this file; it never mutates ledger data.
+    LaunchedEffect(viewModel, context) {
+        viewModel.uiState.collect { latestState ->
+            if (!latestState.isInitialLoading && AutomaticDriveBackup.isEnabled(context)) {
+                runCatching {
+                    AutomaticDriveBackup.captureAndSchedule(context, viewModel.exportJsonBackup())
+                }
+            }
+        }
+    }
     val welcomePreferences = remember(context) {
         context.getSharedPreferences("hisabati_ui", 0)
     }

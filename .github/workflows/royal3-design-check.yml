@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - design/royal3-visual-only-port
+      - auto-backup-royal3-current-main
   pull_request:
     branches:
       - main

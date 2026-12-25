@@ -8,6 +8,7 @@ import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
 import com.example.data.backup.GoogleDriveBackupService
+import com.example.data.backup.AutomaticDriveBackup
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -126,6 +127,16 @@ fun ToolsScreen(
     var googleDriveConnected by remember { mutableStateOf(false) }
     var googleDriveBusy by remember { mutableStateOf(false) }
     var googleDriveBackups by remember { mutableStateOf<List<GoogleDriveBackupService.RemoteBackup>>(emptyList()) }
+    var autoBackupEnabled by remember { mutableStateOf(AutomaticDriveBackup.isEnabled(context)) }
+    var autoBackupStatus by remember { mutableStateOf(AutomaticDriveBackup.status(context)) }
+    DisposableEffect(context) {
+        val preferences = context.getSharedPreferences("hisabati_auto_backup", 0)
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "status") autoBackupStatus = AutomaticDriveBackup.status(context)
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
     var pendingDriveAction by remember { mutableStateOf<((String) -> Unit)?>(null) }
 
     val googleDriveAuthorizationLauncher = rememberLauncherForActivityResult(
@@ -197,9 +208,12 @@ fun ToolsScreen(
             backupScope.launch {
                 try {
                     val json = withContext(Dispatchers.IO) { viewModel.exportJsonBackup() }
-                    val uploaded = googleDriveService.uploadBackup(token, json)
+                    googleDriveService.uploadBackup(token, json)
                     viewModel.showToast("تم رفع النسخة إلى Google Drive بنجاح")
                     googleDriveBackups = googleDriveService.listBackups(token)
+                    if (AutomaticDriveBackup.isEnabled(context)) {
+                        AutomaticDriveBackup.captureAndSchedule(context, viewModel.exportJsonBackup())
+                    }
                 } catch (error: Exception) {
                     viewModel.showToast("تعذر رفع النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")
                 } finally {
@@ -209,11 +223,34 @@ fun ToolsScreen(
         }
     }
 
+    val enableAutomaticDriveBackup: () -> Unit = {
+        requestGoogleDriveAccess { _ ->
+            try {
+                AutomaticDriveBackup.enable(context, viewModel.exportJsonBackup())
+                autoBackupEnabled = true
+                viewModel.showToast("تم تفعيل النسخ التلقائي. سيُرفع آخر تحديث عند توفر الإنترنت.")
+            } catch (error: Exception) {
+                autoBackupEnabled = false
+                viewModel.showToast("تعذر تفعيل النسخ التلقائي: ${error.localizedMessage ?: "خطأ غير معروف"}")
+            } finally {
+                googleDriveBusy = false
+            }
+        }
+    }
+    val disableAutomaticDriveBackup: () -> Unit = {
+        AutomaticDriveBackup.disable(context)
+        autoBackupEnabled = false
+        viewModel.showToast("تم إيقاف النسخ التلقائي")
+    }
+
     val refreshGoogleDriveBackups: () -> Unit = {
         requestGoogleDriveAccess { token ->
             backupScope.launch {
                 try {
                     googleDriveBackups = googleDriveService.listBackups(token)
+                    if (AutomaticDriveBackup.isEnabled(context)) {
+                        AutomaticDriveBackup.captureAndSchedule(context, viewModel.exportJsonBackup())
+                    }
                     viewModel.showToast("تم تحديث قائمة النسخ على Google Drive")
                 } catch (error: Exception) {
                     viewModel.showToast("تعذر جلب النسخ: ${error.localizedMessage ?: "خطأ غير معروف"}")
@@ -489,6 +526,10 @@ fun ToolsScreen(
                 onImportBackup = { importJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
                 googleDriveConnected = googleDriveConnected,
                 googleDriveBusy = googleDriveBusy,
+                autoBackupEnabled = autoBackupEnabled,
+                autoBackupStatus = autoBackupStatus,
+                onEnableAutoBackup = enableAutomaticDriveBackup,
+                onDisableAutoBackup = disableAutomaticDriveBackup,
                 googleDriveBackups = googleDriveBackups,
                 onConnectGoogleDrive = refreshGoogleDriveBackups,
                 onUploadGoogleDriveBackup = uploadBackupToGoogleDrive,
