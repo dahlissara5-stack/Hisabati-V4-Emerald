@@ -1,6 +1,18 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import com.example.ui.components.MoneyText
+import com.example.ui.components.SandooqiActionButton
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -8,17 +20,25 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.domain.BalanceSummaryCalculator
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.domain.LedgerCalculator
@@ -26,21 +46,58 @@ import com.example.data.local.ObligationEntity
 import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
-import com.example.ui.theme.FintechGreen
+import com.example.ui.theme.SandooqiPalettes
 
 @Composable
 fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
     val report = state.currentReport
+    val mainAccountBalanceCents = report.family.balanceCents
+    val reservedBudgetCents = state.budgetEnvelopeBalances.values.sumOf { it.coerceAtLeast(0L) }
+    val availableMainBalanceCents = BalanceSummaryCalculator.availableMainBalanceCents(
+        mainAccountBalanceCents, state.budgetEnvelopeBalances.values
+    )
+    // Goal deposits have already reduced account cash; add the savings asset exactly once.
+    val totalWealthCents = BalanceSummaryCalculator.totalWealthCents(
+        mainAccountBalanceCents, report.sewing.balanceCents, state.totalSavingsCents
+    )
+    val accountBalancesCents = mainAccountBalanceCents + report.sewing.balanceCents
+    // Sum paid amounts on payable debt records only; receivables collected are not debt repayments.
+    val totalPaidDebtCents = state.debts.asSequence()
+        .filter { it.kind in setOf("home_debt", "bill_debt", "rent_out", "sew_debt_out") }
+        .sumOf { it.paidCents.coerceAtLeast(0L) }
     val pendingMonthlyObligation = remember { mutableStateOf<ObligationEntity?>(null) }
-    val isDarkDashboard = MaterialTheme.colorScheme.background == Color(0xFF0B0F19)
+    var showDashboardDetails by remember { mutableStateOf(false) }
+    val isDarkDashboard = state.settings.darkMode
     val dashboardBackground = MaterialTheme.colorScheme.background
-    // Keep ordinary dashboard cards bright in light mode; reserve the deep emerald
-    // hero surface for the balance card so its white figures remain high-contrast.
-    val dashboardSurface = if (isDarkDashboard) Color(0xFF1E1E1E) else Color(0xFFFFFFFF)
-    val dashboardHeroSurface = if (isDarkDashboard) Color(0xFF1E1E1E) else Color(0xFF08785A)
-    val dashboardBorder = if (isDarkDashboard) Color(0xFF333333) else MaterialTheme.colorScheme.outline
-    val dashboardAccent = if (isDarkDashboard) Color(0xFF6366F1) else MaterialTheme.colorScheme.primary
-    val totalWealth = report.family.balanceCents + report.personal.balanceCents + report.sewing.balanceCents
+    val activePalette = SandooqiPalettes.resolve(state.settings.themeStyle)
+    val dashboardGradient = if (activePalette.key == "emerald") {
+        if (isDarkDashboard) {
+            listOf(activePalette.darkHeaderStart, activePalette.darkHeaderEnd, activePalette.darkSecondary)
+        } else {
+            listOf(activePalette.headerStart, activePalette.headerEnd, activePalette.lightSecondary)
+        }
+    } else if (isDarkDashboard) {
+        listOf(activePalette.darkHeaderStart, activePalette.darkHeaderEnd, activePalette.darkSecondary)
+    } else {
+        listOf(activePalette.headerStart, activePalette.headerEnd, activePalette.lightSecondary)
+    }
+    // Ordinary dashboard surfaces use the active Material palette in both themes.
+    val dashboardSurface = MaterialTheme.colorScheme.surface
+    val dashboardBorder = MaterialTheme.colorScheme.outline
+    val dashboardAccent = MaterialTheme.colorScheme.secondary
+    val dashboardIdentityAccents = if (isDarkDashboard) {
+        listOf(
+            activePalette.darkHeaderStart,
+            activePalette.darkHeaderEnd,
+            activePalette.darkSecondary
+        )
+    } else {
+        listOf(
+            activePalette.headerStart,
+            activePalette.headerEnd,
+            activePalette.lightSecondary
+        )
+    }
     val openOrders = state.orders.filter { !it.isCancelled }
     val activeOrders = openOrders.count { !it.isDone }
     val completedOrders = openOrders.count { it.isDone }
@@ -48,99 +105,255 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         !it.isDone && it.dueDateISO.isNotBlank() && it.dueDateISO < DateUtils.todayISO()
     }
     val progress = if (openOrders.isEmpty()) 0f else completedOrders.toFloat() / openOrders.size.toFloat()
+    val familyExpensePeople = listOf("إسلام", "محمد", "يوسف", "نعيمة")
+    val familyExpensesByPerson = state.transactions
+        .asSequence()
+        .filter { it.ym == state.currentYM && it.accountId == "family" && it.type == "out" && it.personName in familyExpensePeople }
+        .groupBy { it.personName }
+        .mapValues { (_, entries) -> entries.sumOf { it.amountCents } }
+
+    // Same expense definition as the detailed home view: exclude internal transfers and debt settlements.
+    val dashboardExpenseBreakdown = state.transactions
+        .filter {
+            it.ym == state.currentYM &&
+                it.accountId in setOf("family", "personal", "sewing") &&
+                it.type == "out" &&
+                it.category != "debt_payment" &&
+                !LedgerCalculator.isInternalTransfer(it)
+        }
+        .groupBy { it.expenseCategory.ifBlank { "غير مصنف" } }
+        .map { (name, entries) -> name to entries.sumOf { it.amountCents } }
+        .sortedByDescending { it.second }
+    val dashboardAdvisorInsights = buildList {
+        add(
+            when {
+                overdueOrders > 0 -> "لديك $overdueOrders طلبيات متأخرة؛ راجع مواعيد التسليم."
+                dashboardExpenseBreakdown.isNotEmpty() -> "أعلى بند إنفاق هذا الشهر: ${dashboardExpenseBreakdown.first().first}."
+                else -> "سجّل عملياتك بانتظام لتحصل على قراءة مالية أدق."
+            }
+        )
+        if (state.billSpikes.isNotEmpty()) {
+            val spike = state.billSpikes.first()
+            add("فاتورة ${spike.name} أعلى بنسبة ${spike.increasePct}٪؛ تحقق من سبب الزيادة.")
+        }
+        if (state.lowStockMaterialsCount > 0) add("تنبيه للمخزون: ${state.lowStockMaterialsCount} مواد خياطة وصلت إلى الحد الأدنى.")
+        if (activeOrders > 0) add("لديك $activeOrders طلبات قيد التنفيذ؛ تابع تقدمها ومواعيدها.")
+        if (report.combinedNetFlowCents < 0L) add("صافي الحركة لهذا الشهر سالب؛ راجع المصروفات قبل الالتزامات الجديدة.")
+    }.distinct()
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(dashboardBackground),
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         item {
-            Surface(
+            DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = dashboardHeroSurface,
-                shape = RoundedCornerShape(20.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp,
-                onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
+                color = dashboardGradient.first(),
+                shape = RoundedCornerShape(30.dp),
+                shadowElevation = 9.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
             ) {
-                Column(Modifier.padding(horizontal = 20.dp, vertical = 19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("إجمالي الثروة", color = Color.White, style = MaterialTheme.typography.titleSmall)
-                            Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null, tint = Color(0xFFA5B4FC), modifier = Modifier.size(21.dp))
-                        }
+                Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(dashboardGradient.first(), dashboardGradient.last(), dashboardAccent))).padding(horizontal = 20.dp, vertical = 20.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Text(
-                            MoneyFormat.formatDzd(totalWealth, false),
-                            modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
-                            color = Color.White,
-                            fontSize = 34.sp,
-                            lineHeight = 42.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            maxLines = 1
+                            "حساباتي V4 Emerald",
+                            color = Color.White.copy(alpha = 0.82f),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
                         )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(7.dp),
-                            modifier = Modifier
-                                .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
-                                .padding(horizontal = 11.dp, vertical = 6.dp)
+                        Surface(
+                            color = Color.White.copy(alpha = 0.16f),
+                            shape = RoundedCornerShape(50)
                         ) {
-                            Text("بناءً على 3 حسابات", color = Color.White.copy(alpha = 0.82f), style = MaterialTheme.typography.bodySmall)
-                            Icon(Icons.Outlined.ArrowBack, contentDescription = "تفاصيل الخزينة", tint = Color.White, modifier = Modifier.size(15.dp))
+                            Text(
+                                "لوحة التحكم",
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                     }
-            }
-        }
-        item {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = dashboardSurface,
-                shape = RoundedCornerShape(16.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
-                tonalElevation = 0.dp
-            ) {
-                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("تفصيل الأرصدة", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                        Text("الحسابات الثلاثة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        "كل أموالك وأعمالك في مكان واحد",
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Text(
+                        "نظرة سريعة على الحسابات والحركة اليومية",
+                        color = Color.White.copy(alpha = 0.78f),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        dashboardIdentityAccents.forEach { tint ->
+                            Box(
+                                Modifier
+                                    .size(width = 28.dp, height = 5.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(tint)
+                            )
+                        }
                     }
-                    AccountBalanceLine(
-                        title = report.family.title,
-                        amount = report.family.balanceCents,
-                        icon = Icons.Outlined.Home,
-                        tint = dashboardAccent,
-                        privacy = state.settings.privacyMode
-                    )
-                    HorizontalDivider(color = dashboardBorder.copy(alpha = 0.75f))
-                    AccountBalanceLine(
-                        title = report.personal.title,
-                        amount = report.personal.balanceCents,
-                        icon = Icons.Outlined.PersonOutline,
-                        tint = Color(0xFF0EA5E9),
-                        privacy = state.settings.privacyMode
-                    )
-                    HorizontalDivider(color = dashboardBorder.copy(alpha = 0.75f))
-                    AccountBalanceLine(
-                        title = report.sewing.title,
-                        amount = report.sewing.balanceCents,
-                        icon = Icons.Outlined.ContentCut,
-                        tint = com.example.ui.theme.FintechGreen,
-                        privacy = state.settings.privacyMode
-                    )
+                }
+                Icon(
+                    Icons.Outlined.AutoAwesome,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.16f),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(76.dp)
+                )
                 }
             }
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("إجراءات سريعة", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DashboardAction("إضافة مصروف", Icons.Outlined.Add, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.setQuickAddSheet(true) }
-                    DashboardAction("إضافة طلبية", Icons.Outlined.ContentCut, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
-                    DashboardAction("تصدير تقرير", Icons.Outlined.FileDownload, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.selectTab(MainNavTab.REPORTS) }
+            DashboardGlassCard(
+                onClick = { viewModel.selectTab(MainNavTab.TREASURY) },
+                modifier = Modifier.fillMaxWidth(),
+                color = Color.Transparent,
+                shape = RoundedCornerShape(28.dp),
+                shadowElevation = 13.dp
+            ) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(Brush.linearGradient(listOf(dashboardGradient.first(), dashboardGradient.last(), dashboardIdentityAccents.last())))
+                         .padding(horizontal = 18.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("إجمالي الثروة", color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        BalanceEnergyOrb(modifier = Modifier.size(44.dp))
+                    }
+                    MoneyText(
+                        cents = totalWealthCents,
+                        privacyMode = state.settings.privacyMode,
+                        color = Color.White,
+                        style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color.White.copy(alpha = 0.10f))
+                             .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("أرصدة الحسابات", color = Color.White.copy(alpha = 0.82f), style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                MoneyFormat.formatDzd(accountBalancesCents, false),
+                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.18f))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("إجمالي المدخرات", color = Color(0xFF9FE8FF), style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                MoneyFormat.formatDzd(state.totalSavingsCents, false),
+                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
+                                color = Color(0xFF9FE8FF),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.18f))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("المحجوز لتنظيم الميزانية", color = Color.White.copy(alpha = 0.82f), style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                MoneyFormat.formatDzd(reservedBudgetCents, false),
+                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("المتاح فعلياً بعد التخصيص", color = Color(0xFF86EFAC), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            Text(
+                                MoneyFormat.formatDzd(availableMainBalanceCents, false),
+                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
+                                color = Color(0xFF86EFAC),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Color.White.copy(alpha = 0.13f))
+                                 .padding(horizontal = 10.dp, vertical = 9.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null, tint = Color(0xFF6EE7B7), modifier = Modifier.size(18.dp))
+                                Text("الراتب", color = Color.White.copy(alpha = 0.88f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            }
+                            Text(
+                                MoneyFormat.formatDzd(report.family.balanceCents, false),
+                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
+                                color = Color.White,
+                                fontSize = 20.sp,
+                                lineHeight = 26.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                            Text("الحساب الرئيسي", color = Color.White.copy(alpha = 0.68f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Color.White.copy(alpha = 0.13f))
+                                .padding(horizontal = 12.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Icon(Icons.Outlined.ContentCut, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(18.dp))
+                                Text("الخياطة", color = Color.White.copy(alpha = 0.88f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            }
+                            Text(
+                                MoneyFormat.formatDzd(report.sewing.balanceCents, false),
+                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
+                                color = Color.White,
+                                fontSize = 20.sp,
+                                lineHeight = 26.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                            Text("حساب الورشة", color = Color.White.copy(alpha = 0.68f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("اضغط لفتح تفاصيل الخزينة", color = Color.White.copy(alpha = 0.76f), style = MaterialTheme.typography.labelSmall)
+                        Icon(Icons.Outlined.ArrowBack, contentDescription = null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(15.dp))
+                    }
                 }
             }
         }
@@ -171,6 +384,60 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("إجراءات سريعة", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DashboardAction("إضافة مصروف", Icons.Outlined.Add, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.setQuickAddSheet(true) }
+                    DashboardAction("إضافة طلبية", Icons.Outlined.ContentCut, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DashboardAction("فواتير المحلات", Icons.Outlined.ReceiptLong, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.selectTab(MainNavTab.DEBTS) }
+                    DashboardAction("تصدير تقرير", Icons.Outlined.FileDownload, Modifier.weight(1f), dashboardSurface, dashboardBorder, dashboardAccent) { viewModel.selectTab(MainNavTab.REPORTS) }
+                }
+            }
+        }
+        item {
+            TextButton(
+                onClick = { showDashboardDetails = !showDashboardDetails },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (showDashboardDetails) "إخفاء التفاصيل المالية" else "عرض التفاصيل المالية والتحليلات")
+            }
+        }
+        if (showDashboardDetails) {
+        item {
+            DashboardGlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                color = dashboardSurface,
+                shape = MaterialTheme.shapes.medium,
+                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
+                tonalElevation = 1.dp,
+                shadowElevation = 3.dp
+            ) {
+                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("تفصيل الأرصدة", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                        Text("الحسابات الفعلية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    AccountBalanceLine(
+                        title = report.family.title,
+                        amount = report.family.balanceCents,
+                        icon = Icons.Outlined.Home,
+                        tint = dashboardAccent,
+                        privacy = state.settings.privacyMode
+                    )
+                    HorizontalDivider(color = dashboardBorder.copy(alpha = 0.75f))
+                    AccountBalanceLine(
+                        title = report.sewing.title,
+                        amount = report.sewing.balanceCents,
+                        icon = Icons.Outlined.ContentCut,
+                        tint = com.example.ui.theme.FintechGreen,
+                        privacy = state.settings.privacyMode
+                    )
+                }
+            }
+        }
+        item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 DashboardStat(label = "صافي الحركة", amount = report.combinedNetFlowCents, icon = Icons.Outlined.AccountBalance,
                     accent = if (report.combinedNetFlowCents >= 0L) com.example.ui.theme.FintechGreen else MaterialTheme.colorScheme.error,
@@ -183,7 +450,31 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
-            Surface(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
+            DashboardStat(
+                label = "إجمالي المبلغ المسدّد من الديون",
+                amount = totalPaidDebtCents,
+                icon = Icons.Outlined.Payments,
+                accent = com.example.ui.theme.FintechGreen,
+                surface = dashboardSurface,
+                border = dashboardBorder,
+                privacy = state.settings.privacyMode,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
+            )
+        }
+        item {
+            DashboardExpenseDonut(
+                breakdown = dashboardExpenseBreakdown,
+                totalCents = report.combinedRecordedExpenseCents,
+                privacy = state.settings.privacyMode,
+                onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
+            )
+        }
+        item {
+            DashboardSmartAdvisor(insights = dashboardAdvisorInsights, privacy = state.settings.privacyMode)
+        }
+        item {
+            DashboardGlassCard(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 0.dp) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -221,8 +512,56 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
+            DashboardGlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                color = dashboardSurface,
+                shape = RoundedCornerShape(16.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
+                tonalElevation = 0.dp
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "تقرير مصروف العائلة",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(state.currentYM, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    familyExpensePeople.forEachIndexed { index, person ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(person, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(
+                                MoneyFormat.formatDzd(familyExpensesByPerson[person] ?: 0L, false),
+                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = dashboardAccent
+                            )
+                        }
+                        if (index != familyExpensePeople.lastIndex) HorizontalDivider(color = dashboardBorder.copy(alpha = 0.65f))
+                    }
+                    Text(
+                        "تُحتسب المصروفات التي تم تحديد صاحبها عند التسجيل فقط؛ المصروفات العامة والسجلات القديمة غير المصنفة تبقى خارج هذا التفصيل.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+        }
+        item {
             if (state.monthlyObligationsDue.isNotEmpty()) {
-                Surface(
+                DashboardGlassCard(
                     modifier = Modifier.fillMaxWidth(),
                     color = dashboardSurface,
                     shape = RoundedCornerShape(16.dp),
@@ -243,7 +582,12 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                Button(onClick = { pendingMonthlyObligation.value = obligation }) {
+                                SandooqiActionButton(
+                                    onClick = { pendingMonthlyObligation.value = obligation },
+                                    modifier = Modifier.widthIn(min = 132.dp)
+                                ) {
+                                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(6.dp))
                                     Text("تسجيل المصروف")
                                 }
                             }
@@ -255,7 +599,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         item {
             val overdueDebtGroups = state.creditorGroups.count { it.hasOverdue && it.remainingCents > 0L }
             val alertsCount = overdueOrders + overdueDebtGroups + state.overdueCustomerCount + state.lowStockMaterialsCount + state.dueTodayOrdersCount
-            Surface(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
+            DashboardGlassCard(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 0.dp) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -313,7 +657,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         }
         item {
             val latestTransactions = state.transactions.sortedByDescending { it.dateISO }.take(5)
-            Surface(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
+            DashboardGlassCard(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 0.dp) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -342,12 +686,13 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         }
         item {
             val workshop = state.workshopSummary
-            Surface(
+            DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.medium,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
-                tonalElevation = 0.dp
+                tonalElevation = 1.dp,
+                shadowElevation = 3.dp
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -365,13 +710,13 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
-            Surface(
+            DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.medium,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp
+                tonalElevation = 1.dp,
+                shadowElevation = 3.dp
             ) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("حالة الطلبيات", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
@@ -406,18 +751,84 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.payObligationMonth(
-                        obligation,
-                        state.currentYM,
-                        "home-monthly-${obligation.id}-${state.currentYM}"
-                    )
-                    pendingMonthlyObligation.value = null
-                }) { Text("نعم، سجّل المصروف") }
+                SandooqiActionButton(
+                    onClick = {
+                        viewModel.payObligationMonth(
+                            obligation,
+                            state.currentYM,
+                            "home-monthly-${obligation.id}-${state.currentYM}"
+                        )
+                        pendingMonthlyObligation.value = null
+                    }
+                ) {
+                    Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("نعم، سجّل المصروف")
+                }
             },
             dismissButton = {
                 TextButton(onClick = { pendingMonthlyObligation.value = null }) { Text("لاحقاً") }
             }
+        )
+    }
+}
+
+@Composable
+private fun DashboardGlassCard(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surface,
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(22.dp),
+    border: androidx.compose.foundation.BorderStroke? = null,
+    tonalElevation: androidx.compose.ui.unit.Dp = 0.dp,
+    shadowElevation: androidx.compose.ui.unit.Dp = 12.dp,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit
+) {
+    val palette = listOf(
+        MaterialTheme.colorScheme.primary,
+        MaterialTheme.colorScheme.secondary,
+        MaterialTheme.colorScheme.tertiary
+    )
+    val edge = border ?: androidx.compose.foundation.BorderStroke(
+        1.dp,
+        Brush.linearGradient(palette.map { it.copy(alpha = 0.48f) })
+    )
+    val cardContent: @Composable () -> Unit = {
+        Column(Modifier.fillMaxWidth()) {
+            Box(
+                Modifier.fillMaxWidth().height(5.dp)
+                    .background(Brush.horizontalGradient(palette))
+            )
+            Box(
+                Modifier.fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(color, color.copy(alpha = 0.94f))
+                        )
+                    )
+            ) { content() }
+        }
+    }
+    if (onClick == null) {
+        Surface(
+            modifier = modifier,
+            color = color,
+            shape = shape,
+            border = edge,
+            tonalElevation = 0.dp,
+            shadowElevation = shadowElevation,
+            content = cardContent
+        )
+    } else {
+        Surface(
+            onClick = onClick,
+            modifier = modifier,
+            color = color,
+            shape = shape,
+            border = edge,
+            tonalElevation = 0.dp,
+            shadowElevation = shadowElevation,
+            content = cardContent
         )
     }
 }
@@ -430,8 +841,8 @@ private fun AccountBalanceLine(title: String, amount: Long, icon: ImageVector, t
                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(19.dp))
             }
         }
-        Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-        Text(MoneyFormat.formatDzd(amount, false), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+        Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, softWrap = true)
+        Text(MoneyFormat.formatDzd(amount, false), modifier = (if (privacy) Modifier.blur(7.dp) else Modifier).weight(0.9f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.End)
     }
 }
 
@@ -440,8 +851,8 @@ private fun DashboardAlertLine(icon: ImageVector, label: String, tint: Color, on
     Surface(onClick = onClick, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f), shape = RoundedCornerShape(10.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
-            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-            Spacer(Modifier.weight(1f))
+            Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, softWrap = true)
+            Spacer(Modifier.weight(0.1f))
             Icon(Icons.Outlined.ChevronLeft, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
         }
     }
@@ -452,18 +863,23 @@ private fun DashboardAction(label: String, icon: ImageVector, modifier: Modifier
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Surface(
             onClick = onClick,
-            modifier = Modifier.size(56.dp),
-            shape = CircleShape,
-            color = surface,
-            border = androidx.compose.foundation.BorderStroke(1.dp, border),
+            modifier = Modifier.size(64.dp),
+            shape = RoundedCornerShape(21.dp),
+            color = accent.copy(alpha = 0.14f),
+            border = androidx.compose.foundation.BorderStroke(1.5.dp, accent.copy(alpha = 0.55f)),
             tonalElevation = 0.dp,
             shadowElevation = 0.dp
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(23.dp))
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.76f)))
+                ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(27.dp))
             }
         }
-        Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        Text(label, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall, maxLines = 2, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -479,19 +895,34 @@ private fun DashboardStat(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Surface(
+    DashboardGlassCard(
         onClick = onClick,
         modifier = modifier,
-        color = surface,
-        shape = RoundedCornerShape(16.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, border),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+        color = accent.copy(alpha = 0.14f),
+        shape = RoundedCornerShape(22.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            1.5.dp,
+            Brush.linearGradient(listOf(accent, border, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)))
+        ),
+        tonalElevation = 1.dp,
+        shadowElevation = 7.dp
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
-                Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(
+                Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50))
+                    .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.55f), accent, MaterialTheme.colorScheme.tertiary)))
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                         .background(Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.72f)))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                }
+                Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 2, softWrap = true)
             }
             Text(MoneyFormat.formatDzd(amount, false), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, maxLines = 1)
         }
@@ -502,16 +933,176 @@ private fun DashboardStat(
 private fun WorkshopMetric(label: String, value: Int) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(value.toString(), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 2, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
 @Composable
 private fun WorkshopMoneyLine(label: String, amount: Long, tint: Color, privacy: Boolean, emphasized: Boolean = false) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = if (emphasized) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
-            fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Normal, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(MoneyFormat.formatDzd(amount, false), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, style = if (emphasized) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold, color = tint, maxLines = 1)
+        Text(label, modifier = Modifier.weight(1f), style = if (emphasized) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+            fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Normal, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, softWrap = true)
+        Text(MoneyFormat.formatDzd(amount, false), modifier = (if (privacy) Modifier.blur(7.dp) else Modifier).weight(0.9f), style = if (emphasized) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold, color = tint, maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+    }
+}
+
+
+ 
+@Composable
+private fun DashboardExpenseDonut(
+    breakdown: List<Pair<String, Long>>,
+    totalCents: Long,
+    privacy: Boolean,
+    onClick: () -> Unit
+) {
+    val colors = listOf(
+        Color(0xFF1677FF), Color(0xFFFFC857), Color(0xFF00B88A),
+        Color(0xFFE85D75), Color(0xFF7546E8), Color(0xFF22B8B0)
+    )
+    val transition = rememberInfiniteTransition(label = "dashboard_expense_pulse")
+    val pulse by transition.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1900, easing = FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "dashboard_expense_pulse_value"
+    )
+    val reveal by animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = tween(900, easing = FastOutSlowInEasing),
+        label = "dashboard_expense_reveal"
+    )
+    DashboardGlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(22.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            Brush.linearGradient(listOf(Color(0xFF00B88A).copy(alpha = 0.5f), Color(0xFF1677FF).copy(alpha = 0.42f), MaterialTheme.colorScheme.outline))
+        ),
+        tonalElevation = 2.dp,
+        shadowElevation = 5.dp
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("توزيع مصروفات الشهر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("تفصيل المصاريف حسب التصنيف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Icon(Icons.Outlined.PieChart, contentDescription = null, tint = Color(0xFF1677FF), modifier = Modifier.size(26.dp))
+            }
+            if (breakdown.isEmpty() || totalCents <= 0L) {
+                Text("لا توجد مصروفات مسجلة لهذا الشهر", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.size(136.dp), contentAlignment = Alignment.Center) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            var angle = -90f
+                            val strokeWidth = 16.dp.toPx() * pulse
+                            breakdown.forEachIndexed { index, entry ->
+                                val sweep = entry.second.toFloat() / totalCents.toFloat() * 360f
+                                if (sweep > 0f) {
+                                    drawArc(colors[index % colors.size].copy(alpha = 0.15f), angle, sweep, false, style = Stroke(strokeWidth + 8.dp.toPx()))
+                                    drawArc(colors[index % colors.size], angle, sweep * reveal, false, style = Stroke(strokeWidth, cap = StrokeCap.Round))
+                                }
+                                angle += sweep
+                            }
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("إجمالي المصروف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            MoneyText(totalCents, privacy, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        breakdown.take(7).forEachIndexed { index, entry ->
+                            val percentage = (entry.second * 100L / totalCents).coerceIn(0L, 100L)
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Box(Modifier.size(9.dp).clip(CircleShape).background(colors[index % colors.size]))
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                    Text(entry.first, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                                    MoneyText(entry.second, privacy, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                }
+                                Text("$percentage٪", style = MaterialTheme.typography.labelSmall, color = colors[index % colors.size], fontWeight = FontWeight.ExtraBold)
+                            }
+                        }
+                        if (breakdown.size > 7) Text("+ ${breakdown.size - 7} تصنيفات أخرى", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+                Text("عرض جميع المصاريف والعمليات")
+                Icon(Icons.Outlined.ChevronLeft, contentDescription = null)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DashboardSmartAdvisor(insights: List<String>, privacy: Boolean) {
+    var insightIndex by remember(insights) { mutableIntStateOf(0) }
+    LaunchedEffect(insights) {
+        if (insights.size > 1) {
+            while (true) {
+                delay(6500)
+                insightIndex = (insightIndex + 1) % insights.size
+            }
+        }
+    }
+    DashboardGlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF1677FF).copy(alpha = 0.38f)),
+        tonalElevation = 2.dp,
+        shadowElevation = 5.dp
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFF1677FF), Color(0xFF00B88A)))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Color.White)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("المستشار الذكي", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("رؤى متجددة من بيانات حساباتك", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Crossfade(
+                targetState = insights.getOrElse(insightIndex) { "لا توجد تنبيهات جديدة حالياً." },
+                animationSpec = tween(350, easing = FastOutSlowInEasing),
+                label = "dashboard_advisor_crossfade"
+            ) { insight ->
+                Text(
+                    insight,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier
+                )
+            }
+            Text("تتغير التوصية تلقائياً كل بضع ثوانٍ وفق المؤشرات المسجلة.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun BalanceEnergyOrb(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White.copy(alpha = 0.16f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            Icons.Outlined.AccountBalanceWallet,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(25.dp)
+        )
     }
 }
