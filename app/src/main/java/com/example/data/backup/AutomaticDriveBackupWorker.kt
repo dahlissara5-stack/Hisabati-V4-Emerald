@@ -46,8 +46,13 @@ class AutomaticDriveBackupWorker(
             AutomaticDriveBackup.setStatus(applicationContext, "synced")
             Result.success()
         } catch (error: Exception) {
-            AutomaticDriveBackup.setStatus(applicationContext, "pending")
-            if (runAttemptCount < 8) Result.retry() else Result.failure()
+            if (runAttemptCount < 8) {
+                AutomaticDriveBackup.setStatus(applicationContext, "pending")
+                Result.retry()
+            } else {
+                AutomaticDriveBackup.setStatus(applicationContext, "error")
+                Result.failure()
+            }
         }
     }
 
