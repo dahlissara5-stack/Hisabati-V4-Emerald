@@ -32,12 +32,11 @@ class AutomaticDriveBackupWorker(
 
             // A background worker cannot display Google's consent/resolution UI.
             // Keep the local snapshot and ask the user to re-authorize from the app.
-            if (authorization.hasResolution() || authorization.accessToken.isNullOrBlank()) {
+            val token = authorization.accessToken
+            if (authorization.hasResolution() || token.isNullOrBlank()) {
                 AutomaticDriveBackup.setStatus(applicationContext, "auth_required")
                 return Result.failure()
             }
-
-            val token = authorization.accessToken
             val json = snapshot.readText(Charsets.UTF_8)
             val service = GoogleDriveBackupService()
             val existing = service.listBackups(token).firstOrNull {
