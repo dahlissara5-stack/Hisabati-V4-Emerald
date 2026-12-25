@@ -37,6 +37,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CustomerMeasurementEntity
 import com.example.ui.components.SandooqiCard
+import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SectionHeader
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -332,7 +333,7 @@ private fun SewingScannedPatternArchive(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
-        Button(
+        SandooqiActionButton(
             onClick = {
                 val activity = context.findActivity()
                 if (activity == null) {
