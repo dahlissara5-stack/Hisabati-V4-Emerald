@@ -336,7 +336,7 @@ fun TreasuryScreen(
 
         // Internal Transfer Card
         item {
-            SandooqiCard {
+            RoyalGlassCard {
                 SectionHeader(
                     title = "تحويل بين الحسابات",
                     subtitle = "تحويل متوازن لا يغيّر صافي الثروة",
