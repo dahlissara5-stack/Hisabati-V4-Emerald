@@ -143,7 +143,7 @@ abstract class SandooqiDatabase : RoomDatabase() {
             }
         }
 
-        private val MIGRATION_13_14 = object : Migration(13, 14) {
+        internal val MIGRATION_13_14 = object : Migration(13, 14) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 // Add invoice grouping without rewriting any existing debt or ledger rows.
                 db.execSQL("CREATE TABLE IF NOT EXISTS creditor_invoices (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, creditor TEXT NOT NULL, invoiceDateISO TEXT NOT NULL, ym TEXT NOT NULL, totalCents INTEGER NOT NULL, note TEXT NOT NULL, createdAt INTEGER NOT NULL)")
