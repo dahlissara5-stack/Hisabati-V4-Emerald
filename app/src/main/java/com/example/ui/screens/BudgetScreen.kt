@@ -249,67 +249,75 @@ fun BudgetScreen(
                 }
                 Spacer(Modifier.height(12.dp))
 
-                // Compact, color-coded budget overview
-                Row(
+                // Flat, readable overview with full-width values.
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     @Composable
-                    fun SummaryTile(
+                    fun BudgetOverviewRow(
                         title: String,
                         value: String,
                         icon: androidx.compose.ui.graphics.vector.ImageVector,
                         accent: androidx.compose.ui.graphics.Color,
-                        modifier: Modifier = Modifier,
                         privacyMode: Boolean = false
                     ) {
-                        Surface(
-                            modifier = modifier,
-                            shape = RoundedCornerShape(15.dp),
-                            color = accent.copy(alpha = 0.09f),
-                            border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = accent.copy(alpha = 0.12f),
+                                modifier = Modifier.size(34.dp)
                             ) {
-                                Surface(
-                                    shape = RoundedCornerShape(11.dp),
-                                    color = accent.copy(alpha = 0.15f),
-                                    modifier = Modifier.size(28.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
-                                    }
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
                                 }
-                                Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                                Text(value, modifier = if (privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 3, softWrap = true)
                             }
+                            Text(
+                                title,
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                value,
+                                modifier = (if (privacyMode) Modifier.blur(7.dp) else Modifier).widthIn(max = 190.dp),
+                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                fontWeight = FontWeight.Bold,
+                                color = accent,
+                                maxLines = 2,
+                                softWrap = true,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End
+                            )
                         }
                     }
-                    SummaryTile(
-                        title = "الميزانية",
-                        value = MoneyFormat.formatDzd(effectiveBudgetTotalCents, privacy),
-                        icon = Icons.Rounded.AccountBalanceWallet,
-                        accent = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f)
-                    , privacyMode = privacy)
-                    SummaryTile(
-                        title = "المخصص",
-                        value = MoneyFormat.formatDzd(allocatedSumCents, privacy),
-                        icon = Icons.Rounded.PieChart,
-                        accent = GoldAccent,
-                        modifier = Modifier.weight(1f)
-                    , privacyMode = privacy)
-                    SummaryTile(
-                        title = "المتبقي",
-                        value = MoneyFormat.formatDzd(remainingBudgetCents, privacy),
-                        icon = Icons.Rounded.Savings,
-                        accent = if (remainingBudgetCents >= 0L) IncomeGreen else ExpenseRed,
-                        modifier = Modifier.weight(1f)
-                    , privacyMode = privacy)
+                    BudgetOverviewRow(
+                        "إجمالي الثروة",
+                        MoneyFormat.formatDzd(effectiveBudgetTotalCents, privacy),
+                        Icons.Rounded.AccountBalanceWallet,
+                        MaterialTheme.colorScheme.primary,
+                        privacy
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    BudgetOverviewRow(
+                        "المخصص فعلياً",
+                        MoneyFormat.formatDzd(allocatedSumCents, privacy),
+                        Icons.Rounded.PieChart,
+                        MaterialTheme.colorScheme.tertiary,
+                        privacy
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    BudgetOverviewRow(
+                        "المتاح فعلياً",
+                        MoneyFormat.formatDzd(remainingBudgetCents, privacy),
+                        Icons.Rounded.Savings,
+                        if (remainingBudgetCents >= 0L) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
+                        privacy
+                    )
                 }
-
                 Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
