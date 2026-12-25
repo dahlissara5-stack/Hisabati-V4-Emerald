@@ -65,7 +65,7 @@
 
 وهذا يتوافق مع نقل التصميم المشترك الذي دُمج في PR #175. لكنه لا يعني أن كل واجهات Royal3 الموجودة في APK أصبحت موجودة في `main`.
 
-في فرع `integration/emerald-consolidated` ظهرت ملفات مصدر لبعض الأسماء المقابلة، ومنها `LiquidGlassPanel.kt` و`DebtManagementCenter.kt` و`FullRedesignHomeScreen.kt`. هذا مرجع مساعد للمراجعة، وليس سبباً لدمج الفرع كاملاً.
+في فرع `integration/emerald-consolidated` ظهرت ملفات مصدر لبعض الأسماء المقابلة، ومنها `LiquidGlassPanel.kt` و`DebtManagementCenter.kt` و`FullRedesignHomeScreen.kt`. نُقل `LiquidGlassPanel.kt` إلى فرع الاستعادة الحالي كمكوّن واجهة مستقل قابل لإعادة الاستخدام؛ لم نربطه بشاشة بعد، ولذلك لا يدّعي هذا التغيير وحده اكتمال تصميم Royal3. أما الملفات الأخرى فما زالت مرجعاً للمراجعة، وليست سبباً لدمج فرع integration كاملاً.
 
 ## 4. اختلاف الحزمة والإصدار
 
