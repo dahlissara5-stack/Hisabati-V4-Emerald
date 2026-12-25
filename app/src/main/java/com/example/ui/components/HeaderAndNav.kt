@@ -431,8 +431,8 @@ fun SandooqiBottomNav(
     }
     val scheme = MaterialTheme.colorScheme
     val lightNav = scheme.background.luminance() > 0.5f
-    val dockColor = scheme.surface.copy(alpha = 0.97f)
-    val dockBorder = scheme.outlineVariant.copy(alpha = 0.8f)
+    val dockColor = if (lightNav) Color.White.copy(alpha = 0.97f) else Color(0xFF101C20).copy(alpha = 0.98f)
+    val dockBorder = if (lightNav) Color(0xFFE0E8E4) else Color(0xFF29433D)
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -566,14 +566,13 @@ private fun NavPrimaryItem(
 ) {
     val label = bottomNavLabel(tab, language)
     val accent = when (tab) {
-        MainNavTab.HOME -> MaterialTheme.colorScheme.primary
-        MainNavTab.TREASURY -> MaterialTheme.colorScheme.secondary
-        MainNavTab.EXPENSES -> MaterialTheme.colorScheme.error
-        MainNavTab.SEWING -> MaterialTheme.colorScheme.tertiary
-        MainNavTab.REPORTS -> MaterialTheme.colorScheme.primary
-        MainNavTab.TOOLS -> MaterialTheme.colorScheme.tertiary
-        MainNavTab.DEBTS -> MaterialTheme.colorScheme.error
-        MainNavTab.BUDGET -> MaterialTheme.colorScheme.secondary
+        MainNavTab.HOME -> Color(0xFF0D9B70)
+        MainNavTab.TREASURY, MainNavTab.EXPENSES -> Color(0xFF2878E5)
+        MainNavTab.SEWING -> Color(0xFF9B62E8)
+        MainNavTab.REPORTS -> Color(0xFFE5A329)
+        MainNavTab.TOOLS -> Color(0xFF159CB0)
+        MainNavTab.DEBTS -> Color(0xFFE36B55)
+        MainNavTab.BUDGET -> Color(0xFF16A58A)
     }
     val icon = tabIcon(tab, selected, iconStyle)
     val iconScale by animateFloatAsState(
