@@ -33,6 +33,12 @@ data class OverdueCustomerSummary(
     val outstandingCents: Long
 )
 
+data class CreditorInvoiceLineInput(
+    val itemName: String,
+    val quantity: Double,
+    val unitPriceCents: Long
+)
+
 data class SandooqiUiState(
     val isInitialLoading: Boolean = true,
     val selectedTab: MainNavTab = MainNavTab.HOME,
@@ -46,6 +52,8 @@ data class SandooqiUiState(
     // Raw DB lists
     val transactions: List<TransactionEntity> = emptyList(),
     val debts: List<CreditorDebtEntity> = emptyList(),
+    val creditorInvoices: List<CreditorInvoiceEntity> = emptyList(),
+    val creditorInvoiceItems: List<CreditorInvoiceItemEntity> = emptyList(),
     val obligations: List<ObligationEntity> = emptyList(),
     val facPlans: List<FacPlanEntity> = emptyList(),
     val goals: List<SavingsGoalEntity> = emptyList(),

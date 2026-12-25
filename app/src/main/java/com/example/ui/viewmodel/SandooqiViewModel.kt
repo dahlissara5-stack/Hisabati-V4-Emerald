@@ -17,6 +17,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.time.LocalDate
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -43,6 +46,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
     private val warrantyDao = db.warrantyDao()
     private val monthDao = db.monthRecordDao()
     private val budgetEnvelopeDao = db.budgetEnvelopeDao()
+    private val creditorInvoiceDao = db.creditorInvoiceDao()
+    private val creditorInvoiceItemDao = db.creditorInvoiceItemDao()
 
     private val _selectedTab = MutableStateFlow(MainNavTab.TREASURY)
     private val _reportYM = MutableStateFlow(DateUtils.currentYM())
@@ -122,13 +127,24 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         budgetMovementsFlow
     ) { balances, movements -> balances to movements }
 
+    private val invoiceDataFlow = combine(
+        creditorInvoiceDao.observeAll(),
+        creditorInvoiceItemDao.observeAll()
+    ) { invoices, items -> InvoicePart(invoices, items) }
+
+    private val appDataFlow = combine(budgetStateFlow, invoiceDataFlow) { budgetState, invoiceData ->
+        budgetState to invoiceData
+    }
+
     val uiState: StateFlow<SandooqiUiState> = combine(
         coreBundleFlow,
         sewingBundleFlow,
         extrasFlow,
         uiControlsFlow,
-        budgetStateFlow
-    ) { core, sew, extras, ui, budgetState ->
+        appDataFlow
+    ) { core, sew, extras, ui, appData ->
+        val budgetState = appData.first
+        val invoiceData = appData.second
         val budgetBalances = budgetState.first
         val budgetMovements = budgetState.second
         val curYm = DateUtils.currentYM()
@@ -189,6 +205,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             settings = core.settings,
             budgetEnvelopeBalances = budgetBalances.associate { it.envelopeId to it.balanceCents },
             budgetEnvelopeMovements = budgetMovements,
+            creditorInvoices = invoiceData.invoices,
+            creditorInvoiceItems = invoiceData.items,
             isAppLocked = locked,
             transactions = core.txs,
             debts = core.debts,
@@ -822,6 +840,390 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         if (error != null) showToast(error)
         else showToast(if (isReceivable) "تم تحصيل ${privacyMoney(applied)} من $creditor"
             else "تم تسديد ${privacyMoney(applied)} لـ $creditor")
+    }
+
+    fun addCreditorInvoice(
+        creditor: String,
+        invoiceDateISO: String,
+        activity: String,
+        note: String,
+        items: List<CreditorInvoiceLineInput>
+    ) = viewModelScope.launch {
+        val cleanedCreditor = creditor.trim()
+        val cleanedActivity = activity.trim()
+        val cleanedItems = items.map { it.copy(itemName = it.itemName.trim()) }
+        val parsedDate = runCatching { LocalDate.parse(invoiceDateISO) }.getOrNull()
+        if (cleanedCreditor.isBlank() ||
+            cleanedActivity !in (CatalogDefaults.defaultDebtActivities + uiState.value.settings.customDebtActivities) ||
+            parsedDate == null ||
+            cleanedItems.isEmpty() || cleanedItems.size > 100 ||
+            cleanedItems.any { it.itemName.isBlank() || !it.quantity.isFinite() || it.quantity <= 0.0 || it.unitPriceCents <= 0L }
+        ) {
+            showToast("تحقق من اسم المحل والتاريخ والأصناف والكميات والأسعار")
+            return@launch
+        }
+
+        val lineTotals = try {
+            cleanedItems.map { line ->
+                BigDecimal.valueOf(line.quantity)
+                    .multiply(BigDecimal.valueOf(line.unitPriceCents))
+                    .setScale(0, RoundingMode.HALF_UP)
+                    .longValueExact()
+            }
+        } catch (_: Exception) {
+            showToast("تعذر حساب مجموع الفاتورة؛ راجع الكميات والأسعار")
+            return@launch
+        }
+        if (lineTotals.any { it <= 0L }) {
+            showToast("يجب أن يكون مجموع كل صنف أكبر من الصفر")
+            return@launch
+        }
+        val invoiceTotal = try {
+            lineTotals.fold(0L) { total, amount -> Math.addExact(total, amount) }
+        } catch (_: ArithmeticException) {
+            showToast("مجموع الفاتورة أكبر من الحد المسموح")
+            return@launch
+        }
+
+        val invoiceYM = invoiceDateISO.take(7)
+        val debtKind = if (cleanedActivity == "فواتير") "bill_debt" else "home_debt"
+        val result = runCatching {
+            db.withTransaction {
+                val invoiceId = creditorInvoiceDao.insert(
+                    CreditorInvoiceEntity(
+                        creditor = cleanedCreditor,
+                        invoiceDateISO = invoiceDateISO,
+                        ym = invoiceYM,
+                        totalCents = invoiceTotal,
+                        note = note.trim()
+                    )
+                )
+                val invoiceItems = cleanedItems.mapIndexed { index, line ->
+                    val lineTotal = lineTotals[index]
+                    val debtId = debtDao.insert(
+                        CreditorDebtEntity(
+                            creditor = cleanedCreditor,
+                            item = line.itemName,
+                            activity = cleanedActivity,
+                            amountCents = lineTotal,
+                            paidCents = 0L,
+                            dateISO = invoiceDateISO,
+                            ym = invoiceYM,
+                            kind = debtKind,
+                            note = note.trim()
+                        )
+                    )
+                    CreditorInvoiceItemEntity(
+                        invoiceId = invoiceId,
+                        debtId = debtId,
+                        itemName = line.itemName,
+                        quantity = line.quantity,
+                        unitPriceCents = line.unitPriceCents,
+                        totalCents = lineTotal
+                    )
+                }
+                creditorInvoiceItemDao.insertAll(invoiceItems)
+            }
+        }
+        if (result.isSuccess) {
+            showToast("تم تسجيل فاتورة $cleanedCreditor بقيمة ${privacyMoney(invoiceTotal)} دون خصمها من الخزينة")
+        } else {
+            showToast("تعذر تسجيل الفاتورة؛ لم تُعتمد أي تغييرات")
+        }
+    }
+
+    fun updateCreditorInvoice(
+        invoiceId: Long,
+        creditor: String,
+        invoiceDateISO: String,
+        activity: String,
+        items: List<CreditorInvoiceLineInput>
+    ) = viewModelScope.launch {
+        val cleanedCreditor = creditor.trim()
+        val cleanedActivity = activity.trim()
+        val cleanedItems = items.map { it.copy(itemName = it.itemName.trim()) }
+        val parsedDate = runCatching { LocalDate.parse(invoiceDateISO) }.getOrNull()
+        if (invoiceId <= 0L || cleanedCreditor.isBlank() ||
+            cleanedActivity !in (CatalogDefaults.defaultDebtActivities + uiState.value.settings.customDebtActivities) ||
+            parsedDate == null || cleanedItems.isEmpty() || cleanedItems.size > 100 ||
+            cleanedItems.any { it.itemName.isBlank() || !it.quantity.isFinite() || it.quantity <= 0.0 || it.unitPriceCents <= 0L }
+        ) {
+            showToast("تحقق من اسم المحل والتاريخ والأصناف والكميات والأسعار")
+            return@launch
+        }
+        val lineTotals = try {
+            cleanedItems.map { line ->
+                BigDecimal.valueOf(line.quantity).multiply(BigDecimal.valueOf(line.unitPriceCents))
+                    .setScale(0, RoundingMode.HALF_UP).longValueExact()
+            }
+        } catch (_: Exception) {
+            showToast("تعذر حساب مجموع الفاتورة؛ راجع الكميات والأسعار")
+            return@launch
+        }
+        if (lineTotals.any { it <= 0L }) {
+            showToast("يجب أن يكون مجموع كل صنف أكبر من الصفر")
+            return@launch
+        }
+        val invoiceTotal = try {
+            lineTotals.fold(0L) { total, amount -> Math.addExact(total, amount) }
+        } catch (_: ArithmeticException) {
+            showToast("مجموع الفاتورة أكبر من الحد المسموح")
+            return@launch
+        }
+        val result = db.withTransaction {
+            val invoice = creditorInvoiceDao.getById(invoiceId)
+                ?: return@withTransaction "الفاتورة غير موجودة"
+            val oldItems = creditorInvoiceItemDao.getForInvoice(invoiceId)
+            if (oldItems.isEmpty()) return@withTransaction "لا تحتوي الفاتورة على أصناف قابلة للتعديل"
+            val debtIds = oldItems.map { it.debtId }.toSet()
+            val linkedDebts = debtIds.mapNotNull { debtDao.getById(it) }
+            if (linkedDebts.size != debtIds.size) return@withTransaction "تعذر مطابقة أصناف الفاتورة مع الديون"
+            if (linkedDebts.any { it.paidCents > 0L }) return@withTransaction "لا يمكن تعديل فاتورة بدأ تسديدها"
+            if (txDao.getAll().any { it.homeDebtId != null && it.homeDebtId in debtIds }) {
+                return@withTransaction "توجد حركة تسديد مرتبطة؛ لا يمكن تعديل الفاتورة"
+            }
+            val invoiceYM = invoiceDateISO.take(7)
+            val debtKind = if (cleanedActivity == "فواتير") "bill_debt" else "home_debt"
+            val debtsById = linkedDebts.associateBy { it.id }
+            val newItems = cleanedItems.mapIndexed { index, line ->
+                val total = lineTotals[index]
+                val oldDebt = linkedDebts.getOrNull(index)
+                val debtId = if (oldDebt != null) {
+                    debtDao.update(oldDebt.copy(
+                        creditor = cleanedCreditor,
+                        item = line.itemName,
+                        activity = cleanedActivity,
+                        amountCents = total,
+                        dateISO = invoiceDateISO,
+                        ym = invoiceYM,
+                        kind = debtKind
+                    ))
+                    oldDebt.id
+                } else {
+                    debtDao.insert(CreditorDebtEntity(
+                        creditor = cleanedCreditor,
+                        item = line.itemName,
+                        activity = cleanedActivity,
+                        amountCents = total,
+                        paidCents = 0L,
+                        dateISO = invoiceDateISO,
+                        ym = invoiceYM,
+                        kind = debtKind,
+                        note = invoice.note
+                    ))
+                }
+                CreditorInvoiceItemEntity(
+                    invoiceId = invoiceId,
+                    debtId = debtId,
+                    itemName = line.itemName,
+                    quantity = line.quantity,
+                    unitPriceCents = line.unitPriceCents,
+                    totalCents = total
+                )
+            }
+            // Remove any old debt lines not reused after reducing the item count.
+            linkedDebts.drop(cleanedItems.size).forEach { debtDao.deleteById(it.id) }
+            creditorInvoiceItemDao.deleteForInvoice(invoiceId)
+            creditorInvoiceItemDao.insertAll(newItems)
+            creditorInvoiceDao.update(invoice.copy(
+                creditor = cleanedCreditor,
+                invoiceDateISO = invoiceDateISO,
+                ym = invoiceYM,
+                totalCents = invoiceTotal
+            ))
+            null
+        }
+        if (result != null) showToast(result) else showToast("تم تعديل الفاتورة وأصنافها بنجاح")
+    }
+
+    fun updateCreditorInvoiceItem(
+        debtId: Long,
+        creditor: String,
+        itemName: String,
+        amountCents: Long,
+        dueDateISO: String,
+        activity: String
+    ) = viewModelScope.launch {
+        val cleanCreditor = creditor.trim()
+        val cleanItem = itemName.trim()
+        val cleanActivity = activity.trim()
+        if (debtId <= 0L || cleanCreditor.isBlank() || cleanItem.isBlank() || amountCents <= 0L) {
+            showToast("أدخل اسم المحل والصنف ومبلغاً أكبر من الصفر")
+            return@launch
+        }
+        val result = db.withTransaction {
+            val invoiceItem = creditorInvoiceItemDao.getByDebtId(debtId)
+                ?: return@withTransaction "بند الفاتورة غير موجود"
+            val invoice = creditorInvoiceDao.getById(invoiceItem.invoiceId)
+                ?: return@withTransaction "الفاتورة المرتبطة بالبند غير موجودة"
+            val currentDebt = debtDao.getById(debtId)
+                ?: return@withTransaction "سجل الدين المرتبط بالبند غير موجود"
+            if (amountCents < currentDebt.paidCents) {
+                return@withTransaction "المبلغ الجديد أقل من إجمالي ما تم تسديده؛ لا يمكن حفظ التعديل"
+            }
+            if (cleanActivity !in (CatalogDefaults.defaultDebtActivities + uiState.value.settings.customDebtActivities)) {
+                return@withTransaction "اختر تصنيفاً صحيحاً للدين"
+            }
+            val invoiceItems = creditorInvoiceItemDao.getForInvoice(invoice.id)
+            if (invoiceItems.isEmpty()) return@withTransaction "لا تحتوي الفاتورة على أصناف"
+            val linkedDebts = invoiceItems.map { item ->
+                debtDao.getById(item.debtId)
+                    ?: return@withTransaction "تعذر مطابقة جميع أصناف الفاتورة مع سجلات الديون"
+            }
+            val updatedItem = invoiceItem.copy(
+                itemName = cleanItem,
+                totalCents = amountCents,
+                unitPriceCents = runCatching {
+                    BigDecimal.valueOf(amountCents)
+                        .divide(BigDecimal.valueOf(invoiceItem.quantity), 0, RoundingMode.HALF_UP)
+                        .longValueExact()
+                }.getOrElse { return@withTransaction "تعذر حساب سعر الوحدة الجديد" }
+            )
+            creditorInvoiceItemDao.update(updatedItem)
+            linkedDebts.forEach { linked ->
+                if (linked.id == debtId) {
+                    debtDao.update(linked.copy(
+                        creditor = cleanCreditor,
+                        item = cleanItem,
+                        activity = cleanActivity,
+                        amountCents = amountCents,
+                        dueDateISO = dueDateISO,
+                        settled = amountCents == linked.paidCents
+                    ))
+                } else if (linked.creditor != cleanCreditor) {
+                    debtDao.update(linked.copy(creditor = cleanCreditor))
+                }
+            }
+            val newInvoiceTotal = invoiceItems.fold(0L) { total, item ->
+                Math.addExact(total, if (item.debtId == debtId) amountCents else item.totalCents)
+            }
+            creditorInvoiceDao.update(invoice.copy(
+                creditor = cleanCreditor,
+                totalCents = newInvoiceTotal
+            ))
+            null
+        }
+        if (result != null) showToast(result)
+        else showToast("تم تعديل بند الدين مع الاحتفاظ بجميع التسديدات وسجلها")
+    }
+
+    fun deleteCreditorInvoiceItem(debtId: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val invoiceItem = creditorInvoiceItemDao.getByDebtId(debtId)
+                ?: return@withTransaction "بند الفاتورة غير موجود"
+            val invoice = creditorInvoiceDao.getById(invoiceItem.invoiceId)
+                ?: return@withTransaction "الفاتورة المرتبطة بالبند غير موجودة"
+            val debt = debtDao.getById(debtId)
+                ?: return@withTransaction "سجل الدين المرتبط بالبند غير موجود"
+            when {
+                debt.paidCents > 0L ->
+                    "لا يمكن حذف بند سُدد منه مبلغ؛ احتفظ بسجل التسديدات"
+                txDao.getAll().any { it.homeDebtId == debtId } ->
+                    "توجد حركة مالية مرتبطة بهذا البند؛ لا يمكن حذفه حفاظاً على سجل الخزينة"
+                else -> {
+                    creditorInvoiceItemDao.deleteByDebtId(debtId)
+                    debtDao.deleteById(debtId)
+                    val remainingItems = creditorInvoiceItemDao.getForInvoice(invoice.id)
+                    if (remainingItems.isEmpty()) {
+                        creditorInvoiceDao.deleteById(invoice.id)
+                    } else {
+                        creditorInvoiceDao.update(
+                            invoice.copy(totalCents = remainingItems.sumOf { it.totalCents })
+                        )
+                    }
+                    null
+                }
+            }
+        }
+        if (result != null) showToast(result)
+        else showToast("تم حذف بند الدين وتحديث إجمالي فاتورة المحل")
+    }
+
+    fun deleteCreditorInvoice(invoiceId: Long) = viewModelScope.launch {
+        val result = db.withTransaction {
+            val invoice = creditorInvoiceDao.getById(invoiceId)
+                ?: return@withTransaction "الفاتورة غير موجودة"
+            val items = creditorInvoiceItemDao.getForInvoice(invoiceId)
+            if (items.isEmpty()) return@withTransaction "لا تحتوي الفاتورة على أصناف؛ لم يتم حذفها"
+            val debtIds = items.map { it.debtId }.toSet()
+            val linkedDebts = debtIds.mapNotNull { debtDao.getById(it) }
+            if (linkedDebts.size != debtIds.size) {
+                return@withTransaction "تعذر مطابقة جميع أصناف الفاتورة مع الديون؛ لم يتم حذف أي سجل"
+            }
+            if (linkedDebts.any { it.paidCents > 0L }) {
+                return@withTransaction "لا يمكن حذف فاتورة سُدد جزء منها؛ احتفظ بسجل المدفوعات"
+            }
+            val linkedPayments = txDao.getAll().any { it.homeDebtId != null && it.homeDebtId in debtIds }
+            if (linkedPayments) {
+                return@withTransaction "توجد حركات مرتبطة بهذه الفاتورة؛ لا يمكن حذفها حفاظاً على سجل الخزينة"
+            }
+            creditorInvoiceItemDao.deleteForInvoice(invoiceId)
+            linkedDebts.forEach { debtDao.deleteById(it.id) }
+            creditorInvoiceDao.deleteById(invoice.id)
+            null
+        }
+        if (result != null) showToast(result) else showToast("تم حذف الفاتورة غير المسددة وأصنافها بأمان")
+    }
+
+    fun payCreditorInvoiceItem(debtId: Long, paymentCents: Long, requestId: String) = viewModelScope.launch {
+        if (debtId <= 0L || paymentCents <= 0L || requestId.isBlank()) {
+            showToast("أدخل مبلغ تسديد صحيحاً")
+            return@launch
+        }
+        val result = db.withTransaction {
+            val invoiceItem = creditorInvoiceItemDao.getByDebtId(debtId)
+            val current = debtDao.getById(debtId)
+            val invoice = invoiceItem?.let { creditorInvoiceDao.getById(it.invoiceId) }
+            when {
+                invoiceItem == null || current == null -> "بند الفاتورة غير موجود"
+                invoice == null -> "الفاتورة المرتبطة بهذا البند غير موجودة"
+                invoiceItem.debtId != current.id ||
+                    invoiceItem.totalCents != current.amountCents ||
+                    invoice.creditor.trim() != current.creditor.trim() ->
+                    "بيانات بند الفاتورة لا تتطابق مع سجل الدين؛ لم يتم التسديد"
+                current.kind !in setOf("home_debt", "bill_debt") -> "هذا البند ليس دين فاتورة مشتريات"
+                current.amountCents <= 0L || current.paidCents < 0L || current.paidCents > current.amountCents ->
+                    "بيانات مبلغ الدين غير صالحة"
+                // The amount fields are authoritative; legacy/imported settled flags can be stale.
+                current.paidCents >= current.amountCents -> "هذا البند مسدد بالكامل"
+                paymentCents > (current.amountCents - current.paidCents) -> "المبلغ أكبر من المتبقي لهذا الصنف"
+                else -> {
+                    val newPaid = try {
+                        Math.addExact(current.paidCents, paymentCents)
+                    } catch (_: ArithmeticException) {
+                        return@withTransaction "تعذر تحديث المدفوع بسبب تجاوز الحد الحسابي"
+                    }
+                    val category = if (current.kind == "bill_debt") "bill" else "debt_payment"
+                    val label = if (current.kind == "bill_debt") {
+                        "تسديد فاتورة (${current.item}) لـ: ${current.creditor}"
+                    } else {
+                        "تسديد دين مشتريات (${current.item}) لـ: ${current.creditor}"
+                    }
+                    val transactionId = txDao.insertIfNew(
+                        TransactionEntity(
+                            ym = DateUtils.currentYM(),
+                            dateISO = DateUtils.todayISO(),
+                            accountId = "family",
+                            type = "out",
+                            category = category,
+                            name = label,
+                            amountCents = paymentCents,
+                            creditor = current.creditor,
+                            homeDebtId = current.id,
+                            idempotencyKey = "invoice-item-payment:$requestId"
+                        )
+                    )
+                    if (transactionId == -1L) {
+                        "تمت معالجة طلب التسديد هذا مسبقاً"
+                    } else {
+                        debtDao.update(current.copy(paidCents = newPaid, settled = newPaid >= current.amountCents))
+                        null
+                    }
+                }
+            }
+        }
+        if (result != null) showToast(result)
+        else showToast("تم تسجيل تسديد بقيمة ${privacyMoney(paymentCents)}")
     }
 
     fun paySingleDebt(debt: CreditorDebtEntity, requestId: String) = viewModelScope.launch {
@@ -2848,6 +3250,8 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
             monthDao.clearAll()
             budgetEnvelopeDao.clearAllBalances()
             budgetEnvelopeDao.clearAllMovements()
+            creditorInvoiceItemDao.clearAll()
+            creditorInvoiceDao.clearAll()
             monthDao.upsert(MonthRecordEntity(ym = DateUtils.currentYM(), salary1Cents = 0L, salary2Cents = 0L))
             goalDao.insert(SavingsGoalEntity(name = "حصّالة الطوارئ والعيد", targetCents = 50_000_00L))
         }
@@ -2902,6 +3306,11 @@ class SandooqiViewModel(application: Application) : AndroidViewModel(application
         val search: Boolean,
         val monthClose: Boolean,
         val quickAdd: Boolean
+    )
+
+    private data class InvoicePart(
+        val invoices: List<CreditorInvoiceEntity>,
+        val items: List<CreditorInvoiceItemEntity>
     )
 
     private data class UiControlsPart(
