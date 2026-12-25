@@ -18,7 +18,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
-import com.example.ui.components.SandooqiCard
+import com.example.ui.components.LiquidGlassPanel
 import com.example.ui.viewmodel.SandooqiUiState
 import kotlin.math.ceil
 
@@ -66,8 +66,8 @@ internal fun DebtManagementCenter(state: SandooqiUiState, privacyMode: Boolean) 
     val monthlyPayment = MoneyFormat.parseToCents(monthlyPaymentText) ?: 0L
     val months = if (monthlyPayment > 0L && payable > 0L) ceil(payable.toDouble() / monthlyPayment).toInt() else 0
 
-    SandooqiCard {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LiquidGlassPanel {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Rounded.Savings, null, tint = MaterialTheme.colorScheme.primary)
                 Column {
