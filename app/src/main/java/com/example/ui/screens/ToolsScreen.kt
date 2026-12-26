@@ -121,6 +121,7 @@ fun ToolsScreen(
     var showResetConfirm by remember { mutableStateOf(false) }
     var showImportConfirm by remember { mutableStateOf(false) }
     var pendingBackupRaw by remember { mutableStateOf<String?>(null) }
+    var pendingDriveExportRaw by remember { mutableStateOf<String?>(null) }
     var importBackupSettings by remember { mutableStateOf(false) }
     val backupScope = rememberCoroutineScope()
     val googleDriveService = remember { GoogleDriveBackupService() }
@@ -270,6 +271,50 @@ fun ToolsScreen(
                         pendingBackupRaw = raw
                         importBackupSettings = false
                         showImportConfirm = true
+                    } else {
+                        viewModel.showToast("النسخة الموجودة على Google Drive غير صالحة")
+                    }
+                } catch (error: Exception) {
+                    viewModel.showToast("تعذر تنزيل النسخة: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                } finally {
+                    googleDriveBusy = false
+                }
+            }
+        }
+    }
+
+
+    val exportGoogleDriveBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        val raw = pendingDriveExportRaw
+        pendingDriveExportRaw = null
+        if (uri != null && raw != null) {
+            backupScope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(uri)?.use {
+                            it.write(raw.toByteArray(Charsets.UTF_8))
+                        } ?: throw IllegalStateException("تعذر فتح ملف الحفظ")
+                    }
+                    viewModel.showToast("تم تصدير النسخة السحابية إلى الهاتف بنجاح")
+                } catch (error: Exception) {
+                    viewModel.showToast("تعذر حفظ النسخة السحابية: ${error.localizedMessage ?: "خطأ غير معروف"}")
+                }
+            }
+        }
+    }
+
+    val exportGoogleDriveBackup: (GoogleDriveBackupService.RemoteBackup) -> Unit = { backup ->
+        requestGoogleDriveAccess { token ->
+            backupScope.launch {
+                try {
+                    val raw = googleDriveService.downloadBackup(token, backup.id)
+                    if (viewModel.isValidJsonBackup(raw)) {
+                        pendingDriveExportRaw = raw
+                        exportGoogleDriveBackupLauncher.launch(
+                            backup.name.ifBlank { "Hisabati_V4_Backup.json" }
+                        )
                     } else {
                         viewModel.showToast("النسخة الموجودة على Google Drive غير صالحة")
                     }
@@ -535,6 +580,7 @@ fun ToolsScreen(
                 onUploadGoogleDriveBackup = uploadBackupToGoogleDrive,
                 onRefreshGoogleDriveBackups = refreshGoogleDriveBackups,
                 onRestoreGoogleDriveBackup = restoreGoogleDriveBackup,
+                onExportGoogleDriveBackup = exportGoogleDriveBackup,
                 onRequestSelectiveReset = { showSelectiveResetConfirm = true },
                 onRequestFullReset = { showResetConfirm = true }
             )
