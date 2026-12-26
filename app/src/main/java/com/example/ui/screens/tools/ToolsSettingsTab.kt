@@ -91,6 +91,7 @@ fun LazyListScope.toolsSettingsTab(
     onUploadGoogleDriveBackup: () -> Unit,
     onRefreshGoogleDriveBackups: () -> Unit,
     onRestoreGoogleDriveBackup: (String) -> Unit,
+    onExportGoogleDriveBackup: (GoogleDriveBackupService.RemoteBackup) -> Unit,
     onRequestSelectiveReset: () -> Unit,
     onRequestFullReset: () -> Unit
 ) {
@@ -814,6 +815,10 @@ fun LazyListScope.toolsSettingsTab(
                                 onClick = { onRestoreGoogleDriveBackup(backup.id) },
                                 enabled = !googleDriveBusy
                             ) { Text("استعادة") }
+                            TextButton(
+                                onClick = { onExportGoogleDriveBackup(backup) },
+                                enabled = !googleDriveBusy
+                            ) { Text("تنزيل") }
                         }
                     }
                     Spacer(Modifier.height(6.dp))
