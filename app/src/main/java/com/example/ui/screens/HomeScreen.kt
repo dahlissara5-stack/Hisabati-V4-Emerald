@@ -335,7 +335,7 @@ private fun HomeCircleAction(
                             ),
                             glyphShape
                         )
-                        .border(1.dp, accent.copy(alpha = 0.20f), CircleShape),
+                        .border(1.dp, accent.copy(alpha = 0.20f), glyphShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
