@@ -301,6 +301,8 @@ private fun HomeCircleAction(
     accent: Color,
     onClick: () -> Unit
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
+    val glyphShape = SandooqiGlyphShape(visualIdentity)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(7.dp),
@@ -309,7 +311,7 @@ private fun HomeCircleAction(
         Surface(
             onClick = onClick,
             modifier = Modifier.size(82.dp),
-            shape = CircleShape,
+            shape = glyphShape,
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 9.dp,
             border = BorderStroke(1.dp, accent.copy(alpha = 0.30f))
@@ -331,7 +333,7 @@ private fun HomeCircleAction(
                                 start = Offset(0f, 0f),
                                 end = Offset(170f, 170f)
                             ),
-                            CircleShape
+                            glyphShape
                         )
                         .border(1.dp, accent.copy(alpha = 0.20f), CircleShape),
                     contentAlignment = Alignment.Center
@@ -339,7 +341,7 @@ private fun HomeCircleAction(
                     Box(
                         modifier = Modifier
                             .size(53.dp)
-                            .shadow(6.dp, CircleShape)
+                            .shadow(6.dp, glyphShape)
                             .background(
                                 Brush.linearGradient(
                                     colors = listOf(
@@ -350,9 +352,9 @@ private fun HomeCircleAction(
                                     start = Offset(0f, 0f),
                                     end = Offset(120f, 130f)
                                 ),
-                                CircleShape
+                                glyphShape
                             )
-                            .border(1.dp, Color.White.copy(alpha = 0.52f), CircleShape),
+                            .border(1.dp, Color.White.copy(alpha = 0.52f), glyphShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Box(
