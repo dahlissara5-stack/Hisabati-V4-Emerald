@@ -47,6 +47,8 @@ import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatTile as CompactStatTile
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
+import com.example.ui.theme.LocalSandooqiVisualIdentity
+import com.example.ui.theme.SandooqiGlyphShape
 import kotlin.math.max
 import kotlin.math.min
 
@@ -57,6 +59,7 @@ fun ReportsScreen(
 ) {
     val context = LocalContext.current
     val privacy = state.settings.privacyMode
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val rep = state.selectedReport
     var txQuery by remember { mutableStateOf("") }
     var txTypeFilter by remember { mutableStateOf("all") }
@@ -962,7 +965,7 @@ fun ReportsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(50),
+                            shape = SandooqiGlyphShape(visualIdentity),
                             color = movementColor.copy(alpha = 0.13f),
                             border = BorderStroke(1.dp, movementColor.copy(alpha = 0.22f))
                         ) {
