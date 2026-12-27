@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.local.CustomerMeasurementEntity
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import java.util.Locale
@@ -50,6 +51,7 @@ fun LazyListScope.sewingToolsItems(state: SandooqiUiState, viewModel: SandooqiVi
 
 @Composable
 private fun SewingUnitConverterCard() {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     var unitMode by remember { mutableStateOf("سم ↔ بوصة") }
     var sourceValue by remember { mutableStateOf("") }
     var selectedDirection by remember { mutableStateOf(true) }
@@ -106,7 +108,7 @@ private fun SewingUnitConverterCard() {
         )
         Surface(
             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-            shape = MaterialTheme.shapes.medium,
+            shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(Modifier.padding(12.dp)) {
@@ -131,6 +133,7 @@ private fun SewingUnitConverterCard() {
 
 @Composable
 private fun SewingReferenceGuideCard() {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     var guideType by remember { mutableStateOf("الأقمشة") }
     var selectedItem by remember { mutableStateOf("قطن") }
     val fabricGuide = listOf(
@@ -198,7 +201,7 @@ private fun SewingReferenceGuideCard() {
         }
         Surface(
             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
-            shape = MaterialTheme.shapes.medium,
+            shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
