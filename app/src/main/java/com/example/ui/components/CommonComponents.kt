@@ -69,21 +69,20 @@ fun SandooqiCard(
     } else {
         borderColor
     }
-    val scheme = MaterialTheme.colorScheme
     val royalEdge = Brush.linearGradient(
         if (lightSurface) {
             listOf(
-                scheme.primary.copy(alpha = 0.88f),
-                scheme.secondary.copy(alpha = 0.82f),
-                scheme.tertiary.copy(alpha = 0.88f),
-                scheme.primary.copy(alpha = 0.88f)
+                Color(0xFFB88A36),
+                Color(0xFFE7C778),
+                Color(0xFF9A702B),
+                Color(0xFFB88A36)
             )
         } else {
             listOf(
-                scheme.primary.copy(alpha = 0.72f),
-                scheme.secondary.copy(alpha = 0.68f),
-                scheme.tertiary.copy(alpha = 0.72f),
-                scheme.primary.copy(alpha = 0.72f)
+                Color(0xFF76551F),
+                Color(0xFFC49A45),
+                Color(0xFF8E692B),
+                Color(0xFF76551F)
             )
         }
     )
