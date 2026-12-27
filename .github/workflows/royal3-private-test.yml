@@ -1,0 +1,92 @@
+name: Royal3 private-signing test APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: royal3-private-signing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-royal3-test:
+    if: github.ref == 'refs/heads/test/royal3-private-signing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - name: Checkout Royal3 test branch
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Accept Android SDK licenses and install build tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Generate temporary CI debug key for unit-test variant
+        run: |
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Prepare Royal3 private keystore
+        env:
+          ROYAL3_KEYSTORE_BASE64: ${{ secrets.ROYAL3_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$ROYAL3_KEYSTORE_BASE64" || { echo "Missing ROYAL3_KEYSTORE_BASE64"; exit 1; }
+          printf '%s' "$ROYAL3_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/royal3-test.jks"
+          test -s "$RUNNER_TEMP/royal3-test.jks"
+          chmod 600 "$RUNNER_TEMP/royal3-test.jks"
+          echo "ROYAL3_KEYSTORE_PATH=$RUNNER_TEMP/royal3-test.jks" >> "$GITHUB_ENV"
+
+      - name: Verify configured Royal3 certificate (public fingerprint only)
+        env:
+          ROYAL3_STORE_PASSWORD: ${{ secrets.ROYAL3_STORE_PASSWORD }}
+        run: |
+          test -n "$ROYAL3_STORE_PASSWORD" || { echo "Missing ROYAL3_STORE_PASSWORD"; exit 1; }
+          keytool -list -v -keystore "$ROYAL3_KEYSTORE_PATH" -alias royal3 -storepass "$ROYAL3_STORE_PASSWORD" | grep -E 'SHA1:|SHA-1:|SHA256:'
+
+      - name: Run unit tests and build separately signed Royal3 trial APK
+        env:
+          ROYAL3_STORE_PASSWORD: ${{ secrets.ROYAL3_STORE_PASSWORD }}
+          ROYAL3_KEY_PASSWORD: ${{ secrets.ROYAL3_KEY_PASSWORD }}
+        run: |
+          test -n "$ROYAL3_KEY_PASSWORD" || { echo "Missing ROYAL3_KEY_PASSWORD"; exit 1; }
+          gradle :app:testDebugUnitTest :app:assembleRoyal3Trial --stacktrace
+
+      - name: Verify APK package ID and signing certificate
+        shell: bash
+        env:
+          ROYAL3_STORE_PASSWORD: ${{ secrets.ROYAL3_STORE_PASSWORD }}
+        run: |
+          APK="app/build/outputs/apk/royal3Trial/app-royal3Trial.apk"
+          test -f "$APK"
+          PACKAGE=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | awk -F"'" '/^package: name=/{print $2; exit}')
+          echo "APK package: $PACKAGE"
+          test "$PACKAGE" = "com.aistudio.sandooqi.dzappk.emerald.royal3test"
+          EXPECTED=$(keytool -list -v -keystore "$ROYAL3_KEYSTORE_PATH" -alias royal3 -storepass "$ROYAL3_STORE_PASSWORD" | awk '/SHA256:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          ACTUAL=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          test -n "$EXPECTED" && test -n "$ACTUAL"
+          test "$EXPECTED" = "$ACTUAL" || { echo "APK certificate does not match the Royal3 test keystore"; exit 1; }
+          echo "APK signature matches the configured Royal3 test certificate."
+
+      - name: Upload Royal3 trial APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hisabati-Royal3-private-signing-test
+          path: app/build/outputs/apk/royal3Trial/app-royal3Trial.apk
+          if-no-files-found: error
+          retention-days: 14
