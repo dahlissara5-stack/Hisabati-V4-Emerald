@@ -41,6 +41,8 @@ import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
 import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.SandooqiPalettes
+import com.example.ui.theme.SandooqiGlyphShape
+import com.example.ui.theme.resolveSandooqiVisualIdentity
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 
@@ -722,10 +724,11 @@ fun LazyListScope.toolsSettingsTab(
                     ) {
                         paletteRow.forEach { palette ->
                             val selected = state.settings.themeStyle == palette.key
+                            val visualIdentity = resolveSandooqiVisualIdentity(palette.key)
                             Surface(
                                 onClick = { viewModel.setThemeStyle(palette.key) },
                                 modifier = Modifier.weight(1f).testTag("theme_palette_${palette.key}"),
-                                shape = RoundedCornerShape(15.dp),
+                                shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                                 color = if (selected) palette.lightContainer.copy(alpha = 0.72f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
                                 tonalElevation = if (selected) 2.dp else 0.dp,
                                 shadowElevation = if (selected) 3.dp else 1.dp,
@@ -742,7 +745,7 @@ fun LazyListScope.toolsSettingsTab(
                                     Box(
                                         modifier = Modifier
                                             .size(width = 38.dp, height = 34.dp)
-                                            .clip(RoundedCornerShape(10.dp))
+                                            .clip(SandooqiGlyphShape(visualIdentity))
                                             .background(Brush.horizontalGradient(listOf(palette.lightPrimary, palette.lightSecondary)))
                                     )
                                     Text(
