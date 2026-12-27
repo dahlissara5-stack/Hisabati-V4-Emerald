@@ -54,6 +54,7 @@ fun SandooqiTopHeader(
     alertCount: Int = 0,
     onOpenSearch: (() -> Unit)? = null
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val lightMode = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -401,6 +402,7 @@ fun SandooqiBottomNav(
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
     val scheme = MaterialTheme.colorScheme
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val lightNav = scheme.background.luminance() > 0.5f
     val dockColor = scheme.surface.copy(alpha = 0.97f)
     val dockBorder = scheme.outlineVariant.copy(alpha = 0.8f)
@@ -409,7 +411,7 @@ fun SandooqiBottomNav(
         modifier = modifier.fillMaxWidth(),
         color = dockColor,
         contentColor = scheme.onSurface,
-        shape = RoundedCornerShape(30.dp),
+        shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
         tonalElevation = 2.dp,
         shadowElevation = if (lightNav) 16.dp else 10.dp,
         border = BorderStroke(1.dp, dockBorder)
@@ -457,7 +459,7 @@ fun SandooqiBottomNav(
                         .weight(1f)
                         .height(66.dp)
                         .testTag("nav_quick_add_button"),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     color = Color.Transparent,
                     shadowElevation = 0.dp
                 ) {
@@ -523,6 +525,7 @@ private fun NavPrimaryItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val label = bottomNavLabel(tab, language)
     val accent = when (tab) {
         MainNavTab.HOME -> MaterialTheme.colorScheme.primary
@@ -540,7 +543,7 @@ private fun NavPrimaryItem(
         modifier = modifier
             .height(64.dp)
             .testTag("nav_tab_${tab.route}"),
-        shape = RoundedCornerShape(19.dp),
+        shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
         color = if (selected) accent.copy(alpha = 0.13f) else Color.Transparent,
         border = if (selected) BorderStroke(1.dp, accent.copy(alpha = 0.30f)) else null,
         tonalElevation = 0.dp
@@ -553,7 +556,7 @@ private fun NavPrimaryItem(
             Box(
                 modifier = Modifier
                     .size(if (selected) 31.dp else 29.dp)
-                    .clip(RoundedCornerShape(11.dp))
+                    .clip(SandooqiGlyphShape(visualIdentity))
                     .background(if (selected) accent.copy(alpha = 0.18f) else accent.copy(alpha = 0.09f)),
                 contentAlignment = Alignment.Center
             ) {
