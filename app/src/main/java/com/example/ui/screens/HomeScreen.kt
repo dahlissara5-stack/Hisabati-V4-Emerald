@@ -86,6 +86,7 @@ private fun HomeScreenCircular(
     viewModel: SandooqiViewModel
 ) {
     val privacy = state.settings.privacyMode
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val report = state.currentReport
     val total = report.family.balanceCents + report.sewing.balanceCents + state.totalSavingsCents
     val scheme = MaterialTheme.colorScheme
@@ -160,9 +161,9 @@ private fun HomeScreenCircular(
             Surface(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 178.dp)
                     .clickable { viewModel.selectTab(MainNavTab.TREASURY) },
-                shape = RoundedCornerShape(30.dp),
+                shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                 color = blue,
-                shadowElevation = 13.dp,
+                shadowElevation = visualIdentity.cardElevation.dp,
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.26f))
             ) {
                 Box(
