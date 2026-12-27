@@ -37,6 +37,7 @@ fun LazyListScope.toolsAnalyticsTab(
     onPcPriceChange: (String) -> Unit
 ) {
     item {
+        val visualIdentity = LocalSandooqiVisualIdentity.current
         val rep = state.currentReport
         val combinedCash = rep.family.balanceCents + rep.personal.balanceCents + rep.sewing.balanceCents
         val savingRatePct = if (rep.combinedIncomeCents > 0L) {
@@ -88,6 +89,7 @@ fun LazyListScope.toolsAnalyticsTab(
     }
 
     item {
+        val visualIdentity = LocalSandooqiVisualIdentity.current
         SandooqiCard {
             SectionHeader(
                 title = "دليل مقارنة الأسعار",
@@ -100,7 +102,7 @@ fun LazyListScope.toolsAnalyticsTab(
                 onValueChange = onPcProductChange,
                 label = { Text("السلعة") },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("price_check_product_input")
             )
             OutlinedTextField(
@@ -150,7 +152,7 @@ fun LazyListScope.toolsAnalyticsTab(
                                 Text("${p.product} (${p.store})", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                                 Text(p.dateISO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                            Surface(shape = RoundedCornerShape(visualIdentity.glyphRadius.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                                 Text(
                                     MoneyFormat.formatDzd(p.unitPriceCents, privacy),
                                     modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp).then(if (privacy) Modifier.blur(7.dp) else Modifier),
