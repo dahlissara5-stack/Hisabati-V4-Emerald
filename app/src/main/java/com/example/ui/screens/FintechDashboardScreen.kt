@@ -47,9 +47,11 @@ import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import com.example.ui.theme.SandooqiPalettes
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 
 @Composable
 fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val report = state.currentReport
     val mainAccountBalanceCents = report.family.balanceCents
     val reservedBudgetCents = state.budgetEnvelopeBalances.values.sumOf { it.coerceAtLeast(0L) }
@@ -409,7 +411,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
-                shape = MaterialTheme.shapes.medium,
+                shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                 tonalElevation = 1.dp,
                 shadowElevation = 3.dp
@@ -689,7 +691,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
-                shape = MaterialTheme.shapes.medium,
+                shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                 tonalElevation = 1.dp,
                 shadowElevation = 3.dp
@@ -713,7 +715,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
-                shape = MaterialTheme.shapes.medium,
+                shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                 tonalElevation = 1.dp,
                 shadowElevation = 3.dp
