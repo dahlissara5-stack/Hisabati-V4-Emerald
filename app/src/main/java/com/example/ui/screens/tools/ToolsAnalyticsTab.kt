@@ -110,7 +110,7 @@ fun LazyListScope.toolsAnalyticsTab(
                 onValueChange = onPcStoreChange,
                 label = { Text("المحل") },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("price_check_store_input")
             )
             OutlinedTextField(
@@ -119,7 +119,7 @@ fun LazyListScope.toolsAnalyticsTab(
                 label = { Text("السعر") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("price_check_price_input")
             )
             Spacer(Modifier.height(8.dp))
@@ -140,7 +140,7 @@ fun LazyListScope.toolsAnalyticsTab(
                 state.priceChecks.take(10).forEach { p ->
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f)
                     ) {
                         Row(
