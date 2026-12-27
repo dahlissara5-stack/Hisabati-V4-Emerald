@@ -366,26 +366,19 @@ fun SandooqiGlyphShape(identity: SandooqiVisualIdentity): Shape = when (identity
 fun resolveSandooqiShapes(appearanceStyle: String, themeStyle: String = "emerald"): Shapes {
     val identity = resolveSandooqiVisualIdentity(themeStyle)
     val card = identity.cardRadius.dp
-    return when (appearanceStyle) {
-    "soft" -> Shapes(
-        small = RoundedCornerShape(12.dp),
-        medium = RoundedCornerShape(16.dp),
-        large = RoundedCornerShape(20.dp),
-        extraLarge = RoundedCornerShape(24.dp)
-    )
-    "compact" -> Shapes(
-        small = RoundedCornerShape(10.dp),
-        medium = RoundedCornerShape(12.dp),
-        large = RoundedCornerShape(16.dp),
-        extraLarge = RoundedCornerShape(20.dp)
-    )
-    else -> Shapes(
-        small = RoundedCornerShape((card.value * 0.5f).dp),
-        medium = RoundedCornerShape(card),
-        large = RoundedCornerShape((card.value + 4f).dp),
-        extraLarge = RoundedCornerShape((card.value + 8f).dp)
-    )
+    // Keep each palette's geometry recognizable in every density preset.
+    // Appearance changes the radius scale; it must not erase the selected theme identity.
+    val baseRadius = when (appearanceStyle) {
+        "soft" -> (card.value + 4f).dp
+        "compact" -> (card.value - 4f).coerceAtLeast(10f).dp
+        else -> card
     }
+    return Shapes(
+        small = RoundedCornerShape((baseRadius.value * 0.5f).dp),
+        medium = RoundedCornerShape(baseRadius),
+        large = RoundedCornerShape((baseRadius.value + 4f).dp),
+        extraLarge = RoundedCornerShape((baseRadius.value + 8f).dp)
+    )
 }
 
 @Composable
