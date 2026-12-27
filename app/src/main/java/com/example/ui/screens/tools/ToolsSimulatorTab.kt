@@ -139,6 +139,7 @@ fun LazyListScope.toolsSimulatorTab(
     }
 
     item {
+        val visualIdentity = LocalSandooqiVisualIdentity.current
         SandooqiCard {
             SectionHeader(
                 title = "تخصيص أزرار المصروف السريع (في الرئيسية)",
