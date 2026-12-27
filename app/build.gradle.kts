@@ -39,6 +39,15 @@ android {
       keyAlias = "androiddebugkey"
       keyPassword = "android"
     }
+
+    create("royal3TestSigning") {
+      val keystorePath = System.getenv("ROYAL3_KEYSTORE_PATH")
+        ?: "${rootDir}/royal3-test.jks"
+      storeFile = file(keystorePath)
+      storePassword = System.getenv("ROYAL3_STORE_PASSWORD")
+      keyAlias = "royal3"
+      keyPassword = System.getenv("ROYAL3_KEY_PASSWORD")
+    }
   }
 
   buildTypes {
@@ -64,6 +73,14 @@ android {
       manifestPlaceholders["appLabel"] = "حساباتي Royal"
       matchingFallbacks += listOf("release")
       signingConfig = signingConfigs.getByName("release")
+    }
+    create("royal3Trial") {
+      initWith(getByName("release"))
+      applicationIdSuffix = ".royal3test"
+      versionNameSuffix = "-Royal3-Test"
+      manifestPlaceholders["appLabel"] = "حساباتي Royal3 تجربة"
+      matchingFallbacks += listOf("release")
+      signingConfig = signingConfigs.getByName("royal3TestSigning")
     }
     debug {
       applicationIdSuffix = ".test"
