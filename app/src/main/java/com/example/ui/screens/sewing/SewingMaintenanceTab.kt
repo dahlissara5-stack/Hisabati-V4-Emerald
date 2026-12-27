@@ -288,7 +288,7 @@ private fun SewingMaintenanceSection(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     color = maintenanceColor,
-                    shape = MaterialTheme.shapes.medium
+                    shape = RoundedCornerShape(visualIdentity.cardRadius.dp)
                 ) {
                     Text(
                         maintenanceLabel,
@@ -316,7 +316,7 @@ private fun SewingMaintenanceSection(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     color = if (machine.isOperating) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
-                    shape = MaterialTheme.shapes.medium
+                    shape = RoundedCornerShape(visualIdentity.cardRadius.dp)
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
@@ -474,7 +474,7 @@ private fun SewingMaintenanceSection(
                     machine.maintenanceRecords.forEach { record ->
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.medium,
+                            shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                             tonalElevation = 1.dp,
                             shadowElevation = 2.dp,
