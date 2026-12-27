@@ -68,6 +68,7 @@ import com.example.data.local.TransactionEntity
 import com.example.ui.viewmodel.CreditorInvoiceLineInput
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,6 +78,7 @@ fun DebtsScreen(
 ) {
     val context = LocalContext.current
     val privacy = state.settings.privacyMode
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val today = remember { DateUtils.todayISO() }
     var subTab by remember { mutableIntStateOf(0) } // 0=Shops/Rent, 1=Bills/Obligations, 2=Fac/Deductions, 3=Family
     var payingCreditor by remember { mutableStateOf<Pair<CreditorGroupSummary, Boolean>?>(null) }
@@ -281,7 +283,7 @@ fun DebtsScreen(
                 Surface(
                     onClick = { subTab = idx },
                     modifier = Modifier.width(114.dp).height(72.dp).testTag("debts_subtab_$idx"),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(visualIdentity.cardRadius.coerceIn(14, 28).dp),
                     color = if (selected) tabAccent else MaterialTheme.colorScheme.surface,
                     contentColor = if (selected) onTabAccent else MaterialTheme.colorScheme.onSurface,
                     shadowElevation = if (selected) 4.dp else 1.dp,
@@ -296,7 +298,7 @@ fun DebtsScreen(
                         horizontalAlignment = Alignment.Start
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(visualIdentity.glyphRadius.coerceIn(8, 18).dp),
                             color = if (selected) onTabAccent.copy(alpha = 0.16f)
                                 else tabAccent.copy(alpha = 0.13f),
                             contentColor = if (selected) onTabAccent else tabAccent
