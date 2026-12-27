@@ -631,10 +631,11 @@ private fun HomeMiniMetric(
     lightSurface: Boolean,
     onClick: () -> Unit
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 96.dp),
-        shape = cardShape,
+        shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
         color = surface,
         shadowElevation = if (lightSurface) 2.dp else 0.dp,
         border = BorderStroke(1.dp, border)
