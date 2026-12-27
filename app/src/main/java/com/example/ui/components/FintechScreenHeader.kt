@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 
 @Composable
 fun FintechScreenHeader(
@@ -31,6 +32,7 @@ fun FintechScreenHeader(
     action: (@Composable () -> Unit)? = null
 ) {
     val scheme = MaterialTheme.colorScheme
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val lightSurface = scheme.background.luminance() > 0.5f
     val colors = when {
         title.contains("الورشة") || title.contains("الخياطة") ->
@@ -57,13 +59,13 @@ fun FintechScreenHeader(
             alpha = 1f
         )
     }
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(visualIdentity.cardRadius.dp)
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
         color = Color.Transparent,
         tonalElevation = 0.dp,
-        shadowElevation = if (lightSurface) 8.dp else 3.dp,
+        shadowElevation = if (lightSurface) visualIdentity.cardElevation.dp else (visualIdentity.cardElevation / 2).dp,
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.30f))
     ) {
         Row(
