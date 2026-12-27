@@ -74,7 +74,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     label = { Text("افتتاحي الخياطة (دج)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 )
             }
@@ -101,7 +101,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     onValueChange = onWDeviceChange,
                     label = { Text("اسم الجهاز") },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     modifier = Modifier.weight(1.2f).heightIn(min = 56.dp)
                 )
                 OutlinedTextField(
@@ -109,7 +109,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     onValueChange = onWStoreChange,
                     label = { Text("المحل") },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 )
             }
@@ -120,7 +120,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     onValueChange = onWExpiryChange,
                     label = { Text("انتهاء الضمان (YYYY-MM-DD)") },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     modifier = Modifier.weight(1.2f).heightIn(min = 56.dp)
                 )
                 OutlinedTextField(
@@ -129,7 +129,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     label = { Text("السعر (دج)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 )
             }
@@ -137,7 +137,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onPickWarrantyPhoto,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 ) { Text(if (wPhotoUri.isBlank()) "صورة شهادة الضمان" else "تغيير الصورة") }
                 if (wPhotoUri.isNotBlank()) {
