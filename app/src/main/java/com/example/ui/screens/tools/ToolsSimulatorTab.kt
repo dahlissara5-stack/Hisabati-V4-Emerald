@@ -24,6 +24,7 @@ import com.example.ui.components.SectionHeader
 import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 
@@ -45,6 +46,7 @@ fun LazyListScope.toolsSimulatorTab(
     onQuickAmountChange: (String) -> Unit
 ) {
     item {
+        val visualIdentity = LocalSandooqiVisualIdentity.current
         val availableCents = when (simAccount) {
             "personal" -> state.currentReport.personal.balanceCents
             "sewing" -> state.currentReport.sewing.balanceCents
@@ -69,7 +71,7 @@ fun LazyListScope.toolsSimulatorTab(
                 onValueChange = onSimItemChange,
                 label = { Text("الشيء الذي تفكر في شرائه...") },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("simulator_item_input")
             )
             Spacer(Modifier.height(6.dp))
@@ -79,7 +81,7 @@ fun LazyListScope.toolsSimulatorTab(
                 label = { Text("السعر المتوقع (دج)") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("simulator_price_input")
             )
             Spacer(Modifier.height(8.dp))
@@ -115,7 +117,7 @@ fun LazyListScope.toolsSimulatorTab(
             if (simCents > 0L) {
                 Spacer(Modifier.height(8.dp))
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                     color = (if (canAfford) IncomeGreen else ExpenseRed).copy(alpha = 0.14f),
                     tonalElevation = 2.dp,
                     modifier = Modifier.fillMaxWidth()
@@ -162,7 +164,7 @@ fun LazyListScope.toolsSimulatorTab(
                 onValueChange = { if (it.length <= 4) onQuickIconChange(it) },
                 label = { Text("الأيقونة") },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
             )
             Spacer(Modifier.height(8.dp))
@@ -171,7 +173,7 @@ fun LazyListScope.toolsSimulatorTab(
                 onValueChange = onQuickNameChange,
                 label = { Text("اسم المصروف السريع") },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("quick_preset_name_input")
             )
             Spacer(Modifier.height(8.dp))
@@ -181,7 +183,7 @@ fun LazyListScope.toolsSimulatorTab(
                 label = { Text("المبلغ (دج)") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("quick_preset_amount_input")
             )
             Spacer(Modifier.height(8.dp))
@@ -204,7 +206,7 @@ fun LazyListScope.toolsSimulatorTab(
                 Spacer(Modifier.height(10.dp))
                 state.settings.quickExpenses.forEach { preset ->
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
                     ) {
