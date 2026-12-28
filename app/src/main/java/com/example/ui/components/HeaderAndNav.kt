@@ -554,8 +554,8 @@ private fun NavPrimaryItem(
     onClick: () -> Unit
 ) {
     val label = bottomNavLabel(tab, language)
-    // The reference navigation uses one restrained gold accent across every destination.
-    val accent = MaterialTheme.colorScheme.tertiary
+    val scheme = MaterialTheme.colorScheme
+    val accent = scheme.tertiary
     val icon = tabIcon(tab, selected, iconStyle)
     val itemShape = when (themeKey) {
         "sapphire_cyan" -> RoundedCornerShape(50)
@@ -563,7 +563,7 @@ private fun NavPrimaryItem(
         "plum_pink" -> RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
         "charcoal" -> RoundedCornerShape(8.dp)
         "teal" -> RoundedCornerShape(16.dp)
-        "turquoise_coral" -> RoundedCornerShape(22.dp)
+        "turquoise_coral" -> CircleShape
         else -> RoundedCornerShape(19.dp)
     }
     val iconShape = when (themeKey) {
@@ -575,49 +575,119 @@ private fun NavPrimaryItem(
         "turquoise_coral" -> CircleShape
         else -> RoundedCornerShape(11.dp)
     }
+    val selectedFill = when (themeKey) {
+        "sapphire_cyan" -> scheme.primary.copy(alpha = 0.15f)
+        "royal_silver" -> scheme.surfaceVariant.copy(alpha = 0.92f)
+        "plum_pink" -> scheme.tertiary.copy(alpha = 0.13f)
+        "charcoal" -> scheme.primary.copy(alpha = 0.12f)
+        "teal" -> scheme.tertiary.copy(alpha = 0.16f)
+        "turquoise_coral" -> scheme.secondary.copy(alpha = 0.14f)
+        else -> accent.copy(alpha = 0.13f)
+    }
+    val iconFill = when (themeKey) {
+        "sapphire_cyan" -> if (selected) scheme.primary else scheme.primary.copy(alpha = 0.10f)
+        "royal_silver" -> if (selected) scheme.primary.copy(alpha = 0.16f) else scheme.surfaceVariant
+        "plum_pink" -> if (selected) scheme.primary.copy(alpha = 0.22f) else scheme.tertiary.copy(alpha = 0.09f)
+        "charcoal" -> if (selected) scheme.primary.copy(alpha = 0.20f) else scheme.surfaceVariant.copy(alpha = 0.72f)
+        "teal" -> if (selected) scheme.tertiary.copy(alpha = 0.24f) else scheme.tertiary.copy(alpha = 0.08f)
+        "turquoise_coral" -> if (selected) scheme.secondary.copy(alpha = 0.22f) else scheme.secondary.copy(alpha = 0.09f)
+        else -> if (selected) accent.copy(alpha = 0.18f) else accent.copy(alpha = 0.09f)
+    }
+    val iconTint = when (themeKey) {
+        "sapphire_cyan" -> if (selected) scheme.onPrimary else scheme.primary
+        "royal_silver" -> if (selected) scheme.primary else scheme.onSurfaceVariant
+        "plum_pink" -> if (selected) scheme.primary else scheme.tertiary
+        "charcoal" -> if (selected) scheme.primary else scheme.onSurfaceVariant
+        "teal" -> if (selected) scheme.primary else scheme.tertiary
+        "turquoise_coral" -> if (selected) scheme.secondary else scheme.secondary.copy(alpha = 0.88f)
+        else -> accent
+    }
+    val labelTint = if (selected) {
+        when (themeKey) {
+            "sapphire_cyan" -> scheme.primary
+            "royal_silver" -> scheme.primary
+            "plum_pink" -> scheme.primary
+            "charcoal" -> scheme.primary
+            "teal" -> scheme.primary
+            "turquoise_coral" -> scheme.secondary
+            else -> accent
+        }
+    } else scheme.onSurfaceVariant
+
     Surface(
         onClick = onClick,
         modifier = modifier
             .height(64.dp)
             .testTag("nav_tab_${tab.route}"),
         shape = itemShape,
-        color = if (selected) accent.copy(alpha = if (themeKey == "charcoal") 0.24f else 0.13f) else Color.Transparent,
-        border = if (selected) BorderStroke(1.dp, accent.copy(alpha = 0.30f)) else null,
+        color = if (selected) selectedFill else Color.Transparent,
+        border = when {
+            selected && themeKey == "royal_silver" -> BorderStroke(1.dp, scheme.primary.copy(alpha = 0.42f))
+            selected && themeKey == "turquoise_coral" -> BorderStroke(1.dp, scheme.secondary.copy(alpha = 0.45f))
+            selected && themeKey == "sapphire_cyan" -> BorderStroke(1.dp, scheme.primary.copy(alpha = 0.24f))
+            else -> null
+        },
         tonalElevation = 0.dp
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 1.dp, vertical = 5.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(if (selected) 31.dp else 29.dp)
-                    .clip(iconShape)
-                    .background(if (selected) accent.copy(alpha = if (themeKey == "plum_pink") 0.28f else 0.18f) else accent.copy(alpha = 0.09f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = accent,
-                    modifier = Modifier.size(if (selected) 21.dp else 20.dp)
+        Box(Modifier.fillMaxSize()) {
+            if (selected && themeKey == "plum_pink") {
+                Box(
+                    Modifier.align(Alignment.TopCenter)
+                        .padding(top = 2.dp)
+                        .width(22.dp)
+                        .height(3.dp)
+                        .clip(CircleShape)
+                        .background(scheme.tertiary)
                 )
             }
-            Spacer(Modifier.height(3.dp))
-            Text(
-                text = label,
-                color = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                fontSize = 9.sp,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (selected && themeKey == "charcoal") {
+                Box(
+                    Modifier.align(Alignment.CenterStart)
+                        .padding(start = 2.dp)
+                        .width(3.dp)
+                        .height(25.dp)
+                        .clip(CircleShape)
+                        .background(scheme.primary)
+                )
+            }
+            Column(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 1.dp, vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(if (selected) 31.dp else 29.dp)
+                        .clip(iconShape)
+                        .background(iconFill)
+                        .then(
+                            if (selected && themeKey == "royal_silver")
+                                Modifier.border(1.dp, scheme.primary.copy(alpha = 0.42f), iconShape)
+                            else Modifier
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        tint = iconTint,
+                        modifier = Modifier.size(if (selected) 21.dp else 20.dp)
+                    )
+                }
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = label,
+                    color = labelTint,
+                    fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+                    fontSize = if (themeKey == "charcoal") 8.5.sp else 9.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
-
 
 private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): ImageVector {
     if (iconStyle == "modern") {
