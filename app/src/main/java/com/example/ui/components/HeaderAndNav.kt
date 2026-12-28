@@ -537,7 +537,7 @@ fun SandooqiBottomNav(
                 }
 
                 Row(
-                    modifier = Modifier.weight(2f),
+                    modifier = Modifier.weight(3f),
                     horizontalArrangement = Arrangement.spacedBy(1.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
