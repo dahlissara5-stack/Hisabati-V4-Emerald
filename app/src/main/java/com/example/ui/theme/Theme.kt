@@ -34,6 +34,26 @@ data class SandooqiPaletteSpec(
 )
 
 object SandooqiPalettes {
+    // Single Royal Obsidian identity: deep black surfaces with polished gold accents.
+    // Legacy keys remain accepted by resolve() so saved settings and backups stay compatible.
+    val royalGold = SandooqiPaletteSpec(
+        key = "royal_gold",
+        label = "أسود ملكي وذهبي",
+        headerStart = Color(0xFF17130A),
+        headerEnd = Color(0xFF3A2A0C),
+        darkHeaderStart = Color(0xFF090909),
+        darkHeaderEnd = Color(0xFF241A08),
+        lightPrimary = Color(0xFF9A6B12),
+        lightContainer = Color(0xFFFFF0C2),
+        darkPrimary = Color(0xFFFFC94A),
+        darkContainer = Color(0xFF38290D),
+        lightSecondary = Color(0xFFB88724),
+        lightSecondaryContainer = Color(0xFFFFF4D6),
+        lightOnSecondaryContainer = Color(0xFF5E430D),
+        darkSecondary = Color(0xFFFFDF86),
+        darkSecondaryContainer = Color(0xFF493611),
+        darkOnSecondaryContainer = Color(0xFFFFF1C7)
+    )
     // Emerald is the default identity; legacy violet settings are migrated to emerald.
     val emerald = SandooqiPaletteSpec(
         key = "emerald",
@@ -241,10 +261,10 @@ object SandooqiPalettes {
     )
 
     // Legacy violet is retained internally only; it is excluded from selectable palettes.
-    val all = listOf(emerald, navy, teal, charcoal, royalSilver, turquoiseCoral, burgundyGold, sapphireCyan, plumPink, sunsetOrange)
+    // One cohesive app-wide identity. Legacy palette keys resolve to Royal Gold for compatibility.
+    val all = listOf(royalGold)
 
-    fun resolve(key: String): SandooqiPaletteSpec =
-        all.firstOrNull { it.key == key } ?: emerald
+    fun resolve(key: String): SandooqiPaletteSpec = royalGold
 
     fun headerBrush(key: String, darkTheme: Boolean): Brush {
         val spec = resolve(key)
