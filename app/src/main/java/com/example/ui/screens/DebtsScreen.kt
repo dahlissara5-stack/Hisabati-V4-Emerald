@@ -270,7 +270,7 @@ fun DebtsScreen(
                     2 -> MaterialTheme.colorScheme.secondary
                     else -> MaterialTheme.colorScheme.secondary
                 }
-                val onTabAccent = if (tabAccent.luminance() > 0.45f) Color(0xFF061B15) else Color.White
+                val onTabAccent = if (tabAccent.luminance() > 0.45f) Color(0xFF1D1504) else Color.White
                 val tabIcon = when (idx) {
                     0 -> Icons.Rounded.HomeWork
                     1 -> Icons.Rounded.ReceiptLong
