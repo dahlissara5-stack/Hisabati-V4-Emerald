@@ -430,7 +430,15 @@ fun SandooqiBottomNav(
         "turquoise_coral" -> 78.dp
         else -> 76.dp
     }
-    val dockBorder = scheme.tertiary.copy(alpha = if (themeKey == "charcoal") 0.48f else 0.82f)
+    val dockBorder = when (themeKey) {
+        "sapphire_cyan" -> scheme.secondary.copy(alpha = 0.72f)
+        "royal_silver" -> scheme.outline.copy(alpha = 0.82f)
+        "plum_pink" -> scheme.tertiary.copy(alpha = 0.82f)
+        "charcoal" -> scheme.primary.copy(alpha = 0.48f)
+        "teal" -> scheme.tertiary.copy(alpha = 0.82f)
+        "turquoise_coral" -> scheme.secondary.copy(alpha = 0.76f)
+        else -> scheme.tertiary.copy(alpha = 0.82f)
+    }
     val quickAddShape = when (themeKey) {
         "sapphire_cyan" -> RoundedCornerShape(18.dp)
         "royal_silver" -> RoundedCornerShape(14.dp)
@@ -716,7 +724,7 @@ private fun NavPrimaryItem(
                     text = label,
                     color = labelTint,
                     fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                    fontSize = if (themeKey == "charcoal") 8.5.sp else 9.sp,
+                    fontSize = if (themeKey == "charcoal") 9.sp else 9.5.sp,
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis
