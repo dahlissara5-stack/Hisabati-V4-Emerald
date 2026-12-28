@@ -59,7 +59,7 @@ android {
     // Release-signed .test package for safe Royal3 updates.
     create("royalTest") {
       initWith(getByName("release"))
-      applicationIdSuffix = ".test"
+      applicationIdSuffix = ".royaltest2"
       versionNameSuffix = "-Royal3"
       manifestPlaceholders["appLabel"] = "حساباتي Royal"
       matchingFallbacks += listOf("release")
