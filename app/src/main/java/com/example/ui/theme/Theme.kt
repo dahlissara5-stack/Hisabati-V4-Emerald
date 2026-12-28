@@ -14,6 +14,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
+val LocalSandooqiThemeKey = androidx.compose.runtime.staticCompositionLocalOf { "royal_gold" }
+
 data class SandooqiPaletteSpec(
     val key: String,
     val label: String,
@@ -421,7 +423,10 @@ fun SandooqiTheme(
         )
     }
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Rtl,
+        LocalSandooqiThemeKey provides spec.key
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = sandooqiTypography(fontFamily),
