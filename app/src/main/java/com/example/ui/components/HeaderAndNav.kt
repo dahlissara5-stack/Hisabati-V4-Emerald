@@ -515,6 +515,7 @@ fun SandooqiBottomNav(
                             tab = tab,
                             selected = selected,
                             iconStyle = iconStyle,
+                            themeKey = themeKey,
                             language = language,
                             modifier = Modifier.weight(1f),
                             onClick = { onSelectTab(tab) }
