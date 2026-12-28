@@ -244,20 +244,20 @@ object SandooqiPalettes {
     val charcoal = SandooqiPaletteSpec(
         key = "charcoal",
         label = "جرافيت وأزرق داكن",
-        headerStart = CharcoalHeaderStart,
-        headerEnd = CharcoalHeaderEnd,
-        darkHeaderStart = Color(0xFF0D1321),
-        darkHeaderEnd = Color(0xFF1E293B),
-        lightPrimary = CharcoalPrimary,
-        lightContainer = CharcoalContainer,
-        darkPrimary = CharcoalBright,
-        darkContainer = Color(0xFF1E3A5F),
-        lightSecondary = TealPrimary,
-        lightSecondaryContainer = TealContainer,
-        lightOnSecondaryContainer = Color(0xFF115E59),
-        darkSecondary = Color(0xFF38BDF8),
-        darkSecondaryContainer = Color(0xFF172554),
-        darkOnSecondaryContainer = Color(0xFFDBEAFE)
+        headerStart = Color(0xFF263445),
+        headerEnd = Color(0xFF1D4ED8),
+        darkHeaderStart = Color(0xFF0B1220),
+        darkHeaderEnd = Color(0xFF142A4A),
+        lightPrimary = Color(0xFF1D4ED8),
+        lightContainer = Color(0xFFE8EFFA),
+        darkPrimary = Color(0xFF60A5FA),
+        darkContainer = Color(0xFF172B4D),
+        lightSecondary = Color(0xFF475569),
+        lightSecondaryContainer = Color(0xFFE2E8F0),
+        lightOnSecondaryContainer = Color(0xFF1E293B),
+        darkSecondary = Color(0xFF94A3B8),
+        darkSecondaryContainer = Color(0xFF29384D),
+        darkOnSecondaryContainer = Color(0xFFE2E8F0)
     )
 
     // Seven independent app-wide themes, matching the seven navigation concepts.
