@@ -293,7 +293,7 @@ private fun HeaderActionButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = if (isActive) GoldBadgeBg else Color.White,
+            tint = if (isActive) MaterialTheme.colorScheme.tertiary else Color.White,
             modifier = Modifier.size(15.dp)
         )
     }
