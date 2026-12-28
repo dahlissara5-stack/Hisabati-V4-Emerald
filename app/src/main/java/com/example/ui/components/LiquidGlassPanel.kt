@@ -32,14 +32,14 @@ fun LiquidGlassPanel(
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val glassFill = if (isDark) {
-        listOf(Color(0xC20B1730), Color(0xD9162947), Color(0xB80D1B32))
+        listOf(Color(0xE0090909), Color(0xE61D170B), Color(0xD9120E08))
     } else {
-        listOf(Color(0xD91C4772), Color(0xD91A3564), Color(0xCC382B68))
+        listOf(Color(0xF7FFF9EA), Color(0xF7F8EBCB), Color(0xE6F4E7C0))
     }
     val edge = if (isDark) {
-        listOf(Color(0x99FFFFFF), Color(0x6657D7FF), Color(0x8857D7B1))
+        listOf(Color(0x99FFE6A0), Color(0x99D6A53A), Color(0x88FFF0C2))
     } else {
-        listOf(Color(0xCCFFFFFF), Color(0x8860A5FA), Color(0x997C6BFA))
+        listOf(Color(0xCCFFFFFF), Color(0x88C99B36), Color(0x99E8C66A))
     }
 
     Surface(
