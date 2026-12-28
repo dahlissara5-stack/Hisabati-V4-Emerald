@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 
 private val WelcomeEmerald = Color(0xFF046C4E)
 private val WelcomeBlue = Color(0xFF087F5B)
@@ -50,6 +51,7 @@ private val WelcomeTeal = Color(0xFF34D399)
 
 @Composable
 fun WelcomeScreen(onEnter: () -> Unit) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -84,7 +86,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
         ) {
             Surface(
                 modifier = Modifier.size(104.dp),
-                shape = RoundedCornerShape(30.dp),
+                shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                 color = Color.White.copy(alpha = 0.12f),
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
                 shadowElevation = 0.dp
@@ -142,7 +144,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             Spacer(Modifier.height(26.dp))
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(15.dp),
+                shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.09f)),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.13f))
             ) {
@@ -162,7 +164,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(58.dp),
-                shape = RoundedCornerShape(19.dp),
+                shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
             ) {
@@ -207,7 +209,7 @@ private fun WelcomeFeature(
     accent: Color
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Surface(shape = RoundedCornerShape(13.dp), color = accent.copy(alpha = 0.16f), modifier = Modifier.size(44.dp)) {
+        Surface(shape = RoundedCornerShape(LocalSandooqiVisualIdentity.current.glyphRadius.dp), color = accent.copy(alpha = 0.16f), modifier = Modifier.size(44.dp)) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(23.dp))
             }
