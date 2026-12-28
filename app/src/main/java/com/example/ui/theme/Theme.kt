@@ -112,7 +112,7 @@ object SandooqiPalettes {
     // Additional selectable palettes. Existing palettes and their values remain unchanged.
     val royalSilver = SandooqiPaletteSpec(
         key = "royal_silver",
-        label = "أزرق زجاجي وسماوي",
+        label = "أزرق ملكي وفضي",
         headerStart = Color(0xFF173B83),
         headerEnd = Color(0xFF64748B),
         darkHeaderStart = Color(0xFF0B1735),
@@ -168,7 +168,7 @@ object SandooqiPalettes {
     // New vivid palettes available from Settings; existing saved palette keys remain compatible.
     val sapphireCyan = SandooqiPaletteSpec(
         key = "sapphire_cyan",
-        label = "ياقوتي وسماوي",
+        label = "أزرق زجاجي وسماوي",
         headerStart = Color(0xFF123B7A),
         headerEnd = Color(0xFF06B6D4),
         darkHeaderStart = Color(0xFF071B38),
@@ -243,7 +243,7 @@ object SandooqiPalettes {
     )
     val charcoal = SandooqiPaletteSpec(
         key = "charcoal",
-        label = "جرافيت وسماوي",
+        label = "جرافيت وأزرق داكن",
         headerStart = CharcoalHeaderStart,
         headerEnd = CharcoalHeaderEnd,
         darkHeaderStart = Color(0xFF0D1321),
