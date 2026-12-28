@@ -32,23 +32,7 @@ fun FintechScreenHeader(
 ) {
     val scheme = MaterialTheme.colorScheme
     val lightSurface = scheme.background.luminance() > 0.5f
-    val colors = when {
-        title.contains("الورشة") || title.contains("الخياطة") ->
-            listOf(scheme.secondary, scheme.primary, scheme.tertiary)
-        title.contains("التقارير") || title.contains("التحليلات") ->
-            listOf(scheme.primary, scheme.secondary, scheme.tertiary)
-        title.contains("المصروفات") || title.contains("المشتريات") ->
-            listOf(scheme.error, scheme.tertiary, scheme.primary)
-        title.contains("الديون") || title.contains("الالتزامات") ->
-            listOf(scheme.tertiary, scheme.primary, scheme.secondary)
-        title.contains("الميزانية") || title.contains("الادخار") ->
-            listOf(scheme.primary, scheme.tertiary, scheme.secondary)
-        title.contains("الخزينة") || title.contains("الحسابات") ->
-            listOf(scheme.secondary, scheme.tertiary, scheme.primary)
-        title.contains("الأدوات") || title.contains("الإعدادات") ->
-            listOf(scheme.secondary, scheme.primary, scheme.tertiary)
-        else -> listOf(scheme.primary, scheme.secondary, scheme.tertiary)
-    }
+    val colors = listOf(scheme.primary, scheme.secondary, scheme.tertiary)
     val gradient = if (lightSurface) colors else colors.map { color ->
         Color(
             red = (color.red * 0.82f).coerceIn(0f, 1f),
