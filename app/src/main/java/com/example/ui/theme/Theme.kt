@@ -112,7 +112,7 @@ object SandooqiPalettes {
     // Additional selectable palettes. Existing palettes and their values remain unchanged.
     val royalSilver = SandooqiPaletteSpec(
         key = "royal_silver",
-        label = "أزرق ملكي وفضي",
+        label = "أزرق زجاجي وسماوي",
         headerStart = Color(0xFF173B83),
         headerEnd = Color(0xFF64748B),
         darkHeaderStart = Color(0xFF0B1735),
@@ -130,21 +130,21 @@ object SandooqiPalettes {
     )
     val turquoiseCoral = SandooqiPaletteSpec(
         key = "turquoise_coral",
-        label = "تركواز ومرجاني",
-        headerStart = Color(0xFF007F86),
-        headerEnd = Color(0xFFE56F61),
-        darkHeaderStart = Color(0xFF082E35),
-        darkHeaderEnd = Color(0xFF60302F),
-        lightPrimary = Color(0xFF008C91),
-        lightContainer = Color(0xFFD9F4F1),
-        darkPrimary = Color(0xFF62DED2),
-        darkContainer = Color(0xFF124743),
-        lightSecondary = Color(0xFFE47768),
-        lightSecondaryContainer = Color(0xFFFFE8E2),
-        lightOnSecondaryContainer = Color(0xFF9A382F),
-        darkSecondary = Color(0xFFFFA08F),
-        darkSecondaryContainer = Color(0xFF63352F),
-        darkOnSecondaryContainer = Color(0xFFFFE7E1)
+        label = "بنفسجي وموجات سماوية",
+        headerStart = Color(0xFF4C1D95),
+        headerEnd = Color(0xFF0891B2),
+        darkHeaderStart = Color(0xFF1E103A),
+        darkHeaderEnd = Color(0xFF083344),
+        lightPrimary = Color(0xFF6D28D9),
+        lightContainer = Color(0xFFEDE9FE),
+        darkPrimary = Color(0xFFA78BFA),
+        darkContainer = Color(0xFF35205A),
+        lightSecondary = Color(0xFF0891B2),
+        lightSecondaryContainer = Color(0xFFCFFAFE),
+        lightOnSecondaryContainer = Color(0xFF164E63),
+        darkSecondary = Color(0xFF67E8F9),
+        darkSecondaryContainer = Color(0xFF164E63),
+        darkOnSecondaryContainer = Color(0xFFE0F7FA)
     )
     val burgundyGold = SandooqiPaletteSpec(
         key = "burgundy_gold",
@@ -186,21 +186,21 @@ object SandooqiPalettes {
     )
     val plumPink = SandooqiPaletteSpec(
         key = "plum_pink",
-        label = "بنفسجي ووردي",
+        label = "نيون بنفسجي وسماوي",
         headerStart = Color(0xFF581C87),
-        headerEnd = Color(0xFFDB2777),
+        headerEnd = Color(0xFF06B6D4),
         darkHeaderStart = Color(0xFF27103D),
-        darkHeaderEnd = Color(0xFF5B173D),
-        lightPrimary = Color(0xFF86198F),
-        lightContainer = Color(0xFFF5D0FE),
-        darkPrimary = Color(0xFFE879F9),
-        darkContainer = Color(0xFF4A1D55),
-        lightSecondary = Color(0xFFDB2777),
-        lightSecondaryContainer = Color(0xFFFCE7F3),
-        lightOnSecondaryContainer = Color(0xFF9D174D),
-        darkSecondary = Color(0xFFF9A8D4),
-        darkSecondaryContainer = Color(0xFF5B2146),
-        darkOnSecondaryContainer = Color(0xFFFFE4F1)
+        darkHeaderEnd = Color(0xFF164E63),
+        lightPrimary = Color(0xFF7E22CE),
+        lightContainer = Color(0xFFF3E8FF),
+        darkPrimary = Color(0xFFC084FC),
+        darkContainer = Color(0xFF3B1D5A),
+        lightSecondary = Color(0xFF0891B2),
+        lightSecondaryContainer = Color(0xFFCFFAFE),
+        lightOnSecondaryContainer = Color(0xFF164E63),
+        darkSecondary = Color(0xFF67E8F9),
+        darkSecondaryContainer = Color(0xFF164E63),
+        darkOnSecondaryContainer = Color(0xFFE0F7FA)
     )
     val sunsetOrange = SandooqiPaletteSpec(
         key = "sunset_orange",
@@ -279,7 +279,7 @@ object SandooqiPalettes {
         "plum_pink" -> if (dark) Color(0xFF100817) else Color(0xFFFFF5FC)
         "charcoal" -> if (dark) Color(0xFF080F1D) else Color(0xFFF1F5FA)
         "teal" -> if (dark) Color(0xFF171307) else Color(0xFFFFFAED)
-        "turquoise_coral" -> if (dark) Color(0xFF071719) else Color(0xFFF0FCFA)
+        "turquoise_coral" -> if (dark) Color(0xFF100B20) else Color(0xFFF8F5FF)
         else -> if (dark) DarkBg else AppLightBg
     }
 
@@ -289,7 +289,7 @@ object SandooqiPalettes {
         "plum_pink" -> if (dark) Color(0xFF24132D) else Color.White
         "charcoal" -> if (dark) Color(0xFF17243A) else Color.White
         "teal" -> if (dark) Color(0xFF29200D) else Color(0xFFFFFDF6)
-        "turquoise_coral" -> if (dark) Color(0xFF102B2D) else Color.White
+        "turquoise_coral" -> if (dark) Color(0xFF211638) else Color.White
         else -> if (dark) DarkSurface else PureWhiteCard
     }
 
@@ -299,7 +299,7 @@ object SandooqiPalettes {
         "plum_pink" -> if (dark) Color(0xFF3A1D45) else Color(0xFFF8E8F7)
         "charcoal" -> if (dark) Color(0xFF263750) else Color(0xFFE2EAF3)
         "teal" -> if (dark) Color(0xFF403316) else Color(0xFFF7EBCB)
-        "turquoise_coral" -> if (dark) Color(0xFF194144) else Color(0xFFDDF4F1)
+        "turquoise_coral" -> if (dark) Color(0xFF352653) else Color(0xFFEDE9FE)
         else -> if (dark) DarkSurfaceVariant else SoftSlateSurface
     }
 
@@ -309,7 +309,7 @@ object SandooqiPalettes {
         "plum_pink" -> if (dark) Color(0xFF754080) else Color(0xFFE7C7E6)
         "charcoal" -> if (dark) Color(0xFF3B5878) else Color(0xFFC5D2E2)
         "teal" -> if (dark) Color(0xFF80662B) else Color(0xFFE8D49A)
-        "turquoise_coral" -> if (dark) Color(0xFF347B7C) else Color(0xFFB9E0DC)
+        "turquoise_coral" -> if (dark) Color(0xFF7657A8) else Color(0xFFD8C9F2)
         else -> if (dark) DarkBorder else SlateBorder
     }
 
