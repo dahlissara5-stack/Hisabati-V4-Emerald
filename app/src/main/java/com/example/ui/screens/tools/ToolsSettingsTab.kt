@@ -41,6 +41,8 @@ import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
 import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.SandooqiPalettes
+import com.example.ui.theme.SandooqiGlyphShape
+import com.example.ui.theme.resolveSandooqiVisualIdentity
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 
@@ -298,7 +300,7 @@ fun LazyListScope.toolsSettingsTab(
                     onValueChange = onNewMemberChange,
                     label = { Text(settingsLanguageText(state.settings.language, "new_member_hint")) },
                     singleLine = true,
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(resolveSandooqiVisualIdentity(state.settings.themeStyle).cardRadius.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("new_family_member_input")
                 )
                 Button(
@@ -363,7 +365,7 @@ fun LazyListScope.toolsSettingsTab(
                     label = { Text(settingsLanguageText(state.settings.language, "meter_rate")) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(resolveSandooqiVisualIdentity(state.settings.themeStyle).cardRadius.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 52.dp)
                 )
                 OutlinedTextField(
@@ -372,7 +374,7 @@ fun LazyListScope.toolsSettingsTab(
                     label = { Text(settingsLanguageText(state.settings.language, "thread_rate")) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(resolveSandooqiVisualIdentity(state.settings.themeStyle).cardRadius.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 52.dp)
                 )
                 Button(
@@ -419,7 +421,7 @@ fun LazyListScope.toolsSettingsTab(
                     onValueChange = onProdNameChange,
                     label = { Text(settingsLanguageText(state.settings.language, "item_name")) },
                     singleLine = true,
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(resolveSandooqiVisualIdentity(state.settings.themeStyle).cardRadius.dp),
                     modifier = Modifier.weight(1.3f).heightIn(min = 52.dp).testTag("custom_product_name_input")
                 )
                 OutlinedTextField(
@@ -427,7 +429,7 @@ fun LazyListScope.toolsSettingsTab(
                     onValueChange = { if (it.length <= 4) onProdEmojiChange(it) },
                     label = { Text(settingsLanguageText(state.settings.language, "item_icon")) },
                     singleLine = true,
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(resolveSandooqiVisualIdentity(state.settings.themeStyle).cardRadius.dp),
                     modifier = Modifier.weight(0.62f).heightIn(min = 52.dp)
                 )
                 FilledTonalButton(
@@ -524,7 +526,7 @@ fun LazyListScope.toolsSettingsTab(
                 }
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(resolveSandooqiVisualIdentity(state.settings.themeStyle).cardRadius.dp),
                     tonalElevation = 1.dp,
                     shadowElevation = 1.dp,
                     modifier = Modifier.fillMaxWidth()
@@ -622,7 +624,7 @@ fun LazyListScope.toolsSettingsTab(
                 ).forEach { (key, label, description) ->
                     Surface(
                         onClick = { viewModel.setAppearanceStyle(key) },
-                        shape = MaterialTheme.shapes.medium,
+                        shape = RoundedCornerShape(resolveSandooqiVisualIdentity(state.settings.themeStyle).cardRadius.dp),
                         color = if (state.settings.appearanceStyle == key)
                             MaterialTheme.colorScheme.primaryContainer
                         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
@@ -722,10 +724,11 @@ fun LazyListScope.toolsSettingsTab(
                     ) {
                         paletteRow.forEach { palette ->
                             val selected = state.settings.themeStyle == palette.key
+                            val visualIdentity = resolveSandooqiVisualIdentity(palette.key)
                             Surface(
                                 onClick = { viewModel.setThemeStyle(palette.key) },
                                 modifier = Modifier.weight(1f).testTag("theme_palette_${palette.key}"),
-                                shape = RoundedCornerShape(15.dp),
+                                shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                                 color = if (selected) palette.lightContainer.copy(alpha = 0.72f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
                                 tonalElevation = if (selected) 2.dp else 0.dp,
                                 shadowElevation = if (selected) 3.dp else 1.dp,
@@ -742,7 +745,7 @@ fun LazyListScope.toolsSettingsTab(
                                     Box(
                                         modifier = Modifier
                                             .size(width = 38.dp, height = 34.dp)
-                                            .clip(RoundedCornerShape(10.dp))
+                                            .clip(SandooqiGlyphShape(visualIdentity))
                                             .background(Brush.horizontalGradient(listOf(palette.lightPrimary, palette.lightSecondary)))
                                     )
                                     Text(
@@ -808,7 +811,7 @@ fun LazyListScope.toolsSettingsTab(
             }
             Surface(
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-                shape = MaterialTheme.shapes.medium,
+                shape = RoundedCornerShape(resolveSandooqiVisualIdentity(state.settings.themeStyle).cardRadius.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1045,7 +1048,7 @@ fun LazyListScope.toolsSettingsTab(
                 googleDriveBackups.forEach { backup ->
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                        shape = MaterialTheme.shapes.medium,
+                        shape = RoundedCornerShape(resolveSandooqiVisualIdentity(state.settings.themeStyle).cardRadius.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(

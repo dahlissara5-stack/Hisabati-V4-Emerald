@@ -35,6 +35,7 @@ import com.example.ui.theme.EmeraldMain
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.IncomeGreen
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
@@ -62,6 +63,7 @@ private fun SewingFinanceDashboardAndCashbox(
     onPayOrder: (TailoringOrderEntity) -> Unit,
     onPaySewDebt: (CreditorDebtEntity) -> Unit
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val context = LocalContext.current
     val privacy = state.settings.privacyMode
     val ws = state.workshopSummary
@@ -647,7 +649,7 @@ private fun SewingFinanceDashboardAndCashbox(
                 val rem = max(0L, d.amountCents - d.paidCents)
                 val isIn = d.kind == "sew_debt_in"
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(visualIdentity.glyphRadius.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
                 ) {
@@ -684,9 +686,10 @@ private fun SewingSummaryMetric(
     modifier: Modifier = Modifier,
     privacyMode: Boolean = false
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
         color = accent.copy(alpha = 0.075f),
         border = androidx.compose.foundation.BorderStroke(
             1.dp, accent.copy(alpha = 0.22f)
@@ -701,7 +704,7 @@ private fun SewingSummaryMetric(
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(visualIdentity.glyphRadius.dp),
                     color = accent.copy(alpha = 0.15f)
                 ) {
                     Icon(

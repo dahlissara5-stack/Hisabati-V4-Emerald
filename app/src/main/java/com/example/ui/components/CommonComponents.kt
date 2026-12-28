@@ -62,7 +62,8 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardShape = RoundedCornerShape(24.dp)
+    val visualIdentity = LocalSandooqiVisualIdentity.current
+    val cardShape = RoundedCornerShape(visualIdentity.cardRadius.dp)
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val resolvedBorder = if (borderColor == MaterialTheme.colorScheme.outline) {
         MaterialTheme.colorScheme.outline.copy(alpha = if (lightSurface) 0.62f else 0.72f)
@@ -90,7 +91,7 @@ fun SandooqiCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(if (lightSurface) 11.dp else 5.dp, cardShape)
+            .shadow((visualIdentity.cardElevation + if (lightSurface) 3 else 0).dp, cardShape)
             .background(royalEdge, cardShape)
             .padding(1.dp)
     ) {
@@ -213,6 +214,8 @@ fun ScreenTitleBanner(
         label = "screen_banner_icon_breathe"
     )
     val bannerScheme = MaterialTheme.colorScheme
+    val visualIdentity = LocalSandooqiVisualIdentity.current
+    val glyphShape = SandooqiGlyphShape(visualIdentity)
     val bannerColors = listOf(
         bannerScheme.primary,
         bannerScheme.secondary,
@@ -242,7 +245,7 @@ fun ScreenTitleBanner(
             Box(
                 modifier = Modifier
                     .size(54.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(glyphShape)
                     .background(Color.White.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -278,7 +281,7 @@ fun ScreenTitleBanner(
                         .width(38.dp)
                         .height(3.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(Color(0xFFBFEBDD))
+                        .background(bannerScheme.tertiary)
                 )
             }
         }
@@ -294,6 +297,8 @@ fun PhotographicScreenBanner(
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
+    val visualIdentity = LocalSandooqiVisualIdentity.current
+    val glyphShape = SandooqiGlyphShape(visualIdentity)
     val shape = MaterialTheme.shapes.extraLarge
     Surface(
         shape = shape,
@@ -346,13 +351,13 @@ fun PhotographicScreenBanner(
                 Box(
                     modifier = Modifier
                         .size(58.dp)
-                        .clip(RoundedCornerShape(19.dp))
+                        .clip(glyphShape)
                         .background(
                             Brush.linearGradient(
                                 listOf(Color(0xFFFFD783).copy(alpha = 0.30f), Color.White.copy(alpha = 0.12f))
                             )
                         )
-                        .border(1.dp, Color.White.copy(alpha = 0.34f), RoundedCornerShape(19.dp)),
+                        .border(1.dp, Color.White.copy(alpha = 0.34f), glyphShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(icon, contentDescription = title, tint = scheme.tertiary, modifier = Modifier.size(31.dp))
@@ -395,7 +400,8 @@ fun DimensionalGlyph(
     modifier: Modifier = Modifier
 ) {
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val glyphShape = RoundedCornerShape(14.dp)
+    val visualIdentity = LocalSandooqiVisualIdentity.current
+    val glyphShape = SandooqiGlyphShape(visualIdentity)
     Box(
         modifier = modifier
             .clip(glyphShape)
@@ -407,7 +413,7 @@ fun DimensionalGlyph(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.fillMaxSize(0.56f)
+            modifier = Modifier.fillMaxSize(visualIdentity.iconScale)
         )
     }
 }
@@ -560,6 +566,7 @@ fun MonthPickerRow(
     onNextMonth: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     SandooqiCard(modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -570,7 +577,7 @@ fun MonthPickerRow(
                 onClick = onPreviousMonth,
                 modifier = Modifier
                     .size(42.dp)
-                    .clip(RoundedCornerShape(15.dp))
+                    .clip(RoundedCornerShape(visualIdentity.buttonRadius.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f))
                     .testTag("month_prev_button")
             ) {
@@ -596,7 +603,7 @@ fun MonthPickerRow(
                 onClick = onNextMonth,
                 modifier = Modifier
                     .size(42.dp)
-                    .clip(RoundedCornerShape(15.dp))
+                    .clip(RoundedCornerShape(visualIdentity.buttonRadius.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f))
                     .testTag("month_next_button")
             ) {
@@ -612,6 +619,9 @@ fun MonthPickerRow(
 
 @Composable
 fun AppContentSkeleton() {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
+    val cardShape = RoundedCornerShape(visualIdentity.cardRadius.dp)
+    val glyphShape = SandooqiGlyphShape(visualIdentity)
     val transition = rememberInfiniteTransition(label = "skeleton_shimmer")
     val shimmerProgress by transition.animateFloat(
         initialValue = -1f,
@@ -637,30 +647,30 @@ fun AppContentSkeleton() {
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(22.dp)).background(shimmerBrush))
+        Box(Modifier.fillMaxWidth().height(142.dp).clip(cardShape).background(shimmerBrush))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             repeat(2) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.fillMaxWidth().height(82.dp).clip(RoundedCornerShape(16.dp)).background(shimmerBrush))
-                    Box(Modifier.fillMaxWidth(0.62f).height(12.dp).clip(RoundedCornerShape(8.dp)).background(shimmerBrush))
+                    Box(Modifier.fillMaxWidth().height(82.dp).clip(cardShape).background(shimmerBrush))
+                    Box(Modifier.fillMaxWidth(0.62f).height(12.dp).clip(glyphShape).background(shimmerBrush))
                 }
             }
         }
-        Box(Modifier.fillMaxWidth(0.42f).height(18.dp).clip(RoundedCornerShape(8.dp)).background(shimmerBrush))
+        Box(Modifier.fillMaxWidth(0.42f).height(18.dp).clip(glyphShape).background(shimmerBrush))
         repeat(3) {
             Row(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                modifier = Modifier.fillMaxWidth().clip(cardShape)
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
                     .padding(14.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(shimmerBrush))
+                Box(Modifier.size(42.dp).clip(glyphShape).background(shimmerBrush))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.fillMaxWidth(0.54f).height(13.dp).clip(RoundedCornerShape(7.dp)).background(shimmerBrush))
-                    Box(Modifier.fillMaxWidth(0.82f).height(10.dp).clip(RoundedCornerShape(7.dp)).background(shimmerBrush))
+                    Box(Modifier.fillMaxWidth(0.54f).height(13.dp).clip(glyphShape).background(shimmerBrush))
+                    Box(Modifier.fillMaxWidth(0.82f).height(10.dp).clip(glyphShape).background(shimmerBrush))
                 }
-                Box(Modifier.width(62.dp).height(16.dp).clip(RoundedCornerShape(7.dp)).background(shimmerBrush))
+                Box(Modifier.width(62.dp).height(16.dp).clip(glyphShape).background(shimmerBrush))
             }
         }
     }
@@ -878,6 +888,7 @@ fun SandooqiActionButton(
     destructive: Boolean = false,
     content: @Composable RowScope.() -> Unit
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val actionColor = if (destructive) ExpenseRed else MaterialTheme.colorScheme.primary
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
@@ -896,7 +907,7 @@ fun SandooqiActionButton(
                 scaleX = pressScale
                 scaleY = pressScale
             },
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = actionColor,
             contentColor = Color.White,

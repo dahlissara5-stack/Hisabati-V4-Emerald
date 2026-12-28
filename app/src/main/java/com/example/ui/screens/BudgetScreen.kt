@@ -44,6 +44,7 @@ import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 import kotlin.math.min
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,6 +55,7 @@ fun BudgetScreen(
 ) {
     val privacy = state.settings.privacyMode
     val darkFinance = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     var monthlyText by remember(state.settings.monthlyFamilyBudgetCents) {
         mutableStateOf(MoneyFormat.formatNumberOnly(state.settings.monthlyFamilyBudgetCents))
     }
@@ -149,8 +151,8 @@ fun BudgetScreen(
         }
         item {
             Surface(
-                modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(22.dp)),
-                shape = RoundedCornerShape(22.dp),
+                modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(visualIdentity.cardRadius.coerceIn(16, 32).dp)),
+                shape = RoundedCornerShape(visualIdentity.cardRadius.coerceIn(16, 32).dp),
                 color = MaterialTheme.colorScheme.primary,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f))
             ) {
@@ -378,7 +380,7 @@ fun BudgetScreen(
                     } else 0
 
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(visualIdentity.cardRadius.coerceIn(14, 30).dp),
                         color = envAccent.copy(alpha = if (darkFinance) 0.13f else 0.065f),
                         border = BorderStroke(1.dp, envAccent.copy(alpha = 0.38f)),
                         modifier = Modifier

@@ -43,19 +43,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
-
-private val WelcomeEmerald = Color(0xFF046C4E)
-private val WelcomeBlue = Color(0xFF087F5B)
-private val WelcomeTeal = Color(0xFF34D399)
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 
 @Composable
 fun WelcomeScreen(onEnter: () -> Unit) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.linearGradient(
-                    colors = listOf(Color(0xFF062A27), Color(0xFF073D3A), Color(0xFF092B45))
+                    colors = listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surfaceVariant)
                 )
             )
     ) {
@@ -64,14 +62,14 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 .align(Alignment.TopEnd)
                 .padding(top = 42.dp, end = 22.dp)
                 .size(150.dp)
-                .background(WelcomeEmerald.copy(alpha = 0.18f), CircleShape)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape)
         )
         Box(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = 8.dp, bottom = 55.dp)
                 .size(190.dp)
-                .background(WelcomeBlue.copy(alpha = 0.15f), CircleShape)
+                .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.10f), CircleShape)
         )
 
         Column(
@@ -84,9 +82,9 @@ fun WelcomeScreen(onEnter: () -> Unit) {
         ) {
             Surface(
                 modifier = Modifier.size(104.dp),
-                shape = RoundedCornerShape(30.dp),
-                color = Color.White.copy(alpha = 0.12f),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
                 shadowElevation = 0.dp
             ) {
                 Image(
@@ -102,14 +100,14 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             Spacer(Modifier.height(24.dp))
             Text(
                 text = "حساباتي",
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 36.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 1.sp
             )
             Text(
                 text = "V4 EMERALD",
-                color = Color(0xFF7EDFC2),
+                color = MaterialTheme.colorScheme.primary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 4.sp
@@ -117,14 +115,14 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             Spacer(Modifier.height(26.dp))
             Text(
                 text = "مرحباً بك!",
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 27.sp,
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(10.dp))
             Text(
                 text = "كل أموالك… في مكان واحد",
-                color = Color(0xFFE4F7F1),
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.88f),
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
@@ -132,7 +130,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             Spacer(Modifier.height(10.dp))
             Text(
                 text = "رفيقك الذكي لتنظيم حياتك المالية، ومتابعة دخلك ومصاريفك والتزاماتك بكل سهولة ووضوح.",
-                color = Color(0xFFC8DAD4),
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
                 fontSize = 14.sp,
                 lineHeight = 23.sp,
                 textAlign = TextAlign.Center,
@@ -142,17 +140,17 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             Spacer(Modifier.height(26.dp))
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(15.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.09f)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.13f))
+                shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f))
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(17.dp)
                 ) {
-                    WelcomeFeature(Icons.Rounded.Payments, "إدارة الأموال", "الدخل والمصاريف والخزينة والديون", Color(0xFF55D6B0))
-                    WelcomeFeature(Icons.Rounded.Analytics, "رؤية أوضح", "ميزانية منظمة وتقارير مالية مفصلة", Color(0xFF75A7FF))
-                    WelcomeFeature(Icons.Rounded.Security, "تحكم واطمئنان", "تابع التزاماتك وطلباتك وسجلّك المالي", Color(0xFFFFC66D))
+                    WelcomeFeature(Icons.Rounded.Payments, "إدارة الأموال", "الدخل والمصاريف والخزينة والديون", MaterialTheme.colorScheme.primary)
+                    WelcomeFeature(Icons.Rounded.Analytics, "رؤية أوضح", "ميزانية منظمة وتقارير مالية مفصلة", MaterialTheme.colorScheme.secondary)
+                    WelcomeFeature(Icons.Rounded.Security, "تحكم واطمئنان", "تابع التزاماتك وطلباتك وسجلّك المالي", MaterialTheme.colorScheme.tertiary)
                 }
             }
 
@@ -162,39 +160,39 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(58.dp),
-                shape = RoundedCornerShape(19.dp),
+                shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Brush.horizontalGradient(listOf(WelcomeEmerald, WelcomeBlue))),
+                        .background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary))),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        Text("ابدأ الآن", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text("ابدأ الآن", color = MaterialTheme.colorScheme.onPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.size(10.dp))
-                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = Color.White)
+                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
             }
 
             Spacer(Modifier.height(24.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = WelcomeTeal, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.size(6.dp))
-                Text("إنشاء وتطوير", color = Color(0xFFB5CEC4), fontSize = 12.sp)
+                Text("إنشاء وتطوير", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), fontSize = 12.sp)
             }
             Spacer(Modifier.height(4.dp))
             Text(
                 text = "دهليس يوسف",
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(8.dp))
-            Text("حساباتي V4  •  إصدارك المالي الذكي", color = Color(0xFF9FB7AE), fontSize = 10.sp, textAlign = TextAlign.Center)
+            Text("حساباتي V4  •  إصدارك المالي الذكي", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f), fontSize = 10.sp, textAlign = TextAlign.Center)
         }
     }
 }
@@ -207,18 +205,18 @@ private fun WelcomeFeature(
     accent: Color
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Surface(shape = RoundedCornerShape(13.dp), color = accent.copy(alpha = 0.16f), modifier = Modifier.size(44.dp)) {
+        Surface(shape = RoundedCornerShape(LocalSandooqiVisualIdentity.current.glyphRadius.dp), color = accent.copy(alpha = 0.16f), modifier = Modifier.size(44.dp)) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(23.dp))
             }
         }
         Spacer(Modifier.size(13.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(3.dp))
             Text(
                 description,
-                color = Color(0xFFDCEBFF),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                 fontSize = 12.sp,
                 lineHeight = 17.sp
             )

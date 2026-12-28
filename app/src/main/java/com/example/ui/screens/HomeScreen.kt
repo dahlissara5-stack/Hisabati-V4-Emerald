@@ -86,6 +86,7 @@ private fun HomeScreenCircular(
     viewModel: SandooqiViewModel
 ) {
     val privacy = state.settings.privacyMode
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val report = state.currentReport
     val total = report.family.balanceCents + report.sewing.balanceCents + state.totalSavingsCents
     val scheme = MaterialTheme.colorScheme
@@ -160,9 +161,9 @@ private fun HomeScreenCircular(
             Surface(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 178.dp)
                     .clickable { viewModel.selectTab(MainNavTab.TREASURY) },
-                shape = RoundedCornerShape(30.dp),
+                shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                 color = blue,
-                shadowElevation = 13.dp,
+                shadowElevation = visualIdentity.cardElevation.dp,
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.26f))
             ) {
                 Box(
@@ -300,6 +301,8 @@ private fun HomeCircleAction(
     accent: Color,
     onClick: () -> Unit
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
+    val glyphShape = SandooqiGlyphShape(visualIdentity)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(7.dp),
@@ -308,7 +311,7 @@ private fun HomeCircleAction(
         Surface(
             onClick = onClick,
             modifier = Modifier.size(82.dp),
-            shape = CircleShape,
+            shape = glyphShape,
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 9.dp,
             border = BorderStroke(1.dp, accent.copy(alpha = 0.30f))
@@ -330,15 +333,15 @@ private fun HomeCircleAction(
                                 start = Offset(0f, 0f),
                                 end = Offset(170f, 170f)
                             ),
-                            CircleShape
+                            glyphShape
                         )
-                        .border(1.dp, accent.copy(alpha = 0.20f), CircleShape),
+                        .border(1.dp, accent.copy(alpha = 0.20f), glyphShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
                         modifier = Modifier
                             .size(53.dp)
-                            .shadow(6.dp, CircleShape)
+                            .shadow(6.dp, glyphShape)
                             .background(
                                 Brush.linearGradient(
                                     colors = listOf(
@@ -349,9 +352,9 @@ private fun HomeCircleAction(
                                     start = Offset(0f, 0f),
                                     end = Offset(120f, 130f)
                                 ),
-                                CircleShape
+                                glyphShape
                             )
-                            .border(1.dp, Color.White.copy(alpha = 0.52f), CircleShape),
+                            .border(1.dp, Color.White.copy(alpha = 0.52f), glyphShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Box(
@@ -387,6 +390,7 @@ private fun HomeScreenModern(
     state: SandooqiUiState,
     viewModel: SandooqiViewModel
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val privacy = state.settings.privacyMode
     val rep = state.currentReport
     val accountBalancesCents = rep.family.balanceCents + rep.sewing.balanceCents
@@ -667,7 +671,7 @@ private fun HomeScreenModern(
                 ) {
                     Surface(
                         modifier = Modifier.weight(1f).then(if (privacy) Modifier.blur(7.dp) else Modifier),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                         color = MaterialTheme.colorScheme.error.copy(alpha = 0.075f),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.18f))
                     ) {
@@ -778,7 +782,7 @@ private fun HomeScreenModern(
                 }
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
                 ) {
@@ -1091,7 +1095,7 @@ private fun HomeScreenModern(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = SandooqiGlyphShape(visualIdentity),
                                     color = accent.copy(alpha = 0.12f)
                                 ) {
                                     Icon(

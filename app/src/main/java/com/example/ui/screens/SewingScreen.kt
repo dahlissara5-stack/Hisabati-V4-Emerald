@@ -44,6 +44,7 @@ import com.example.ui.screens.sewing.sewingOrdersItems
 import com.example.ui.screens.sewing.sewingWorkshopItems
 import com.example.ui.screens.sewing.sewingMaintenanceItems
 import com.example.ui.screens.sewing.sewingToolsItems
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
@@ -53,6 +54,7 @@ fun SewingScreen(
     state: SandooqiUiState,
     viewModel: SandooqiViewModel,
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val privacy = state.settings.privacyMode
     var subTab by remember { mutableIntStateOf(0) } // 0=الطلبيات, 1=المواعيد, 2=الزبائن, 3=الورشة, 4=المالية
     var weekOffset by remember { mutableIntStateOf(0) }
@@ -184,7 +186,7 @@ fun SewingScreen(
                             )
                         }
                         Surface(
-                            shape = MaterialTheme.shapes.medium,
+                            shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                             color = MaterialTheme.colorScheme.tertiaryContainer,
                             tonalElevation = 1.dp,
                             shadowElevation = 2.dp,
@@ -288,7 +290,7 @@ fun SewingScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            shape = MaterialTheme.shapes.small,
+                            shape = RoundedCornerShape(visualIdentity.glyphRadius.dp),
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
                             tonalElevation = 1.dp,
                             shadowElevation = 2.dp,

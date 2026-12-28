@@ -66,7 +66,10 @@ android {
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
-      applicationIdSuffix = ".test"
+      // Give preview builds their own package ID so they can be installed beside the official app
+      // and beside older CI test builds without package/signature conflicts.
+      applicationIdSuffix = ".royal3preview"
+      manifestPlaceholders["appLabel"] = "حساباتي - تجربة"
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")

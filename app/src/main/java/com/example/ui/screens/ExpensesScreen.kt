@@ -65,6 +65,7 @@ import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.PhotographicScreenBanner
 import com.example.ui.theme.GoldAccent
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
@@ -82,6 +83,7 @@ fun ExpensesScreen(
 ) {
     val privacy = state.settings.privacyMode
     val darkFinance = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val appContext = LocalContext.current
     var subTab by remember { mutableIntStateOf(0) } // 0 = Expenses, 1 = Market List
     var selectedCatKey by remember { mutableStateOf("veg") }
@@ -438,7 +440,7 @@ fun ExpensesScreen(
                     item {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(26.dp),
+                            shape = RoundedCornerShape(visualIdentity.cardRadius.coerceIn(16, 32).dp),
                             color = Color.Transparent,
                             shadowElevation = 10.dp,
                             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f))
@@ -510,7 +512,7 @@ fun ExpensesScreen(
                     // Compact, readable monthly budget summary
                     item {
                         Surface(
-                            shape = RoundedCornerShape(22.dp),
+                            shape = RoundedCornerShape(visualIdentity.cardRadius.coerceIn(16, 30).dp),
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             border = BorderStroke(
                                 1.dp,

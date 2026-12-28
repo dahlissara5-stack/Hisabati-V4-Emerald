@@ -40,6 +40,7 @@ import com.example.ui.screens.tools.toolsSettingsTab
 import com.example.ui.screens.tools.toolsSimulatorTab
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 
 @Composable
 fun ToolsScreen(
@@ -50,6 +51,7 @@ fun ToolsScreen(
     onRemoveProfilePhoto: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val privacy = state.settings.privacyMode
     val backupPreferences = remember(context) { SandooqiPreferences(context) }
     var automaticDriveBackupEnabled by remember { mutableStateOf(false) }
@@ -608,7 +610,7 @@ fun ToolsScreen(
                     )
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = MaterialTheme.shapes.medium
+                        shape = RoundedCornerShape(visualIdentity.cardRadius.dp)
                     ) {
                         Column(Modifier.padding(10.dp)) {
                             Text(

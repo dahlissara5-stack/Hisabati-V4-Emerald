@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -25,6 +26,7 @@ import kotlin.math.ceil
 
 @Composable
 internal fun DebtManagementCenter(state: SandooqiUiState, privacyMode: Boolean) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     var monthlyPaymentText by remember { mutableStateOf("") }
     val payableKinds = remember { setOf("home_debt", "bill_debt", "rent_out", "sew_debt_out") }
     val receivableKinds = remember { setOf("home_debt_in", "rent_in", "sew_debt_in") }
@@ -97,7 +99,7 @@ internal fun DebtManagementCenter(state: SandooqiUiState, privacyMode: Boolean) 
                 modifier = Modifier.fillMaxWidth(), singleLine = true,
                 label = { Text("المبلغ الذي تستطيع دفعه شهرياً (دج)") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(visualIdentity.buttonRadius.dp)
             )
             if (months > 0) {
                 Text("المدة التقديرية لسداد الديون الحالية: نحو $months شهر.", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)

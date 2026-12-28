@@ -39,6 +39,7 @@ import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.FintechScreenHeader
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 
 fun LazyListScope.sewingMaintenanceItems(
     state: SandooqiUiState,
@@ -54,6 +55,7 @@ private fun SewingMaintenanceSection(
     state: SandooqiUiState,
     viewModel: SandooqiViewModel
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val privacy = state.settings.privacyMode
     val machines = state.settings.sewingMachines
     val maintenanceTodayISO = DateUtils.todayISO()
@@ -150,7 +152,7 @@ private fun SewingMaintenanceSection(
                     Triple("ضمن الجدول", healthyCount, MaterialTheme.colorScheme.secondaryContainer)
                 )
                 summaries.forEach { summary ->
-                    Surface(modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.small, color = summary.third, tonalElevation = 1.dp, shadowElevation = 2.dp) {
+                    Surface(modifier = Modifier.weight(1f), shape = RoundedCornerShape(visualIdentity.glyphRadius.dp), color = summary.third, tonalElevation = 1.dp, shadowElevation = 2.dp) {
                         Column(modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(summary.second.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                             Text(summary.first, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
@@ -215,7 +217,7 @@ private fun SewingMaintenanceSection(
                 } else 0f
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
                     tonalElevation = 1.dp,
                     shadowElevation = 4.dp,
@@ -286,7 +288,7 @@ private fun SewingMaintenanceSection(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     color = maintenanceColor,
-                    shape = MaterialTheme.shapes.medium
+                    shape = RoundedCornerShape(visualIdentity.cardRadius.dp)
                 ) {
                     Text(
                         maintenanceLabel,
@@ -314,7 +316,7 @@ private fun SewingMaintenanceSection(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     color = if (machine.isOperating) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
-                    shape = MaterialTheme.shapes.medium
+                    shape = RoundedCornerShape(visualIdentity.cardRadius.dp)
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
@@ -472,7 +474,7 @@ private fun SewingMaintenanceSection(
                     machine.maintenanceRecords.forEach { record ->
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.medium,
+                            shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                             tonalElevation = 1.dp,
                             shadowElevation = 2.dp,

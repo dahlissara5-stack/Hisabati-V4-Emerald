@@ -24,6 +24,7 @@ import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.ExpenseRed
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 import com.example.ui.theme.GoldAccent
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -49,6 +50,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
     onClearWarrantyPhoto: () -> Unit
 ) {
     item {
+        val visualIdentity = LocalSandooqiVisualIdentity.current
         SandooqiCard {
             SectionHeader(
                 title = "الأرصدة الافتتاحية للحسابات المستقلة",
@@ -63,7 +65,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     label = { Text("افتتاحي الشخصي (دج)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 )
                 OutlinedTextField(
@@ -72,7 +74,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     label = { Text("افتتاحي الخياطة (دج)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 )
             }
@@ -89,6 +91,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
     }
 
     item {
+        val visualIdentity = LocalSandooqiVisualIdentity.current
         SandooqiCard {
             SectionHeader(title = "أرشيف الضمانات والفواتير", icon = Icons.Rounded.VerifiedUser)
             Spacer(Modifier.height(8.dp))
@@ -98,7 +101,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     onValueChange = onWDeviceChange,
                     label = { Text("اسم الجهاز") },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     modifier = Modifier.weight(1.2f).heightIn(min = 56.dp)
                 )
                 OutlinedTextField(
@@ -106,7 +109,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     onValueChange = onWStoreChange,
                     label = { Text("المحل") },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 )
             }
@@ -117,7 +120,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     onValueChange = onWExpiryChange,
                     label = { Text("انتهاء الضمان (YYYY-MM-DD)") },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     modifier = Modifier.weight(1.2f).heightIn(min = 56.dp)
                 )
                 OutlinedTextField(
@@ -126,7 +129,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                     label = { Text("السعر (دج)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 )
             }
@@ -134,7 +137,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onPickWarrantyPhoto,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                 ) { Text(if (wPhotoUri.isBlank()) "صورة شهادة الضمان" else "تغيير الصورة") }
                 if (wPhotoUri.isNotBlank()) {
@@ -142,7 +145,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
                         model = wPhotoUri,
                         contentDescription = "صورة الضمان",
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp))
+                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(visualIdentity.glyphRadius.dp))
                     )
                 }
             }
@@ -183,6 +186,7 @@ fun LazyListScope.toolsAccountsWarrantiesTab(
     } else {
         items(state.warranties, key = { it.id }) { w ->
             val daysLeft = DateUtils.daysBetweenISO(DateUtils.todayISO(), w.expiryDateISO)
+            val visualIdentity = LocalSandooqiVisualIdentity.current
             SandooqiCard {
                 Row(
                     modifier = Modifier.fillMaxWidth(),

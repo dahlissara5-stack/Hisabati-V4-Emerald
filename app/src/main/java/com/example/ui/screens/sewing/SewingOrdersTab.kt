@@ -1,5 +1,6 @@
 package com.example.ui.screens.sewing
 
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -203,9 +204,10 @@ private fun OrderSummaryTile(
     modifier: Modifier = Modifier,
     privacy: Boolean = false
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(15.dp),
+        shape = RoundedCornerShape(visualIdentity.cardRadius.coerceIn(12, 28).dp),
         color = MaterialTheme.colorScheme.surface,
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f))
     ) {
