@@ -400,7 +400,17 @@ fun SandooqiBottomNav(
     } else {
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
+    val themeKey = LocalSandooqiThemeKey.current
     val scheme = MaterialTheme.colorScheme
+    val navShape = when (themeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(24.dp)
+        "royal_silver" -> RoundedCornerShape(18.dp)
+        "plum_pink" -> RoundedCornerShape(28.dp)
+        "charcoal" -> RoundedCornerShape(12.dp)
+        "teal" -> RoundedCornerShape(22.dp)
+        "turquoise_coral" -> RoundedCornerShape(30.dp)
+        else -> RoundedCornerShape(30.dp)
+    }
     val lightNav = scheme.background.luminance() > 0.5f
     val dockColor = scheme.surface.copy(alpha = 0.97f)
     val dockBorder = scheme.tertiary.copy(alpha = 0.82f)
@@ -409,8 +419,8 @@ fun SandooqiBottomNav(
         modifier = modifier.fillMaxWidth(),
         color = dockColor,
         contentColor = scheme.onSurface,
-        shape = RoundedCornerShape(30.dp),
-        tonalElevation = 2.dp,
+        shape = navShape,
+        tonalElevation = if (themeKey == "charcoal") 0.dp else 2.dp,
         shadowElevation = if (lightNav) 16.dp else 10.dp,
         border = BorderStroke(1.dp, dockBorder)
     ) {
@@ -427,6 +437,7 @@ fun SandooqiBottomNav(
                     tab = MainNavTab.EXPENSES,
                     selected = true,
                     iconStyle = iconStyle,
+                    themeKey = themeKey,
                     language = language,
                     modifier = Modifier.weight(1f),
                     onClick = { onSelectTab(MainNavTab.EXPENSES) }
@@ -444,6 +455,7 @@ fun SandooqiBottomNav(
                             tab = tab,
                             selected = selected,
                             iconStyle = iconStyle,
+                            themeKey = themeKey,
                             language = language,
                             modifier = Modifier.weight(1f),
                             onClick = { onSelectTab(tab) }
@@ -520,6 +532,7 @@ private fun NavPrimaryItem(
     selected: Boolean,
     iconStyle: String,
     language: String,
+    themeKey: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -527,13 +540,31 @@ private fun NavPrimaryItem(
     // The reference navigation uses one restrained gold accent across every destination.
     val accent = MaterialTheme.colorScheme.tertiary
     val icon = tabIcon(tab, selected, iconStyle)
+    val itemShape = when (themeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(50)
+        "royal_silver" -> RoundedCornerShape(12.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
+        "charcoal" -> RoundedCornerShape(8.dp)
+        "teal" -> RoundedCornerShape(16.dp)
+        "turquoise_coral" -> RoundedCornerShape(22.dp)
+        else -> RoundedCornerShape(19.dp)
+    }
+    val iconShape = when (themeKey) {
+        "sapphire_cyan" -> CircleShape
+        "royal_silver" -> RoundedCornerShape(8.dp)
+        "plum_pink" -> RoundedCornerShape(50)
+        "charcoal" -> RoundedCornerShape(6.dp)
+        "teal" -> RoundedCornerShape(12.dp)
+        "turquoise_coral" -> CircleShape
+        else -> RoundedCornerShape(11.dp)
+    }
     Surface(
         onClick = onClick,
         modifier = modifier
             .height(64.dp)
             .testTag("nav_tab_${tab.route}"),
-        shape = RoundedCornerShape(19.dp),
-        color = if (selected) accent.copy(alpha = 0.13f) else Color.Transparent,
+        shape = itemShape,
+        color = if (selected) accent.copy(alpha = if (themeKey == "charcoal") 0.24f else 0.13f) else Color.Transparent,
         border = if (selected) BorderStroke(1.dp, accent.copy(alpha = 0.30f)) else null,
         tonalElevation = 0.dp
     ) {
@@ -545,8 +576,8 @@ private fun NavPrimaryItem(
             Box(
                 modifier = Modifier
                     .size(if (selected) 31.dp else 29.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(if (selected) accent.copy(alpha = 0.18f) else accent.copy(alpha = 0.09f)),
+                    .clip(iconShape)
+                    .background(if (selected) accent.copy(alpha = if (themeKey == "plum_pink") 0.28f else 0.18f) else accent.copy(alpha = 0.09f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
