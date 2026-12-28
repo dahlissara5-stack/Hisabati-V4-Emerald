@@ -421,6 +421,7 @@ fun QuickAddBottomSheet(
     onAddIncome: (accountId: String, name: String, amountCents: Long) -> Unit,
     initialTab: Int = 0
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     var activeTab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 2)) } // 0=مصروف, 1=دين محل, 2=دخل/خياطة
     var expItem by remember { mutableStateOf("") }
     var expAmount by remember { mutableStateOf("") }
@@ -439,7 +440,7 @@ fun QuickAddBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+        shape = RoundedCornerShape(topStart = visualIdentity.cardRadius.dp, topEnd = visualIdentity.cardRadius.dp)
     ) {
         Column(
             modifier = Modifier
@@ -532,7 +533,7 @@ fun QuickAddBottomSheet(
                         ) {
                             pair.forEach { preset ->
                                 Surface(
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                                     color = MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier
                                         .weight(1f)
@@ -582,7 +583,7 @@ fun QuickAddBottomSheet(
                     Box(modifier = Modifier.fillMaxWidth()) {
                         OutlinedButton(
                             onClick = { memberDropdownOpen = true },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(visualIdentity.buttonRadius.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 54.dp)
