@@ -260,11 +260,58 @@ object SandooqiPalettes {
         darkOnSecondaryContainer = Color(0xFFDBEAFE)
     )
 
-    // Legacy violet is retained internally only; it is excluded from selectable palettes.
-    // One cohesive app-wide identity. Legacy palette keys resolve to Royal Gold for compatibility.
-    val all = listOf(royalGold)
+    // Seven independent app-wide themes, matching the seven navigation concepts.
+    // Old saved keys remain readable and fall back safely to Royal Gold.
+    val all = listOf(royalGold, sapphireCyan, royalSilver, plumPink, charcoal, teal, turquoiseCoral)
 
-    fun resolve(key: String): SandooqiPaletteSpec = royalGold
+    fun resolve(key: String): SandooqiPaletteSpec = all.firstOrNull { it.key == key }
+        ?: when (key) {
+            "emerald" -> royalGold
+            "navy" -> plumPink
+            "violet" -> plumPink
+            "burgundy_gold" -> teal
+            else -> royalGold
+        }
+
+    fun background(key: String, dark: Boolean): Color = when (key) {
+        "sapphire_cyan" -> if (dark) Color(0xFF071321) else Color(0xFFF0F8FF)
+        "royal_silver" -> if (dark) Color(0xFF101827) else Color(0xFFF5F7FB)
+        "plum_pink" -> if (dark) Color(0xFF100817) else Color(0xFFFFF5FC)
+        "charcoal" -> if (dark) Color(0xFF080F1D) else Color(0xFFF1F5FA)
+        "teal" -> if (dark) Color(0xFF171307) else Color(0xFFFFFAED)
+        "turquoise_coral" -> if (dark) Color(0xFF071719) else Color(0xFFF0FCFA)
+        else -> if (dark) DarkBg else AppLightBg
+    }
+
+    fun surface(key: String, dark: Boolean): Color = when (key) {
+        "sapphire_cyan" -> if (dark) Color(0xFF10243A) else Color.White
+        "royal_silver" -> if (dark) Color(0xFF1B2638) else Color.White
+        "plum_pink" -> if (dark) Color(0xFF24132D) else Color.White
+        "charcoal" -> if (dark) Color(0xFF17243A) else Color.White
+        "teal" -> if (dark) Color(0xFF29200D) else Color(0xFFFFFDF6)
+        "turquoise_coral" -> if (dark) Color(0xFF102B2D) else Color.White
+        else -> if (dark) DarkSurface else PureWhiteCard
+    }
+
+    fun surfaceVariant(key: String, dark: Boolean): Color = when (key) {
+        "sapphire_cyan" -> if (dark) Color(0xFF18344F) else Color(0xFFDCEFFA)
+        "royal_silver" -> if (dark) Color(0xFF29364A) else Color(0xFFE7EDF5)
+        "plum_pink" -> if (dark) Color(0xFF3A1D45) else Color(0xFFF8E8F7)
+        "charcoal" -> if (dark) Color(0xFF263750) else Color(0xFFE2EAF3)
+        "teal" -> if (dark) Color(0xFF403316) else Color(0xFFF7EBCB)
+        "turquoise_coral" -> if (dark) Color(0xFF194144) else Color(0xFFDDF4F1)
+        else -> if (dark) DarkSurfaceVariant else SoftSlateSurface
+    }
+
+    fun outline(key: String, dark: Boolean): Color = when (key) {
+        "sapphire_cyan" -> if (dark) Color(0xFF27618C) else Color(0xFFB7D7EC)
+        "royal_silver" -> if (dark) Color(0xFF52657F) else Color(0xFFCAD5E3)
+        "plum_pink" -> if (dark) Color(0xFF754080) else Color(0xFFE7C7E6)
+        "charcoal" -> if (dark) Color(0xFF3B5878) else Color(0xFFC5D2E2)
+        "teal" -> if (dark) Color(0xFF80662B) else Color(0xFFE8D49A)
+        "turquoise_coral" -> if (dark) Color(0xFF347B7C) else Color(0xFFB9E0DC)
+        else -> if (dark) DarkBorder else SlateBorder
+    }
 
     fun headerBrush(key: String, darkTheme: Boolean): Brush {
         val spec = resolve(key)
@@ -332,14 +379,14 @@ fun SandooqiTheme(
             onTertiary = if (darkTertiary.luminance() > 0.42f) Color(0xFF1D1504) else Color.White,
             tertiaryContainer = spec.darkContainer,
             onTertiaryContainer = spec.darkOnSecondaryContainer,
-            background = DarkBg,
+            background = SandooqiPalettes.background(themeStyle, true),
             onBackground = Color(0xFFF8FAFC),
-            surface = DarkSurface,
+            surface = SandooqiPalettes.surface(themeStyle, true),
             onSurface = Color(0xFFF8FAFC),
-            surfaceVariant = DarkSurfaceVariant,
+            surfaceVariant = SandooqiPalettes.surfaceVariant(themeStyle, true),
             onSurfaceVariant = Color(0xFF94A3B8),
-            outline = DarkBorder,
-            outlineVariant = Color(0xFF493816),
+            outline = SandooqiPalettes.outline(themeStyle, true),
+            outlineVariant = SandooqiPalettes.outline(themeStyle, true).copy(alpha = 0.72f),
             error = FintechRed,
             onError = Color.White,
             errorContainer = Color(0xFF3F1221),
@@ -359,14 +406,14 @@ fun SandooqiTheme(
             onTertiary = Color.White,
             tertiaryContainer = spec.lightContainer,
             onTertiaryContainer = spec.lightOnSecondaryContainer,
-            background = AppLightBg,
+            background = SandooqiPalettes.background(themeStyle, false),
             onBackground = Color(0xFF0F172A),
-            surface = PureWhiteCard,
+            surface = SandooqiPalettes.surface(themeStyle, false),
             onSurface = Color(0xFF0F172A),
-            surfaceVariant = SoftSlateSurface,
+            surfaceVariant = SandooqiPalettes.surfaceVariant(themeStyle, false),
             onSurfaceVariant = Color(0xFF475569),
-            outline = SlateBorder,
-            outlineVariant = Color(0xFFCEDAD3),
+            outline = SandooqiPalettes.outline(themeStyle, false),
+            outlineVariant = SandooqiPalettes.outline(themeStyle, false).copy(alpha = 0.72f),
             error = ExpenseRed,
             onError = Color.White,
             errorContainer = RedSoft,
