@@ -261,7 +261,7 @@ fun ScreenTitleBanner(
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFE8DDBF),
+                    color = MaterialTheme.colorScheme.tertiary,
                     maxLines = 2
                 )
                 Box(
@@ -340,7 +340,7 @@ fun PhotographicScreenBanner(
                         .clip(RoundedCornerShape(19.dp))
                         .background(
                             Brush.linearGradient(
-                                listOf(Color(0xFFFFD783).copy(alpha = 0.30f), Color.White.copy(alpha = 0.12f))
+                                listOf(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f), Color.White.copy(alpha = 0.12f))
                             )
                         )
                         .border(1.dp, Color.White.copy(alpha = 0.34f), RoundedCornerShape(19.dp)),
