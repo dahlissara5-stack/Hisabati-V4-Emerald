@@ -339,7 +339,7 @@ fun SandooqiTheme(
             surfaceVariant = DarkSurfaceVariant,
             onSurfaceVariant = Color(0xFF94A3B8),
             outline = DarkBorder,
-            outlineVariant = Color(0xFF1D2C33),
+            outlineVariant = Color(0xFF493816),
             error = FintechRed,
             onError = Color.White,
             errorContainer = Color(0xFF3F1221),
