@@ -52,7 +52,14 @@ jobs:
           api-level: 35
           arch: x86_64
           profile: pixel_2
-          script: gradle :app:connectedDebugAndroidTest --tests "com.example.Royal3BottomNavigationInstrumentedTest" --stacktrace
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            adb wait-for-device
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global transition_animation_scale 0
+            adb shell settings put global animator_duration_scale 0
+            gradle :app:connectedDebugAndroidTest --tests "com.example.Royal3BottomNavigationInstrumentedTest" --stacktrace
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
