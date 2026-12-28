@@ -122,17 +122,8 @@ fun SectionHeader(
     action: (@Composable () -> Unit)? = null
 ) {
     val scheme = MaterialTheme.colorScheme
-    val accent = when {
-        title.contains("مصروف") -> scheme.error
-        title.contains("ديون") || title.contains("ديْن") -> scheme.tertiary
-        title.contains("خياطة") || title.contains("الورشة") -> scheme.secondary
-        title.contains("ميزانية") || title.contains("ادخار") -> scheme.primary
-        title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> scheme.primary
-        title.contains("تقرير") || title.contains("توزيع") -> scheme.tertiary
-        title.contains("تنبيه") || title.contains("مستشار") -> scheme.error
-        title.contains("عائلة") -> scheme.secondary
-        else -> scheme.primary
-    }
+    // Keep section identity consistent with the approved Royal Gold visual system.
+    val accent = scheme.tertiary
     AnimatedVisibility(
         visible = true,
         enter = fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)) +
