@@ -175,7 +175,7 @@ fun LazyListScope.toolsSettingsTab(
                     SettingsOverviewPill(
                         icon = Icons.Rounded.Language,
                         label = when (state.settings.language) { "fr" -> "Français"; "en" -> "English"; else -> "العربية" },
-                        accent = ElectricBlue,
+                        accent = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -223,7 +223,7 @@ fun LazyListScope.toolsSettingsTab(
                     modifier = Modifier
                         .size(76.dp)
                         .clip(CircleShape)
-                        .border(2.dp, Brush.linearGradient(listOf(com.example.ui.theme.EmeraldMain, ElectricBlue)), CircleShape),
+                        .border(2.dp, Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     if (!profilePhotoPath.isNullOrBlank() && File(profilePhotoPath).isFile) {
@@ -382,7 +382,7 @@ fun LazyListScope.toolsSettingsTab(
                             MoneyFormat.parseToCents(threadRate) ?: 100_00L
                         )
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ElectricBlue),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                     modifier = Modifier.weight(0.85f).heightIn(min = 48.dp)
                 ) { Text(settingsLanguageText(state.settings.language, "save_rate"), maxLines = 1) }
@@ -543,7 +543,7 @@ fun LazyListScope.toolsSettingsTab(
                             roundedPreview -> listOf(Icons.Rounded.Home, Icons.Rounded.AccountBalanceWallet, Icons.Rounded.ContentCut, Icons.Rounded.BarChart, Icons.Rounded.Settings)
                             else -> listOf(Icons.Rounded.Home, Icons.Outlined.AccountBalanceWallet, Icons.Rounded.ContentCut, Icons.Outlined.BarChart, Icons.Rounded.Settings)
                         }
-                        val previewColors = listOf(ElectricBlue, IncomeGreen, ExpenseRed, GoldAccent, MaterialTheme.colorScheme.tertiary)
+                        val previewColors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.onSurfaceVariant, MaterialTheme.colorScheme.outline)
                         previewIcons.forEachIndexed { index, icon ->
                             Icon(icon, contentDescription = null, tint = previewColors[index], modifier = Modifier.size(27.dp))
                         }
