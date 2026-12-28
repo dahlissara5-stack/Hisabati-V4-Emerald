@@ -261,7 +261,7 @@ fun ScreenTitleBanner(
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFEAF4FF),
+                    color = Color(0xFFE8DDBF),
                     maxLines = 2
                 )
                 Box(
@@ -269,7 +269,7 @@ fun ScreenTitleBanner(
                         .width(38.dp)
                         .height(3.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(Color(0xFFBFEBDD))
+                        .background(MaterialTheme.colorScheme.tertiary)
                 )
             }
         }
@@ -312,9 +312,9 @@ fun PhotographicScreenBanner(
                     .background(
                         Brush.horizontalGradient(
                             colors = listOf(
-                                Color(0x990F172A),
-                                Color(0x990F172A),
-                                Color(0x800F172A)
+                                Color(0x99090704),
+                                Color(0x99090704),
+                                Color(0x80090704)
                             )
                         )
                     )
@@ -362,7 +362,7 @@ fun PhotographicScreenBanner(
                     Text(
                         subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFE0F1E9),
+                        color = Color(0xFFE8DDBF),
                         maxLines = 2
                     )
                     Box(
