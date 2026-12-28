@@ -318,7 +318,7 @@ fun SandooqiTheme(
     // Palette selection must never override the user's independent light/dark preference.
     val useDark = darkTheme
     val colorScheme = if (useDark) {
-        val darkTertiary = if (themeStyle == "emerald") Color(0xFFFBBF24) else if (themeStyle == "violet") Color(0xFFFFB020) else spec.darkPrimary
+        val darkTertiary = spec.darkPrimary
         darkColorScheme(
             primary = spec.darkPrimary,
             onPrimary = if (spec.darkPrimary.luminance() > 0.42f) Color(0xFF051E17) else Color.White,
@@ -330,8 +330,8 @@ fun SandooqiTheme(
             onSecondaryContainer = spec.darkOnSecondaryContainer,
             tertiary = darkTertiary,
             onTertiary = if (darkTertiary.luminance() > 0.42f) Color(0xFF1D1504) else Color.White,
-            tertiaryContainer = if (themeStyle == "emerald") Color(0xFF423009) else if (themeStyle == "violet") Color(0xFF49320A) else spec.darkContainer,
-            onTertiaryContainer = if (themeStyle == "emerald") Color(0xFFFEF3C7) else if (themeStyle == "violet") Color(0xFFFFE8B0) else Color(0xFFF1F5F9),
+            tertiaryContainer = spec.darkContainer,
+            onTertiaryContainer = spec.darkOnSecondaryContainer,
             background = DarkBg,
             onBackground = Color(0xFFF8FAFC),
             surface = DarkSurface,
@@ -355,10 +355,10 @@ fun SandooqiTheme(
             onSecondary = Color.White,
             secondaryContainer = spec.lightSecondaryContainer,
             onSecondaryContainer = spec.lightOnSecondaryContainer,
-            tertiary = if (themeStyle == "emerald") Color(0xFFB45309) else if (themeStyle == "violet") Color(0xFFF59E0B) else spec.lightPrimary,
+            tertiary = spec.lightPrimary,
             onTertiary = Color.White,
-            tertiaryContainer = if (themeStyle == "emerald") Color(0xFFFEF3C7) else if (themeStyle == "violet") Color(0xFFFFF1CC) else spec.lightContainer,
-            onTertiaryContainer = if (themeStyle == "emerald") Color(0xFF78350F) else if (themeStyle == "violet") Color(0xFF7A4300) else spec.headerStart,
+            tertiaryContainer = spec.lightContainer,
+            onTertiaryContainer = spec.lightOnSecondaryContainer,
             background = AppLightBg,
             onBackground = Color(0xFF0F172A),
             surface = PureWhiteCard,
