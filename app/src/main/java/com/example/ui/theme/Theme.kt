@@ -273,7 +273,7 @@ object SandooqiPalettes {
             else -> royalGold
         }
 
-    fun background(key: String, dark: Boolean): Color = when (key) {
+    fun background(key: String, dark: Boolean): Color = when (resolve(key).key) {
         "sapphire_cyan" -> if (dark) Color(0xFF071321) else Color(0xFFF0F8FF)
         "royal_silver" -> if (dark) Color(0xFF101827) else Color(0xFFF5F7FB)
         "plum_pink" -> if (dark) Color(0xFF100817) else Color(0xFFFFF5FC)
@@ -283,7 +283,7 @@ object SandooqiPalettes {
         else -> if (dark) DarkBg else AppLightBg
     }
 
-    fun surface(key: String, dark: Boolean): Color = when (key) {
+    fun surface(key: String, dark: Boolean): Color = when (resolve(key).key) {
         "sapphire_cyan" -> if (dark) Color(0xFF10243A) else Color.White
         "royal_silver" -> if (dark) Color(0xFF1B2638) else Color.White
         "plum_pink" -> if (dark) Color(0xFF24132D) else Color.White
@@ -293,7 +293,7 @@ object SandooqiPalettes {
         else -> if (dark) DarkSurface else PureWhiteCard
     }
 
-    fun surfaceVariant(key: String, dark: Boolean): Color = when (key) {
+    fun surfaceVariant(key: String, dark: Boolean): Color = when (resolve(key).key) {
         "sapphire_cyan" -> if (dark) Color(0xFF18344F) else Color(0xFFDCEFFA)
         "royal_silver" -> if (dark) Color(0xFF29364A) else Color(0xFFE7EDF5)
         "plum_pink" -> if (dark) Color(0xFF3A1D45) else Color(0xFFF8E8F7)
@@ -303,7 +303,7 @@ object SandooqiPalettes {
         else -> if (dark) DarkSurfaceVariant else SoftSlateSurface
     }
 
-    fun outline(key: String, dark: Boolean): Color = when (key) {
+    fun outline(key: String, dark: Boolean): Color = when (resolve(key).key) {
         "sapphire_cyan" -> if (dark) Color(0xFF27618C) else Color(0xFFB7D7EC)
         "royal_silver" -> if (dark) Color(0xFF52657F) else Color(0xFFCAD5E3)
         "plum_pink" -> if (dark) Color(0xFF754080) else Color(0xFFE7C7E6)
