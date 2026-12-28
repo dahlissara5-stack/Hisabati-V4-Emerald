@@ -362,7 +362,7 @@ fun PhotographicScreenBanner(
                     Text(
                         subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFE8DDBF),
+                        color = scheme.tertiary,
                         maxLines = 2
                     )
                     Box(
