@@ -9,6 +9,7 @@ on:
       - fix/month-close-deficit-carryover
       - feature/automatic-drive-backup
       - design/royal-visual-refresh
+      - design/royal3-seven-nav-themes
       - feature/smart-debt-management-center
   workflow_dispatch:
 
