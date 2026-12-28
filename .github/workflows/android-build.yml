@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [ "integration/emerald-consolidated", "release/royal3-2.73-official-rebuild" ]
   push:
-    branches: [ "main", "master", "fix/light-home-dashboard", "feat/machine-hours-quick-add", "design/futuristic-3d-refresh", "feature/bills-subscriptions", "integration/emerald-consolidated", "feature/comprehensive-sewing-workshop", "fix/family-budget-follow-income", "fix/family-budget-available-balance", "design/full-app-visual-redesign", "feature/automatic-drive-backup", "design/royal-visual-refresh" ]
+    branches: [ "main", "master", "fix/light-home-dashboard", "feat/machine-hours-quick-add", "design/futuristic-3d-refresh", "feature/bills-subscriptions", "integration/emerald-consolidated", "feature/comprehensive-sewing-workshop", "fix/family-budget-follow-income", "fix/family-budget-available-balance", "design/full-app-visual-redesign", "feature/automatic-drive-backup", "design/royal-visual-refresh", "design/royal3-seven-nav-themes" ]
 
 permissions:
   contents: read
