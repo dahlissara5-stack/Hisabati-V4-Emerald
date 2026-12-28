@@ -187,7 +187,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             Spacer(Modifier.height(4.dp))
             Text(
                 text = "دهليس يوسف",
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold
             )
