@@ -390,6 +390,7 @@ private fun HomeScreenModern(
     state: SandooqiUiState,
     viewModel: SandooqiViewModel
 ) {
+    val visualIdentity = LocalSandooqiVisualIdentity.current
     val privacy = state.settings.privacyMode
     val rep = state.currentReport
     val accountBalancesCents = rep.family.balanceCents + rep.sewing.balanceCents
@@ -670,7 +671,7 @@ private fun HomeScreenModern(
                 ) {
                     Surface(
                         modifier = Modifier.weight(1f).then(if (privacy) Modifier.blur(7.dp) else Modifier),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                         color = MaterialTheme.colorScheme.error.copy(alpha = 0.075f),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.18f))
                     ) {
@@ -781,7 +782,7 @@ private fun HomeScreenModern(
                 }
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(visualIdentity.cardRadius.dp),
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
                 ) {
@@ -1094,7 +1095,7 @@ private fun HomeScreenModern(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = SandooqiGlyphShape(visualIdentity),
                                     color = accent.copy(alpha = 0.12f)
                                 ) {
                                     Icon(
