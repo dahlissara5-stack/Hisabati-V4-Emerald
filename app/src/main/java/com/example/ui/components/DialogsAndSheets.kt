@@ -40,6 +40,7 @@ import com.example.domain.VoiceEntryMode
 import com.example.domain.VoiceParser
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SearchHit
 
@@ -87,7 +88,7 @@ fun VoiceEntryDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = RoundedCornerShape(LocalSandooqiVisualIdentity.current.cardRadius.dp),
         tonalElevation = 6.dp,
         title = {
             Row(
@@ -236,7 +237,7 @@ fun GlobalSearchDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = RoundedCornerShape(LocalSandooqiVisualIdentity.current.cardRadius.dp),
         tonalElevation = 6.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -276,7 +277,7 @@ fun GlobalSearchDialog(
                     ) {
                         items(hits) { hit ->
                             Surface(
-                                shape = MaterialTheme.shapes.medium,
+                                shape = RoundedCornerShape(LocalSandooqiVisualIdentity.current.cardRadius.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant,
                                 tonalElevation = 1.dp,
                                 shadowElevation = 2.dp,
@@ -332,7 +333,7 @@ fun MonthCloseDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = RoundedCornerShape(LocalSandooqiVisualIdentity.current.cardRadius.dp),
         tonalElevation = 6.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
