@@ -403,7 +403,7 @@ fun SandooqiBottomNav(
     val scheme = MaterialTheme.colorScheme
     val lightNav = scheme.background.luminance() > 0.5f
     val dockColor = scheme.surface.copy(alpha = 0.97f)
-    val dockBorder = scheme.outlineVariant.copy(alpha = 0.8f)
+    val dockBorder = scheme.tertiary.copy(alpha = 0.82f)
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -524,16 +524,8 @@ private fun NavPrimaryItem(
     onClick: () -> Unit
 ) {
     val label = bottomNavLabel(tab, language)
-    val accent = when (tab) {
-        MainNavTab.HOME -> MaterialTheme.colorScheme.primary
-        MainNavTab.TREASURY -> MaterialTheme.colorScheme.secondary
-        MainNavTab.EXPENSES -> MaterialTheme.colorScheme.error
-        MainNavTab.SEWING -> MaterialTheme.colorScheme.tertiary
-        MainNavTab.REPORTS -> MaterialTheme.colorScheme.primary
-        MainNavTab.TOOLS -> MaterialTheme.colorScheme.tertiary
-        MainNavTab.DEBTS -> MaterialTheme.colorScheme.error
-        MainNavTab.BUDGET -> MaterialTheme.colorScheme.secondary
-    }
+    // The reference navigation uses one restrained gold accent across every destination.
+    val accent = MaterialTheme.colorScheme.tertiary
     val icon = tabIcon(tab, selected, iconStyle)
     Surface(
         onClick = onClick,
