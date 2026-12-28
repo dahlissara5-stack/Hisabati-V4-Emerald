@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
+import com.example.ui.theme.LocalSandooqiVisualIdentity
 
 /**
  * Lightweight Liquid Glass container.
@@ -27,7 +28,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun LiquidGlassPanel(
     modifier: Modifier = Modifier,
-    shape: RoundedCornerShape = RoundedCornerShape(26.dp),
+    shape: RoundedCornerShape = RoundedCornerShape(LocalSandooqiVisualIdentity.current.cardRadius.dp),
     content: @Composable BoxScope.() -> Unit
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
