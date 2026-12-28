@@ -721,7 +721,7 @@ fun LazyListScope.toolsSettingsTab(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         paletteRow.forEach { palette ->
-                            val selected = state.settings.themeStyle == palette.key
+                            val selected = SandooqiPalettes.resolve(state.settings.themeStyle).key == palette.key
                             Surface(
                                 onClick = { viewModel.setThemeStyle(palette.key) },
                                 modifier = Modifier.weight(1f).testTag("theme_palette_${palette.key}"),
@@ -768,23 +768,6 @@ fun LazyListScope.toolsSettingsTab(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text(settingsLanguageText(state.settings.language, "contrast_label"), style = MaterialTheme.typography.labelMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                FilterChip(
-                    selected = state.settings.themeStyle == "mono-white",
-                    onClick = { viewModel.setThemeStyle("mono-white") },
-                    label = { Text(settingsLanguageText(state.settings.language, "white_black")) },
-                    leadingIcon = { Icon(Icons.Rounded.LightMode, contentDescription = null) },
-                    modifier = Modifier.weight(1f)
-                )
-                FilterChip(
-                    selected = state.settings.themeStyle == "mono-black",
-                    onClick = { viewModel.setThemeStyle("mono-black") },
-                    label = { Text(settingsLanguageText(state.settings.language, "black_white")) },
-                    leadingIcon = { Icon(Icons.Rounded.DarkMode, contentDescription = null) },
-                    modifier = Modifier.weight(1f)
-                )
-            }
             Spacer(Modifier.height(8.dp))
             Text(settingsLanguageText(state.settings.language, "font_label"), style = MaterialTheme.typography.labelMedium)
             Row(
