@@ -413,7 +413,25 @@ fun SandooqiBottomNav(
     }
     val lightNav = scheme.background.luminance() > 0.5f
     val dockColor = scheme.surface.copy(alpha = 0.97f)
-    val dockBorder = scheme.tertiary.copy(alpha = 0.82f)
+    val dockBorder = scheme.tertiary.copy(alpha = if (themeKey == "charcoal") 0.48f else 0.82f)
+    val quickAddShape = when (themeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(18.dp)
+        "royal_silver" -> RoundedCornerShape(14.dp)
+        "plum_pink" -> RoundedCornerShape(20.dp)
+        "charcoal" -> RoundedCornerShape(10.dp)
+        "teal" -> RoundedCornerShape(16.dp)
+        "turquoise_coral" -> CircleShape
+        else -> CircleShape
+    }
+    val quickAddBrush = when (themeKey) {
+        "sapphire_cyan" -> Brush.linearGradient(listOf(scheme.primary, scheme.secondary, scheme.tertiary))
+        "royal_silver" -> Brush.linearGradient(listOf(scheme.primary, scheme.secondary, scheme.surfaceVariant))
+        "plum_pink" -> Brush.linearGradient(listOf(scheme.primary, scheme.tertiary, scheme.secondary))
+        "charcoal" -> Brush.linearGradient(listOf(scheme.surfaceVariant, scheme.primary, scheme.secondary))
+        "teal" -> Brush.linearGradient(listOf(scheme.primary, scheme.tertiary, scheme.secondary))
+        "turquoise_coral" -> Brush.linearGradient(listOf(scheme.primary, scheme.secondary, scheme.tertiary))
+        else -> Brush.linearGradient(listOf(scheme.secondary, scheme.primary, scheme.tertiary))
+    }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -478,7 +496,7 @@ fun SandooqiBottomNav(
                             modifier = Modifier
                                 .size(56.dp)
                                 .offset(y = (-5).dp),
-                            shape = CircleShape,
+                            shape = quickAddShape,
                             color = scheme.secondary,
                             contentColor = scheme.onSecondary,
                             shadowElevation = 9.dp,
@@ -486,9 +504,7 @@ fun SandooqiBottomNav(
                         ) {
                             Box(
                                 modifier = Modifier.background(
-                                    Brush.linearGradient(
-                                        listOf(scheme.secondary, scheme.primary, scheme.tertiary)
-                                    )
+                                    quickAddBrush
                                 ),
                                 contentAlignment = Alignment.Center
                             ) {
