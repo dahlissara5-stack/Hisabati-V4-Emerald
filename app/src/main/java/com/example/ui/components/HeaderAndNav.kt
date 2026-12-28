@@ -412,7 +412,24 @@ fun SandooqiBottomNav(
         else -> RoundedCornerShape(30.dp)
     }
     val lightNav = scheme.background.luminance() > 0.5f
-    val dockColor = scheme.surface.copy(alpha = 0.97f)
+    val dockColor = when (themeKey) {
+        "sapphire_cyan" -> scheme.surface.copy(alpha = 0.96f)
+        "royal_silver" -> scheme.surfaceVariant.copy(alpha = 0.88f)
+        "plum_pink" -> scheme.surface.copy(alpha = 0.94f)
+        "charcoal" -> scheme.surfaceVariant.copy(alpha = 0.96f)
+        "teal" -> scheme.surface.copy(alpha = 0.98f)
+        "turquoise_coral" -> scheme.surface.copy(alpha = 0.93f)
+        else -> scheme.surface.copy(alpha = 0.97f)
+    }
+    val dockHeight = when (themeKey) {
+        "sapphire_cyan" -> 74.dp
+        "royal_silver" -> 72.dp
+        "plum_pink" -> 78.dp
+        "charcoal" -> 70.dp
+        "teal" -> 74.dp
+        "turquoise_coral" -> 78.dp
+        else -> 76.dp
+    }
     val dockBorder = scheme.tertiary.copy(alpha = if (themeKey == "charcoal") 0.48f else 0.82f)
     val quickAddShape = when (themeKey) {
         "sapphire_cyan" -> RoundedCornerShape(18.dp)
@@ -445,8 +462,8 @@ fun SandooqiBottomNav(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(76.dp)
-                .padding(horizontal = 5.dp, vertical = 5.dp),
+                .height(dockHeight)
+                .padding(horizontal = 5.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -487,7 +504,7 @@ fun SandooqiBottomNav(
                         .weight(1f)
                         .height(66.dp)
                         .testTag("nav_quick_add_button"),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = quickAddShape,
                     color = Color.Transparent,
                     shadowElevation = 0.dp
                 ) {
