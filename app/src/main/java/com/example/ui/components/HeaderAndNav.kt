@@ -667,6 +667,26 @@ private fun NavPrimaryItem(
                         .background(scheme.primary)
                 )
             }
+            if (selected && themeKey == "teal") {
+                Box(
+                    Modifier.align(Alignment.BottomCenter)
+                        .padding(bottom = 3.dp)
+                        .width(24.dp)
+                        .height(3.dp)
+                        .clip(CircleShape)
+                        .background(scheme.tertiary)
+                )
+            }
+            if (selected && themeKey == "royal_gold") {
+                Box(
+                    Modifier.align(Alignment.BottomCenter)
+                        .padding(bottom = 3.dp)
+                        .width(18.dp)
+                        .height(3.dp)
+                        .clip(CircleShape)
+                        .background(scheme.tertiary)
+                )
+            }
             Column(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 1.dp, vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
