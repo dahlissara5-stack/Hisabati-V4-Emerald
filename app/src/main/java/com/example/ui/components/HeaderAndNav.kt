@@ -611,24 +611,28 @@ private fun NavPrimaryItem(
         "turquoise_coral" -> CircleShape
         else -> RoundedCornerShape(11.dp)
     }
+    // Keep inactive destinations visually quiet. The active destination gets
+    // one clear, theme-specific tile instead of seven competing icon bubbles.
     val selectedFill = when (themeKey) {
-        "sapphire_cyan" -> scheme.primary.copy(alpha = 0.15f)
-        "royal_silver" -> scheme.surfaceVariant.copy(alpha = 0.92f)
-        "plum_pink" -> scheme.tertiary.copy(alpha = 0.13f)
-        "charcoal" -> scheme.primary.copy(alpha = 0.12f)
-        "teal" -> scheme.tertiary.copy(alpha = 0.16f)
-        "turquoise_coral" -> scheme.secondary.copy(alpha = 0.14f)
-        else -> accent.copy(alpha = 0.13f)
+        "sapphire_cyan" -> scheme.primary.copy(alpha = 0.16f)
+        "royal_silver" -> scheme.surfaceVariant.copy(alpha = 0.98f)
+        "plum_pink" -> scheme.tertiary.copy(alpha = 0.18f)
+        "charcoal" -> scheme.primary.copy(alpha = 0.18f)
+        "teal" -> scheme.tertiary.copy(alpha = 0.20f)
+        "turquoise_coral" -> scheme.secondary.copy(alpha = 0.18f)
+        else -> accent.copy(alpha = 0.17f)
     }
-    val iconFill = when (themeKey) {
-        "sapphire_cyan" -> if (selected) scheme.primary else scheme.primary.copy(alpha = 0.10f)
-        "royal_silver" -> if (selected) scheme.primary.copy(alpha = 0.16f) else scheme.surfaceVariant
-        "plum_pink" -> if (selected) scheme.primary.copy(alpha = 0.22f) else scheme.tertiary.copy(alpha = 0.09f)
-        "charcoal" -> if (selected) scheme.primary.copy(alpha = 0.20f) else scheme.surfaceVariant.copy(alpha = 0.72f)
-        "teal" -> if (selected) scheme.tertiary.copy(alpha = 0.24f) else scheme.tertiary.copy(alpha = 0.08f)
-        "turquoise_coral" -> if (selected) scheme.secondary.copy(alpha = 0.22f) else scheme.secondary.copy(alpha = 0.09f)
-        else -> if (selected) accent.copy(alpha = 0.18f) else accent.copy(alpha = 0.09f)
-    }
+    val iconFill = if (selected) {
+        when (themeKey) {
+            "sapphire_cyan" -> scheme.primary.copy(alpha = 0.20f)
+            "royal_silver" -> scheme.surface
+            "plum_pink" -> scheme.tertiary.copy(alpha = 0.24f)
+            "charcoal" -> scheme.primary.copy(alpha = 0.22f)
+            "teal" -> scheme.tertiary.copy(alpha = 0.25f)
+            "turquoise_coral" -> scheme.secondary.copy(alpha = 0.24f)
+            else -> accent.copy(alpha = 0.22f)
+        }
+    } else Color.Transparent
     val iconTint = when (themeKey) {
         "sapphire_cyan" -> if (selected) scheme.onPrimary else scheme.primary
         "royal_silver" -> if (selected) scheme.primary else scheme.onSurfaceVariant
@@ -671,46 +675,6 @@ private fun NavPrimaryItem(
         tonalElevation = 0.dp
     ) {
         Box(Modifier.fillMaxSize()) {
-            if (selected && themeKey == "plum_pink") {
-                Box(
-                    Modifier.align(Alignment.TopCenter)
-                        .padding(top = 2.dp)
-                        .width(22.dp)
-                        .height(3.dp)
-                        .clip(CircleShape)
-                        .background(scheme.tertiary)
-                )
-            }
-            if (selected && themeKey == "charcoal") {
-                Box(
-                    Modifier.align(Alignment.CenterStart)
-                        .padding(start = 2.dp)
-                        .width(3.dp)
-                        .height(25.dp)
-                        .clip(CircleShape)
-                        .background(scheme.primary)
-                )
-            }
-            if (selected && themeKey == "teal") {
-                Box(
-                    Modifier.align(Alignment.BottomCenter)
-                        .padding(bottom = 3.dp)
-                        .width(24.dp)
-                        .height(3.dp)
-                        .clip(CircleShape)
-                        .background(scheme.tertiary)
-                )
-            }
-            if (selected && themeKey == "royal_gold") {
-                Box(
-                    Modifier.align(Alignment.BottomCenter)
-                        .padding(bottom = 3.dp)
-                        .width(18.dp)
-                        .height(3.dp)
-                        .clip(CircleShape)
-                        .background(scheme.tertiary)
-                )
-            }
             Column(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 1.dp, vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -718,7 +682,7 @@ private fun NavPrimaryItem(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(if (selected) 31.dp else 29.dp)
+                        .size(if (selected) 42.dp else 29.dp)
                         .clip(iconShape)
                         .background(iconFill)
                         .then(
@@ -732,7 +696,7 @@ private fun NavPrimaryItem(
                         imageVector = icon,
                         contentDescription = label,
                         tint = iconTint,
-                        modifier = Modifier.size(if (selected) 21.dp else 20.dp)
+                        modifier = Modifier.size(if (selected) 23.dp else 20.dp)
                     )
                 }
                 Spacer(Modifier.height(3.dp))
@@ -740,7 +704,7 @@ private fun NavPrimaryItem(
                     text = label,
                     color = labelTint,
                     fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                    fontSize = if (themeKey == "charcoal") 9.sp else 9.5.sp,
+                    fontSize = if (themeKey == "charcoal") 9.5.sp else 10.sp,
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis
