@@ -230,6 +230,16 @@ fun ScreenTitleBanner(
         label = "screen_banner_icon_breathe"
     )
     val bannerScheme = MaterialTheme.colorScheme
+    val bannerThemeKey = LocalSandooqiThemeKey.current
+    val bannerShape = when (bannerThemeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(topStart = 30.dp, topEnd = 14.dp, bottomEnd = 30.dp, bottomStart = 14.dp)
+        "royal_silver" -> RoundedCornerShape(16.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomEnd = 12.dp, bottomStart = 32.dp)
+        "charcoal" -> RoundedCornerShape(11.dp)
+        "teal" -> RoundedCornerShape(21.dp)
+        "turquoise_coral" -> RoundedCornerShape(topStart = 30.dp, topEnd = 12.dp, bottomEnd = 30.dp, bottomStart = 12.dp)
+        else -> RoundedCornerShape(24.dp)
+    }
     val bannerColors = listOf(
         bannerScheme.primary,
         bannerScheme.secondary,
@@ -241,7 +251,7 @@ fun ScreenTitleBanner(
         end = Offset(x = 900f + phase * 420f, y = 620f + phase * 180f)
     )
     Surface(
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = bannerShape,
         color = Color.Transparent,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
@@ -896,6 +906,16 @@ fun SandooqiActionButton(
     content: @Composable RowScope.() -> Unit
 ) {
     val actionColor = if (destructive) ExpenseRed else MaterialTheme.colorScheme.primary
+    val actionThemeKey = LocalSandooqiThemeKey.current
+    val actionShape = when (actionThemeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(20.dp)
+        "royal_silver" -> RoundedCornerShape(10.dp)
+        "plum_pink" -> RoundedCornerShape(24.dp)
+        "charcoal" -> RoundedCornerShape(9.dp)
+        "teal" -> RoundedCornerShape(15.dp)
+        "turquoise_coral" -> RoundedCornerShape(21.dp)
+        else -> RoundedCornerShape(16.dp)
+    }
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
@@ -913,7 +933,7 @@ fun SandooqiActionButton(
                 scaleX = pressScale
                 scaleY = pressScale
             },
-        shape = RoundedCornerShape(16.dp),
+        shape = actionShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = actionColor,
             contentColor = Color.White,
