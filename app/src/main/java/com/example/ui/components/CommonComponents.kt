@@ -62,50 +62,76 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardShape = RoundedCornerShape(24.dp)
-    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val resolvedBorder = if (borderColor == MaterialTheme.colorScheme.outline) {
-        MaterialTheme.colorScheme.outline.copy(alpha = if (lightSurface) 0.62f else 0.72f)
-    } else {
-        borderColor
-    }
     val scheme = MaterialTheme.colorScheme
-    val royalEdge = Brush.linearGradient(
-        if (lightSurface) {
-            listOf(
-                scheme.primary.copy(alpha = 0.88f),
-                scheme.secondary.copy(alpha = 0.82f),
-                scheme.tertiary.copy(alpha = 0.88f),
-                scheme.primary.copy(alpha = 0.88f)
-            )
-        } else {
-            listOf(
-                scheme.primary.copy(alpha = 0.72f),
-                scheme.secondary.copy(alpha = 0.68f),
-                scheme.tertiary.copy(alpha = 0.72f),
-                scheme.primary.copy(alpha = 0.72f)
-            )
+    val themeKey = LocalSandooqiThemeKey.current
+    val lightSurface = scheme.background.luminance() > 0.5f
+
+    // Each theme has its own card silhouette, not just a recoloured border.
+    val corner = when (themeKey) {
+        "sapphire_cyan" -> 28.dp
+        "royal_silver" -> 17.dp
+        "plum_pink" -> 30.dp
+        "charcoal" -> 14.dp
+        "teal" -> 21.dp
+        "turquoise_coral" -> 26.dp
+        else -> 23.dp
+    }
+    val cardShape = RoundedCornerShape(
+        topStart = corner,
+        topEnd = when (themeKey) {
+            "royal_silver", "charcoal" -> 10.dp
+            "turquoise_coral" -> 18.dp
+            else -> corner
+        },
+        bottomEnd = corner,
+        bottomStart = when (themeKey) {
+            "royal_silver" -> 10.dp
+            "plum_pink" -> 18.dp
+            else -> corner
         }
     )
+    val edgeColors = when (themeKey) {
+        "sapphire_cyan" -> listOf(Color(0xFF155EAA), Color(0xFF22D3EE), Color(0xFF7DD3FC))
+        "royal_silver" -> listOf(Color(0xFF64748B), Color(0xFFCBD5E1), Color(0xFF3B82F6))
+        "plum_pink" -> listOf(Color(0xFF9333EA), Color(0xFF22D3EE), Color(0xFFC084FC))
+        "charcoal" -> listOf(Color(0xFF334155), Color(0xFF64748B), Color(0xFF60A5FA))
+        "teal" -> listOf(Color(0xFF8A5A00), Color(0xFFFFC857), Color(0xFF334155))
+        "turquoise_coral" -> listOf(Color(0xFF7C3AED), Color(0xFF22D3EE), Color(0xFFA78BFA))
+        else -> listOf(Color(0xFF8A641C), Color(0xFFFFD56A), Color(0xFFB88724))
+    }
+    val edgeBrush = Brush.linearGradient(
+        edgeColors.map { it.copy(alpha = if (lightSurface) 0.82f else 0.72f) }
+    )
+    val resolvedBorder = if (borderColor == scheme.outline) {
+        scheme.outline.copy(alpha = if (lightSurface) 0.72f else 0.82f)
+    } else borderColor
+    val shadow = when (themeKey) {
+        "plum_pink", "turquoise_coral" -> if (lightSurface) 13.dp else 7.dp
+        "charcoal", "royal_silver" -> if (lightSurface) 7.dp else 3.dp
+        else -> if (lightSurface) 10.dp else 5.dp
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(if (lightSurface) 11.dp else 5.dp, cardShape)
-            .background(royalEdge, cardShape)
-            .padding(1.dp)
+            .shadow(shadow, cardShape)
+            .background(edgeBrush, cardShape)
+            .padding(if (themeKey == "charcoal") 0.7.dp else 1.2.dp)
     ) {
         Surface(
             shape = cardShape,
             color = containerColor,
             tonalElevation = if (lightSurface) 2.dp else 1.dp,
             shadowElevation = 0.dp,
-            border = BorderStroke(0.7.dp, resolvedBorder),
+            border = BorderStroke(if (themeKey == "charcoal") 0.5.dp else 0.8.dp, resolvedBorder),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 17.dp, vertical = 16.dp)
+                    .padding(
+                        horizontal = if (themeKey == "charcoal") 15.dp else 17.dp,
+                        vertical = if (themeKey == "royal_silver") 14.dp else 16.dp
+                    )
                     .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)),
                 content = content
             )
