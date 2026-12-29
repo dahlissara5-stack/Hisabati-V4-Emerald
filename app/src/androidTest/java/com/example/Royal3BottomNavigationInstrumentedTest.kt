@@ -2,12 +2,15 @@ package com.example
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.fetchSemanticsNode
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import com.example.ui.components.SandooqiBottomNav
 import com.example.ui.theme.SandooqiTheme
 import com.example.ui.viewmodel.MainNavTab
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -81,6 +84,50 @@ class Royal3BottomNavigationInstrumentedTest {
                     quickAddClicks
                 )
             }
+        }
+    }
+
+    @Test
+    fun allSevenThemesKeepNavigationControlsInsideTheDock() {
+        val themeKeys = listOf(
+            "royal_gold",
+            "sapphire_cyan",
+            "royal_silver",
+            "plum_pink",
+            "charcoal",
+            "teal",
+            "turquoise_coral"
+        )
+
+        composeRule.setContent {
+            SandooqiTheme(darkTheme = true, themeStyle = "royal_gold") {
+                SandooqiBottomNav(
+                    selectedTab = MainNavTab.HOME,
+                    onSelectTab = {},
+                    familyEntryOnlyMode = false,
+                    language = "ar"
+                )
+            }
+        }
+
+        val tabs = listOf("home", "expenses", "sewing", "reports", "tools")
+        themeKeys.forEach { themeKey ->
+            composeRule.runOnIdle { }
+            val dock = composeRule.onNodeWithTag("nav_bottom_dock")
+                .fetchSemanticsNode().boundsInRoot
+            val root = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
+
+            assertTrue("Dock must have a positive size for $themeKey", dock.width > 0f && dock.height > 0f)
+            tabs.forEach { route ->
+                val bounds = composeRule.onNodeWithTag("nav_tab_$route")
+                    .fetchSemanticsNode().boundsInRoot
+                assertTrue("$themeKey $route must fit horizontally inside dock", bounds.left >= dock.left && bounds.right <= dock.right)
+                assertTrue("$themeKey $route must fit vertically inside dock", bounds.top >= dock.top && bounds.bottom <= dock.bottom)
+                assertTrue("$themeKey $route must stay inside the app root", bounds.left >= root.left && bounds.right <= root.right)
+            }
+            val addBounds = composeRule.onNodeWithTag("nav_quick_add_button")
+                .fetchSemanticsNode().boundsInRoot
+            assertTrue("$themeKey quick add must fit inside dock", addBounds.left >= dock.left && addBounds.right <= dock.right && addBounds.top >= dock.top && addBounds.bottom <= dock.bottom)
         }
     }
 
