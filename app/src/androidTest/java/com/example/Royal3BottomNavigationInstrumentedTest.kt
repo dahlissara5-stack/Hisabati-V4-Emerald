@@ -83,4 +83,49 @@ class Royal3BottomNavigationInstrumentedTest {
             }
         }
     }
+
+    @Test
+    fun familyEntryModeKeepsFinanceTabUsableAcrossAllSevenThemes() {
+        val themeKeys = listOf(
+            "royal_gold",
+            "sapphire_cyan",
+            "royal_silver",
+            "plum_pink",
+            "charcoal",
+            "teal",
+            "turquoise_coral"
+        )
+        val activeTheme = mutableStateOf(themeKeys.first())
+        val selectedTab = mutableStateOf(MainNavTab.HOME)
+
+        composeRule.setContent {
+            SandooqiTheme(
+                darkTheme = true,
+                themeStyle = activeTheme.value
+            ) {
+                SandooqiBottomNav(
+                    selectedTab = selectedTab.value,
+                    onSelectTab = { selectedTab.value = it },
+                    familyEntryOnlyMode = true,
+                    language = "ar"
+                )
+            }
+        }
+
+        themeKeys.forEach { themeKey ->
+            composeRule.runOnIdle {
+                activeTheme.value = themeKey
+                selectedTab.value = MainNavTab.HOME
+            }
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("nav_tab_expenses").performClick()
+            composeRule.runOnIdle {
+                assertEquals(
+                    "Family entry mode should select Finance for theme $themeKey",
+                    MainNavTab.EXPENSES,
+                    selectedTab.value
+                )
+            }
+        }
+    }
 }
