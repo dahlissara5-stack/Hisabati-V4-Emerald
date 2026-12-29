@@ -69,6 +69,13 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     var showDashboardDetails by remember { mutableStateOf(false) }
     val isDarkDashboard = state.settings.darkMode
     val dashboardBackground = MaterialTheme.colorScheme.background
+    val dashboardBackdrop = Brush.verticalGradient(
+        listOf(
+            dashboardBackground,
+            MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+            dashboardBackground
+        )
+    )
     val activePalette = SandooqiPalettes.resolve(state.settings.themeStyle)
     val dashboardThemeKey = com.example.ui.theme.LocalSandooqiThemeKey.current
     val dashboardHeroShape = when (dashboardThemeKey) {
@@ -161,7 +168,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     }.distinct()
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        modifier = Modifier.fillMaxSize().background(dashboardBackdrop),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
