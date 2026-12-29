@@ -31,6 +31,11 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -513,6 +518,10 @@ fun SandooqiBottomNav(
                     modifier = Modifier
                         .weight(1f)
                         .height(66.dp)
+                        .semantics {
+                            contentDescription = if (language == "en") "Add" else if (language == "fr") "Ajouter" else "إضافة"
+                            role = Role.Button
+                        }
                         .testTag("nav_quick_add_button"),
                     shape = quickAddShape,
                     color = Color.Transparent,
@@ -645,6 +654,11 @@ private fun NavPrimaryItem(
         onClick = onClick,
         modifier = modifier
             .height(64.dp)
+            .semantics {
+                contentDescription = label
+                role = Role.Tab
+                selected = selected
+            }
             .testTag("nav_tab_${tab.route}"),
         shape = itemShape,
         color = if (selected) selectedFill else Color.Transparent,
