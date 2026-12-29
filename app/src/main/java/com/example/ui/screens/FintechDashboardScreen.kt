@@ -124,6 +124,15 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             activePalette.lightSecondary
         )
     }
+    val dashboardSectionShape = when (dashboardThemeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(26.dp)
+        "royal_silver" -> RoundedCornerShape(13.dp)
+        "plum_pink" -> RoundedCornerShape(28.dp)
+        "charcoal" -> RoundedCornerShape(10.dp)
+        "teal" -> RoundedCornerShape(19.dp)
+        "turquoise_coral" -> RoundedCornerShape(25.dp)
+        else -> RoundedCornerShape(22.dp)
+    }
     val openOrders = state.orders.filter { !it.isCancelled }
     val activeOrders = openOrders.count { !it.isDone }
     val completedOrders = openOrders.count { it.isDone }
@@ -435,7 +444,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
-                shape = MaterialTheme.shapes.medium,
+                shape = dashboardSectionShape,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                 tonalElevation = 1.dp,
                 shadowElevation = 3.dp
@@ -500,7 +509,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             DashboardSmartAdvisor(insights = dashboardAdvisorInsights, privacy = state.settings.privacyMode)
         }
         item {
-            DashboardGlassCard(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
+            DashboardGlassCard(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = dashboardSectionShape,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 0.dp) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -541,7 +550,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
-                shape = RoundedCornerShape(16.dp),
+                shape = dashboardSectionShape,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                 tonalElevation = 0.dp
             ) {
@@ -590,7 +599,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                 DashboardGlassCard(
                     modifier = Modifier.fillMaxWidth(),
                     color = dashboardSurface,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = dashboardSectionShape,
                     border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                     tonalElevation = 0.dp
                 ) {
@@ -625,7 +634,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         item {
             val overdueDebtGroups = state.creditorGroups.count { it.hasOverdue && it.remainingCents > 0L }
             val alertsCount = overdueOrders + overdueDebtGroups + state.overdueCustomerCount + state.lowStockMaterialsCount + state.dueTodayOrdersCount
-            DashboardGlassCard(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
+            DashboardGlassCard(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = dashboardSectionShape,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 0.dp) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -683,7 +692,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         }
         item {
             val latestTransactions = state.transactions.sortedByDescending { it.dateISO }.take(5)
-            DashboardGlassCard(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
+            DashboardGlassCard(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = dashboardSectionShape,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 0.dp) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -715,7 +724,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
-                shape = MaterialTheme.shapes.medium,
+                shape = dashboardSectionShape,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                 tonalElevation = 1.dp,
                 shadowElevation = 3.dp
@@ -739,7 +748,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
-                shape = MaterialTheme.shapes.medium,
+                shape = dashboardSectionShape,
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                 tonalElevation = 1.dp,
                 shadowElevation = 3.dp
