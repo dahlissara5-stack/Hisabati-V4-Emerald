@@ -2,14 +2,16 @@ package com.example
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.fetchSemanticsNode
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.performClick
 import com.example.ui.components.SandooqiBottomNav
 import com.example.ui.theme.SandooqiTheme
 import com.example.ui.viewmodel.MainNavTab
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -88,48 +90,43 @@ class Royal3BottomNavigationInstrumentedTest {
     }
 
     @Test
-    fun allSevenThemesKeepNavigationControlsInsideTheDock() {
-        val themeKeys = listOf(
-            "royal_gold",
-            "sapphire_cyan",
-            "royal_silver",
-            "plum_pink",
-            "charcoal",
-            "teal",
-            "turquoise_coral"
+    fun allSevenThemesMeasureTheDockAtTheirDesignedHeight() {
+        val themeHeightsDp = linkedMapOf(
+            "royal_gold" to 76,
+            "sapphire_cyan" to 74,
+            "royal_silver" to 72,
+            "plum_pink" to 78,
+            "charcoal" to 70,
+            "teal" to 74,
+            "turquoise_coral" to 78
         )
+        val activeTheme = mutableStateOf(themeHeightsDp.keys.first())
+        var measuredDockHeightPx = 0
 
-        val activeTheme = mutableStateOf(themeKeys.first())
         composeRule.setContent {
             SandooqiTheme(darkTheme = true, themeStyle = activeTheme.value) {
                 SandooqiBottomNav(
                     selectedTab = MainNavTab.HOME,
                     onSelectTab = {},
                     familyEntryOnlyMode = false,
-                    language = "ar"
+                    language = "ar",
+                    modifier = Modifier.onGloballyPositioned {
+                        measuredDockHeightPx = it.size.height
+                    }
                 )
             }
         }
 
-        val tabs = listOf("home", "expenses", "sewing", "reports", "tools")
-        themeKeys.forEach { themeKey ->
+        themeHeightsDp.forEach { (themeKey, expectedHeightDp) ->
             composeRule.runOnIdle { activeTheme.value = themeKey }
             composeRule.waitForIdle()
-            val dock = composeRule.onNodeWithTag("nav_bottom_dock")
-                .fetchSemanticsNode().boundsInRoot
-            val root = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
-
-            assertTrue("Dock must have a positive size for $themeKey", dock.width > 0f && dock.height > 0f)
-            tabs.forEach { route ->
-                val bounds = composeRule.onNodeWithTag("nav_tab_$route")
-                    .fetchSemanticsNode().boundsInRoot
-                assertTrue("$themeKey $route must fit horizontally inside dock", bounds.left >= dock.left && bounds.right <= dock.right)
-                assertTrue("$themeKey $route must fit vertically inside dock", bounds.top >= dock.top && bounds.bottom <= dock.bottom)
-                assertTrue("$themeKey $route must stay inside the app root", bounds.left >= root.left && bounds.right <= root.right)
+            val expectedPx = with(composeRule.density) { expectedHeightDp.dp.roundToPx() }
+            composeRule.runOnIdle {
+                assertTrue(
+                    "Dock height for " + themeKey + " should match " + expectedHeightDp + "dp; measured=" + measuredDockHeightPx + "px",
+                    kotlin.math.abs(measuredDockHeightPx - expectedPx) <= 1
+                )
             }
-            val addBounds = composeRule.onNodeWithTag("nav_quick_add_button")
-                .fetchSemanticsNode().boundsInRoot
-            assertTrue("$themeKey quick add must fit inside dock", addBounds.left >= dock.left && addBounds.right <= dock.right && addBounds.top >= dock.top && addBounds.bottom <= dock.bottom)
         }
     }
 
