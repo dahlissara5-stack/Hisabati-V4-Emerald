@@ -737,7 +737,7 @@ fun LazyListScope.toolsSettingsTab(
                                 onClick = { viewModel.setThemeStyle(palette.key) },
                                 modifier = Modifier.weight(1f).testTag("theme_palette_${palette.key}"),
                                 shape = RoundedCornerShape(15.dp),
-                                color = if (selected) palette.lightContainer.copy(alpha = 0.72f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                color = if (selected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
                                 tonalElevation = if (selected) 2.dp else 0.dp,
                                 shadowElevation = if (selected) 3.dp else 1.dp,
                                 border = androidx.compose.foundation.BorderStroke(
@@ -750,12 +750,29 @@ fun LazyListScope.toolsSettingsTab(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Box(
+                                    Column(
                                         modifier = Modifier
-                                            .size(width = 38.dp, height = 34.dp)
+                                            .size(width = 42.dp, height = 38.dp)
                                             .clip(RoundedCornerShape(10.dp))
-                                            .background(Brush.horizontalGradient(listOf(palette.lightPrimary, palette.lightSecondary)))
-                                    )
+                                            .background(Brush.linearGradient(listOf(palette.darkHeaderStart, palette.darkHeaderEnd)))
+                                            .padding(5.dp),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(3.dp))
+                                                .background(Brush.horizontalGradient(listOf(palette.headerStart, palette.headerEnd)))
+                                        )
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                        ) {
+                                            Box(Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(3.dp)).background(palette.lightPrimary))
+                                            Box(Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(3.dp)).background(palette.lightSecondary))
+                                        }
+                                    }
                                     Text(
                                         text = palette.label,
                                         modifier = Modifier.weight(1f),
