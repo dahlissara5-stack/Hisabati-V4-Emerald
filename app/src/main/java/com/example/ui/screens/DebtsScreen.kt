@@ -227,10 +227,10 @@ fun DebtsScreen(
 
     Column(modifier = Modifier.fillMaxSize().background(Brush.linearGradient(
             colors = listOf(
-                MaterialTheme.colorScheme.surface,
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.08f),
-                MaterialTheme.colorScheme.surface
+                MaterialTheme.colorScheme.background,
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                MaterialTheme.colorScheme.secondary.copy(alpha = 0.07f),
+                MaterialTheme.colorScheme.background
             )
         ))) {
         com.example.ui.components.FintechScreenHeader(
