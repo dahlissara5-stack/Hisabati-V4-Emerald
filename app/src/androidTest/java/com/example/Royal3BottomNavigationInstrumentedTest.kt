@@ -1,14 +1,17 @@
 package com.example
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsSelected
 import com.example.ui.components.SandooqiBottomNav
@@ -351,6 +354,72 @@ class Royal3BottomNavigationInstrumentedTest {
             composeRule.runOnIdle {
                 assertEquals(
                     "Accessible quick add should work for theme $themeKey",
+                    index + 1,
+                    quickAddClicks
+                )
+            }
+        }
+    }
+
+
+    @Test
+    fun rightToLeftLayoutKeepsNavigationAndQuickAddUsableAcrossAllThemes() {
+        val themeKeys = listOf(
+            "royal_gold",
+            "sapphire_cyan",
+            "royal_silver",
+            "plum_pink",
+            "charcoal",
+            "teal",
+            "turquoise_coral"
+        )
+        val tabs = listOf(
+            "home" to MainNavTab.HOME,
+            "expenses" to MainNavTab.EXPENSES,
+            "sewing" to MainNavTab.SEWING,
+            "reports" to MainNavTab.REPORTS,
+            "tools" to MainNavTab.TOOLS
+        )
+        val activeTheme = mutableStateOf(themeKeys.first())
+        val selectedTab = mutableStateOf(MainNavTab.HOME)
+        var quickAddClicks = 0
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                SandooqiTheme(darkTheme = true, themeStyle = activeTheme.value) {
+                    SandooqiBottomNav(
+                        selectedTab = selectedTab.value,
+                        onSelectTab = { selectedTab.value = it },
+                        familyEntryOnlyMode = false,
+                        language = "ar",
+                        onQuickAdd = { quickAddClicks++ }
+                    )
+                }
+            }
+        }
+
+        themeKeys.forEachIndexed { index, themeKey ->
+            composeRule.runOnIdle {
+                activeTheme.value = themeKey
+                selectedTab.value = MainNavTab.HOME
+            }
+            composeRule.waitForIdle()
+
+            tabs.forEach { (route, expectedTab) ->
+                composeRule.onNodeWithTag("nav_tab_$route").performClick()
+                composeRule.runOnIdle {
+                    assertEquals(
+                        "RTL layout should select $expectedTab for theme $themeKey",
+                        expectedTab,
+                        selectedTab.value
+                    )
+                }
+            }
+
+            composeRule.onNodeWithTag("nav_quick_add_button").performClick()
+            composeRule.runOnIdle {
+                assertEquals(
+                    "RTL quick add should work for theme $themeKey",
                     index + 1,
                     quickAddClicks
                 )
