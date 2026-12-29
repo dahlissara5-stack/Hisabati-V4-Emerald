@@ -19,10 +19,11 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
 /**
- * Lightweight Liquid Glass container.
+ * Lightweight theme-aware glass container.
  *
- * Uses translucent layered fills and a specular edge instead of a costly
- * backdrop blur, so it remains compatible with the app's minSdk 24 devices.
+ * The glass body and specular edge are derived from the active Material palette,
+ * so switching one of the seven app themes changes this shared surface as well.
+ * No backdrop blur is used, keeping the component lightweight on older devices.
  */
 @Composable
 fun LiquidGlassPanel(
@@ -30,17 +31,26 @@ fun LiquidGlassPanel(
     shape: RoundedCornerShape = RoundedCornerShape(26.dp),
     content: @Composable BoxScope.() -> Unit
 ) {
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val scheme = MaterialTheme.colorScheme
+    val isDark = scheme.background.luminance() < 0.5f
     val glassFill = if (isDark) {
-        listOf(Color(0xE0090909), Color(0xE61D170B), Color(0xD9120E08))
+        listOf(
+            scheme.surface.copy(alpha = 0.96f),
+            scheme.surfaceVariant.copy(alpha = 0.94f),
+            scheme.surface.copy(alpha = 0.98f)
+        )
     } else {
-        listOf(Color(0xF7FFF9EA), Color(0xF7F8EBCB), Color(0xE6F4E7C0))
+        listOf(
+            scheme.surface.copy(alpha = 0.98f),
+            scheme.surfaceVariant.copy(alpha = 0.94f),
+            scheme.surface.copy(alpha = 0.97f)
+        )
     }
-    val edge = if (isDark) {
-        listOf(Color(0x99FFE6A0), Color(0x99D6A53A), Color(0x88FFF0C2))
-    } else {
-        listOf(Color(0xCCFFFFFF), Color(0x88C99B36), Color(0x99E8C66A))
-    }
+    val edge = listOf(
+        scheme.primary.copy(alpha = if (isDark) 0.78f else 0.62f),
+        scheme.secondary.copy(alpha = if (isDark) 0.72f else 0.56f),
+        scheme.tertiary.copy(alpha = if (isDark) 0.68f else 0.52f)
+    )
 
     Surface(
         modifier = modifier,
