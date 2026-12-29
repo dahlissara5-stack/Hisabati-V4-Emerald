@@ -623,26 +623,16 @@ private fun NavPrimaryItem(
         else -> accent.copy(alpha = 0.17f)
     }
     val iconFill = Color.Transparent
-    val iconTint = when (themeKey) {
-        "sapphire_cyan" -> if (selected) scheme.onPrimary else scheme.primary
-        "royal_silver" -> if (selected) scheme.primary else scheme.onSurfaceVariant
-        "plum_pink" -> if (selected) scheme.primary else scheme.tertiary
-        "charcoal" -> if (selected) scheme.primary else scheme.onSurfaceVariant
-        "teal" -> if (selected) scheme.primary else scheme.tertiary
-        "turquoise_coral" -> if (selected) scheme.secondary else scheme.secondary.copy(alpha = 0.88f)
-        else -> accent
+    // Keep inactive destinations neutral in every palette. Several palettes use
+    // primary as tertiary, so tinting inactive icons with tertiary made the
+    // selected and unselected states look nearly identical.
+    val activeNavAccent = if (themeKey == "turquoise_coral") scheme.secondary else scheme.primary
+    val iconTint = if (selected) {
+        if (themeKey == "sapphire_cyan") scheme.onPrimary else activeNavAccent
+    } else {
+        scheme.onSurfaceVariant
     }
-    val labelTint = if (selected) {
-        when (themeKey) {
-            "sapphire_cyan" -> scheme.primary
-            "royal_silver" -> scheme.primary
-            "plum_pink" -> scheme.primary
-            "charcoal" -> scheme.primary
-            "teal" -> scheme.primary
-            "turquoise_coral" -> scheme.secondary
-            else -> accent
-        }
-    } else scheme.onSurfaceVariant
+    val labelTint = if (selected) activeNavAccent else scheme.onSurfaceVariant
 
     Surface(
         onClick = onClick,
