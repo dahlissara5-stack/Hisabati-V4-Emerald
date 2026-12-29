@@ -99,8 +99,9 @@ class Royal3BottomNavigationInstrumentedTest {
             "turquoise_coral"
         )
 
+        val activeTheme = mutableStateOf(themeKeys.first())
         composeRule.setContent {
-            SandooqiTheme(darkTheme = true, themeStyle = "royal_gold") {
+            SandooqiTheme(darkTheme = true, themeStyle = activeTheme.value) {
                 SandooqiBottomNav(
                     selectedTab = MainNavTab.HOME,
                     onSelectTab = {},
@@ -112,7 +113,8 @@ class Royal3BottomNavigationInstrumentedTest {
 
         val tabs = listOf("home", "expenses", "sewing", "reports", "tools")
         themeKeys.forEach { themeKey ->
-            composeRule.runOnIdle { }
+            composeRule.runOnIdle { activeTheme.value = themeKey }
+            composeRule.waitForIdle()
             val dock = composeRule.onNodeWithTag("nav_bottom_dock")
                 .fetchSemanticsNode().boundsInRoot
             val root = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
