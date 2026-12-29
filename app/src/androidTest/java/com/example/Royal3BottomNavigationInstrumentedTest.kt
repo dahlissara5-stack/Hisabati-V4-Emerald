@@ -12,7 +12,6 @@ import com.example.ui.theme.SandooqiTheme
 import com.example.ui.viewmodel.MainNavTab
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
