@@ -68,6 +68,7 @@ import com.example.data.local.TransactionEntity
 import com.example.ui.viewmodel.CreditorInvoiceLineInput
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
+import com.example.ui.theme.LocalSandooqiThemeKey
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,6 +77,16 @@ fun DebtsScreen(
     viewModel: SandooqiViewModel
 ) {
     val context = LocalContext.current
+    val debtThemeKey = LocalSandooqiThemeKey.current
+    val debtTabShape = when (debtThemeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(topStart = 22.dp, topEnd = 9.dp, bottomEnd = 22.dp, bottomStart = 9.dp)
+        "royal_silver" -> RoundedCornerShape(11.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomEnd = 9.dp, bottomStart = 24.dp)
+        "charcoal" -> RoundedCornerShape(8.dp)
+        "teal" -> RoundedCornerShape(15.dp)
+        "turquoise_coral" -> RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 8.dp)
+        else -> RoundedCornerShape(18.dp)
+    }
     val privacy = state.settings.privacyMode
     val today = remember { DateUtils.todayISO() }
     var subTab by remember { mutableIntStateOf(0) } // 0=Shops/Rent, 1=Bills/Obligations, 2=Fac/Deductions, 3=Family
@@ -281,7 +292,7 @@ fun DebtsScreen(
                 Surface(
                     onClick = { subTab = idx },
                     modifier = Modifier.width(114.dp).height(72.dp).testTag("debts_subtab_$idx"),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = debtTabShape,
                     color = if (selected) tabAccent else MaterialTheme.colorScheme.surface,
                     contentColor = if (selected) onTabAccent else MaterialTheme.colorScheme.onSurface,
                     shadowElevation = if (selected) 4.dp else 1.dp,
