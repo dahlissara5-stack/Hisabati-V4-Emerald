@@ -18,7 +18,7 @@ class Royal3BottomNavigationInstrumentedTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun allSevenThemesRenderNavigationAndKeepTabAndQuickAddActionsWorking() {
+    fun allSevenThemesRenderEveryTabAndKeepNavigationAndQuickAddWorking() {
         val themeKeys = listOf(
             "royal_gold",
             "sapphire_cyan",
@@ -27,6 +27,13 @@ class Royal3BottomNavigationInstrumentedTest {
             "charcoal",
             "teal",
             "turquoise_coral"
+        )
+        val tabs = listOf(
+            "home" to MainNavTab.HOME,
+            "expenses" to MainNavTab.EXPENSES,
+            "sewing" to MainNavTab.SEWING,
+            "reports" to MainNavTab.REPORTS,
+            "tools" to MainNavTab.TOOLS
         )
         val activeTheme = mutableStateOf(themeKeys.first())
         val selectedTab = mutableStateOf(MainNavTab.HOME)
@@ -54,20 +61,29 @@ class Royal3BottomNavigationInstrumentedTest {
             }
             composeRule.waitForIdle()
 
-            listOf("home", "expenses", "sewing", "reports", "tools").forEach { route ->
-                composeRule.onNodeWithTag("nav_tab_$route").assertExists()
+            tabs.forEach { (route, expectedTab) ->
+                val node = composeRule.onNodeWithTag("nav_tab_$route")
+                node.assertExists()
+                node.performClick()
+                composeRule.runOnIdle {
+                    assertEquals(
+                        "Theme $themeKey should select $expectedTab",
+                        expectedTab,
+                        selectedTab.value
+                    )
+                }
             }
-            composeRule.onNodeWithTag("nav_quick_add_button").assertExists()
-        }
 
-        composeRule.onNodeWithTag("nav_tab_tools").performClick()
-        composeRule.runOnIdle {
-            assertEquals(MainNavTab.TOOLS, selectedTab.value)
-        }
-
-        composeRule.onNodeWithTag("nav_quick_add_button").performClick()
-        composeRule.runOnIdle {
-            assertEquals(1, quickAddClicks)
+            val quickAdd = composeRule.onNodeWithTag("nav_quick_add_button")
+            quickAdd.assertExists()
+            quickAdd.performClick()
+            composeRule.runOnIdle {
+                assertEquals(
+                    "Quick add should work once for theme $themeKey",
+                    themeKeys.indexOf(themeKey) + 1,
+                    quickAddClicks
+                )
+            }
         }
     }
 }
