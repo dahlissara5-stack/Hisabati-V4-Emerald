@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
@@ -304,4 +305,54 @@ class Royal3BottomNavigationInstrumentedTest {
             }
         }
     }
+
+    @Test
+    fun navigationTabsAndQuickAddExposeAccessibleDescriptionsAcrossAllThemes() {
+        val themeKeys = listOf(
+            "royal_gold",
+            "sapphire_cyan",
+            "royal_silver",
+            "plum_pink",
+            "charcoal",
+            "teal",
+            "turquoise_coral"
+        )
+        val labels = listOf("الرئيسية", "المالية", "الطلبات", "التقارير", "الإعدادات")
+        val activeTheme = mutableStateOf(themeKeys.first())
+        val selectedTab = mutableStateOf(MainNavTab.HOME)
+        var quickAddClicks = 0
+
+        composeRule.setContent {
+            SandooqiTheme(darkTheme = true, themeStyle = activeTheme.value) {
+                SandooqiBottomNav(
+                    selectedTab = selectedTab.value,
+                    onSelectTab = { selectedTab.value = it },
+                    familyEntryOnlyMode = false,
+                    language = "ar",
+                    onQuickAdd = { quickAddClicks++ }
+                )
+            }
+        }
+
+        themeKeys.forEachIndexed { index, themeKey ->
+            composeRule.runOnIdle {
+                activeTheme.value = themeKey
+                selectedTab.value = MainNavTab.HOME
+            }
+            composeRule.waitForIdle()
+
+            labels.forEach { label ->
+                composeRule.onNodeWithContentDescription(label).performClick()
+            }
+            composeRule.onNodeWithContentDescription("إضافة").performClick()
+            composeRule.runOnIdle {
+                assertEquals(
+                    "Accessible quick add should work for theme $themeKey",
+                    index + 1,
+                    quickAddClicks
+                )
+            }
+        }
+    }
+
 }
