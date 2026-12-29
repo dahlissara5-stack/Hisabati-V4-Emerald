@@ -40,6 +40,7 @@ import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
 import com.example.ui.theme.GoldAccent
+import com.example.ui.theme.LocalSandooqiThemeKey
 import com.example.ui.theme.SandooqiPalettes
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -107,9 +108,19 @@ fun LazyListScope.toolsSettingsTab(
 
     // Flat settings control-center overview.
     item {
+        val settingsThemeKey = LocalSandooqiThemeKey.current
+        val settingsPanelShape = when (settingsThemeKey) {
+            "sapphire_cyan" -> RoundedCornerShape(topStart = 28.dp, topEnd = 12.dp, bottomEnd = 28.dp, bottomStart = 12.dp)
+            "royal_silver" -> RoundedCornerShape(14.dp)
+            "plum_pink" -> RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp, bottomEnd = 10.dp, bottomStart = 30.dp)
+            "charcoal" -> RoundedCornerShape(10.dp)
+            "teal" -> RoundedCornerShape(20.dp)
+            "turquoise_coral" -> RoundedCornerShape(topStart = 28.dp, topEnd = 10.dp, bottomEnd = 28.dp, bottomStart = 10.dp)
+            else -> RoundedCornerShape(22.dp)
+        }
         Surface(
             modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = settingsPanelShape,
             color = MaterialTheme.colorScheme.surface,
             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             tonalElevation = 0.dp,
