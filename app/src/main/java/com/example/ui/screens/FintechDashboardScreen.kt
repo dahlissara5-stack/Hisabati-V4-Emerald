@@ -70,6 +70,25 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     val isDarkDashboard = state.settings.darkMode
     val dashboardBackground = MaterialTheme.colorScheme.background
     val activePalette = SandooqiPalettes.resolve(state.settings.themeStyle)
+    val dashboardThemeKey = com.example.ui.theme.LocalSandooqiThemeKey.current
+    val dashboardHeroShape = when (dashboardThemeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(topStart = 34.dp, topEnd = 16.dp, bottomEnd = 34.dp, bottomStart = 16.dp)
+        "royal_silver" -> RoundedCornerShape(18.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp, bottomEnd = 12.dp, bottomStart = 34.dp)
+        "charcoal" -> RoundedCornerShape(12.dp)
+        "teal" -> RoundedCornerShape(22.dp)
+        "turquoise_coral" -> RoundedCornerShape(topStart = 32.dp, topEnd = 12.dp, bottomEnd = 32.dp, bottomStart = 12.dp)
+        else -> RoundedCornerShape(28.dp)
+    }
+    val dashboardWealthShape = when (dashboardThemeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(30.dp)
+        "royal_silver" -> RoundedCornerShape(16.dp)
+        "plum_pink" -> RoundedCornerShape(32.dp)
+        "charcoal" -> RoundedCornerShape(13.dp)
+        "teal" -> RoundedCornerShape(23.dp)
+        "turquoise_coral" -> RoundedCornerShape(28.dp)
+        else -> RoundedCornerShape(26.dp)
+    }
     val dashboardGradient = if (activePalette.key == "emerald") {
         if (isDarkDashboard) {
             listOf(activePalette.darkHeaderStart, activePalette.darkHeaderEnd, activePalette.darkSecondary)
@@ -150,8 +169,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardGradient.first(),
-                shape = RoundedCornerShape(30.dp),
-                shadowElevation = 9.dp,
+                shape = dashboardHeroShape,
+                shadowElevation = if (dashboardThemeKey == "charcoal") 5.dp else 9.dp,
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
             ) {
                 Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(dashboardGradient.first(), dashboardGradient.last(), dashboardAccent))).padding(horizontal = 20.dp, vertical = 20.dp)) {
@@ -218,8 +237,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                 onClick = { viewModel.selectTab(MainNavTab.TREASURY) },
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.Transparent,
-                shape = RoundedCornerShape(28.dp),
-                shadowElevation = 13.dp
+                shape = dashboardWealthShape,
+                shadowElevation = if (dashboardThemeKey == "charcoal") 7.dp else 13.dp
             ) {
                 Column(
                     Modifier
