@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertIsSelected
 import com.example.ui.components.SandooqiBottomNav
 import com.example.ui.theme.SandooqiTheme
 import com.example.ui.viewmodel.MainNavTab
@@ -342,7 +343,9 @@ class Royal3BottomNavigationInstrumentedTest {
             composeRule.waitForIdle()
 
             labels.forEach { label ->
-                composeRule.onNodeWithContentDescription(label).performClick()
+                val tab = composeRule.onNodeWithContentDescription(label)
+                tab.performClick()
+                tab.assertIsSelected()
             }
             composeRule.onNodeWithContentDescription("إضافة").performClick()
             composeRule.runOnIdle {
