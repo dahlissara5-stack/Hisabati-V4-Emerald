@@ -657,7 +657,7 @@ private fun NavPrimaryItem(
             .semantics {
                 contentDescription = label
                 role = Role.Tab
-                selected = selected
+                this.selected = selected
             }
             .testTag("nav_tab_${tab.route}"),
         shape = itemShape,
