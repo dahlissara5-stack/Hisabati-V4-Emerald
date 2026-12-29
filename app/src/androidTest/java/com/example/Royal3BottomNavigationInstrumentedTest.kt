@@ -1,7 +1,6 @@
 package com.example
 
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -63,7 +62,6 @@ class Royal3BottomNavigationInstrumentedTest {
 
             tabs.forEach { (route, expectedTab) ->
                 val node = composeRule.onNodeWithTag("nav_tab_$route")
-                node.assertExists()
                 node.performClick()
                 composeRule.runOnIdle {
                     assertEquals(
@@ -75,7 +73,6 @@ class Royal3BottomNavigationInstrumentedTest {
             }
 
             val quickAdd = composeRule.onNodeWithTag("nav_quick_add_button")
-            quickAdd.assertExists()
             quickAdd.performClick()
             composeRule.runOnIdle {
                 assertEquals(
