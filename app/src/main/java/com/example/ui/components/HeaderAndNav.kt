@@ -459,7 +459,7 @@ fun SandooqiBottomNav(
     }
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().testTag("nav_bottom_dock"),
         color = dockColor,
         contentColor = scheme.onSurface,
         shape = navShape,
