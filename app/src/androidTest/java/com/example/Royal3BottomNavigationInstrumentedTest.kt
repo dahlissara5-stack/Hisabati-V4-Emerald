@@ -198,6 +198,69 @@ class Royal3BottomNavigationInstrumentedTest {
     }
 
     @Test
+    fun lightModeKeepsAllSevenThemeNavigationControlsUsable() {
+        val themeKeys = listOf(
+            "royal_gold",
+            "sapphire_cyan",
+            "royal_silver",
+            "plum_pink",
+            "charcoal",
+            "teal",
+            "turquoise_coral"
+        )
+        val tabs = listOf(
+            "home" to MainNavTab.HOME,
+            "expenses" to MainNavTab.EXPENSES,
+            "sewing" to MainNavTab.SEWING,
+            "reports" to MainNavTab.REPORTS,
+            "tools" to MainNavTab.TOOLS
+        )
+        val activeTheme = mutableStateOf(themeKeys.first())
+        val selectedTab = mutableStateOf(MainNavTab.HOME)
+        var quickAddClicks = 0
+
+        composeRule.setContent {
+            SandooqiTheme(darkTheme = false, themeStyle = activeTheme.value) {
+                SandooqiBottomNav(
+                    selectedTab = selectedTab.value,
+                    onSelectTab = { selectedTab.value = it },
+                    familyEntryOnlyMode = false,
+                    language = "ar",
+                    onQuickAdd = { quickAddClicks++ }
+                )
+            }
+        }
+
+        themeKeys.forEachIndexed { index, themeKey ->
+            composeRule.runOnIdle {
+                activeTheme.value = themeKey
+                selectedTab.value = MainNavTab.HOME
+            }
+            composeRule.waitForIdle()
+
+            tabs.forEach { (route, expectedTab) ->
+                composeRule.onNodeWithTag("nav_tab_$route").performClick()
+                composeRule.runOnIdle {
+                    assertEquals(
+                        "Light mode should select $expectedTab for theme $themeKey",
+                        expectedTab,
+                        selectedTab.value
+                    )
+                }
+            }
+
+            composeRule.onNodeWithTag("nav_quick_add_button").performClick()
+            composeRule.runOnIdle {
+                assertEquals(
+                    "Light mode quick add should work for theme $themeKey",
+                    index + 1,
+                    quickAddClicks
+                )
+            }
+        }
+    }
+
+    @Test
     fun familyEntryModeKeepsFinanceTabUsableAcrossAllSevenThemes() {
         val themeKeys = listOf(
             "royal_gold",
