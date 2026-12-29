@@ -31,6 +31,7 @@ fun FintechScreenHeader(
     action: (@Composable () -> Unit)? = null
 ) {
     val scheme = MaterialTheme.colorScheme
+    val themeKey = com.example.ui.theme.LocalSandooqiThemeKey.current
     val lightSurface = scheme.background.luminance() > 0.5f
     val colors = listOf(scheme.primary, scheme.secondary, scheme.tertiary)
     val gradient = if (lightSurface) colors else colors.map { color ->
@@ -41,7 +42,15 @@ fun FintechScreenHeader(
             alpha = 1f
         )
     }
-    val shape = RoundedCornerShape(24.dp)
+    val shape = when (themeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(topStart = 30.dp, topEnd = 14.dp, bottomEnd = 30.dp, bottomStart = 14.dp)
+        "royal_silver" -> RoundedCornerShape(14.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp, bottomEnd = 12.dp, bottomStart = 30.dp)
+        "charcoal" -> RoundedCornerShape(12.dp)
+        "teal" -> RoundedCornerShape(20.dp)
+        "turquoise_coral" -> RoundedCornerShape(topStart = 30.dp, topEnd = 12.dp, bottomEnd = 30.dp, bottomStart = 12.dp)
+        else -> RoundedCornerShape(24.dp)
+    }
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
@@ -54,7 +63,14 @@ fun FintechScreenHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Brush.linearGradient(gradient))
-                .padding(horizontal = 17.dp, vertical = 17.dp),
+                .padding(
+                    horizontal = if (themeKey == "charcoal") 15.dp else 17.dp,
+                    vertical = when (themeKey) {
+                        "sapphire_cyan", "plum_pink" -> 20.dp
+                        "royal_silver", "charcoal" -> 14.dp
+                        else -> 17.dp
+                    }
+                ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(13.dp)
         ) {
