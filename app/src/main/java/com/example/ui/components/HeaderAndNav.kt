@@ -622,17 +622,7 @@ private fun NavPrimaryItem(
         "turquoise_coral" -> scheme.secondary.copy(alpha = 0.18f)
         else -> accent.copy(alpha = 0.17f)
     }
-    val iconFill = if (selected) {
-        when (themeKey) {
-            "sapphire_cyan" -> scheme.primary.copy(alpha = 0.20f)
-            "royal_silver" -> scheme.surface
-            "plum_pink" -> scheme.tertiary.copy(alpha = 0.24f)
-            "charcoal" -> scheme.primary.copy(alpha = 0.22f)
-            "teal" -> scheme.tertiary.copy(alpha = 0.25f)
-            "turquoise_coral" -> scheme.secondary.copy(alpha = 0.24f)
-            else -> accent.copy(alpha = 0.22f)
-        }
-    } else Color.Transparent
+    val iconFill = Color.Transparent
     val iconTint = when (themeKey) {
         "sapphire_cyan" -> if (selected) scheme.onPrimary else scheme.primary
         "royal_silver" -> if (selected) scheme.primary else scheme.onSurfaceVariant
@@ -682,7 +672,7 @@ private fun NavPrimaryItem(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(if (selected) 42.dp else 29.dp)
+                        .size(if (selected) 40.dp else 29.dp)
                         .clip(iconShape)
                         .background(iconFill)
                         .then(
