@@ -471,7 +471,9 @@ fun SandooqiBottomNav(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(dockHeight)
-                .padding(horizontal = 5.dp, vertical = 4.dp),
+                // Keep the 64dp tab items and 66dp quick-add control inside
+                // the compact charcoal dock without vertical overflow.
+                .padding(horizontal = 5.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
