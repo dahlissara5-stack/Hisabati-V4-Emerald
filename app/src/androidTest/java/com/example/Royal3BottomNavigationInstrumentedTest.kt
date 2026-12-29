@@ -1,6 +1,8 @@
 package com.example
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.Modifier
@@ -124,6 +126,72 @@ class Royal3BottomNavigationInstrumentedTest {
                 assertTrue(
                     "Dock height for " + themeKey + " should match " + expectedHeightDp + "dp; measured=" + measuredDockHeightPx + "px",
                     kotlin.math.abs(measuredDockHeightPx - expectedPx) <= 1
+                )
+            }
+        }
+    }
+
+
+    @Test
+    fun compactWidthKeepsAllNavigationTabsAndQuickAddUsableAcrossAllSevenThemes() {
+        val themeKeys = listOf(
+            "royal_gold",
+            "sapphire_cyan",
+            "royal_silver",
+            "plum_pink",
+            "charcoal",
+            "teal",
+            "turquoise_coral"
+        )
+        val tabs = listOf(
+            "home" to MainNavTab.HOME,
+            "expenses" to MainNavTab.EXPENSES,
+            "sewing" to MainNavTab.SEWING,
+            "reports" to MainNavTab.REPORTS,
+            "tools" to MainNavTab.TOOLS
+        )
+        val activeTheme = mutableStateOf(themeKeys.first())
+        val selectedTab = mutableStateOf(MainNavTab.HOME)
+        var quickAddClicks = 0
+
+        composeRule.setContent {
+            SandooqiTheme(darkTheme = true, themeStyle = activeTheme.value) {
+                Box(Modifier.width(320.dp)) {
+                    SandooqiBottomNav(
+                        selectedTab = selectedTab.value,
+                        onSelectTab = { selectedTab.value = it },
+                        familyEntryOnlyMode = false,
+                        language = "ar",
+                        onQuickAdd = { quickAddClicks++ }
+                    )
+                }
+            }
+        }
+
+        themeKeys.forEach { themeKey ->
+            composeRule.runOnIdle {
+                activeTheme.value = themeKey
+                selectedTab.value = MainNavTab.HOME
+            }
+            composeRule.waitForIdle()
+
+            tabs.forEach { (route, expectedTab) ->
+                composeRule.onNodeWithTag("nav_tab_$route").performClick()
+                composeRule.runOnIdle {
+                    assertEquals(
+                        "Compact 320dp layout should select $expectedTab for theme $themeKey",
+                        expectedTab,
+                        selectedTab.value
+                    )
+                }
+            }
+
+            composeRule.onNodeWithTag("nav_quick_add_button").performClick()
+            composeRule.runOnIdle {
+                assertEquals(
+                    "Compact 320dp quick add should work for theme $themeKey",
+                    themeKeys.indexOf(themeKey) + 1,
+                    quickAddClicks
                 )
             }
         }
