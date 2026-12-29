@@ -61,7 +61,7 @@ jobs:
             adb shell settings put global window_animation_scale 0
             adb shell settings put global transition_animation_scale 0
             adb shell settings put global animator_duration_scale 0
-            gradle :app:connectedDebugAndroidTest --tests "com.example.Royal3BottomNavigationInstrumentedTest" --stacktrace
+            gradle :app:connectedDebugAndroidTest --stacktrace
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
