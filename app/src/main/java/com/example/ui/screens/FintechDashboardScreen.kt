@@ -245,7 +245,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                             Text(
                                 MoneyFormat.formatDzd(state.totalSavingsCents, false),
                                 modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
-                                color = Color(0xFF9FE8FF),
+                                color = scheme.tertiary,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold
                             )
