@@ -1147,16 +1147,16 @@ fun DebtsScreen(
                                     ) {
                                         Box(
                                             modifier = Modifier.fillMaxSize().background(
-                                                Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary))
+                                                MaterialTheme.colorScheme.primary
                                             ),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(Icons.Rounded.CreditCard, contentDescription = null, tint = Color.White)
+                                                Icon(Icons.Rounded.CreditCard, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
                                                 Spacer(Modifier.width(9.dp))
                                                 Text(
                                                     if (isRec) "تحصيل دفعة" else "تسديد دفعة",
-                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    color = MaterialTheme.colorScheme.onPrimary,
                                                     style = MaterialTheme.typography.titleMedium,
                                                     fontWeight = FontWeight.Black
                                                 )
