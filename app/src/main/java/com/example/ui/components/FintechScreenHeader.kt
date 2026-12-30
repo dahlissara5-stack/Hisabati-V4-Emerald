@@ -33,14 +33,27 @@ fun FintechScreenHeader(
     val scheme = MaterialTheme.colorScheme
     val themeKey = com.example.ui.theme.LocalSandooqiThemeKey.current
     val lightSurface = scheme.background.luminance() > 0.5f
-    val colors = listOf(scheme.primary, scheme.secondary, scheme.tertiary)
-    val gradient = if (lightSurface) colors else colors.map { color ->
-        Color(
-            red = (color.red * 0.82f).coerceIn(0f, 1f),
-            green = (color.green * 0.82f).coerceIn(0f, 1f),
-            blue = (color.blue * 0.82f).coerceIn(0f, 1f),
-            alpha = 1f
-        )
+    // Keep the complete gradient within the contrast range implied by onPrimary.
+    // This preserves each theme's hue while preventing its secondary/tertiary stops
+    // from becoming too bright or too dark for the header text and glyph.
+    val needsDarkBackground = scheme.onPrimary.luminance() > 0.5f
+    val gradient = listOf(scheme.primary, scheme.secondary, scheme.tertiary).map { color ->
+        val factor = if (needsDarkBackground) 0.76f else 0.14f
+        if (needsDarkBackground) {
+            Color(
+                red = (color.red * (1f - factor)).coerceIn(0f, 1f),
+                green = (color.green * (1f - factor)).coerceIn(0f, 1f),
+                blue = (color.blue * (1f - factor)).coerceIn(0f, 1f),
+                alpha = 1f
+            )
+        } else {
+            Color(
+                red = (color.red + (1f - color.red) * factor).coerceIn(0f, 1f),
+                green = (color.green + (1f - color.green) * factor).coerceIn(0f, 1f),
+                blue = (color.blue + (1f - color.blue) * factor).coerceIn(0f, 1f),
+                alpha = 1f
+            )
+        }
     }
     val shape = when (themeKey) {
         "sapphire_cyan" -> RoundedCornerShape(topStart = 30.dp, topEnd = 14.dp, bottomEnd = 30.dp, bottomStart = 14.dp)
