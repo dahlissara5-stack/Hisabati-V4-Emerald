@@ -143,7 +143,7 @@ fun FullRedesignHomeScreen(
                             .offset(x = (-24).dp, y = 42.dp)
                             .size(130.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFFFD36A).copy(alpha = 0.09f))
+                            .background(scheme.tertiary.copy(alpha = 0.09f))
                     )
                     Column(
                         modifier = Modifier
@@ -152,7 +152,7 @@ fun FullRedesignHomeScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Savings, null, tint = Color(0xFFFFD36A), modifier = Modifier.size(21.dp))
+                            Icon(Icons.Rounded.Savings, null, tint = scheme.tertiary, modifier = Modifier.size(21.dp))
                             Spacer(Modifier.width(7.dp))
                             Text(
                                 "إجمالي الثروة",
@@ -448,7 +448,7 @@ fun FullRedesignHomeScreen(
                             .background(Color.White.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.CalendarMonth, null, tint = Color(0xFFFFD36A), modifier = Modifier.size(22.dp))
+                        Icon(Icons.Rounded.CalendarMonth, null, tint = scheme.tertiary, modifier = Modifier.size(22.dp))
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -460,7 +460,7 @@ fun FullRedesignHomeScreen(
                         )
                     }
                     TextButton(onClick = { viewModel.selectTab(MainNavTab.SEWING) }) {
-                        Text("عرض", color = Color(0xFFFFD36A), fontWeight = FontWeight.Bold)
+                        Text("عرض", color = scheme.tertiary, fontWeight = FontWeight.Bold)
                     }
                 }
             }
