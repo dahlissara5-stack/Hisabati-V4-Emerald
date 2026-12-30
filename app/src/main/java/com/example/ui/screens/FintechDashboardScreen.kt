@@ -51,6 +51,7 @@ import com.example.ui.theme.SandooqiPalettes
 @Composable
 fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
     val report = state.currentReport
+    val scheme = MaterialTheme.colorScheme
     val mainAccountBalanceCents = report.family.balanceCents
     val reservedBudgetCents = state.budgetEnvelopeBalances.values.sumOf { it.coerceAtLeast(0L) }
     val availableMainBalanceCents = BalanceSummaryCalculator.availableMainBalanceCents(
@@ -240,7 +241,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         }
                         HorizontalDivider(color = Color.White.copy(alpha = 0.18f))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("إجمالي المدخرات", color = Color(0xFF9FE8FF), style = MaterialTheme.typography.labelMedium)
+                            Text("إجمالي المدخرات", color = scheme.tertiary, style = MaterialTheme.typography.labelMedium)
                             Text(
                                 MoneyFormat.formatDzd(state.totalSavingsCents, false),
                                 modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
@@ -284,7 +285,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null, tint = Color(0xFF6EE7B7), modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null, tint = scheme.tertiary, modifier = Modifier.size(18.dp))
                                 Text("الراتب", color = Color.White.copy(alpha = 0.88f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                             }
                             Text(
@@ -308,7 +309,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(Icons.Outlined.ContentCut, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.ContentCut, contentDescription = null, tint = scheme.secondary, modifier = Modifier.size(18.dp))
                                 Text("الخياطة", color = Color.White.copy(alpha = 0.88f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                             }
                             Text(
