@@ -19,10 +19,12 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
 /**
- * Lightweight Liquid Glass container.
+ * Lightweight, palette-aware glass surface.
  *
- * Uses translucent layered fills and a specular edge instead of a costly
- * backdrop blur, so it remains compatible with the app's minSdk 24 devices.
+ * Layered translucent fills and a fine specular edge create a glass-like finish
+ * without an expensive backdrop blur, keeping the component suitable for minSdk 24.
+ * The active palette supplies both the tint and the highlight so this surface
+ * never introduces unrelated blue or violet colors into another theme.
  */
 @Composable
 fun LiquidGlassPanel(
@@ -30,16 +32,33 @@ fun LiquidGlassPanel(
     shape: RoundedCornerShape = RoundedCornerShape(26.dp),
     content: @Composable BoxScope.() -> Unit
 ) {
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val scheme = MaterialTheme.colorScheme
+    val isDark = scheme.background.luminance() < 0.5f
     val glassFill = if (isDark) {
-        listOf(Color(0xC20B1730), Color(0xD9162947), Color(0xB80D1B32))
+        listOf(
+            scheme.surface.copy(alpha = 0.94f),
+            scheme.primary.copy(alpha = 0.16f),
+            scheme.surface.copy(alpha = 0.88f)
+        )
     } else {
-        listOf(Color(0xD91C4772), Color(0xD91A3564), Color(0xCC382B68))
+        listOf(
+            scheme.surface.copy(alpha = 0.97f),
+            scheme.primary.copy(alpha = 0.075f),
+            scheme.secondary.copy(alpha = 0.055f)
+        )
     }
     val edge = if (isDark) {
-        listOf(Color(0x99FFFFFF), Color(0x6657D7FF), Color(0x8857D7B1))
+        listOf(
+            Color.White.copy(alpha = 0.42f),
+            scheme.primary.copy(alpha = 0.78f),
+            scheme.secondary.copy(alpha = 0.72f)
+        )
     } else {
-        listOf(Color(0xCCFFFFFF), Color(0x8860A5FA), Color(0x997C6BFA))
+        listOf(
+            Color.White.copy(alpha = 0.96f),
+            scheme.primary.copy(alpha = 0.48f),
+            scheme.secondary.copy(alpha = 0.42f)
+        )
     }
 
     Surface(
@@ -47,7 +66,7 @@ fun LiquidGlassPanel(
         shape = shape,
         color = Color.Transparent,
         tonalElevation = 0.dp,
-        shadowElevation = 12.dp,
+        shadowElevation = if (isDark) 4.dp else 10.dp,
         border = BorderStroke(1.dp, Brush.linearGradient(edge))
     ) {
         Box(
