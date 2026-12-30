@@ -270,13 +270,13 @@ fun ScreenTitleBanner(
                 modifier = Modifier
                     .size(54.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color.White.copy(alpha = 0.16f)),
+                    .background(bannerScheme.onPrimary.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     icon,
                     contentDescription = title,
-                    tint = Color.White,
+                    tint = bannerScheme.onPrimary,
                     modifier = Modifier.size(29.dp).graphicsLayer {
                         scaleX = iconScale
                         scaleY = iconScale
@@ -290,14 +290,14 @@ fun ScreenTitleBanner(
                 Text(
                     title,
                     style = MaterialTheme.typography.titleLarge,
-                    color = Color.White,
+                    color = bannerScheme.onPrimary,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 2
                 )
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = bannerScheme.onPrimary.copy(alpha = 0.82f),
                     maxLines = 2
                 )
                 Box(
@@ -305,7 +305,7 @@ fun ScreenTitleBanner(
                         .width(38.dp)
                         .height(3.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(MaterialTheme.colorScheme.tertiary)
+                        .background(bannerScheme.onPrimary.copy(alpha = 0.82f))
                 )
             }
         }
