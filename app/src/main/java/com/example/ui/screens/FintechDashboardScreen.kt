@@ -287,7 +287,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                                 modifier = Modifier.weight(1f),
                                 label = "الرئيسي",
                                 amount = report.family.balanceCents,
-                                icon = Icons.Outlined.Wallet,
+                                icon = Icons.Outlined.AccountBalanceWallet,
                                 privacy = state.settings.privacyMode
                             )
                             DashboardHeroMetric(
@@ -301,7 +301,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                                 modifier = Modifier.weight(1f),
                                 label = "المدخرات",
                                 amount = state.totalSavingsCents,
-                                icon = Icons.Outlined.Savings,
+                                icon = Icons.Outlined.AccountBalance,
                                 privacy = state.settings.privacyMode
                             )
                         }
@@ -399,7 +399,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                             modifier = Modifier.weight(1f),
                             label = "دخل مسجل",
                             amount = report.combinedIncomeCents,
-                            icon = Icons.Outlined.SouthWest,
+                            icon = Icons.Outlined.TrendingUp,
                             accent = com.example.ui.theme.FintechGreen,
                             privacy = state.settings.privacyMode
                         )
@@ -413,7 +413,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                             modifier = Modifier.weight(1f),
                             label = "مصروف مسجل",
                             amount = report.combinedRecordedExpenseCents,
-                            icon = Icons.Outlined.NorthEast,
+                            icon = Icons.Outlined.TrendingDown,
                             accent = MaterialTheme.colorScheme.error,
                             privacy = state.settings.privacyMode
                         )
@@ -449,7 +449,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         ) { viewModel.selectTab(MainNavTab.DEBTS) }
                         DashboardAction(
                             "تقارير",
-                            Icons.Outlined.Analytics,
+                            Icons.Outlined.FileDownload,
                             Modifier.weight(1f),
                             dashboardSurface,
                             dashboardBorder,
