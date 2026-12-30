@@ -461,6 +461,7 @@ fun ExpensesScreen(
                                     .padding(horizontal = 16.dp, vertical = 16.dp),
                                 verticalArrangement = Arrangement.spacedBy(13.dp)
                             ) {
+                                val heroContentColor = MaterialTheme.colorScheme.onPrimary
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically
@@ -468,20 +469,20 @@ fun ExpensesScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             "ملخص الحركة النقدية",
-                                            color = Color.White,
+                                            color = heroContentColor,
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Black
                                         )
                                         Text(
                                             DateUtils.formatYM(state.currentYM),
-                                            color = Color.White.copy(alpha = 0.82f),
+                                            color = heroContentColor.copy(alpha = 0.82f),
                                             style = MaterialTheme.typography.labelSmall
                                         )
                                     }
                                     Icon(
                                         Icons.Rounded.AccountBalanceWallet,
                                         contentDescription = null,
-                                        tint = Color.White,
+                                        tint = heroContentColor,
                                         modifier = Modifier.size(29.dp)
                                     )
                                 }
@@ -493,18 +494,21 @@ fun ExpensesScreen(
                                         label = "المتاح حالياً",
                                         value = monthAvailable,
                                         privacy = privacy,
+                                        contentColor = heroContentColor,
                                         modifier = Modifier.weight(1f)
                                     )
                                     ExpenseOverviewMetric(
                                         label = "المصروف النقدي",
                                         value = state.currentReport.family.cashOutCents,
                                         privacy = privacy,
+                                        contentColor = heroContentColor,
                                         modifier = Modifier.weight(1f)
                                     )
                                     ExpenseOverviewMetric(
                                         label = "إيرادات الشهر",
                                         value = state.currentReport.family.externalIncomeCents,
                                         privacy = privacy,
+                                        contentColor = heroContentColor,
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
@@ -3247,25 +3251,26 @@ private fun ExpenseOverviewMetric(
     label: String,
     value: Long,
     privacy: Boolean,
+    contentColor: Color,
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(17.dp))
-            .background(Color.White.copy(alpha = 0.16f))
+            .clip(MaterialTheme.shapes.medium)
+            .background(contentColor.copy(alpha = 0.14f))
             .padding(horizontal = 9.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
             label,
-            color = Color.White.copy(alpha = 0.88f),
+            color = contentColor.copy(alpha = 0.88f),
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         Text(
             MoneyFormat.formatDzd(value, privacy),
-            color = Color.White,
+            color = contentColor,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Black,
             maxLines = 1,
