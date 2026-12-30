@@ -196,7 +196,7 @@ fun FullRedesignHomeScreen(
                                 cents = report.family.balanceCents,
                                 privacy = privacy,
                                 icon = Icons.Rounded.AccountBalanceWallet,
-                                tint = Color(0xFF6EE7B7),
+                                tint = scheme.tertiary,
                                 modifier = Modifier.weight(1f)
                             )
                             HeroAccountChip(
@@ -204,7 +204,7 @@ fun FullRedesignHomeScreen(
                                 cents = report.sewing.balanceCents,
                                 privacy = privacy,
                                 icon = Icons.Rounded.ContentCut,
-                                tint = Color(0xFF93C5FD),
+                                tint = scheme.secondary,
                                 modifier = Modifier.weight(1f)
                             )
                         }
