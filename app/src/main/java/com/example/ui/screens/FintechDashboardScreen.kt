@@ -574,43 +574,88 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
         item {
+            val familyExpenseTotal = familyExpensePeople.sumOf { familyExpensesByPerson[it] ?: 0L }
+            val familyExpenseMax = familyExpensePeople.maxOfOrNull { familyExpensesByPerson[it] ?: 0L }?.coerceAtLeast(1L) ?: 1L
             DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardSurface,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(22.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                 tonalElevation = 0.dp
             ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            "تقرير مصروف العائلة",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(state.currentYM, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    familyExpensePeople.forEachIndexed { index, person ->
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(person, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-                            Text(
-                                MoneyFormat.formatDzd(familyExpensesByPerson[person] ?: 0L, false),
-                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = dashboardAccent
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = dashboardAccent.copy(alpha = 0.14f)
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Groups,
+                                    contentDescription = null,
+                                    tint = dashboardAccent,
+                                    modifier = Modifier.padding(9.dp).size(20.dp)
+                                )
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text("مصروف العائلة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                Text(state.currentYM, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("الإجمالي المصنّف", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            MoneyText(
+                                cents = familyExpenseTotal,
+                                privacyMode = state.settings.privacyMode,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold)
                             )
                         }
-                        if (index != familyExpensePeople.lastIndex) HorizontalDivider(color = dashboardBorder.copy(alpha = 0.65f))
+                    }
+                    if (familyExpensePeople.isEmpty()) {
+                        Text(
+                            "لا توجد مصروفات عائلية مصنّفة لهذا الشهر.",
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    } else {
+                        familyExpensePeople.forEachIndexed { index, person ->
+                            val personAmount = (familyExpensesByPerson[person] ?: 0L).coerceAtLeast(0L)
+                            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        person,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    MoneyText(
+                                        cents = personAmount,
+                                        privacyMode = state.settings.privacyMode,
+                                        color = dashboardAccent,
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                                    )
+                                }
+                                LinearProgressIndicator(
+                                    progress = personAmount.toFloat() / familyExpenseMax.toFloat(),
+                                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
+                                    color = dashboardAccent,
+                                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                                )
+                            }
+                            if (index != familyExpensePeople.lastIndex) {
+                                HorizontalDivider(color = dashboardBorder.copy(alpha = 0.55f))
+                            }
+                        }
                     }
                     Text(
                         "تُحتسب المصروفات التي تم تحديد صاحبها عند التسجيل فقط؛ المصروفات العامة والسجلات القديمة غير المصنفة تبقى خارج هذا التفصيل.",
@@ -619,6 +664,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     )
                 }
             }
+        }
         }
         }
         item {
