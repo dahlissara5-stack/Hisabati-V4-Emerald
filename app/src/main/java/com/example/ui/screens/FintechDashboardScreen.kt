@@ -1114,7 +1114,44 @@ private fun DashboardSmartAdvisor(insights: List<String>, privacy: Boolean) {
                     modifier = if (privacy) Modifier.blur(7.dp) else Modifier
                 )
             }
-            Text("تتغير التوصية تلقائياً كل بضع ثوانٍ وفق المؤشرات المسجلة.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    "تتغير الرؤية تلقائياً وفق المؤشرات المسجلة",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (insights.size > 1) {
+                    Text(
+                        "${insightIndex + 1} / ${insights.size}",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                }
+            }
+            if (insights.size > 1) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    repeat(insights.size) { index ->
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(3.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(
+                                    if (index == insightIndex) MaterialTheme.colorScheme.tertiary
+                                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)
+                                )
+                        )
+                    }
+                }
+            }
         }
     }
 }
