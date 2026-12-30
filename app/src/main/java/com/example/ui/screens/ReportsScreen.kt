@@ -739,6 +739,17 @@ fun ReportsScreen(
                                 y = size.height - (month.combinedOutCashCents.toFloat() / maxVal) * (size.height - 18f) - 9f
                             )
                         }
+                        // Keep the selected reporting month visually anchored in the six-month trend.
+                        val selectedIndex = last6Months.indexOfFirst { it.ym == rep.ym }
+                        if (selectedIndex >= 0) {
+                            val selectedX = size.width * selectedIndex / denominator
+                            drawLine(
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
+                                start = Offset(selectedX, 0f),
+                                end = Offset(selectedX, size.height),
+                                strokeWidth = 1.5.dp.toPx()
+                            )
+                        }
 
                         fun smoothCurve(points: List<Offset>): Path {
                             return Path().apply {
@@ -764,11 +775,23 @@ fun ReportsScreen(
                             color = expenseChartColor,
                             style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
                         )
-                        incomePoints.forEach { point ->
-                            drawCircle(incomeChartColor, radius = 4.dp.toPx(), center = point)
+                        incomePoints.forEachIndexed { index, point ->
+                            val selected = index == selectedIndex
+                            if (selected) drawCircle(
+                                color = incomeChartColor.copy(alpha = 0.16f),
+                                radius = 9.dp.toPx(),
+                                center = point
+                            )
+                            drawCircle(incomeChartColor, radius = if (selected) 5.dp.toPx() else 3.5.dp.toPx(), center = point)
                         }
-                        expensePoints.forEach { point ->
-                            drawCircle(expenseChartColor, radius = 4.dp.toPx(), center = point)
+                        expensePoints.forEachIndexed { index, point ->
+                            val selected = index == selectedIndex
+                            if (selected) drawCircle(
+                                color = expenseChartColor.copy(alpha = 0.16f),
+                                radius = 9.dp.toPx(),
+                                center = point
+                            )
+                            drawCircle(expenseChartColor, radius = if (selected) 5.dp.toPx() else 3.5.dp.toPx(), center = point)
                         }
                     }
                 }
