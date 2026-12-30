@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -665,8 +666,6 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                 }
             }
         }
-        }
-        }
         item {
             if (state.monthlyObligationsDue.isNotEmpty()) {
                 val obligationsTotal = state.monthlyObligationsDue.sumOf { it.amountCents }
@@ -972,9 +971,9 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        WorkshopMetric("جارية", activeOrders)
-                        WorkshopMetric("تسليم اليوم", state.dueTodayOrdersCount)
-                        WorkshopMetric("متأخرة", overdueOrders)
+                        WorkshopMetric("جارية", activeOrders, Modifier.weight(1f))
+                        WorkshopMetric("تسليم اليوم", state.dueTodayOrdersCount, Modifier.weight(1f))
+                        WorkshopMetric("متأخرة", overdueOrders, Modifier.weight(1f))
                     }
                 }
             }
@@ -1214,9 +1213,9 @@ private fun DashboardStat(
 }
 
 @Composable
-private fun WorkshopMetric(label: String, value: Int) {
+private fun WorkshopMetric(label: String, value: Int, modifier: Modifier = Modifier) {
     Surface(
-        modifier = Modifier.weight(1f),
+        modifier = modifier,
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
         border = androidx.compose.foundation.BorderStroke(
