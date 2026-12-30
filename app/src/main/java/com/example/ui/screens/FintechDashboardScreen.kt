@@ -1052,6 +1052,12 @@ private fun DashboardExpenseDonut(
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                     Text(entry.first, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                                     MoneyText(entry.second, privacy, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                    LinearProgressIndicator(
+                                        progress = percentage / 100f,
+                                        modifier = Modifier.fillMaxWidth().height(3.dp),
+                                        color = colors[index % colors.size],
+                                        trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
+                                    )
                                 }
                                 Text("$percentage٪", style = MaterialTheme.typography.labelSmall, color = colors[index % colors.size], fontWeight = FontWeight.ExtraBold)
                             }
