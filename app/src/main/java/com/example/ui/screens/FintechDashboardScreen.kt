@@ -456,38 +456,118 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             DashboardSmartAdvisor(insights = dashboardAdvisorInsights, privacy = state.settings.privacyMode)
         }
         item {
-            DashboardGlassCard(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 0.dp) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("ملخص الشهر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        Text(state.currentYM, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    val income = report.combinedIncomeCents.coerceAtLeast(0L)
-                    val expense = report.combinedRecordedExpenseCents.coerceAtLeast(0L)
-                    val total = (income + expense).coerceAtLeast(1L)
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("الإيرادات", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(MoneyFormat.formatDzd(income, false), modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, color = com.example.ui.theme.FintechGreen, fontWeight = FontWeight.Bold)
+            val income = report.combinedIncomeCents.coerceAtLeast(0L)
+            val expense = report.combinedRecordedExpenseCents.coerceAtLeast(0L)
+            val total = (income + expense).coerceAtLeast(1L)
+            val receivables = state.receivableGroups.sumOf { it.remainingCents } + state.openRentReceivablesCents
+            DashboardGlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                color = dashboardSurface,
+                shape = RoundedCornerShape(22.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
+                tonalElevation = 0.dp
+            ) {
+                Column(
+                    Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f)
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Insights,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.padding(9.dp).size(20.dp)
+                                )
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text("ملخص الشهر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                Text(state.currentYM, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
-                        LinearProgressIndicator(progress = income.toFloat() / total.toFloat(), modifier = Modifier.fillMaxWidth().height(8.dp), color = com.example.ui.theme.FintechGreen, trackColor = MaterialTheme.colorScheme.surfaceVariant)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("المصروفات المسجلة", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(MoneyFormat.formatDzd(expense, false), modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
-                        }
-                        LinearProgressIndicator(progress = expense.toFloat() / total.toFloat(), modifier = Modifier.fillMaxWidth().height(8.dp), color = MaterialTheme.colorScheme.error, trackColor = MaterialTheme.colorScheme.surfaceVariant)
+                        Text(
+                            "الحركة المالية",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall
+                        )
                     }
-                    HorizontalDivider(color = dashboardBorder)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
+                                .background(com.example.ui.theme.FintechGreen.copy(alpha = 0.09f))
+                                .padding(11.dp),
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Icon(Icons.Outlined.TrendingUp, contentDescription = null, tint = com.example.ui.theme.FintechGreen, modifier = Modifier.size(17.dp))
+                                Text("الإيرادات", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                            }
+                            MoneyText(
+                                cents = income,
+                                privacyMode = state.settings.privacyMode,
+                                color = com.example.ui.theme.FintechGreen,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            LinearProgressIndicator(
+                                progress = income.toFloat() / total.toFloat(),
+                                modifier = Modifier.fillMaxWidth().height(5.dp),
+                                color = com.example.ui.theme.FintechGreen,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        }
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
+                                .background(MaterialTheme.colorScheme.error.copy(alpha = 0.08f))
+                                .padding(11.dp),
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Icon(Icons.Outlined.TrendingDown, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(17.dp))
+                                Text("المصروفات", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                            }
+                            MoneyText(
+                                cents = expense,
+                                privacyMode = state.settings.privacyMode,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            LinearProgressIndicator(
+                                progress = expense.toFloat() / total.toFloat(),
+                                modifier = Modifier.fillMaxWidth().height(5.dp),
+                                color = MaterialTheme.colorScheme.error,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        }
+                    }
+                    HorizontalDivider(color = dashboardBorder.copy(alpha = 0.75f))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("الادخار المسجل", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(MoneyFormat.formatDzd(state.totalSavingsCents, false), modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            MoneyText(
+                                cents = state.totalSavingsCents,
+                                privacyMode = state.settings.privacyMode,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                            )
                         }
-                        Column(horizontalAlignment = Alignment.End) {
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("مستحقات لك", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            val receivables = state.receivableGroups.sumOf { it.remainingCents } + state.openRentReceivablesCents
-                            Text(MoneyFormat.formatDzd(receivables, false), modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier, fontWeight = FontWeight.Bold, color = com.example.ui.theme.FintechGreen)
+                            MoneyText(
+                                cents = receivables,
+                                privacyMode = state.settings.privacyMode,
+                                color = com.example.ui.theme.FintechGreen,
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                            )
                         }
                     }
                 }
