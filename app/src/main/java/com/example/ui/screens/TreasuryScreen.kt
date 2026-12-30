@@ -695,7 +695,7 @@ fun TreasuryScreen(
                             else -> MaterialTheme.colorScheme.error
                         }
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.small,
                             color = movementColor.copy(alpha = 0.13f),
                             border = BorderStroke(1.dp, movementColor.copy(alpha = 0.22f))
                         ) {
@@ -872,7 +872,7 @@ private fun AccountBalanceCard(
     }
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(testTag),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
@@ -895,7 +895,7 @@ private fun AccountBalanceCard(
             ) {
                 Surface(
                     modifier = Modifier.size(50.dp),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = accentColor.copy(alpha = 0.12f),
                     tonalElevation = 0.dp,
                     shadowElevation = 0.dp,
@@ -968,7 +968,7 @@ private fun AccountBalanceCard(
             ) {
                 Surface(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.24f))
                 ) {
@@ -992,7 +992,7 @@ private fun AccountBalanceCard(
                 }
                 Surface(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.22f))
                 ) {
@@ -1207,7 +1207,7 @@ private fun FamilyBalanceAuditCard(
         )
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)
         ) {
             Column(
@@ -1277,7 +1277,7 @@ private fun AllocationPresetButton(
 ) {
     OutlinedButton(
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.medium,
         contentPadding = PaddingValues(vertical = 8.dp, horizontal = 6.dp),
         modifier = modifier.heightIn(min = 56.dp)
     ) {
@@ -1451,7 +1451,7 @@ private fun TreasuryOverviewHero(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.primary,
         shadowElevation = 12.dp
     ) {
@@ -1490,7 +1490,7 @@ private fun TreasuryOverviewHero(
                     )
                 }
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f)
                 ) {
                     Icon(
@@ -1537,7 +1537,7 @@ private fun TreasuryHeroMetric(
         modifier = modifier
             .background(
                 MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.12f),
-                RoundedCornerShape(16.dp)
+                MaterialTheme.shapes.medium
             )
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)
