@@ -431,98 +431,123 @@ fun FullRedesignHomeScreen(
             }
         }
 
-        // 6. Recent Transactions Compact Card
+        // 6. Recent activity ledger
         item {
-            val latest = state.transactions.sortedByDescending { it.dateISO }.take(3)
+            val latest = state.transactions.sortedByDescending { it.dateISO }.take(4)
+            val recentIncome = latest.filter { it.type == "in" }.sumOf { it.amountCents }
+            val recentExpense = latest.filter { it.type == "out" }.sumOf { it.amountCents }
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(24.dp),
                 color = scheme.surface,
-                border = BorderStroke(1.dp, scheme.outline),
-                shadowElevation = if (lightSurface) 2.dp else 0.dp
+                border = BorderStroke(1.dp, scheme.outline.copy(alpha = 0.8f)),
+                shadowElevation = if (lightSurface) 3.dp else 0.dp
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(13.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            "آخر العمليات",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = scheme.onSurface
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("سجل الحركة الأخير", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = scheme.onSurface)
+                            Text("أحدث العمليات المسجلة في حساباتك", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                        }
                         TextButton(onClick = { viewModel.selectTab(MainNavTab.REPORTS) }) {
-                            Text("عرض الكل")
+                            Text("السجل الكامل")
                         }
                     }
                     if (latest.isEmpty()) {
-                        Text(
-                            "لا توجد عمليات مسجلة بعد",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant
-                        )
-                    } else {
-                        latest.forEachIndexed { idx, tx ->
-                            val tint = when (tx.type) {
-                                "in" -> FintechGreen
-                                "out" -> scheme.error
-                                else -> scheme.primary
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(17.dp),
+                            color = scheme.surfaceVariant.copy(alpha = 0.45f)
+                        ) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(vertical = 22.dp, horizontal = 14.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(tint.copy(alpha = 0.13f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = when (tx.type) {
-                                            "in" -> Icons.Rounded.TrendingUp
-                                            "out" -> Icons.Rounded.TrendingDown
-                                            else -> Icons.Rounded.SwapHoriz
-                                        },
-                                        contentDescription = null,
-                                        tint = tint,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        tx.name,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = scheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        tx.dateISO,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = scheme.onSurfaceVariant
-                                    )
-                                }
-                                Text(
-                                    text = (if (tx.type == "in") "+" else if (tx.type == "out") "−" else "") +
-                                        MoneyFormat.formatDzd(tx.amountCents, false),
-                                    modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
-                                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                                    fontWeight = FontWeight.Bold,
-                                    color = tint,
-                                    maxLines = 1
-                                )
+                                Icon(Icons.Rounded.ReceiptLong, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
+                                Text("لا توجد عمليات مسجلة بعد", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
+                                Text("ستظهر هنا أحدث حركات الدخل والمصروفات.", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
                             }
-                            if (idx < latest.lastIndex) {
-                                HorizontalDivider(color = scheme.outline.copy(alpha = 0.65f))
+                        }
+                    } else {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(
+                                Triple("دخل ضمن القائمة", recentIncome, FintechGreen),
+                                Triple("مصروف ضمن القائمة", recentExpense, scheme.error)
+                            ).forEach { (label, amount, tint) ->
+                                Surface(
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(15.dp),
+                                    color = tint.copy(alpha = 0.075f),
+                                    border = BorderStroke(1.dp, tint.copy(alpha = 0.18f))
+                                ) {
+                                    Column(Modifier.padding(horizontal = 10.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(label, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1)
+                                        MoneyText(
+                                            cents = amount,
+                                            privacyMode = privacy,
+                                            color = tint,
+                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            latest.forEachIndexed { idx, tx ->
+                                val tint = when (tx.type) {
+                                    "in" -> FintechGreen
+                                    "out" -> scheme.error
+                                    else -> scheme.primary
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(tint.copy(alpha = 0.12f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = when (tx.type) {
+                                                "in" -> Icons.Rounded.TrendingUp
+                                                "out" -> Icons.Rounded.TrendingDown
+                                                else -> Icons.Rounded.SwapHoriz
+                                            },
+                                            contentDescription = null,
+                                            tint = tint,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(tx.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(tx.dateISO, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                                    }
+                                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(
+                                            text = (if (tx.type == "in") "+" else if (tx.type == "out") "−" else "") + MoneyFormat.formatDzd(tx.amountCents, false),
+                                            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+                                            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = tint,
+                                            maxLines = 1
+                                        )
+                                        Text(
+                                            when (tx.type) { "in" -> "إيراد"; "out" -> "مصروف"; else -> "تحويل" },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = scheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                if (idx < latest.lastIndex) HorizontalDivider(color = scheme.outline.copy(alpha = 0.55f))
                             }
                         }
                     }
