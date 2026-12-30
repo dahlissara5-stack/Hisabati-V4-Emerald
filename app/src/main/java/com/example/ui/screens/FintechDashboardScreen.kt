@@ -775,14 +775,22 @@ private fun DashboardGlassCard(
     val cardContent: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth()) {
             Box(
-                Modifier.fillMaxWidth().height(5.dp)
-                    .background(Brush.horizontalGradient(palette))
+                Modifier.fillMaxWidth().height(2.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            palette.map { it.copy(alpha = 0.72f) }
+                        )
+                    )
             )
             Box(
                 Modifier.fillMaxWidth()
                     .background(
                         Brush.verticalGradient(
-                            listOf(color, color.copy(alpha = 0.94f))
+                            listOf(
+                                color.copy(alpha = 0.98f),
+                                color.copy(alpha = 0.92f),
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.20f)
+                            )
                         )
                     )
             ) { content() }
