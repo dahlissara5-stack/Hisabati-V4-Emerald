@@ -521,7 +521,7 @@ fun ExpensesScreen(
                     // Compact, readable monthly budget summary
                     item {
                         Surface(
-                            shape = RoundedCornerShape(22.dp),
+                            shape = MaterialTheme.shapes.large,
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             border = BorderStroke(
                                 1.dp,
