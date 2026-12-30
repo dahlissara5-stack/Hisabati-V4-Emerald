@@ -369,7 +369,7 @@ fun FullRedesignHomeScreen(
                         title = "المصروفات",
                         subtitle = "تسجيل ومتابعة",
                         icon = Icons.Rounded.TrendingDown,
-                        accent = VividCoral,
+                        accent = scheme.error,
                         surface = scheme.surface,
                         lightSurface = lightSurface,
                         modifier = Modifier.weight(1f)
@@ -378,7 +378,7 @@ fun FullRedesignHomeScreen(
                         title = "الديون",
                         subtitle = "المستحقات والالتزامات",
                         icon = Icons.Rounded.RequestQuote,
-                        accent = VividGold,
+                        accent = scheme.tertiary,
                         surface = scheme.surface,
                         lightSurface = lightSurface,
                         modifier = Modifier.weight(1f)
@@ -389,7 +389,7 @@ fun FullRedesignHomeScreen(
                         title = "الورشة",
                         subtitle = "الطلبيات والخياطة",
                         icon = Icons.Rounded.ContentCut,
-                        accent = VividViolet,
+                        accent = scheme.primary,
                         surface = scheme.surface,
                         lightSurface = lightSurface,
                         modifier = Modifier.weight(1f)
@@ -409,7 +409,7 @@ fun FullRedesignHomeScreen(
                         title = "السجل والميزانية",
                         subtitle = "الخزينة والادخار",
                         icon = Icons.Rounded.ReceiptLong,
-                        accent = VividTeal,
+                        accent = scheme.secondary,
                         surface = scheme.surface,
                         lightSurface = lightSurface,
                         modifier = Modifier.weight(1f)
