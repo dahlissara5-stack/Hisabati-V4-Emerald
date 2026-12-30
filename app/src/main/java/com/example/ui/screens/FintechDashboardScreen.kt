@@ -892,32 +892,42 @@ private fun DashboardAlertLine(icon: ImageVector, label: String, tint: Color, on
 
 @Composable
 private fun DashboardAction(label: String, icon: ImageVector, modifier: Modifier = Modifier, surface: Color, border: Color, accent: Color, onClick: () -> Unit) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Surface(
-            onClick = onClick,
-            modifier = Modifier.size(64.dp),
-            shape = RoundedCornerShape(21.dp),
-            color = accent.copy(alpha = 0.14f),
-            border = androidx.compose.foundation.BorderStroke(1.5.dp, accent.copy(alpha = 0.55f)),
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(66.dp),
+        shape = RoundedCornerShape(17.dp),
+        color = surface.copy(alpha = 0.92f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, border.copy(alpha = 0.72f)),
+        tonalElevation = 1.dp,
+        shadowElevation = 2.dp
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.linearGradient(
-                        listOf(
-                            accent.copy(alpha = 0.22f),
-                            accent.copy(alpha = 0.10f),
-                            surface.copy(alpha = 0.72f)
-                        )
-                    )
-                ),
-                contentAlignment = Alignment.Center
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = accent.copy(alpha = 0.14f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.22f))
             ) {
-                Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(27.dp))
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.padding(8.dp).size(20.dp)
+                )
             }
+            Text(
+                label,
+                modifier = Modifier.weight(1f),
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                softWrap = true
+            )
         }
-        Text(label, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall, maxLines = 2, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
