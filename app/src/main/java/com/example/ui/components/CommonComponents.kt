@@ -936,7 +936,7 @@ fun SandooqiActionButton(
         shape = actionShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = actionColor,
-            contentColor = Color.White,
+            contentColor = if (destructive) Color.White else MaterialTheme.colorScheme.onPrimary,
             disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ),
