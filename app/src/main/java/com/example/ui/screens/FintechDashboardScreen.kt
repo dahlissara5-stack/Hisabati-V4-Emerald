@@ -678,7 +678,23 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("الملخص المالي للورشة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = dashboardAccent.copy(alpha = 0.12f)
+                            ) {
+                                Icon(
+                                    Icons.Outlined.ContentCut,
+                                    contentDescription = null,
+                                    tint = dashboardAccent,
+                                    modifier = Modifier.padding(7.dp).size(18.dp)
+                                )
+                            }
+                            Text("الملخص المالي للورشة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        }
                         Text("${workshop.totalOrdersCount} طلبية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     WorkshopMoneyLine("قيمة الطلبيات غير الملغاة", workshop.activeSalesCents, MaterialTheme.colorScheme.onSurface, state.settings.privacyMode)
