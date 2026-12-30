@@ -855,7 +855,7 @@ private fun DashboardAction(label: String, icon: ImageVector, modifier: Modifier
             onClick = onClick,
             modifier = Modifier.size(64.dp),
             shape = RoundedCornerShape(21.dp),
-            color = accent.copy(alpha = 0.14f),
+            color = surface.copy(alpha = 0.94f),
             border = androidx.compose.foundation.BorderStroke(1.5.dp, accent.copy(alpha = 0.55f)),
             tonalElevation = 0.dp,
             shadowElevation = 0.dp
