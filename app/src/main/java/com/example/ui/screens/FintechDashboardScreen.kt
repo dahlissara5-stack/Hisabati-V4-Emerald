@@ -947,32 +947,52 @@ private fun DashboardStat(
         onClick = onClick,
         modifier = modifier,
         color = surface.copy(alpha = 0.94f),
-        shape = RoundedCornerShape(22.dp),
-        border = androidx.compose.foundation.BorderStroke(
-            1.5.dp,
-            Brush.linearGradient(listOf(accent, border, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)))
-        ),
+        shape = RoundedCornerShape(20.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, border.copy(alpha = 0.82f)),
         tonalElevation = 1.dp,
-        shadowElevation = 7.dp
+        shadowElevation = 5.dp
     ) {
-        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(
-                Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50))
-                    .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.55f), accent, MaterialTheme.colorScheme.tertiary)))
-            )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                         .background(Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.72f)))),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-                }
-                Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 2, softWrap = true)
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 88.dp).padding(horizontal = 12.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = accent.copy(alpha = 0.13f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.24f))
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.padding(10.dp).size(23.dp)
+                )
             }
-            Text(MoneyFormat.formatDzd(amount, false), modifier = if (privacy) Modifier.blur(7.dp) else Modifier, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Text(
+                    label,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1
+                )
+                MoneyText(
+                    cents = amount,
+                    privacyMode = privacy,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            Icon(
+                Icons.Outlined.ArrowBack,
+                contentDescription = "فتح التفاصيل",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                modifier = Modifier.size(17.dp)
+            )
         }
     }
 }
