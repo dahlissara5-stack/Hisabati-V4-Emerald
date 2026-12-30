@@ -65,6 +65,7 @@ import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.PhotographicScreenBanner
 import com.example.ui.theme.GoldAccent
+import com.example.ui.theme.LocalSandooqiThemeKey
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
@@ -82,6 +83,16 @@ fun ExpensesScreen(
 ) {
     val privacy = state.settings.privacyMode
     val darkFinance = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val expenseThemeKey = LocalSandooqiThemeKey.current
+    val expenseCategoryTileShape = when (expenseThemeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 8.dp)
+        "royal_silver" -> RoundedCornerShape(11.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomEnd = 8.dp, bottomStart = 24.dp)
+        "charcoal" -> RoundedCornerShape(7.dp)
+        "teal" -> RoundedCornerShape(16.dp)
+        "turquoise_coral" -> RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 8.dp)
+        else -> RoundedCornerShape(18.dp)
+    }
     val appContext = LocalContext.current
     var subTab by remember { mutableIntStateOf(0) } // 0 = Expenses, 1 = Market List
     var selectedCatKey by remember { mutableStateOf("veg") }
@@ -705,7 +716,7 @@ fun ExpensesScreen(
                                 modifier = Modifier
                                     .width(106.dp)
                                     .height(74.dp)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(expenseCategoryTileShape)
                                     .clickable {
                                         searchProd = ""
                                         selectedCatKey = key
@@ -758,7 +769,7 @@ fun ExpensesScreen(
                                             Icon(
                                                 imageVector = Icons.Rounded.AutoAwesome,
                                                 contentDescription = "القسم المحدد",
-                                                tint = Color.White,
+                                                tint = MaterialTheme.colorScheme.onPrimary,
                                                 modifier = Modifier.padding(4.dp).size(12.dp)
                                             )
                                         }
@@ -875,7 +886,7 @@ fun ExpensesScreen(
                                     ) {
                                         Text(
                                             text = "${filteredProducts.size} صنف",
-                                            color = Color.White,
+                                            color = MaterialTheme.colorScheme.onPrimary,
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
