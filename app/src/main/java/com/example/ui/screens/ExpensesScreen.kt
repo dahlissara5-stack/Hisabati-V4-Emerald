@@ -438,17 +438,24 @@ fun ExpensesScreen(
                     item {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(26.dp),
+                            shape = MaterialTheme.shapes.extraLarge,
                             color = Color.Transparent,
                             shadowElevation = 10.dp,
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f))
+                            border = BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f)
+                            )
                         ) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .background(
                                         Brush.linearGradient(
-                                            listOf(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.error.copy(alpha = 0.86f), MaterialTheme.colorScheme.tertiary)
+                                            listOf(
+                                                MaterialTheme.colorScheme.primary,
+                                                MaterialTheme.colorScheme.secondary,
+                                                MaterialTheme.colorScheme.tertiary
+                                            )
                                         )
                                     )
                                     .padding(horizontal = 16.dp, vertical = 16.dp),
