@@ -182,213 +182,177 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         item {
-            DashboardGlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                color = dashboardGradient.first(),
-                shape = dashboardHeroShape,
-                shadowElevation = if (dashboardThemeKey == "charcoal") 5.dp else 9.dp,
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
-            ) {
-                Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(dashboardGradient.first(), dashboardGradient.last(), dashboardAccent))).padding(horizontal = 20.dp, vertical = 20.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "حساباتي V4 Emerald",
-                            color = Color.White.copy(alpha = 0.82f),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Surface(
-                            color = Color.White.copy(alpha = 0.16f),
-                            shape = RoundedCornerShape(50)
-                        ) {
-                            Text(
-                                "لوحة التحكم",
-                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
-                                color = Color.White,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                    Text(
-                        "كل أموالك وأعمالك في مكان واحد",
-                        color = Color.White,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                    Text(
-                        "نظرة سريعة على الحسابات والحركة اليومية",
-                        color = Color.White.copy(alpha = 0.78f),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        dashboardIdentityAccents.forEach { tint ->
-                            Box(
-                                Modifier
-                                    .size(width = 28.dp, height = 5.dp)
-                                    .clip(RoundedCornerShape(50))
-                                    .background(tint)
-                            )
-                        }
-                    }
-                }
-                Icon(
-                    Icons.Outlined.AutoAwesome,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.16f),
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .size(76.dp)
-                )
-                }
-            }
-        }
-        item {
+            // New editorial finance overview: one intentional hero instead of a welcome banner
+            // followed by a stack of nested summary cards.
             DashboardGlassCard(
                 onClick = { viewModel.selectTab(MainNavTab.TREASURY) },
                 modifier = Modifier.fillMaxWidth(),
-                color = Color.Transparent,
-                shape = dashboardWealthShape,
-                shadowElevation = if (dashboardThemeKey == "charcoal") 7.dp else 13.dp
+                color = dashboardGradient.first(),
+                shape = RoundedCornerShape(
+                    topStart = 34.dp,
+                    topEnd = 10.dp,
+                    bottomEnd = 34.dp,
+                    bottomStart = 10.dp
+                ),
+                shadowElevation = 14.dp,
+                border = androidx.compose.foundation.BorderStroke(
+                    width = 1.dp,
+                    color = Color.White.copy(alpha = 0.24f)
+                )
             ) {
-                Column(
-                    Modifier
+                Box(
+                    modifier = Modifier
                         .fillMaxWidth()
-                        .background(Brush.linearGradient(listOf(dashboardGradient.first(), dashboardGradient.last(), dashboardIdentityAccents.last())))
-                         .padding(horizontal = 18.dp, vertical = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .background(
+                            Brush.linearGradient(
+                                listOf(
+                                    dashboardGradient.first(),
+                                    dashboardGradient.last(),
+                                    dashboardIdentityAccents.last()
+                                )
+                            )
+                        )
                 ) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("إجمالي الثروة", color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        BalanceEnergyOrb(modifier = Modifier.size(44.dp))
-                    }
-                    MoneyText(
-                        cents = totalWealthCents,
-                        privacyMode = state.settings.privacyMode,
-                        color = Color.White,
-                        style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
                     Column(
-                        Modifier.fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color.White.copy(alpha = 0.10f))
-                             .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 22.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("أرصدة الحسابات", color = Color.White.copy(alpha = 0.82f), style = MaterialTheme.typography.labelMedium)
-                            Text(
-                                MoneyFormat.formatDzd(accountBalancesCents, false),
-                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
-                                color = Color.White,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.18f))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("إجمالي المدخرات", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelMedium)
-                            Text(
-                                MoneyFormat.formatDzd(state.totalSavingsCents, false),
-                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
-                                color = MaterialTheme.colorScheme.tertiary,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.18f))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("المحجوز لتنظيم الميزانية", color = Color.White.copy(alpha = 0.82f), style = MaterialTheme.typography.labelMedium)
-                            Text(
-                                MoneyFormat.formatDzd(reservedBudgetCents, false),
-                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
-                                color = Color.White,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("المتاح فعلياً بعد التخصيص", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                            Text(
-                                MoneyFormat.formatDzd(availableMainBalanceCents, false),
-                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
-                                color = MaterialTheme.colorScheme.tertiary,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                        }
-                    }
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Column(
-                            Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(Color.White.copy(alpha = 0.13f))
-                                 .padding(horizontal = 10.dp, vertical = 9.dp),
-                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
-                                Text("الراتب", color = Color.White.copy(alpha = 0.88f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    "حساباتي  /  المشهد المالي",
+                                    color = Color.White.copy(alpha = 0.76f),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    "ثروتك تحت السيطرة",
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
                             }
-                            Text(
-                                MoneyFormat.formatDzd(report.family.balanceCents, false),
-                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
-                                color = Color.White,
-                                fontSize = 20.sp,
-                                lineHeight = 26.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                            Text("الحساب الرئيسي", color = Color.White.copy(alpha = 0.68f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.White.copy(alpha = 0.14f),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    Color.White.copy(alpha = 0.20f)
+                                )
+                            ) {
+                                Icon(
+                                    Icons.Outlined.AccountBalance,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.padding(12.dp).size(24.dp)
+                                )
+                            }
                         }
-                        Column(
-                            Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(Color.White.copy(alpha = 0.13f))
-                                .padding(horizontal = 12.dp, vertical = 14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                "إجمالي الثروة",
+                                color = Color.White.copy(alpha = 0.78f),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            MoneyText(
+                                cents = totalWealthCents,
+                                privacyMode = state.settings.privacyMode,
+                                color = Color.White,
+                                style = MaterialTheme.typography.headlineLarge.copy(
+                                    fontSize = 34.sp,
+                                    lineHeight = 42.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Text(
+                                "رصيد الحسابات والمدخرات",
+                                color = Color.White.copy(alpha = 0.70f),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(Icons.Outlined.ContentCut, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
-                                Text("الخياطة", color = Color.White.copy(alpha = 0.88f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                            }
-                            Text(
-                                MoneyFormat.formatDzd(report.sewing.balanceCents, false),
-                                modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
-                                color = Color.White,
-                                fontSize = 20.sp,
-                                lineHeight = 26.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                maxLines = 1,
-                                softWrap = false
+                            DashboardHeroMetric(
+                                modifier = Modifier.weight(1f),
+                                label = "الرئيسي",
+                                amount = report.family.balanceCents,
+                                icon = Icons.Outlined.Wallet,
+                                privacy = state.settings.privacyMode
                             )
-                            Text("حساب الورشة", color = Color.White.copy(alpha = 0.68f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            DashboardHeroMetric(
+                                modifier = Modifier.weight(1f),
+                                label = "الورشة",
+                                amount = report.sewing.balanceCents,
+                                icon = Icons.Outlined.ContentCut,
+                                privacy = state.settings.privacyMode
+                            )
+                            DashboardHeroMetric(
+                                modifier = Modifier.weight(1f),
+                                label = "المدخرات",
+                                amount = state.totalSavingsCents,
+                                icon = Icons.Outlined.Savings,
+                                privacy = state.settings.privacyMode
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Color.White.copy(alpha = 0.12f))
+                                .padding(horizontal = 13.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    "المتاح بعد تنظيم الميزانية",
+                                    color = Color.White.copy(alpha = 0.76f),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                                Text(
+                                    MoneyFormat.formatDzd(availableMainBalanceCents, false),
+                                    modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    "المبلغ المحجوز",
+                                    color = Color.White.copy(alpha = 0.76f),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                                Text(
+                                    MoneyFormat.formatDzd(reservedBudgetCents, false),
+                                    modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("اضغط لفتح تفاصيل الخزينة", color = Color.White.copy(alpha = 0.76f), style = MaterialTheme.typography.labelSmall)
-                        Icon(Icons.Outlined.ArrowBack, contentDescription = null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(15.dp))
-                    }
+                    Icon(
+                        Icons.Outlined.AutoGraph,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.055f),
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(142.dp)
+                    )
                 }
             }
         }
@@ -804,6 +768,40 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             dismissButton = {
                 TextButton(onClick = { pendingMonthlyObligation.value = null }) { Text("لاحقاً") }
             }
+        )
+    }
+}
+
+@Composable
+private fun DashboardHeroMetric(
+    modifier: Modifier = Modifier,
+    label: String,
+    amount: Long,
+    icon: ImageVector,
+    privacy: Boolean
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(13.dp))
+            .background(Color.White.copy(alpha = 0.13f))
+            .padding(horizontal = 9.dp, vertical = 11.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Icon(icon, contentDescription = null, tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(15.dp))
+            Text(label, color = Color.White.copy(alpha = 0.86f), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+        Text(
+            MoneyFormat.formatDzd(amount, false),
+            modifier = if (privacy) Modifier.blur(7.dp) else Modifier,
+            color = Color.White,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
