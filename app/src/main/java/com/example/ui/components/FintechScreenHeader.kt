@@ -57,7 +57,7 @@ fun FintechScreenHeader(
         color = Color.Transparent,
         tonalElevation = 0.dp,
         shadowElevation = if (lightSurface) 8.dp else 3.dp,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.30f))
+        border = BorderStroke(1.dp, scheme.onPrimary.copy(alpha = 0.30f))
     ) {
         Row(
             modifier = Modifier
@@ -77,7 +77,7 @@ fun FintechScreenHeader(
             DimensionalGlyph(
                 icon = icon,
                 contentDescription = title,
-                tint = scheme.tertiary,
+                tint = scheme.onPrimary,
                 modifier = Modifier.size(52.dp)
             )
             Column(
@@ -87,14 +87,14 @@ fun FintechScreenHeader(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
-                    color = Color.White,
+                    color = scheme.onPrimary,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 2
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.88f),
+                    color = scheme.onPrimary.copy(alpha = 0.88f),
                     maxLines = 2
                 )
                 Surface(
