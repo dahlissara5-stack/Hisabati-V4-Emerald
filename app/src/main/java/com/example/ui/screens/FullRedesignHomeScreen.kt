@@ -247,7 +247,7 @@ fun FullRedesignHomeScreen(
                     label = "المدخرات",
                     amount = state.totalSavingsCents,
                     privacy = privacy,
-                    accent = VividGold,
+                    accent = scheme.tertiary,
                     surface = scheme.surface,
                     border = scheme.outline,
                     lightSurface = lightSurface,
