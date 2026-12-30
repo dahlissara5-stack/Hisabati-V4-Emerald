@@ -669,34 +669,97 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         }
         item {
             if (state.monthlyObligationsDue.isNotEmpty()) {
+                val obligationsTotal = state.monthlyObligationsDue.sumOf { it.amountCents }
                 DashboardGlassCard(
                     modifier = Modifier.fillMaxWidth(),
                     color = dashboardSurface,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(22.dp),
                     border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
                     tonalElevation = 0.dp
                 ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("تذكير المصروفات الشهرية", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        Text("هل تريد تسجيل الالتزامات المستحقة لهذا الشهر؟ لن يُسجّل أي مبلغ قبل تأكيدك.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        state.monthlyObligationsDue.forEach { obligation ->
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(obligation.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                                    Text(
-                                        "${MoneyFormat.formatDzd(obligation.amountCents, false)} • ${obligation.creditor.ifBlank { "دون جهة محددة" }}",
-                                        modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f)
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.ReceiptLong,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.tertiary,
+                                        modifier = Modifier.padding(9.dp).size(20.dp)
                                     )
                                 }
-                                SandooqiActionButton(
-                                    onClick = { pendingMonthlyObligation.value = obligation },
-                                    modifier = Modifier.widthIn(min = 132.dp)
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("التزامات هذا الشهر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                    Text("${state.monthlyObligationsDue.size} التزامات بانتظار التسجيل", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text("المجموع", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                MoneyText(
+                                    cents = obligationsTotal,
+                                    privacyMode = state.settings.privacyMode,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold)
+                                )
+                            }
+                        }
+                        Text(
+                            "لن يُسجّل أي مبلغ قبل تأكيدك.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        state.monthlyObligationsDue.forEach { obligation ->
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(15.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder.copy(alpha = 0.65f))
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(9.dp)
                                 ) {
-                                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("تسجيل المصروف")
+                                    Surface(
+                                        shape = RoundedCornerShape(11.dp),
+                                        color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.13f)
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.Event,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.tertiary,
+                                            modifier = Modifier.padding(9.dp).size(19.dp)
+                                        )
+                                    }
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(obligation.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                                        Text(
+                                            obligation.creditor.ifBlank { "دون جهة محددة" },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        MoneyText(
+                                            cents = obligation.amountCents,
+                                            privacyMode = state.settings.privacyMode,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                                        )
+                                    }
+                                    SandooqiActionButton(
+                                        onClick = { pendingMonthlyObligation.value = obligation },
+                                        modifier = Modifier.widthIn(min = 112.dp)
+                                    ) {
+                                        Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(17.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("تسجيل")
+                                    }
                                 }
                             }
                         }
