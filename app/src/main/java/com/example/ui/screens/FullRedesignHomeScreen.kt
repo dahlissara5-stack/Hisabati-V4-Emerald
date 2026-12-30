@@ -285,58 +285,98 @@ fun FullRedesignHomeScreen(
             }
         }
 
-        // 2. Live Financial Metrics Row (Available + Savings, Income + Expense)
+        // 2. Financial overview grouped as one dashboard module
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                HomeMiniMetric(
-                    modifier = Modifier.weight(1f),
-                    label = "المتاح في الخزينة",
-                    amount = available,
-                    privacy = privacy,
-                    accent = scheme.primary,
-                    surface = scheme.surface,
-                    border = scheme.outline,
-                    lightSurface = lightSurface,
-                    onClick = { viewModel.selectTab(MainNavTab.BUDGET) }
-                )
-                HomeMiniMetric(
-                    modifier = Modifier.weight(1f),
-                    label = "المدخرات",
-                    amount = state.totalSavingsCents,
-                    privacy = privacy,
-                    accent = scheme.tertiary,
-                    surface = scheme.surface,
-                    border = scheme.outline,
-                    lightSurface = lightSurface,
-                    onClick = { viewModel.selectTab(MainNavTab.BUDGET) }
-                )
-            }
-        }
-
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                HomeMiniMetric(
-                    modifier = Modifier.weight(1f),
-                    label = "إيرادات الشهر",
-                    amount = report.combinedIncomeCents,
-                    privacy = privacy,
-                    accent = FintechGreen,
-                    surface = scheme.surface,
-                    border = scheme.outline,
-                    lightSurface = lightSurface,
-                    onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
-                )
-                HomeMiniMetric(
-                    modifier = Modifier.weight(1f),
-                    label = "مصروفات الشهر",
-                    amount = report.combinedRecordedExpenseCents,
-                    privacy = privacy,
-                    accent = ExpenseRed,
-                    surface = scheme.surface,
-                    border = scheme.outline,
-                    lightSurface = lightSurface,
-                    onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
-                )
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(25.dp),
+                color = scheme.surface.copy(alpha = if (darkMode) 0.78f else 0.96f),
+                border = BorderStroke(1.dp, scheme.outline.copy(alpha = 0.78f)),
+                shadowElevation = if (lightSurface) 3.dp else 0.dp
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                                "المؤشرات المالية",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = scheme.onSurface
+                            )
+                            Text(
+                                "نظرة سريعة على وضعك المالي",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = scheme.onSurfaceVariant
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = scheme.tertiary.copy(alpha = 0.12f)
+                        ) {
+                            Icon(
+                                Icons.Rounded.Assessment,
+                                contentDescription = null,
+                                tint = scheme.tertiary,
+                                modifier = Modifier.padding(9.dp).size(19.dp)
+                            )
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
+                        HomeMiniMetric(
+                            modifier = Modifier.weight(1f),
+                            label = "المتاح في الخزينة",
+                            amount = available,
+                            privacy = privacy,
+                            accent = scheme.primary,
+                            surface = scheme.surface,
+                            border = scheme.outline,
+                            lightSurface = lightSurface,
+                            onClick = { viewModel.selectTab(MainNavTab.BUDGET) }
+                        )
+                        HomeMiniMetric(
+                            modifier = Modifier.weight(1f),
+                            label = "المدخرات",
+                            amount = state.totalSavingsCents,
+                            privacy = privacy,
+                            accent = scheme.tertiary,
+                            surface = scheme.surface,
+                            border = scheme.outline,
+                            lightSurface = lightSurface,
+                            onClick = { viewModel.selectTab(MainNavTab.BUDGET) }
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
+                        HomeMiniMetric(
+                            modifier = Modifier.weight(1f),
+                            label = "إيرادات الشهر",
+                            amount = report.combinedIncomeCents,
+                            privacy = privacy,
+                            accent = FintechGreen,
+                            surface = scheme.surface,
+                            border = scheme.outline,
+                            lightSurface = lightSurface,
+                            onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
+                        )
+                        HomeMiniMetric(
+                            modifier = Modifier.weight(1f),
+                            label = "مصروفات الشهر",
+                            amount = report.combinedRecordedExpenseCents,
+                            privacy = privacy,
+                            accent = ExpenseRed,
+                            surface = scheme.surface,
+                            border = scheme.outline,
+                            lightSurface = lightSurface,
+                            onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
+                        )
+                    }
+                }
             }
         }
 
