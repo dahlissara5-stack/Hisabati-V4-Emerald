@@ -699,6 +699,32 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                     }
                     WorkshopMoneyLine("قيمة الطلبيات غير الملغاة", workshop.activeSalesCents, MaterialTheme.colorScheme.onSurface, state.settings.privacyMode)
                     WorkshopMoneyLine("المبالغ المحصلة بعد الاسترداد", workshop.collectedNetCents, com.example.ui.theme.FintechGreen, state.settings.privacyMode)
+                    val collectionProgress = if (workshop.activeSalesCents > 0L) {
+                        (workshop.collectedNetCents.toFloat() / workshop.activeSalesCents.toFloat()).coerceIn(0f, 1f)
+                    } else 0f
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Text(
+                            "نسبة التحصيل",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        LinearProgressIndicator(
+                            progress = collectionProgress,
+                            modifier = Modifier.weight(1f).height(5.dp),
+                            color = com.example.ui.theme.FintechGreen,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f)
+                        )
+                        Text(
+                            "${(collectionProgress * 100).toInt()}٪",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = com.example.ui.theme.FintechGreen,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     WorkshopMoneyLine("المتبقي على الزبائن", workshop.clientReceivablesCents, dashboardAccent, state.settings.privacyMode)
                     WorkshopMoneyLine("تكلفة المواد المسجلة", workshop.activeCostsCents, MaterialTheme.colorScheme.error, state.settings.privacyMode)
                     HorizontalDivider(color = dashboardBorder)
