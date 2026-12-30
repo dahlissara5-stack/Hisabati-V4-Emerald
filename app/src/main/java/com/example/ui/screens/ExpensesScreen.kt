@@ -66,6 +66,7 @@ import com.example.ui.components.SectionHeader
 import com.example.ui.components.PhotographicScreenBanner
 import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.LocalSandooqiThemeKey
+import com.example.ui.theme.SandooqiPalettes
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
@@ -84,6 +85,7 @@ fun ExpensesScreen(
     val privacy = state.settings.privacyMode
     val darkFinance = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val expenseThemeKey = LocalSandooqiThemeKey.current
+    val expensePalette = SandooqiPalettes.resolve(expenseThemeKey)
     val expenseCategoryTileShape = when (expenseThemeKey) {
         "sapphire_cyan" -> RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 8.dp)
         "royal_silver" -> RoundedCornerShape(11.dp)
@@ -753,8 +755,8 @@ fun ExpensesScreen(
                                             .background(
                                                 Brush.verticalGradient(
                                                     listOf(
-                                                        Color.Black.copy(alpha = 0.12f),
-                                                        Color.Black.copy(alpha = 0.72f)
+                                                        expensePalette.darkHeaderEnd.copy(alpha = 0.20f),
+                                                        expensePalette.darkHeaderStart.copy(alpha = 0.88f)
                                                     )
                                                 )
                                             )
@@ -854,8 +856,8 @@ fun ExpensesScreen(
                                         .background(
                                             Brush.horizontalGradient(
                                                 listOf(
-                                                    Color.Black.copy(alpha = 0.76f),
-                                                    Color.Black.copy(alpha = 0.25f)
+                                                    expensePalette.darkHeaderStart.copy(alpha = 0.90f),
+                                                    expensePalette.darkHeaderEnd.copy(alpha = 0.34f)
                                                 )
                                             )
                                         )
