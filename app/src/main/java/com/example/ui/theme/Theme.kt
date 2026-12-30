@@ -46,12 +46,12 @@ object SandooqiPalettes {
         lightContainer = Color(0xFFD6F3E7),
         darkPrimary = Color(0xFF34D399),
         darkContainer = Color(0xFF0F3D31),
-        lightSecondary = Color(0xFF1D4ED8),
-        lightSecondaryContainer = Color(0xFFE0EBFF),
-        lightOnSecondaryContainer = Color(0xFF1E3A8A),
-        darkSecondary = Color(0xFF60A5FA),
-        darkSecondaryContainer = Color(0xFF172B4D),
-        darkOnSecondaryContainer = Color(0xFFDBEAFE)
+        lightSecondary = Color(0xFF9A6B13),
+        lightSecondaryContainer = Color(0xFFFFF1CC),
+        lightOnSecondaryContainer = Color(0xFF704B08),
+        darkSecondary = Color(0xFFF5C45E),
+        darkSecondaryContainer = Color(0xFF493712),
+        darkOnSecondaryContainer = Color(0xFFFFE9B0)
     )
     val navy = SandooqiPaletteSpec(
         key = "navy",
