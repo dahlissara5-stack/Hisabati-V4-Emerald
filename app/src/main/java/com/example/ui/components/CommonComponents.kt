@@ -62,50 +62,76 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardShape = RoundedCornerShape(24.dp)
-    val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val resolvedBorder = if (borderColor == MaterialTheme.colorScheme.outline) {
-        MaterialTheme.colorScheme.outline.copy(alpha = if (lightSurface) 0.62f else 0.72f)
-    } else {
-        borderColor
-    }
     val scheme = MaterialTheme.colorScheme
-    val royalEdge = Brush.linearGradient(
-        if (lightSurface) {
-            listOf(
-                scheme.primary.copy(alpha = 0.88f),
-                scheme.secondary.copy(alpha = 0.82f),
-                scheme.tertiary.copy(alpha = 0.88f),
-                scheme.primary.copy(alpha = 0.88f)
-            )
-        } else {
-            listOf(
-                scheme.primary.copy(alpha = 0.72f),
-                scheme.secondary.copy(alpha = 0.68f),
-                scheme.tertiary.copy(alpha = 0.72f),
-                scheme.primary.copy(alpha = 0.72f)
-            )
+    val themeKey = LocalSandooqiThemeKey.current
+    val lightSurface = scheme.background.luminance() > 0.5f
+
+    // Each theme has its own card silhouette, not just a recoloured border.
+    val corner = when (themeKey) {
+        "sapphire_cyan" -> 28.dp
+        "royal_silver" -> 17.dp
+        "plum_pink" -> 30.dp
+        "charcoal" -> 14.dp
+        "teal" -> 21.dp
+        "turquoise_coral" -> 26.dp
+        else -> 23.dp
+    }
+    val cardShape = RoundedCornerShape(
+        topStart = corner,
+        topEnd = when (themeKey) {
+            "royal_silver", "charcoal" -> 10.dp
+            "turquoise_coral" -> 18.dp
+            else -> corner
+        },
+        bottomEnd = corner,
+        bottomStart = when (themeKey) {
+            "royal_silver" -> 10.dp
+            "plum_pink" -> 18.dp
+            else -> corner
         }
     )
+    val edgeColors = when (themeKey) {
+        "sapphire_cyan" -> listOf(Color(0xFF155EAA), Color(0xFF22D3EE), Color(0xFF7DD3FC))
+        "royal_silver" -> listOf(Color(0xFF64748B), Color(0xFFCBD5E1), Color(0xFF3B82F6))
+        "plum_pink" -> listOf(Color(0xFF9333EA), Color(0xFF22D3EE), Color(0xFFC084FC))
+        "charcoal" -> listOf(Color(0xFF334155), Color(0xFF64748B), Color(0xFF60A5FA))
+        "teal" -> listOf(Color(0xFF8A5A00), Color(0xFFFFC857), Color(0xFF334155))
+        "turquoise_coral" -> listOf(Color(0xFF7C3AED), Color(0xFF22D3EE), Color(0xFFA78BFA))
+        else -> listOf(Color(0xFF8A641C), Color(0xFFFFD56A), Color(0xFFB88724))
+    }
+    val edgeBrush = Brush.linearGradient(
+        edgeColors.map { it.copy(alpha = if (lightSurface) 0.82f else 0.72f) }
+    )
+    val resolvedBorder = if (borderColor == scheme.outline) {
+        scheme.outline.copy(alpha = if (lightSurface) 0.72f else 0.82f)
+    } else borderColor
+    val shadow = when (themeKey) {
+        "plum_pink", "turquoise_coral" -> if (lightSurface) 13.dp else 7.dp
+        "charcoal", "royal_silver" -> if (lightSurface) 7.dp else 3.dp
+        else -> if (lightSurface) 10.dp else 5.dp
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(if (lightSurface) 11.dp else 5.dp, cardShape)
-            .background(royalEdge, cardShape)
-            .padding(1.dp)
+            .shadow(shadow, cardShape)
+            .background(edgeBrush, cardShape)
+            .padding(if (themeKey == "charcoal") 0.7.dp else 1.2.dp)
     ) {
         Surface(
             shape = cardShape,
             color = containerColor,
             tonalElevation = if (lightSurface) 2.dp else 1.dp,
             shadowElevation = 0.dp,
-            border = BorderStroke(0.7.dp, resolvedBorder),
+            border = BorderStroke(if (themeKey == "charcoal") 0.5.dp else 0.8.dp, resolvedBorder),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 17.dp, vertical = 16.dp)
+                    .padding(
+                        horizontal = if (themeKey == "charcoal") 15.dp else 17.dp,
+                        vertical = if (themeKey == "royal_silver") 14.dp else 16.dp
+                    )
                     .animateContentSize(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)),
                 content = content
             )
@@ -122,17 +148,8 @@ fun SectionHeader(
     action: (@Composable () -> Unit)? = null
 ) {
     val scheme = MaterialTheme.colorScheme
-    val accent = when {
-        title.contains("مصروف") -> scheme.error
-        title.contains("ديون") || title.contains("ديْن") -> scheme.tertiary
-        title.contains("خياطة") || title.contains("الورشة") -> scheme.secondary
-        title.contains("ميزانية") || title.contains("ادخار") -> scheme.primary
-        title.contains("رصيد") || title.contains("حساب") || title.contains("صندوق") -> scheme.primary
-        title.contains("تقرير") || title.contains("توزيع") -> scheme.tertiary
-        title.contains("تنبيه") || title.contains("مستشار") -> scheme.error
-        title.contains("عائلة") -> scheme.secondary
-        else -> scheme.primary
-    }
+    // Keep section identity consistent with the approved Royal Gold visual system.
+    val accent = scheme.tertiary
     AnimatedVisibility(
         visible = true,
         enter = fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)) +
@@ -213,6 +230,16 @@ fun ScreenTitleBanner(
         label = "screen_banner_icon_breathe"
     )
     val bannerScheme = MaterialTheme.colorScheme
+    val bannerThemeKey = LocalSandooqiThemeKey.current
+    val bannerShape = when (bannerThemeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(topStart = 30.dp, topEnd = 14.dp, bottomEnd = 30.dp, bottomStart = 14.dp)
+        "royal_silver" -> RoundedCornerShape(16.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomEnd = 12.dp, bottomStart = 32.dp)
+        "charcoal" -> RoundedCornerShape(11.dp)
+        "teal" -> RoundedCornerShape(21.dp)
+        "turquoise_coral" -> RoundedCornerShape(topStart = 30.dp, topEnd = 12.dp, bottomEnd = 30.dp, bottomStart = 12.dp)
+        else -> RoundedCornerShape(24.dp)
+    }
     val bannerColors = listOf(
         bannerScheme.primary,
         bannerScheme.secondary,
@@ -224,7 +251,7 @@ fun ScreenTitleBanner(
         end = Offset(x = 900f + phase * 420f, y = 620f + phase * 180f)
     )
     Surface(
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = bannerShape,
         color = Color.Transparent,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
@@ -243,13 +270,13 @@ fun ScreenTitleBanner(
                 modifier = Modifier
                     .size(54.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color.White.copy(alpha = 0.16f)),
+                    .background(bannerScheme.onPrimary.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     icon,
                     contentDescription = title,
-                    tint = Color.White,
+                    tint = bannerScheme.onPrimary,
                     modifier = Modifier.size(29.dp).graphicsLayer {
                         scaleX = iconScale
                         scaleY = iconScale
@@ -263,14 +290,14 @@ fun ScreenTitleBanner(
                 Text(
                     title,
                     style = MaterialTheme.typography.titleLarge,
-                    color = Color.White,
+                    color = bannerScheme.onPrimary,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 2
                 )
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFEAF4FF),
+                    color = bannerScheme.onPrimary.copy(alpha = 0.82f),
                     maxLines = 2
                 )
                 Box(
@@ -278,7 +305,7 @@ fun ScreenTitleBanner(
                         .width(38.dp)
                         .height(3.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(Color(0xFFBFEBDD))
+                        .background(bannerScheme.onPrimary.copy(alpha = 0.82f))
                 )
             }
         }
@@ -321,9 +348,9 @@ fun PhotographicScreenBanner(
                     .background(
                         Brush.horizontalGradient(
                             colors = listOf(
-                                Color(0x990F172A),
-                                Color(0x990F172A),
-                                Color(0x800F172A)
+                                Color(0x99090704),
+                                Color(0x99090704),
+                                Color(0x80090704)
                             )
                         )
                     )
@@ -349,7 +376,7 @@ fun PhotographicScreenBanner(
                         .clip(RoundedCornerShape(19.dp))
                         .background(
                             Brush.linearGradient(
-                                listOf(Color(0xFFFFD783).copy(alpha = 0.30f), Color.White.copy(alpha = 0.12f))
+                                listOf(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f), Color.White.copy(alpha = 0.12f))
                             )
                         )
                         .border(1.dp, Color.White.copy(alpha = 0.34f), RoundedCornerShape(19.dp)),
@@ -371,7 +398,7 @@ fun PhotographicScreenBanner(
                     Text(
                         subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFE0F1E9),
+                        color = scheme.tertiary,
                         maxLines = 2
                     )
                     Box(
@@ -879,6 +906,16 @@ fun SandooqiActionButton(
     content: @Composable RowScope.() -> Unit
 ) {
     val actionColor = if (destructive) ExpenseRed else MaterialTheme.colorScheme.primary
+    val actionThemeKey = LocalSandooqiThemeKey.current
+    val actionShape = when (actionThemeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(20.dp)
+        "royal_silver" -> RoundedCornerShape(10.dp)
+        "plum_pink" -> RoundedCornerShape(24.dp)
+        "charcoal" -> RoundedCornerShape(9.dp)
+        "teal" -> RoundedCornerShape(15.dp)
+        "turquoise_coral" -> RoundedCornerShape(21.dp)
+        else -> RoundedCornerShape(16.dp)
+    }
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
@@ -896,10 +933,10 @@ fun SandooqiActionButton(
                 scaleX = pressScale
                 scaleY = pressScale
             },
-        shape = RoundedCornerShape(16.dp),
+        shape = actionShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = actionColor,
-            contentColor = Color.White,
+            contentColor = if (destructive) Color.White else MaterialTheme.colorScheme.onPrimary,
             disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ),

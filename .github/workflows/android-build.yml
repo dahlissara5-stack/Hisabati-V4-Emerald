@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [ "integration/emerald-consolidated", "release/royal3-2.73-official-rebuild" ]
   push:
-    branches: [ "main", "master", "fix/light-home-dashboard", "feat/machine-hours-quick-add", "design/futuristic-3d-refresh", "feature/bills-subscriptions", "integration/emerald-consolidated", "feature/comprehensive-sewing-workshop", "fix/family-budget-follow-income", "fix/family-budget-available-balance", "design/full-app-visual-redesign", "feature/automatic-drive-backup", "design/royal-visual-refresh" ]
+    branches: [ "main", "master", "fix/light-home-dashboard", "feat/machine-hours-quick-add", "design/futuristic-3d-refresh", "feature/bills-subscriptions", "integration/emerald-consolidated", "feature/comprehensive-sewing-workshop", "fix/family-budget-follow-income", "fix/family-budget-available-balance", "design/full-app-visual-redesign", "feature/automatic-drive-backup", "design/royal-visual-refresh", "design/royal3-seven-nav-themes" ]
 
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -45,6 +45,23 @@ jobs:
 
       - name: Run unit tests and build debug APK
         run: gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
+
+      - name: Run bottom navigation tests on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            adb wait-for-device
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global transition_animation_scale 0
+            adb shell settings put global animator_duration_scale 0
+            gradle :app:connectedDebugAndroidTest --stacktrace
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

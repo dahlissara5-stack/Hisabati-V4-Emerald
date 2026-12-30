@@ -213,7 +213,7 @@ fun SewingScreen(
                         ) {
                             Surface(
                                 modifier = Modifier.weight(1f).heightIn(min = 82.dp),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 color = MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f))
                             ) {
@@ -227,7 +227,7 @@ fun SewingScreen(
                             }
                             Surface(
                                 modifier = Modifier.weight(1f).heightIn(min = 82.dp),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 color = MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.22f))
                             ) {
@@ -246,7 +246,7 @@ fun SewingScreen(
                         ) {
                             Surface(
                                 modifier = Modifier.weight(1f).heightIn(min = 82.dp),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 color = MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(1.dp, (if (lateCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary).copy(alpha = 0.22f))
                             ) {
@@ -260,7 +260,7 @@ fun SewingScreen(
                             }
                             Surface(
                                 modifier = Modifier.weight(1f).heightIn(min = 82.dp),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 color = MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f))
                             ) {
@@ -364,7 +364,7 @@ fun SewingScreen(
                                 onClick = { subTab = idx },
                                 modifier = Modifier.weight(1f).heightIn(min = 54.dp)
                                     .testTag("sewing_subtab_$idx"),
-                                shape = RoundedCornerShape(18.dp),
+                                shape = MaterialTheme.shapes.large,
                                 color = if (subTab == idx) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.surface,
                                 shadowElevation = if (subTab == idx) 7.dp else 1.dp,

@@ -31,6 +31,11 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -293,7 +298,7 @@ private fun HeaderActionButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = if (isActive) GoldBadgeBg else Color.White,
+            tint = if (isActive) MaterialTheme.colorScheme.tertiary else Color.White,
             modifier = Modifier.size(15.dp)
         )
     }
@@ -400,25 +405,80 @@ fun SandooqiBottomNav(
     } else {
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
+    val themeKey = LocalSandooqiThemeKey.current
     val scheme = MaterialTheme.colorScheme
+    val navShape = when (themeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(24.dp)
+        "royal_silver" -> RoundedCornerShape(18.dp)
+        "plum_pink" -> RoundedCornerShape(28.dp)
+        "charcoal" -> RoundedCornerShape(12.dp)
+        "teal" -> RoundedCornerShape(22.dp)
+        "turquoise_coral" -> RoundedCornerShape(30.dp)
+        else -> RoundedCornerShape(30.dp)
+    }
     val lightNav = scheme.background.luminance() > 0.5f
-    val dockColor = scheme.surface.copy(alpha = 0.97f)
-    val dockBorder = scheme.outlineVariant.copy(alpha = 0.8f)
+    val dockColor = when (themeKey) {
+        "sapphire_cyan" -> scheme.surface.copy(alpha = 0.96f)
+        "royal_silver" -> scheme.surfaceVariant.copy(alpha = 0.88f)
+        "plum_pink" -> scheme.surface.copy(alpha = 0.94f)
+        "charcoal" -> scheme.surfaceVariant.copy(alpha = 0.96f)
+        "teal" -> scheme.surface.copy(alpha = 0.98f)
+        "turquoise_coral" -> scheme.surface.copy(alpha = 0.93f)
+        else -> scheme.surface.copy(alpha = 0.97f)
+    }
+    val dockHeight = when (themeKey) {
+        "sapphire_cyan" -> 74.dp
+        "royal_silver" -> 72.dp
+        "plum_pink" -> 78.dp
+        "charcoal" -> 70.dp
+        "teal" -> 74.dp
+        "turquoise_coral" -> 78.dp
+        else -> 76.dp
+    }
+    val dockBorder = when (themeKey) {
+        "sapphire_cyan" -> scheme.secondary.copy(alpha = 0.72f)
+        "royal_silver" -> scheme.outline.copy(alpha = 0.82f)
+        "plum_pink" -> scheme.tertiary.copy(alpha = 0.82f)
+        "charcoal" -> scheme.primary.copy(alpha = 0.48f)
+        "teal" -> scheme.tertiary.copy(alpha = 0.82f)
+        "turquoise_coral" -> scheme.secondary.copy(alpha = 0.76f)
+        else -> scheme.tertiary.copy(alpha = 0.82f)
+    }
+    val quickAddShape = when (themeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(18.dp)
+        "royal_silver" -> RoundedCornerShape(14.dp)
+        "plum_pink" -> RoundedCornerShape(20.dp)
+        "charcoal" -> RoundedCornerShape(10.dp)
+        "teal" -> RoundedCornerShape(16.dp)
+        "turquoise_coral" -> CircleShape
+        else -> CircleShape
+    }
+    val quickAddBrush = when (themeKey) {
+        "sapphire_cyan" -> Brush.linearGradient(listOf(scheme.primary, scheme.secondary, scheme.tertiary))
+        "royal_silver" -> Brush.linearGradient(listOf(scheme.primary, scheme.secondary, scheme.surfaceVariant))
+        "plum_pink" -> Brush.linearGradient(listOf(scheme.primary, scheme.tertiary, scheme.secondary))
+        "charcoal" -> Brush.linearGradient(listOf(scheme.surfaceVariant, scheme.primary, scheme.secondary))
+        "teal" -> Brush.linearGradient(listOf(scheme.primary, scheme.tertiary, scheme.secondary))
+        "turquoise_coral" -> Brush.linearGradient(listOf(scheme.primary, scheme.secondary, scheme.tertiary))
+        else -> Brush.linearGradient(listOf(scheme.secondary, scheme.primary, scheme.tertiary))
+    }
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().testTag("nav_bottom_dock"),
         color = dockColor,
         contentColor = scheme.onSurface,
-        shape = RoundedCornerShape(30.dp),
-        tonalElevation = 2.dp,
+        shape = navShape,
+        tonalElevation = if (themeKey == "charcoal") 0.dp else 2.dp,
         shadowElevation = if (lightNav) 16.dp else 10.dp,
         border = BorderStroke(1.dp, dockBorder)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(76.dp)
-                .padding(horizontal = 5.dp, vertical = 5.dp),
+                .height(dockHeight)
+                // Keep the 64dp tab items and 66dp quick-add control inside
+                // the compact charcoal dock without vertical overflow.
+                .padding(horizontal = 5.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -427,6 +487,7 @@ fun SandooqiBottomNav(
                     tab = MainNavTab.EXPENSES,
                     selected = true,
                     iconStyle = iconStyle,
+                    themeKey = themeKey,
                     language = language,
                     modifier = Modifier.weight(1f),
                     onClick = { onSelectTab(MainNavTab.EXPENSES) }
@@ -444,6 +505,7 @@ fun SandooqiBottomNav(
                             tab = tab,
                             selected = selected,
                             iconStyle = iconStyle,
+                            themeKey = themeKey,
                             language = language,
                             modifier = Modifier.weight(1f),
                             onClick = { onSelectTab(tab) }
@@ -456,8 +518,12 @@ fun SandooqiBottomNav(
                     modifier = Modifier
                         .weight(1f)
                         .height(66.dp)
+                        .semantics {
+                            contentDescription = if (language == "en") "Add" else if (language == "fr") "Ajouter" else "إضافة"
+                            role = Role.Button
+                        }
                         .testTag("nav_quick_add_button"),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = quickAddShape,
                     color = Color.Transparent,
                     shadowElevation = 0.dp
                 ) {
@@ -466,7 +532,7 @@ fun SandooqiBottomNav(
                             modifier = Modifier
                                 .size(56.dp)
                                 .offset(y = (-5).dp),
-                            shape = CircleShape,
+                            shape = quickAddShape,
                             color = scheme.secondary,
                             contentColor = scheme.onSecondary,
                             shadowElevation = 9.dp,
@@ -474,9 +540,7 @@ fun SandooqiBottomNav(
                         ) {
                             Box(
                                 modifier = Modifier.background(
-                                    Brush.linearGradient(
-                                        listOf(scheme.secondary, scheme.primary, scheme.tertiary)
-                                    )
+                                    quickAddBrush
                                 ),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -492,7 +556,7 @@ fun SandooqiBottomNav(
                 }
 
                 Row(
-                    modifier = Modifier.weight(2f),
+                    modifier = Modifier.weight(3f),
                     horizontalArrangement = Arrangement.spacedBy(1.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -503,6 +567,7 @@ fun SandooqiBottomNav(
                             tab = tab,
                             selected = selected,
                             iconStyle = iconStyle,
+                            themeKey = themeKey,
                             language = language,
                             modifier = Modifier.weight(1f),
                             onClick = { onSelectTab(tab) }
@@ -520,64 +585,114 @@ private fun NavPrimaryItem(
     selected: Boolean,
     iconStyle: String,
     language: String,
+    themeKey: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     val label = bottomNavLabel(tab, language)
-    val accent = when (tab) {
-        MainNavTab.HOME -> MaterialTheme.colorScheme.primary
-        MainNavTab.TREASURY -> MaterialTheme.colorScheme.secondary
-        MainNavTab.EXPENSES -> MaterialTheme.colorScheme.error
-        MainNavTab.SEWING -> MaterialTheme.colorScheme.tertiary
-        MainNavTab.REPORTS -> MaterialTheme.colorScheme.primary
-        MainNavTab.TOOLS -> MaterialTheme.colorScheme.tertiary
-        MainNavTab.DEBTS -> MaterialTheme.colorScheme.error
-        MainNavTab.BUDGET -> MaterialTheme.colorScheme.secondary
-    }
+    val scheme = MaterialTheme.colorScheme
+    val accent = scheme.tertiary
     val icon = tabIcon(tab, selected, iconStyle)
+    val itemShape = when (themeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(50)
+        "royal_silver" -> RoundedCornerShape(12.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
+        "charcoal" -> RoundedCornerShape(8.dp)
+        "teal" -> RoundedCornerShape(16.dp)
+        "turquoise_coral" -> CircleShape
+        else -> RoundedCornerShape(19.dp)
+    }
+    val iconShape = when (themeKey) {
+        "sapphire_cyan" -> CircleShape
+        "royal_silver" -> RoundedCornerShape(8.dp)
+        "plum_pink" -> RoundedCornerShape(50)
+        "charcoal" -> RoundedCornerShape(6.dp)
+        "teal" -> RoundedCornerShape(12.dp)
+        "turquoise_coral" -> CircleShape
+        else -> RoundedCornerShape(11.dp)
+    }
+    // Keep inactive destinations visually quiet. The active destination gets
+    // one clear, theme-specific tile instead of seven competing icon bubbles.
+    val selectedFill = when (themeKey) {
+        "sapphire_cyan" -> scheme.primary.copy(alpha = 0.16f)
+        "royal_silver" -> scheme.surfaceVariant.copy(alpha = 0.98f)
+        "plum_pink" -> scheme.tertiary.copy(alpha = 0.18f)
+        "charcoal" -> scheme.primary.copy(alpha = 0.18f)
+        "teal" -> scheme.tertiary.copy(alpha = 0.20f)
+        "turquoise_coral" -> scheme.secondary.copy(alpha = 0.18f)
+        else -> accent.copy(alpha = 0.17f)
+    }
+    val iconFill = Color.Transparent
+    // Keep inactive destinations neutral in every palette. Several palettes use
+    // primary as tertiary, so tinting inactive icons with tertiary made the
+    // selected and unselected states look nearly identical.
+    val activeNavAccent = if (themeKey == "turquoise_coral") scheme.secondary else scheme.primary
+    val iconTint = if (selected) {
+        if (themeKey == "sapphire_cyan") scheme.onPrimary else activeNavAccent
+    } else {
+        scheme.onSurfaceVariant
+    }
+    val labelTint = if (selected) activeNavAccent else scheme.onSurfaceVariant
+
     Surface(
         onClick = onClick,
         modifier = modifier
             .height(64.dp)
+            .semantics {
+                contentDescription = label
+                role = Role.Tab
+                this.selected = selected
+            }
             .testTag("nav_tab_${tab.route}"),
-        shape = RoundedCornerShape(19.dp),
-        color = if (selected) accent.copy(alpha = 0.13f) else Color.Transparent,
-        border = if (selected) BorderStroke(1.dp, accent.copy(alpha = 0.30f)) else null,
+        shape = itemShape,
+        color = if (selected) selectedFill else Color.Transparent,
+        border = when {
+            selected && themeKey == "royal_silver" -> BorderStroke(1.dp, scheme.primary.copy(alpha = 0.42f))
+            selected && themeKey == "turquoise_coral" -> BorderStroke(1.dp, scheme.secondary.copy(alpha = 0.45f))
+            selected && themeKey == "sapphire_cyan" -> BorderStroke(1.dp, scheme.primary.copy(alpha = 0.24f))
+            else -> null
+        },
         tonalElevation = 0.dp
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 1.dp, vertical = 5.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(if (selected) 31.dp else 29.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(if (selected) accent.copy(alpha = 0.18f) else accent.copy(alpha = 0.09f)),
-                contentAlignment = Alignment.Center
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 1.dp, vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = accent,
-                    modifier = Modifier.size(if (selected) 21.dp else 20.dp)
+                Box(
+                    modifier = Modifier
+                        .size(if (selected) 40.dp else 29.dp)
+                        .clip(iconShape)
+                        .background(iconFill)
+                        .then(
+                            if (selected && themeKey == "royal_silver")
+                                Modifier.border(1.dp, scheme.primary.copy(alpha = 0.42f), iconShape)
+                            else Modifier
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        tint = iconTint,
+                        modifier = Modifier.size(if (selected) 23.dp else 20.dp)
+                    )
+                }
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = label,
+                    color = labelTint,
+                    fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+                    fontSize = if (themeKey == "charcoal") 9.5.sp else 10.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
-            Spacer(Modifier.height(3.dp))
-            Text(
-                text = label,
-                color = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                fontSize = 9.sp,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
         }
     }
 }
-
 
 private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): ImageVector {
     if (iconStyle == "modern") {

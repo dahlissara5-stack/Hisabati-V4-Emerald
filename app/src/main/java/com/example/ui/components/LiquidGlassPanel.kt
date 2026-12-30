@@ -19,32 +19,54 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
 /**
- * Lightweight Liquid Glass container.
+ * Lightweight theme-aware glass container.
  *
- * Uses translucent layered fills and a specular edge instead of a costly
- * backdrop blur, so it remains compatible with the app's minSdk 24 devices.
+ * The glass body and specular edge are derived from the active Material palette,
+ * so switching one of the seven app themes changes this shared surface as well.
+ * No backdrop blur is used, keeping the component lightweight on older devices.
  */
 @Composable
 fun LiquidGlassPanel(
     modifier: Modifier = Modifier,
-    shape: RoundedCornerShape = RoundedCornerShape(26.dp),
+    shape: RoundedCornerShape? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val scheme = MaterialTheme.colorScheme
+    val themeKey = com.example.ui.theme.LocalSandooqiThemeKey.current
+    // The glass panel follows the active app theme even when callers do not
+    // provide a custom shape. Explicit caller shapes remain respected.
+    val panelShape = shape ?: when (themeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(topStart = 30.dp, topEnd = 14.dp, bottomEnd = 30.dp, bottomStart = 14.dp)
+        "royal_silver" -> RoundedCornerShape(15.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomEnd = 12.dp, bottomStart = 32.dp)
+        "charcoal" -> RoundedCornerShape(11.dp)
+        "teal" -> RoundedCornerShape(20.dp)
+        "turquoise_coral" -> RoundedCornerShape(topStart = 30.dp, topEnd = 12.dp, bottomEnd = 30.dp, bottomStart = 12.dp)
+        else -> RoundedCornerShape(25.dp)
+    }
+    val isDark = scheme.background.luminance() < 0.5f
     val glassFill = if (isDark) {
-        listOf(Color(0xC20B1730), Color(0xD9162947), Color(0xB80D1B32))
+        listOf(
+            scheme.surface.copy(alpha = 0.96f),
+            scheme.surfaceVariant.copy(alpha = 0.94f),
+            scheme.surface.copy(alpha = 0.98f)
+        )
     } else {
-        listOf(Color(0xD91C4772), Color(0xD91A3564), Color(0xCC382B68))
+        listOf(
+            scheme.surface.copy(alpha = 0.98f),
+            scheme.surfaceVariant.copy(alpha = 0.94f),
+            scheme.surface.copy(alpha = 0.97f)
+        )
     }
-    val edge = if (isDark) {
-        listOf(Color(0x99FFFFFF), Color(0x6657D7FF), Color(0x8857D7B1))
-    } else {
-        listOf(Color(0xCCFFFFFF), Color(0x8860A5FA), Color(0x997C6BFA))
-    }
+    val edge = listOf(
+        scheme.primary.copy(alpha = if (isDark) 0.78f else 0.62f),
+        scheme.secondary.copy(alpha = if (isDark) 0.72f else 0.56f),
+        scheme.tertiary.copy(alpha = if (isDark) 0.68f else 0.52f)
+    )
 
     Surface(
         modifier = modifier,
-        shape = shape,
+        shape = panelShape,
         color = Color.Transparent,
         tonalElevation = 0.dp,
         shadowElevation = 12.dp,
@@ -53,7 +75,7 @@ fun LiquidGlassPanel(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(shape)
+                .clip(panelShape)
                 .background(Brush.linearGradient(glassFill))
         ) {
             Box(

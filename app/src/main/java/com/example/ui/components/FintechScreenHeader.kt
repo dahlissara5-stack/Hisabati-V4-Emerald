@@ -31,53 +31,66 @@ fun FintechScreenHeader(
     action: (@Composable () -> Unit)? = null
 ) {
     val scheme = MaterialTheme.colorScheme
+    val themeKey = com.example.ui.theme.LocalSandooqiThemeKey.current
     val lightSurface = scheme.background.luminance() > 0.5f
-    val colors = when {
-        title.contains("الورشة") || title.contains("الخياطة") ->
-            listOf(scheme.secondary, scheme.primary, scheme.tertiary)
-        title.contains("التقارير") || title.contains("التحليلات") ->
-            listOf(scheme.primary, scheme.secondary, scheme.tertiary)
-        title.contains("المصروفات") || title.contains("المشتريات") ->
-            listOf(scheme.error, scheme.tertiary, scheme.primary)
-        title.contains("الديون") || title.contains("الالتزامات") ->
-            listOf(scheme.tertiary, scheme.primary, scheme.secondary)
-        title.contains("الميزانية") || title.contains("الادخار") ->
-            listOf(scheme.primary, scheme.tertiary, scheme.secondary)
-        title.contains("الخزينة") || title.contains("الحسابات") ->
-            listOf(scheme.secondary, scheme.tertiary, scheme.primary)
-        title.contains("الأدوات") || title.contains("الإعدادات") ->
-            listOf(scheme.secondary, scheme.primary, scheme.tertiary)
-        else -> listOf(scheme.primary, scheme.secondary, scheme.tertiary)
+    // Keep the complete gradient within the contrast range implied by onPrimary.
+    // This preserves each theme's hue while preventing its secondary/tertiary stops
+    // from becoming too bright or too dark for the header text and glyph.
+    val needsDarkBackground = scheme.onPrimary.luminance() > 0.5f
+    val gradient = listOf(scheme.primary, scheme.secondary, scheme.tertiary).map { color ->
+        val factor = if (needsDarkBackground) 0.76f else 0.14f
+        if (needsDarkBackground) {
+            Color(
+                red = (color.red * (1f - factor)).coerceIn(0f, 1f),
+                green = (color.green * (1f - factor)).coerceIn(0f, 1f),
+                blue = (color.blue * (1f - factor)).coerceIn(0f, 1f),
+                alpha = 1f
+            )
+        } else {
+            Color(
+                red = (color.red + (1f - color.red) * factor).coerceIn(0f, 1f),
+                green = (color.green + (1f - color.green) * factor).coerceIn(0f, 1f),
+                blue = (color.blue + (1f - color.blue) * factor).coerceIn(0f, 1f),
+                alpha = 1f
+            )
+        }
     }
-    val gradient = if (lightSurface) colors else colors.map { color ->
-        Color(
-            red = (color.red * 0.82f).coerceIn(0f, 1f),
-            green = (color.green * 0.82f).coerceIn(0f, 1f),
-            blue = (color.blue * 0.82f).coerceIn(0f, 1f),
-            alpha = 1f
-        )
+    val shape = when (themeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(topStart = 30.dp, topEnd = 14.dp, bottomEnd = 30.dp, bottomStart = 14.dp)
+        "royal_silver" -> RoundedCornerShape(14.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp, bottomEnd = 12.dp, bottomStart = 30.dp)
+        "charcoal" -> RoundedCornerShape(12.dp)
+        "teal" -> RoundedCornerShape(20.dp)
+        "turquoise_coral" -> RoundedCornerShape(topStart = 30.dp, topEnd = 12.dp, bottomEnd = 30.dp, bottomStart = 12.dp)
+        else -> RoundedCornerShape(24.dp)
     }
-    val shape = RoundedCornerShape(24.dp)
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
         color = Color.Transparent,
         tonalElevation = 0.dp,
         shadowElevation = if (lightSurface) 8.dp else 3.dp,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.30f))
+        border = BorderStroke(1.dp, scheme.onPrimary.copy(alpha = 0.30f))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Brush.linearGradient(gradient))
-                .padding(horizontal = 17.dp, vertical = 17.dp),
+                .padding(
+                    horizontal = if (themeKey == "charcoal") 15.dp else 17.dp,
+                    vertical = when (themeKey) {
+                        "sapphire_cyan", "plum_pink" -> 20.dp
+                        "royal_silver", "charcoal" -> 14.dp
+                        else -> 17.dp
+                    }
+                ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             DimensionalGlyph(
                 icon = icon,
                 contentDescription = title,
-                tint = scheme.tertiary,
+                tint = scheme.onPrimary,
                 modifier = Modifier.size(52.dp)
             )
             Column(
@@ -87,14 +100,14 @@ fun FintechScreenHeader(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
-                    color = Color.White,
+                    color = scheme.onPrimary,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 2
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.88f),
+                    color = scheme.onPrimary.copy(alpha = 0.88f),
                     maxLines = 2
                 )
                 Surface(

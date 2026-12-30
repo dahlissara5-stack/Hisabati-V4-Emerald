@@ -40,6 +40,7 @@ import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.ExpenseRed
 import com.example.ui.theme.IncomeGreen
 import com.example.ui.theme.GoldAccent
+import com.example.ui.theme.LocalSandooqiThemeKey
 import com.example.ui.theme.SandooqiPalettes
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -107,9 +108,19 @@ fun LazyListScope.toolsSettingsTab(
 
     // Flat settings control-center overview.
     item {
+        val settingsThemeKey = LocalSandooqiThemeKey.current
+        val settingsPanelShape = when (settingsThemeKey) {
+            "sapphire_cyan" -> RoundedCornerShape(topStart = 28.dp, topEnd = 12.dp, bottomEnd = 28.dp, bottomStart = 12.dp)
+            "royal_silver" -> RoundedCornerShape(14.dp)
+            "plum_pink" -> RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp, bottomEnd = 10.dp, bottomStart = 30.dp)
+            "charcoal" -> RoundedCornerShape(10.dp)
+            "teal" -> RoundedCornerShape(20.dp)
+            "turquoise_coral" -> RoundedCornerShape(topStart = 28.dp, topEnd = 10.dp, bottomEnd = 28.dp, bottomStart = 10.dp)
+            else -> RoundedCornerShape(22.dp)
+        }
         Surface(
             modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = settingsPanelShape,
             color = MaterialTheme.colorScheme.surface,
             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             tonalElevation = 0.dp,
@@ -175,7 +186,7 @@ fun LazyListScope.toolsSettingsTab(
                     SettingsOverviewPill(
                         icon = Icons.Rounded.Language,
                         label = when (state.settings.language) { "fr" -> "Français"; "en" -> "English"; else -> "العربية" },
-                        accent = ElectricBlue,
+                        accent = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -223,7 +234,7 @@ fun LazyListScope.toolsSettingsTab(
                     modifier = Modifier
                         .size(76.dp)
                         .clip(CircleShape)
-                        .border(2.dp, Brush.linearGradient(listOf(com.example.ui.theme.EmeraldMain, ElectricBlue)), CircleShape),
+                        .border(2.dp, Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     if (!profilePhotoPath.isNullOrBlank() && File(profilePhotoPath).isFile) {
@@ -382,7 +393,7 @@ fun LazyListScope.toolsSettingsTab(
                             MoneyFormat.parseToCents(threadRate) ?: 100_00L
                         )
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ElectricBlue),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                     modifier = Modifier.weight(0.85f).heightIn(min = 48.dp)
                 ) { Text(settingsLanguageText(state.settings.language, "save_rate"), maxLines = 1) }
@@ -543,7 +554,7 @@ fun LazyListScope.toolsSettingsTab(
                             roundedPreview -> listOf(Icons.Rounded.Home, Icons.Rounded.AccountBalanceWallet, Icons.Rounded.ContentCut, Icons.Rounded.BarChart, Icons.Rounded.Settings)
                             else -> listOf(Icons.Rounded.Home, Icons.Outlined.AccountBalanceWallet, Icons.Rounded.ContentCut, Icons.Outlined.BarChart, Icons.Rounded.Settings)
                         }
-                        val previewColors = listOf(ElectricBlue, IncomeGreen, ExpenseRed, GoldAccent, MaterialTheme.colorScheme.tertiary)
+                        val previewColors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.onSurfaceVariant, MaterialTheme.colorScheme.outline)
                         previewIcons.forEachIndexed { index, icon ->
                             Icon(icon, contentDescription = null, tint = previewColors[index], modifier = Modifier.size(27.dp))
                         }
@@ -706,6 +717,16 @@ fun LazyListScope.toolsSettingsTab(
 
     // 3. Appearance, Security, Storage & Backup
     item {
+        val appearanceThemeKey = LocalSandooqiThemeKey.current
+        val appearanceChoiceShape = when (appearanceThemeKey) {
+            "sapphire_cyan" -> RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 8.dp)
+            "royal_silver" -> RoundedCornerShape(10.dp)
+            "plum_pink" -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomEnd = 8.dp, bottomStart = 24.dp)
+            "charcoal" -> RoundedCornerShape(7.dp)
+            "teal" -> RoundedCornerShape(16.dp)
+            "turquoise_coral" -> RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 8.dp)
+            else -> RoundedCornerShape(18.dp)
+        }
         SandooqiCard {
             SectionHeader(
                 title = settingsLanguageText(state.settings.language, "appearance_security_title"),
@@ -721,17 +742,17 @@ fun LazyListScope.toolsSettingsTab(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         paletteRow.forEach { palette ->
-                            val selected = state.settings.themeStyle == palette.key
+                            val selected = SandooqiPalettes.resolve(state.settings.themeStyle).key == palette.key
                             Surface(
                                 onClick = { viewModel.setThemeStyle(palette.key) },
                                 modifier = Modifier.weight(1f).testTag("theme_palette_${palette.key}"),
-                                shape = RoundedCornerShape(15.dp),
-                                color = if (selected) palette.lightContainer.copy(alpha = 0.72f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                shape = appearanceChoiceShape,
+                                color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
                                 tonalElevation = if (selected) 2.dp else 0.dp,
                                 shadowElevation = if (selected) 3.dp else 1.dp,
                                 border = androidx.compose.foundation.BorderStroke(
                                     if (selected) 2.dp else 1.dp,
-                                    if (selected) palette.lightPrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.42f)
+                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.42f)
                                 )
                             ) {
                                 Row(
@@ -739,12 +760,29 @@ fun LazyListScope.toolsSettingsTab(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Box(
+                                    Column(
                                         modifier = Modifier
-                                            .size(width = 38.dp, height = 34.dp)
+                                            .size(width = 42.dp, height = 38.dp)
                                             .clip(RoundedCornerShape(10.dp))
-                                            .background(Brush.horizontalGradient(listOf(palette.lightPrimary, palette.lightSecondary)))
-                                    )
+                                            .background(Brush.linearGradient(listOf(palette.darkHeaderStart, palette.darkHeaderEnd)))
+                                            .padding(5.dp),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(3.dp))
+                                                .background(Brush.horizontalGradient(listOf(palette.headerStart, palette.headerEnd)))
+                                        )
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                        ) {
+                                            Box(Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(3.dp)).background(palette.lightPrimary))
+                                            Box(Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(3.dp)).background(palette.lightSecondary))
+                                        }
+                                    }
                                     Text(
                                         text = palette.label,
                                         modifier = Modifier.weight(1f),
@@ -768,23 +806,6 @@ fun LazyListScope.toolsSettingsTab(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text(settingsLanguageText(state.settings.language, "contrast_label"), style = MaterialTheme.typography.labelMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                FilterChip(
-                    selected = state.settings.themeStyle == "mono-white",
-                    onClick = { viewModel.setThemeStyle("mono-white") },
-                    label = { Text(settingsLanguageText(state.settings.language, "white_black")) },
-                    leadingIcon = { Icon(Icons.Rounded.LightMode, contentDescription = null) },
-                    modifier = Modifier.weight(1f)
-                )
-                FilterChip(
-                    selected = state.settings.themeStyle == "mono-black",
-                    onClick = { viewModel.setThemeStyle("mono-black") },
-                    label = { Text(settingsLanguageText(state.settings.language, "black_white")) },
-                    leadingIcon = { Icon(Icons.Rounded.DarkMode, contentDescription = null) },
-                    modifier = Modifier.weight(1f)
-                )
-            }
             Spacer(Modifier.height(8.dp))
             Text(settingsLanguageText(state.settings.language, "font_label"), style = MaterialTheme.typography.labelMedium)
             Row(

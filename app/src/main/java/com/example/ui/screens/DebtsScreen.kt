@@ -68,6 +68,7 @@ import com.example.data.local.TransactionEntity
 import com.example.ui.viewmodel.CreditorInvoiceLineInput
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
+import com.example.ui.theme.LocalSandooqiThemeKey
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,6 +77,16 @@ fun DebtsScreen(
     viewModel: SandooqiViewModel
 ) {
     val context = LocalContext.current
+    val debtThemeKey = LocalSandooqiThemeKey.current
+    val debtTabShape = when (debtThemeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(topStart = 22.dp, topEnd = 9.dp, bottomEnd = 22.dp, bottomStart = 9.dp)
+        "royal_silver" -> RoundedCornerShape(11.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomEnd = 9.dp, bottomStart = 24.dp)
+        "charcoal" -> RoundedCornerShape(8.dp)
+        "teal" -> RoundedCornerShape(15.dp)
+        "turquoise_coral" -> RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 8.dp)
+        else -> RoundedCornerShape(18.dp)
+    }
     val privacy = state.settings.privacyMode
     val today = remember { DateUtils.todayISO() }
     var subTab by remember { mutableIntStateOf(0) } // 0=Shops/Rent, 1=Bills/Obligations, 2=Fac/Deductions, 3=Family
@@ -216,10 +227,10 @@ fun DebtsScreen(
 
     Column(modifier = Modifier.fillMaxSize().background(Brush.linearGradient(
             colors = listOf(
-                MaterialTheme.colorScheme.surface,
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.08f),
-                MaterialTheme.colorScheme.surface
+                MaterialTheme.colorScheme.background,
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                MaterialTheme.colorScheme.secondary.copy(alpha = 0.07f),
+                MaterialTheme.colorScheme.background
             )
         ))) {
         com.example.ui.components.FintechScreenHeader(
@@ -270,7 +281,7 @@ fun DebtsScreen(
                     2 -> MaterialTheme.colorScheme.secondary
                     else -> MaterialTheme.colorScheme.secondary
                 }
-                val onTabAccent = if (tabAccent.luminance() > 0.45f) Color(0xFF061B15) else Color.White
+                val onTabAccent = if (tabAccent.luminance() > 0.45f) Color(0xFF1D1504) else Color.White
                 val tabIcon = when (idx) {
                     0 -> Icons.Rounded.HomeWork
                     1 -> Icons.Rounded.ReceiptLong
@@ -281,7 +292,7 @@ fun DebtsScreen(
                 Surface(
                     onClick = { subTab = idx },
                     modifier = Modifier.width(114.dp).height(72.dp).testTag("debts_subtab_$idx"),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = debtTabShape,
                     color = if (selected) tabAccent else MaterialTheme.colorScheme.surface,
                     contentColor = if (selected) onTabAccent else MaterialTheme.colorScheme.onSurface,
                     shadowElevation = if (selected) 4.dp else 1.dp,
@@ -296,7 +307,7 @@ fun DebtsScreen(
                         horizontalAlignment = Alignment.Start
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             color = if (selected) onTabAccent.copy(alpha = 0.16f)
                                 else tabAccent.copy(alpha = 0.13f),
                             contentColor = if (selected) onTabAccent else tabAccent
@@ -713,7 +724,7 @@ fun DebtsScreen(
                             Text("تفاصيل مشتريات المحل", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             manualInvoiceLines.forEachIndexed { index, line ->
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f),
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                                 ) {
@@ -791,7 +802,7 @@ fun DebtsScreen(
                             }
                             Surface(
                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = MaterialTheme.shapes.medium
                             ) {
                                 Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text("إجمالي العملية", fontWeight = FontWeight.Bold)
@@ -829,7 +840,7 @@ fun DebtsScreen(
                                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                         )
                                     },
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.heightIn(min = 52.dp).testTag("debt_photo_picker_button")
                                 ) {
                                     Icon(Icons.Rounded.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -858,7 +869,7 @@ fun DebtsScreen(
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .size(56.dp)
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(MaterialTheme.shapes.medium)
                                 )
                                 TextButton(onClick = { debtPhotoUri = "" }) {
                                     Text("إزالة الصورة")
@@ -1013,8 +1024,8 @@ fun DebtsScreen(
                         val accentColor = if (isRec) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error
                         val activityTag = group.debts.firstOrNull()?.activity?.takeIf { it.isNotBlank() } ?: "عام"
                         Surface(
-                            modifier = Modifier.shadow(10.dp, RoundedCornerShape(24.dp)),
-                            shape = RoundedCornerShape(24.dp),
+                            modifier = Modifier.shadow(10.dp, MaterialTheme.shapes.extraLarge),
+                            shape = MaterialTheme.shapes.extraLarge,
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentColor = MaterialTheme.colorScheme.onSurface,
                             border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)),
@@ -1136,16 +1147,16 @@ fun DebtsScreen(
                                     ) {
                                         Box(
                                             modifier = Modifier.fillMaxSize().background(
-                                                Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary))
+                                                MaterialTheme.colorScheme.primary
                                             ),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(Icons.Rounded.CreditCard, contentDescription = null, tint = Color.White)
+                                                Icon(Icons.Rounded.CreditCard, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
                                                 Spacer(Modifier.width(9.dp))
                                                 Text(
                                                     if (isRec) "تحصيل دفعة" else "تسديد دفعة",
-                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    color = MaterialTheme.colorScheme.onPrimary,
                                                     style = MaterialTheme.typography.titleMedium,
                                                     fontWeight = FontWeight.Black
                                                 )
@@ -1201,7 +1212,7 @@ fun DebtsScreen(
                                             ) {
                                                 Surface(
                                                     modifier = Modifier.weight(1f),
-                                                    shape = RoundedCornerShape(10.dp),
+                                                    shape = MaterialTheme.shapes.medium,
                                                     color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.09f),
                                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f))
                                                 ) {
@@ -1216,7 +1227,7 @@ fun DebtsScreen(
                                                 }
                                                 Surface(
                                                     modifier = Modifier.weight(1f),
-                                                    shape = RoundedCornerShape(10.dp),
+                                                    shape = MaterialTheme.shapes.medium,
                                                     color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.08f),
                                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.32f))
                                                 ) {
@@ -1231,7 +1242,7 @@ fun DebtsScreen(
                                                 }
                                                 Surface(
                                                     modifier = Modifier.weight(1f),
-                                                    shape = RoundedCornerShape(10.dp),
+                                                    shape = MaterialTheme.shapes.medium,
                                                     color = (if (remItem > 0L) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary).copy(alpha = 0.08f),
                                                     border = BorderStroke(1.dp, (if (remItem > 0L) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary).copy(alpha = 0.32f))
                                                 ) {
@@ -1371,7 +1382,7 @@ fun DebtsScreen(
                                                     .fillMaxWidth()
                                                     .padding(top = 6.dp)
                                                     .clickable { selectedPaymentOperation = operation },
-                                                shape = RoundedCornerShape(12.dp),
+                                                shape = MaterialTheme.shapes.medium,
                                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
                                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                                             ) {
@@ -1924,7 +1935,7 @@ fun DebtsScreen(
                                 horizontalArrangement = Arrangement.End
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
                                 ) {
                                     Text(
@@ -1949,7 +1960,7 @@ fun DebtsScreen(
                                     }
                                     Surface(
                                         modifier = Modifier.fillMaxWidth(),
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = MaterialTheme.shapes.medium,
                                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)
                                     ) {
                                         Column(
@@ -2276,7 +2287,7 @@ fun DebtsScreen(
                     }
                     Text("المواد", fontWeight = FontWeight.Bold)
                     editInvoiceLines.forEachIndexed { index, line ->
-                        Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)) {
+                        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)) {
                             Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text("المادة ${index + 1}", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
@@ -2591,7 +2602,7 @@ fun DebtsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 360.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(MaterialTheme.shapes.medium)
                 )
             },
             confirmButton = {
@@ -2708,7 +2719,7 @@ private fun CreditorInvoicesSection(
             Text("أصناف الفاتورة", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             lines.forEachIndexed { index, line ->
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
@@ -2786,7 +2797,7 @@ private fun CreditorInvoicesSection(
             )
             Surface(
                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                shape = RoundedCornerShape(14.dp)
+                shape = MaterialTheme.shapes.large
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -2952,7 +2963,7 @@ private fun InstallmentPlanCard(
                         ) { Text("خصم قسط") }
                     } else if (!isCompleted && isPaidThisMonth) {
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f)
                         ) {
                             Text(

@@ -65,6 +65,8 @@ import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.PhotographicScreenBanner
 import com.example.ui.theme.GoldAccent
+import com.example.ui.theme.LocalSandooqiThemeKey
+import com.example.ui.theme.SandooqiPalettes
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
@@ -82,6 +84,17 @@ fun ExpensesScreen(
 ) {
     val privacy = state.settings.privacyMode
     val darkFinance = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val expenseThemeKey = LocalSandooqiThemeKey.current
+    val expensePalette = SandooqiPalettes.resolve(expenseThemeKey)
+    val expenseCategoryTileShape = when (expenseThemeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 8.dp)
+        "royal_silver" -> RoundedCornerShape(11.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomEnd = 8.dp, bottomStart = 24.dp)
+        "charcoal" -> RoundedCornerShape(7.dp)
+        "teal" -> RoundedCornerShape(16.dp)
+        "turquoise_coral" -> RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 8.dp)
+        else -> RoundedCornerShape(18.dp)
+    }
     val appContext = LocalContext.current
     var subTab by remember { mutableIntStateOf(0) } // 0 = Expenses, 1 = Market List
     var selectedCatKey by remember { mutableStateOf("veg") }
@@ -438,22 +451,30 @@ fun ExpensesScreen(
                     item {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(26.dp),
+                            shape = MaterialTheme.shapes.extraLarge,
                             color = Color.Transparent,
                             shadowElevation = 10.dp,
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f))
+                            border = BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f)
+                            )
                         ) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .background(
                                         Brush.linearGradient(
-                                            listOf(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.error.copy(alpha = 0.86f), MaterialTheme.colorScheme.tertiary)
+                                            listOf(
+                                                MaterialTheme.colorScheme.primary,
+                                                MaterialTheme.colorScheme.secondary,
+                                                MaterialTheme.colorScheme.tertiary
+                                            )
                                         )
                                     )
                                     .padding(horizontal = 16.dp, vertical = 16.dp),
                                 verticalArrangement = Arrangement.spacedBy(13.dp)
                             ) {
+                                val heroContentColor = MaterialTheme.colorScheme.onPrimary
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically
@@ -461,20 +482,20 @@ fun ExpensesScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             "ملخص الحركة النقدية",
-                                            color = Color.White,
+                                            color = heroContentColor,
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Black
                                         )
                                         Text(
                                             DateUtils.formatYM(state.currentYM),
-                                            color = Color.White.copy(alpha = 0.82f),
+                                            color = heroContentColor.copy(alpha = 0.82f),
                                             style = MaterialTheme.typography.labelSmall
                                         )
                                     }
                                     Icon(
                                         Icons.Rounded.AccountBalanceWallet,
                                         contentDescription = null,
-                                        tint = Color.White,
+                                        tint = heroContentColor,
                                         modifier = Modifier.size(29.dp)
                                     )
                                 }
@@ -486,18 +507,21 @@ fun ExpensesScreen(
                                         label = "المتاح حالياً",
                                         value = monthAvailable,
                                         privacy = privacy,
+                                        contentColor = heroContentColor,
                                         modifier = Modifier.weight(1f)
                                     )
                                     ExpenseOverviewMetric(
                                         label = "المصروف النقدي",
                                         value = state.currentReport.family.cashOutCents,
                                         privacy = privacy,
+                                        contentColor = heroContentColor,
                                         modifier = Modifier.weight(1f)
                                     )
                                     ExpenseOverviewMetric(
                                         label = "إيرادات الشهر",
                                         value = state.currentReport.family.externalIncomeCents,
                                         privacy = privacy,
+                                        contentColor = heroContentColor,
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
@@ -510,7 +534,7 @@ fun ExpensesScreen(
                     // Compact, readable monthly budget summary
                     item {
                         Surface(
-                            shape = RoundedCornerShape(22.dp),
+                            shape = MaterialTheme.shapes.large,
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             border = BorderStroke(
                                 1.dp,
@@ -694,7 +718,7 @@ fun ExpensesScreen(
                                 modifier = Modifier
                                     .width(106.dp)
                                     .height(74.dp)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(expenseCategoryTileShape)
                                     .clickable {
                                         searchProd = ""
                                         selectedCatKey = key
@@ -731,8 +755,8 @@ fun ExpensesScreen(
                                             .background(
                                                 Brush.verticalGradient(
                                                     listOf(
-                                                        Color.Black.copy(alpha = 0.12f),
-                                                        Color.Black.copy(alpha = 0.72f)
+                                                        expensePalette.darkHeaderEnd.copy(alpha = 0.20f),
+                                                        expensePalette.darkHeaderStart.copy(alpha = 0.88f)
                                                     )
                                                 )
                                             )
@@ -747,7 +771,7 @@ fun ExpensesScreen(
                                             Icon(
                                                 imageVector = Icons.Rounded.AutoAwesome,
                                                 contentDescription = "القسم المحدد",
-                                                tint = Color.White,
+                                                tint = MaterialTheme.colorScheme.onPrimary,
                                                 modifier = Modifier.padding(4.dp).size(12.dp)
                                             )
                                         }
@@ -832,8 +856,8 @@ fun ExpensesScreen(
                                         .background(
                                             Brush.horizontalGradient(
                                                 listOf(
-                                                    Color.Black.copy(alpha = 0.76f),
-                                                    Color.Black.copy(alpha = 0.25f)
+                                                    expensePalette.darkHeaderStart.copy(alpha = 0.90f),
+                                                    expensePalette.darkHeaderEnd.copy(alpha = 0.34f)
                                                 )
                                             )
                                         )
@@ -864,7 +888,7 @@ fun ExpensesScreen(
                                     ) {
                                         Text(
                                             text = "${filteredProducts.size} صنف",
-                                            color = Color.White,
+                                            color = MaterialTheme.colorScheme.onPrimary,
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -3240,25 +3264,26 @@ private fun ExpenseOverviewMetric(
     label: String,
     value: Long,
     privacy: Boolean,
+    contentColor: Color,
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(17.dp))
-            .background(Color.White.copy(alpha = 0.16f))
+            .clip(MaterialTheme.shapes.medium)
+            .background(contentColor.copy(alpha = 0.14f))
             .padding(horizontal = 9.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
             label,
-            color = Color.White.copy(alpha = 0.88f),
+            color = contentColor.copy(alpha = 0.88f),
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         Text(
             MoneyFormat.formatDzd(value, privacy),
-            color = Color.White,
+            color = contentColor,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Black,
             maxLines = 1,

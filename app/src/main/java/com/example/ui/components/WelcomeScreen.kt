@@ -44,9 +44,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 
-private val WelcomeEmerald = Color(0xFF046C4E)
-private val WelcomeBlue = Color(0xFF087F5B)
-private val WelcomeTeal = Color(0xFF34D399)
+private val WelcomeEmerald = Color(0xFFC89A3A)
+private val WelcomeBlue = Color(0xFF8C6824)
+private val WelcomeTeal = Color(0xFFE0B653)
 
 @Composable
 fun WelcomeScreen(onEnter: () -> Unit) {
@@ -55,7 +55,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             .fillMaxSize()
             .background(
                 Brush.linearGradient(
-                    colors = listOf(Color(0xFF062A27), Color(0xFF073D3A), Color(0xFF092B45))
+                    colors = listOf(Color(0xFF070707), Color(0xFF11100D), Color(0xFF19140B))
                 )
             )
     ) {
@@ -109,7 +109,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             )
             Text(
                 text = "V4 EMERALD",
-                color = Color(0xFF7EDFC2),
+                color = Color(0xFFE0B653),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 4.sp
@@ -124,7 +124,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             Spacer(Modifier.height(10.dp))
             Text(
                 text = "كل أموالك… في مكان واحد",
-                color = Color(0xFFE4F7F1),
+                color = Color(0xFFF3E8C8),
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
@@ -132,7 +132,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             Spacer(Modifier.height(10.dp))
             Text(
                 text = "رفيقك الذكي لتنظيم حياتك المالية، ومتابعة دخلك ومصاريفك والتزاماتك بكل سهولة ووضوح.",
-                color = Color(0xFFC8DAD4),
+                color = Color(0xFFB8A77E),
                 fontSize = 14.sp,
                 lineHeight = 23.sp,
                 textAlign = TextAlign.Center,
@@ -150,9 +150,9 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(17.dp)
                 ) {
-                    WelcomeFeature(Icons.Rounded.Payments, "إدارة الأموال", "الدخل والمصاريف والخزينة والديون", Color(0xFF55D6B0))
-                    WelcomeFeature(Icons.Rounded.Analytics, "رؤية أوضح", "ميزانية منظمة وتقارير مالية مفصلة", Color(0xFF75A7FF))
-                    WelcomeFeature(Icons.Rounded.Security, "تحكم واطمئنان", "تابع التزاماتك وطلباتك وسجلّك المالي", Color(0xFFFFC66D))
+                    WelcomeFeature(Icons.Rounded.Payments, "إدارة الأموال", "الدخل والمصاريف والخزينة والديون", Color(0xFFE0B653))
+                    WelcomeFeature(Icons.Rounded.Analytics, "رؤية أوضح", "ميزانية منظمة وتقارير مالية مفصلة", Color(0xFFC89A3A))
+                    WelcomeFeature(Icons.Rounded.Security, "تحكم واطمئنان", "تابع التزاماتك وطلباتك وسجلّك المالي", Color(0xFFE0B653))
                 }
             }
 
@@ -184,7 +184,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = WelcomeTeal, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.size(6.dp))
-                Text("إنشاء وتطوير", color = Color(0xFFB5CEC4), fontSize = 12.sp)
+                Text("إنشاء وتطوير", color = Color(0xFFB8A77E), fontSize = 12.sp)
             }
             Spacer(Modifier.height(4.dp))
             Text(
@@ -194,7 +194,7 @@ fun WelcomeScreen(onEnter: () -> Unit) {
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(8.dp))
-            Text("حساباتي V4  •  إصدارك المالي الذكي", color = Color(0xFF9FB7AE), fontSize = 10.sp, textAlign = TextAlign.Center)
+            Text("حساباتي V4  •  إصدارك المالي الذكي", color = Color(0xFF8F8060), fontSize = 10.sp, textAlign = TextAlign.Center)
         }
     }
 }
@@ -218,7 +218,7 @@ private fun WelcomeFeature(
             Spacer(Modifier.height(3.dp))
             Text(
                 description,
-                color = Color(0xFFDCEBFF),
+                color = Color(0xFFE8DDBF),
                 fontSize = 12.sp,
                 lineHeight = 17.sp
             )
