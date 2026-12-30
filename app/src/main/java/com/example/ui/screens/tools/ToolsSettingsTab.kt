@@ -717,6 +717,16 @@ fun LazyListScope.toolsSettingsTab(
 
     // 3. Appearance, Security, Storage & Backup
     item {
+        val appearanceThemeKey = LocalSandooqiThemeKey.current
+        val appearanceChoiceShape = when (appearanceThemeKey) {
+            "sapphire_cyan" -> RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 8.dp)
+            "royal_silver" -> RoundedCornerShape(10.dp)
+            "plum_pink" -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomEnd = 8.dp, bottomStart = 24.dp)
+            "charcoal" -> RoundedCornerShape(7.dp)
+            "teal" -> RoundedCornerShape(16.dp)
+            "turquoise_coral" -> RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 8.dp)
+            else -> RoundedCornerShape(18.dp)
+        }
         SandooqiCard {
             SectionHeader(
                 title = settingsLanguageText(state.settings.language, "appearance_security_title"),
@@ -736,13 +746,13 @@ fun LazyListScope.toolsSettingsTab(
                             Surface(
                                 onClick = { viewModel.setThemeStyle(palette.key) },
                                 modifier = Modifier.weight(1f).testTag("theme_palette_${palette.key}"),
-                                shape = RoundedCornerShape(15.dp),
-                                color = if (selected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                shape = appearanceChoiceShape,
+                                color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
                                 tonalElevation = if (selected) 2.dp else 0.dp,
                                 shadowElevation = if (selected) 3.dp else 1.dp,
                                 border = androidx.compose.foundation.BorderStroke(
                                     if (selected) 2.dp else 1.dp,
-                                    if (selected) palette.lightPrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.42f)
+                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.42f)
                                 )
                             ) {
                                 Row(
