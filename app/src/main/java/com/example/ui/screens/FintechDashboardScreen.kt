@@ -851,11 +851,17 @@ private fun DashboardAction(label: String, icon: ImageVector, modifier: Modifier
         ) {
             Box(
                 Modifier.fillMaxSize().background(
-                    Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.76f)))
+                    Brush.linearGradient(
+                        listOf(
+                            accent.copy(alpha = 0.22f),
+                            accent.copy(alpha = 0.10f),
+                            surface.copy(alpha = 0.72f)
+                        )
+                    )
                 ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(27.dp))
+                Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(27.dp))
             }
         }
         Text(label, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall, maxLines = 2, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
