@@ -380,59 +380,88 @@ fun FullRedesignHomeScreen(
             }
         }
 
-        // 3. Alerts Banner (when actionable alerts exist)
+        // 3. Action center: split workshop and debt alerts into clear destinations
         if (alertsCount > 0) {
             item {
-                Surface(
-                    onClick = {
-                        viewModel.selectTab(
-                            if (overdueOrders > 0 || state.dueTodayOrdersCount > 0 || state.lowStockMaterialsCount > 0) {
-                                MainNavTab.SEWING
-                            } else {
-                                MainNavTab.DEBTS
-                            }
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    color = scheme.errorContainer.copy(alpha = if (darkMode) 0.55f else 0.72f),
-                    border = BorderStroke(1.dp, scheme.error.copy(alpha = 0.35f))
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(11.dp))
-                                .background(scheme.error.copy(alpha = 0.16f)),
-                            contentAlignment = Alignment.Center
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("مركز المتابعة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = scheme.onSurface)
+                            Text("تنبيهات تحتاج إلى انتباهك", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = scheme.error.copy(alpha = 0.12f),
+                            border = BorderStroke(1.dp, scheme.error.copy(alpha = 0.22f))
                         ) {
-                            Icon(Icons.Rounded.NotificationsActive, null, tint = scheme.error, modifier = Modifier.size(20.dp))
+                            Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Icon(Icons.Rounded.NotificationsActive, null, tint = scheme.error, modifier = Modifier.size(15.dp))
+                                Text("$alertsCount", color = scheme.error, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
+                            }
                         }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                "لديك $alertsCount تنبيهات تحتاج متابعة",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = scheme.onErrorContainer
-                            )
-                            Text(
-                                buildList {
-                                    if (overdueOrders > 0) add("$overdueOrders متأخرة")
-                                    if (state.dueTodayOrdersCount > 0) add("${state.dueTodayOrdersCount} تسليم اليوم")
-                                    if (overdueDebtGroups + state.overdueCustomerCount > 0) add("ديون مستحقة")
-                                    if (state.lowStockMaterialsCount > 0) add("نقص مخزون")
-                                }.joinToString(" • "),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = scheme.onErrorContainer.copy(alpha = 0.85f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
+                        val workshopAlerts = overdueOrders + state.dueTodayOrdersCount + state.lowStockMaterialsCount
+                        if (workshopAlerts > 0) {
+                            Surface(
+                                onClick = { viewModel.selectTab(MainNavTab.SEWING) },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(19.dp),
+                                color = scheme.errorContainer.copy(alpha = if (darkMode) 0.48f else 0.66f),
+                                border = BorderStroke(1.dp, scheme.error.copy(alpha = 0.27f))
+                            ) {
+                                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                        Icon(Icons.Rounded.ContentCut, null, tint = scheme.error, modifier = Modifier.size(19.dp))
+                                        Text("الورشة", color = scheme.onErrorContainer, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                                    }
+                                    Text("$workshopAlerts", color = scheme.onErrorContainer, fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineSmall)
+                                    Text(
+                                        buildList {
+                                            if (overdueOrders > 0) add("$overdueOrders طلبية متأخرة")
+                                            if (state.dueTodayOrdersCount > 0) add("${state.dueTodayOrdersCount} تسليم اليوم")
+                                            if (state.lowStockMaterialsCount > 0) add("${state.lowStockMaterialsCount} نقص مخزون")
+                                        }.joinToString(" • "),
+                                        color = scheme.onErrorContainer.copy(alpha = 0.86f),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
                         }
-                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, null, tint = scheme.onErrorContainer)
+                        val debtAlerts = overdueDebtGroups + state.overdueCustomerCount
+                        if (debtAlerts > 0) {
+                            Surface(
+                                onClick = { viewModel.selectTab(MainNavTab.DEBTS) },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(19.dp),
+                                color = scheme.tertiaryContainer.copy(alpha = if (darkMode) 0.48f else 0.66f),
+                                border = BorderStroke(1.dp, scheme.tertiary.copy(alpha = 0.27f))
+                            ) {
+                                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                        Icon(Icons.Rounded.RequestQuote, null, tint = scheme.tertiary, modifier = Modifier.size(19.dp))
+                                        Text("الديون", color = scheme.onTertiaryContainer, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                                    }
+                                    Text("$debtAlerts", color = scheme.onTertiaryContainer, fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineSmall)
+                                    Text(
+                                        buildList {
+                                            if (overdueDebtGroups > 0) add("$overdueDebtGroups مجموعات مستحقة")
+                                            if (state.overdueCustomerCount > 0) add("${state.overdueCustomerCount} مستحقات زبائن")
+                                        }.joinToString(" • "),
+                                        color = scheme.onTertiaryContainer.copy(alpha = 0.86f),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
