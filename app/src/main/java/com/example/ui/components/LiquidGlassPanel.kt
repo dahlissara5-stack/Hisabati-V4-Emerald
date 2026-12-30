@@ -28,10 +28,22 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun LiquidGlassPanel(
     modifier: Modifier = Modifier,
-    shape: RoundedCornerShape = RoundedCornerShape(26.dp),
+    shape: RoundedCornerShape? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
+    val themeKey = com.example.ui.theme.LocalSandooqiThemeKey.current
+    // The glass panel follows the active app theme even when callers do not
+    // provide a custom shape. Explicit caller shapes remain respected.
+    val panelShape = shape ?: when (themeKey) {
+        "sapphire_cyan" -> RoundedCornerShape(topStart = 30.dp, topEnd = 14.dp, bottomEnd = 30.dp, bottomStart = 14.dp)
+        "royal_silver" -> RoundedCornerShape(15.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomEnd = 12.dp, bottomStart = 32.dp)
+        "charcoal" -> RoundedCornerShape(11.dp)
+        "teal" -> RoundedCornerShape(20.dp)
+        "turquoise_coral" -> RoundedCornerShape(topStart = 30.dp, topEnd = 12.dp, bottomEnd = 30.dp, bottomStart = 12.dp)
+        else -> RoundedCornerShape(25.dp)
+    }
     val isDark = scheme.background.luminance() < 0.5f
     val glassFill = if (isDark) {
         listOf(
@@ -54,7 +66,7 @@ fun LiquidGlassPanel(
 
     Surface(
         modifier = modifier,
-        shape = shape,
+        shape = panelShape,
         color = Color.Transparent,
         tonalElevation = 0.dp,
         shadowElevation = 12.dp,
@@ -63,7 +75,7 @@ fun LiquidGlassPanel(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(shape)
+                .clip(panelShape)
                 .background(Brush.linearGradient(glassFill))
         ) {
             Box(
