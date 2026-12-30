@@ -85,11 +85,12 @@ private fun HomeScreenCircular(
     state: SandooqiUiState,
     viewModel: SandooqiViewModel
 ) {
+    val scheme = MaterialTheme.colorScheme
     val privacy = state.settings.privacyMode
     val report = state.currentReport
     val total = report.family.balanceCents + report.sewing.balanceCents + state.totalSavingsCents
-    val blue = HotBlue
-    val gold = GoldAccent
+    val blue = scheme.primary
+    val gold = scheme.tertiary
     // Presentation-only summary: match the modern dashboard's expense scope.
     val expenseBreakdown = state.transactions
         .filter {
@@ -140,7 +141,7 @@ private fun HomeScreenCircular(
                         .size(48.dp)
                         .shadow(8.dp, CircleShape)
                         .background(
-                            Brush.linearGradient(listOf(blue, VividViolet)),
+                            Brush.linearGradient(listOf(scheme.primary, scheme.secondary)),
                             CircleShape
                         )
                         .border(1.dp, Color.White.copy(alpha = 0.55f), CircleShape),
@@ -167,7 +168,7 @@ private fun HomeScreenCircular(
                 Box(
                     modifier = Modifier.background(
                         Brush.linearGradient(
-                            colors = listOf(Color(0xFF0878F9), Color(0xFF1746C8), Color(0xFF5228B8)),
+                            colors = listOf(scheme.primary, scheme.secondary, scheme.tertiary),
                             start = Offset(0f, 0f),
                             end = Offset(900f, 700f)
                         )
@@ -251,7 +252,7 @@ private fun HomeScreenCircular(
                         ) {
                             Box(
                                 Modifier.background(
-                                    Brush.linearGradient(listOf(Color(0xFF22B8FF), Color(0xFF075DE8), Color(0xFF4A35D5)))
+                                    Brush.linearGradient(listOf(scheme.primary, scheme.secondary, scheme.tertiary))
                                 ),
                                 contentAlignment = Alignment.Center
                             ) {
