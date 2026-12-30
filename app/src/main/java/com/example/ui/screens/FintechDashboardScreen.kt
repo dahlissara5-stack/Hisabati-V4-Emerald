@@ -147,69 +147,47 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         item {
-            DashboardGlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                color = dashboardGradient.first(),
-                shape = RoundedCornerShape(30.dp),
-                shadowElevation = 9.dp,
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 5.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(dashboardGradient.first(), dashboardGradient.last(), dashboardAccent))).padding(horizontal = 20.dp, vertical = 20.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "حساباتي V4 Emerald",
-                            color = Color.White.copy(alpha = 0.82f),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Surface(
-                            color = Color.White.copy(alpha = 0.16f),
-                            shape = RoundedCornerShape(50)
-                        ) {
-                            Text(
-                                "لوحة التحكم",
-                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
-                                color = Color.White,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "كل أموالك وأعمالك في مكان واحد",
-                        color = Color.White,
+                        "مرحباً بك في حساباتي",
+                        color = MaterialTheme.colorScheme.onBackground,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        "نظرة سريعة على الحسابات والحركة اليومية",
-                        color = Color.White.copy(alpha = 0.78f),
-                        style = MaterialTheme.typography.bodySmall
+                        DateUtils.formatYM(state.currentYM),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        dashboardIdentityAccents.forEach { tint ->
-                            Box(
-                                Modifier
-                                    .size(width = 28.dp, height = 5.dp)
-                                    .clip(RoundedCornerShape(50))
-                                    .background(tint)
-                            )
-                        }
-                    }
                 }
-                Icon(
-                    Icons.Outlined.AutoAwesome,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.16f),
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .size(76.dp)
-                )
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = dashboardSurface,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder.copy(alpha = 0.55f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Icon(
+                            Icons.Outlined.AutoAwesome,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            "ملخصك المالي",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         }
