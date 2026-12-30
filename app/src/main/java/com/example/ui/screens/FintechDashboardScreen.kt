@@ -769,59 +769,86 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         }
         item {
             val overdueDebtGroups = state.creditorGroups.count { it.hasOverdue && it.remainingCents > 0L }
-            val alertsCount = overdueOrders + overdueDebtGroups + state.overdueCustomerCount + state.lowStockMaterialsCount + state.dueTodayOrdersCount
-            DashboardGlassCard(modifier = Modifier.fillMaxWidth(), color = dashboardSurface, shape = RoundedCornerShape(16.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder), tonalElevation = 0.dp) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            val debtAlerts = overdueDebtGroups + state.overdueCustomerCount
+            val orderAlerts = overdueOrders + state.dueTodayOrdersCount
+            val stockAlerts = state.lowStockMaterialsCount
+            val alertsCount = orderAlerts + debtAlerts + stockAlerts
+            DashboardGlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                color = dashboardSurface,
+                shape = RoundedCornerShape(24.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder),
+                tonalElevation = 0.dp
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("التنبيهات والمتابعة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        Surface(color = dashboardAccent.copy(alpha = 0.13f), shape = RoundedCornerShape(50)) {
-                            Text("$alertsCount تنبيه", modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp), color = dashboardAccent, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("مركز المتابعة", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                            Text("نظرة سريعة على ما يحتاج انتباهك", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(15.dp),
+                            color = (if (alertsCount > 0) MaterialTheme.colorScheme.error else com.example.ui.theme.FintechGreen).copy(alpha = 0.12f)
+                        ) {
+                            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("$alertsCount", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = if (alertsCount > 0) MaterialTheme.colorScheme.error else com.example.ui.theme.FintechGreen)
+                                Text("تنبيه", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
-                    if (alertsCount == 0) Text("لا توجد أمور عاجلة حالياً. وضعك محدث.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                    else {
-                        if (overdueOrders > 0) DashboardAlertLine(Icons.Outlined.Schedule, "$overdueOrders طلبية متأخرة", MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.SEWING) }
-                        if (state.dueTodayOrdersCount > 0) DashboardAlertLine(Icons.Outlined.Today, "${state.dueTodayOrdersCount} طلبية موعدها اليوم", dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
-                        if (overdueDebtGroups > 0) DashboardAlertLine(Icons.Outlined.WarningAmber, "$overdueDebtGroups جهة لديها ديون متأخرة", MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.DEBTS) }
-                        if (state.overdueCustomerCount > 0) DashboardAlertLine(Icons.Outlined.PersonOff, "${state.overdueCustomerCount} زبائن لم يسددوا منذ شهر أو أكثر", MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.DEBTS) }
-                        if (state.overdueCustomerDetails.isNotEmpty()) {
-                            Column(
-                                Modifier.fillMaxWidth().padding(start = 28.dp, top = 2.dp),
-                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            Triple("الطلبيات", orderAlerts, MaterialTheme.colorScheme.tertiary),
+                            Triple("الديون", debtAlerts, MaterialTheme.colorScheme.error),
+                            Triple("المخزون", stockAlerts, MaterialTheme.colorScheme.secondary)
+                        ).forEach { (label, count, tint) ->
+                            Surface(
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(15.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, dashboardBorder.copy(alpha = 0.55f))
                             ) {
-                                state.overdueCustomerDetails.take(5).forEach { customer ->
-                                    Row(
-                                        Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            customer.customerName,
-                                            modifier = Modifier.weight(1f),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1
-                                        )
-                                        Text(
-                                            MoneyFormat.formatDzd(customer.outstandingCents, false),
-                                            modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.error
-                                        )
-                                    }
-                                }
-                                if (state.overdueCustomerDetails.size > 5) {
-                                    Text(
-                                        "و${state.overdueCustomerDetails.size - 5} زبائن آخرين",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                Column(Modifier.padding(vertical = 11.dp, horizontal = 7.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("$count", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = tint)
+                                    Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
-                        if (state.lowStockMaterialsCount > 0) DashboardAlertLine(Icons.Outlined.Inventory2, "${state.lowStockMaterialsCount} مواد وصلت إلى حد المخزون الأدنى", dashboardAccent) { viewModel.selectTab(MainNavTab.SEWING) }
+                    }
+                    HorizontalDivider(color = dashboardBorder.copy(alpha = 0.65f))
+                    if (alertsCount == 0) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(17.dp),
+                            color = com.example.ui.theme.FintechGreen.copy(alpha = 0.08f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.FintechGreen.copy(alpha = 0.20f))
+                        ) {
+                            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = com.example.ui.theme.FintechGreen, modifier = Modifier.size(22.dp))
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("كل شيء على ما يرام", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+                                    Text("لا توجد أمور عاجلة تحتاج إلى متابعة الآن.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                        }
+                    } else {
+                        Text("العناصر التي تستدعي المتابعة", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (overdueOrders > 0) DashboardAlertLine(Icons.Outlined.Schedule, "${overdueOrders} طلبية تجاوزت موعد التسليم", MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.SEWING) }
+                        if (state.dueTodayOrdersCount > 0) DashboardAlertLine(Icons.Outlined.Today, "${state.dueTodayOrdersCount} طلبية موعدها اليوم", MaterialTheme.colorScheme.tertiary) { viewModel.selectTab(MainNavTab.SEWING) }
+                        if (overdueDebtGroups > 0) DashboardAlertLine(Icons.Outlined.WarningAmber, "${overdueDebtGroups} جهة لديها ديون متأخرة", MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.DEBTS) }
+                        if (state.overdueCustomerCount > 0) DashboardAlertLine(Icons.Outlined.PersonOff, "${state.overdueCustomerCount} زبائن لم يسددوا منذ شهر أو أكثر", MaterialTheme.colorScheme.error) { viewModel.selectTab(MainNavTab.DEBTS) }
+                        if (state.overdueCustomerDetails.isNotEmpty()) {
+                            Column(Modifier.fillMaxWidth().padding(start = 28.dp, top = 1.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                state.overdueCustomerDetails.take(5).forEach { customer ->
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                        Text(customer.customerName, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                                        Text(MoneyFormat.formatDzd(customer.outstandingCents, false), modifier = if (state.settings.privacyMode) Modifier.blur(7.dp) else Modifier, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error)
+                                    }
+                                }
+                                if (state.overdueCustomerDetails.size > 5) Text("و${state.overdueCustomerDetails.size - 5} زبائن آخرين", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        if (stockAlerts > 0) DashboardAlertLine(Icons.Outlined.Inventory2, "${stockAlerts} مواد وصلت إلى حد المخزون الأدنى", MaterialTheme.colorScheme.secondary) { viewModel.selectTab(MainNavTab.SEWING) }
                     }
                 }
             }
