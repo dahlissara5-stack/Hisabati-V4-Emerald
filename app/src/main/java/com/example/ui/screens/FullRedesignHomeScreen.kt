@@ -115,6 +115,63 @@ fun FullRedesignHomeScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // 0. Dashboard identity and context
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.size(48.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    color = scheme.primary.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.20f))
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Rounded.AccountBalanceWallet,
+                            contentDescription = null,
+                            tint = scheme.primary,
+                            modifier = Modifier.size(25.dp)
+                        )
+                    }
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        "مرحباً بك في حساباتي",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = scheme.onBackground
+                    )
+                    Text(
+                        "صورتك المالية في مكان واحد",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant
+                    )
+                }
+                Surface(
+                    shape = RoundedCornerShape(13.dp),
+                    color = scheme.surfaceVariant.copy(alpha = 0.72f),
+                    border = BorderStroke(1.dp, scheme.outline.copy(alpha = 0.65f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = scheme.tertiary, modifier = Modifier.size(15.dp))
+                        Text(
+                            DateUtils.formatYM(state.currentYM),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = scheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
+
         // 1. Luxury Hero Wealth Card
         item {
             Surface(
