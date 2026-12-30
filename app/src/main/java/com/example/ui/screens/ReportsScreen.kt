@@ -710,6 +710,7 @@ fun ReportsScreen(
                 val chartGridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f)
                 val incomeChartColor = MaterialTheme.colorScheme.secondary
                 val expenseChartColor = MaterialTheme.colorScheme.error
+                val selectedMonthGuideColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
                 Canvas(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -744,7 +745,7 @@ fun ReportsScreen(
                         if (selectedIndex >= 0) {
                             val selectedX = size.width * selectedIndex / denominator
                             drawLine(
-                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
+                                color = selectedMonthGuideColor,
                                 start = Offset(selectedX, 0f),
                                 end = Offset(selectedX, size.height),
                                 strokeWidth = 1.5.dp.toPx()
