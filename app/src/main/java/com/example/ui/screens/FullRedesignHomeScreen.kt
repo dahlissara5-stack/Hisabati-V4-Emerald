@@ -341,126 +341,91 @@ fun FullRedesignHomeScreen(
             }
         }
 
-        // 4. Bento Modules Grid (Theme-Aware for Light & Dark Modes)
+        // 4. Main navigation: one featured workshop destination plus supporting modules.
         item {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    "أقسام التطبيق",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = scheme.onSurface,
-                    fontWeight = FontWeight.ExtraBold
-                )
-                Text(
-                    "وصول سريع",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = scheme.onSurfaceVariant
-                )
-            }
-        }
-
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("مساحات حساباتي", style = MaterialTheme.typography.titleLarge, color = scheme.onSurface, fontWeight = FontWeight.ExtraBold)
+                        Text("انتقل مباشرة إلى القسم الذي تريد إدارته", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                    }
+                    Surface(shape = RoundedCornerShape(50), color = scheme.tertiary.copy(alpha = 0.12f)) {
+                        Text("06 أقسام", modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), style = MaterialTheme.typography.labelSmall, color = scheme.tertiary, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Surface(
+                    onClick = { viewModel.selectTab(MainNavTab.SEWING) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(25.dp),
+                    color = if (darkMode) activePalette.darkHeaderStart else activePalette.headerStart,
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+                    shadowElevation = if (lightSurface) 5.dp else 1.dp
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 17.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(13.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier.size(54.dp).clip(RoundedCornerShape(17.dp)).background(Color.White.copy(alpha = 0.15f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Rounded.ContentCut, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("إدارة الورشة", color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                            Text("$activeOrders طلبية قيد التنفيذ  •  ${state.dueTodayOrdersCount} تسليم اليوم", color = Color.White.copy(alpha = 0.82f), style = MaterialTheme.typography.bodySmall)
+                        }
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = null, tint = scheme.tertiary, modifier = Modifier.size(25.dp))
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     HomeModuleTile(
-                        title = "المصروفات",
-                        subtitle = "تسجيل ومتابعة",
-                        icon = Icons.Rounded.TrendingDown,
-                        accent = scheme.error,
-                        surface = scheme.surface,
-                        lightSurface = lightSurface,
-                        modifier = Modifier.weight(1f)
+                        title = "المصروفات", subtitle = "تسجيل ومتابعة", icon = Icons.Rounded.TrendingDown,
+                        accent = scheme.error, surface = scheme.surface, lightSurface = lightSurface, modifier = Modifier.weight(1f)
                     ) { viewModel.selectTab(MainNavTab.EXPENSES) }
                     HomeModuleTile(
-                        title = "الديون",
-                        subtitle = "المستحقات والالتزامات",
-                        icon = Icons.Rounded.RequestQuote,
-                        accent = scheme.tertiary,
-                        surface = scheme.surface,
-                        lightSurface = lightSurface,
-                        modifier = Modifier.weight(1f)
+                        title = "الديون", subtitle = "المستحقات والالتزامات", icon = Icons.Rounded.RequestQuote,
+                        accent = scheme.tertiary, surface = scheme.surface, lightSurface = lightSurface, modifier = Modifier.weight(1f)
                     ) { viewModel.selectTab(MainNavTab.DEBTS) }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     HomeModuleTile(
-                        title = "الورشة",
-                        subtitle = "الطلبيات والخياطة",
-                        icon = Icons.Rounded.ContentCut,
-                        accent = scheme.primary,
-                        surface = scheme.surface,
-                        lightSurface = lightSurface,
-                        modifier = Modifier.weight(1f)
-                    ) { viewModel.selectTab(MainNavTab.SEWING) }
-                    HomeModuleTile(
-                        title = "التقارير",
-                        subtitle = "قراءة النتائج",
-                        icon = Icons.Rounded.Assessment,
-                        accent = scheme.secondary,
-                        surface = scheme.surface,
-                        lightSurface = lightSurface,
-                        modifier = Modifier.weight(1f)
+                        title = "التقارير", subtitle = "قراءة النتائج", icon = Icons.Rounded.Assessment,
+                        accent = scheme.secondary, surface = scheme.surface, lightSurface = lightSurface, modifier = Modifier.weight(1f)
                     ) { viewModel.selectTab(MainNavTab.REPORTS) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     HomeModuleTile(
-                        title = "السجل والميزانية",
-                        subtitle = "الخزينة والادخار",
-                        icon = Icons.Rounded.ReceiptLong,
-                        accent = scheme.secondary,
-                        surface = scheme.surface,
-                        lightSurface = lightSurface,
-                        modifier = Modifier.weight(1f)
+                        title = "الخزينة والميزانية", subtitle = "السجل والادخار", icon = Icons.Rounded.ReceiptLong,
+                        accent = scheme.primary, surface = scheme.surface, lightSurface = lightSurface, modifier = Modifier.weight(1f)
                     ) { viewModel.selectTab(MainNavTab.TREASURY) }
-                    HomeModuleTile(
-                        title = "الأدوات",
-                        subtitle = "الأدوات والإعدادات",
-                        icon = Icons.Rounded.Tune,
-                        accent = scheme.primary,
-                        surface = scheme.surface,
-                        lightSurface = lightSurface,
-                        modifier = Modifier.weight(1f)
-                    ) { viewModel.selectTab(MainNavTab.TOOLS) }
                 }
-            }
-        }
-
-        // 5. Workshop Status Strip
-        item {
-            Surface(
-                onClick = { viewModel.selectTab(MainNavTab.SEWING) },
-                modifier = Modifier.fillMaxWidth(),
-                color = if (darkMode) activePalette.darkHeaderStart else activePalette.headerStart,
-                shape = RoundedCornerShape(22.dp),
-                shadowElevation = if (darkMode) 2.dp else 6.dp,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 17.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Surface(
+                    onClick = { viewModel.selectTab(MainNavTab.TOOLS) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = scheme.surface,
+                    border = BorderStroke(1.dp, scheme.outline.copy(alpha = 0.75f))
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White.copy(alpha = 0.14f)),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(11.dp)
                     ) {
-                        Icon(Icons.Rounded.CalendarMonth, null, tint = scheme.tertiary, modifier = Modifier.size(22.dp))
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("متابعة الورشة", color = Color.White, fontWeight = FontWeight.Bold)
-                        Text(
-                            "$activeOrders قيد التنفيذ • ${state.dueTodayOrdersCount} تسليم اليوم",
-                            color = Color.White.copy(alpha = 0.78f),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                    TextButton(onClick = { viewModel.selectTab(MainNavTab.SEWING) }) {
-                        Text("عرض", color = scheme.tertiary, fontWeight = FontWeight.Bold)
+                        Box(
+                            Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(scheme.primary.copy(alpha = 0.12f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Rounded.Tune, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(20.dp))
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("الأدوات والإعدادات", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface, fontWeight = FontWeight.Bold)
+                            Text("التحديث الذكي وخيارات التطبيق", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                        }
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = null, tint = scheme.onSurfaceVariant)
                     }
                 }
             }
