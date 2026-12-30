@@ -956,9 +956,14 @@ private fun DashboardExpenseDonut(
     privacy: Boolean,
     onClick: () -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
     val colors = listOf(
-        Color(0xFF1677FF), Color(0xFFFFC857), Color(0xFF00B88A),
-        Color(0xFFE85D75), Color(0xFF7546E8), Color(0xFF22B8B0)
+        scheme.primary,
+        scheme.tertiary,
+        scheme.secondary,
+        scheme.error,
+        scheme.primary.copy(alpha = 0.72f),
+        scheme.secondary.copy(alpha = 0.72f)
     )
     val transition = rememberInfiniteTransition(label = "dashboard_expense_pulse")
     val pulse by transition.animateFloat(
