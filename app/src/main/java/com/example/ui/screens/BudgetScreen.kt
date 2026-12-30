@@ -149,8 +149,8 @@ fun BudgetScreen(
         }
         item {
             Surface(
-                modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(22.dp)),
-                shape = RoundedCornerShape(22.dp),
+                modifier = Modifier.fillMaxWidth().shadow(12.dp, MaterialTheme.shapes.extraLarge),
+                shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.primary,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f))
             ) {
@@ -173,10 +173,10 @@ fun BudgetScreen(
                         horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(17.dp),
+                            shape = MaterialTheme.shapes.large,
                             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.22f)),
-                            modifier = Modifier.shadow(6.dp, RoundedCornerShape(17.dp))
+                            modifier = Modifier.shadow(6.dp, MaterialTheme.shapes.large)
                         ) {
                             Icon(
                                 Icons.Rounded.AccountBalanceWallet,
@@ -278,7 +278,7 @@ fun BudgetScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.small,
                                 color = accent.copy(alpha = 0.12f),
                                 modifier = Modifier.size(34.dp)
                             ) {
@@ -378,13 +378,13 @@ fun BudgetScreen(
                     } else 0
 
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = MaterialTheme.shapes.large,
                         color = envAccent.copy(alpha = if (darkFinance) 0.13f else 0.065f),
                         border = BorderStroke(1.dp, envAccent.copy(alpha = 0.38f)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 5.dp)
-                            .shadow(8.dp, RoundedCornerShape(16.dp))
+                            .shadow(8.dp, MaterialTheme.shapes.large)
                     ) {
                         Column(
                             modifier = Modifier.padding(12.dp),
@@ -401,10 +401,10 @@ fun BudgetScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Surface(
-                                        shape = RoundedCornerShape(11.dp),
+                                        shape = MaterialTheme.shapes.medium,
                                         color = envAccent.copy(alpha = 0.16f),
                                         border = BorderStroke(1.dp, envAccent.copy(alpha = 0.24f)),
-                                        modifier = Modifier.shadow(3.dp, RoundedCornerShape(11.dp))
+                                        modifier = Modifier.shadow(3.dp, MaterialTheme.shapes.medium)
                                     ) {
                                         Icon(
                                             Icons.Rounded.Category,
@@ -422,7 +422,7 @@ fun BudgetScreen(
                                         modifier = Modifier.weight(1f)
                                     )
                                     Surface(
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = MaterialTheme.shapes.small,
                                         color = MaterialTheme.colorScheme.surface
                                     ) {
                                         Text(
@@ -506,7 +506,7 @@ fun BudgetScreen(
                                             viewModel.showToast("المبلغ المحدد مخصص بالكامل لهذا البند بالفعل")
                                         }
                                     },
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("deduct_envelope_${env.id}")
                                 ) {
                                     Icon(Icons.Rounded.CheckCircleOutline, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -769,9 +769,9 @@ fun BudgetScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(11.dp),
+                            shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.shadow(4.dp, RoundedCornerShape(11.dp))
+                            modifier = Modifier.shadow(4.dp, MaterialTheme.shapes.medium)
                         ) {
                             Icon(
                                 Icons.Rounded.Savings,
@@ -789,7 +789,7 @@ fun BudgetScreen(
                             )
                         }
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
+                            shape = MaterialTheme.shapes.small,
                             color = if (pct >= 1f) MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
@@ -816,7 +816,7 @@ fun BudgetScreen(
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1005,10 +1005,10 @@ fun BudgetScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(13.dp),
+                        shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.28f)),
-                        modifier = Modifier.shadow(3.dp, RoundedCornerShape(13.dp))
+                        modifier = Modifier.shadow(3.dp, MaterialTheme.shapes.medium)
                     ) {
                         Text(s.emoji, modifier = Modifier.padding(11.dp), style = MaterialTheme.typography.titleLarge)
                     }
@@ -1024,7 +1024,7 @@ fun BudgetScreen(
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Surface(
-                            shape = RoundedCornerShape(9.dp),
+                            shape = MaterialTheme.shapes.small,
                             color = if (pct >= 1f) MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f)
                         ) {
                             Text(
