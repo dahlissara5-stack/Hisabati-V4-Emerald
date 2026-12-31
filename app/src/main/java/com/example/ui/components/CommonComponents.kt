@@ -62,25 +62,49 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardShape = MaterialTheme.shapes.large
+    val themeKey = LocalSandooqiThemeKey.current
+    val cardShape = when (themeKey) {
+        "royal_silver" -> RoundedCornerShape(14.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 24.dp, topEnd = 8.dp, bottomEnd = 24.dp, bottomStart = 8.dp)
+        "charcoal" -> RoundedCornerShape(18.dp)
+        "teal" -> RoundedCornerShape(8.dp)
+        "turquoise_coral" -> RoundedCornerShape(28.dp)
+        else -> MaterialTheme.shapes.large
+    }
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val resolvedBorder = if (borderColor == MaterialTheme.colorScheme.outline) {
-        MaterialTheme.colorScheme.outline.copy(alpha = if (lightSurface) 0.90f else 0.75f)
-    } else {
-        borderColor
+        MaterialTheme.colorScheme.primary.copy(
+            alpha = when (themeKey) {
+                "emerald", "teal" -> 0.62f
+                "plum_pink", "turquoise_coral" -> 0.52f
+                else -> if (lightSurface) 0.72f else 0.48f
+            }
+        )
+    } else borderColor
+    val cardElevation = when (themeKey) {
+        "royal_silver" -> if (lightSurface) 7.dp else 2.dp
+        "plum_pink", "turquoise_coral" -> 5.dp
+        "charcoal" -> 2.dp
+        else -> if (lightSurface) 8.dp else 3.dp
     }
     Surface(
         shape = cardShape,
         color = containerColor,
-        tonalElevation = if (lightSurface) 2.dp else 1.dp,
-        shadowElevation = if (lightSurface) 8.dp else 3.dp,
-        border = BorderStroke(1.dp, resolvedBorder.copy(alpha = if (lightSurface) 0.96f else 0.88f)),
+        tonalElevation = if (themeKey == "royal_silver") 3.dp else 1.dp,
+        shadowElevation = cardElevation,
+        border = BorderStroke(
+            width = if (themeKey == "emerald" || themeKey == "teal") 1.5.dp else 1.dp,
+            color = resolvedBorder.copy(alpha = if (lightSurface) 0.96f else 0.88f)
+        ),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .padding(
+                    horizontal = if (themeKey == "charcoal") 13.dp else 16.dp,
+                    vertical = if (themeKey == "royal_silver") 12.dp else 14.dp
+                )
                 .animateContentSize(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)),
             content = content
         )
