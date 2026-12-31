@@ -74,7 +74,7 @@ import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 
 /**
- * Unified Obsidian-Emerald Bento Home dashboard supporting both Light & Dark modes
+ * Unified palette-aware financial dashboard with an integrated masthead and modular workspace grid.
  * and all user-selectable palettes, while keeping every metric and quick workflow accessible.
  */
 @Composable
@@ -117,62 +117,7 @@ fun FullRedesignHomeScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // 0. Dashboard identity and context
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Surface(
-                    modifier = Modifier.size(48.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    color = scheme.primary.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.20f))
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Rounded.AccountBalanceWallet,
-                            contentDescription = null,
-                            tint = scheme.primary,
-                            modifier = Modifier.size(25.dp)
-                        )
-                    }
-                }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(
-                        "مرحباً بك في حساباتي",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = scheme.onBackground
-                    )
-                    Text(
-                        "صورتك المالية في مكان واحد",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = scheme.onSurfaceVariant
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(13.dp),
-                    color = scheme.surfaceVariant.copy(alpha = 0.72f),
-                    border = BorderStroke(1.dp, scheme.outline.copy(alpha = 0.65f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = scheme.tertiary, modifier = Modifier.size(15.dp))
-                        Text(
-                            DateUtils.formatYM(state.currentYM),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = scheme.onSurface
-                        )
-                    }
-                }
-            }
-        }
+        // 0. Identity is integrated into the wealth panel to create one unified dashboard masthead.
 
         // 1. Luxury Hero Wealth Card
         item {
@@ -210,6 +155,57 @@ fun FullRedesignHomeScreen(
                             .padding(horizontal = 20.dp, vertical = 18.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(13.dp),
+                                color = Color.White.copy(alpha = 0.15f),
+                                border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.20f))
+                            ) {
+                                Icon(
+                                    Icons.Rounded.AccountBalanceWallet,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.padding(10.dp).size(23.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    "مرحباً بك في حساباتي",
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                                Text(
+                                    "صورتك المالية في مكان واحد",
+                                    color = Color.White.copy(alpha = 0.76f),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                            Surface(
+                                color = Color.White.copy(alpha = 0.16f),
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.22f))
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+                                    Text(
+                                        DateUtils.formatYM(state.currentYM),
+                                        color = Color.White,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Savings, null, tint = scheme.tertiary, modifier = Modifier.size(21.dp))
                             Spacer(Modifier.width(7.dp))
@@ -219,20 +215,6 @@ fun FullRedesignHomeScreen(
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
-                            Spacer(Modifier.weight(1f))
-                            Surface(
-                                color = Color.White.copy(alpha = 0.16f),
-                                shape = RoundedCornerShape(50),
-                                border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.22f))
-                            ) {
-                                Text(
-                                    DateUtils.formatYM(state.currentYM),
-                                    color = Color.White,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp)
-                                )
-                            }
                         }
 
                         MoneyText(
