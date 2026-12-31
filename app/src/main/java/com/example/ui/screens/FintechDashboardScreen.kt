@@ -1011,6 +1011,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
         )
     }
 }
+}
 
 @Composable
 private fun DashboardGlassCard(
@@ -1490,5 +1491,4 @@ private fun BalanceEnergyOrb(modifier: Modifier = Modifier) {
             modifier = Modifier.size(25.dp)
         )
     }
-}
 }
