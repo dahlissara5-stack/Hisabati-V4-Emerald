@@ -6,6 +6,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -32,6 +33,8 @@ data class SandooqiPaletteSpec(
     val darkSecondaryContainer: Color,
     val darkOnSecondaryContainer: Color
 )
+
+val LocalSandooqiThemeKey = staticCompositionLocalOf { "emerald" }
 
 object SandooqiPalettes {
     // Emerald is the default identity; legacy violet settings are migrated to emerald.
@@ -359,7 +362,10 @@ fun SandooqiTheme(
         )
     }
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Rtl,
+        LocalSandooqiThemeKey provides themeStyle
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = sandooqiTypography(fontFamily),
