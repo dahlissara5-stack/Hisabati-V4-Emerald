@@ -497,10 +497,10 @@ fun SandooqiBottomNav(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Add,
+                                        imageVector = tabIcon(tab, selected = true, iconStyle = iconStyle),
                                         contentDescription = bottomNavLabel(tab, language),
                                         tint = if (design == 0 || design == 5 || design == 2) Color(0xFF111827) else Color.White,
-                                        modifier = Modifier.size(34.dp)
+                                        modifier = Modifier.size(30.dp)
                                     )
                                 }
                             }
