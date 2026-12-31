@@ -32,6 +32,7 @@ import com.example.domain.DateUtils
 import com.example.domain.LedgerCalculator
 import com.example.domain.MoneyFormat
 import com.example.domain.SewMaterialUsageCodec
+import com.example.ui.components.LocalSandooqiThemeKey
 import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.FintechScreenHeader
@@ -55,6 +56,17 @@ fun SewingScreen(
     viewModel: SandooqiViewModel,
 ) {
     val privacy = state.settings.privacyMode
+    val themeKey = LocalSandooqiThemeKey.current
+    val workshopBackdrop = when (themeKey) {
+        "emerald" -> listOf(Color(0xFF061B13), Color(0xFF0D3829), Color(0xFF1A1A10))
+        "sapphire_cyan" -> listOf(Color(0xFF071A35), Color(0xFF0B4A78), Color(0xFF102D48))
+        "royal_silver" -> listOf(Color(0xFFE6EDF7), Color(0xFFF9FBFE), Color(0xFFD4DFEF))
+        "plum_pink" -> listOf(Color(0xFF190821), Color(0xFF4A145B), Color(0xFF121A32))
+        "charcoal" -> listOf(Color(0xFF080F1C), Color(0xFF182B43), Color(0xFF0B1727))
+        "teal" -> listOf(Color(0xFFFFF0C9), Color(0xFFFFF9E9), Color(0xFFE7D5A8))
+        "turquoise_coral" -> listOf(Color(0xFF062B34), Color(0xFF08747A), Color(0xFF45212E))
+        else -> listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), MaterialTheme.colorScheme.surface)
+    }
     var subTab by remember { mutableIntStateOf(0) } // 0=الطلبيات, 1=المواعيد, 2=الزبائن, 3=الورشة, 4=المالية
     var weekOffset by remember { mutableIntStateOf(0) }
     var showOrderForm by remember { mutableStateOf(false) }
@@ -84,12 +96,7 @@ fun SewingScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(Brush.linearGradient(
-            colors = listOf(
-                MaterialTheme.colorScheme.surface,
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.08f),
-                MaterialTheme.colorScheme.surface
-            )
+            colors = listOf(workshopBackdrop[0], workshopBackdrop[1], MaterialTheme.colorScheme.tertiary.copy(alpha = 0.08f), workshopBackdrop[2])
         )),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 136.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
