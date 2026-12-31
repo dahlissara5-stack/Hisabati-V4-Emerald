@@ -979,6 +979,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
     }
+    }
     if (pendingMonthlyObligation.value != null) {
         val obligation = pendingMonthlyObligation.value!!
         AlertDialog(
@@ -1011,7 +1012,6 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         )
     }
-}
 }
 
 @Composable
