@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.LocalSandooqiThemeKey
 import com.example.ui.components.SandooqiActionButton
 import com.example.ui.components.SectionPdfExportButton
 import com.example.ui.components.FinanceAreaSwitcher
@@ -46,6 +47,17 @@ fun TreasuryScreen(
     state: SandooqiUiState,
     viewModel: SandooqiViewModel
 ) {
+    val themeKey = LocalSandooqiThemeKey.current
+    val screenBackdrop = when (themeKey) {
+        "emerald" -> Brush.verticalGradient(listOf(Color(0xFF07140F), MaterialTheme.colorScheme.background, Color(0xFF17120A)))
+        "sapphire_cyan" -> Brush.verticalGradient(listOf(Color(0xFF071A31), MaterialTheme.colorScheme.background, Color(0xFF102D43)))
+        "royal_silver" -> Brush.verticalGradient(listOf(Color(0xFFF0F4FB), MaterialTheme.colorScheme.background, Color(0xFFDDE6F2)))
+        "plum_pink" -> Brush.verticalGradient(listOf(Color(0xFF170B24), MaterialTheme.colorScheme.background, Color(0xFF28102D)))
+        "charcoal" -> Brush.verticalGradient(listOf(Color(0xFF080F1D), MaterialTheme.colorScheme.background, Color(0xFF101C2C)))
+        "teal" -> Brush.verticalGradient(listOf(Color(0xFFFFF4D9), MaterialTheme.colorScheme.background, Color(0xFFEBD9B0)))
+        "turquoise_coral" -> Brush.verticalGradient(listOf(Color(0xFF062D36), MaterialTheme.colorScheme.background, Color(0xFF153A3D)))
+        else -> Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surface))
+    }
     val report = state.currentReport
     val privacy = state.settings.privacyMode
     val familyHistory = (state.monthRecords.keys + state.transactions.filter { it.accountId == "family" || it.accountId == "personal" }.map { it.ym })
@@ -120,7 +132,7 @@ fun TreasuryScreen(
     val totalExpenseSummaryCents = expenseSummary.sumOf { it.second }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        modifier = Modifier.fillMaxSize().background(screenBackdrop),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 136.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
