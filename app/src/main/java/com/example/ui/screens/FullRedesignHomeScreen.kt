@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -328,9 +330,14 @@ fun FullRedesignHomeScreen(
                             )
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         HomeMiniMetric(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.width(164.dp),
                             label = "المتاح في الخزينة",
                             amount = available,
                             privacy = privacy,
@@ -341,7 +348,7 @@ fun FullRedesignHomeScreen(
                             onClick = { viewModel.selectTab(MainNavTab.BUDGET) }
                         )
                         HomeMiniMetric(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.width(164.dp),
                             label = "المدخرات",
                             amount = state.totalSavingsCents,
                             privacy = privacy,
@@ -351,10 +358,8 @@ fun FullRedesignHomeScreen(
                             lightSurface = lightSurface,
                             onClick = { viewModel.selectTab(MainNavTab.BUDGET) }
                         )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
                         HomeMiniMetric(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.width(164.dp),
                             label = "إيرادات الشهر",
                             amount = report.combinedIncomeCents,
                             privacy = privacy,
@@ -365,7 +370,7 @@ fun FullRedesignHomeScreen(
                             onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
                         )
                         HomeMiniMetric(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.width(164.dp),
                             label = "مصروفات الشهر",
                             amount = report.combinedRecordedExpenseCents,
                             privacy = privacy,
