@@ -87,7 +87,14 @@ fun VoiceEntryDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = when (LocalSandooqiThemeKey.current) {
+            "royal_silver" -> RoundedCornerShape(12.dp)
+            "plum_pink" -> RoundedCornerShape(topStart = 28.dp, topEnd = 6.dp, bottomEnd = 28.dp, bottomStart = 6.dp)
+            "charcoal" -> RoundedCornerShape(18.dp)
+            "teal" -> RoundedCornerShape(8.dp)
+            "turquoise_coral" -> RoundedCornerShape(32.dp)
+            else -> MaterialTheme.shapes.extraLarge
+        },
         tonalElevation = 6.dp,
         title = {
             Row(
@@ -236,7 +243,14 @@ fun GlobalSearchDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = when (LocalSandooqiThemeKey.current) {
+            "royal_silver" -> RoundedCornerShape(12.dp)
+            "plum_pink" -> RoundedCornerShape(topStart = 28.dp, topEnd = 6.dp, bottomEnd = 28.dp, bottomStart = 6.dp)
+            "charcoal" -> RoundedCornerShape(18.dp)
+            "teal" -> RoundedCornerShape(8.dp)
+            "turquoise_coral" -> RoundedCornerShape(32.dp)
+            else -> MaterialTheme.shapes.extraLarge
+        },
         tonalElevation = 6.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -332,7 +346,14 @@ fun MonthCloseDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = when (LocalSandooqiThemeKey.current) {
+            "royal_silver" -> RoundedCornerShape(12.dp)
+            "plum_pink" -> RoundedCornerShape(topStart = 28.dp, topEnd = 6.dp, bottomEnd = 28.dp, bottomStart = 6.dp)
+            "charcoal" -> RoundedCornerShape(18.dp)
+            "teal" -> RoundedCornerShape(8.dp)
+            "turquoise_coral" -> RoundedCornerShape(32.dp)
+            else -> MaterialTheme.shapes.extraLarge
+        },
         tonalElevation = 6.dp,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
