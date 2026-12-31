@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.LocalSandooqiThemeKey
 import com.example.ui.components.SectionPdfExportButton
 import com.example.ui.components.RecordActionIconButton
 import com.example.ui.components.SandooqiActionButton
@@ -83,6 +84,7 @@ fun ExpensesScreen(
     viewModel: SandooqiViewModel
 ) {
     val privacy = state.settings.privacyMode
+    val themeKey = LocalSandooqiThemeKey.current
     val darkFinance = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val appContext = LocalContext.current
     var subTab by remember { mutableIntStateOf(0) } // 0 = Expenses, 1 = Market List
@@ -401,8 +403,16 @@ fun ExpensesScreen(
         ) { targetSubTab ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize().background(Brush.linearGradient(
-                    if (darkFinance) listOf(Color(0xFF071321), Color(0xFF101A35), Color(0xFF17152F), Color(0xFF081A25))
-                    else listOf(Color(0xFFF2F0FF), Color(0xFFEAF4FF), Color(0xFFF5F0FF), Color(0xFFEAF8F5))
+                    when (themeKey) {
+                        "emerald" -> if (darkFinance) listOf(Color(0xFF061A13), Color(0xFF0B3025), Color(0xFF171A10)) else listOf(Color(0xFFE7F4EC), Color(0xFFF5F0DE), Color(0xFFE0EEE6))
+                        "sapphire_cyan" -> if (darkFinance) listOf(Color(0xFF06172F), Color(0xFF0A3760), Color(0xFF102A42)) else listOf(Color(0xFFE4F3FF), Color(0xFFF2FAFF), Color(0xFFDDEBFA))
+                        "royal_silver" -> listOf(Color(0xFFE8EDF5), Color(0xFFF8FAFD), Color(0xFFDCE5F1))
+                        "plum_pink" -> if (darkFinance) listOf(Color(0xFF190922), Color(0xFF3A1046), Color(0xFF11172C)) else listOf(Color(0xFFF8E9FA), Color(0xFFF3EFFF), Color(0xFFE5F0FF))
+                        "charcoal" -> if (darkFinance) listOf(Color(0xFF080F1D), Color(0xFF14243B), Color(0xFF0B1727)) else listOf(Color(0xFFE9EEF5), Color(0xFFF5F7FA), Color(0xFFDCE5F0))
+                        "teal" -> listOf(Color(0xFFFFF1D2), Color(0xFFFFF9EC), Color(0xFFEBDDBA))
+                        "turquoise_coral" -> if (darkFinance) listOf(Color(0xFF062A33), Color(0xFF07515B), Color(0xFF3A1D2D)) else listOf(Color(0xFFE1F5F2), Color(0xFFFFF0E8), Color(0xFFDFF0F5))
+                        else -> if (darkFinance) listOf(Color(0xFF071321), Color(0xFF101A35), Color(0xFF17152F)) else listOf(Color(0xFFF2F0FF), Color(0xFFEAF4FF), Color(0xFFEAF8F5))
+                    }
                 )),
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 136.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
