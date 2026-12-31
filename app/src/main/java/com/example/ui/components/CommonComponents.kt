@@ -119,6 +119,7 @@ fun SectionHeader(
     subtitleModifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null
 ) {
+    val themeKey = LocalSandooqiThemeKey.current
     val accent = when {
         title.contains("مصروف") -> VividCoral
         title.contains("ديون") || title.contains("ديْن") -> VividGold
@@ -148,12 +149,34 @@ fun SectionHeader(
             modifier = Modifier.weight(1f)
         ) {
             if (icon != null) {
-                DimensionalGlyph(
-                    icon = icon,
-                    contentDescription = title,
-                    tint = accent,
-                    modifier = Modifier.size(40.dp)
-                )
+                Box(
+                    modifier = Modifier
+                        .size(if (themeKey == "charcoal") 36.dp else 42.dp)
+                        .clip(
+                            when (themeKey) {
+                                "royal_silver" -> RoundedCornerShape(9.dp)
+                                "plum_pink" -> RoundedCornerShape(topStart = 15.dp, topEnd = 4.dp, bottomEnd = 15.dp, bottomStart = 4.dp)
+                                "teal" -> RoundedCornerShape(8.dp)
+                                "turquoise_coral" -> CircleShape
+                                else -> RoundedCornerShape(14.dp)
+                            }
+                        )
+                        .background(
+                            Brush.linearGradient(
+                                listOf(accent.copy(alpha = 0.22f), accent.copy(alpha = 0.07f))
+                            )
+                        )
+                        .border(1.dp, accent.copy(alpha = 0.38f), when (themeKey) {
+                            "turquoise_coral" -> CircleShape
+                            "royal_silver" -> RoundedCornerShape(9.dp)
+                            "teal" -> RoundedCornerShape(8.dp)
+                            "plum_pink" -> RoundedCornerShape(topStart = 15.dp, topEnd = 4.dp, bottomEnd = 15.dp, bottomStart = 4.dp)
+                            else -> RoundedCornerShape(14.dp)
+                        }),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(icon, contentDescription = title, tint = accent, modifier = Modifier.size(23.dp))
+                }
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
@@ -503,12 +526,32 @@ fun StatTile(
     privacyMode: Boolean = false,
     compact: Boolean = false
 ) {
+    val themeKey = LocalSandooqiThemeKey.current
+    val tileShape = when (themeKey) {
+        "royal_silver" -> RoundedCornerShape(12.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 20.dp, topEnd = 5.dp, bottomEnd = 20.dp, bottomStart = 5.dp)
+        "charcoal" -> RoundedCornerShape(15.dp)
+        "teal" -> RoundedCornerShape(7.dp)
+        "turquoise_coral" -> RoundedCornerShape(26.dp)
+        else -> MaterialTheme.shapes.large
+    }
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = accentColor.copy(alpha = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) 0.10f else 0.18f),
-        tonalElevation = 1.dp,
-        shadowElevation = 6.dp,
-        border = BorderStroke(1.4.dp, accentColor.copy(alpha = 0.68f)),
+        shape = tileShape,
+        color = when (themeKey) {
+            "royal_silver" -> MaterialTheme.colorScheme.surface
+            "charcoal" -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
+            else -> accentColor.copy(alpha = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) 0.10f else 0.18f)
+        },
+        tonalElevation = if (themeKey == "royal_silver") 3.dp else 1.dp,
+        shadowElevation = when (themeKey) {
+            "charcoal" -> 2.dp
+            "plum_pink", "turquoise_coral" -> 5.dp
+            else -> 6.dp
+        },
+        border = BorderStroke(
+            width = if (themeKey == "emerald" || themeKey == "teal") 1.8.dp else 1.dp,
+            color = accentColor.copy(alpha = if (themeKey == "royal_silver") 0.48f else 0.68f)
+        ),
         modifier = modifier
     ) {
         Row(
@@ -906,7 +949,14 @@ fun SandooqiActionButton(
                 scaleX = pressScale
                 scaleY = pressScale
             },
-        shape = RoundedCornerShape(16.dp),
+        shape = when (LocalSandooqiThemeKey.current) {
+            "royal_silver" -> RoundedCornerShape(10.dp)
+            "plum_pink" -> RoundedCornerShape(topStart = 20.dp, topEnd = 5.dp, bottomEnd = 20.dp, bottomStart = 5.dp)
+            "charcoal" -> RoundedCornerShape(12.dp)
+            "teal" -> RoundedCornerShape(7.dp)
+            "turquoise_coral" -> RoundedCornerShape(24.dp)
+            else -> RoundedCornerShape(16.dp)
+        },
         colors = ButtonDefaults.buttonColors(
             containerColor = actionColor,
             contentColor = Color.White,
