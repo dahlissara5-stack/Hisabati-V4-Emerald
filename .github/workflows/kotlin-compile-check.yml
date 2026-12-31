@@ -9,6 +9,7 @@ on:
       - feature/hisabati-v5-emerald-vision
       - fix/month-close-deficit-carryover
       - feature/smart-debt-management-center
+      - design/emerald-gold-soft-glassmorphism
   workflow_dispatch:
 
 permissions:
