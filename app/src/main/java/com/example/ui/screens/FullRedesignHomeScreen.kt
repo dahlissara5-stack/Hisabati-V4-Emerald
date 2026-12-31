@@ -74,8 +74,8 @@ import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 
 /**
- * Unified palette-aware financial dashboard with an integrated masthead and modular workspace grid.
- * and all user-selectable palettes, while keeping every metric and quick workflow accessible.
+ * Unified palette-aware financial dashboard with a distinct operational workspace hierarchy.
+ * Keeps all user-selectable palettes, financial metrics, and quick workflows accessible.
  */
 @Composable
 fun FullRedesignHomeScreen(
@@ -480,14 +480,18 @@ fun FullRedesignHomeScreen(
                         Icon(Icons.Rounded.Tune, null, tint = scheme.tertiary, modifier = Modifier.padding(9.dp).size(18.dp))
                     }
                 }
+                // The workshop is the primary operational workspace, not another equal-sized shortcut.
+                HomeFeaturedWorkspace(
+                    title = "إدارة الورشة",
+                    subtitle = "الطلبيات والإنتاج ومتابعة التسليم",
+                    activeCount = activeOrders,
+                    overdueCount = overdueOrders,
+                    accent = scheme.primary,
+                    surface = scheme.surface,
+                    lightSurface = lightSurface,
+                    onClick = { viewModel.selectTab(MainNavTab.SEWING) }
+                )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HomeModuleTile(
-                        title = "إدارة الورشة", subtitle = "$activeOrders طلبية نشطة",
-                        icon = Icons.Rounded.ContentCut, accent = scheme.primary,
-                        surface = scheme.surface, lightSurface = lightSurface,
-                        modifier = Modifier.weight(1f),
-                        onClick = { viewModel.selectTab(MainNavTab.SEWING) }
-                    )
                     HomeModuleTile(
                         title = "المصروفات", subtitle = "التسجيل والتصنيفات",
                         icon = Icons.Rounded.TrendingDown, accent = scheme.error,
@@ -495,8 +499,6 @@ fun FullRedesignHomeScreen(
                         modifier = Modifier.weight(1f),
                         onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
                     )
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HomeModuleTile(
                         title = "الديون", subtitle = "الدفعات والاستحقاق",
                         icon = Icons.Rounded.RequestQuote, accent = scheme.tertiary,
@@ -504,6 +506,8 @@ fun FullRedesignHomeScreen(
                         modifier = Modifier.weight(1f),
                         onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
                     )
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HomeModuleTile(
                         title = "الخزينة", subtitle = "الأموال والميزانية",
                         icon = Icons.Rounded.ReceiptLong, accent = scheme.primary,
@@ -511,8 +515,6 @@ fun FullRedesignHomeScreen(
                         modifier = Modifier.weight(1f),
                         onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
                     )
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HomeModuleTile(
                         title = "التقارير", subtitle = "النتائج والتحليلات",
                         icon = Icons.Rounded.Assessment, accent = scheme.secondary,
@@ -520,6 +522,8 @@ fun FullRedesignHomeScreen(
                         modifier = Modifier.weight(1f),
                         onClick = { viewModel.selectTab(MainNavTab.REPORTS) }
                     )
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HomeModuleTile(
                         title = "الأدوات", subtitle = "التحديث والإعدادات",
                         icon = Icons.Rounded.Tune, accent = scheme.tertiary,
@@ -527,6 +531,7 @@ fun FullRedesignHomeScreen(
                         modifier = Modifier.weight(1f),
                         onClick = { viewModel.selectTab(MainNavTab.TOOLS) }
                     )
+                    Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -826,6 +831,58 @@ private fun HomeDestinationRow(
                     modifier = Modifier.size(21.dp)
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun HomeFeaturedWorkspace(
+    title: String,
+    subtitle: String,
+    activeCount: Int,
+    overdueCount: Int,
+    accent: Color,
+    surface: Color,
+    lightSurface: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 142.dp),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 14.dp, bottomEnd = 28.dp, bottomStart = 14.dp),
+        color = surface,
+        border = BorderStroke(1.dp, accent.copy(alpha = if (lightSurface) 0.34f else 0.48f)),
+        shadowElevation = if (lightSurface) 3.dp else 0.dp
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .background(accent.copy(alpha = if (lightSurface) 0.075f else 0.13f))
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(68.dp).clip(RoundedCornerShape(22.dp))
+                    .background(accent.copy(alpha = if (lightSurface) 0.16f else 0.25f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Rounded.ContentCut, null, tint = accent, modifier = Modifier.size(34.dp))
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(shape = RoundedCornerShape(9.dp), color = accent.copy(alpha = 0.14f)) {
+                        Text("$activeCount نشطة", modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = accent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    }
+                    if (overdueCount > 0) {
+                        Surface(shape = RoundedCornerShape(9.dp), color = MaterialTheme.colorScheme.error.copy(alpha = 0.12f)) {
+                            Text("$overdueCount متأخرة", modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, null, tint = accent, modifier = Modifier.size(27.dp))
         }
     }
 }
