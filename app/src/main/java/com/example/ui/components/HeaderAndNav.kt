@@ -392,115 +392,195 @@ fun SandooqiBottomNav(
     familyEntryOnlyMode: Boolean,
     iconStyle: String = "dynamic",
     language: String = "ar",
+    themeStyle: String = "emerald",
     modifier: Modifier = Modifier,
 ) {
-    val visibleTabs = if (familyEntryOnlyMode) {
+    val scheme = MaterialTheme.colorScheme
+    val design = when (themeStyle) {
+        "sapphire_cyan" -> 1
+        "royal_silver" -> 2
+        "plum_pink" -> 3
+        "charcoal" -> 4
+        "teal" -> 5
+        "turquoise_coral" -> 6
+        else -> 0
+    }
+    val tabs = if (familyEntryOnlyMode) {
         listOf(MainNavTab.EXPENSES)
     } else {
-        listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
+        listOf(MainNavTab.HOME, MainNavTab.REPORTS, MainNavTab.SEWING, MainNavTab.EXPENSES, MainNavTab.TOOLS)
     }
-    val scheme = MaterialTheme.colorScheme
-    val lightNav = scheme.background.luminance() > 0.5f
-    BoxWithConstraints(
-        modifier = modifier,
-        contentAlignment = Alignment.Center
-    ) {
-        val labelExtraWidth = 60.dp
-        val itemWidth = ((maxWidth - 16.dp - labelExtraWidth - 8.dp) / visibleTabs.size)
-            .coerceIn(36.dp, 50.dp)
-        Surface(
-            color = if (lightNav) Color.White.copy(alpha = 0.98f) else DarkSurface.copy(alpha = 0.98f),
-            contentColor = scheme.onSurface,
-            shape = RoundedCornerShape(28.dp),
-            tonalElevation = if (lightNav) 2.dp else 4.dp,
-            shadowElevation = if (lightNav) 10.dp else 6.dp,
-            border = BorderStroke(
-                1.dp,
-                if (lightNav) scheme.outline.copy(alpha = 0.85f) else DarkBorder
-            )
+    val selectedFinance = selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.EXPENSES, MainNavTab.DEBTS, MainNavTab.BUDGET)
+    val shellShape = when (design) {
+        2 -> RoundedCornerShape(34.dp)
+        3 -> RoundedCornerShape(22.dp)
+        4 -> RoundedCornerShape(36.dp)
+        5 -> RoundedCornerShape(28.dp)
+        6 -> RoundedCornerShape(30.dp)
+        else -> RoundedCornerShape(30.dp)
+    }
+    val shellColor = when (design) {
+        0, 3, 4, 6 -> Color(0xFF080A12)
+        1 -> Color(0xFF66758A).copy(alpha = 0.42f)
+        2 -> Color(0xFFF7F8FC)
+        5 -> Color(0xFFFFF5DF)
+        else -> scheme.surface
+    }
+    val edge = when (design) {
+        0, 5 -> Color(0xFFE8B94F)
+        1 -> Color(0xFFB9E8FF)
+        2 -> Color(0xFFD7DCE8)
+        3, 6 -> Color(0xFF35D9F5)
+        4 -> Color(0xFF315D9E)
+        else -> scheme.outline
+    }
+    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+        val itemHeight = if (design == 2 || design == 5) 66.dp else 62.dp
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(if (design == 2 || design == 5) 12.dp else 8.dp, shellShape)
+                .clip(shellShape)
+                .background(
+                    when (design) {
+                        1 -> Brush.linearGradient(listOf(Color(0xFF9EACC0).copy(alpha = .75f), Color(0xFF34445D).copy(alpha = .9f), Color(0xFFB8C8D8).copy(alpha = .65f)))
+                        3 -> Brush.linearGradient(listOf(Color(0xFF251039), Color(0xFF080A16), Color(0xFF073B4A)))
+                        6 -> Brush.linearGradient(listOf(Color(0xFF260A3C), Color(0xFF090D1B), Color(0xFF064B58)))
+                        else -> Brush.linearGradient(listOf(shellColor, shellColor))
+                    }
+                )
+                .border(
+                    width = if (design == 3 || design == 6) 1.8.dp else 1.4.dp,
+                    brush = when (design) {
+                        3 -> Brush.linearGradient(listOf(Color(0xFFDE3BFF), Color(0xFF20DDF5), Color(0xFFDE3BFF)))
+                        6 -> Brush.linearGradient(listOf(Color(0xFFB52BEB), Color(0xFF16D8E8), Color(0xFFB52BEB)))
+                        else -> Brush.linearGradient(listOf(edge, edge.copy(alpha = .55f)))
+                    },
+                    shape = shellShape
+                )
+                .padding(horizontal = 7.dp, vertical = 6.dp)
         ) {
             Row(
-                modifier = Modifier
-                    .padding(horizontal = 5.dp, vertical = 5.dp),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                visibleTabs.forEach { tab ->
-                    val isSelected = selectedTab == tab ||
-                        (tab == MainNavTab.EXPENSES && selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.DEBTS, MainNavTab.BUDGET))
-                    NavPrimaryItem(
-                        tab = tab,
-                        selected = isSelected,
-                        itemWidth = itemWidth,
-                        labelExtraWidth = labelExtraWidth,
-                        iconStyle = iconStyle,
-                        language = language,
-                        onClick = { onSelectTab(tab) }
-                    )
+                tabs.forEachIndexed { index, tab ->
+                    val selected = tab == selectedTab ||
+                        (tab == MainNavTab.EXPENSES && selectedFinance)
+                    val centralAction = tab == MainNavTab.SEWING && !familyEntryOnlyMode
+                    if (centralAction) {
+                        Box(modifier = Modifier.weight(1.18f), contentAlignment = Alignment.Center) {
+                            Surface(
+                                onClick = { onSelectTab(tab) },
+                                modifier = Modifier.size(if (design == 5) 58.dp else 52.dp)
+                                    .testTag("nav_tab_${tab.route}"),
+                                shape = when (design) {
+                                    3 -> RoundedCornerShape(18.dp)
+                                    5 -> CircleShape
+                                    else -> CircleShape
+                                },
+                                color = when (design) {
+                                    0, 5 -> Color(0xFFF4C653)
+                                    1, 3, 4, 6 -> Color(0xFF0757D9)
+                                    2 -> Color(0xFFF8FAFF)
+                                    else -> scheme.primary
+                                },
+                                border = BorderStroke(2.dp, when (design) {
+                                    0, 5 -> Color(0xFFFFE7A1)
+                                    1 -> Color(0xFF35BDF8)
+                                    2 -> Color(0xFFD5DCE9)
+                                    3, 6 -> Color(0xFF35DDF4)
+                                    else -> Color(0xFF5D91FF)
+                                }),
+                                shadowElevation = 7.dp
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Add,
+                                        contentDescription = bottomNavLabel(tab, language),
+                                        tint = if (design == 0 || design == 5 || design == 2) Color(0xFF111827) else Color.White,
+                                        modifier = Modifier.size(34.dp)
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        val itemSelectedColor = when (design) {
+                            0 -> Color(0xFFFFD45E)
+                            1 -> Color(0xFF35C9F5)
+                            2 -> Color(0xFF1769D2)
+                            3 -> Color(0xFFE64CFF)
+                            4 -> Color.White
+                            5 -> Color(0xFF161616)
+                            6 -> Color(0xFFDA55F5)
+                            else -> scheme.primary
+                        }
+                        val labelColor = when (design) {
+                            0, 3, 4, 6 -> Color.White
+                            1 -> Color(0xFFF4F8FF)
+                            2 -> Color(0xFF18243A)
+                            5 -> Color(0xFF151515)
+                            else -> scheme.onSurface
+                        }
+                        Surface(
+                            onClick = { onSelectTab(tab) },
+                            modifier = Modifier.weight(1f).height(itemHeight)
+                                .testTag("nav_tab_${tab.route}"),
+                            shape = when (design) {
+                                2 -> RoundedCornerShape(14.dp)
+                                4 -> RoundedCornerShape(26.dp)
+                                5 -> CircleShape
+                                else -> RoundedCornerShape(20.dp)
+                            },
+                            color = when {
+                                !selected -> when (design) {
+                                    4 -> Color(0xFF17243D)
+                                    5 -> Color.Transparent
+                                    1 -> Color.White.copy(alpha = .08f)
+                                    else -> Color.Transparent
+                                }
+                                design == 4 -> Color(0xFF176CE8)
+                                design == 5 -> Color(0xFF171717)
+                                design == 2 -> Color(0xFFE8F0FF)
+                                design == 1 -> Color.White.copy(alpha = .18f)
+                                else -> itemSelectedColor.copy(alpha = .13f)
+                            },
+                            border = if (selected && (design == 0 || design == 3 || design == 6))
+                                BorderStroke(1.dp, itemSelectedColor.copy(alpha = .8f)) else null,
+                            shadowElevation = if (selected && (design == 2 || design == 5)) 4.dp else 0.dp
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 5.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = tabIcon(tab, selected, iconStyle),
+                                    contentDescription = bottomNavLabel(tab, language),
+                                    tint = if (selected) itemSelectedColor else labelColor.copy(alpha = .88f),
+                                    modifier = Modifier.size(if (design == 5) 23.dp else 22.dp)
+                                )
+                                Text(
+                                    text = bottomNavLabel(tab, language),
+                                    color = if (selected) itemSelectedColor else labelColor,
+                                    fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                                    fontSize = 10.sp,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                if (selected && (design == 0 || design == 2 || design == 3 || design == 6)) {
+                                    Spacer(Modifier.height(2.dp))
+                                    Box(
+                                        Modifier.width(32.dp).height(3.dp).clip(CircleShape)
+                                            .background(itemSelectedColor)
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun NavPrimaryItem(
-    tab: MainNavTab,
-    selected: Boolean,
-    itemWidth: androidx.compose.ui.unit.Dp,
-    labelExtraWidth: androidx.compose.ui.unit.Dp,
-    iconStyle: String = "dynamic",
-    language: String = "ar",
-    onClick: () -> Unit
-) {
-    val scheme = MaterialTheme.colorScheme
-    val label = bottomNavLabel(tab, language)
-    Surface(
-        onClick = onClick,
-        modifier = Modifier
-            .animateContentSize(animationSpec = tween(durationMillis = 220))
-            .width(itemWidth + if (selected) labelExtraWidth else 0.dp)
-            .height(48.dp)
-            .testTag("nav_tab_${tab.route}"),
-        shape = RoundedCornerShape(22.dp),
-        color = if (selected) scheme.primary else Color.Transparent,
-        contentColor = if (selected) scheme.onPrimary else scheme.onSurfaceVariant,
-        tonalElevation = 0.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = if (selected) 10.dp else 4.dp),
-            horizontalArrangement = if (selected) Arrangement.Start else Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = tabIcon(tab, selected, iconStyle),
-                contentDescription = label,
-                tint = if (selected) scheme.onPrimary else scheme.onSurfaceVariant,
-                modifier = Modifier.size(21.dp)
-            )
-            androidx.compose.animation.AnimatedVisibility(
-                visible = selected,
-                enter = androidx.compose.animation.expandHorizontally(
-                    animationSpec = tween(220),
-                    expandFrom = Alignment.Start
-                ) + androidx.compose.animation.fadeIn(tween(160)),
-                exit = androidx.compose.animation.shrinkHorizontally(
-                    animationSpec = tween(160),
-                    shrinkTowards = Alignment.Start
-                ) + androidx.compose.animation.fadeOut(tween(100))
-            ) {
-                Text(
-                    text = label,
-                    modifier = Modifier.padding(start = 6.dp),
-                    color = scheme.onPrimary,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
     }
