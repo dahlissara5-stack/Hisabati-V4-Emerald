@@ -178,7 +178,7 @@ fun FullRedesignHomeScreen(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(topStart = 10.dp, topEnd = 34.dp, bottomEnd = 10.dp, bottomStart = 34.dp),
                 color = Color.Transparent,
                 shadowElevation = if (darkMode) 4.dp else 10.dp,
                 border = BorderStroke(1.dp, Color.White.copy(alpha = if (darkMode) 0.14f else 0.22f))
@@ -245,7 +245,17 @@ fun FullRedesignHomeScreen(
                             )
                         )
 
-                        // Salary & Sewing quick split inside Hero
+                        // Distinct account split, separated from the headline wealth figure.
+                        HorizontalDivider(
+                            color = Color.White.copy(alpha = 0.22f),
+                            thickness = 1.dp
+                        )
+                        Text(
+                            "توزيع الأرصدة",
+                            color = Color.White.copy(alpha = 0.76f),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold
+                        )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
