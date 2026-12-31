@@ -265,24 +265,29 @@ object SandooqiPalettes {
     }
 }
 
-fun resolveSandooqiShapes(appearanceStyle: String): Shapes = when (appearanceStyle) {
-    "soft" -> Shapes(
-        small = RoundedCornerShape(12.dp),
-        medium = RoundedCornerShape(16.dp),
-        large = RoundedCornerShape(20.dp),
-        extraLarge = RoundedCornerShape(24.dp)
-    )
-    "compact" -> Shapes(
-        small = RoundedCornerShape(10.dp),
-        medium = RoundedCornerShape(12.dp),
-        large = RoundedCornerShape(16.dp),
-        extraLarge = RoundedCornerShape(20.dp)
-    )
-    else -> Shapes(
-        small = RoundedCornerShape(12.dp),
-        medium = RoundedCornerShape(20.dp),
-        large = RoundedCornerShape(26.dp),
-        extraLarge = RoundedCornerShape(32.dp)
+fun resolveSandooqiShapes(appearanceStyle: String, themeStyle: String = "emerald"): Shapes {
+    val geometry = when (themeStyle) {
+        // Seven identities use different geometry, not a shared shape with a new tint.
+        "emerald" -> listOf(10.dp, 18.dp, 28.dp, 34.dp)       // royal framed
+        "sapphire_cyan" -> listOf(18.dp, 24.dp, 30.dp, 38.dp) // liquid glass
+        "royal_silver" -> listOf(4.dp, 10.dp, 16.dp, 22.dp)   // crisp, bright panels
+        "plum_pink" -> listOf(8.dp, 16.dp, 24.dp, 30.dp)      // angular neon
+        "charcoal" -> listOf(12.dp, 18.dp, 22.dp, 28.dp)      // compact tech
+        "teal" -> listOf(6.dp, 12.dp, 18.dp, 24.dp)           // classic gold
+        "turquoise_coral" -> listOf(20.dp, 26.dp, 32.dp, 40.dp) // flowing waves
+        else -> listOf(12.dp, 20.dp, 26.dp, 32.dp)
+    }
+    val scale = when (appearanceStyle) {
+        "soft" -> 0.82f
+        "compact" -> 0.72f
+        else -> 1f
+    }
+    fun radius(index: Int) = (geometry[index].value * scale).dp
+    return Shapes(
+        small = RoundedCornerShape(radius(0)),
+        medium = RoundedCornerShape(radius(1)),
+        large = RoundedCornerShape(radius(2)),
+        extraLarge = RoundedCornerShape(radius(3))
     )
 }
 
@@ -358,7 +363,7 @@ fun SandooqiTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = sandooqiTypography(fontFamily),
-            shapes = resolveSandooqiShapes(appearanceStyle),
+            shapes = resolveSandooqiShapes(appearanceStyle, themeStyle),
             content = content
         )
     }
