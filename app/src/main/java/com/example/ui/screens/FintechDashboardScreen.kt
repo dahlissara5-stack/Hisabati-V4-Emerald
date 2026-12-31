@@ -979,7 +979,8 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             }
         }
     }
-    pendingMonthlyObligation.value?.let { obligation ->
+    if (pendingMonthlyObligation.value != null) {
+        val obligation = pendingMonthlyObligation.value!!
         AlertDialog(
             onDismissRequest = { pendingMonthlyObligation.value = null },
             title = { Text("تأكيد تسجيل المصروف") },
