@@ -57,7 +57,8 @@ android {
       matchingFallbacks += listOf("release")
     }
     debug {
-      applicationIdSuffix = ".test"
+      applicationIdSuffix = ".preview"
+      manifestPlaceholders["appLabel"] = "حساباتي تجريبي"
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
