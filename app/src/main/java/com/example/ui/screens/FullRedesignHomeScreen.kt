@@ -482,58 +482,70 @@ fun FullRedesignHomeScreen(
             }
         }
 
-        // 4. Destinations: replace the old tile grid with a full-width command list.
+        // 4. Command center: a two-column destination grid replaces the long command list.
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("أقسام حساباتي", style = MaterialTheme.typography.titleLarge, color = scheme.onSurface, fontWeight = FontWeight.ExtraBold)
-                        Text("كل أدوات الإدارة في قائمة واحدة واضحة", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                        Text("مساحات العمل", style = MaterialTheme.typography.titleLarge, color = scheme.onSurface, fontWeight = FontWeight.ExtraBold)
+                        Text("اختر القسم للانتقال مباشرة إلى أدواته", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
                     }
                     Surface(shape = CircleShape, color = scheme.tertiary.copy(alpha = 0.13f)) {
                         Icon(Icons.Rounded.Tune, null, tint = scheme.tertiary, modifier = Modifier.padding(9.dp).size(18.dp))
                     }
                 }
-                HomeDestinationRow(
-                    number = "01", title = "إدارة الورشة",
-                    subtitle = "$activeOrders طلبية قيد التنفيذ · ${state.dueTodayOrdersCount} تسليم اليوم",
-                    icon = Icons.Rounded.ContentCut, accent = scheme.primary,
-                    surface = scheme.surface, onClick = { viewModel.selectTab(MainNavTab.SEWING) }
-                )
-                HomeDestinationRow(
-                    number = "02", title = "المصروفات",
-                    subtitle = "تسجيل المصروفات ومتابعة التصنيفات",
-                    icon = Icons.Rounded.TrendingDown, accent = scheme.error,
-                    surface = scheme.surface, onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
-                )
-                HomeDestinationRow(
-                    number = "03", title = "الديون والمستحقات",
-                    subtitle = "متابعة الديون والدفعات ومواعيد الاستحقاق",
-                    icon = Icons.Rounded.RequestQuote, accent = scheme.tertiary,
-                    surface = scheme.surface, onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
-                )
-                HomeDestinationRow(
-                    number = "04", title = "الخزينة والميزانية",
-                    subtitle = "حركة الأموال والادخار وتنظيم الميزانية",
-                    icon = Icons.Rounded.ReceiptLong, accent = scheme.primary,
-                    surface = scheme.surface, onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
-                )
-                HomeDestinationRow(
-                    number = "05", title = "التقارير والتحليلات",
-                    subtitle = "قراءة النتائج ومراجعة الأداء المالي",
-                    icon = Icons.Rounded.Assessment, accent = scheme.secondary,
-                    surface = scheme.surface, onClick = { viewModel.selectTab(MainNavTab.REPORTS) }
-                )
-                HomeDestinationRow(
-                    number = "06", title = "الأدوات والإعدادات",
-                    subtitle = "التحديث الذكي وخيارات التطبيق",
-                    icon = Icons.Rounded.Tune, accent = scheme.tertiary,
-                    surface = scheme.surface, onClick = { viewModel.selectTab(MainNavTab.TOOLS) }
-                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HomeModuleTile(
+                        title = "إدارة الورشة", subtitle = "$activeOrders طلبية نشطة",
+                        icon = Icons.Rounded.ContentCut, accent = scheme.primary,
+                        surface = scheme.surface, lightSurface = lightSurface,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.selectTab(MainNavTab.SEWING) }
+                    )
+                    HomeModuleTile(
+                        title = "المصروفات", subtitle = "التسجيل والتصنيفات",
+                        icon = Icons.Rounded.TrendingDown, accent = scheme.error,
+                        surface = scheme.surface, lightSurface = lightSurface,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.selectTab(MainNavTab.EXPENSES) }
+                    )
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HomeModuleTile(
+                        title = "الديون", subtitle = "الدفعات والاستحقاق",
+                        icon = Icons.Rounded.RequestQuote, accent = scheme.tertiary,
+                        surface = scheme.surface, lightSurface = lightSurface,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.selectTab(MainNavTab.DEBTS) }
+                    )
+                    HomeModuleTile(
+                        title = "الخزينة", subtitle = "الأموال والميزانية",
+                        icon = Icons.Rounded.ReceiptLong, accent = scheme.primary,
+                        surface = scheme.surface, lightSurface = lightSurface,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.selectTab(MainNavTab.TREASURY) }
+                    )
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HomeModuleTile(
+                        title = "التقارير", subtitle = "النتائج والتحليلات",
+                        icon = Icons.Rounded.Assessment, accent = scheme.secondary,
+                        surface = scheme.surface, lightSurface = lightSurface,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.selectTab(MainNavTab.REPORTS) }
+                    )
+                    HomeModuleTile(
+                        title = "الأدوات", subtitle = "التحديث والإعدادات",
+                        icon = Icons.Rounded.Tune, accent = scheme.tertiary,
+                        surface = scheme.surface, lightSurface = lightSurface,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.selectTab(MainNavTab.TOOLS) }
+                    )
+                }
             }
         }
 
