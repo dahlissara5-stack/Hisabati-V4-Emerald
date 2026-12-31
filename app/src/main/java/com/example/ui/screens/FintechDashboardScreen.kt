@@ -1491,3 +1491,4 @@ private fun BalanceEnergyOrb(modifier: Modifier = Modifier) {
         )
     }
 }
+}
