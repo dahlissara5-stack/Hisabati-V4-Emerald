@@ -718,7 +718,7 @@ fun LazyListScope.toolsSettingsTab(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                "كل اختيار يغيّر لوحة الألوان الأساسية للتطبيق.",
+                "كل اختيار يغيّر هوية الواجهات كاملة: شكل البطاقات والأزرار والخلفيات والأيقونات وشريط التنقل.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -732,9 +732,17 @@ fun LazyListScope.toolsSettingsTab(
                         onClick = { viewModel.setThemeStyle(palette.key) },
                         modifier = Modifier
                             .width(204.dp)
-                            .height(142.dp)
+                            .height(if (index == 1 || index == 6) 154.dp else 142.dp)
                             .testTag("theme_palette_${palette.key}"),
-                        shape = RoundedCornerShape(22.dp),
+                        shape = when (index) {
+                            0 -> RoundedCornerShape(topStart = 8.dp, topEnd = 30.dp, bottomEnd = 8.dp, bottomStart = 30.dp)
+                            1 -> RoundedCornerShape(28.dp)
+                            2 -> RoundedCornerShape(10.dp)
+                            3 -> RoundedCornerShape(topStart = 30.dp, topEnd = 6.dp, bottomEnd = 30.dp, bottomStart = 6.dp)
+                            4 -> RoundedCornerShape(16.dp)
+                            5 -> RoundedCornerShape(7.dp)
+                            else -> RoundedCornerShape(34.dp)
+                        },
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                         border = androidx.compose.foundation.BorderStroke(
                             if (selected) 2.dp else 1.dp,
@@ -781,8 +789,16 @@ fun LazyListScope.toolsSettingsTab(
                                         }
                                     }
                                     Surface(
-                                        shape = RoundedCornerShape(9.dp),
-                                        color = Color.White.copy(alpha = 0.20f)
+                                        shape = when (index) {
+                                            0 -> RoundedCornerShape(5.dp)
+                                            1 -> RoundedCornerShape(16.dp)
+                                            2 -> RoundedCornerShape(4.dp)
+                                            3 -> RoundedCornerShape(topStart = 15.dp, topEnd = 3.dp, bottomEnd = 15.dp, bottomStart = 3.dp)
+                                            4 -> RoundedCornerShape(10.dp)
+                                            5 -> RoundedCornerShape(3.dp)
+                                            else -> RoundedCornerShape(20.dp)
+                                        },
+                                        color = Color.White.copy(alpha = if (index == 2 || index == 5) 0.30f else 0.20f)
                                     ) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth().padding(7.dp),
