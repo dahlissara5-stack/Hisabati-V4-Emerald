@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import com.example.ui.components.LocalSandooqiThemeKey
+import com.example.ui.theme.LocalSandooqiThemeKey
 import com.example.ui.components.SandooqiActionButton
 
 import com.example.ui.components.RecordActionIconButton
