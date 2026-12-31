@@ -190,6 +190,15 @@ fun ScreenTitleBanner(
     modifier: Modifier = Modifier
 ) {
     val dark = MaterialTheme.colorScheme.background.red < 0.08f
+    val themeKey = LocalSandooqiThemeKey.current
+    val bannerShape = when (themeKey) {
+        "royal_silver" -> RoundedCornerShape(12.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 30.dp, topEnd = 8.dp, bottomEnd = 30.dp, bottomStart = 8.dp)
+        "charcoal" -> RoundedCornerShape(18.dp)
+        "teal" -> RoundedCornerShape(8.dp)
+        "turquoise_coral" -> RoundedCornerShape(32.dp)
+        else -> MaterialTheme.shapes.extraLarge
+    }
     val motion = rememberInfiniteTransition(label = "screen_banner_motion")
     val phase by motion.animateFloat(
         initialValue = 0f,
@@ -209,10 +218,15 @@ fun ScreenTitleBanner(
         ),
         label = "screen_banner_icon_breathe"
     )
-    val bannerColors = if (dark) {
-        listOf(Color(0xFF102B3A), Color(0xFF075B4A), Color(0xFF123B5A))
-    } else {
-        listOf(Color(0xFF087BFF), Color(0xFF08B982), Color(0xFF34A6FF))
+    val bannerColors = when (themeKey) {
+        "emerald" -> if (dark) listOf(Color(0xFF071C17), Color(0xFF075B43), Color(0xFFB88728)) else listOf(Color(0xFF064B3B), Color(0xFF0B7958), Color(0xFFD7A83C))
+        "sapphire_cyan" -> if (dark) listOf(Color(0xFF071B38), Color(0xFF075A91), Color(0xFF13C7E8)) else listOf(Color(0xFF174A91), Color(0xFF168BC6), Color(0xFF73DDF2))
+        "royal_silver" -> if (dark) listOf(Color(0xFF111C34), Color(0xFF254A83), Color(0xFF7389A8)) else listOf(Color(0xFFEAF0F9), Color(0xFFD7E3F4), Color(0xFFB7C9E5))
+        "plum_pink" -> listOf(Color(0xFF26083C), Color(0xFF7A1B91), Color(0xFFDA2CB7))
+        "charcoal" -> listOf(Color(0xFF080F20), Color(0xFF142B4A), Color(0xFF1769B5))
+        "teal" -> if (dark) listOf(Color(0xFF211A0C), Color(0xFF74501A), Color(0xFFD6A638)) else listOf(Color(0xFFFFF1CC), Color(0xFFE9C46A), Color(0xFF9A6B13))
+        "turquoise_coral" -> listOf(Color(0xFF063A42), Color(0xFF087F86), Color(0xFFE56F61))
+        else -> if (dark) listOf(Color(0xFF102B3A), Color(0xFF075B4A), Color(0xFF123B5A)) else listOf(Color(0xFF087BFF), Color(0xFF08B982), Color(0xFF34A6FF))
     }
     val bannerBrush = Brush.linearGradient(
         colors = bannerColors,
@@ -220,7 +234,7 @@ fun ScreenTitleBanner(
         end = Offset(x = 900f + phase * 420f, y = 620f + phase * 180f)
     )
     Surface(
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = bannerShape,
         color = Color.Transparent,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
@@ -238,8 +252,8 @@ fun ScreenTitleBanner(
             Box(
                 modifier = Modifier
                     .size(54.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color.White.copy(alpha = 0.16f)),
+                    .clip(if (themeKey == "royal_silver") RoundedCornerShape(8.dp) else RoundedCornerShape(18.dp))
+                    .background(Color.White.copy(alpha = if (themeKey == "royal_silver") 0.28f else 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
