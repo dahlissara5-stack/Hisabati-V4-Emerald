@@ -770,39 +770,58 @@ private fun HomeDestinationRow(
 ) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(19.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 88.dp),
+        shape = RoundedCornerShape(topStart = 10.dp, topEnd = 24.dp, bottomEnd = 10.dp, bottomStart = 24.dp),
         color = surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.24f))
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.22f))
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 16.dp, top = 13.dp, bottom = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(
-                number,
-                color = accent.copy(alpha = 0.78f),
-                fontWeight = FontWeight.Black,
-                style = MaterialTheme.typography.labelMedium
+            Box(
+                modifier = Modifier
+                    .size(width = 5.dp, height = 54.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(accent)
             )
             Box(
-                modifier = Modifier.size(43.dp).clip(RoundedCornerShape(14.dp))
+                modifier = Modifier.size(52.dp).clip(RoundedCornerShape(18.dp))
                     .background(accent.copy(alpha = 0.13f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
+                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(25.dp))
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyMedium)
-                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.ExtraBold,
+                    style = MaterialTheme.typography.titleSmall
+                )
+                Text(
+                    text = subtitle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-            Icon(
-                Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
-            )
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(
+                    text = number,
+                    color = accent,
+                    fontWeight = FontWeight.Black,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum")
+                )
+                Icon(
+                    Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                    contentDescription = null,
+                    tint = accent.copy(alpha = 0.78f),
+                    modifier = Modifier.size(21.dp)
+                )
+            }
         }
     }
 }
