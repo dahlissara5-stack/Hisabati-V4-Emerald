@@ -103,10 +103,21 @@ fun FullRedesignHomeScreen(
     val darkMode = state.settings.darkMode
     val scheme = MaterialTheme.colorScheme
     val activePalette = SandooqiPalettes.resolve(state.settings.themeStyle)
+    val themeKey = state.settings.themeStyle
     val heroColors = if (darkMode) {
         listOf(activePalette.darkHeaderStart, activePalette.darkHeaderEnd)
     } else {
         listOf(activePalette.headerStart, activePalette.headerEnd)
+    }
+    val heroShape = when (themeKey) {
+        "emerald" -> RoundedCornerShape(topStart = 10.dp, topEnd = 38.dp, bottomEnd = 10.dp, bottomStart = 38.dp)
+        "sapphire_cyan" -> RoundedCornerShape(32.dp)
+        "royal_silver" -> RoundedCornerShape(12.dp)
+        "plum_pink" -> RoundedCornerShape(topStart = 34.dp, topEnd = 8.dp, bottomEnd = 34.dp, bottomStart = 8.dp)
+        "charcoal" -> RoundedCornerShape(18.dp)
+        "teal" -> RoundedCornerShape(7.dp)
+        "turquoise_coral" -> RoundedCornerShape(42.dp)
+        else -> RoundedCornerShape(28.dp)
     }
     val lightSurface = scheme.background.luminance() > 0.5f
 
@@ -123,7 +134,7 @@ fun FullRedesignHomeScreen(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(topStart = 10.dp, topEnd = 34.dp, bottomEnd = 10.dp, bottomStart = 34.dp),
+                shape = heroShape,
                 color = Color.Transparent,
                 shadowElevation = if (darkMode) 4.dp else 10.dp,
                 border = BorderStroke(1.dp, Color.White.copy(alpha = if (darkMode) 0.14f else 0.22f))
@@ -161,8 +172,14 @@ fun FullRedesignHomeScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(13.dp),
-                                color = Color.White.copy(alpha = 0.15f),
+                                shape = when (themeKey) {
+                                    "royal_silver" -> RoundedCornerShape(8.dp)
+                                    "plum_pink" -> RoundedCornerShape(topStart = 17.dp, topEnd = 4.dp, bottomEnd = 17.dp, bottomStart = 4.dp)
+                                    "teal" -> RoundedCornerShape(6.dp)
+                                    "turquoise_coral" -> CircleShape
+                                    else -> RoundedCornerShape(13.dp)
+                                },
+                                color = Color.White.copy(alpha = if (themeKey == "royal_silver") 0.28f else 0.15f),
                                 border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.20f))
                             ) {
                                 Icon(
@@ -186,8 +203,13 @@ fun FullRedesignHomeScreen(
                                 )
                             }
                             Surface(
-                                color = Color.White.copy(alpha = 0.16f),
-                                shape = RoundedCornerShape(12.dp),
+                                color = Color.White.copy(alpha = if (themeKey == "royal_silver") 0.28f else 0.16f),
+                                shape = when (themeKey) {
+                                    "royal_silver" -> RoundedCornerShape(7.dp)
+                                    "teal" -> RoundedCornerShape(5.dp)
+                                    "turquoise_coral" -> RoundedCornerShape(18.dp)
+                                    else -> RoundedCornerShape(12.dp)
+                                },
                                 border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.22f))
                             ) {
                                 Row(
