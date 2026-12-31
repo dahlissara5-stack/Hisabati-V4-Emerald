@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.LocalSandooqiThemeKey
 import com.example.ui.components.SectionPdfExportButton
 import com.example.ui.components.SandooqiActionButton
 
@@ -12,6 +13,8 @@ import com.example.data.backup.GoogleDriveBackupService
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
@@ -49,6 +52,7 @@ fun ToolsScreen(
     onRemoveProfilePhoto: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val themeKey = LocalSandooqiThemeKey.current
     val privacy = state.settings.privacyMode
     val biometricAvailable = remember(context) {
         runCatching {
@@ -356,8 +360,19 @@ fun ToolsScreen(
         return
     }
 
+    val toolsBackdrop = when (themeKey) {
+        "emerald" -> Brush.verticalGradient(listOf(Color(0xFF061B13), MaterialTheme.colorScheme.background, Color(0xFF21180A)))
+        "sapphire_cyan" -> Brush.verticalGradient(listOf(Color(0xFF071A35), MaterialTheme.colorScheme.background, Color(0xFF0C354E)))
+        "royal_silver" -> Brush.verticalGradient(listOf(Color(0xFFE7EDF6), MaterialTheme.colorScheme.background, Color(0xFFD7E1EF)))
+        "plum_pink" -> Brush.verticalGradient(listOf(Color(0xFF190821), MaterialTheme.colorScheme.background, Color(0xFF32123D)))
+        "charcoal" -> Brush.verticalGradient(listOf(Color(0xFF080F1C), MaterialTheme.colorScheme.background, Color(0xFF101F32)))
+        "teal" -> Brush.verticalGradient(listOf(Color(0xFFFFF0C9), MaterialTheme.colorScheme.background, Color(0xFFE9D7AA)))
+        "turquoise_coral" -> Brush.verticalGradient(listOf(Color(0xFF062B34), MaterialTheme.colorScheme.background, Color(0xFF3B202B)))
+        else -> Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surface))
+    }
+
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().background(toolsBackdrop),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
