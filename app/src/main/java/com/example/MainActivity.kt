@@ -584,15 +584,18 @@ private fun SectionAtmosphereBackground(
     tab: MainNavTab,
     darkMode: Boolean
 ) {
+    // Derive section atmosphere from the active theme rather than fixed emerald/blue
+    // constants, so switching any of the seven identities updates the whole app shell.
+    val scheme = MaterialTheme.colorScheme
     val accent = when (tab) {
-        MainNavTab.HOME -> com.example.ui.theme.EmeraldMain
-        MainNavTab.TREASURY -> Color(0xFF1D4ED8)
-        MainNavTab.EXPENSES -> Color(0xFF1D4ED8)
-        MainNavTab.DEBTS -> Color(0xFFD97706)
-        MainNavTab.BUDGET -> Color(0xFF0E9F8A)
-        MainNavTab.SEWING -> Color(0xFF7C3AED)
-        MainNavTab.REPORTS -> Color(0xFFF59E0B)
-        MainNavTab.TOOLS -> Color(0xFF64748B)
+        MainNavTab.HOME -> scheme.primary
+        MainNavTab.TREASURY -> scheme.secondary
+        MainNavTab.EXPENSES -> scheme.error
+        MainNavTab.DEBTS -> scheme.tertiary
+        MainNavTab.BUDGET -> scheme.primary
+        MainNavTab.SEWING -> scheme.secondary
+        MainNavTab.REPORTS -> scheme.tertiary
+        MainNavTab.TOOLS -> scheme.onSurfaceVariant
     }
     Box(
         modifier = Modifier
