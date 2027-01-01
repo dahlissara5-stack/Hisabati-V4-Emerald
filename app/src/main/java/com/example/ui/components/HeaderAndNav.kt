@@ -410,15 +410,15 @@ fun SandooqiBottomNav(
         modifier = modifier.fillMaxWidth(),
         color = dockColor,
         contentColor = scheme.onSurface,
-        shape = RoundedCornerShape(30.dp),
+        shape = designProfile.navShape,
         tonalElevation = 2.dp,
-        shadowElevation = if (lightNav) 16.dp else 10.dp,
+        shadowElevation = if (lightNav) designProfile.navElevation else designProfile.navElevation * 0.65f,
         border = BorderStroke(1.dp, dockBorder)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(76.dp)
+                .height(designProfile.navHeight)
                 .padding(horizontal = 5.dp, vertical = 5.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -541,7 +541,7 @@ private fun NavPrimaryItem(
         modifier = modifier
             .height(64.dp)
             .testTag("nav_tab_${tab.route}"),
-        shape = RoundedCornerShape(19.dp),
+        shape = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).navItemShape,
         color = if (selected) accent.copy(alpha = 0.13f) else Color.Transparent,
         border = if (selected) BorderStroke(1.dp, accent.copy(alpha = 0.30f)) else null,
         tonalElevation = 0.dp
@@ -554,7 +554,7 @@ private fun NavPrimaryItem(
             Box(
                 modifier = Modifier
                     .size(if (selected) 31.dp else 29.dp)
-                    .clip(RoundedCornerShape(11.dp))
+                    .clip(SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).navIconShape)
                     .background(if (selected) accent.copy(alpha = 0.18f) else accent.copy(alpha = 0.09f)),
                 contentAlignment = Alignment.Center
             ) {
