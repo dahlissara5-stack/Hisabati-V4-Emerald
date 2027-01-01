@@ -31,6 +31,7 @@ fun FintechScreenHeader(
     action: (@Composable () -> Unit)? = null
 ) {
     val scheme = MaterialTheme.colorScheme
+    val designProfile = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current)
     val lightSurface = scheme.background.luminance() > 0.5f
     val colors = when {
         title.contains("الورشة") || title.contains("الخياطة") ->
@@ -57,14 +58,14 @@ fun FintechScreenHeader(
             alpha = 1f
         )
     }
-    val shape = RoundedCornerShape(24.dp)
+    val shape = designProfile.cardShape
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
         color = Color.Transparent,
         tonalElevation = 0.dp,
-        shadowElevation = if (lightSurface) 8.dp else 3.dp,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.30f))
+        shadowElevation = if (lightSurface) designProfile.cardElevation else designProfile.cardElevation * 0.45f,
+        border = BorderStroke(designProfile.borderWidth, Color.White.copy(alpha = 0.30f))
     ) {
         Row(
             modifier = Modifier
