@@ -417,6 +417,8 @@ fun SandooqiBottomNav(
     val shellShape = GenericShape { path, size ->
         val w = size.width
         val h = size.height
+        // GenericShape coordinates are pixels; scale the authored dp-like geometry to this device density.
+        val unit = h / 74f
         when (design) {
             0 -> { // Royal gold: deep, soft central cradle
                 path.moveTo(0f, 28f); path.quadraticTo(0f, 0f, 28f, 0f)
