@@ -715,7 +715,7 @@ fun LazyListScope.toolsSettingsTab(
             Text(settingsLanguageText(state.settings.language, "palette_label"), style = MaterialTheme.typography.labelMedium)
             Spacer(Modifier.height(6.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SandooqiPalettes.all.chunked(2).forEach { paletteRow ->
+                SandooqiPalettes.forSettings(state.settings.themeStyle).chunked(2).forEach { paletteRow ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
