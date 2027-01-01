@@ -425,7 +425,9 @@ fun SandooqiTheme(
     }
 
     CompositionLocalProvider(
-        LocalLayoutDirection provides LayoutDirection.Rtl,\n        LocalSandooqiThemeKey provides themeStyle\n    ) {
+        LocalLayoutDirection provides LayoutDirection.Rtl,
+        LocalSandooqiThemeKey provides themeStyle
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = sandooqiTypography(fontFamily),
