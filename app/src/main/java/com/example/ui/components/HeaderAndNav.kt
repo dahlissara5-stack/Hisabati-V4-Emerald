@@ -413,70 +413,16 @@ fun SandooqiBottomNav(
         listOf(MainNavTab.HOME, MainNavTab.REPORTS, MainNavTab.SEWING, MainNavTab.EXPENSES, MainNavTab.TOOLS)
     }
     val selectedFinance = selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.EXPENSES, MainNavTab.DEBTS, MainNavTab.BUDGET)
-    val geometryUnit = with(LocalDensity.current) { 1.dp.toPx() }
-    // Each identity has its own silhouette; the center dip reserves a visual
-    // pocket for the raised workshop action instead of merely recoloring a pill.
-    val shellShape = GenericShape { size, _ ->
-        val w = size.width
-        val h = size.height
-        // GenericShape coordinates are pixels; convert the authored dp dimensions using the actual device density.
-        val unit = geometryUnit
-        when (design) {
-            0 -> { // Royal gold: deep, soft central cradle
-                moveTo((0f * unit), (28f * unit)); quadraticTo((0f * unit), (0f * unit), (28f * unit), (0f * unit))
-                lineTo(w * .34f, (0f * unit)); quadraticTo(w * .40f, (0f * unit), w * .43f, (13f * unit))
-                quadraticTo(w * .50f, (31f * unit), w * .57f, (13f * unit))
-                quadraticTo(w * .60f, (0f * unit), w * .66f, (0f * unit))
-                lineTo(w - (28f * unit), (0f * unit)); quadraticTo(w, (0f * unit), w, (28f * unit))
-                lineTo(w, h - (28f * unit)); quadraticTo(w, h, w - (28f * unit), h)
-                lineTo((28f * unit), h); quadraticTo((0f * unit), h, (0f * unit), h - (28f * unit)); close()
-            }
-            1 -> { // Sapphire glass: continuous shallow wave
-                moveTo((0f * unit), (30f * unit)); quadraticTo((0f * unit), (0f * unit), (30f * unit), (0f * unit))
-                lineTo(w * .34f, (0f * unit)); cubicTo(w * .40f, (0f * unit), w * .40f, (19f * unit), w * .50f, (19f * unit))
-                cubicTo(w * .60f, (19f * unit), w * .60f, (0f * unit), w * .66f, (0f * unit))
-                lineTo(w - (30f * unit), (0f * unit)); quadraticTo(w, (0f * unit), w, (30f * unit))
-                lineTo(w, h - (30f * unit)); quadraticTo(w, h, w - (30f * unit), h)
-                lineTo((30f * unit), h); quadraticTo((0f * unit), h, (0f * unit), h - (30f * unit)); close()
-            }
-            2 -> { // Silver: precise chamfered frame
-                moveTo((18f * unit), (0f * unit)); lineTo(w * .36f, (0f * unit))
-                lineTo(w * .42f, (8f * unit)); quadraticTo(w * .50f, (17f * unit), w * .58f, (8f * unit))
-                lineTo(w * .64f, (0f * unit)); lineTo(w - (18f * unit), (0f * unit))
-                lineTo(w, (18f * unit)); lineTo(w, h - (18f * unit)); lineTo(w - (18f * unit), h)
-                lineTo((18f * unit), h); lineTo((0f * unit), h - (18f * unit)); lineTo((0f * unit), (18f * unit)); close()
-            }
-            3 -> { // Neon: hard-cut cyber frame
-                moveTo((0f * unit), (18f * unit)); lineTo((18f * unit), (0f * unit)); lineTo(w * .34f, (0f * unit))
-                lineTo(w * .41f, (12f * unit)); lineTo(w * .50f, (20f * unit)); lineTo(w * .59f, (12f * unit))
-                lineTo(w * .66f, (0f * unit)); lineTo(w - (18f * unit), (0f * unit)); lineTo(w, (18f * unit))
-                lineTo(w, h - (18f * unit)); lineTo(w - (18f * unit), h); lineTo((18f * unit), h)
-                lineTo((0f * unit), h - (18f * unit)); close()
-            }
-            4 -> { // Graphite: compact beveled deck
-                moveTo((12f * unit), (0f * unit)); lineTo(w * .35f, (0f * unit))
-                quadraticTo(w * .50f, (10f * unit), w * .65f, (0f * unit))
-                lineTo(w - (12f * unit), (0f * unit)); lineTo(w, (12f * unit)); lineTo(w, h - (12f * unit))
-                lineTo(w - (12f * unit), h); lineTo((12f * unit), h); lineTo((0f * unit), h - (12f * unit))
-                lineTo((0f * unit), (12f * unit)); close()
-            }
-            5 -> { // Ivory: elongated floating capsule with a broad cradle
-                moveTo((34f * unit), (0f * unit)); lineTo(w * .34f, (0f * unit))
-                quadraticTo(w * .50f, (21f * unit), w * .66f, (0f * unit))
-                lineTo(w - (34f * unit), (0f * unit)); quadraticTo(w, (0f * unit), w, (34f * unit))
-                lineTo(w, h - (34f * unit)); quadraticTo(w, h, w - (34f * unit), h)
-                lineTo((34f * unit), h); quadraticTo((0f * unit), h, (0f * unit), h - (34f * unit))
-                lineTo((0f * unit), (34f * unit)); quadraticTo((0f * unit), (0f * unit), (34f * unit), (0f * unit)); close()
-            }
-            else -> { // Violet/cyan: asymmetric flowing wave
-                moveTo((0f * unit), (26f * unit)); quadraticTo((5f * unit), (0f * unit), (32f * unit), (0f * unit))
-                lineTo(w * .34f, (0f * unit)); cubicTo(w * .42f, (0f * unit), w * .42f, (23f * unit), w * .51f, (20f * unit))
-                cubicTo(w * .61f, (17f * unit), w * .59f, (0f * unit), w * .68f, (0f * unit))
-                lineTo(w - (12f * unit), (0f * unit)); quadraticTo(w, (0f * unit), w, (12f * unit))
-                lineTo(w, h - (26f * unit)); quadraticTo(w - (4f * unit), h, w - (30f * unit), h)
-                lineTo((30f * unit), h); quadraticTo((0f * unit), h, (0f * unit), h - (30f * unit)); close()
-            }
-        }
+    // Stable rounded geometry prevents pinched and clipped corners on narrow screens.
+    // Theme identity remains in each shell's material, edge, gradient and tab treatment.
+    val shellShape = when (design) {
+        0 -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
+        1 -> RoundedCornerShape(26.dp)
+        2 -> RoundedCornerShape(22.dp)
+        3 -> RoundedCornerShape(12.dp)
+        4 -> RoundedCornerShape(20.dp)
+        5 -> RoundedCornerShape(28.dp)
+        else -> RoundedCornerShape(24.dp)
     }
     val shellColor = when (design) {
         0, 3, 4, 6 -> Color(0xFF080A12)
@@ -494,7 +440,7 @@ fun SandooqiBottomNav(
         else -> scheme.outline
     }
     BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
-        val itemHeight = if (design == 2 || design == 5) 66.dp else 62.dp
+        val itemHeight = 58.dp
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -517,7 +463,7 @@ fun SandooqiBottomNav(
                     },
                     shape = shellShape
                 )
-                .padding(horizontal = 7.dp, vertical = 6.dp)
+                .padding(horizontal = 8.dp, vertical = 7.dp)
         ) {
             // Decorative layers make each navigation identity more than a recolor.
             if (design == 0 || design == 5 || design == 6) {
@@ -579,7 +525,7 @@ fun SandooqiBottomNav(
                         Box(modifier = Modifier.weight(1.18f), contentAlignment = Alignment.Center) {
                             Surface(
                                 onClick = { onSelectTab(tab) },
-                                modifier = Modifier.size(if (design == 5) 58.dp else 52.dp)
+                                modifier = Modifier.size(if (design == 5) 50.dp else 48.dp)
                                     .testTag("nav_tab_${tab.route}"),
                                 shape = when (design) {
                                     3 -> androidx.compose.foundation.shape.CutCornerShape(28)
@@ -669,8 +615,8 @@ fun SandooqiBottomNav(
                                 2 -> RoundedCornerShape(14.dp)
                                 3 -> androidx.compose.foundation.shape.CutCornerShape(12)
                                 4 -> RoundedCornerShape(26.dp)
-                                5 -> CircleShape
-                                6 -> RoundedCornerShape(topStart = 28.dp, bottomEnd = 28.dp, topEnd = 8.dp, bottomStart = 8.dp)
+                                5 -> RoundedCornerShape(18.dp)
+                                6 -> RoundedCornerShape(topStart = 22.dp, bottomEnd = 22.dp, topEnd = 10.dp, bottomStart = 10.dp)
                                 else -> RoundedCornerShape(20.dp)
                             },
                             color = when {
