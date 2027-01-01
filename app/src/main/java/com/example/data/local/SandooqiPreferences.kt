@@ -60,6 +60,7 @@ class SandooqiPreferences(private val context: Context) {
         val AUTOMATIC_DRIVE_BACKUP_LAST_SUCCESS = longPreferencesKey("automatic_drive_backup_last_success")
         val LANGUAGE = stringPreferencesKey("app_language")
         val THEME_STYLE = stringPreferencesKey("theme_style_v2")
+        val THEME_TEAL_MIGRATED = booleanPreferencesKey("theme_teal_legacy_migrated")
         val FONT_FAMILY = stringPreferencesKey("font_family")
         val FONT_ALEXANDRIA_MIGRATED = booleanPreferencesKey("font_alexandria_default_migrated")
         val ICON_STYLE = stringPreferencesKey("icon_style")
@@ -106,6 +107,14 @@ class SandooqiPreferences(private val context: Context) {
                 if (prefs[Keys.FONT_ALEXANDRIA_MIGRATED] != true) {
                     prefs[Keys.FONT_FAMILY] = "alexandria"
                     prefs[Keys.FONT_ALEXANDRIA_MIGRATED] = true
+                }
+                // "teal" previously stored a gold/charcoal palette. Preserve that
+                // appearance under a legacy key before assigning "teal" its new identity.
+                if (prefs[Keys.THEME_TEAL_MIGRATED] != true) {
+                    if (prefs[Keys.THEME_STYLE] == "teal") {
+                        prefs[Keys.THEME_STYLE] = "legacy_gold_charcoal"
+                    }
+                    prefs[Keys.THEME_TEAL_MIGRATED] = true
                 }
             }
         }
