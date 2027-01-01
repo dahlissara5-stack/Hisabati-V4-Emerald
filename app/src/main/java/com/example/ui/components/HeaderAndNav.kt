@@ -450,7 +450,7 @@ fun SandooqiBottomNav(
                     }
                 )
                 .border(
-                    width = if (design == 3 || design == 6) 1.8.dp else 1.4.dp,
+                    width = when (design) { 0, 5 -> 3.dp; 1, 2 -> 2.4.dp; 3, 6 -> 2.8.dp; else -> 1.8.dp },
                     brush = when (design) {
                         3 -> Brush.linearGradient(listOf(Color(0xFFDE3BFF), Color(0xFF20DDF5), Color(0xFFDE3BFF)))
                         6 -> Brush.linearGradient(listOf(Color(0xFFB52BEB), Color(0xFF16D8E8), Color(0xFFB52BEB)))
@@ -476,7 +476,7 @@ fun SandooqiBottomNav(
                                 modifier = Modifier.size(if (design == 5) 58.dp else 52.dp)
                                     .testTag("nav_tab_${tab.route}"),
                                 shape = when (design) {
-                                    3 -> RoundedCornerShape(18.dp)
+                                    3 -> androidx.compose.foundation.shape.CutCornerShape(28)
                                     5 -> CircleShape
                                     else -> CircleShape
                                 },
@@ -497,10 +497,10 @@ fun SandooqiBottomNav(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = tabIcon(tab, selected = true, iconStyle = iconStyle),
-                                        contentDescription = bottomNavLabel(tab, language),
+                                        imageVector = Icons.Rounded.Add,
+                                        contentDescription = "إضافة / فتح الورشة",
                                         tint = if (design == 0 || design == 5 || design == 2) Color(0xFF111827) else Color.White,
-                                        modifier = Modifier.size(30.dp)
+                                        modifier = Modifier.size(34.dp)
                                     )
                                 }
                             }
