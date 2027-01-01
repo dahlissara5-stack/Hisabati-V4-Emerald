@@ -418,7 +418,7 @@ fun SandooqiBottomNav(
         val w = size.width
         val h = size.height
         // GenericShape coordinates are pixels; scale the authored dp-like geometry to this device density.
-        val unit = h / (74f * unit)
+        val unit = h / 74f
         when (design) {
             0 -> { // Royal gold: deep, soft central cradle
                 path.moveTo((0f * unit), (28f * unit)); path.quadraticTo((0f * unit), (0f * unit), (28f * unit), (0f * unit))
