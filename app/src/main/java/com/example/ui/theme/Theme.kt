@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -32,6 +33,75 @@ data class SandooqiPaletteSpec(
     val darkSecondaryContainer: Color,
     val darkOnSecondaryContainer: Color
 )
+
+/**
+ * Active visual identity shared by reusable components. Palette colors and component
+ * geometry are deliberately separate so each selectable theme can own a distinct layout feel.
+ */
+val LocalSandooqiThemeKey = staticCompositionLocalOf { "emerald" }
+
+data class SandooqiDesignProfile(
+    val cardShape: RoundedCornerShape,
+    val navShape: RoundedCornerShape,
+    val navItemShape: RoundedCornerShape,
+    val navIconShape: RoundedCornerShape,
+    val navHeight: androidx.compose.ui.unit.Dp,
+    val cardElevation: androidx.compose.ui.unit.Dp,
+    val navElevation: androidx.compose.ui.unit.Dp,
+    val borderWidth: androidx.compose.ui.unit.Dp
+)
+
+object SandooqiDesignProfiles {
+    private val royalGold = SandooqiDesignProfile(
+        RoundedCornerShape(26.dp), RoundedCornerShape(30.dp),
+        RoundedCornerShape(19.dp), RoundedCornerShape(11.dp),
+        76.dp, 11.dp, 16.dp, 0.8.dp
+    )
+    private val sapphire = SandooqiDesignProfile(
+        RoundedCornerShape(topStart = 28.dp, topEnd = 10.dp, bottomEnd = 28.dp, bottomStart = 10.dp),
+        RoundedCornerShape(topStart = 26.dp, topEnd = 10.dp, bottomEnd = 26.dp, bottomStart = 10.dp),
+        RoundedCornerShape(14.dp), RoundedCornerShape(8.dp),
+        72.dp, 8.dp, 12.dp, 1.dp
+    )
+    private val silver = SandooqiDesignProfile(
+        RoundedCornerShape(14.dp), RoundedCornerShape(12.dp),
+        RoundedCornerShape(10.dp), RoundedCornerShape(6.dp),
+        68.dp, 4.dp, 8.dp, 1.dp
+    )
+    private val plum = SandooqiDesignProfile(
+        RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp, bottomEnd = 12.dp, bottomStart = 30.dp),
+        RoundedCornerShape(28.dp), RoundedCornerShape(22.dp), RoundedCornerShape(15.dp),
+        80.dp, 13.dp, 18.dp, 0.7.dp
+    )
+    private val charcoal = SandooqiDesignProfile(
+        RoundedCornerShape(9.dp), RoundedCornerShape(10.dp),
+        RoundedCornerShape(8.dp), RoundedCornerShape(5.dp),
+        64.dp, 2.dp, 5.dp, 1.dp
+    )
+    private val teal = SandooqiDesignProfile(
+        RoundedCornerShape(20.dp), RoundedCornerShape(22.dp),
+        RoundedCornerShape(16.dp), RoundedCornerShape(10.dp),
+        72.dp, 7.dp, 11.dp, 1.dp
+    )
+    private val turquoiseCoral = SandooqiDesignProfile(
+        RoundedCornerShape(topStart = 28.dp, topEnd = 8.dp, bottomEnd = 28.dp, bottomStart = 8.dp),
+        RoundedCornerShape(topStart = 25.dp, topEnd = 8.dp, bottomEnd = 25.dp, bottomStart = 8.dp),
+        RoundedCornerShape(topStart = 17.dp, topEnd = 7.dp, bottomEnd = 17.dp, bottomStart = 7.dp),
+        RoundedCornerShape(9.dp),
+        74.dp, 9.dp, 13.dp, 1.dp
+    )
+
+    fun resolve(key: String): SandooqiDesignProfile = when (key) {
+        "royal_gold", "emerald" -> royalGold
+        "sapphire_cyan" -> sapphire
+        "royal_silver" -> silver
+        "plum_pink", "navy", "violet" -> plum
+        "charcoal" -> charcoal
+        "teal", "burgundy_gold" -> teal
+        "turquoise_coral" -> turquoiseCoral
+        else -> royalGold
+    }
+}
 
 object SandooqiPalettes {
     // Emerald is the default identity; legacy violet settings are migrated to emerald.
@@ -354,7 +424,7 @@ fun SandooqiTheme(
         )
     }
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+    CompositionLocalProvider(\n        LocalLayoutDirection provides LayoutDirection.Rtl,\n        LocalSandooqiThemeKey provides themeStyle\n    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = sandooqiTypography(fontFamily),
