@@ -95,10 +95,13 @@ object SandooqiDesignProfiles {
         "royal_gold", "emerald" -> royalGold
         "sapphire_cyan" -> sapphire
         "royal_silver" -> silver
-        "plum_pink", "navy", "violet" -> plum
+        "plum_pink" -> plum
         "charcoal" -> charcoal
-        "teal", "burgundy_gold", "legacy_gold_charcoal" -> teal
+        "teal" -> teal
         "turquoise_coral" -> turquoiseCoral
+        // Keep legacy palettes on the neutral geometry so their historical visual identity
+        // is not silently reshaped by a newly introduced theme profile.
+        "navy", "violet", "burgundy_gold", "legacy_gold_charcoal" -> royalGold
         else -> royalGold
     }
 }
