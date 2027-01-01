@@ -306,7 +306,7 @@ fun FullRedesignHomeScreen(
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
-                                .clip(RoundedCornerShape(11.dp))
+                                .clip(SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).navIconShape)
                                 .background(scheme.error.copy(alpha = 0.16f)),
                             contentAlignment = Alignment.Center
                         ) {
@@ -441,7 +441,7 @@ fun FullRedesignHomeScreen(
                     Box(
                         modifier = Modifier
                             .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).navIconShape)
                             .background(Color.White.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -513,7 +513,7 @@ fun FullRedesignHomeScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(34.dp)
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).navIconShape)
                                         .background(tint.copy(alpha = 0.13f)),
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -575,9 +575,9 @@ private fun HeroAccountChip(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).cardShape)
             .background(Color.Black.copy(alpha = 0.18f))
-            .border(0.8.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
+            .border(0.8.dp, Color.White.copy(alpha = 0.14f), SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).cardShape)
             .padding(horizontal = 11.dp, vertical = 9.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -702,7 +702,7 @@ private fun HomeModuleTile(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(13.dp))
+                        .clip(SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).navIconShape)
                         .background(accent.copy(alpha = if (lightSurface) 0.14f else 0.22f)),
                     contentAlignment = Alignment.Center
                 ) {
