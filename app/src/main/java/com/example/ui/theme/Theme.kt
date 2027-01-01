@@ -310,11 +310,40 @@ object SandooqiPalettes {
         darkOnSecondaryContainer = Color(0xFFDBEAFE)
     )
 
-    // Legacy violet is retained internally only; it is excluded from selectable palettes.
-    val all = listOf(emerald, navy, teal, charcoal, royalSilver, turquoiseCoral, burgundyGold, sapphireCyan, plumPink, sunsetOrange)
+    // Seven complete selectable identities. The old palette definitions below remain
+    // available through resolve() so installations with saved legacy keys keep their colors.
+    val royalGold = emerald.copy(key = "royal_gold")
+    val all = listOf(royalGold, sapphireCyan, royalSilver, plumPink, charcoal, teal, turquoiseCoral)
 
-    fun resolve(key: String): SandooqiPaletteSpec =
-        all.firstOrNull { it.key == key } ?: emerald
+    fun resolve(key: String): SandooqiPaletteSpec = when (key) {
+        "royal_gold" -> royalGold
+        "sapphire_cyan" -> sapphireCyan
+        "royal_silver" -> royalSilver
+        "plum_pink" -> plumPink
+        "charcoal" -> charcoal
+        "teal" -> teal
+        "turquoise_coral" -> turquoiseCoral
+        // Compatibility with keys saved by earlier releases.
+        "emerald" -> emerald
+        "navy" -> navy
+        "burgundy_gold" -> burgundyGold
+        "sunset_orange" -> sunsetOrange
+        "violet" -> violet
+        else -> royalGold
+    }
+
+    /** Shows the seven current choices plus a currently selected legacy palette, if any. */
+    fun forSettings(selectedKey: String): List<SandooqiPaletteSpec> {
+        val legacy = when (selectedKey) {
+            "emerald" -> emerald
+            "navy" -> navy
+            "burgundy_gold" -> burgundyGold
+            "sunset_orange" -> sunsetOrange
+            "violet" -> violet
+            else -> null
+        }
+        return if (legacy == null) all else all + legacy
+    }
 
     fun headerBrush(key: String, darkTheme: Boolean): Brush {
         val spec = resolve(key)
