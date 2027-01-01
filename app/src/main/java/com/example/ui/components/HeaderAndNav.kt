@@ -437,7 +437,7 @@ fun SandooqiBottomNav(
         else -> scheme.outline
     }
     BoxWithConstraints(modifier = modifier.navigationBarsPadding(), contentAlignment = Alignment.Center) {
-        val itemHeight = 48.dp
+        val itemHeight = 46.dp
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -460,7 +460,7 @@ fun SandooqiBottomNav(
                     },
                     shape = shellShape
                 )
-                .padding(horizontal = 7.dp, vertical = 3.dp)
+                .padding(horizontal = 6.dp, vertical = 3.dp)
         ) {
             // Decorative layers make each navigation identity more than a recolor.
             if (design == 0 || design == 5 || design == 6) {
@@ -511,7 +511,7 @@ fun SandooqiBottomNav(
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 tabs.forEachIndexed { index, tab ->
@@ -519,10 +519,10 @@ fun SandooqiBottomNav(
                         (tab == MainNavTab.EXPENSES && selectedFinance)
                     val centralAction = tab == MainNavTab.SEWING && !familyEntryOnlyMode
                     if (centralAction) {
-                        Box(modifier = Modifier.weight(1.18f), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                             Surface(
                                 onClick = { onSelectTab(tab) },
-                                modifier = Modifier.size(if (design == 5) 46.dp else 44.dp)
+                                modifier = Modifier.size(if (design == 5) 44.dp else 42.dp)
                                     .testTag("nav_tab_${tab.route}"),
                                 shape = when (design) {
                                     3 -> androidx.compose.foundation.shape.CutCornerShape(28)
