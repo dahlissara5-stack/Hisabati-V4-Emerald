@@ -413,13 +413,14 @@ fun SandooqiBottomNav(
         listOf(MainNavTab.HOME, MainNavTab.REPORTS, MainNavTab.SEWING, MainNavTab.EXPENSES, MainNavTab.TOOLS)
     }
     val selectedFinance = selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.EXPENSES, MainNavTab.DEBTS, MainNavTab.BUDGET)
+    val geometryUnit = with(LocalDensity.current) { 1.dp.toPx() }
     // Each identity has its own silhouette; the center dip reserves a visual
     // pocket for the raised workshop action instead of merely recoloring a pill.
     val shellShape = GenericShape { path, size ->
         val w = size.width
         val h = size.height
         // GenericShape coordinates are pixels; convert the authored dp dimensions using the actual device density.
-        val unit = with(LocalDensity.current) { 1.dp.toPx() }
+        val unit = geometryUnit
         when (design) {
             0 -> { // Royal gold: deep, soft central cradle
                 path.moveTo((0f * unit), (28f * unit)); path.quadraticTo((0f * unit), (0f * unit), (28f * unit), (0f * unit))
