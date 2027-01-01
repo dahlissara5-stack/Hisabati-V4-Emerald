@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -417,8 +418,8 @@ fun SandooqiBottomNav(
     val shellShape = GenericShape { path, size ->
         val w = size.width
         val h = size.height
-        // GenericShape coordinates are pixels; scale the authored dp-like geometry to this device density.
-        val unit = h / 74f
+        // GenericShape coordinates are pixels; convert the authored dp dimensions using the actual device density.
+        val unit = with(LocalDensity.current) { 1.dp.toPx() }
         when (design) {
             0 -> { // Royal gold: deep, soft central cradle
                 path.moveTo((0f * unit), (28f * unit)); path.quadraticTo((0f * unit), (0f * unit), (28f * unit), (0f * unit))
