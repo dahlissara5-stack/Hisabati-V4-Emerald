@@ -401,6 +401,7 @@ fun SandooqiBottomNav(
         listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
     val scheme = MaterialTheme.colorScheme
+    val designProfile = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current)
     val lightNav = scheme.background.luminance() > 0.5f
     val dockColor = scheme.surface.copy(alpha = 0.97f)
     val dockBorder = scheme.outlineVariant.copy(alpha = 0.8f)
