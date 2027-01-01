@@ -47,6 +47,7 @@ import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import com.example.ui.theme.SandooqiPalettes
+import com.example.ui.theme.SandooqiDesignProfiles
 
 @Composable
 fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel) {
@@ -70,6 +71,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
     val isDarkDashboard = state.settings.darkMode
     val dashboardBackground = MaterialTheme.colorScheme.background
     val activePalette = SandooqiPalettes.resolve(state.settings.themeStyle)
+    val dashboardDesign = SandooqiDesignProfiles.resolve(state.settings.themeStyle)
     val dashboardGradient = if (activePalette.key == "emerald") {
         if (isDarkDashboard) {
             listOf(activePalette.darkHeaderStart, activePalette.darkHeaderEnd, activePalette.darkSecondary)
@@ -150,7 +152,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
             DashboardGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 color = dashboardGradient.first(),
-                shape = RoundedCornerShape(30.dp),
+                shape = dashboardDesign.cardShape,
                 shadowElevation = 9.dp,
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
             ) {
@@ -218,7 +220,7 @@ fun FintechDashboardScreen(state: SandooqiUiState, viewModel: SandooqiViewModel)
                 onClick = { viewModel.selectTab(MainNavTab.TREASURY) },
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.Transparent,
-                shape = RoundedCornerShape(28.dp),
+                shape = dashboardDesign.cardShape,
                 shadowElevation = 13.dp
             ) {
                 Column(
