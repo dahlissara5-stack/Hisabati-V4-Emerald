@@ -436,8 +436,8 @@ fun SandooqiBottomNav(
         4 -> Color(0xFF315D9E)
         else -> scheme.outline
     }
-    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
-        val itemHeight = 58.dp
+    BoxWithConstraints(modifier = modifier.navigationBarsPadding(), contentAlignment = Alignment.Center) {
+        val itemHeight = 48.dp
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -460,7 +460,7 @@ fun SandooqiBottomNav(
                     },
                     shape = shellShape
                 )
-                .padding(horizontal = 8.dp, vertical = 7.dp)
+                .padding(horizontal = 7.dp, vertical = 3.dp)
         ) {
             // Decorative layers make each navigation identity more than a recolor.
             if (design == 0 || design == 5 || design == 6) {
@@ -522,7 +522,7 @@ fun SandooqiBottomNav(
                         Box(modifier = Modifier.weight(1.18f), contentAlignment = Alignment.Center) {
                             Surface(
                                 onClick = { onSelectTab(tab) },
-                                modifier = Modifier.size(if (design == 5) 50.dp else 48.dp)
+                                modifier = Modifier.size(if (design == 5) 46.dp else 44.dp)
                                     .testTag("nav_tab_${tab.route}"),
                                 shape = when (design) {
                                     3 -> androidx.compose.foundation.shape.CutCornerShape(28)
