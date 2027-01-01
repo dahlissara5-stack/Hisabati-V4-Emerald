@@ -416,65 +416,65 @@ fun SandooqiBottomNav(
     val geometryUnit = with(LocalDensity.current) { 1.dp.toPx() }
     // Each identity has its own silhouette; the center dip reserves a visual
     // pocket for the raised workshop action instead of merely recoloring a pill.
-    val shellShape = GenericShape { path, size ->
+    val shellShape = GenericShape { size, _ ->
         val w = size.width
         val h = size.height
         // GenericShape coordinates are pixels; convert the authored dp dimensions using the actual device density.
         val unit = geometryUnit
         when (design) {
             0 -> { // Royal gold: deep, soft central cradle
-                path.moveTo((0f * unit), (28f * unit)); path.quadraticTo((0f * unit), (0f * unit), (28f * unit), (0f * unit))
-                path.lineTo(w * .34f, (0f * unit)); path.quadraticTo(w * .40f, (0f * unit), w * .43f, (13f * unit))
-                path.quadraticTo(w * .50f, (31f * unit), w * .57f, (13f * unit))
-                path.quadraticTo(w * .60f, (0f * unit), w * .66f, (0f * unit))
-                path.lineTo(w - (28f * unit), (0f * unit)); path.quadraticTo(w, (0f * unit), w, (28f * unit))
-                path.lineTo(w, h - (28f * unit)); path.quadraticTo(w, h, w - (28f * unit), h)
-                path.lineTo((28f * unit), h); path.quadraticTo((0f * unit), h, (0f * unit), h - (28f * unit)); path.close()
+                moveTo((0f * unit), (28f * unit)); quadraticTo((0f * unit), (0f * unit), (28f * unit), (0f * unit))
+                lineTo(w * .34f, (0f * unit)); quadraticTo(w * .40f, (0f * unit), w * .43f, (13f * unit))
+                quadraticTo(w * .50f, (31f * unit), w * .57f, (13f * unit))
+                quadraticTo(w * .60f, (0f * unit), w * .66f, (0f * unit))
+                lineTo(w - (28f * unit), (0f * unit)); quadraticTo(w, (0f * unit), w, (28f * unit))
+                lineTo(w, h - (28f * unit)); quadraticTo(w, h, w - (28f * unit), h)
+                lineTo((28f * unit), h); quadraticTo((0f * unit), h, (0f * unit), h - (28f * unit)); close()
             }
             1 -> { // Sapphire glass: continuous shallow wave
-                path.moveTo((0f * unit), (30f * unit)); path.quadraticTo((0f * unit), (0f * unit), (30f * unit), (0f * unit))
-                path.lineTo(w * .34f, (0f * unit)); path.cubicTo(w * .40f, (0f * unit), w * .40f, (19f * unit), w * .50f, (19f * unit))
-                path.cubicTo(w * .60f, (19f * unit), w * .60f, (0f * unit), w * .66f, (0f * unit))
-                path.lineTo(w - (30f * unit), (0f * unit)); path.quadraticTo(w, (0f * unit), w, (30f * unit))
-                path.lineTo(w, h - (30f * unit)); path.quadraticTo(w, h, w - (30f * unit), h)
-                path.lineTo((30f * unit), h); path.quadraticTo((0f * unit), h, (0f * unit), h - (30f * unit)); path.close()
+                moveTo((0f * unit), (30f * unit)); quadraticTo((0f * unit), (0f * unit), (30f * unit), (0f * unit))
+                lineTo(w * .34f, (0f * unit)); cubicTo(w * .40f, (0f * unit), w * .40f, (19f * unit), w * .50f, (19f * unit))
+                cubicTo(w * .60f, (19f * unit), w * .60f, (0f * unit), w * .66f, (0f * unit))
+                lineTo(w - (30f * unit), (0f * unit)); quadraticTo(w, (0f * unit), w, (30f * unit))
+                lineTo(w, h - (30f * unit)); quadraticTo(w, h, w - (30f * unit), h)
+                lineTo((30f * unit), h); quadraticTo((0f * unit), h, (0f * unit), h - (30f * unit)); close()
             }
             2 -> { // Silver: precise chamfered frame
-                path.moveTo((18f * unit), (0f * unit)); path.lineTo(w * .36f, (0f * unit))
-                path.lineTo(w * .42f, (8f * unit)); path.quadraticTo(w * .50f, (17f * unit), w * .58f, (8f * unit))
-                path.lineTo(w * .64f, (0f * unit)); path.lineTo(w - (18f * unit), (0f * unit))
-                path.lineTo(w, (18f * unit)); path.lineTo(w, h - (18f * unit)); path.lineTo(w - (18f * unit), h)
-                path.lineTo((18f * unit), h); path.lineTo((0f * unit), h - (18f * unit)); path.lineTo((0f * unit), (18f * unit)); path.close()
+                moveTo((18f * unit), (0f * unit)); lineTo(w * .36f, (0f * unit))
+                lineTo(w * .42f, (8f * unit)); quadraticTo(w * .50f, (17f * unit), w * .58f, (8f * unit))
+                lineTo(w * .64f, (0f * unit)); lineTo(w - (18f * unit), (0f * unit))
+                lineTo(w, (18f * unit)); lineTo(w, h - (18f * unit)); lineTo(w - (18f * unit), h)
+                lineTo((18f * unit), h); lineTo((0f * unit), h - (18f * unit)); lineTo((0f * unit), (18f * unit)); close()
             }
             3 -> { // Neon: hard-cut cyber frame
-                path.moveTo((0f * unit), (18f * unit)); path.lineTo((18f * unit), (0f * unit)); path.lineTo(w * .34f, (0f * unit))
-                path.lineTo(w * .41f, (12f * unit)); path.lineTo(w * .50f, (20f * unit)); path.lineTo(w * .59f, (12f * unit))
-                path.lineTo(w * .66f, (0f * unit)); path.lineTo(w - (18f * unit), (0f * unit)); path.lineTo(w, (18f * unit))
-                path.lineTo(w, h - (18f * unit)); path.lineTo(w - (18f * unit), h); path.lineTo((18f * unit), h)
-                path.lineTo((0f * unit), h - (18f * unit)); path.close()
+                moveTo((0f * unit), (18f * unit)); lineTo((18f * unit), (0f * unit)); lineTo(w * .34f, (0f * unit))
+                lineTo(w * .41f, (12f * unit)); lineTo(w * .50f, (20f * unit)); lineTo(w * .59f, (12f * unit))
+                lineTo(w * .66f, (0f * unit)); lineTo(w - (18f * unit), (0f * unit)); lineTo(w, (18f * unit))
+                lineTo(w, h - (18f * unit)); lineTo(w - (18f * unit), h); lineTo((18f * unit), h)
+                lineTo((0f * unit), h - (18f * unit)); close()
             }
             4 -> { // Graphite: compact beveled deck
-                path.moveTo((12f * unit), (0f * unit)); path.lineTo(w * .35f, (0f * unit))
-                path.quadraticTo(w * .50f, (10f * unit), w * .65f, (0f * unit))
-                path.lineTo(w - (12f * unit), (0f * unit)); path.lineTo(w, (12f * unit)); path.lineTo(w, h - (12f * unit))
-                path.lineTo(w - (12f * unit), h); path.lineTo((12f * unit), h); path.lineTo((0f * unit), h - (12f * unit))
-                path.lineTo((0f * unit), (12f * unit)); path.close()
+                moveTo((12f * unit), (0f * unit)); lineTo(w * .35f, (0f * unit))
+                quadraticTo(w * .50f, (10f * unit), w * .65f, (0f * unit))
+                lineTo(w - (12f * unit), (0f * unit)); lineTo(w, (12f * unit)); lineTo(w, h - (12f * unit))
+                lineTo(w - (12f * unit), h); lineTo((12f * unit), h); lineTo((0f * unit), h - (12f * unit))
+                lineTo((0f * unit), (12f * unit)); close()
             }
             5 -> { // Ivory: elongated floating capsule with a broad cradle
-                path.moveTo((34f * unit), (0f * unit)); path.lineTo(w * .34f, (0f * unit))
-                path.quadraticTo(w * .50f, (21f * unit), w * .66f, (0f * unit))
-                path.lineTo(w - (34f * unit), (0f * unit)); path.quadraticTo(w, (0f * unit), w, (34f * unit))
-                path.lineTo(w, h - (34f * unit)); path.quadraticTo(w, h, w - (34f * unit), h)
-                path.lineTo((34f * unit), h); path.quadraticTo((0f * unit), h, (0f * unit), h - (34f * unit))
-                path.lineTo((0f * unit), (34f * unit)); path.quadraticTo((0f * unit), (0f * unit), (34f * unit), (0f * unit)); path.close()
+                moveTo((34f * unit), (0f * unit)); lineTo(w * .34f, (0f * unit))
+                quadraticTo(w * .50f, (21f * unit), w * .66f, (0f * unit))
+                lineTo(w - (34f * unit), (0f * unit)); quadraticTo(w, (0f * unit), w, (34f * unit))
+                lineTo(w, h - (34f * unit)); quadraticTo(w, h, w - (34f * unit), h)
+                lineTo((34f * unit), h); quadraticTo((0f * unit), h, (0f * unit), h - (34f * unit))
+                lineTo((0f * unit), (34f * unit)); quadraticTo((0f * unit), (0f * unit), (34f * unit), (0f * unit)); close()
             }
             else -> { // Violet/cyan: asymmetric flowing wave
-                path.moveTo((0f * unit), (26f * unit)); path.quadraticTo((5f * unit), (0f * unit), (32f * unit), (0f * unit))
-                path.lineTo(w * .34f, (0f * unit)); path.cubicTo(w * .42f, (0f * unit), w * .42f, (23f * unit), w * .51f, (20f * unit))
-                path.cubicTo(w * .61f, (17f * unit), w * .59f, (0f * unit), w * .68f, (0f * unit))
-                path.lineTo(w - (12f * unit), (0f * unit)); path.quadraticTo(w, (0f * unit), w, (12f * unit))
-                path.lineTo(w, h - (26f * unit)); path.quadraticTo(w - (4f * unit), h, w - (30f * unit), h)
-                path.lineTo((30f * unit), h); path.quadraticTo((0f * unit), h, (0f * unit), h - (30f * unit)); path.close()
+                moveTo((0f * unit), (26f * unit)); quadraticTo((5f * unit), (0f * unit), (32f * unit), (0f * unit))
+                lineTo(w * .34f, (0f * unit)); cubicTo(w * .42f, (0f * unit), w * .42f, (23f * unit), w * .51f, (20f * unit))
+                cubicTo(w * .61f, (17f * unit), w * .59f, (0f * unit), w * .68f, (0f * unit))
+                lineTo(w - (12f * unit), (0f * unit)); quadraticTo(w, (0f * unit), w, (12f * unit))
+                lineTo(w, h - (26f * unit)); quadraticTo(w - (4f * unit), h, w - (30f * unit), h)
+                lineTo((30f * unit), h); quadraticTo((0f * unit), h, (0f * unit), h - (30f * unit)); close()
             }
         }
     }
