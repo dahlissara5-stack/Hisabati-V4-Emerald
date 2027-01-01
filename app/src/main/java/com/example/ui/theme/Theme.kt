@@ -141,9 +141,28 @@ object SandooqiPalettes {
         darkSecondaryContainer = Color(0xFF633D2A),
         darkOnSecondaryContainer = Color(0xFFFFE3C7)
     )
+    // New teal identity. The previous gold/charcoal palette is retained below as legacy.
     val teal = SandooqiPaletteSpec(
         key = "teal",
-        label = "ذهبي وفحمي",
+        label = "أخضر بحري ونعناعي",
+        headerStart = Color(0xFF075E54),
+        headerEnd = Color(0xFF14B8A6),
+        darkHeaderStart = Color(0xFF062D2A),
+        darkHeaderEnd = Color(0xFF0B5B52),
+        lightPrimary = Color(0xFF0F766E),
+        lightContainer = Color(0xFFCCFBF1),
+        darkPrimary = Color(0xFF5EEAD4),
+        darkContainer = Color(0xFF134E4A),
+        lightSecondary = Color(0xFF0D9488),
+        lightSecondaryContainer = Color(0xFFD1FAE5),
+        lightOnSecondaryContainer = Color(0xFF115E59),
+        darkSecondary = Color(0xFF99F6E4),
+        darkSecondaryContainer = Color(0xFF115E59),
+        darkOnSecondaryContainer = Color(0xFFCCFBF1)
+    )
+    val legacyGoldCharcoal = SandooqiPaletteSpec(
+        key = "legacy_gold_charcoal",
+        label = "ذهبي وفحمي (قديم)",
         headerStart = Color(0xFF8A5A00),
         headerEnd = Color(0xFFE0A526),
         darkHeaderStart = Color(0xFF211A0C),
@@ -322,6 +341,7 @@ object SandooqiPalettes {
         "plum_pink" -> plumPink
         "charcoal" -> charcoal
         "teal" -> teal
+        "legacy_gold_charcoal" -> legacyGoldCharcoal
         "turquoise_coral" -> turquoiseCoral
         // Compatibility with keys saved by earlier releases.
         "emerald" -> emerald
@@ -340,6 +360,7 @@ object SandooqiPalettes {
             "burgundy_gold" -> burgundyGold
             "sunset_orange" -> sunsetOrange
             "violet" -> violet
+            "legacy_gold_charcoal" -> legacyGoldCharcoal
             else -> null
         }
         return if (legacy == null) all else all + legacy
