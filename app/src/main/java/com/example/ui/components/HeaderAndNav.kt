@@ -460,6 +460,53 @@ fun SandooqiBottomNav(
                 )
                 .padding(horizontal = 7.dp, vertical = 6.dp)
         ) {
+            // Decorative layers make each navigation identity more than a recolor.
+            if (design == 0 || design == 5 || design == 6) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .offset(x = (-22).dp, y = 17.dp)
+                        .width(190.dp)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            Brush.linearGradient(
+                                if (design == 6) listOf(
+                                    Color(0xFFB82CEB).copy(alpha = .42f),
+                                    Color(0xFF111326).copy(alpha = .04f),
+                                    Color(0xFF19D7E7).copy(alpha = .32f)
+                                ) else listOf(
+                                    Color(0xFFE8B94F).copy(alpha = .34f),
+                                    Color.Transparent,
+                                    Color(0xFFFFD978).copy(alpha = .12f)
+                                )
+                            )
+                        )
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .offset(x = 22.dp, y = 18.dp)
+                        .width(180.dp)
+                        .height(42.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            Brush.linearGradient(
+                                listOf(edge.copy(alpha = .05f), edge.copy(alpha = .25f), Color.Transparent)
+                            )
+                        )
+                )
+            }
+            if (design == 1) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth(.92f)
+                        .height(18.dp)
+                        .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                        .background(Color.White.copy(alpha = .12f))
+                )
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
