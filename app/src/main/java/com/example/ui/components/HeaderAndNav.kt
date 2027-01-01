@@ -467,15 +467,15 @@ fun SandooqiBottomNav(
                                 .size(56.dp)
                                 .offset(y = (-5).dp),
                             shape = CircleShape,
-                            color = scheme.secondary,
-                            contentColor = scheme.onSecondary,
+                            color = Color(0xFFD8B45A),
+                            contentColor = Color(0xFF17130B),
                             shadowElevation = 9.dp,
-                            border = BorderStroke(2.dp, scheme.tertiary)
+                            border = BorderStroke(2.dp, Color(0xFFFFE3A0))
                         ) {
                             Box(
                                 modifier = Modifier.background(
                                     Brush.linearGradient(
-                                        listOf(scheme.secondary, scheme.primary, scheme.tertiary)
+                                        listOf(Color(0xFFFFE3A0), Color(0xFFD8B45A), Color(0xFF9A702B))
                                     )
                                 ),
                                 contentAlignment = Alignment.Center
@@ -484,7 +484,7 @@ fun SandooqiBottomNav(
                                     imageVector = Icons.Rounded.Add,
                                     contentDescription = if (language == "en") "Add" else if (language == "fr") "Ajouter" else "إضافة",
                                     modifier = Modifier.size(30.dp),
-                                    tint = scheme.onSecondary
+                                    tint = Color(0xFF17130B)
                                 )
                             }
                         }
@@ -525,14 +525,14 @@ private fun NavPrimaryItem(
 ) {
     val label = bottomNavLabel(tab, language)
     val accent = when (tab) {
-        MainNavTab.HOME -> MaterialTheme.colorScheme.primary
-        MainNavTab.TREASURY -> MaterialTheme.colorScheme.secondary
-        MainNavTab.EXPENSES -> MaterialTheme.colorScheme.error
-        MainNavTab.SEWING -> MaterialTheme.colorScheme.tertiary
-        MainNavTab.REPORTS -> MaterialTheme.colorScheme.primary
-        MainNavTab.TOOLS -> MaterialTheme.colorScheme.tertiary
-        MainNavTab.DEBTS -> MaterialTheme.colorScheme.error
-        MainNavTab.BUDGET -> MaterialTheme.colorScheme.secondary
+        MainNavTab.HOME -> Color(0xFFE0B85C)
+        MainNavTab.TREASURY -> Color(0xFFC99A3B)
+        MainNavTab.EXPENSES -> Color(0xFFD5AD58)
+        MainNavTab.SEWING -> Color(0xFFB98B3D)
+        MainNavTab.REPORTS -> Color(0xFFE8C878)
+        MainNavTab.TOOLS -> Color(0xFFC5A15A)
+        MainNavTab.DEBTS -> Color(0xFFD1A34B)
+        MainNavTab.BUDGET -> Color(0xFFB88A36)
     }
     val icon = tabIcon(tab, selected, iconStyle)
     Surface(
