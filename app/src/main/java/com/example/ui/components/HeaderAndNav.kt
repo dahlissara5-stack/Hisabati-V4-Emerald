@@ -542,11 +542,41 @@ fun SandooqiBottomNav(
                                 }),
                                 shadowElevation = 7.dp
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(
+                                            when (design) {
+                                                3 -> androidx.compose.foundation.shape.CutCornerShape(28)
+                                                else -> CircleShape
+                                            }
+                                        )
+                                        .background(
+                                            when (design) {
+                                                0 -> Brush.verticalGradient(listOf(Color(0xFFFFF0A8), Color(0xFFF6C64E), Color(0xFFB87916)))
+                                                1 -> Brush.verticalGradient(listOf(Color(0xFF75E6FF), Color(0xFF087CEB), Color(0xFF0737A8)))
+                                                2 -> Brush.verticalGradient(listOf(Color.White, Color(0xFFE5EAF3), Color(0xFFB8C2D2)))
+                                                3 -> Brush.linearGradient(listOf(Color(0xFF29113F), Color(0xFF0753B9), Color(0xFF11162B)))
+                                                4 -> Brush.verticalGradient(listOf(Color(0xFF36A2FF), Color(0xFF0757D9), Color(0xFF062B86)))
+                                                5 -> Brush.verticalGradient(listOf(Color(0xFFFFF0C4), Color(0xFFE7B64A), Color(0xFF9A651B)))
+                                                6 -> Brush.linearGradient(listOf(Color(0xFF311047), Color(0xFF075B76), Color(0xFF10213C)))
+                                                else -> Brush.verticalGradient(listOf(scheme.primary, scheme.primary))
+                                            }
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .align(Alignment.TopCenter)
+                                            .fillMaxWidth(.68f)
+                                            .height(9.dp)
+                                            .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
+                                            .background(Color.White.copy(alpha = .30f))
+                                    )
                                     Icon(
                                         imageVector = Icons.Rounded.Add,
                                         contentDescription = "إضافة / فتح الورشة",
-                                        tint = if (design == 0 || design == 5 || design == 2) Color(0xFF111827) else Color.White,
+                                        tint = if (design == 0 || design == 5 || design == 2) Color(0xFF171717) else Color.White,
                                         modifier = Modifier.size(34.dp)
                                     )
                                 }
