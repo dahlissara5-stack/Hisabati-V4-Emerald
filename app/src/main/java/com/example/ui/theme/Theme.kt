@@ -97,7 +97,7 @@ object SandooqiDesignProfiles {
         "royal_silver" -> silver
         "plum_pink", "navy", "violet" -> plum
         "charcoal" -> charcoal
-        "teal", "burgundy_gold" -> teal
+        "teal", "burgundy_gold", "legacy_gold_charcoal" -> teal
         "turquoise_coral" -> turquoiseCoral
         else -> royalGold
     }
@@ -178,7 +178,7 @@ object SandooqiPalettes {
         darkSecondaryContainer = Color(0xFF334155),
         darkOnSecondaryContainer = Color(0xFFF1F5F9)
     )
-    // Additional selectable palettes. Existing palettes and their values remain unchanged.
+    // Additional palettes; only the seven identities in all are selectable by default.
     val royalSilver = SandooqiPaletteSpec(
         key = "royal_silver",
         label = "أزرق ملكي وفضي",
