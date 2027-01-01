@@ -412,11 +412,13 @@ fun SandooqiBottomNav(
     }
     val selectedFinance = selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.EXPENSES, MainNavTab.DEBTS, MainNavTab.BUDGET)
     val shellShape = when (design) {
+        0 -> RoundedCornerShape(30.dp)
+        1 -> RoundedCornerShape(42.dp)
         2 -> RoundedCornerShape(34.dp)
-        3 -> RoundedCornerShape(22.dp)
-        4 -> RoundedCornerShape(36.dp)
-        5 -> RoundedCornerShape(28.dp)
-        6 -> RoundedCornerShape(30.dp)
+        3 -> androidx.compose.foundation.shape.CutCornerShape(24)
+        4 -> RoundedCornerShape(18.dp)
+        5 -> RoundedCornerShape(50)
+        6 -> RoundedCornerShape(topStart = 34.dp, bottomEnd = 34.dp, topEnd = 12.dp, bottomStart = 12.dp)
         else -> RoundedCornerShape(30.dp)
     }
     val shellColor = when (design) {
@@ -605,9 +607,13 @@ fun SandooqiBottomNav(
                             modifier = Modifier.weight(1f).height(itemHeight)
                                 .testTag("nav_tab_${tab.route}"),
                             shape = when (design) {
+                                0 -> RoundedCornerShape(20.dp)
+                                1 -> RoundedCornerShape(24.dp)
                                 2 -> RoundedCornerShape(14.dp)
+                                3 -> androidx.compose.foundation.shape.CutCornerShape(12)
                                 4 -> RoundedCornerShape(26.dp)
                                 5 -> CircleShape
+                                6 -> RoundedCornerShape(topStart = 28.dp, bottomEnd = 28.dp, topEnd = 8.dp, bottomStart = 8.dp)
                                 else -> RoundedCornerShape(20.dp)
                             },
                             color = when {
