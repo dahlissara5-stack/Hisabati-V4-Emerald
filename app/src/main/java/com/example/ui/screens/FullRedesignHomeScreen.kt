@@ -634,7 +634,7 @@ private fun HomeMiniMetric(
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 96.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).cardShape,
         color = surface,
         shadowElevation = if (lightSurface) 2.dp else 0.dp,
         border = BorderStroke(1.dp, border)
