@@ -62,7 +62,8 @@ fun SandooqiCard(
     borderColor: Color = MaterialTheme.colorScheme.outline,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardShape = RoundedCornerShape(24.dp)
+    val designProfile = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current)
+    val cardShape = designProfile.cardShape
     val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val resolvedBorder = if (borderColor == MaterialTheme.colorScheme.outline) {
         MaterialTheme.colorScheme.outline.copy(alpha = if (lightSurface) 0.62f else 0.72f)
@@ -90,7 +91,7 @@ fun SandooqiCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(if (lightSurface) 11.dp else 5.dp, cardShape)
+            .shadow(if (lightSurface) designProfile.cardElevation else designProfile.cardElevation / 2, cardShape)
             .background(royalEdge, cardShape)
             .padding(1.dp)
     ) {
@@ -99,7 +100,7 @@ fun SandooqiCard(
             color = containerColor,
             tonalElevation = if (lightSurface) 2.dp else 1.dp,
             shadowElevation = 0.dp,
-            border = BorderStroke(0.7.dp, resolvedBorder),
+            border = BorderStroke(designProfile.borderWidth, resolvedBorder),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
