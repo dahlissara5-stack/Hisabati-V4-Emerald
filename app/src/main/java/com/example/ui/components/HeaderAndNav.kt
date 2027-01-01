@@ -12,6 +12,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.*
@@ -411,15 +412,67 @@ fun SandooqiBottomNav(
         listOf(MainNavTab.HOME, MainNavTab.REPORTS, MainNavTab.SEWING, MainNavTab.EXPENSES, MainNavTab.TOOLS)
     }
     val selectedFinance = selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.EXPENSES, MainNavTab.DEBTS, MainNavTab.BUDGET)
-    val shellShape = when (design) {
-        0 -> RoundedCornerShape(30.dp)
-        1 -> RoundedCornerShape(42.dp)
-        2 -> RoundedCornerShape(34.dp)
-        3 -> androidx.compose.foundation.shape.CutCornerShape(24)
-        4 -> RoundedCornerShape(18.dp)
-        5 -> RoundedCornerShape(50)
-        6 -> RoundedCornerShape(topStart = 34.dp, bottomEnd = 34.dp, topEnd = 12.dp, bottomStart = 12.dp)
-        else -> RoundedCornerShape(30.dp)
+    // Each identity has its own silhouette; the center dip reserves a visual
+    // pocket for the raised workshop action instead of merely recoloring a pill.
+    val shellShape = GenericShape { path, size ->
+        val w = size.width
+        val h = size.height
+        when (design) {
+            0 -> { // Royal gold: deep, soft central cradle
+                path.moveTo(0f, 28f); path.quadraticTo(0f, 0f, 28f, 0f)
+                path.lineTo(w * .34f, 0f); path.quadraticTo(w * .40f, 0f, w * .43f, 13f)
+                path.quadraticTo(w * .50f, 31f, w * .57f, 13f)
+                path.quadraticTo(w * .60f, 0f, w * .66f, 0f)
+                path.lineTo(w - 28f, 0f); path.quadraticTo(w, 0f, w, 28f)
+                path.lineTo(w, h - 28f); path.quadraticTo(w, h, w - 28f, h)
+                path.lineTo(28f, h); path.quadraticTo(0f, h, 0f, h - 28f); path.close()
+            }
+            1 -> { // Sapphire glass: continuous shallow wave
+                path.moveTo(0f, 30f); path.quadraticTo(0f, 0f, 30f, 0f)
+                path.lineTo(w * .34f, 0f); path.cubicTo(w * .40f, 0f, w * .40f, 19f, w * .50f, 19f)
+                path.cubicTo(w * .60f, 19f, w * .60f, 0f, w * .66f, 0f)
+                path.lineTo(w - 30f, 0f); path.quadraticTo(w, 0f, w, 30f)
+                path.lineTo(w, h - 30f); path.quadraticTo(w, h, w - 30f, h)
+                path.lineTo(30f, h); path.quadraticTo(0f, h, 0f, h - 30f); path.close()
+            }
+            2 -> { // Silver: precise chamfered frame
+                path.moveTo(18f, 0f); path.lineTo(w * .36f, 0f)
+                path.lineTo(w * .42f, 8f); path.quadraticTo(w * .50f, 17f, w * .58f, 8f)
+                path.lineTo(w * .64f, 0f); path.lineTo(w - 18f, 0f)
+                path.lineTo(w, 18f); path.lineTo(w, h - 18f); path.lineTo(w - 18f, h)
+                path.lineTo(18f, h); path.lineTo(0f, h - 18f); path.lineTo(0f, 18f); path.close()
+            }
+            3 -> { // Neon: hard-cut cyber frame
+                path.moveTo(0f, 18f); path.lineTo(18f, 0f); path.lineTo(w * .34f, 0f)
+                path.lineTo(w * .41f, 12f); path.lineTo(w * .50f, 20f); path.lineTo(w * .59f, 12f)
+                path.lineTo(w * .66f, 0f); path.lineTo(w - 18f, 0f); path.lineTo(w, 18f)
+                path.lineTo(w, h - 18f); path.lineTo(w - 18f, h); path.lineTo(18f, h)
+                path.lineTo(0f, h - 18f); path.close()
+            }
+            4 -> { // Graphite: compact beveled deck
+                path.moveTo(12f, 0f); path.lineTo(w * .35f, 0f)
+                path.quadraticTo(w * .50f, 10f, w * .65f, 0f)
+                path.lineTo(w - 12f, 0f); path.lineTo(w, 12f); path.lineTo(w, h - 12f)
+                path.lineTo(w - 12f, h); path.lineTo(12f, h); path.lineTo(0f, h - 12f)
+                path.lineTo(0f, 12f); path.close()
+            }
+            5 -> { // Ivory: elongated floating capsule with a broad cradle
+                path.moveTo(34f, 0f); path.lineTo(w * .34f, 0f)
+                path.quadraticTo(w * .50f, 21f, w * .66f, 0f)
+                path.lineTo(w - 34f, 0f); path.quadraticTo(w, 0f, w, 34f)
+                path.lineTo(w, h - 34f); path.quadraticTo(w, h, w - 34f, h)
+                path.lineTo(34f, h); path.quadraticTo(0f, h, 0f, h - 34f)
+                path.lineTo(0f, 34f); path.quadraticTo(0f, 0f, 34f, 0f); path.close()
+            }
+            else -> { // Violet/cyan: asymmetric flowing wave
+                path.moveTo(0f, 26f); path.quadraticTo(5f, 0f, 32f, 0f)
+                path.lineTo(w * .34f, 0f); path.cubicTo(w * .42f, 0f, w * .42f, 23f, w * .51f, 20f)
+                path.cubicTo(w * .61f, 17f, w * .59f, 0f, w * .68f, 0f)
+                path.lineTo(w - 12f, 0f); path.quadraticTo(w, 0f, w, 12f)
+                path.lineTo(w, h - 26f); path.quadraticTo(w - 4f, h, w - 30f, h)
+                path.lineTo(30f, h); path.quadraticTo(0f, h, 0f, h - 30f); path.close()
+            }
+        }
     }
     val shellColor = when (design) {
         0, 3, 4, 6 -> Color(0xFF080A12)
