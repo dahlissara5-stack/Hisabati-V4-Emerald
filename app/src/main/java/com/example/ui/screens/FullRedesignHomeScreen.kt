@@ -61,6 +61,8 @@ import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.MoneyText
 import com.example.ui.theme.SandooqiPalettes
+import com.example.ui.theme.LocalSandooqiThemeKey
+import com.example.ui.theme.SandooqiDesignProfiles
 import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
@@ -95,6 +97,7 @@ fun FullRedesignHomeScreen(
     val darkMode = state.settings.darkMode
     val scheme = MaterialTheme.colorScheme
     val activePalette = SandooqiPalettes.resolve(state.settings.themeStyle)
+    val designProfile = SandooqiDesignProfiles.resolve(state.settings.themeStyle)
     val heroColors = if (darkMode) {
         listOf(activePalette.darkHeaderStart, activePalette.darkHeaderEnd)
     } else {
@@ -113,7 +116,7 @@ fun FullRedesignHomeScreen(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = designProfile.cardShape,
                 color = Color.Transparent,
                 shadowElevation = if (darkMode) 4.dp else 10.dp,
                 border = BorderStroke(1.dp, Color.White.copy(alpha = if (darkMode) 0.14f else 0.22f))
@@ -291,7 +294,7 @@ fun FullRedesignHomeScreen(
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = designProfile.cardShape,
                     color = scheme.errorContainer.copy(alpha = if (darkMode) 0.55f else 0.72f),
                     border = BorderStroke(1.dp, scheme.error.copy(alpha = 0.35f))
                 ) {
@@ -427,7 +430,7 @@ fun FullRedesignHomeScreen(
                 onClick = { viewModel.selectTab(MainNavTab.SEWING) },
                 modifier = Modifier.fillMaxWidth(),
                 color = if (darkMode) activePalette.darkHeaderStart else activePalette.headerStart,
-                shape = RoundedCornerShape(22.dp),
+                shape = designProfile.cardShape,
                 shadowElevation = if (darkMode) 2.dp else 6.dp,
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
             ) {
@@ -465,7 +468,7 @@ fun FullRedesignHomeScreen(
             val latest = state.transactions.sortedByDescending { it.dateISO }.take(3)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = designProfile.cardShape,
                 color = scheme.surface,
                 border = BorderStroke(1.dp, scheme.outline),
                 shadowElevation = if (lightSurface) 2.dp else 0.dp
@@ -599,7 +602,7 @@ private fun HomeHeroAction(label: String, icon: ImageVector, modifier: Modifier 
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(13.dp),
+        shape = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).navItemShape,
         color = Color.White.copy(alpha = 0.16f),
         contentColor = Color.White,
         border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.22f))
@@ -680,7 +683,7 @@ private fun HomeModuleTile(
     Surface(
         onClick = onClick,
         modifier = modifier.height(114.dp),
-        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 12.dp, bottomEnd = 22.dp, bottomStart = 12.dp),
+        shape = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).cardShape,
         color = surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shadowElevation = if (lightSurface) 2.dp else 0.dp,
