@@ -66,7 +66,9 @@ android {
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
-      applicationIdSuffix = ".test"
+      // Installable side-by-side with the original app using its own package and private data.
+      applicationIdSuffix = ".royal"
+      manifestPlaceholders["appLabel"] = "حساباتي Royal التجريبي"
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
