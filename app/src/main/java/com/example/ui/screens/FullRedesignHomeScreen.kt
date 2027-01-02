@@ -756,15 +756,16 @@ private fun HomeMiniMetric(
     onClick: () -> Unit
 ) {
     val royalCard = LocalSandooqiThemeKey.current in setOf("emerald", "royal_gold")
+    val royalDark = royalCard && !lightSurface
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 124.dp),
         shape = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).cardShape,
-        color = surface,
+        color = if (royalDark) Color(0xFF191713) else surface,
         shadowElevation = if (lightSurface) 2.dp else 0.dp,
         border = BorderStroke(
             if (royalCard) 1.dp else 0.8.dp,
-            if (royalCard) Color(0xFF78633B).copy(alpha = 0.62f) else border
+            if (royalCard) Color(0xFFB99A58).copy(alpha = if (royalDark) 0.68f else 0.52f) else border
         )
     ) {
         Column(
@@ -779,7 +780,7 @@ private fun HomeMiniMetric(
             ) {
                 Text(
                     text = label,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (royalDark) Color(0xFFD5C49A) else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -796,7 +797,7 @@ private fun HomeMiniMetric(
             MoneyText(
                 cents = amount,
                 privacyMode = privacy,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = if (royalDark) Color(0xFFFFF8E8) else MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)
             )
         }
@@ -814,12 +815,14 @@ private fun HomeModuleTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val royalCard = LocalSandooqiThemeKey.current in setOf("emerald", "royal_gold")
+    val royalDark = royalCard && !lightSurface
     Surface(
         onClick = onClick,
         modifier = modifier.height(114.dp),
         shape = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).cardShape,
-        color = surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        color = if (royalDark) Color(0xFF191713) else surface,
+        contentColor = if (royalDark) Color(0xFFFFF8E8) else MaterialTheme.colorScheme.onSurface,
         shadowElevation = if (lightSurface) 2.dp else 0.dp,
         border = BorderStroke(1.dp, accent.copy(alpha = if (lightSurface) 0.24f else 0.34f))
     ) {
