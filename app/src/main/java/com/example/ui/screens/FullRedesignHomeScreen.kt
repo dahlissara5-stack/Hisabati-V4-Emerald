@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -103,8 +104,13 @@ fun FullRedesignHomeScreen(
     val scheme = MaterialTheme.colorScheme
     val activePalette = SandooqiPalettes.resolve(state.settings.themeStyle)
     val designProfile = SandooqiDesignProfiles.resolve(state.settings.themeStyle)
-    val heroColors = if (darkMode) {
+    val royalGold = state.settings.themeStyle in setOf("emerald", "royal_gold")
+    val heroColors = if (darkMode && royalGold) {
+        listOf(Color(0xFF10100F), Color(0xFF3B2B18))
+    } else if (darkMode) {
         listOf(activePalette.darkHeaderStart, activePalette.darkHeaderEnd)
+    } else if (royalGold) {
+        listOf(Color(0xFF4A3820), Color(0xFF9A783F))
     } else {
         listOf(activePalette.headerStart, activePalette.headerEnd)
     }
@@ -147,6 +153,24 @@ fun FullRedesignHomeScreen(
                             .clip(CircleShape)
                             .background(scheme.tertiary.copy(alpha = 0.09f))
                     )
+                    if (royalGold && darkMode) {
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val arcColor = Color(0xFFD8B56A).copy(alpha = 0.12f)
+                            val arcWidth = 1.dp.toPx()
+                            repeat(3) { index ->
+                                val inset = index * 24.dp.toPx()
+                                drawArc(
+                                    color = arcColor,
+                                    startAngle = 190f,
+                                    sweepAngle = 115f,
+                                    useCenter = false,
+                                    topLeft = Offset(-size.width * 0.18f + inset, size.height * 0.36f + inset),
+                                    size = Size(size.width * 1.12f, size.height * 1.08f),
+                                    style = Stroke(width = arcWidth)
+                                )
+                            }
+                        }
+                    }
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
