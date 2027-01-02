@@ -151,7 +151,7 @@ fun BudgetScreen(
         }
         item {
             Surface(
-                modifier = Modifier.fillMaxWidth().shadow(designProfile.cardElevation.dp, designProfile.cardShape),
+                modifier = Modifier.fillMaxWidth().shadow(designProfile.cardElevation, designProfile.cardShape),
                 shape = designProfile.cardShape,
                 color = MaterialTheme.colorScheme.primary,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f))
@@ -178,7 +178,7 @@ fun BudgetScreen(
                             shape = designProfile.navIconShape,
                             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.22f)),
-                            modifier = Modifier.shadow(designProfile.cardElevation.dp, designProfile.navIconShape)
+                            modifier = Modifier.shadow(designProfile.cardElevation, designProfile.navIconShape)
                         ) {
                             Icon(
                                 Icons.Rounded.AccountBalanceWallet,
