@@ -38,6 +38,8 @@ import com.example.ui.screens.tools.toolsAccountsWarrantiesTab
 import com.example.ui.screens.tools.toolsAnalyticsTab
 import com.example.ui.screens.tools.toolsSettingsTab
 import com.example.ui.screens.tools.toolsSimulatorTab
+import com.example.ui.theme.LocalSandooqiThemeKey
+import com.example.ui.theme.SandooqiDesignProfiles
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 
@@ -51,6 +53,7 @@ fun ToolsScreen(
 ) {
     val context = LocalContext.current
     val privacy = state.settings.privacyMode
+    val designProfile = SandooqiDesignProfiles.resolve(state.settings.themeStyle)
     val backupPreferences = remember(context) { SandooqiPreferences(context) }
     var automaticDriveBackupEnabled by remember { mutableStateOf(false) }
     LaunchedEffect(backupPreferences) { automaticDriveBackupEnabled = backupPreferences.isAutomaticDriveBackupEnabled() }
@@ -408,7 +411,7 @@ fun ToolsScreen(
                     .fillMaxWidth()
                     .background(
                         MaterialTheme.colorScheme.surface,
-                        shape = RoundedCornerShape(18.dp)
+                        shape = designProfile.cardShape
                     )
                     .padding(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -714,7 +717,8 @@ private fun ToolsSectionTab(
     accent: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(15.dp)
+    val designProfile = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current)
+    val shape = designProfile.navItemShape
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 68.dp),
@@ -733,7 +737,7 @@ private fun ToolsSectionTab(
             horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(10.dp),
+                shape = designProfile.navIconShape,
                 color = accent,
                 modifier = Modifier.size(34.dp)
             ) {
