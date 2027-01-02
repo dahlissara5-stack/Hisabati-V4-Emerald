@@ -614,14 +614,14 @@ private fun tabIcon(tab: MainNavTab, selected: Boolean, iconStyle: String): Imag
 private fun bottomNavLabel(tab: MainNavTab, language: String): String {
     if (tab == MainNavTab.EXPENSES) {
         return when (language) {
-            "en" -> "Finance"
-            "fr" -> "Finance"
-            else -> "المالية"
+            "en" -> "Expenses"
+            "fr" -> "Dépenses"
+            else -> "المصاريف"
         }
     }
     return when (tab) {
         MainNavTab.HOME -> when (language) { "en" -> "Home"; "fr" -> "Accueil"; else -> "الرئيسية" }
-        MainNavTab.TREASURY -> when (language) { "en" -> "Finance"; "fr" -> "Finance"; else -> "المالية" }
+        MainNavTab.TREASURY -> when (language) { "en" -> "Treasury"; "fr" -> "Trésorerie"; else -> "الخزينة" }
         MainNavTab.SEWING -> when (language) { "en" -> "Orders"; "fr" -> "Commandes"; else -> "الطلبات" }
         MainNavTab.TOOLS -> when (language) { "en" -> "Settings"; "fr" -> "Paramètres"; else -> "الإعدادات" }
         MainNavTab.BUDGET -> when (language) { "en" -> "Budget"; "fr" -> "Budget"; else -> "الميزانية" }
