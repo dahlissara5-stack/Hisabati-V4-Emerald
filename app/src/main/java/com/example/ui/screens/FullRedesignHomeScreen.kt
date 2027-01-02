@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +50,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -66,6 +70,7 @@ import com.example.ui.theme.SandooqiDesignProfiles
 import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
+import java.time.LocalDate
 
 /**
  * Unified Obsidian-Emerald Bento Home dashboard supporting both Light & Dark modes
@@ -181,6 +186,11 @@ fun FullRedesignHomeScreen(
                                 fontSize = 31.sp,
                                 lineHeight = 38.sp
                             )
+                        )
+
+                        HomeSevenDayExpenseChart(
+                            transactions = state.transactions,
+                            privacy = privacy
                         )
 
                         // Salary & Sewing quick split inside Hero
@@ -559,6 +569,74 @@ fun FullRedesignHomeScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeSevenDayExpenseChart(
+    transactions: List<com.example.data.local.entity.TransactionEntity>,
+    privacy: Boolean
+) {
+    val today = runCatching { LocalDate.parse(DateUtils.todayISO()) }.getOrElse { LocalDate.now() }
+    val days = (6 downTo 0).map { offset ->
+        val date = today.minusDays(offset.toLong())
+        val total = transactions.asSequence()
+            .filter { it.type == "out" && it.dateISO == date.toString() }
+            .sumOf { it.amountCents }
+        date to total
+    }
+    val total = days.sumOf { it.second }
+    val maxValue = (days.maxOfOrNull { it.second } ?: 0L).coerceAtLeast(1L)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color.Black.copy(alpha = 0.22f))
+            .border(0.8.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(22.dp))
+            .padding(horizontal = 13.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("مصروفات آخر 7 أيام", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                MoneyFormat.formatDzd(total, false),
+                modifier = if (privacy) Modifier.blur(6.dp) else Modifier,
+                color = Color(0xFFFFD978),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
+        Canvas(modifier = Modifier.fillMaxWidth().height(67.dp)) {
+            val barWidth = size.width / 18f
+            val gap = (size.width - barWidth * 7f) / 6f
+            days.forEachIndexed { index, item ->
+                val ratio = item.second.toFloat() / maxValue.toFloat()
+                val barHeight = (size.height * ratio).coerceAtLeast(2.5.dp.toPx())
+                val x = index * (barWidth + gap) + (barWidth * 0.08f)
+                drawRoundRect(
+                    brush = Brush.verticalGradient(
+                        listOf(Color(0xFFFFE8A3), Color(0xFF9B7938))
+                    ),
+                    topLeft = Offset(x, size.height - barHeight),
+                    size = Size(barWidth * 0.84f, barHeight),
+                    cornerRadius = CornerRadius(barWidth * 0.42f)
+                )
+            }
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            days.forEach { (date, _) ->
+                Text(
+                    date.dayOfMonth.toString().padStart(2, '0'),
+                    color = Color.White.copy(alpha = 0.82f),
+                    fontSize = 10.sp
+                )
             }
         }
     }
