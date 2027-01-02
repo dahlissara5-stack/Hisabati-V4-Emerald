@@ -34,10 +34,14 @@ class SandooqiThemeCompatibilityTest {
     }
 
     @Test
-    fun legacyGoldCharcoalKeepsItsThemeGeometry() {
+    fun legacyGoldCharcoalUsesItsAssignedLegacyGeometry() {
         assertEquals(
-            SandooqiDesignProfiles.resolve("teal").navHeight,
+            SandooqiDesignProfiles.resolve("royal_gold").navHeight,
             SandooqiDesignProfiles.resolve("legacy_gold_charcoal").navHeight
+        )
+        assertEquals(
+            SandooqiDesignProfiles.resolve("royal_gold").cardShape,
+            SandooqiDesignProfiles.resolve("legacy_gold_charcoal").cardShape
         )
     }
 }
