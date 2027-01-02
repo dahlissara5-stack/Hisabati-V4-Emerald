@@ -68,6 +68,7 @@ import com.example.data.local.TransactionEntity
 import com.example.ui.viewmodel.CreditorInvoiceLineInput
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
+import com.example.ui.theme.SandooqiDesignProfiles
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,6 +78,7 @@ fun DebtsScreen(
 ) {
     val context = LocalContext.current
     val privacy = state.settings.privacyMode
+    val designProfile = SandooqiDesignProfiles.resolve(state.settings.themeStyle)
     val today = remember { DateUtils.todayISO() }
     var subTab by remember { mutableIntStateOf(0) } // 0=Shops/Rent, 1=Bills/Obligations, 2=Fac/Deductions, 3=Family
     var payingCreditor by remember { mutableStateOf<Pair<CreditorGroupSummary, Boolean>?>(null) }
@@ -281,7 +283,7 @@ fun DebtsScreen(
                 Surface(
                     onClick = { subTab = idx },
                     modifier = Modifier.width(114.dp).height(72.dp).testTag("debts_subtab_$idx"),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = designProfile.navItemShape,
                     color = if (selected) tabAccent else MaterialTheme.colorScheme.surface,
                     contentColor = if (selected) onTabAccent else MaterialTheme.colorScheme.onSurface,
                     shadowElevation = if (selected) 4.dp else 1.dp,
@@ -554,11 +556,11 @@ fun DebtsScreen(
                                         val remRent = (r.amountCents - r.paidCents).coerceAtLeast(0L)
                                         val isScheduled = !r.settled && r.dueDateISO.isNotBlank() && r.dueDateISO > today
                                         Surface(
-                                            shape = MaterialTheme.shapes.medium,
+                                            shape = designProfile.cardShape,
                                             color = MaterialTheme.colorScheme.surfaceVariant,
                                             tonalElevation = 1.dp,
-                                            shadowElevation = 2.dp,
-                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                                            shadowElevation = designProfile.cardElevation,
+                                            border = BorderStroke(designProfile.borderWidth, MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                                         ) {
                                             Row(
@@ -1013,12 +1015,12 @@ fun DebtsScreen(
                         val accentColor = if (isRec) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error
                         val activityTag = group.debts.firstOrNull()?.activity?.takeIf { it.isNotBlank() } ?: "عام"
                         Surface(
-                            modifier = Modifier.shadow(10.dp, RoundedCornerShape(24.dp)),
-                            shape = RoundedCornerShape(24.dp),
+                            modifier = Modifier.shadow(designProfile.cardElevation, designProfile.cardShape),
+                            shape = designProfile.cardShape,
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentColor = MaterialTheme.colorScheme.onSurface,
-                            border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)),
-                            shadowElevation = 8.dp
+                            border = BorderStroke(designProfile.borderWidth, MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)),
+                            shadowElevation = designProfile.cardElevation
                         ) {
                             Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
                                 Row(
@@ -2708,9 +2710,9 @@ private fun CreditorInvoicesSection(
             Text("أصناف الفاتورة", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             lines.forEachIndexed { index, line ->
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = designProfile.cardShape,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    border = BorderStroke(designProfile.borderWidth, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(10.dp),
@@ -2786,7 +2788,7 @@ private fun CreditorInvoicesSection(
             )
             Surface(
                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                shape = RoundedCornerShape(14.dp)
+                shape = designProfile.cardShape
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
