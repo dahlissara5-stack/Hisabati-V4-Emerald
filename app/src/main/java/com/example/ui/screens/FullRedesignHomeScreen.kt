@@ -576,7 +576,7 @@ fun FullRedesignHomeScreen(
 
 @Composable
 private fun HomeSevenDayExpenseChart(
-    transactions: List<com.example.data.local.entity.TransactionEntity>,
+    transactions: List<com.example.data.local.TransactionEntity>,
     privacy: Boolean
 ) {
     val today = runCatching { LocalDate.parse(DateUtils.todayISO()) }.getOrElse { LocalDate.now() }
