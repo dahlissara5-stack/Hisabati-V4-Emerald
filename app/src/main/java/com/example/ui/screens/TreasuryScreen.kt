@@ -862,6 +862,7 @@ private fun AccountBalanceCard(
     accentColor: androidx.compose.ui.graphics.Color,
     accountIcon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
+    val designProfile = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current)
     val isNegative = summary.balanceCents < 0L
     val balanceText = MoneyFormat.formatDzd(summary.balanceCents, privacyMode)
     val balanceFontSize = when {
@@ -872,7 +873,7 @@ private fun AccountBalanceCard(
     }
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(testTag),
-        shape = RoundedCornerShape(20.dp),
+        shape = designProfile.cardShape,
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
@@ -895,7 +896,7 @@ private fun AccountBalanceCard(
             ) {
                 Surface(
                     modifier = Modifier.size(50.dp),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = designProfile.navIconShape,
                     color = accentColor.copy(alpha = 0.12f),
                     tonalElevation = 0.dp,
                     shadowElevation = 0.dp,
