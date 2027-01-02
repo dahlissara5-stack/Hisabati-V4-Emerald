@@ -124,7 +124,7 @@ fun FullRedesignHomeScreen(
                 shape = designProfile.cardShape,
                 color = Color.Transparent,
                 shadowElevation = if (darkMode) 4.dp else 10.dp,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = if (darkMode) 0.14f else 0.22f))
+                border = BorderStroke(1.dp, if (darkMode) Color(0xFFD8B56A).copy(alpha = 0.62f) else Color.White.copy(alpha = 0.22f))
             ) {
                 Box(
                     modifier = Modifier
@@ -235,7 +235,29 @@ fun FullRedesignHomeScreen(
             }
         }
 
-        // 2. Live Financial Metrics Row (Available + Savings, Income + Expense)
+        // 2. Monthly summary heading
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 1.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    "ملخص الشهر",
+                    color = scheme.onSurface,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Text(
+                    DateUtils.formatYM(state.currentYM),
+                    color = Color(0xFFE4C477),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        // 3. Live Financial Metrics Row (Available + Savings, Income + Expense)
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 HomeMiniMetric(
