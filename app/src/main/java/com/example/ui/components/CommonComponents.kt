@@ -494,12 +494,13 @@ fun StatTile(
     privacyMode: Boolean = false,
     compact: Boolean = false
 ) {
+    val designProfile = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current)
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = designProfile.cardShape,
         color = accentColor.copy(alpha = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) 0.10f else 0.18f),
         tonalElevation = 1.dp,
-        shadowElevation = 6.dp,
-        border = BorderStroke(1.4.dp, accentColor.copy(alpha = 0.68f)),
+        shadowElevation = designProfile.cardElevation,
+        border = BorderStroke(designProfile.borderWidth, accentColor.copy(alpha = 0.68f)),
         modifier = modifier
     ) {
         Row(
