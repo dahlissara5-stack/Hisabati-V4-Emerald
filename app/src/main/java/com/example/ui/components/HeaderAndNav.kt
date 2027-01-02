@@ -224,7 +224,7 @@ private fun HeaderPillAction(
     Surface(
         onClick = onClick,
         modifier = Modifier
-            .size(36.dp)
+            .size(42.dp)
             .testTag(testTag),
         shape = designProfile.navItemShape,
         color = bg,
@@ -237,7 +237,7 @@ private fun HeaderPillAction(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = tint,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(21.dp)
             )
         }
     }
@@ -400,7 +400,7 @@ fun SandooqiBottomNav(
     val visibleTabs = if (familyEntryOnlyMode) {
         listOf(MainNavTab.EXPENSES)
     } else {
-        listOf(MainNavTab.HOME, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
+        listOf(MainNavTab.HOME, MainNavTab.TREASURY, MainNavTab.EXPENSES, MainNavTab.SEWING, MainNavTab.REPORTS, MainNavTab.TOOLS)
     }
     val scheme = MaterialTheme.colorScheme
     val designProfile = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current)
@@ -436,11 +436,11 @@ fun SandooqiBottomNav(
                 )
             } else {
                 Row(
-                    modifier = Modifier.weight(2f),
+                    modifier = Modifier.weight(3f),
                     horizontalArrangement = Arrangement.spacedBy(1.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    visibleTabs.take(2).forEach { tab ->
+                    visibleTabs.take(3).forEach { tab ->
                         val selected = selectedTab == tab ||
                             (tab == MainNavTab.EXPENSES && selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.DEBTS, MainNavTab.BUDGET))
                         NavPrimaryItem(
@@ -495,11 +495,11 @@ fun SandooqiBottomNav(
                 }
 
                 Row(
-                    modifier = Modifier.weight(2f),
-                    horizontalArrangement = Arrangement.spacedBy(1.dp),
+                    modifier = Modifier.weight(3f),
+                    horizontalArrangement = Arrangement.spacedBy(1.dp)
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    visibleTabs.drop(2).forEach { tab ->
+                    visibleTabs.drop(3).forEach { tab ->
                         val selected = selectedTab == tab ||
                             (tab == MainNavTab.EXPENSES && selectedTab in listOf(MainNavTab.TREASURY, MainNavTab.DEBTS, MainNavTab.BUDGET))
                         NavPrimaryItem(
@@ -555,7 +555,7 @@ private fun NavPrimaryItem(
         ) {
             Box(
                 modifier = Modifier
-                    .size(if (selected) 31.dp else 29.dp)
+                    .size(if (selected) 35.dp else 31.dp)
                     .clip(SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).navIconShape)
                     .background(if (selected) accent.copy(alpha = 0.18f) else accent.copy(alpha = 0.09f)),
                 contentAlignment = Alignment.Center
@@ -564,7 +564,7 @@ private fun NavPrimaryItem(
                     imageVector = icon,
                     contentDescription = label,
                     tint = accent,
-                    modifier = Modifier.size(if (selected) 21.dp else 20.dp)
+                    modifier = Modifier.size(if (selected) 24.dp else 22.dp)
                 )
             }
             Spacer(Modifier.height(3.dp))
@@ -572,7 +572,7 @@ private fun NavPrimaryItem(
                 text = label,
                 color = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                fontSize = 9.sp,
+                fontSize = 10.sp,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
