@@ -123,6 +123,8 @@ import com.example.ui.screens.SewingScreen
 import com.example.ui.screens.ToolsScreen
 import com.example.ui.screens.TreasuryScreen
 import com.example.ui.theme.SandooqiTheme
+import com.example.ui.theme.LocalSandooqiThemeKey
+import com.example.ui.theme.SandooqiDesignProfiles
 import com.example.ui.viewmodel.MainNavTab
 import com.example.ui.viewmodel.SandooqiViewModel
 
@@ -416,7 +418,7 @@ fun SandooqiApp(viewModel: SandooqiViewModel = viewModel()) {
                         Surface(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp),
                             color = MaterialTheme.colorScheme.surface,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).cardShape,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                             tonalElevation = 0.dp,
                             shadowElevation = 0.dp
@@ -618,11 +620,12 @@ private fun TransactionsHub(
     viewModel: SandooqiViewModel
 ) {
     Column(Modifier.fillMaxSize()) {
+        val designProfile = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current)
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = designProfile.navShape,
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)),
             tonalElevation = 0.dp
@@ -645,7 +648,7 @@ private fun TransactionsHub(
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 40.dp),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = designProfile.navItemShape,
                         color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
                         tonalElevation = 0.dp,
                         shadowElevation = if (selected) 2.dp else 0.dp
