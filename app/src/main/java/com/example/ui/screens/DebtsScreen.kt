@@ -1473,7 +1473,7 @@ fun DebtsScreen(
                     }
                 }
                 item {
-                    CreditorInvoicesSection(state = state, viewModel = viewModel)
+                    CreditorInvoicesSection(state = state, viewModel = viewModel, designProfile = designProfile)
                 }
             }
 
@@ -2615,7 +2615,8 @@ private class InvoiceLineDraft {
 @Composable
 private fun CreditorInvoicesSection(
     state: SandooqiUiState,
-    viewModel: SandooqiViewModel
+    viewModel: SandooqiViewModel,
+    designProfile: com.example.ui.theme.SandooqiDesignProfile
 ) {
     var creditor by remember { mutableStateOf("") }
     var invoiceDate by remember { mutableStateOf(DateUtils.todayISO()) }
