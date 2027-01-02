@@ -44,6 +44,7 @@ import com.example.ui.screens.sewing.sewingOrdersItems
 import com.example.ui.screens.sewing.sewingWorkshopItems
 import com.example.ui.screens.sewing.sewingMaintenanceItems
 import com.example.ui.screens.sewing.sewingToolsItems
+import com.example.ui.theme.SandooqiDesignProfiles
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.max
@@ -54,6 +55,7 @@ fun SewingScreen(
     viewModel: SandooqiViewModel,
 ) {
     val privacy = state.settings.privacyMode
+    val designProfile = SandooqiDesignProfiles.resolve(state.settings.themeStyle)
     var subTab by remember { mutableIntStateOf(0) } // 0=الطلبيات, 1=المواعيد, 2=الزبائن, 3=الورشة, 4=المالية
     var weekOffset by remember { mutableIntStateOf(0) }
     var showOrderForm by remember { mutableStateOf(false) }
@@ -213,7 +215,7 @@ fun SewingScreen(
                         ) {
                             Surface(
                                 modifier = Modifier.weight(1f).heightIn(min = 82.dp),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = designProfile.cardShape,
                                 color = MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f))
                             ) {
@@ -227,7 +229,7 @@ fun SewingScreen(
                             }
                             Surface(
                                 modifier = Modifier.weight(1f).heightIn(min = 82.dp),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = designProfile.cardShape,
                                 color = MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.22f))
                             ) {
@@ -246,7 +248,7 @@ fun SewingScreen(
                         ) {
                             Surface(
                                 modifier = Modifier.weight(1f).heightIn(min = 82.dp),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = designProfile.cardShape,
                                 color = MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(1.dp, (if (lateCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary).copy(alpha = 0.22f))
                             ) {
@@ -260,7 +262,7 @@ fun SewingScreen(
                             }
                             Surface(
                                 modifier = Modifier.weight(1f).heightIn(min = 82.dp),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = designProfile.cardShape,
                                 color = MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f))
                             ) {
@@ -364,7 +366,7 @@ fun SewingScreen(
                                 onClick = { subTab = idx },
                                 modifier = Modifier.weight(1f).heightIn(min = 54.dp)
                                     .testTag("sewing_subtab_$idx"),
-                                shape = RoundedCornerShape(18.dp),
+                                shape = designProfile.navItemShape,
                                 color = if (subTab == idx) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.surface,
                                 shadowElevation = if (subTab == idx) 7.dp else 1.dp,
