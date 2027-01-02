@@ -731,39 +731,49 @@ private fun HomeMiniMetric(
     lightSurface: Boolean,
     onClick: () -> Unit
 ) {
+    val royalCard = LocalSandooqiThemeKey.current in setOf("emerald", "royal_gold")
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 96.dp),
+        modifier = modifier.heightIn(min = 124.dp),
         shape = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current).cardShape,
         color = surface,
         shadowElevation = if (lightSurface) 2.dp else 0.dp,
-        border = BorderStroke(1.dp, border)
+        border = BorderStroke(
+            if (royalCard) 1.dp else 0.8.dp,
+            if (royalCard) Color(0xFF78633B).copy(alpha = 0.62f) else border
+        )
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
+            verticalArrangement = Arrangement.spacedBy(15.dp),
+            horizontalAlignment = Alignment.End
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(accent)
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End
+            ) {
                 Text(
                     text = label,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier
+                        .size(9.dp)
+                        .clip(CircleShape)
+                        .background(accent)
                 )
             }
             MoneyText(
                 cents = amount,
                 privacyMode = privacy,
                 color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)
             )
         }
     }
