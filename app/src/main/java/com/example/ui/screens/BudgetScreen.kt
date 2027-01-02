@@ -42,6 +42,7 @@ import com.example.domain.DateUtils
 import com.example.domain.MoneyFormat
 import com.example.ui.components.SandooqiCard
 import com.example.ui.components.SectionHeader
+import com.example.ui.theme.SandooqiDesignProfiles
 import com.example.ui.viewmodel.SandooqiUiState
 import com.example.ui.viewmodel.SandooqiViewModel
 import kotlin.math.min
@@ -53,6 +54,7 @@ fun BudgetScreen(
     viewModel: SandooqiViewModel
 ) {
     val privacy = state.settings.privacyMode
+    val designProfile = SandooqiDesignProfiles.resolve(state.settings.themeStyle)
     val darkFinance = MaterialTheme.colorScheme.background.luminance() < 0.5f
     var monthlyText by remember(state.settings.monthlyFamilyBudgetCents) {
         mutableStateOf(MoneyFormat.formatNumberOnly(state.settings.monthlyFamilyBudgetCents))
@@ -149,8 +151,8 @@ fun BudgetScreen(
         }
         item {
             Surface(
-                modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(22.dp)),
-                shape = RoundedCornerShape(22.dp),
+                modifier = Modifier.fillMaxWidth().shadow(designProfile.cardElevation.dp, designProfile.cardShape),
+                shape = designProfile.cardShape,
                 color = MaterialTheme.colorScheme.primary,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f))
             ) {
@@ -173,10 +175,10 @@ fun BudgetScreen(
                         horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(17.dp),
+                            shape = designProfile.navIconShape,
                             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.22f)),
-                            modifier = Modifier.shadow(6.dp, RoundedCornerShape(17.dp))
+                            modifier = Modifier.shadow(designProfile.cardElevation.dp, designProfile.navIconShape)
                         ) {
                             Icon(
                                 Icons.Rounded.AccountBalanceWallet,
