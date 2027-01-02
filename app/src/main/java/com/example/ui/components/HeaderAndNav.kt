@@ -496,7 +496,7 @@ fun SandooqiBottomNav(
 
                 Row(
                     modifier = Modifier.weight(3f),
-                    horizontalArrangement = Arrangement.spacedBy(1.dp)
+                    horizontalArrangement = Arrangement.spacedBy(1.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     visibleTabs.drop(3).forEach { tab ->
