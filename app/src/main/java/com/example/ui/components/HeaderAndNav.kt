@@ -55,6 +55,7 @@ fun SandooqiTopHeader(
     onOpenSearch: (() -> Unit)? = null
 ) {
     val lightMode = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val designProfile = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current)
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.background,
@@ -77,11 +78,11 @@ fun SandooqiTopHeader(
                     Box(
                         modifier = Modifier
                             .size(42.dp)
-                            .clip(CircleShape)
+                            .clip(designProfile.navIconShape)
                             .background(MaterialTheme.colorScheme.primaryContainer)
                             .border(
-                                BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)),
-                                CircleShape
+                                BorderStroke(designProfile.borderWidth, MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)),
+                                designProfile.navIconShape
                             )
                             .clickable(onClick = onPickProfilePhoto)
                             .testTag("header_profile_photo_picker"),
@@ -91,7 +92,7 @@ fun SandooqiTopHeader(
                             AsyncImage(
                                 model = File(profilePhotoPath),
                                 contentDescription = "الصورة الشخصية",
-                                modifier = Modifier.fillMaxSize().clip(CircleShape)
+                                modifier = Modifier.fillMaxSize().clip(designProfile.navIconShape)
                             )
                         } else {
                             Icon(
@@ -208,6 +209,7 @@ private fun HeaderPillAction(
     lightMode: Boolean,
     onClick: () -> Unit
 ) {
+    val designProfile = SandooqiDesignProfiles.resolve(LocalSandooqiThemeKey.current)
     val bg = when {
         highlighted -> MaterialTheme.colorScheme.primaryContainer
         lightMode -> MaterialTheme.colorScheme.surface
@@ -224,7 +226,7 @@ private fun HeaderPillAction(
         modifier = Modifier
             .size(36.dp)
             .testTag(testTag),
-        shape = RoundedCornerShape(12.dp),
+        shape = designProfile.navItemShape,
         color = bg,
         border = BorderStroke(1.dp, border),
         tonalElevation = 0.dp,
