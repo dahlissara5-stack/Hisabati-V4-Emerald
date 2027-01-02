@@ -458,7 +458,7 @@ fun SandooqiBottomNav(
                         .weight(1f)
                         .height(66.dp)
                         .testTag("nav_quick_add_button"),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = designProfile.navItemShape,
                     color = Color.Transparent,
                     shadowElevation = 0.dp
                 ) {
@@ -467,7 +467,7 @@ fun SandooqiBottomNav(
                             modifier = Modifier
                                 .size(56.dp)
                                 .offset(y = (-5).dp),
-                            shape = CircleShape,
+                            shape = designProfile.navIconShape,
                             color = scheme.secondary,
                             contentColor = scheme.onSecondary,
                             shadowElevation = 9.dp,
